@@ -60,6 +60,11 @@ class Harness:
         self.keys = set()
         # The last request's timings, per thread: the contention writer shares this Harness.
         self.seen = threading.local()
+        # While a person reads the cascade confirmation, the contention writer holds off (`hold`), and
+        # says so once its write in flight has finished (`held`). Only set while a writer runs.
+        self.hold = threading.Event()
+        self.held = threading.Event()
+        self.contending = False
         hosts = [h for h in settings.ALLOWED_HOSTS if h != "*"]
         self.host = hosts[0].lstrip(".") if hosts else "localhost"
 
@@ -128,6 +133,8 @@ class Harness:
         attempts = counts["attempts"] = []
         up = down = 0
         confirm = False
+        paused_ms = 0.0
+        holding = False
         for attempt in range(200):
             method, path, data = step(case) if step else (
                 "PUT", "/api/v1/case/deceased/", dict(gender="male", estate=str(value)))
@@ -147,7 +154,18 @@ class Harness:
                 attempt["outcome"] = "conflict"
                 if method == "DELETE" and body.get("error") == "cascade_unconfirmed":
                     attempt["outcome"] = "cascade_probe"
-                    # The cascade probe: confirm the exact impact, as the Interview's dialog does.
+                    # The cascade probe: confirm the exact impact, as the Interview's dialog does. A person
+                    # takes seconds to read it, and the 2 ms contention writer would otherwise take the case
+                    # lock in that gap every time, so every sample paid a conflict no browser sees. The writer
+                    # holds off from here until the confirmed write is done; the wait for its write in
+                    # flight is reading time, not server time, so it is left out of the sample.
+                    if self.contending and not confirm:
+                        paused = time.perf_counter()
+                        self.held.clear(); self.hold.set(); holding = True
+                        if not self.held.wait(10):
+                            raise SetupError("the contention writer did not hold off")
+                        paused_ms += (time.perf_counter() - paused) * 1000
+                        attempt["paused_ms"] = round((time.perf_counter() - paused) * 1000, 2)
                     confirm = True
                     continue
                 counts["conflicts"] += 1
@@ -162,6 +180,9 @@ class Harness:
                 raise SetupError()
         else:
             raise SetupError()
+        if holding:
+            # Only the sampler that asked the writer to hold off lets it go (the writer samples too).
+            self.hold.clear()
         for attempt in range(200):
             response, sent, received = self.request(client, "GET", "/api/v1/case/preview/?case_id=" + case["id"])
             up += sent; down += received
@@ -196,7 +217,7 @@ class Harness:
                 raise SetupError()
         else:
             raise SetupError()
-        server = (time.perf_counter()-started)*1000
+        server = (time.perf_counter()-started)*1000 - paused_ms
         model = 2*NETWORK["rtt_ms"] + up*8/NETWORK["up_kbps"] + down*8/NETWORK["down_kbps"] + NETWORK["render_ms"]
         return case, server + model, counts
 
@@ -210,6 +231,8 @@ class Harness:
             current = case
             try:
                 while not stop.is_set():
+                    if self.hold.is_set():
+                        self.held.set(); stop.wait(.002); continue
                     current, _, _ = self.sample(writer, current, 120002, expected_status)
                     stop.wait(.002)
             except Exception:
@@ -219,9 +242,12 @@ class Harness:
         thread = threading.Thread(target=compete, daemon=True)
         if enabled:
             thread.start()
+        self.contending = enabled
         try:
             yield
         finally:
+            self.contending = False
+            self.hold.clear()
             stop.set()
             if enabled:
                 thread.join(30)

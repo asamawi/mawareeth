@@ -1248,11 +1248,15 @@ async function settled(answer: Answer, result: Exclude<AnswerResult, { kind: "sa
         return { ...from, notice: "failed", saving: false };
       }
       const fromRow = answer.fromRow ?? from.confirming?.fromRow ?? from.editingHeir !== answer.heirId;
-      const opened = startEditHeir({ ...from, case: result.case }, answer.heirId, deps,
+      // The server asks only at the revision this tab sent, and leaves out the Undo snapshot this tab
+      // already holds; keep it, so the confirmed removal can still be undone.
+      const live = result.case.snapshot === undefined && result.case.revision === from.case.revision && from.case.snapshot
+        ? { ...result.case, snapshot: from.case.snapshot } : result.case;
+      const opened = startEditHeir({ ...from, case: live }, answer.heirId, deps,
         fromRow ? `remove:${answer.heirId}` : from.opener);
       return reconcileFresh({
         ...opened, confirming: { heirId: answer.heirId, impact: result.impact, fromRow }, focus: null,
-      }, from, result.case, deps);
+      }, from, live, deps);
     }
     case "invalid": {
       if (answer.kind === "saveHeir") return {
