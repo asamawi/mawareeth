@@ -185,9 +185,12 @@ def respond_to_command(request, command, data, case_id, run, success=status.HTTP
             {'error': 'invalid_revision', 'detail': 'expected_revision must be an integer.'},
             status=status.HTTP_400_BAD_REQUEST)
     except case_commands.CascadeUnconfirmed as unconfirmed:
+        # Raised only at the id and revision the browser sent, so it already holds this case and its
+        # Undo snapshot: the snapshot is left out (about 5.5 KB gzipped on a two-later-death case, the
+        # one write the capacity gate's delete action still missed its budget on).
         return Response(
             {'error': 'cascade_unconfirmed', 'detail': 'This change needs confirmation.',
-             'impact': unconfirmed.impact, 'case': _with_snapshot(unconfirmed.case)},
+             'impact': unconfirmed.impact, 'case': unconfirmed.case},
             status=status.HTTP_409_CONFLICT)
     except case_commands.OverCapacity:
         return Response(

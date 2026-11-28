@@ -498,7 +498,9 @@ class CascadeTests(CommandBase):
         body = response.json()
         self.assertEqual(body['error'], 'cascade_unconfirmed')
         self.assertEqual(body['impact']['estates'], [2])
-        self.assertEqual(body['case'], self.live())
+        # The case the browser already holds, without the Undo snapshot it already has.
+        self.assertNotIn('snapshot', body['case'])
+        self.assertEqual(body['case'], {k: v for k, v in self.live().items() if k != 'snapshot'})
 
     def test_confirming_the_cascade_removes_the_layer(self):
         self.setup_family()

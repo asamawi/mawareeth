@@ -802,6 +802,32 @@ test("row removal adopts impact, Keep closes, and a stale Yes reconciles without
   assert.deepEqual(log.revisions, [from.case.revision, 8]);
 });
 
+test("a cascade answer without a snapshot keeps the tab's, so the confirmed removal can be undone", async () => {
+  // The server leaves the Undo snapshot out of the confirmation: it asks only at the revision the tab sent.
+  const snapshot = { version: 2, marker: "tab" };
+  const from = startedOf({ ...WITH_TWO, snapshot }, true);
+  const impact = { persons: ["h1"], estates: [2] };
+  let result: AnswerResult = { kind: "cascade", case: { ...WITH_TWO }, impact };
+  const { value } = deps({ answer: () => result });
+  const remove = async (view: StartedView, confirm: boolean) => await runAction("removeHeir", signal, value, null, undefined,
+    { kind: "removeHeir", from: view, heirId: "h2", confirm, fromRow: true }) as StartedView;
+  const asked = await remove(from, false);
+  assert.deepEqual(asked.case.snapshot, snapshot);
+  assert.deepEqual(asked.confirming, { heirId: "h2", impact, fromRow: true });
+  result = { kind: "saved", case: { ...WITH_TWO, revision: (WITH_TWO.revision ?? 0) + 1, heirs: WITH_TWO.heirs.filter((h) => h.id !== "h2") } };
+  const removed = await remove(asked, true);
+  assert.deepEqual(removed.history?.at(-1)?.snapshot, snapshot);
+});
+
+test("a cascade answer at another revision does not borrow the tab's snapshot", async () => {
+  const from = startedOf({ ...WITH_TWO, snapshot: { version: 2, marker: "tab" } }, true);
+  const live = { ...WITH_TWO, revision: (WITH_TWO.revision ?? 0) + 3 };
+  const { value } = deps({ answer: () => ({ kind: "cascade", case: live, impact: { persons: ["h1"], estates: [] } }) });
+  const asked = await runAction("removeHeir", signal, value, null, undefined,
+    { kind: "removeHeir", from, heirId: "h2", confirm: false, fromRow: true }) as StartedView;
+  assert.equal(asked.case.snapshot, undefined);
+});
+
 test("Delete opens a confirmation locally and Escape restores edit then the card", () => {
   const { value, log } = deps({});
   const asked = requestCardRemoval(startedOf(WITH_TWO, true), "h2", value);
