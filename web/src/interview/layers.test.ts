@@ -266,3 +266,14 @@ test("placementRootOf: the first deceased, a later death, an unknown layer and a
   assert.equal(placementRootOf({ deaths: [{ ...CASE.deaths[0] }] }, null), undefined);
   assert.equal(placementRootOf({ deaths: [{ ...CASE.deaths[0] }] }, CASE.deaths[0].heir_id), undefined);
 });
+
+test("first-layer labels count the unnamed died-before people, as the tree does", () => {
+  const kase: Case = {
+    ...CASE,
+    heirs: [{ id: "s3", relationship: "son", gender: "male", name: null, number: 3, edit_options: NONE }],
+    deaths: [],
+    persons: [{ id: "s2", gender: "male", name: null, relationship: "son", status: "died_before_or_with", death_order: null, number: 2 }],
+  };
+  assert.equal(rowLabels(kase, REL, NUMBERED, OF).s3, "Son 3");
+  assert.equal(rowLabels({ ...kase, persons: [] }, REL, NUMBERED, OF).s3, "Son");
+});

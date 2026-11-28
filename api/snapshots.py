@@ -55,12 +55,12 @@ def lossless_v1(snapshot):
     try:
         resolved = basis_for_snapshot(snapshot, {})
         original = {**snapshot, 'madhab': resolved.school}
-        exported = anonymous_case.export_snapshot(decode(1, snapshot, 'snapshot', ''))
+        exported = anonymous_case.export_snapshot(decode(1, snapshot, 'snapshot', '', backfill=False))
         canonical = lambda value: json.dumps(value, sort_keys=True, separators=(',', ':'))
         if canonical(exported) != canonical(original):
             return None
         encoded = encode_v2(exported)
-        decode(2, encoded, 'snapshot', '')
+        decode(2, encoded, 'snapshot', '', backfill=False)
         return encoded
     except (SnapshotError, ContractError, PresentationError, anonymous_case.FieldErrors,
             ValueError, TypeError, KeyError, AttributeError):
@@ -91,14 +91,14 @@ def encode_v2(snapshot_v1):
     from calc.adapters import family_from_session
 
     resolved = basis_for_snapshot(snapshot_v1, {})
-    case = anonymous_case.read_snapshot(snapshot_v1, 'snapshot', '', decorate=False)
+    case = anonymous_case.read_snapshot(snapshot_v1, 'snapshot', '', decorate=False, backfill=False)
     family_case = {**case, 'deceased': case['deceased'] or {'estate': None}}
     family, _ = family_from_session(family_case)
     return {'deceased': {'gender': case['deceased']['gender']} if case['deceased'] else None,
             'family': dump_family(family), 'basis': dump_basis(resolved.basis)}
 
 
-def decode(version, snapshot, case_id, started_at, decorate=True):
+def decode(version, snapshot, case_id, started_at, decorate=True, backfill=True):
     from api import anonymous_case
     from presentation.money import PresentationError
 
@@ -112,7 +112,7 @@ def decode(version, snapshot, case_id, started_at, decorate=True):
         except ContractError as error:
             raise SnapshotError(error.code, str(error)) from error
         return anonymous_case.read_snapshot({**snapshot, 'madhab': resolved.school}, case_id, started_at,
-                                            decorate=decorate)
+                                            decorate=decorate, backfill=backfill)
     if set(snapshot) != {'deceased', 'family', 'basis'}:
         raise SnapshotError('invalid_snapshot', 'Invalid snapshot keys.')
     deceased = snapshot['deceased']
@@ -148,12 +148,14 @@ def decode(version, snapshot, case_id, started_at, decorate=True):
             alias = person.id in seen
             result.append({'id': f'{person.id}~{estate.order}' if alias else person.id,
                            'relationship': heir.relationship, 'gender': person.gender, 'name': person.name,
+                           **({'number': heir.number} if heir.number is not None else {}),
                            **({'same_as': person.id} if alias else {})})
         seen.update(h.person for h in estate.heirs)
         return result
 
     value = {'madhab': resolved.school, 'deceased': None, 'heirs': rows(family.estates[0]), 'deaths': []}
-    died_before = [{'id': p.id, 'gender': p.gender, 'name': p.name, 'relationship': p.relationship}
+    died_before = [{'id': p.id, 'gender': p.gender, 'name': p.name, 'relationship': p.relationship,
+                    **({'number': p.number} if p.number is not None else {})}
                    for p in family.persons if p.status == 'died_before_or_with']
     if died_before:
         value['died_before'] = died_before
@@ -167,10 +169,15 @@ def decode(version, snapshot, case_id, started_at, decorate=True):
     for estate in family.estates[1:]:
         value['deaths'].append({'heir_id': estate.deceased, 'order': estate.order,
                                 'gender': people[estate.deceased].gender, 'heirs': rows(estate)})
-    case = anonymous_case.read_snapshot(value, case_id, started_at, decorate=decorate)
+    # Read as stored: the round trip below compares against the snapshot, which may carry no numbers.
+    case = anonymous_case.read_snapshot(value, case_id, started_at, decorate=False, backfill=False)
     try:
         if encode_v2(anonymous_case.export_snapshot(case)) != snapshot:
             unsupported()
     except (ValueError, KeyError, ContractError, PresentationError, anonymous_case.FieldErrors):
         unsupported()
+    if backfill:
+        anonymous_case._fill_numbers(case)
+    if decorate:
+        anonymous_case.decorate_case(case)
     return case

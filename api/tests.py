@@ -711,7 +711,7 @@ class InterviewAnswerTests(InterviewBase):
         self.assertEqual([h['gender'] for h in heirs], ['female', 'male'])
         self.assertEqual([h['name'] for h in heirs], ['Amal', None])
         self.assertEqual(len({h['id'] for h in heirs}), 2)
-        self.assertEqual(set(heirs[0]), {'id', 'relationship', 'gender', 'name', 'edit_options'})
+        self.assertEqual(set(heirs[0]), {'id', 'relationship', 'gender', 'name', 'number', 'edit_options'})
         self.assertEqual(self.live()['heirs'], heirs)
 
     def test_every_relationship_is_accepted_with_the_gender_in_the_contract(self):
@@ -835,7 +835,7 @@ class InterviewAnswerTests(InterviewBase):
         self.assertIn('edit_options', edited[0])
         self.assertEqual(
             {key: value for key, value in edited[0].items() if key != 'edit_options'},
-            {'id': heirs[0]['id'], 'relationship': 'daughter', 'gender': 'female', 'name': None})
+            {'id': heirs[0]['id'], 'relationship': 'daughter', 'gender': 'female', 'name': None, 'number': 1})
         self.assertEqual(edited[1], heirs[1])
 
     def test_bad_edit_stores_nothing(self):
@@ -3196,7 +3196,7 @@ class InterviewDeathsTests(InterviewDeathsHelpers, InterviewHelpers, Transaction
         self.add_layer(layer, 'mother')
         self.put_link(self.later_rows()[0]['id'], relationship='mother', same_as=self.w1)
         exported = anonymous_case.export_snapshot(self.stored())
-        self.assertEqual(set(exported['deaths'][0]['heirs'][0]), {'id', 'relationship', 'gender', 'name', 'same_as'})
+        self.assertEqual(set(exported['deaths'][0]['heirs'][0]), {'id', 'relationship', 'gender', 'name', 'number', 'same_as'})
 
 
 class AutomaticRelativesTests(InterviewDeathsHelpers, InterviewHelpers, TransactionTestCase):

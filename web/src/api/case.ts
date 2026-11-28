@@ -64,6 +64,8 @@ export type Heir = {
   /** Derived from the relationship by the server. */
   gender: Gender;
   name: string | null;
+  /** The server's stable number among this layer's heirs of the same relationship (shared with died-before people in the first layer). */
+  number?: number;
   /** In a later layer: the id of the person's earliest row. The server resolves `name` from it. */
   same_as?: string;
   /** In a later layer: the people this row could be linked to, decided by the server. */
@@ -183,6 +185,8 @@ export type Person = {
   status: PersonStatus;
   /** 2 or 3 for a person who died later, otherwise null. */
   death_order: 2 | 3 | null;
+  /** A died-before person's stable number among the heirs of the same relationship; absent otherwise. */
+  number?: number;
 };
 
 export type EdgeKind = "parent_of" | "spouse_of";
@@ -312,16 +316,22 @@ function parseHeirs(value: unknown): Heir[] {
   const heirs: Heir[] = [];
   for (const item of value as unknown[]) {
     if (typeof item !== "object" || item === null) continue;
-    const { id, relationship, gender, name, edit_options } = item as Record<string, unknown>;
+    const { id, relationship, gender, name, number, edit_options } = item as Record<string, unknown>;
     if (typeof id !== "string" || !isRelationshipId(relationship) || !isGender(gender)) continue;
-    heirs.push({ id, relationship, gender, name: typeof name === "string" ? name : null, edit_options: parseHeirOptions(edit_options) });
+    const heir: Heir = { id, relationship, gender, name: typeof name === "string" ? name : null, edit_options: parseHeirOptions(edit_options) };
+    if (isHeirNumber(number)) heir.number = number;
+    heirs.push(heir);
   }
   return heirs;
 }
 
 const DEATH_KEYS = ["heir_id", "order", "gender", "heir_options", "heirs", "placement"];
 const DEATH_REQUIRED_KEYS = ["heir_id", "order", "gender", "heir_options", "heirs"];
-const ROW_KEYS = ["id", "relationship", "gender", "name", "same_as", "edit_options", "link_candidates"];
+const ROW_KEYS = ["id", "relationship", "gender", "name", "number", "same_as", "edit_options", "link_candidates"];
+
+function isHeirNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 1;
+}
 
 function onlyKeys(value: object, allowed: readonly string[]): boolean {
   return Object.keys(value).every((key) => allowed.includes(key));
@@ -349,10 +359,11 @@ function parseDeaths(value: unknown, first: readonly Heir[]): Death[] {
     const earliest: string[] = [];
     for (const raw of heirs as unknown[]) {
       if (typeof raw !== "object" || raw === null || Array.isArray(raw) || !onlyKeys(raw, ROW_KEYS)) continue;
-      const { id, relationship, gender: rowGender, name, same_as, edit_options: rowEditOptions, link_candidates } = raw as Record<string, unknown>;
+      const { id, relationship, gender: rowGender, name, number, same_as, edit_options: rowEditOptions, link_candidates } = raw as Record<string, unknown>;
       if (typeof id !== "string" || ids.has(id) || !isRelationshipId(relationship) || !isGender(rowGender)) continue;
       if (name !== undefined && name !== null && typeof name !== "string") continue;
       const row: Heir = { id, relationship, gender: rowGender, name: typeof name === "string" ? name : null, edit_options: parseHeirOptions(rowEditOptions) };
+      if (isHeirNumber(number)) row.number = number;
       // Only people from earlier estates can be offered; anything else reads as no candidates.
       if (Array.isArray(link_candidates)) {
         row.link_candidates = link_candidates.filter((candidate): candidate is string => typeof candidate === "string" && people.has(candidate));
@@ -438,18 +449,22 @@ export function parsePersons(value: unknown): Person[] {
   const seen = new Set<string>();
   for (const item of value as unknown[]) {
     if (typeof item !== "object" || item === null || Array.isArray(item)) continue;
-    if (!hasExactKeys(item, ["id", "gender", "name", "relationship", "status", "death_order"])) continue;
-    const { id, gender, name, relationship, status, death_order } = item as Record<string, unknown>;
+    const keys = Object.keys(item);
+    const required = ["id", "gender", "name", "relationship", "status", "death_order"];
+    if (!required.every((key) => keys.includes(key)) || !keys.every((key) => required.includes(key) || key === "number")) continue;
+    const { id, gender, name, relationship, status, death_order, number } = item as Record<string, unknown>;
     if (typeof id !== "string" || id === "" || id === "root" || seen.has(id) || !isGender(gender)) continue;
     if (name !== null && typeof name !== "string") continue;
     if (relationship !== null && !isRelationshipId(relationship)) continue;
     if (typeof status !== "string" || !PERSON_STATUSES.includes(status)) continue;
     // Only a person who died later has an order, and it is 2 or 3.
     if (status === "died_later" ? death_order !== 2 && death_order !== 3 : death_order !== null) continue;
+    // A number belongs to a died-before person only; an invalid one is left out and the group falls back to position.
     seen.add(id);
     people.push({
       id, gender, name, relationship, status: status as PersonStatus,
       death_order: death_order as 2 | 3 | null,
+      ...(status === "died_before_or_with" && isHeirNumber(number) ? { number } : {}),
     });
   }
   return people;

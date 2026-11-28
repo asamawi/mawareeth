@@ -49,6 +49,11 @@
     "sha256": "68dbd7417b21b3e09c176652bd334f5b09bab0beead8091103059af97e78fd77",
     "version": 1
   },
+  "fixtures/family/numbered-heirs.json": {
+    "contract": "family",
+    "sha256": "6e6d9ce3560ef7b7366e1e40ed48680569a5b6d644457d3d9ec56626a3969bd9",
+    "version": 1
+  },
   "fixtures/family/single-estate.json": {
     "contract": "family",
     "sha256": "179527fbbbecd73747854363c189c5b9958e8348658a0b36bd3022e767139112",

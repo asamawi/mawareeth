@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from typing import Optional, Tuple, Union
 
 from . import codes
-from .values import (CURRENCY_RE, array, boolean, check_version, code, fail, ident, integer, nullable, obj, pattern,
+from .values import (CURRENCY_RE, array, boolean, check_version, code, fail, ident, integer, nullable, obj, obj_optional, pattern,
                      snake, string, unique)
 
 EDGE_KINDS = ('parent_of', 'spouse_of')
@@ -17,6 +17,7 @@ class Person:
     relationship: Optional[str]
     status: str
     death_order: Optional[int]
+    number: Optional[int] = None
 
 
 @dataclass(frozen=True)
@@ -30,6 +31,7 @@ class Edge:
 class LayerHeir:
     person: str
     relationship: str
+    number: Optional[int] = None
 
 
 @dataclass(frozen=True)
@@ -78,17 +80,22 @@ class Family:
 
 
 def _person(value, path):
-    obj(value, path, ('id', 'gender', 'name', 'relationship', 'status', 'death_order'))
+    obj_optional(value, path, ('id', 'gender', 'name', 'relationship', 'status', 'death_order'), ('number',))
     status = code(value['status'], f'{path}.status', codes.PERSON_STATUSES)
     order = nullable(integer, value['death_order'], f'{path}.death_order', 2, 3)
     if status == 'died_later' and order is None:
         fail(path, 'died_later needs a death_order')
     if status != 'died_later' and order is not None:
         fail(path, f'{status} must not carry a death_order')
+    number = None
+    if 'number' in value:
+        if status != 'died_before_or_with':
+            fail(path, f'{status} must not carry a number')
+        number = integer(value['number'], f'{path}.number', 1)
     return Person(
         ident(value['id'], f'{path}.id'), code(value['gender'], f'{path}.gender', codes.GENDERS),
         nullable(string, value['name'], f'{path}.name'),
-        nullable(code, value['relationship'], f'{path}.relationship', codes.RELATIONSHIPS), status, order)
+        nullable(code, value['relationship'], f'{path}.relationship', codes.RELATIONSHIPS), status, order, number)
 
 
 def _amounts(value, path, known):
@@ -143,7 +150,7 @@ def parse_family(data):
         heirs = []
         for j, h in enumerate(array(item['heirs'], f'{p}.heirs')):
             hp = f'{p}.heirs[{j}]'
-            obj(h, hp, ('person', 'relationship'))
+            obj_optional(h, hp, ('person', 'relationship'), ('number',))
             person = ident(h['person'], f'{hp}.person')
             if person not in by_id:
                 fail(hp, f'heir {person!r} is not in the family')
@@ -152,7 +159,10 @@ def parse_family(data):
                 fail(hp, f'heir {person!r} was already dead at this estate')
             if person == deceased:
                 fail(hp, 'a person cannot inherit from themselves')
-            heirs.append(LayerHeir(person, code(h['relationship'], f'{hp}.relationship', codes.RELATIONSHIPS)))
+            number = integer(h['number'], f'{hp}.number', 1) if 'number' in h else None
+            heirs.append(LayerHeir(person, code(h['relationship'], f'{hp}.relationship', codes.RELATIONSHIPS), number))
+        numbered = [f'{h.relationship}:{h.number}' for h in heirs if h.number is not None]
+        unique(numbered, f'{p}.heirs', 'heir number')
         unique([h.person for h in heirs], f'{p}.heirs', 'heir')
         estates.append(Estate(order, deceased, tuple(heirs)))
     if not estates:
@@ -163,6 +173,10 @@ def parse_family(data):
             fail('family.persons', f'{person.id!r} died later but has no estate of their own')
 
     first = {h.person: h.relationship for h in estates[0].heirs}
+    # In the first estate, the died-before people share each relationship's numbers with the living heirs.
+    unique([f'{h.relationship}:{h.number}' for h in estates[0].heirs if h.number is not None]
+           + [f'{p.relationship}:{p.number}' for p in persons if p.number is not None],
+           'family.persons', 'person number')
     later = {h.person for e in estates[1:] for h in e.heirs}
     for person in persons:
         if person.id in first and person.relationship != first[person.id]:
@@ -194,16 +208,24 @@ def parse_family(data):
     return Family(data['version'], root, persons, tuple(edges), tuple(estates), tuple(answers), gifts, bequests, facts)
 
 
+def _dump_heir(heir):
+    row = {'person': heir.person, 'relationship': heir.relationship}
+    if heir.number is not None:
+        row['number'] = heir.number
+    return row
+
+
 def dump_family(family):
     currency = family.estate.currency
     return {
         'version': family.version,
         'root': family.root,
         'persons': [{'id': p.id, 'gender': p.gender, 'name': p.name, 'relationship': p.relationship,
-                     'status': p.status, 'death_order': p.death_order} for p in family.persons],
+                     'status': p.status, 'death_order': p.death_order,
+                     **({'number': p.number} if p.number is not None else {})} for p in family.persons],
         'edges': [{'kind': e.kind, 'from': e.from_, 'to': e.to} for e in family.edges],
         'estates': [{'order': e.order, 'deceased': e.deceased,
-                     'heirs': [{'person': h.person, 'relationship': h.relationship} for h in e.heirs]}
+                     'heirs': [_dump_heir(h) for h in e.heirs]}
                     for e in family.estates],
         'answers': [{'question': a.question, 'person': a.person, 'value': a.value} for a in family.answers],
         'gifts': [{'branch': g.branch, 'amount_minor': g.amount_minor} for g in family.gifts],

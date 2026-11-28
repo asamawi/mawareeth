@@ -1410,3 +1410,27 @@ test("a mixed-reason all-refused envelope reads as unavailable with every presen
   assert.deepEqual(result.preview.presented?.refusals.map((r) => r.reason), ["manasikhat_unsupported", "invalid_family"]);
   assert.equal(result.preview.presented?.rows.length, 0);
 });
+
+test("parseCase keeps a row's number, in the first estate and in a later one, and ignores a bad one", async () => {
+  const kase = await parsed({
+    ...LAYERED,
+    heirs: [{ ...LAYERED.heirs[0], number: 3 }, { ...LAYERED.heirs[1], number: 0 }, { ...LAYERED.heirs[2], number: "2" }],
+    deaths: [{ ...LAYERED.deaths[0], heirs: [{ ...LAYERED.deaths[0].heirs[0], number: 2 }, { ...LAYERED.deaths[0].heirs[2], number: 1 }] }],
+  });
+  assert.deepEqual(kase?.heirs.map((row) => row.number), [3, undefined, undefined]);
+  assert.deepEqual(kase?.deaths[0].heirs.map((row) => row.number), [2, 1], "a later layer's row is not dropped");
+});
+
+test("parseCase keeps a died-before person's number and ignores one that is invalid or on another status", async () => {
+  const before = { id: "p1", gender: "male", name: null, relationship: "son", status: "died_before_or_with", death_order: null };
+  const kase = await parsed({
+    ...LAYERED,
+    persons: [
+      { ...before, number: 2 },
+      { ...before, id: "p2", number: 0 },
+      { ...before, id: "p3", number: "1" },
+      { ...before, id: "p4", status: "alive", number: 1 },
+    ],
+  });
+  assert.deepEqual(kase?.persons?.map((p) => p.number), [2, undefined, undefined, undefined]);
+});

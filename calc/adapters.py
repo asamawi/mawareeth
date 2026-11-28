@@ -37,12 +37,14 @@ def family_from_session(case, names=True):
             people.setdefault(pid, {'id': pid, 'gender': row['gender'], 'name': (row.get('name') or None) if names else None,
                                     'relationship': row['relationship'] if order == 1 else None,
                                     'status': 'alive', 'death_order': None})
-            heirs.append({'person': pid, 'relationship': row['relationship']})
+            heirs.append({'person': pid, 'relationship': row['relationship'],
+                          **({'number': row['number']} if row.get('number') is not None else {})})
         estates.append({'order': order, 'deceased': 'root' if deceased is None else identity(deceased),
                         'heirs': heirs})
     for row in case.get('died_before') or ():
         people[row['id']] = {'id': row['id'], 'gender': row['gender'], 'name': (row.get('name') or None) if names else None,
-                             'relationship': row['relationship'], 'status': 'died_before_or_with', 'death_order': None}
+                             'relationship': row['relationship'], 'status': 'died_before_or_with', 'death_order': None,
+                             **({'number': row['number']} if row.get('number') is not None else {})}
     estate = case['deceased'].get('estate')
     currency = Currency('SAR', explicit=True) if estate is not None else None
     return parse_family({'version': 1, 'root': 'root', 'persons': list(people.values()),

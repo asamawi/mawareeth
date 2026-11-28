@@ -83,3 +83,43 @@ test("the web app's own code lists equal the shared vocabulary", () => {
   for (const gender of shared.genders) assert.ok(isGender(gender), gender);
   for (const other of ["other", "", "Male", null]) assert.ok(!isGender(other), String(other));
 });
+
+test("a family heir number is optional, a whole number from 1, and unique per relationship in an estate", () => {
+  const document = readJson("fixtures/family/numbered-heirs.json");
+  const withNumber = (number: unknown) => {
+    const copy = structuredClone(document);
+    copy.estates[0].heirs[0].number = number;
+    return copy;
+  };
+  for (const bad of [0, -1, 1.5, "2", null, true]) {
+    assert.throws(() => parseFamily(withNumber(bad)), (e: unknown) => e instanceof ContractError && e.code === "invalid_contract");
+  }
+  const repeated = structuredClone(document);
+  repeated.estates[1].heirs[1].number = 1;
+  repeated.estates[1].heirs[0].number = 1;
+  repeated.estates[1].heirs[0].relationship = "wife";
+  repeated.estates[1].heirs[1].relationship = "wife";
+  assert.throws(() => parseFamily(repeated), (e: unknown) => e instanceof ContractError && e.code === "invalid_contract");
+  assert.equal(parseFamily(document).estates[0].heirs[0].number, 2);
+});
+
+test("a died-before person's number is optional, a whole number from 1, refused on others and unique with the first estate", () => {
+  const document = readJson("fixtures/family/numbered-heirs.json");
+  const died = (doc: typeof document) => doc.persons.find((p: { status: string }) => p.status === "died_before_or_with");
+  const refused = (doc: unknown) => assert.throws(() => parseFamily(doc), (e: unknown) => e instanceof ContractError && e.code === "invalid_contract");
+  assert.equal(parseFamily(document).persons.find((p) => p.status === "died_before_or_with")?.number, 2);
+  for (const bad of [0, -1, 1.5, "2", null, true]) {
+    const copy = structuredClone(document);
+    died(copy).number = bad;
+    refused(copy);
+  }
+  const alive = structuredClone(document);
+  alive.persons.find((p: { status: string }) => p.status === "alive").number = 1;
+  refused(alive);
+  const clash = structuredClone(document);
+  died(clash).number = 1;
+  refused(clash);
+  const plain = structuredClone(document);
+  delete died(plain).number;
+  assert.equal(parseFamily(plain).persons.find((p) => p.status === "died_before_or_with")?.number, undefined);
+});

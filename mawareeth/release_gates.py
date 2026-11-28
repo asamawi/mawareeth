@@ -42,12 +42,12 @@ def snapshots():
     for path in root.glob("v2-*.json"):
         if not path.with_name("v1-" + path.name[3:]).exists():
             data = json.loads(path.read_text(encoding="utf-8"))
-            assert encode_v2(export_snapshot(decode(2, data, "id", "time"))) == data
+            assert encode_v2(export_snapshot(decode(2, data, "id", "time", backfill=False))) == data
     for path in root.glob("v1-*.json"):
         original = json.loads(path.read_text(encoding="utf-8"))
         encoded = encode_v2(original)
         assert encoded == json.loads(path.with_name("v2-" + path.name[3:]).read_text(encoding="utf-8"))
-        assert encode_v2(export_snapshot(decode(2, encoded, "id", "time"))) == encoded
+        assert encode_v2(export_snapshot(decode(2, encoded, "id", "time", backfill=False))) == encoded
         for version in READ_VERSIONS:
             decode(version, json.loads(path.with_name(f"v{version}-" + path.name[3:]).read_text(encoding="utf-8")), "id", "time")
 

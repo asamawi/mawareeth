@@ -7,6 +7,7 @@ import {
   type Heir,
   type HeirFields,
   type HeirOptions,
+  type Person,
 } from "../api/case.ts";
 
 export const MAX_NAME_LENGTH = 100;
@@ -220,14 +221,22 @@ export function templateParts(template: string): [string, string] {
 }
 
 /**
- * The position (from 1) of an unnamed heir among the unnamed heirs of the same relationship,
- * only when there is more than one, so identical labels can be told apart.
+ * The number of an unnamed heir among the unnamed heirs of the same relationship, only when there
+ * is more than one, so identical labels can be told apart. It is the server's stable number, so
+ * removing another heir does not relabel this one; when the group's numbers are not all valid and
+ * distinct, the position (from 1) is used for that group instead.
  */
-export function unnamedOrdinal(heirs: readonly Pick<Heir, "id" | "name" | "relationship">[], id: string): number | null {
+export function unnamedOrdinal(
+  heirs: readonly Pick<Heir, "id" | "name" | "relationship" | "number">[],
+  id: string,
+): number | null {
   const heir = heirs.find((item) => item.id === id);
   if (!heir || heir.name !== null) return null;
   const same = heirs.filter((item) => item.name === null && item.relationship === heir.relationship);
-  return same.length > 1 ? same.findIndex((item) => item.id === id) + 1 : null;
+  if (same.length < 2) return null;
+  const numbers = same.map((item) => item.number);
+  const stable = numbers.every((n) => typeof n === "number" && Number.isSafeInteger(n) && n >= 1) && new Set(numbers).size === same.length;
+  return stable ? (heir.number as number) : same.findIndex((item) => item.id === id) + 1;
 }
 
 /** An heir is shown by name, or by relationship (numbered when needed) when unnamed. */
@@ -244,9 +253,25 @@ export function heirLabel(
     : numbered.replace(/\{heir\}|\{n\}/g, (token) => token === "{heir}" ? label : String(ordinal));
 }
 
+/**
+ * The rows that share numbers with a layer's heirs: in the first layer, the died-before people join
+ * the living heirs (as the tree groups them). Only the living rows' labels are used by callers.
+ */
+export function numberingGroup<T extends Pick<Heir, "id" | "name" | "relationship" | "number">>(
+  heirs: readonly T[],
+  persons: readonly Person[] | undefined,
+  first: boolean,
+): readonly Pick<Heir, "id" | "name" | "relationship" | "number">[] {
+  if (!first) return heirs;
+  const before = (persons ?? []).filter(
+    (p) => p.status === "died_before_or_with" && p.relationship !== null && !heirs.some((h) => h.id === p.id),
+  );
+  return [...heirs, ...before.map((p) => ({ id: p.id, name: p.name, relationship: p.relationship as RelationshipId, ...(p.number === undefined ? {} : { number: p.number }) }))];
+}
+
 /** The label of every heir in a list, by id. */
 export function heirLabels(
-  heirs: readonly Heir[],
+  heirs: readonly Pick<Heir, "id" | "name" | "relationship" | "number">[],
   relationships: Record<string, string>,
   numbered: string,
 ): Record<string, string> {

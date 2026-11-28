@@ -46,9 +46,20 @@
     "relationship": "one of relationships[].id",
     "gender": "male | female (derived by server)",
     "name": "string | null",
+    "number": "integer >= 1: set when the row is created as the highest number in use for its layer and relationship, plus 1, so removing another heir never renumbers it; removing the highest-numbered heir frees its number for the next add. Kept through edits, Undo and save. In the first layer, died-before people share the numbering. Unnamed heirs are labelled by it",
     "same_as": "earliest row id (later layers only)",
     "edit_options": "HeirOptions — computed without this heir; same shape as heir_options",
     "link_candidates": "later-estate rows only: person ids this row could be linked to (same_as), server-decided"
+  },
+  "diedBefore": {
+    "id": "person id",
+    "relationship": "one of relationships[].id",
+    "gender": "male | female",
+    "name": "string | null",
+    "number": "integer >= 1, optional: shares the first layer's numbering with the living heirs of the same relationship; kept when the person is marked died-before and back"
+  },
+  "person": {
+    "number": "integer >= 1, only on persons whose status is died_before_or_with: the same number as the died_before entry, shared with the first layer's heirs of that relationship"
   },
   "relativeQuestion": {
     "id": "question id (person id for relative questions)",

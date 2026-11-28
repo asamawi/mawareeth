@@ -422,3 +422,28 @@ test("treeNeighbour walks the drawn tree: parent, first child, siblings, home an
   assert.equal(go("s", "home"), "root");
   assert.equal(go("w", "end"), "o");
 });
+
+test("the tree keeps each unnamed heir's number after another of its relationship is removed", () => {
+  const options = { blocked: [], invalid: {} };
+  const wife = (id: string, number: number) => ({ id, gender: "female" as const, name: null, relationship: "wife" as const, number, edit_options: options });
+  const labels = (heirs: Case["heirs"]) => treeDescription(messages.en.interview, estateModel({ ...base, heirs }, null, null)).people.map(p => p.label);
+  assert.deepEqual(labels([wife("a", 2), wife("b", 3)]), ["Wife 2", "Wife 3"]);
+  assert.deepEqual(labels([wife("b", 3)]), ["Wife"]);
+});
+
+test("the tree keeps unnamed heirs' numbers when the group mixes a died-before person with living heirs", () => {
+  const options = { blocked: [], invalid: {} };
+  const son = (id: string, number: number) => ({ id, gender: "male" as const, name: null, relationship: "son" as const, number, edit_options: options });
+  const before = { id: "b", gender: "male" as const, relationship: "son" as const, name: null, status: "died_before_or_with" as const, death_order: null, number: 2 };
+  const labels = (heirs: Case["heirs"], persons: NonNullable<Case["persons"]>) =>
+    treeDescription(messages.en.interview, estateModel({ ...base, heirs, persons }, null, null)).people.map(p => p.label);
+  // Sons 1, 2 (died before) and 3; son 1 was removed.
+  const shown = labels([son("c", 3)], [before]);
+  assert.equal(shown.length, 2);
+  assert.ok(shown.some(label => label.startsWith("Son 2")), shown.join("|"));
+  assert.ok(shown.some(label => label === "Son 3"), shown.join("|"));
+  // Without a stored number on the died-before person the group falls back to position.
+  const unnumbered = { ...before, number: undefined };
+  const fallback = labels([son("c", 3)], [unnumbered]);
+  assert.ok(fallback.every(label => !label.startsWith("Son 3")), fallback.join("|"));
+});

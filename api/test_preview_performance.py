@@ -119,8 +119,8 @@ class PreviewPerformanceTests(TransactionTestCase):
                 # A repeated husband cannot exist: the family is refused.
                 husband = next(r for r in case['heirs'] if r['relationship'] == 'wife')
                 yield f'{name} impossible', {
-                    **case, 'heirs': case['heirs'] + [{**husband, 'id': 'x1', 'relationship': 'father'},
-                                                      {**husband, 'id': 'x2', 'relationship': 'father'}]}
+                    **case, 'heirs': case['heirs'] + [{**husband, 'id': 'x1', 'relationship': 'father', 'number': 1},
+                                                      {**husband, 'id': 'x2', 'relationship': 'father', 'number': 2}]}
                 yield f'{name} jafari', {**case, 'madhab': 'jafari'}
             if name == 'two_later_deaths':
                 yield f'{name} hanafi', {**case, 'madhab': 'hanafi'}

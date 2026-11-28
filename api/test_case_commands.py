@@ -185,7 +185,7 @@ class HeirStatusTests(CommandBase):
         changed = self.edit(self.s1, status='died_before_or_with', name='S1').json()['case']
         self.assertNotIn(self.s1, [row['id'] for row in changed['heirs']])
         self.assertEqual(changed['died_before'], [
-            {'id': self.s1, 'relationship': 'son', 'name': 'S1', 'gender': 'male'}])
+            {'id': self.s1, 'relationship': 'son', 'name': 'S1', 'gender': 'male', 'number': 1}])
         renamed = self.edit(self.s1, name='Ali').json()['case']
         self.assertEqual(renamed['died_before'][0]['name'], 'Ali')
         self.assertEqual(renamed['edges'], [edge])

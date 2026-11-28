@@ -179,6 +179,8 @@ export type TreePerson = {
   id: string; personId: string; relationship: RelationshipId; gender: Gender;
   name: string | null; state: "normal" | "died_before" | "died_later" | "blocked";
   parentId: string | null;
+  /** The server's stable number among heirs of the same relationship, died-before people included. */
+  number?: number;
 };
 export type EstateModel = { people: TreePerson[]; placement: Placement };
 
@@ -191,11 +193,13 @@ export function estateModel(kase: Case, layerId: string | null, presented: Prese
     const personId = personOf(h);
     const person = kase.persons?.find(p => p.id === personId);
     return { id: h.id, personId, relationship: h.relationship, gender: h.gender, name: h.name,
+      ...(h.number === undefined ? {} : { number: h.number }),
       state: person?.status === "died_before_or_with" ? "died_before" : kase.deaths.some(d => d.heir_id === personId && d.heir_id !== layer.id) ? "died_later" : blocked.has(personId) ? "blocked" : "normal", parentId: null };
   });
   if (layer.id === null) for (const p of kase.persons ?? []) {
     if (p.status === "died_before_or_with" && p.relationship && !people.some(h => h.personId === p.id))
-      people.push({ id: p.id, personId: p.id, relationship: p.relationship, gender: p.gender, name: p.name, state: "died_before", parentId: null });
+      people.push({ id: p.id, personId: p.id, relationship: p.relationship, gender: p.gender, name: p.name,
+        ...(p.number === undefined ? {} : { number: p.number }), state: "died_before", parentId: null });
   }
   for (const edge of kase.edges ?? []) {
     const from = edge.from === layer.id ? "root" : edge.from;

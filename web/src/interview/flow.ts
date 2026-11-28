@@ -16,6 +16,7 @@ import type {
 import { EXPIRED, MAX_HEIRS, noHeirOptions } from "../api/case.ts";
 import {
   BLANK_HEIR,
+  numberingGroup,
   unnamedOrdinal,
   deceasedValues,
   firstInvalid,
@@ -913,7 +914,7 @@ export function revealOf(view: View): string | null {
 function announce(
   from: StartedView,
   kind: Announcement["kind"],
-  heirs: readonly Pick<Heir, "id" | "relationship" | "name">[],
+  heirs: readonly Pick<Heir, "id" | "relationship" | "name" | "number">[],
   heirId: string,
   panelCount?: number,
 ): Announcement | null {
@@ -934,6 +935,12 @@ function layerHeirs(kase: Case, layer: string | null): readonly Heir[] {
   return layerAt(kase, keepLayer(layer, kase)).heirs;
 }
 
+/** The rows an announcement numbers against: the layer's heirs, plus the first layer's died-before people. */
+function labelGroup(kase: Case, layer: string | null): readonly Pick<Heir, "id" | "relationship" | "name" | "number">[] {
+  const key = keepLayer(layer, kase);
+  return numberingGroup(layerAt(kase, key).heirs, kase.persons, key === null);
+}
+
 /** The view after the server stored an answer. */
 function saved(answer: Answer, kase: Case, deps: Deps): StartedView {
   const from = answer.from;
@@ -944,7 +951,7 @@ function saved(answer: Answer, kase: Case, deps: Deps): StartedView {
       if (answer.origin === "sheet") {
         // The sheet stays open on the person; the active estate does not change.
         const known = layerHeirs(kase, layer).find((heir) => heir.id === answer.rowId);
-        const note = announce(from, "laterDeath", layerHeirs(kase, layer), answer.rowId);
+        const note = announce(from, "laterDeath", labelGroup(kase, layer), answer.rowId);
         return settle(
           {
             ...base,
@@ -965,7 +972,7 @@ function saved(answer: Answer, kase: Case, deps: Deps): StartedView {
           ...base,
           layer: person === null ? layer : keepLayer(person, kase),
           formEpoch: from.formEpoch + 1,
-          announcement: announce(from, "deathMarked", layerHeirs(from.case, from.layer), answer.rowId),
+          announcement: announce(from, "deathMarked", labelGroup(from.case, from.layer), answer.rowId),
           focus: nextFocus(from, "relationship"),
         },
         deps,
@@ -977,7 +984,7 @@ function saved(answer: Answer, kase: Case, deps: Deps): StartedView {
         {
           ...base,
           formEpoch: from.editingHeir !== null ? from.formEpoch + 1 : from.formEpoch,
-          announcement: announce(from, "deathUnmarked", layerHeirs(from.case, from.layer), answer.rowId),
+          announcement: announce(from, "deathUnmarked", labelGroup(from.case, from.layer), answer.rowId),
           focus: nextFocus(from, `alsoDied:${answer.rowId}`),
         },
         deps,
@@ -1016,7 +1023,7 @@ function saved(answer: Answer, kase: Case, deps: Deps): StartedView {
             ...base,
             editingHeir: null,
             formEpoch: sheet ? from.formEpoch + 1 : from.formEpoch,
-            announcement: announce(from, "added", layerHeirs(kase, from.layer), added),
+            announcement: announce(from, "added", labelGroup(kase, from.layer), added),
             focus: nextFocus(from, added ? `card:${added}` : `addHere:${answer.values.relationship}`),
           },
           deps,
@@ -1030,7 +1037,7 @@ function saved(answer: Answer, kase: Case, deps: Deps): StartedView {
             ...base,
             editingHeir: from.editingHeir,
             opener: from.opener,
-            announcement: announce(from, "added", layerHeirs(kase, from.layer), added, answer.count ?? 1),
+            announcement: announce(from, "added", labelGroup(kase, from.layer), added, answer.count ?? 1),
             focus: nextFocus(from, `add:${answer.values.relationship}`),
           },
           deps,
@@ -1043,7 +1050,7 @@ function saved(answer: Answer, kase: Case, deps: Deps): StartedView {
         announcement: announce(
           from,
           "added",
-          layerHeirs(kase, from.layer),
+          labelGroup(kase, from.layer),
           layerHeirs(kase, from.layer).at(-1)?.id ?? "",
         ),
         focus: nextFocus(from, "relationship"),
