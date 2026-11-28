@@ -155,6 +155,19 @@ class CapacityTests(TransactionTestCase):
         self.assertEqual(result["autosave"]["school"]["saved"], 1)
         self.assertFalse(SavedCase.objects.exists())
 
+    def test_the_writer_holds_off_while_a_cascade_confirmation_is_read(self):
+        # Every two-later-deaths delete asks for confirmation first. The wait for the contention writer's
+        # write in flight is reading time: it is recorded on the probe and left out of the sample.
+        harness = Harness()
+        with patch("api.capacity.WORKLOADS", ()), patch("api.capacity.INTERVIEW_WORKLOADS", ("two_later_deaths",)),                 patch("api.capacity.TOTAL_BUDGET_MS", 100000):
+            result = harness.run(2, True, True)
+        probes = [a for sample in result["interview"]["two_later_deaths"]["delete"]["attempts"] for a in sample
+                  if a["outcome"] == "cascade_probe"]
+        self.assertEqual(len(probes), 2)
+        self.assertTrue(all(a["paused_ms"] >= 0 for a in probes))
+        self.assertFalse(harness.hold.is_set())
+        self.assertFalse(harness.contending)
+
     def test_a_setup_failure_says_where_it_failed(self):
         stderr = io.StringIO()
         with patch("api.capacity.Harness.run", side_effect=SetupError("no autosave landed")),                 patch("sys.stderr", stderr), self.assertRaises(SystemExit) as error:
