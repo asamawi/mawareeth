@@ -1624,6 +1624,59 @@ Background: Story 9.12 measured the Interview action mix with `capacity_check`. 
 **Then** `api.test_capacity`, `api.test_case_commands` and the Interview unit, Playwright (`e2e/interview.spec.ts`, `e2e/capacity-journey.spec.ts`) and live journey (`npm run test:e2e:live`) checks pass, with tests added for any new request or response shape
 **And** no user-facing text changes, and the manual gate rows (real phone over 4G, Arabic screen readers, 400% zoom, native ar/fr review) stay pending for the owner.
 
+### Story 9.16: Give two-later-death Interview actions headroom by shrinking what each one downloads
+
+As a family member entering a large family with two later deaths,
+I want each change to download only what the Interview needs,
+So that the Share preview stays fast on a phone, and a release is not blocked by a deploy gate that passes or fails on noise.
+
+Background: production deploys of the Epic 10–11 release (2026-11-28) put the two-later-deaths Interview actions at the edge of the 1000 ms p95 budget. Over two runs on the same commit:
+- add was 920 and 984 ms;
+- bulk_add was 999 and 935 ms;
+- delete was 1034 and 1027 ms;
+- drop was 1009 and 891 ms;
+- edit was 999 and 951 ms;
+- undo was 1015 and 917 ms.
+
+Every other action stayed under 865 ms. Two-later-deaths had this little headroom already after #115: p95 858–998 ms (`deferred-work.md`, perf two-later-death preview entry).
+
+The capacity harness has since been brought in line with what a browser does:
+- the autosave worker is paced at one attempt a second;
+- the contention writer holds off while a cascade confirmation is read;
+- the cascade confirmation 409 no longer carries the Undo snapshot.
+
+That fixed the gate, but not the margin. The remaining cost is bytes, measured gzipped as the gate counts them:
+
+| response | two-later-deaths | `compare` |
+|---|---|---|
+| preview | 15.8 KB | 5.3 KB |
+| write | 8.3 KB | 2.8 KB |
+
+The gate models a 1600 kbps download, so the preview difference alone is about 50 ms per action. The preview's server time is also about twice `compare`'s on production: 125 ms against 61 ms. Option (a) from that entry, solving the four Schools once, was declined on 2026-11-26 for legal-correctness risk. This story is option (b).
+
+**Acceptance Criteria:**
+
+**Given** the two-later-deaths Interview Case in `capacity_check`, with the contention writer and the autosave worker running
+**When** `capacity_check --enforce-interview --samples 20` runs three times in a row locally with `SNAPSHOT_WRITE_VERSION=2`
+**Then** the two-later-deaths preview response is at most 8 KB gzipped
+**And** every two-later-deaths action's p95 is at least 80 ms lower than on this story's baseline commit, in each run
+**And** the network, device and render constants, the sample count and the 1000 ms budget stay as they are (NFR-3, AD-27).
+
+**Given** the preview response for any Case
+**When** the browser renders the Share preview, Full results, the shared and received views, and the PDF
+**Then** each renders exactly what it rendered before (the same rows, school line, refusals, rounding, unallocated line and later-estate tables)
+**And** whatever is left out is something no consumer reads, or something a consumer can get from data it already holds (for example the legacy body beside `presented`, or per-estate evidence that only Full results reads).
+
+**Given** a change to the preview or write response shape
+**When** it ships
+**Then** the PresentedResult contract version, `contracts/fixtures`, the fixture lock and both parsers change together, and the cross-story contract review covers every consumer (`web/src/api/case.ts`, `web/src/interview/preview.ts`, `api/capacity.py`, `mawareeth/release_gates.py`)
+**And** a tab still running the previous bundle shows its existing preview error and Retry, never wrong numbers.
+
+**Given** the existing tests
+**When** the story is complete
+**Then** `api.test_capacity`, `api.test_case_commands`, `api.test_preview_performance`, `presentation`, the web unit tests and the Playwright `interview`, `results`, `shared` and `capacity-journey` specs pass, with tests added for the new shape
+**And** the next production deploy's gate is recorded in `epic-9-gate-evidence.md` with its two-later-deaths p95s, and there is no user-facing text change.
+
 ## Epic 10: Named Saved cases that open directly
 
 Registered users open a Saved case from *My cases* straight into the Interview with its family loaded, and name or rename it.
