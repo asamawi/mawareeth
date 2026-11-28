@@ -38,6 +38,10 @@ marker = secrets.token_hex(24)
 # The autosave worker runs beside the writers for this long, then gets this long after they stop to land a save.
 AUTOSAVE_WINDOW_S = 30
 AUTOSAVE_SETTLE_S = 15
+# One autosave a second, as an Interview tab sends at most (web/src/interview/autosave.ts DEBOUNCE_MS = 1000).
+# At 20 ms the worker held the case lock and the harness's one Python process about 20 times a second,
+# which no browser does, and the production gate of 2026-11-28 measured that load, not the release.
+AUTOSAVE_PACE_S = 1.0
 
 
 class SetupError(Exception):
@@ -271,7 +275,7 @@ class Harness:
                     # Beside the writers for the window, or until asked to stop once a save landed.
                     while time.monotonic() < deadline and not (stop.is_set() and result["saved"]):
                         attempt()
-                        stop.wait(.02)
+                        stop.wait(AUTOSAVE_PACE_S)
                     # On a slow host every attempt in the window can read a revision the writers have
                     # already replaced. Once they stop, one save still proves the write path (the first
                     # production run of this check, 2026-11-28, failed here with no save).
