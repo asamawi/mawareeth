@@ -10,6 +10,7 @@ import { locales, type Locale, type Messages } from "@/i18n/messages";
 import { authLinks, pathForLocale, casesPath } from "@/i18n/paths";
 import { autosave } from "@/interview/autosave";
 
+import { BrandLogo } from "./brand-logo";
 import { useAuthState } from "./use-session";
 import { buttonClass } from "./interview/form-bits";
 
@@ -60,8 +61,9 @@ export function SiteNav({ locale, nav }: { locale: Locale; nav: Messages["nav"] 
       <div className="flex flex-wrap items-center gap-4">
         {/* prefetch is off on every Link: the static export lays its prefetch files out in
             nested folders, so each prefetch would be a wasted request ending in a Django 404. */}
-        <Link href={`/${locale}/`} prefetch={false} className={`${linkClass} font-semibold`}>
-          {nav.home}
+        <Link href={`/${locale}/`} prefetch={false} className={`${linkClass} inline-flex items-center`}>
+          <BrandLogo script={locale === "ar" ? "arabic" : "latin"} className="h-10 w-auto" />
+          <span className="sr-only">{nav.home}</span>
         </Link>
         <Link href={`/${locale}/interview/`} prefetch={false} className={linkClass}>
           {nav.interview}
