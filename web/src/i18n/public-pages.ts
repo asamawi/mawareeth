@@ -873,7 +873,7 @@ export const publicText: Record<Locale, PublicPageText> = {
       "metaDescription": "Mawareeth is a free, open-source, non-profit Islamic inheritance calculator, online since 2008. Learn what it does, what it does not do and how to contribute.",
       "history": [
         "Mawareeth.com was first launched in 2008, when there was a clear and strong need for inheritance distribution software that produces calculation reports in line with inheritance law and court requirements.",
-        "Mawareeth.com was started to make inheritance learning easier and help people do their own calculations without the need of lawyers saving people time and money.",
+        "Mawareeth.com was started to make inheritance learning easier and help people do their own calculations, saving them time and money.",
         "Today Mawareeth guides you through a case step by step, compares the four Sunni schools and explains every share."
       ],
       "todayHeading": "What Mawareeth does today",
