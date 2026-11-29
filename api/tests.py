@@ -1535,6 +1535,33 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
                     self.assertTrue(presented['refusals'])
         self.assertEqual(seen, {'answer', 'refused', 'selection_required'})
 
+    def test_legacy_agreement_matches_the_presented_comparison_outcome(self):
+        from django.utils import translation
+        from api import preview
+        seen = set()
+        for fixture in PREVIEW_FIXTURES:
+            case = fixture['case']
+            if case.get('madhab') is not None:
+                continue
+            with self.subTest(fixture['title']), translation.override('en'):
+                body = preview.preview(case)
+                if body['status'] == 'not_ready':
+                    continue
+                agreed = body.get('agreement') == 'all'
+                self.assertEqual(agreed, body['presented']['comparison_outcome'] == 'agreement')
+                if agreed:
+                    seen.add('agreement')
+                if not (agreed or body['status'] == 'choose_school'):
+                    continue
+                for school in schools.SUNNI:
+                    chosen = preview.preview({**case, 'madhab': school})
+                    if chosen['presented']['state'] != 'answer':
+                        continue  # a refusing School has no comparison outcome
+                    outcome = chosen['presented']['comparison_outcome']
+                    self.assertEqual(outcome, 'agreement' if agreed else 'difference', school)
+                    seen.add('chosen_agreement' if agreed else 'chosen_difference')
+        self.assertEqual(seen, {'agreement', 'chosen_agreement', 'chosen_difference'})
+
     def test_presented_text_follows_the_asked_language_and_the_table_is_labelled(self):
         from django.utils import translation
         from api import preview

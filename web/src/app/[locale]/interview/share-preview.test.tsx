@@ -11,7 +11,7 @@ import { messages } from "@/i18n/messages";
 import { installDom, teardownDom } from "@/test/dom";
 import { previewFixture, previewFixtures as allFixtures } from "@/test/preview-fixtures";
 import { setObstruction } from "@/interview/obstruction";
-import type { PreviewContent, SharePreviewView } from "./share-preview";
+import { refusedContent, type PreviewContent, type SharePreviewView } from "./share-preview";
 
 let dom: Window;
 before(() => { dom = installDom("http://localhost/en/interview/"); });
@@ -491,6 +491,16 @@ test("a refusal by every School lists each distinct refusal and no shares", asyn
     assert.ok(!shown.includes("Because."));
     assert.equal(node.querySelector("ul"), null);
   } finally { await done(); }
+});
+
+test("one served refusal shows its served text, and the catalog sentence is the fallback", () => {
+  const reasons = en.previewReasons;
+  const served = { reason: "invalid_family", presented: { refusals: [{ text: "Served sentence." }] } };
+  assert.deepEqual(refusedContent(served, reasons), { kind: "refused", reason: reasons.invalid_family, refusals: ["Served sentence."] });
+  assert.deepEqual(refusedContent({ reason: "invalid_family" }, reasons), { kind: "refused", reason: reasons.invalid_family });
+  assert.deepEqual(refusedContent({ reason: "invalid_family", presented: { refusals: [] } }, reasons), { kind: "refused", reason: reasons.invalid_family });
+  const two = { reason: "invalid_family", presented: { refusals: [{ text: "A." }, { text: "B." }, { text: "A." }] } };
+  assert.deepEqual(refusedContent(two, reasons).refusals, ["A.", "B."]);
 });
 
 // ---- Story 11.4: compact landscape ----

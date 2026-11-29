@@ -18,7 +18,7 @@ export type ResultsState =
   | { kind: "incomplete" }
   /** The case is complete and its preview is still on its way. */
   | { kind: "loading" }
-  /** `refusals` holds each distinct presented refusal text when the Schools refused for different reasons. */
+  /** `refusals` holds each distinct presented refusal text, served by the API; the catalog sentence for `reason` is the fallback when there is none. */
   | { kind: "unavailable"; reason: string; refusals?: string[] }
   /** No school is chosen and the schools differ: the visitor must choose before the results. */
   | { kind: "choose_school"; preview: ChoosePreview }
@@ -38,7 +38,7 @@ export function resultsState(kase: Case | null, outcome: PreviewResult | null): 
   if (preview.status === "available") return { kind: "available", preview };
   if (preview.status === "unavailable") {
     const refusals = [...new Set((preview.presented?.refusals ?? []).map((refusal) => refusal.text))];
-    return refusals.length > 1 ? { kind: "unavailable", reason: preview.reason, refusals } : { kind: "unavailable", reason: preview.reason };
+    return refusals.length > 0 ? { kind: "unavailable", reason: preview.reason, refusals } : { kind: "unavailable", reason: preview.reason };
   }
   if (preview.status === "choose_school") return { kind: "choose_school", preview };
   // A "not ready" answer for a case this tab holds ready means the family changed.

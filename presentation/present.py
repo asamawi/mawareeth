@@ -180,7 +180,10 @@ def present(out, basis, locale, currency):
         else:
             state, result, table = 'answer', evaluation.result, evaluation.table
             shown['school_line'] = {'code': 'school', 'text': i18n.term(f'school.{school}', fmt.locale)}
-            if basis.basis.kind == 'school' and school in codes.SUNNI_SCHOOLS and len(out.evaluations) == len(codes.SUNNI_SCHOOLS):
+            if basis.basis.kind == 'school' and school in codes.SUNNI_SCHOOLS:
+                if len(out.evaluations) != len(codes.SUNNI_SCHOOLS):
+                    raise PresentationError('incomplete_comparison',
+                                            'a Sunni School answer needs all four Schools to be compared')
                 outcome = compare(out).outcome
                 shown['comparison_outcome'] = outcome
                 if outcome == 'agreement':

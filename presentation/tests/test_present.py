@@ -482,6 +482,19 @@ class SchoolBasisComparisonTests(unittest.TestCase):
         r = self.school(family(MALIKIYYA), 'hanbali')
         self.assertEqual((r.state, r.comparison_outcome, r.school_line['code']), ('answer', 'difference', 'school'))
 
+    def test_a_sunni_school_answer_without_all_four_evaluations_is_refused_loudly(self):
+        fam = family(['wife', 'mother', 'daughter'], 100000)
+        resolved = c.resolve_basis({'kind': 'school', 'school': 'hanbali'}, {})
+        out = p.outcome(fam, resolved)
+        with self.assertRaises(p.PresentationError) as raised:
+            p.present(p.Outcome(fam, out.evaluations[:1]), resolved, 'en', None)
+        self.assertEqual(raised.exception.code, 'incomplete_comparison')
+        # A refused School needs no comparison: one evaluation, no outcome.
+        refused_basis = c.resolve_basis({'kind': 'school', 'school': 'maliki'}, {})
+        refused = p.outcome(family(MALIKIYYA), refused_basis)
+        shown = p.present(p.Outcome(refused.family, refused.evaluations[:1]), refused_basis, 'en', None)
+        self.assertEqual((shown.state, shown.comparison_outcome), ('refused', None))
+
     def test_selected_school_refusing_has_no_comparison(self):
         r = self.school(family(MALIKIYYA), 'maliki')
         self.assertEqual((r.state, r.comparison_outcome, r.rows), ('refused', None, ()))
@@ -495,7 +508,10 @@ class SchoolBasisComparisonTests(unittest.TestCase):
                     full_out = p.outcome(fam, resolved)
                     self.assertEqual(full_out.evaluations[0][0], school)
                     full = p.present(full_out, resolved, 'en', None)
-                    single = p.present(p.Outcome(fam, full_out.evaluations[:1]), resolved, 'en', None)
+                    # The Country Basis evaluates the one School and never compares.
+                    country = c.resolve_basis({'kind': 'country', 'preset_id': 'sa', 'preset_version': '2026-01-01'},
+                                              {('sa', '2026-01-01'): school})
+                    single = p.present(p.outcome(fam, country), country, 'en', None)
                     self.assertEqual((full.rows, full.rounding, full.unallocated, full.table, full.evidence),
                                      (single.rows, single.rounding, single.unallocated, single.table, single.evidence))
 

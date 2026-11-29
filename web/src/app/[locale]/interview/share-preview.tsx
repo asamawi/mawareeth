@@ -61,6 +61,22 @@ export type SharePreviewView = {
 };
 
 /**
+ * The refused content: each distinct served refusal text, with the catalog sentence for the reason as the
+ * fallback when the answer carries none. A code with no sentence shows the generic text alone.
+ */
+export function refusedContent(
+  preview: { reason: string; presented?: { refusals: { text: string }[] } },
+  reasons: Messages["interview"]["previewReasons"],
+): Extract<PreviewContent, { kind: "refused" }> {
+  const refusals = [...new Set((preview.presented?.refusals ?? []).map((refusal) => refusal.text))];
+  return {
+    kind: "refused",
+    reason: (reasons as Record<string, string | undefined>)[preview.reason] ?? null,
+    ...(refusals.length > 0 ? { refusals } : {}),
+  };
+}
+
+/**
  * The lifecycle of the shares of the saved case under its school, as the engine gives them. It asks
  * once after each saved change that matters to a share, and yields a result only while it matches the
  * current case; until then it is waiting. It never moves focus and blocks nothing.
@@ -199,13 +215,7 @@ export function useSharePreview({
   } else if (outcome.kind === "preview" && preview?.status === "choose_school") {
     content = { kind: "choose", preview, labels };
   } else if (outcome.kind === "preview" && preview?.status === "unavailable") {
-    // A code with no sentence shows the generic text alone.
-    const refusals = [...new Set((preview.presented?.refusals ?? []).map((refusal) => refusal.text))];
-    content = {
-      kind: "refused",
-      reason: (messages.previewReasons as Record<string, string | undefined>)[preview.reason] ?? null,
-      ...(refusals.length > 1 ? { refusals } : {}),
-    };
+    content = refusedContent(preview, messages.previewReasons);
   } else if (outcome.kind === "preview") {
     // Not reachable: a "not ready" answer is reconciled into "replaced" before it is stored.
     content = { kind: "prompt", layered: false };

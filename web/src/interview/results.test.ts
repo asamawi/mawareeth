@@ -11,6 +11,8 @@ const by = (title: string) => {
   const kase = { ...fixture.case, heir_options: { blocked: [], invalid: {} }, deaths: fixture.case.deaths ?? [] };
   return { kase, preview: parsePreview(fixture.response) as Preview };
 };
+/** The distinct refusal texts the API served with a preview. */
+const servedTexts = (preview: Preview) => "presented" in preview ? preview.presented?.refusals.map((refusal) => refusal.text) : undefined;
 const settle = (kase: Case, preview: Preview) =>
   reconcile(previewKey(kase), kase.id, { kind: "preview", preview });
 
@@ -32,6 +34,7 @@ test("failures map to their own state and unsupported keeps its reason", () => {
   assert.deepEqual(resultsState(refused.kase, settle(refused.kase, refused.preview)), {
     kind: "unavailable",
     reason: "school_not_supported",
+    refusals: servedTexts(refused.preview),
   });
   // A "not ready" answer for a ready case means the family changed.
   assert.deepEqual(resultsState(kase, { kind: "preview", preview: { status: "not_ready" } }), {
@@ -168,9 +171,20 @@ test("all four Schools refusing for different reasons shows every distinct prese
     { from: "interview", key: "previewUnavailable" },
     ...state.refusals!.map((text) => ({ from: "text", text })),
   ]);
-  // One reason keeps today's single-sentence presentation.
+  // One served refusal shows its served text.
   const single = by("Impossible family");
-  assert.deepEqual(resultsState(single.kase, { kind: "preview", preview: single.preview }), { kind: "unavailable", reason: "invalid_family" });
+  const served1 = servedTexts(single.preview);
+  assert.equal(served1?.length, 1);
+  const one = resultsState(single.kase, { kind: "preview", preview: single.preview });
+  assert.deepEqual(one, { kind: "unavailable", reason: "invalid_family", refusals: served1 });
+  assert.ok(one.kind === "unavailable");
+  assert.deepEqual(presentationOf(one).texts, [
+    { from: "interview", key: "previewUnavailable" },
+    { from: "text", text: served1![0] },
+  ]);
+  // Without a served presentation the catalog sentence for the reason is the fallback.
+  const bare = { ...single.preview, presented: undefined } as unknown as Preview;
+  assert.deepEqual(resultsState(single.kase, { kind: "preview", preview: bare }), { kind: "unavailable", reason: "invalid_family" });
 });
 
 test("resultEntries returns the served rounding text, or null at zero", () => {
