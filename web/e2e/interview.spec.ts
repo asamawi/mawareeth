@@ -2849,9 +2849,7 @@ test.describe("Story 11.4: summary controls at narrow widths and high zoom", () 
   }
 
   for (const locale of ["en", "ar"] as const) {
-    // fixme: in the full chromium run the smooth focus scroll stops short and leaves the focused last row
-    // off-screen (en, 2 of 2 full runs; 20/20 alone). See deferred-work.md, "Epic 11 follow-up review".
-    test.fixme(`in normal motion, tabbing from the top to the last Heirs row scrolls it clear of the floating toast and the bar in ${locale}`, async ({ page, api }) => {
+    test(`in normal motion, tabbing from the top to the last Heirs row scrolls it clear of the floating toast and the bar in ${locale}`, async ({ page, api }) => {
       // Follow-up review of story 11.4: the test above turns smooth scrolling off and scrolls the row into view
       // first, so the smooth focus scroll itself was never exercised.
       await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -2880,6 +2878,32 @@ test.describe("Story 11.4: summary controls at narrow widths and high zoom", () 
       await expect(toast).toHaveAttribute("data-toast-placement", "float");
     });
   }
+
+  for (const moved of [true, false]) test(moved ? "a late add-heir reveal does not scroll the page once focus has moved to a Heirs row" : "a late add-heir reveal scrolls the page when focus has stayed where the add left it (control)", async ({ page, api }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.setViewportSize({ width: 375, height: 800 });
+    const kase = start();
+    await open(page, api, "en", kase);
+    // No card transition can end, and the reveal's 350 ms timer is held, so the test decides when it fires.
+    await page.addStyleTag({ content: "[data-node] { transition: none !important; }" });
+    await page.evaluate(() => {
+      const w = window as unknown as { held: Array<() => void>; pageScrolls: number };
+      w.held = []; w.pageScrolls = 0;
+      const set = window.setTimeout.bind(window);
+      window.setTimeout = ((fn: TimerHandler, ms?: number, ...args: unknown[]) => {
+        if (ms === 350 && typeof fn === "function") { w.held.push(fn as () => void); return 0; }
+        return set(fn, ms, ...args);
+      }) as typeof window.setTimeout;
+      const original = Element.prototype.scrollIntoView;
+      Element.prototype.scrollIntoView = function (this: Element, ...args: []) { if (this.hasAttribute("data-tree")) w.pageScrolls += 1; return original.apply(this, args); };
+    });
+    api.set({ getPreview: json(200, agree.response), postHeir: json(201, { case: added(kase) }) });
+    await page.locator('[data-focus="add:son"]').click();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { held: unknown[] }).held.length)).toBe(1);
+    if (moved) await page.locator('ul[aria-label] [data-focus^="editHeir:"]').last().focus();
+    await page.evaluate(() => (window as unknown as { held: Array<() => void> }).held[0]());
+    expect(await page.evaluate(() => (window as unknown as { pageScrolls: number }).pageScrolls)).toBe(moved ? 0 : 1);
+  });
 
   test("too tall at 320x400 with text spacing: the in-flow opener replaces the bar, the toast stays in the flow and the padding is the toast", async ({ page, api }) => {
     await page.setViewportSize({ width: 320, height: 400 });
