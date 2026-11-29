@@ -6,14 +6,21 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import {
+  COPY_REVIEW_FILE,
+  COPY_REVIEW_VIEW_FILE,
   GENERATED_FILE,
   MESSAGES_FILE,
   PUBLIC_PAGES_FILE,
   catalogFile,
+  copyReviewDriftErrors,
   driftErrors,
+  flatten,
   generateModule,
   poFile,
+  poTexts,
+  renderCopyReview,
   validateCatalogs,
+  validateCopyReview,
   validatePo,
   validateRegistry,
   validateTrees,
@@ -78,4 +85,30 @@ for (const { code, published } of registry.locales) {
 }
 errors.push(...validatePo(po, registry));
 if (errors.length) fail(errors);
+
+// The keyed checklist of general-copy review outcomes, and the owner's markdown view of it.
+let copyReview;
+try {
+  copyReview = JSON.parse(read("i18n", "copy-review.json"));
+} catch (error) {
+  fail([`${COPY_REVIEW_FILE}: -: cannot read the checklist (${error.message})`]);
+}
+const sources = { messages: {}, public: {}, po: {}, catalogs: {} };
+for (const { code, published } of registry.locales) {
+  if (!published) continue;
+  sources.messages[code] = flatten(messages[code]);
+  sources.public[code] = flatten(publicText[code]);
+  sources.po[code] = poTexts(po[code]);
+  sources.catalogs[code] = catalogs[code].terms;
+}
+errors.push(...validateCopyReview(copyReview, sources));
+if (errors.length) fail(errors);
+const view = renderCopyReview(copyReview, sources);
+const viewPath = join(root, COPY_REVIEW_VIEW_FILE);
+if (write) {
+  writeFileSync(viewPath, view, "utf8");
+} else {
+  const drift = copyReviewDriftErrors(existsSync(viewPath) ? readFileSync(viewPath, "utf8") : null, view);
+  if (drift.length) fail(drift);
+}
 console.log(`i18n ok: ${registry.locales.filter((l) => l.published).map((l) => l.code).join(", ")}`);

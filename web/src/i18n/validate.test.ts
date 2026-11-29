@@ -2,16 +2,26 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  REQUIRED_TOPICS,
+  copyReviewDriftErrors,
+  copySha,
   driftErrors,
   generateModule,
   parsePo,
+  renderCopyReview,
   requiredKeys,
+  resolveCopy,
+  textSha,
   validateCatalogs,
+  validateCopyReview,
   validatePo,
   validateRegistry,
   validateTrees,
   type Catalog,
   type Codes,
+  type CopyEntry,
+  type CopyReview,
+  type CopySources,
   type Registry,
 } from "./validate.ts";
 
@@ -204,4 +214,199 @@ test("every locale requires a three-letter uppercase default currency", () => {
     assert.ok(validateRegistry(bad, ["ar", "en", "fr"]).includes("i18n/locales.json: ar: field default_currency must be a currency code"));
   }
   assert.ok(generateModule(registry(), catalogs()).includes('defaultCurrency: "USD"'));
+});
+
+// ---------------------------------------------------------------------------------------------
+// The keyed copy-review checklist
+
+const F = "i18n/copy-review.json";
+const maps = (ar: Record<string, string>, en: Record<string, string> = ar, fr: Record<string, string> = ar) => ({
+  ar: new Map(Object.entries(ar)),
+  en: new Map(Object.entries(en)),
+  fr: new Map(Object.entries(fr)),
+});
+function copySources(): CopySources {
+  return {
+    messages: maps({ "interview.heading": "ar heading", "interview.a.one": "ar one", "interview.a.two": "ar two" }),
+    public: maps({ "terms.title": "terms" }),
+    po: maps({ Cancel: "cancel" }),
+    catalogs: {
+      ar: { "notice.disclaimer": { text: "ar note", review: "pending" } },
+      en: { "notice.disclaimer": { text: "en note", review: "pending" } },
+      fr: { "notice.disclaimer": { text: "fr note", review: "pending" } },
+    },
+  };
+}
+const pending = { owner: "pending", native: "pending" };
+const blank = () => ({ ar: { ...pending }, fr: { ...pending } });
+const ref = ["deferred-work.md: Some section — Native review of the new text"];
+// Not-built fillers give every required topic an entry, so a test sees only its own error.
+function topicFillers(): CopyEntry[] {
+  return REQUIRED_TOPICS.map((topic) => ({ key: `po:filler ${topic}`, status: "not-built" as const, topics: [topic], evidence: "no key yet", backlog: ref }));
+}
+function checklist(...entries: CopyEntry[]): CopyReview {
+  return { schema_version: 1, entries: [...entries, ...topicFillers()] };
+}
+const active = (key: string, extra: Partial<CopyEntry> = {}): CopyEntry => ({ key, consumer: "A page", backlog: ref, topics: [], review: blank(), ...extra });
+const run = (review: CopyReview, sources = copySources()) => validateCopyReview(review, sources);
+const ownerState = (sha: string, extra: Record<string, unknown> = {}) => ({ owner: "owner-reviewed", native: "pending", by: "owner", on: "2026-11-01", sha, ...extra });
+
+test("a clean checklist has no errors", () => {
+  assert.deepEqual(run(checklist(active("messages:interview.heading"), active("po:Cancel"), active("catalog:notice.disclaimer"), active("public:terms"))), []);
+});
+
+test("an active key that does not resolve names the key", () => {
+  assert.deepEqual(run(checklist(active("messages:interview.gone"))), [
+    `${F}: ar: key messages:interview.gone does not resolve`,
+    `${F}: fr: key messages:interview.gone does not resolve`,
+  ]);
+});
+
+test("a subtree key covers every leaf under it, and a prefix of a word is not a subtree", () => {
+  const sources = copySources();
+  assert.equal(resolveCopy("messages:interview.a", "ar", sources)?.leaves.length, 2);
+  assert.equal(resolveCopy("messages:interview.hea", "ar", sources), null);
+  assert.equal(resolveCopy("messages:interview.heading", "ar", sources)?.exact, true);
+});
+
+test("an obsolete key that still resolves is not obsolete", () => {
+  const stale: CopyEntry = { key: "messages:interview.heading", status: "obsolete", evidence: "grep", backlog: ref };
+  assert.ok(run(checklist(stale)).includes(`${F}: ar: key messages:interview.heading is still present, so it is not obsolete`));
+  const gone: CopyEntry = { key: "messages:interview.gone", status: "obsolete", evidence: "grep", backlog: ref };
+  assert.deepEqual(run(checklist(gone)), []);
+});
+
+test("an obsolete or not-built entry needs evidence", () => {
+  for (const status of ["obsolete", "not-built"] as const) {
+    const entry = { key: "messages:interview.gone", status, backlog: ref, topics: [] } as CopyEntry;
+    assert.ok(run(checklist(entry)).includes(`${F}: -: key messages:interview.gone: a ${status} entry needs evidence`));
+  }
+});
+
+test("a moved_from key must not resolve", () => {
+  assert.ok(run(checklist(active("po:Cancel", { moved_from: "messages:interview.heading" }))).includes(`${F}: ar: key po:Cancel: moved_from messages:interview.heading still resolves`));
+  assert.deepEqual(run(checklist(active("po:Cancel", { moved_from: "messages:landing" }))), []);
+});
+
+test("duplicate keys are rejected", () => {
+  assert.ok(run(checklist(active("po:Cancel"), active("po:Cancel"))).includes(`${F}: -: duplicate key po:Cancel`));
+});
+
+test("text changed after owner review needs renewed owner review", () => {
+  const sources = copySources();
+  const sha = copySha(resolveCopy("messages:interview.heading", "ar", sources)!);
+  const reviewed = checklist(active("messages:interview.heading", { review: { ar: ownerState(sha), fr: { ...pending } } }));
+  assert.deepEqual(run(reviewed, sources), []);
+  sources.messages.ar.set("interview.heading", "changed");
+  assert.deepEqual(run(reviewed, sources), [`${F}: ar: key messages:interview.heading: changed since owner review on 2026-11-01: needs renewed owner review`]);
+});
+
+test("text changed after native review needs renewed native review", () => {
+  const sources = copySources();
+  const state = { owner: "pending", native: "native-reviewed", by: "Layla", on: "2026-11-02", sha: textSha(["ar heading"]) };
+  const reviewed = checklist(active("messages:interview.heading", { review: { ar: state, fr: { ...pending } } }));
+  assert.deepEqual(run(reviewed, sources), []);
+  sources.messages.ar.set("interview.heading", "changed");
+  assert.deepEqual(run(reviewed, sources), [`${F}: ar: key messages:interview.heading: changed since native review on 2026-11-02: needs renewed native review`]);
+});
+
+test("a subtree hash covers the sorted path and text lines", () => {
+  const sources = copySources();
+  const resolved = resolveCopy("messages:interview.a", "ar", sources)!;
+  assert.equal(copySha(resolved), textSha(["interview.a.one\tar one", "interview.a.two\tar two"]));
+  sources.messages.ar.set("interview.a.two", "edited");
+  assert.notEqual(copySha(resolveCopy("messages:interview.a", "ar", sources)!), copySha(resolved));
+});
+
+test("an owner review by anyone but the owner, or without a date or hash, is an error", () => {
+  const sha = copySha(resolveCopy("po:Cancel", "ar", copySources())!);
+  const withState = (state: Record<string, unknown>) => checklist(active("po:Cancel", { review: { ar: state as never, fr: { ...pending } } }));
+  assert.ok(run(withState(ownerState(sha, { by: "ai" }))).includes(`${F}: ar: key po:Cancel: owner review needs by "owner"`));
+  assert.ok(run(withState(ownerState(sha, { on: undefined }))).includes(`${F}: ar: key po:Cancel: owner review needs a real date on, not after today`));
+  assert.ok(run(withState(ownerState(sha, { sha: undefined }))).includes(`${F}: ar: key po:Cancel: owner review needs the sha of the reviewed text`));
+});
+
+test("a catalog term reviewed in the catalog needs an owner-reviewed entry with a matching sha", () => {
+  const sources = copySources();
+  sources.catalogs.ar["notice.disclaimer"].review = "reviewed";
+  const missing = `${F}: ar: catalog term notice.disclaimer is reviewed in i18n/terms/ar.json but has no owner-reviewed checklist entry with a matching sha`;
+  assert.deepEqual(run(checklist(active("catalog:notice.disclaimer")), sources), [missing]);
+  const sha = copySha(resolveCopy("catalog:notice.disclaimer", "ar", sources)!);
+  assert.deepEqual(run(checklist(active("catalog:notice.disclaimer", { review: { ar: ownerState(sha), fr: { ...pending } } })), sources), []);
+  const stale = active("catalog:notice.disclaimer", { review: { ar: ownerState("0".repeat(64)), fr: { ...pending } } });
+  assert.ok(run(checklist(stale), sources).includes(missing));
+});
+
+test("an entry cannot claim owner-reviewed while the catalog term is pending", () => {
+  const sources = copySources();
+  const sha = copySha(resolveCopy("catalog:notice.disclaimer", "ar", sources)!);
+  const claim = active("catalog:notice.disclaimer", { review: { ar: ownerState(sha), fr: { ...pending } } });
+  assert.deepEqual(run(checklist(claim), sources), [`${F}: ar: key catalog:notice.disclaimer: checklist says owner-reviewed but the term is pending in i18n/terms/ar.json`]);
+});
+
+test("a missing required topic is named", () => {
+  const review = checklist(active("po:Cancel"));
+  review.entries = review.entries.filter((entry) => !(entry.topics ?? []).includes("undo"));
+  assert.deepEqual(run(review), [`${F}: -: missing topic undo`]);
+});
+
+test("a proof, refusal or fiqh entry needs follow_up story-12.3", () => {
+  for (const topic of ["proof", "refusal", "fiqh"]) {
+    assert.ok(run(checklist(active("po:Cancel", { topics: [topic] }))).includes(`${F}: -: key po:Cancel: topic ${topic} needs follow_up "story-12.3"`));
+    assert.deepEqual(run(checklist(active("po:Cancel", { topics: [topic], follow_up: "story-12.3" }))), []);
+  }
+});
+
+test("owner and native states are separate and only known values pass", () => {
+  const bad = active("po:Cancel", { review: { ar: { owner: "approved", native: "pending" }, fr: { owner: "pending", native: "owner-reviewed" } } });
+  assert.deepEqual(run(checklist(bad)), [
+    `${F}: ar: key po:Cancel: owner state must be pending|owner-reviewed|rejected|awaiting-scholar|owner-question`,
+    `${F}: fr: key po:Cancel: native state must be pending|native-reviewed`,
+  ]);
+});
+
+test("a malformed key or backlog reference is an error", () => {
+  assert.ok(run(checklist(active("cases.rename"))).some((error) => error.includes("key must be messages:<path>")));
+  assert.ok(run(checklist(active("po:Cancel", { backlog: [] }))).includes(`${F}: -: key po:Cancel: backlog must be a non-empty list of deferred-work.md or EXPERIENCE.md references`));
+});
+
+test("the owner view lists every row, states the rule and drifts when the JSON changes", () => {
+  const sources = copySources();
+  const gone: CopyEntry = { key: "messages:interview.gone", status: "obsolete", evidence: "grep", backlog: ref };
+  const view = renderCopyReview(checklist(active("messages:interview.a"), active("po:Cancel", { moved_from: "messages:landing" }), gone), sources);
+  assert.ok(view.includes("Only the owner sets `owner-reviewed`. No test, AI edit or browser test may."));
+  assert.ok(view.includes("### deferred-work.md: Some section — Native review of the new text"));
+  assert.ok(view.includes("2 strings; first: ar one"));
+  assert.ok(view.includes("(moved from `messages:landing`)"));
+  assert.ok(view.includes("## Obsolete") && view.includes("`messages:interview.gone`"));
+  assert.ok(view.endsWith("\n") && !view.includes("\r"));
+  assert.deepEqual(copyReviewDriftErrors(view, view), []);
+  assert.deepEqual(copyReviewDriftErrors(view.replace(/\n/g, "\r\n"), view), []);
+  assert.deepEqual(copyReviewDriftErrors(view.replace("## Obsolete", "## Gone"), view), [
+    "_bmad-output/implementation-artifacts/epic-12-copy-review-checklist.md: -: generated output drift: run npm run i18n:write",
+  ]);
+  assert.equal(copyReviewDriftErrors(null, view).length, 1);
+});
+
+test("the shipped checklist keeps the female-deceased wording an owner question", async () => {
+  const { readFileSync } = await import("node:fs");
+  const shipped = JSON.parse(readFileSync(new URL("../../../i18n/copy-review.json", import.meta.url), "utf8")) as CopyReview;
+  const female = shipped.entries.find((entry) => entry.key === "messages:interview.treeDeceased");
+  assert.equal(female?.review?.ar.owner, "owner-question");
+});
+
+test("an impossible or future review date is an error", () => {
+  const sha = copySha(resolveCopy("po:Cancel", "ar", copySources())!);
+  const withDate = (on: string) => checklist(active("po:Cancel", { review: { ar: ownerState(sha, { on }) as never, fr: { ...pending } } }));
+  const bad = `${F}: ar: key po:Cancel: owner review needs a real date on, not after today`;
+  for (const on of ["2026-13-45", "2026-02-30", "2999-01-01"]) assert.ok(run(withDate(on)).includes(bad), on);
+  assert.deepEqual(run(withDate("2026-11-01")), []);
+});
+
+test("changing only the English text leaves an ar owner review valid", () => {
+  const sources = copySources();
+  const sha = copySha(resolveCopy("messages:interview.heading", "ar", sources)!);
+  const reviewed = checklist(active("messages:interview.heading", { review: { ar: ownerState(sha), fr: { ...pending } } }));
+  sources.messages.en.set("interview.heading", "changed english");
+  assert.deepEqual(run(reviewed, sources), []);
 });
