@@ -178,7 +178,9 @@ for (const locale of ["en", "ar", "fr"] as const) {
   for (const scheme of ["light", "dark"] as const) {
     test(`the 320px bar with text spacing, then the open sheet, in ${locale} ${scheme} mode has no serious or critical axe violations`, async ({ page, api }) => {
       await page.emulateMedia({ colorScheme: scheme });
-      await page.setViewportSize({ width: 320, height: 640 });
+      // Tall enough that the spaced bar fits in a quarter of the viewport on every platform's fonts (the
+      // fr bar exceeds 160px on Linux), so the bar is shown rather than the in-flow opener.
+      await page.setViewportSize({ width: 320, height: 1000 });
       await openHeirsScreen(page, api, locale);
       await page.addStyleTag({ content: "* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }" });
       await expect(page.locator("[data-summary-bar]")).toBeVisible();

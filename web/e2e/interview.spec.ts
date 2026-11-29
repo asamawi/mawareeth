@@ -2790,7 +2790,9 @@ test.describe("Story 11.4: summary controls at narrow widths and high zoom", () 
 
   for (const locale of ["en", "ar", "fr"] as const) for (const spaced of [false, true]) {
     test(`the bar wraps into two rows at 320px in ${locale}${spaced ? " with text spacing" : ""}`, async ({ page, api }) => {
-      await page.setViewportSize({ width: 320, height: 640 });
+      // Tall enough that the spaced bar fits in a quarter of the viewport on every platform's fonts (the
+      // fr bar exceeds 160px on Linux), so the bar is shown rather than the in-flow opener.
+      await page.setViewportSize({ width: 320, height: 1000 });
       await open(page, api, locale);
       if (spaced) await page.addStyleTag({ content: spacing });
       const t = messages[locale].interview;
