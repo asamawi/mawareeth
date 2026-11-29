@@ -84,7 +84,7 @@ export function lineageFixture() {
   parsePresentedResult(presented);
   const response = { ...layered.response, presented };
   if (!parsePreview(Object.fromEntries(Object.entries(slimPreview(response) as Row).filter(([key]) => key !== "revision")))) throw new Error("Lineage preview fixture failed parsePreview");
-  const options = { blocked: [], invalid: {} };
+  const options = { blocked: [], invalid: {}, room: {} };
   const deaths = (layered.case.deaths as Record<string, unknown>[]).map(d => ({ ...d, heir_options: options, heirs: (d.heirs as Record<string, unknown>[]).map(h => ({ ...h, edit_options: options })) }));
   return { kase: fullCase(layered.case, {
     deaths,
@@ -97,7 +97,7 @@ export function lineageFixture() {
 }
 export async function openCanvasFixture(page: Page, api: Api, locale: "en" | "ar" | "fr", kind: "lineage" | "empty" | "many" = "lineage") {
   const fixture = lineageFixture();
-  const options = { blocked: [], invalid: {} };
+  const options = { blocked: [], invalid: {}, room: {} };
   const kase = kind === "lineage" ? fixture.kase : fullCase(agree.case, {
     deaths: [],
     heirs: kind === "empty" ? [] : Array.from({ length: 50 }, (_, i) => ({ id: `many${i}`, relationship: "son", gender: "male", name: null, edit_options: options })),

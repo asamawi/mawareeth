@@ -51,6 +51,11 @@
     "edit_options": "HeirOptions — computed without this heir; same shape as heir_options",
     "link_candidates": "later-estate rows only: person ids this row could be linked to (same_as), server-decided"
   },
+  "heirOptions": {
+    "blocked": "relationships the engine would give nothing (hajb): labelled, never refused",
+    "invalid": "relationship id to the kinship error code adding it would break",
+    "room": "relationship id to how many more of it the family can hold, only for count-limited relationships (father, mother, husband, grandparents: 1 minus held; wife: 4 minus held) with at least 1 left and not invalid; absent for relationships with no kinship count limit, and also for ones already full or listed in invalid"
+  },
   "diedBefore": {
     "id": "person id",
     "relationship": "one of relationships[].id",

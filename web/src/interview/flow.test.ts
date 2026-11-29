@@ -39,7 +39,7 @@ import {
 } from "./flow.ts";
 import type { Selection } from "./madhabs.ts";
 
-const CASE: Case = { id: "abc12345", revision: 3, started_at: "2026-11-06T10:00:00Z", madhab: null, deceased: null, heirs: [], heir_options: { blocked: [], invalid: {} }, deaths: [] };
+const CASE: Case = { id: "abc12345", revision: 3, started_at: "2026-11-06T10:00:00Z", madhab: null, deceased: null, heirs: [], heir_options: { blocked: [], invalid: {}, room: {} }, deaths: [] };
 const NEW_CASE: Case = {
   id: "def67890",
   revision: 1,
@@ -47,7 +47,7 @@ const NEW_CASE: Case = {
   madhab: null,
   deceased: null,
   heirs: [],
-  heir_options: { blocked: [], invalid: {} },
+  heir_options: { blocked: [], invalid: {}, room: {} },
   deaths: [],
 };
 const signal = new AbortController().signal;
@@ -1375,7 +1375,7 @@ test("revealOf: removal, failed or empty states and other views reveal nothing",
 const WITH_FATHER_OPTIONS: Case = {
   ...WITH_DECEASED,
   heirs: [{ id: "h9", relationship: "father", gender: "male" as const, name: null, edit_options: noHeirOptions() }],
-  heir_options: { blocked: ["brother", "sister"], invalid: { father: "second_father" } },
+  heir_options: { blocked: ["brother", "sister"], invalid: { father: "second_father" }, room: {} },
 };
 
 test("blur flags a kinship rule from the case's options, never a blocked relative", () => {
@@ -1431,13 +1431,13 @@ test("editing an heir with empty edit_options flags nothing on blur, and a case 
   // h9 has edit_options: noHeirOptions() (empty invalid), so blur finds no issue.
   const editing = startedOf(WITH_FATHER_OPTIONS, true, { editingHeir: "h9" });
   assert.equal(blurField(editing, "heir", "relationship", { relationship: "father", name: "" }).errors, null);
-  const older = startedOf({ ...WITH_FATHER_OPTIONS, heir_options: { blocked: [], invalid: {} } }, true);
+  const older = startedOf({ ...WITH_FATHER_OPTIONS, heir_options: { blocked: [], invalid: {}, room: {} } }, true);
   assert.equal(blurField(older, "heir", "relationship", { relationship: "father", name: "" }).errors, null);
 });
 
 test("editing an heir uses its edit_options for the blur check, not the layer options", () => {
   // h9's edit_options says father is invalid in this family (the heir being edited is excluded).
-  const editOptions = { blocked: [], invalid: { father: "second_father" as const } };
+  const editOptions = { blocked: [], invalid: { father: "second_father" as const }, room: {} };
   const h9WithEditOptions = { id: "h9", relationship: "father" as const, gender: "male" as const, name: null, edit_options: editOptions };
   const caseWithEditOptions: Case = { ...WITH_FATHER_OPTIONS, heirs: [h9WithEditOptions] };
   const editing = startedOf(caseWithEditOptions, true, { editingHeir: "h9" });
@@ -1555,7 +1555,7 @@ const S1_DEATH = {
   heir_id: "s1",
   order: 2 as const,
   gender: "male" as const,
-  heir_options: { blocked: ["brother" as const], invalid: { husband: "husband_of_male" } },
+  heir_options: { blocked: ["brother" as const], invalid: { husband: "husband_of_male" }, room: {} },
   heirs: [{ id: "r1", relationship: "mother" as const, gender: "female" as const, name: "Amal", same_as: "w", edit_options: noHeirOptions() }],
 };
 const TWO_LAYERS: Case = { ...FAMILY, deaths: [S1_DEATH] };

@@ -260,7 +260,7 @@ export function treeNeighbour(model: EstateModel, order: readonly string[], id: 
 }
 export function treeDescription(messages: Messages["interview"], model: EstateModel, rootText?: string) {
   const people = readingOrder(model.people);
-  const labels = heirLabels(people.map(p => ({ ...p, edit_options: { blocked: [], invalid: {} } })), messages.relationships, messages.heirNumbered);
+  const labels = heirLabels(people.map(p => ({ ...p, edit_options: { blocked: [], invalid: {}, room: {} } })), messages.relationships, messages.heirNumbered);
   return { deceased: rootText ?? messages.treeDeceased, people: people.map(p => {
     const relationship = messages.relationships[p.relationship];
     return { id: p.id, state: p.state, label: labels[p.id], relationship, secondary: p.name ?? (labels[p.id] !== relationship ? labels[p.id] : null),

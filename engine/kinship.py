@@ -61,6 +61,15 @@ def kinship_code(relationship, gender, counts):
     return None
 
 
+def room(relationship, counts):
+    """How many more of `relationship` the family can hold, or None when kinship sets no limit."""
+    if relationship in SECOND_OF:
+        return max(0, 1 - counts.get(relationship, 0))
+    if relationship == 'wife':
+        return max(0, MAX_WIVES - counts.get('wife', 0))
+    return None
+
+
 def gender_conflict(gender, counts):
     """The code for a deceased gender that contradicts the saved spouses, or None.
 

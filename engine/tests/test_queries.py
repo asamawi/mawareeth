@@ -55,6 +55,16 @@ class QueryTests(unittest.TestCase):
         for gender in codes.GENDERS:
             self.assertEqual(q.deceased_gender_conflict(family(['wife', 'husband']), gender), 'has_both_spouses')
 
+    def test_room_counts_how_many_more_a_family_can_hold(self):
+        from engine.kinship import room
+        for rel in SECOND_OF:
+            self.assertEqual(room(rel, {}), 1)
+            self.assertEqual(room(rel, {rel: 1}), 0)
+            self.assertEqual(room(rel, {rel: 3}), 0)
+        self.assertEqual([room('wife', {'wife': n}) for n in range(6)], [4, 3, 2, 1, 0, 0])
+        self.assertIsNone(room('son', {'son': 2}))
+        self.assertIsNone(room('brother', {}))
+
     def test_replacing_person_keeps_gender(self):
         male = family(['son', 'wife'])
         options = q.relationship_options(male, H, replacing='h0')

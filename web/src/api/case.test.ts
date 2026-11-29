@@ -47,7 +47,7 @@ afterEach(() => {
   globalThis.fetch = realFetch;
 });
 
-const CASE = { id: "abc123", revision: 4, started_at: "2026-11-06T10:00:00Z", madhab: null, deceased: null, heirs: [], heir_options: { blocked: [], invalid: {} }, deaths: [], persons: [], edges: [], placement: {} };
+const CASE = { id: "abc123", revision: 4, started_at: "2026-11-06T10:00:00Z", madhab: null, deceased: null, heirs: [], heir_options: { blocked: [], invalid: {}, room: {} }, deaths: [], persons: [], edges: [], placement: {} };
 const signal = () => new AbortController().signal;
 const withToken = { cookie: () => "other=1; csrftoken=tok%3D1" };
 const header = (call: Call, name: string) => (call.init?.headers as Record<string, string>)[name];
@@ -80,13 +80,13 @@ test("fetchCase rejects on a server error or a bad body", async () => {
 });
 
 test("parseCase preserves edit_options on heirs and falls back to noHeirOptions() for malformed ones", () => {
-  const validEditOptions = { blocked: [], invalid: { father: "second_father" } };
+  const validEditOptions = { blocked: [], invalid: { father: "second_father" }, room: {} };
   const caseWithEditOptions = {
     case: {
       ...CASE,
       heirs: [
         { id: "h1", relationship: "son", gender: "male", name: null, edit_options: validEditOptions },
-        { id: "h2", relationship: "daughter", gender: "female", name: null, edit_options: { blocked: ["bad_value"], invalid: {} } },
+        { id: "h2", relationship: "daughter", gender: "female", name: null, edit_options: { blocked: ["bad_value"], invalid: {}, room: {} } },
         { id: "h3", relationship: "mother", gender: "female", name: null },
       ],
     },
@@ -318,7 +318,7 @@ test("parseCase reads deceased and heirs, and tolerates the older shape", async 
     madhab: null,
     deceased: null,
     heirs: [],
-    heir_options: { blocked: [], invalid: {} },
+    heir_options: { blocked: [], invalid: {}, room: {} },
     deaths: [],
     persons: [],
     edges: [],
@@ -742,7 +742,7 @@ test("every locale has the preview text", () => {
 });
 
 test("heir_options is read strictly: anything malformed reads as nothing hidden", async () => {
-  const good = { blocked: ["brother", "sister"], invalid: { father: "second_father" } };
+  const good = { blocked: ["brother", "sister"], invalid: { father: "second_father" }, room: {} };
   stubFetch(async () => Response.json({ case: { ...CASE, heir_options: good } }));
   assert.deepEqual((await fetchCase(signal()))?.heir_options, good);
   const bad: unknown[] = [
@@ -750,21 +750,21 @@ test("heir_options is read strictly: anything malformed reads as nothing hidden"
     "brother",
     [],
     {},
-    { blocked: "brother", invalid: {} },
-    { blocked: ["cousin"], invalid: {} },
-    { blocked: [1], invalid: {} },
+    { blocked: "brother", invalid: {}, room: {} },
+    { blocked: ["cousin"], invalid: {}, room: {} },
+    { blocked: [1], invalid: {}, room: {} },
     { blocked: ["brother"] },
     { blocked: ["brother"], invalid: [] },
-    { blocked: ["brother"], invalid: { cousin: "second_father" } },
-    { blocked: ["brother"], invalid: { father: 1 } },
-    { blocked: ["brother"], invalid: { father: "" } },
-    { blocked: ["brother"], invalid: { father: "second_cousin" } },
-    { blocked: ["brother"], invalid: { father: "blocked" } },
-    { blocked: ["father"], invalid: { father: "second_father" } },
+    { blocked: ["brother"], invalid: { cousin: "second_father" }, room: {} },
+    { blocked: ["brother"], invalid: { father: 1 }, room: {} },
+    { blocked: ["brother"], invalid: { father: "" }, room: {} },
+    { blocked: ["brother"], invalid: { father: "second_cousin" }, room: {} },
+    { blocked: ["brother"], invalid: { father: "blocked" }, room: {} },
+    { blocked: ["father"], invalid: { father: "second_father" }, room: {} },
   ];
   for (const value of bad) {
     stubFetch(async () => Response.json({ case: { ...CASE, heir_options: value } }));
-    assert.deepEqual((await fetchCase(signal()))?.heir_options, { blocked: [], invalid: {} }, JSON.stringify(value));
+    assert.deepEqual((await fetchCase(signal()))?.heir_options, { blocked: [], invalid: {}, room: {} }, JSON.stringify(value));
   }
 });
 
@@ -773,7 +773,7 @@ test("each read of missing options is a fresh object", async () => {
   const first = (await fetchCase(signal()))!.heir_options;
   first.blocked.push("brother");
   const second = (await fetchCase(signal()))!.heir_options;
-  assert.deepEqual(second, { blocked: [], invalid: {} });
+  assert.deepEqual(second, { blocked: [], invalid: {}, room: {} });
 });
 
 
@@ -791,7 +791,7 @@ const LAYERED = {
       heir_id: "s1",
       order: 2,
       gender: "male",
-      heir_options: { blocked: [], invalid: {} },
+      heir_options: { blocked: [], invalid: {}, room: {} },
       heirs: [
         { id: "r1", relationship: "mother", gender: "female", name: "Amal", same_as: "w", edit_options: noHeirOptions() },
         { id: "r2", relationship: "brother", gender: "male", name: null, same_as: "s2", edit_options: noHeirOptions() },
@@ -802,14 +802,14 @@ const LAYERED = {
       heir_id: "w",
       order: 3,
       gender: "female",
-      heir_options: { blocked: [], invalid: {} },
+      heir_options: { blocked: [], invalid: {}, room: {} },
       heirs: [{ id: "r4", relationship: "son", gender: "male", name: null, same_as: "s2", edit_options: noHeirOptions() }],
     },
   ],
 };
 
 test("parseCase keeps gender_locked in root and later-estate edit options", () => {
-  const locked = { blocked: [], invalid: { daughter: "gender_locked" } };
+  const locked = { blocked: [], invalid: { daughter: "gender_locked" }, room: {} };
   const kase = parseCase({
     case: {
       ...LAYERED,
@@ -1092,7 +1092,7 @@ test("parseCase rejects malformed persons, edges and placement like the other fi
 });
 
 test("parseCase keeps link_candidates on later rows that point at earlier people and drops the rest", () => {
-  const options = { blocked: [], invalid: {} };
+  const options = { blocked: [], invalid: {}, room: {} };
   const parsed = parseCase({ case: {
     id: "c", revision: 1, started_at: "2026-11-22T10:00:00Z", madhab: null, deceased: { gender: "male", estate: null },
     heirs: [{ id: "w", relationship: "wife", gender: "female", name: null, edit_options: options }],
@@ -1170,4 +1170,13 @@ test("parseCase keeps a died-before person's number and ignores one that is inva
     ],
   });
   assert.deepEqual(kase?.persons?.map((p) => p.number), [2, undefined, undefined, undefined]);
+});
+
+test("parseHeirOptions reads room leniently: missing or malformed is empty, bad entries are dropped", () => {
+  const base = { blocked: [], invalid: {} };
+  assert.deepEqual(parseHeirOptions(base).room, {});
+  assert.deepEqual(parseHeirOptions({ ...base, room: [1] }).room, {});
+  assert.deepEqual(parseHeirOptions({ ...base, room: "x" }).room, {});
+  assert.deepEqual(parseHeirOptions({ ...base, room: { father: "x", son: 2, wife: 0, mother: 1.5, nobody: 1 } }).room, { son: 2 });
+  assert.deepEqual(parseHeirOptions({ ...base, room: { father: 1, wife: 4 } }).room, { father: 1, wife: 4 });
 });

@@ -9,6 +9,14 @@
         "blocked": [],
         "invalid": {
           "husband": "husband_of_male"
+        },
+        "room": {
+          "father": 1,
+          "mother": 1,
+          "wife": 4,
+          "grandfather": 1,
+          "paternal_grandmother": 1,
+          "maternal_grandmother": 1
         }
       }
     },
@@ -21,6 +29,14 @@
         "blocked": [],
         "invalid": {
           "wife": "wife_of_female"
+        },
+        "room": {
+          "father": 1,
+          "mother": 1,
+          "husband": 1,
+          "grandfather": 1,
+          "paternal_grandmother": 1,
+          "maternal_grandmother": 1
         }
       }
     },
@@ -50,6 +66,13 @@
         "invalid": {
           "father": "second_father",
           "husband": "husband_of_male"
+        },
+        "room": {
+          "mother": 1,
+          "wife": 4,
+          "grandfather": 1,
+          "paternal_grandmother": 1,
+          "maternal_grandmother": 1
         }
       }
     },
@@ -80,6 +103,13 @@
         "invalid": {
           "father": "second_father",
           "wife": "wife_of_female"
+        },
+        "room": {
+          "mother": 1,
+          "husband": 1,
+          "grandfather": 1,
+          "paternal_grandmother": 1,
+          "maternal_grandmother": 1
         }
       }
     },
@@ -115,6 +145,12 @@
           "father": "second_father",
           "mother": "second_mother",
           "husband": "husband_of_male"
+        },
+        "room": {
+          "wife": 4,
+          "grandfather": 1,
+          "paternal_grandmother": 1,
+          "maternal_grandmother": 1
         }
       }
     },
@@ -139,6 +175,13 @@
         "invalid": {
           "husband": "husband_of_male",
           "grandfather": "second_grandfather"
+        },
+        "room": {
+          "father": 1,
+          "mother": 1,
+          "wife": 4,
+          "paternal_grandmother": 1,
+          "maternal_grandmother": 1
         }
       }
     },
@@ -167,6 +210,13 @@
         "invalid": {
           "husband": "husband_of_male",
           "grandfather": "second_grandfather"
+        },
+        "room": {
+          "father": 1,
+          "mother": 1,
+          "wife": 4,
+          "paternal_grandmother": 1,
+          "maternal_grandmother": 1
         }
       }
     },
@@ -191,6 +241,13 @@
         "invalid": {
           "husband": "husband_of_male",
           "grandfather": "second_grandfather"
+        },
+        "room": {
+          "father": 1,
+          "mother": 1,
+          "wife": 4,
+          "paternal_grandmother": 1,
+          "maternal_grandmother": 1
         }
       }
     },
@@ -210,6 +267,14 @@
         ],
         "invalid": {
           "husband": "husband_of_male"
+        },
+        "room": {
+          "father": 1,
+          "mother": 1,
+          "wife": 4,
+          "grandfather": 1,
+          "paternal_grandmother": 1,
+          "maternal_grandmother": 1
         }
       }
     },
@@ -239,6 +304,14 @@
         ],
         "invalid": {
           "husband": "husband_of_male"
+        },
+        "room": {
+          "father": 1,
+          "mother": 1,
+          "wife": 4,
+          "grandfather": 1,
+          "paternal_grandmother": 1,
+          "maternal_grandmother": 1
         }
       }
     },
@@ -254,6 +327,13 @@
         "invalid": {
           "father": "second_father",
           "husband": "husband_of_male"
+        },
+        "room": {
+          "mother": 1,
+          "wife": 4,
+          "grandfather": 1,
+          "paternal_grandmother": 1,
+          "maternal_grandmother": 1
         }
       }
     },
@@ -269,6 +349,13 @@
         "invalid": {
           "father": "second_father",
           "husband": "husband_of_male"
+        },
+        "room": {
+          "mother": 1,
+          "wife": 4,
+          "grandfather": 1,
+          "paternal_grandmother": 1,
+          "maternal_grandmother": 1
         }
       }
     },
@@ -287,6 +374,13 @@
         "invalid": {
           "husband": "husband_of_male",
           "wife": "fifth_wife"
+        },
+        "room": {
+          "father": 1,
+          "mother": 1,
+          "grandfather": 1,
+          "paternal_grandmother": 1,
+          "maternal_grandmother": 1
         }
       }
     },
@@ -302,6 +396,13 @@
         "invalid": {
           "husband": "second_husband",
           "wife": "wife_of_female"
+        },
+        "room": {
+          "father": 1,
+          "mother": 1,
+          "grandfather": 1,
+          "paternal_grandmother": 1,
+          "maternal_grandmother": 1
         }
       }
     },
@@ -332,6 +433,12 @@
           "father": "second_father",
           "husband": "husband_of_male",
           "grandfather": "second_grandfather"
+        },
+        "room": {
+          "mother": 1,
+          "wife": 4,
+          "paternal_grandmother": 1,
+          "maternal_grandmother": 1
         }
       }
     },
@@ -351,6 +458,12 @@
           "mother": "second_mother",
           "wife": "wife_of_female",
           "paternal_grandmother": "second_paternal_grandmother"
+        },
+        "room": {
+          "father": 1,
+          "husband": 1,
+          "grandfather": 1,
+          "maternal_grandmother": 1
         }
       }
     },
@@ -374,6 +487,14 @@
         ],
         "invalid": {
           "husband": "husband_of_male"
+        },
+        "room": {
+          "father": 1,
+          "mother": 1,
+          "wife": 4,
+          "grandfather": 1,
+          "paternal_grandmother": 1,
+          "maternal_grandmother": 1
         }
       }
     },
@@ -403,6 +524,14 @@
         ],
         "invalid": {
           "wife": "wife_of_female"
+        },
+        "room": {
+          "father": 1,
+          "mother": 1,
+          "husband": 1,
+          "grandfather": 1,
+          "paternal_grandmother": 1,
+          "maternal_grandmother": 1
         }
       }
     },
@@ -434,6 +563,12 @@
           "father": "second_father",
           "husband": "husband_of_male",
           "paternal_grandmother": "second_paternal_grandmother"
+        },
+        "room": {
+          "mother": 1,
+          "wife": 4,
+          "grandfather": 1,
+          "maternal_grandmother": 1
         }
       }
     },
@@ -465,6 +600,12 @@
           "father": "second_father",
           "husband": "husband_of_male",
           "paternal_grandmother": "second_paternal_grandmother"
+        },
+        "room": {
+          "mother": 1,
+          "wife": 4,
+          "grandfather": 1,
+          "maternal_grandmother": 1
         }
       }
     },
@@ -497,6 +638,12 @@
           "father": "second_father",
           "husband": "husband_of_male",
           "maternal_grandmother": "second_maternal_grandmother"
+        },
+        "room": {
+          "mother": 1,
+          "wife": 4,
+          "grandfather": 1,
+          "paternal_grandmother": 1
         }
       }
     },
@@ -516,6 +663,11 @@
           "husband": "husband_of_male",
           "paternal_grandmother": "second_paternal_grandmother",
           "maternal_grandmother": "second_maternal_grandmother"
+        },
+        "room": {
+          "father": 1,
+          "wife": 4,
+          "grandfather": 1
         }
       }
     },
@@ -543,6 +695,13 @@
         "invalid": {
           "husband": "husband_of_male",
           "grandfather": "second_grandfather"
+        },
+        "room": {
+          "father": 1,
+          "mother": 1,
+          "wife": 4,
+          "paternal_grandmother": 1,
+          "maternal_grandmother": 1
         }
       }
     },
@@ -571,6 +730,13 @@
         "invalid": {
           "husband": "husband_of_male",
           "grandfather": "second_grandfather"
+        },
+        "room": {
+          "father": 1,
+          "mother": 1,
+          "wife": 4,
+          "paternal_grandmother": 1,
+          "maternal_grandmother": 1
         }
       }
     }

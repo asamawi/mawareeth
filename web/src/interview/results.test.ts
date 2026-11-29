@@ -8,7 +8,7 @@ import { isLayeredPreview, presentationOf, resultEntries, resultsState } from ".
 const by = (title: string) => {
   const fixture = fixtures.find((item) => item.title === title);
   assert.ok(fixture, title);
-  const kase = { ...fixture.case, heir_options: { blocked: [], invalid: {} }, deaths: fixture.case.deaths ?? [] };
+  const kase = { ...fixture.case, heir_options: { blocked: [], invalid: {}, room: {} }, deaths: fixture.case.deaths ?? [] };
   return { kase, preview: parsePreview(fixture.response) as Preview };
 };
 /** The distinct refusal texts the API served with a preview. */

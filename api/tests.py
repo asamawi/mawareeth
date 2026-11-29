@@ -2225,8 +2225,19 @@ class HeirRulesApiTests(InterviewHelpers, TransactionTestCase):
     def preview_body(self):
         return self.client.get(f'{PREVIEW_URL}?case_id={self.case["id"]}', secure=True).json()
 
+    def test_heir_options_room_follows_the_family(self):
+        deceased = {'gender': 'male', 'estate': None}
+        wives = lambda n: [{'relationship': 'wife'}] * n
+        self.assertEqual(anonymous_case.heir_options('hanafi', deceased, wives(3))['room']['wife'], 1)
+        self.assertEqual(anonymous_case.heir_options('hanafi', deceased, wives(1))['room']['wife'], 3)
+        self.assertNotIn('wife', anonymous_case.heir_options('hanafi', deceased, wives(4))['room'])
+        self.assertNotIn('father', anonymous_case.heir_options('hanafi', deceased, [{'relationship': 'father'}])['room'])
+
     def test_heir_options_ride_with_every_case_and_are_never_stored(self):
-        self.assertEqual(self.live()['heir_options'], {'blocked': [], 'invalid': {'husband': 'husband_of_male'}})
+        self.assertEqual(self.live()['heir_options'], {
+            'blocked': [], 'invalid': {'husband': 'husband_of_male'},
+            'room': {'father': 1, 'mother': 1, 'wife': 4, 'grandfather': 1,
+                     'paternal_grandmother': 1, 'maternal_grandmother': 1}})
         self.add('father')
         options = self.live()['heir_options']
         self.assertEqual(options['invalid']['father'], 'second_father')
@@ -3930,7 +3941,7 @@ class SavedCaseTests(InterviewBase):
         case['heirs'].append(father)
         death = {'heir_id': case['heirs'][0]['id'], 'order': 2, 'gender': 'male',
                  'heirs': [{'id': 'later-father', 'relationship': 'grandfather', 'gender': 'male',
-                            'name': 'Father', 'same_as': father['id']}], 'heir_options': {'blocked': [], 'invalid': {}}}
+                            'name': 'Father', 'same_as': father['id']}], 'heir_options': {'blocked': [], 'invalid': {}, 'room': {}}}
         self.plant(heirs=case['heirs'], deaths=[death], shares=[1], amounts=['999'], pdf='bytes')
         case = self.live()
         response = self.save(case)
