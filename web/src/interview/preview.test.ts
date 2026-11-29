@@ -44,7 +44,7 @@ const BASE: Case = {
     { id: "h1", relationship: "wife", gender: "female", name: "Amal", edit_options: noHeirOptions() },
     { id: "h2", relationship: "son", gender: "male", name: null, edit_options: noHeirOptions() },
   ],
-  heir_options: { blocked: [], invalid: {} },
+  heir_options: { blocked: [], invalid: {}, room: {} },
   deaths: [],
 };
 

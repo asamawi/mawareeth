@@ -6,7 +6,8 @@ import { RELATIONSHIP_IDS, type HeirOptions, type PlacementOption, type Relation
  */
 export type AddGroupKey = "spouse" | "parents" | "children" | "siblings" | "more";
 
-export type AddEntry = { id: RelationshipId; blocked: boolean };
+/** `room`: how many more the family can hold, from the server; absent means no kinship limit. */
+export type AddEntry = { id: RelationshipId; blocked: boolean; room?: number };
 export type AddGroup = { key: AddGroupKey; entries: AddEntry[] };
 
 /** The fixed display map; `more` is every other relationship, in catalog order. */
@@ -33,6 +34,8 @@ export const ADD_GROUPS: readonly { key: AddGroupKey; ids: readonly Relationship
   },
 ];
 
+const withRoom = (room: number | undefined): { room?: number } => (room === undefined ? {} : { room });
+
 /**
  * The groups to offer for the active estate. Spouse, parents and children come from the estate's
  * `placement.root` (kept in its order); siblings and more come from `heir_options`. With no
@@ -43,14 +46,14 @@ export function addGroups(placementRoot: readonly PlacementOption[] | undefined,
   const fromOptions = (ids: readonly RelationshipId[]): AddEntry[] =>
     ids
       .filter((id) => options.invalid[id] === undefined)
-      .map((id) => ({ id, blocked: options.blocked.includes(id) }));
+      .map((id) => ({ id, blocked: options.blocked.includes(id), ...withRoom(options.room[id]) }));
   const fromPlacement = (ids: readonly RelationshipId[]): AddEntry[] => {
     const seen = new Set<RelationshipId>();
     const entries: AddEntry[] = [];
     for (const option of placementRoot ?? []) {
       if (!ids.includes(option.relationship) || seen.has(option.relationship)) continue;
       seen.add(option.relationship);
-      entries.push({ id: option.relationship, blocked: option.blocked });
+      entries.push({ id: option.relationship, blocked: option.blocked, ...withRoom(options.room[option.relationship]) });
     }
     return entries;
   };

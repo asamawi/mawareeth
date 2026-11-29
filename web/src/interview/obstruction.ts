@@ -17,6 +17,11 @@ export function toastFloats(bar: number, toast: number, viewport: number): boole
   return bar > 0 && bar + TOAST_GAP + toast <= OBSTRUCTION_SHARE * viewport;
 }
 
+/** Whether the fixed summary bar alone fits in 25% of the viewport; a taller one would cover what focus scrolls to. */
+export function barFits(bar: number, viewport: number): boolean {
+  return bar <= OBSTRUCTION_SHARE * Math.max(0, viewport);
+}
+
 const VARIABLE = "--interview-obstruction";
 const heights = new Map<string, number>();
 const listeners = new Set<() => void>();

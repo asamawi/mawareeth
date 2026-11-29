@@ -20,7 +20,7 @@ import {
 import { previewFixtures } from "../test/preview-fixtures.ts";
 import { basisKey, previewKey, previewReady, previewRows, reconcile } from "./preview.ts";
 
-const NONE = { blocked: [], invalid: {} };
+const NONE = { blocked: [], invalid: {}, room: {} };
 const REL = { wife: "Wife", son: "Son", mother: "Mother", brother: "Brother" };
 const NUMBERED = "{heir} {n}";
 const OF = "{heir} of {deceased}";

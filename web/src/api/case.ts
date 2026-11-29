@@ -102,6 +102,8 @@ export type HeirOptions = {
   blocked: RelationshipId[];
   /** A relationship to the code of the kinship rule it would break (such as a second father). */
   invalid: Partial<Record<RelationshipId, string>>;
+  /** How many more of a count-limited relationship the family can hold (at least 1); absent means no kinship limit. */
+  room: Partial<Record<RelationshipId, number>>;
 };
 
 /** The kinship codes the server can send in `invalid`; anything else reads as no options. */
@@ -118,7 +120,7 @@ export const KINSHIP_CODES: readonly string[] = [
 ];
 
 /** A fresh empty value each time, so no caller can change what another reads. */
-export const noHeirOptions = (): HeirOptions => ({ blocked: [], invalid: {} });
+export const noHeirOptions = (): HeirOptions => ({ blocked: [], invalid: {}, room: {} });
 
 export type Case = {
   id: string;
@@ -392,7 +394,10 @@ function parseDeaths(value: unknown, first: readonly Heir[]): Death[] {
   return deaths;
 }
 
-/** Strict: anything malformed or unknown reads as no options, so nothing is ever flagged by a guess. */
+/**
+ * `blocked` and `invalid` are strict: anything malformed or unknown reads as no options, so nothing is ever
+ * flagged by a guess. `room` is lenient: missing or malformed reads as `{}` and bad entries are dropped.
+ */
 export function parseHeirOptions(value: unknown): HeirOptions {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return noHeirOptions();
   const { blocked, invalid } = value as { blocked?: unknown; invalid?: unknown };
@@ -405,7 +410,17 @@ export function parseHeirOptions(value: unknown): HeirOptions {
   }
   // A relationship cannot be both labelled and invalid: the server never sends that.
   if (blocked.some((relationship) => relationship in codes)) return noHeirOptions();
-  return { blocked: [...new Set(blocked)], invalid: codes };
+  return { blocked: [...new Set(blocked)], invalid: codes, room: parseRoom((value as { room?: unknown }).room) };
+}
+
+/** Lenient: a missing or malformed `room` (an older server) reads as `{}`, and bad entries are dropped. */
+function parseRoom(value: unknown): Partial<Record<RelationshipId, number>> {
+  const room: Partial<Record<RelationshipId, number>> = {};
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return room;
+  for (const [relationship, n] of Object.entries(value)) {
+    if (isRelationshipId(relationship) && Number.isInteger(n) && (n as number) >= 1) room[relationship] = n as number;
+  }
+  return room;
 }
 
 const PLACEMENT_LINKS: readonly string[] = ["parent", "child", "spouse"];

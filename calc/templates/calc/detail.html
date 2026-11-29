@@ -40,15 +40,9 @@
           <span>{% icon 'edit' %}</span>
         </a>
 
-        {% flag "new_results" %}
-        <a class="float-right btn btn-primary a-btn-slide-text" href="{% url 'calc:new_results' calculation.id %}">
+        <a class="float-right btn btn-primary a-btn-slide-text" href="/{{ LANGUAGE_CODE }}/cases/" aria-label="{% trans 'My cases' %}">
         <span>{% icon 'calculator' %}</span>
         </a>
-        {% else %}
-        <a class="float-right btn btn-primary a-btn-slide-text" href="{% url 'calc:results' calculation.id %}">
-        <span>{% icon 'calculator' %}</span>
-        </a>
-        {% endflag %}
 
     </div>
     <div class="card-body">

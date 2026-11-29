@@ -2499,3 +2499,17 @@ msgstr "المتوفى"
 #: reports/templates/reports/draft.html
 msgid "Rounding adjustment"
 msgstr "فرق التقريب"
+
+#: calc/templates/calc/moved.html
+msgid "This page has moved"
+msgstr "انتقلت هذه الصفحة"
+
+#: calc/templates/calc/moved.html
+msgid "Your saved cases and their results are now in My cases."
+msgstr "أصبحت حالاتك المحفوظة ونتائجها الآن في حالاتي."
+
+#: calc/templates/calc/moved.html
+#: calc/templates/calc/detail.html
+msgid "My cases"
+msgstr "حالاتي"
+

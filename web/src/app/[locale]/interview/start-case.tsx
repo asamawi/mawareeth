@@ -349,6 +349,7 @@ export function StartCase({
     if (!section || !area || !node) return;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const behavior: ScrollBehavior = calm ? "instant" : "smooth";
+    const focused = document.activeElement;
     // Only the canvas scrolls, by the least amount on each axis; browser geometry includes the
     // canvas scale. `scrollIntoView` on the node would also scroll the page.
     const reveal = () => {
@@ -357,7 +358,8 @@ export function StartCase({
       const top = scrollDelta(n.top, n.bottom, a.top, a.top + area.clientHeight);
       const left = scrollDelta(n.left, n.right, a.left, a.left + area.clientWidth);
       if (top !== 0 || left !== 0) area.scrollBy({ top, left, behavior });
-      section.scrollIntoView({ block: "nearest", behavior });
+      // A reveal that fires late must not pull the page away from where focus has since moved.
+      if (document.activeElement === focused) section.scrollIntoView({ block: "nearest", behavior });
     };
     if (calm) { reveal(); return; }
     // The card may still be gliding to its new place: measure once its reflow ends, or after 350ms.
@@ -594,7 +596,6 @@ export function StartCase({
               <p>{messages.expiredLifetime}</p>
             </>
           )}
-          <p>{messages.intro}</p>
           <div>
             <button type="button" className={buttonClass} onClick={() => void perform("start")}>
               {messages.start}
@@ -651,8 +652,6 @@ export function StartCase({
           <h2 className="text-xl font-semibold">
             {started.resumed ? messages.resumed : messages.started}
           </h2>
-          {/* The only notice of where the case is kept and for how long. */}
-          {!started.resumed && <p>{messages.intro}</p>}
           <p>
             {messages.caseRef}: <bdi dir="ltr">{started.case.id.slice(0, 8)}</bdi>
           </p>

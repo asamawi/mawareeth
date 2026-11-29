@@ -11,7 +11,7 @@ import { installDom, teardownDom } from "@/test/dom";
 import { errorText } from "./form-bits";
 import { RelationshipFields } from "./relationship-fields";
 
-const NONE: HeirOptions = { blocked: [], invalid: {} };
+const NONE: HeirOptions = { blocked: [], invalid: {}, room: {} };
 
 function Harness(props: {
   messages: (typeof messages)["en"]["interview"]; initial: HeirValues; editing: boolean; options: HeirOptions;
@@ -157,7 +157,7 @@ test("switching back to a common heir resets the select to its placeholder", asy
 });
 
 test("blocked relatives carry the blocked label in the add form, plain in the edit form", async () => {
-  const options: HeirOptions = { blocked: ["brother", "son"], invalid: {} };
+  const options: HeirOptions = { blocked: ["brother", "son"], invalid: {}, room: {} };
   const add = await mount({ options });
   try {
     await add.click(add.moreButton()!);

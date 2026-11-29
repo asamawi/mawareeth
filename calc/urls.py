@@ -35,7 +35,7 @@ urlpatterns = [
 	path('<int:calc_id>/paternalUncle', views.PaternalUncleCreate.as_view(), name='paternalUncle'),
 	path('<int:calc_id>/sonOfUncle', views.SonOfUncleCreate.as_view(), name='sonOfUncle'),
 	path('<int:calc_id>/sonOfPaternalUncle', views.SonOfPaternalUncleCreate.as_view(), name='sonOfPaternalUncle'),
-	path('<int:pk>/results/', views.ResultsView.as_view(), name='results'),
-	path('<int:pk>/new-results/', views.NewResultsView.as_view(), name='new_results'),
+	path('<int:pk>/results/', views.moved, name='results'),
+	path('<int:pk>/new-results/', views.moved, name='new_results'),
 	path('error/', views.error, name='error'),
 ]

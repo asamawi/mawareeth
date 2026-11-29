@@ -7,7 +7,7 @@ afterEach(() => { globalThis.fetch = original; });
 const signal = () => new AbortController().signal;
 const options = { cookie: () => "csrftoken=token" };
 const share = { id: 7, visibility: "private", created_at: "t", expires_at: "u", expired: false };
-const CASE = { id: "share-7", started_at: "t", madhab: null, deceased: null, heirs: [], heir_options: { blocked: [], invalid: {} }, deaths: [] };
+const CASE = { id: "share-7", started_at: "t", madhab: null, deceased: null, heirs: [], heir_options: { blocked: [], invalid: {}, room: {} }, deaths: [] };
 
 test("create posts to the saved case, private by default, and returns the token once", async () => {
   globalThis.fetch = async (url, init) => {

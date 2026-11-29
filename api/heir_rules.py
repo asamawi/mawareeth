@@ -2,7 +2,7 @@
 from engine.kinship import (
     SECOND_OF, MAX_WIVES, FIFTH_WIFE, HUSBAND_OF_MALE, WIFE_OF_FEMALE,
     HAS_HUSBAND, HAS_WIFE, HAS_BOTH_SPOUSES, RELATIONSHIP_CODES, GENDER_CODES,
-    RELATIONSHIP_GENDERS, BLOCKABLE, LATER_BLOCKERS, kinship_code, gender_conflict,
+    RELATIONSHIP_GENDERS, BLOCKABLE, LATER_BLOCKERS, kinship_code, gender_conflict, room,
 )
 from engine.kinship import is_impossible, blocked
 from engine.queries import relationship_options

@@ -37,7 +37,7 @@ def reference_preview(case):
     shown = dump_presented_result(present(out, resolved, translation.get_language() or 'en', currency))
     estate = family.estate.amount_minor
     if case['madhab'] is not None:
-        return {**preview._body(case, out.evaluations[0][1], estate), 'presented': shown}
+        return {**preview._body(case, dict(out.evaluations)[resolved.school], estate), 'presented': shown}
     bodies = preview.compare(case, family, out)
     if all(b['status'] == 'available' for b in bodies.values()) and (
             len({repr(preview._signature(b)) for b in bodies.values()}) == 1):

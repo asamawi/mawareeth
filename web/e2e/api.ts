@@ -73,7 +73,7 @@ export const startedCase = (id = CASE.id) => json(201, { case: { ...CASE, id } }
 
 /** A case as the API sends it, from a shared fixture's case; it keeps the fixture's ids and school. */
 export function fullCase(fixtureCase: Record<string, unknown>, changes: Record<string, unknown> = {}) {
-  const options = { blocked: [], invalid: {} };
+  const options = { blocked: [], invalid: {}, room: {} };
   const heirs = fixtureCase.heirs as Record<string, unknown>[];
   return { revision: 1, ...fixtureCase, heir_options: options, heirs: heirs.map((heir) => ({ ...heir, edit_options: options })), deaths: [], ...changes };
 }

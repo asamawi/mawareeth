@@ -34,7 +34,7 @@ test("received listing, preview and report use account endpoints", async () => {
   const received = { id: 7, owner: "owner", updated_at: "t", expires_at: "u" };
   globalThis.fetch = async () => Response.json({ received: [received] });
   assert.deepEqual(await listReceived(signal()), [received]);
-  globalThis.fetch = async (url) => { assert.equal(url, "/api/v1/received/7/view/"); return Response.json({ status: "draft", owner: "owner", case: { id: "invite-7", started_at: "t", madhab: null, deceased: null, heirs: [], heir_options: { blocked: [], invalid: {} }, deaths: [] }, preview: { status: "not_ready" } }); };
+  globalThis.fetch = async (url) => { assert.equal(url, "/api/v1/received/7/view/"); return Response.json({ status: "draft", owner: "owner", case: { id: "invite-7", started_at: "t", madhab: null, deceased: null, heirs: [], heir_options: { blocked: [], invalid: {}, room: {} }, deaths: [] }, preview: { status: "not_ready" } }); };
   assert.equal((await viewReceived(signal(), 7, "en", options)).kind, "view");
   globalThis.fetch = async (url) => { assert.equal(url, "/api/v1/received/7/report/"); return new Response("%PDF", { headers: { "Content-Type": "application/pdf" } }); };
   assert.equal((await downloadReceivedReport(7, "en", options)).kind, "download");

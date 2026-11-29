@@ -416,7 +416,7 @@ test.describe("add relatives", () => {
     await page.getByRole("button", { name: en.resume }).click();
     await page.locator("#add-relatives-heading").waitFor();
   };
-  const son = (id: string) => ({ id, relationship: "son", gender: "male", name: null, edit_options: { blocked: [], invalid: {} } });
+  const son = (id: string) => ({ id, relationship: "son", gender: "male", name: null, edit_options: { blocked: [], invalid: {}, room: {} } });
 
   test("one press posts one add with no name, shows the returned case and keeps focus on the button", async ({ page, api }) => {
     const kase = base();
@@ -523,7 +523,17 @@ test.describe("add relatives", () => {
     await closePreview(page);
   });
 
-  test("a refused pair of fathers keeps the count, focus and accepted family", async ({ page, api }) => {
+  test("a relative who can be added only once has no stepper while a repeatable one keeps it", async ({ page, api }) => {
+    const kase = { ...base(), heir_options: { blocked: [], invalid: {}, room: { father: 1, mother: 1, wife: 4 } } };
+    await open(page, api, kase);
+    await expect(page.getByRole("button", { name: "Add Father", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "One more Father", exact: true })).toHaveCount(0);
+    await expect(page.getByLabel("Number of Father to add")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "One more Daughter", exact: true })).toBeVisible();
+    await expect(page.getByLabel("Number of Daughter to add")).toHaveText("1");
+  });
+
+  test("a refused bulk add of daughters keeps the count, focus and accepted family", async ({ page, api }) => {
     const kase = base();
     await open(page, api, kase);
     const nodes = page.locator("[data-node]");
@@ -533,19 +543,17 @@ test.describe("add relatives", () => {
     const nodeIds = () => nodes.evaluateAll((cards) => cards.map((card) => card.getAttribute("data-node")));
     const beforeNodes = await nodeIds();
     const beforeRows = await rows.allInnerTexts();
-    const reads = api.caseGets;
-    api.set({ postBulk: json(400, { error: "invalid_input", errors: { "1": { relationship: "second_father" } } }) });
-    await page.getByRole("button", { name: "One more Father", exact: true }).click();
-    const add = page.getByRole("button", { name: "Add Father", exact: true });
+    api.set({ postBulk: json(400, { error: "over_capacity", detail: "A layer holds at most 50 heirs." }) });
+    await page.getByRole("button", { name: "One more Daughter", exact: true }).click();
+    const add = page.getByRole("button", { name: "Add Daughter", exact: true });
     await add.click();
-    await expect(page.getByRole("alert").filter({ hasText: en.fieldErrors.relationship.second_father })).toHaveText(en.fieldErrors.relationship.second_father);
-    await expect(page.getByLabel("Number of Father to add")).toHaveText("2");
+    await expect(page.getByRole("alert").filter({ hasText: en.fieldErrors.heirs.limit })).toHaveText(en.fieldErrors.heirs.limit);
+    await expect(page.getByLabel("Number of Daughter to add")).toHaveText("2");
     await expect(add).toBeFocused();
     expect(await nodeIds()).toEqual(beforeNodes);
     expect(await rows.allInnerTexts()).toEqual(beforeRows);
     expect(api.bulkPosts).toHaveLength(1);
     expect(api.heirPosts).toHaveLength(0);
-    expect(api.caseGets).toBe(reads + 1);
   });
 
   test("the plus button stays focused at remaining capacity", async ({ page, api }) => {
@@ -568,7 +576,7 @@ test.describe("add relatives", () => {
       ...base(),
       heirs,
       deaths: [{
-        heir_id: heirs[0].id, order: 2, gender: "male", heir_options: { blocked: [], invalid: {} },
+        heir_id: heirs[0].id, order: 2, gender: "male", heir_options: { blocked: [], invalid: {}, room: {} },
         heirs: Array.from({ length: 48 }, (_, i) => son(`later-son-${i}`)),
       }],
     };
@@ -662,7 +670,7 @@ test.describe("add relatives", () => {
     const kase = base();
     kase.placement = { root: parents };
     await open(page, api, kase);
-    const father = { id: "new-father", relationship: "father", gender: "male", name: null, edit_options: { blocked: [], invalid: {} } };
+    const father = { id: "new-father", relationship: "father", gender: "male", name: null, edit_options: { blocked: [], invalid: {}, room: {} } };
     const returned = { ...kase, revision: (kase.revision as number) + 1, heirs: [...kase.heirs, father], placement: { root: parents.slice(1) } };
     api.set({ postHeir: json(201, { case: returned }) });
     await page.getByRole("button", { name: "Add Father", exact: true }).click();
@@ -776,7 +784,7 @@ test.describe("undo", () => {
   const agree = fixture("Agree: wife, son and daughter in every school");
   const stamp = (kase: Record<string, any>, revision: number): Record<string, any> => ({ ...kase, revision, snapshot: { at: revision } }); // eslint-disable-line @typescript-eslint/no-explicit-any
   const start = () => stamp(fullCase(agree.case) as Record<string, any>, 5); // eslint-disable-line @typescript-eslint/no-explicit-any
-  const son = (id: string) => ({ id, relationship: "son", gender: "male", name: null, edit_options: { blocked: [], invalid: {} } });
+  const son = (id: string) => ({ id, relationship: "son", gender: "male", name: null, edit_options: { blocked: [], invalid: {}, room: {} } });
   const open = async (page: Page, api: Parameters<typeof openHeirsScreen>[1], kase: Record<string, unknown>) => {
     api.set({ session: sessionAnonymous, getCase: json(200, { case: kase }), getPreview: json(200, agree.response) });
     await page.goto("/en/interview/");
@@ -1055,8 +1063,8 @@ test.describe("interview shell", () => {
         case: fullCase(layered.case, {
           deaths: (layered.case.deaths as { heirs: Record<string, unknown>[] }[]).map((death) => ({
             ...death,
-            heir_options: { blocked: [], invalid: {} },
-            heirs: death.heirs.map((heir) => ({ ...heir, edit_options: { blocked: [], invalid: {} } })),
+            heir_options: { blocked: [], invalid: {}, room: {} },
+            heirs: death.heirs.map((heir) => ({ ...heir, edit_options: { blocked: [], invalid: {}, room: {} } })),
           })),
         }),
       }),
@@ -1086,7 +1094,7 @@ test.describe("interview shell", () => {
 test.describe("later-death estates", () => {
   const agree = fixture("Agree: wife, son and daughter in every school");
   const layered = fixture("Agree layered: wife and two sons, a son dies");
-  const options = { blocked: [], invalid: {} };
+  const options = { blocked: [], invalid: {}, room: {} };
   const rows = (kase: Record<string, any>) => kase.heirs as { id: string; relationship: string }[]; // eslint-disable-line @typescript-eslint/no-explicit-any
   const layeredCase = () => fullCase(layered.case, {
     deaths: (layered.case.deaths as { heirs: Record<string, unknown>[] }[]).map((death) => ({
@@ -1532,7 +1540,7 @@ test.describe("lineage canvas", () => {
 // Story 9.7: add relatives at a chosen node by touch, keyboard or drag
 test.describe("add relative here", () => {
   const agree = fixture("Agree: wife, son and daughter in every school");
-  const options = { blocked: [], invalid: {} };
+  const options = { blocked: [], invalid: {}, room: {} };
   const entry = (relationship: string, link: string, gender: string) => ({ relationship, link, blocked: false, gender });
   const placed = () => {
     const kase = fullCase(agree.case) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -1713,7 +1721,7 @@ test.describe("one status and pending shares (story 9.10)", () => {
     const body = previewOf(kase) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     return { ...body, presented: { ...body.presented, rows: body.presented.rows.map((row: Record<string, any>, i: number) => (i === 0 ? { ...row, percent: { ...row.percent, text: "77.7%" } } : row)) } }; // eslint-disable-line @typescript-eslint/no-explicit-any
   };
-  const grown = (kase: Record<string, any>) => ({ ...kase, revision: kase.revision + 1, heirs: [...kase.heirs, { id: "new-son", relationship: "son", gender: "male", name: null, edit_options: { blocked: [], invalid: {} } }] }); // eslint-disable-line @typescript-eslint/no-explicit-any
+  const grown = (kase: Record<string, any>) => ({ ...kase, revision: kase.revision + 1, heirs: [...kase.heirs, { id: "new-son", relationship: "son", gender: "male", name: null, edit_options: { blocked: [], invalid: {}, room: {} } }] }); // eslint-disable-line @typescript-eslint/no-explicit-any
   const delayed = (ms: number, body: unknown): NonNullable<Stubs["getPreview"]> => async (route) => {
     await new Promise((resolve) => setTimeout(resolve, ms));
     try { await json(200, body)(route); } catch {}
@@ -1952,7 +1960,7 @@ test.describe("Story 9.11: responsive, RTL and reduced-motion tree interactions"
   const agree = fixture("Agree: wife, son and daughter in every school");
   const stamp = (kase: Record<string, any>, revision: number): Record<string, any> => ({ ...kase, revision, snapshot: { at: revision } }); // eslint-disable-line @typescript-eslint/no-explicit-any
   const start = () => stamp(fullCase(agree.case) as Record<string, any>, 5); // eslint-disable-line @typescript-eslint/no-explicit-any
-  const added = (kase: Record<string, any>) => stamp({ ...kase, heirs: [...kase.heirs, { id: "new-son", relationship: "son", gender: "male", name: null, edit_options: { blocked: [], invalid: {} } }] }, kase.revision + 1); // eslint-disable-line @typescript-eslint/no-explicit-any
+  const added = (kase: Record<string, any>) => stamp({ ...kase, heirs: [...kase.heirs, { id: "new-son", relationship: "son", gender: "male", name: null, edit_options: { blocked: [], invalid: {}, room: {} } }] }, kase.revision + 1); // eslint-disable-line @typescript-eslint/no-explicit-any
   const openAgree = async (page: Page, api: Parameters<typeof openHeirsScreen>[1], locale: "en" | "ar", kase = start()) => {
     api.set({ session: sessionAnonymous, getCase: json(200, { case: kase }), getPreview: json(200, agree.response) });
     await page.goto(`/${locale}/interview/`);
@@ -1984,7 +1992,7 @@ test.describe("Story 9.11: responsive, RTL and reduced-motion tree interactions"
   for (const locale of ["en", "ar"] as const) {
     test(`six sons: one row, sideways scroll, centred and steady deceased on add and shrink in ${locale}`, async ({ page, api }) => {
       await page.setViewportSize({ width: 375, height: 900 });
-      const sons = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `row${i}`, relationship: "son", gender: "male", name: null, edit_options: { blocked: [], invalid: {} } }));
+      const sons = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `row${i}`, relationship: "son", gender: "male", name: null, edit_options: { blocked: [], invalid: {}, room: {} } }));
       const kase = stamp(fullCase(agree.case, { deaths: [], heirs: sons(6) }) as Record<string, any>, 5); // eslint-disable-line @typescript-eslint/no-explicit-any
       await openAgree(page, api, locale, kase);
       const t = messages[locale].interview, canvas = page.getByRole("group", { name: t.treeHeading });
@@ -2226,7 +2234,7 @@ test.describe("Story 9.11: responsive, RTL and reduced-motion tree interactions"
     await openCanvasFixture(page, api, "en", "many");
     const kase = fullCase(agree.case, {
       deaths: [],
-      heirs: Array.from({ length: 50 }, (_, i) => ({ id: `many${i}`, relationship: "son", gender: "male", name: null, edit_options: { blocked: [], invalid: {} } })),
+      heirs: Array.from({ length: 50 }, (_, i) => ({ id: `many${i}`, relationship: "son", gender: "male", name: null, edit_options: { blocked: [], invalid: {}, room: {} } })),
       placement: { root: [{ relationship: "father", link: "parent", blocked: false }, { relationship: "wife", link: "spouse", blocked: false }] },
     }) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     const [first, ...rest] = kase.heirs;
@@ -2274,7 +2282,11 @@ test.describe("Story 9.11: responsive, RTL and reduced-motion tree interactions"
     await expect(toast).toHaveCount(0);
     // Only the bar can remain, never the toast. If the pending preview timed out, the bar now shows that
     // failure; under the fake clock its registered height may still lag its new box, so this is a bound.
-    await expect.poll(async () => (await variable()) <= ((await bar.boundingBox())?.height ?? 0) + 0.5).toBe(true);
+    // A failure bar too tall for a quarter of the viewport gives way to the in-flow opener, which covers nothing.
+    await expect.poll(async () => {
+      const height = (await bar.count()) > 0 ? ((await bar.boundingBox())?.height ?? 0) : 0;
+      return (await variable()) <= height + 0.5;
+    }).toBe(true);
   });
 
   test.describe("reduced motion", () => {
@@ -2377,7 +2389,7 @@ test.describe("Story 9.11: responsive, RTL and reduced-motion tree interactions"
 
 test.describe("Story 9.13: link a later-estate heir from the edit sheet", () => {
   const layered = fixture("Agree layered: wife and two sons, a son dies");
-  const options = { blocked: [], invalid: {} };
+  const options = { blocked: [], invalid: {}, room: {} };
   type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
   const later = (kase: Row, rows: Row[], revision: number): Row => ({
     ...kase, revision, snapshot: { at: revision, r1: rows.find(row => row.id === "r1")?.same_as ?? null }, deaths: [{ ...kase.deaths[0], heirs: rows }],
@@ -2771,7 +2783,7 @@ test.describe("Story 11.4: summary controls at narrow widths and high zoom", () 
   const agree = fixture("Agree: wife, son and daughter in every school");
   const stamp = (kase: Record<string, any>, revision: number): Record<string, any> => ({ ...kase, revision, snapshot: { at: revision } }); // eslint-disable-line @typescript-eslint/no-explicit-any
   const start = () => stamp(fullCase(agree.case) as Record<string, any>, 5); // eslint-disable-line @typescript-eslint/no-explicit-any
-  const added = (kase: Record<string, any>) => stamp({ ...kase, heirs: [...kase.heirs, { id: "new-son", relationship: "son", gender: "male", name: null, edit_options: { blocked: [], invalid: {} } }] }, kase.revision + 1); // eslint-disable-line @typescript-eslint/no-explicit-any
+  const added = (kase: Record<string, any>) => stamp({ ...kase, heirs: [...kase.heirs, { id: "new-son", relationship: "son", gender: "male", name: null, edit_options: { blocked: [], invalid: {}, room: {} } }] }, kase.revision + 1); // eslint-disable-line @typescript-eslint/no-explicit-any
   const spacing = "* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }";
   const box = async (locator: ReturnType<Page["locator"]>) => (await locator.boundingBox())!;
   const noOverflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
@@ -2786,7 +2798,9 @@ test.describe("Story 11.4: summary controls at narrow widths and high zoom", () 
 
   for (const locale of ["en", "ar", "fr"] as const) for (const spaced of [false, true]) {
     test(`the bar wraps into two rows at 320px in ${locale}${spaced ? " with text spacing" : ""}`, async ({ page, api }) => {
-      await page.setViewportSize({ width: 320, height: 640 });
+      // Tall enough that the spaced bar fits in a quarter of the viewport on every platform's fonts (the
+      // fr bar exceeds 160px on Linux), so the bar is shown rather than the in-flow opener.
+      await page.setViewportSize({ width: 320, height: 1000 });
       await open(page, api, locale);
       if (spaced) await page.addStyleTag({ content: spacing });
       const t = messages[locale].interview;
@@ -2845,9 +2859,7 @@ test.describe("Story 11.4: summary controls at narrow widths and high zoom", () 
   }
 
   for (const locale of ["en", "ar"] as const) {
-    // fixme: in the full chromium run the smooth focus scroll stops short and leaves the focused last row
-    // off-screen (en, 2 of 2 full runs; 20/20 alone). See deferred-work.md, "Epic 11 follow-up review".
-    test.fixme(`in normal motion, tabbing from the top to the last Heirs row scrolls it clear of the floating toast and the bar in ${locale}`, async ({ page, api }) => {
+    test(`in normal motion, tabbing from the top to the last Heirs row scrolls it clear of the floating toast and the bar in ${locale}`, async ({ page, api }) => {
       // Follow-up review of story 11.4: the test above turns smooth scrolling off and scrolls the row into view
       // first, so the smooth focus scroll itself was never exercised.
       await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -2877,7 +2889,33 @@ test.describe("Story 11.4: summary controls at narrow widths and high zoom", () 
     });
   }
 
-  test("too tall at 320x400 with text spacing: the toast stays in the flow and the padding is the bar", async ({ page, api }) => {
+  for (const moved of [true, false]) test(moved ? "a late add-heir reveal does not scroll the page once focus has moved to a Heirs row" : "a late add-heir reveal scrolls the page when focus has stayed where the add left it (control)", async ({ page, api }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.setViewportSize({ width: 375, height: 800 });
+    const kase = start();
+    await open(page, api, "en", kase);
+    // No card transition can end, and the reveal's 350 ms timer is held, so the test decides when it fires.
+    await page.addStyleTag({ content: "[data-node] { transition: none !important; }" });
+    await page.evaluate(() => {
+      const w = window as unknown as { held: Array<() => void>; pageScrolls: number };
+      w.held = []; w.pageScrolls = 0;
+      const set = window.setTimeout.bind(window);
+      window.setTimeout = ((fn: TimerHandler, ms?: number, ...args: unknown[]) => {
+        if (ms === 350 && typeof fn === "function") { w.held.push(fn as () => void); return 0; }
+        return set(fn, ms, ...args);
+      }) as typeof window.setTimeout;
+      const original = Element.prototype.scrollIntoView;
+      Element.prototype.scrollIntoView = function (this: Element, ...args: []) { if (this.hasAttribute("data-tree")) w.pageScrolls += 1; return original.apply(this, args); };
+    });
+    api.set({ getPreview: json(200, agree.response), postHeir: json(201, { case: added(kase) }) });
+    await page.locator('[data-focus="add:son"]').click();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { held: unknown[] }).held.length)).toBe(1);
+    if (moved) await page.locator('ul[aria-label] [data-focus^="editHeir:"]').last().focus();
+    await page.evaluate(() => (window as unknown as { held: Array<() => void> }).held[0]());
+    expect(await page.evaluate(() => (window as unknown as { pageScrolls: number }).pageScrolls)).toBe(moved ? 0 : 1);
+  });
+
+  test("too tall at 320x400 with text spacing: the in-flow opener replaces the bar, the toast stays in the flow and the padding is the toast", async ({ page, api }) => {
     await page.setViewportSize({ width: 320, height: 400 });
     const kase = start();
     await open(page, api, "en", kase);
@@ -2886,11 +2924,18 @@ test.describe("Story 11.4: summary controls at narrow widths and high zoom", () 
     await page.locator('[data-focus="add:son"]').click({ force: true });
     const toast = page.locator("[data-undo-toast]");
     await expect(toast).toHaveAttribute("data-toast-placement", "flow");
-    const bar = await box(page.locator("[data-summary-bar]"));
-    await expect.poll(() => scrollPadding(page)).toBeCloseTo(Math.min(bar.height, 100), 0);
+    // The bar alone would not fit in a quarter of the viewport, so nothing fixed covers the content.
+    await expect(page.locator("[data-summary-bar]")).toHaveCount(0);
+    await expect(page.locator("[data-summary-open]")).toBeVisible();
+    await expect.poll(() => scrollPadding(page)).toBeCloseTo(Math.min((await box(toast)).height, 100), 0);
+    await expect.poll(() => scrollPadding(page)).toBeCloseTo(await variable(page), 0);
     api.set({ postRestore: json(200, { case: stamp(kase, 7) }) });
     await toast.getByRole("button", { name: en.undoAction, exact: true }).click({ force: true });
     await expect.poll(() => api.restorePosts.length).toBe(1);
+    // Once the viewport is tall enough for the bar's last height, the bar comes back.
+    await page.setViewportSize({ width: 320, height: 800 });
+    await expect(page.locator("[data-summary-bar]")).toBeVisible();
+    await expect(page.locator("[data-summary-open]")).toHaveCount(0);
   });
 
   for (const size of [{ width: 800, height: 400 }, { width: 320, height: 200 }]) for (const locale of ["en", "ar"] as const) {

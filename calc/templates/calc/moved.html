@@ -1,0 +1,15 @@
+{% load i18n %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}"{% if LANGUAGE_BIDI %} dir="rtl"{% else %} dir="ltr"{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% trans "This page has moved" %}</title>
+</head>
+<body>
+  <main>
+    <h1>{% trans "This page has moved" %}</h1>
+    <p>{% trans "Your saved cases and their results are now in My cases." %}</p>
+    <p><a href="{{ cases_url }}">{% trans "My cases" %}</a></p>
+  </main>
+</body>
+</html>

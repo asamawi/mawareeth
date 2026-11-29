@@ -289,9 +289,9 @@ test("fit picks the largest allowed level and falls back to minimum", () => {
   assert.equal(fitZoom({ width: 400, height: 4000 }, { width: 320, height: 320 }), 0.6);
 });
 
-const base: Case = { id: "case", revision: 1, started_at: "", madhab: "hanafi", deceased: { gender: "male", estate: null }, heirs: [], deaths: [], heir_options: { blocked: [], invalid: {} } };
+const base: Case = { id: "case", revision: 1, started_at: "", madhab: "hanafi", deceased: { gender: "male", estate: null }, heirs: [], deaths: [], heir_options: { blocked: [], invalid: {}, room: {} } };
 test("lineage includes died-before people and ignores unshown/root endpoints", () => {
-  const kase: Case = { ...base, heirs: [{ edit_options: { blocked: [], invalid: {} }, id: "g", relationship: "son_of_son", gender: "male", name: null }], persons: [{ id: "s", relationship: "son", gender: "male", name: null, status: "died_before_or_with", death_order: null }], edges: [{ kind: "parent_of", from: "s", to: "g" }, { kind: "parent_of", from: "missing", to: "s" }] };
+  const kase: Case = { ...base, heirs: [{ edit_options: { blocked: [], invalid: {}, room: {} }, id: "g", relationship: "son_of_son", gender: "male", name: null }], persons: [{ id: "s", relationship: "son", gender: "male", name: null, status: "died_before_or_with", death_order: null }], edges: [{ kind: "parent_of", from: "s", to: "g" }, { kind: "parent_of", from: "missing", to: "s" }] };
   const model = estateModel(kase, null, null), layout = layoutModel(model, 320);
   assert.equal(model.people[0].state, "died_before");
   assert.equal(model.people[0].parentId, null);
@@ -309,14 +309,14 @@ test("empty placement creates only permitted parent/spouse placeholders", () => 
 test("blocked state uses only supplied evidence of the active estate order", () => {
   const served = JSON.parse(readFileSync(new URL("../../../api/contracts/preview-presented-fixtures.json", import.meta.url), "utf8"));
   const presented = parsePresentedResult(served.presented["Grandfather and brother under Hanafi"]);
-  const kase: Case = { ...base, heirs: [ { id: "h2", gender: "male", name: null, relationship: "brother", edit_options: { blocked: [], invalid: {} } } ] };
+  const kase: Case = { ...base, heirs: [ { id: "h2", gender: "male", name: null, relationship: "brother", edit_options: { blocked: [], invalid: {}, room: {} } } ] };
   assert.equal(estateModel(kase, null, presented).people[0].state, "blocked");
   assert.equal(estateModel(kase, null, null).people[0].state, "normal");
   const other: PresentedResult = { ...presented, evidence: presented.evidence.map(e => ({ ...e, order: 2 })) };
   assert.equal(estateModel(kase, null, other).people[0].state, "normal");
 });
 test("later estate resolves person aliases, excludes died-before and remaps deceased edges to root", () => {
-  const options = { blocked: [], invalid: {} };
+  const options = { blocked: [], invalid: {}, room: {} };
   const kase: Case = { ...base, heirs: [{ id: "wife", gender: "female", name: null, relationship: "wife", edit_options: options }],
     persons: [{ id: "before", gender: "male", relationship: "son", name: null, status: "died_before_or_with", death_order: null }],
     deaths: [{ heir_id: "wife", order: 2, gender: "female", heir_options: options, heirs: [
@@ -333,7 +333,7 @@ test("later estate resolves person aliases, excludes died-before and remaps dece
 });
 
 test("a person is labelled by the relationship stored on the open estate's own row, never the first estate's", () => {
-  const options = { blocked: [], invalid: {} };
+  const options = { blocked: [], invalid: {}, room: {} };
   const kase: Case = { ...base, heirs: [
     { id: "w", gender: "female", name: null, relationship: "wife", edit_options: options },
     { id: "s", gender: "male", name: null, relationship: "son", edit_options: options },
@@ -424,7 +424,7 @@ test("treeNeighbour walks the drawn tree: parent, first child, siblings, home an
 });
 
 test("the tree keeps each unnamed heir's number after another of its relationship is removed", () => {
-  const options = { blocked: [], invalid: {} };
+  const options = { blocked: [], invalid: {}, room: {} };
   const wife = (id: string, number: number) => ({ id, gender: "female" as const, name: null, relationship: "wife" as const, number, edit_options: options });
   const labels = (heirs: Case["heirs"]) => treeDescription(messages.en.interview, estateModel({ ...base, heirs }, null, null)).people.map(p => p.label);
   assert.deepEqual(labels([wife("a", 2), wife("b", 3)]), ["Wife 2", "Wife 3"]);
@@ -432,7 +432,7 @@ test("the tree keeps each unnamed heir's number after another of its relationshi
 });
 
 test("the tree keeps unnamed heirs' numbers when the group mixes a died-before person with living heirs", () => {
-  const options = { blocked: [], invalid: {} };
+  const options = { blocked: [], invalid: {}, room: {} };
   const son = (id: string, number: number) => ({ id, gender: "male" as const, name: null, relationship: "son" as const, number, edit_options: options });
   const before = { id: "b", gender: "male" as const, relationship: "son" as const, name: null, status: "died_before_or_with" as const, death_order: null, number: 2 };
   const labels = (heirs: Case["heirs"], persons: NonNullable<Case["persons"]>) =>

@@ -1535,6 +1535,33 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
                     self.assertTrue(presented['refusals'])
         self.assertEqual(seen, {'answer', 'refused', 'selection_required'})
 
+    def test_legacy_agreement_matches_the_presented_comparison_outcome(self):
+        from django.utils import translation
+        from api import preview
+        seen = set()
+        for fixture in PREVIEW_FIXTURES:
+            case = fixture['case']
+            if case.get('madhab') is not None:
+                continue
+            with self.subTest(fixture['title']), translation.override('en'):
+                body = preview.preview(case)
+                if body['status'] == 'not_ready':
+                    continue
+                agreed = body.get('agreement') == 'all'
+                self.assertEqual(agreed, body['presented']['comparison_outcome'] == 'agreement')
+                if agreed:
+                    seen.add('agreement')
+                if not (agreed or body['status'] == 'choose_school'):
+                    continue
+                for school in schools.SUNNI:
+                    chosen = preview.preview({**case, 'madhab': school})
+                    if chosen['presented']['state'] != 'answer':
+                        continue  # a refusing School has no comparison outcome
+                    outcome = chosen['presented']['comparison_outcome']
+                    self.assertEqual(outcome, 'agreement' if agreed else 'difference', school)
+                    seen.add('chosen_agreement' if agreed else 'chosen_difference')
+        self.assertEqual(seen, {'agreement', 'chosen_agreement', 'chosen_difference'})
+
     def test_presented_text_follows_the_asked_language_and_the_table_is_labelled(self):
         from django.utils import translation
         from api import preview
@@ -2198,8 +2225,19 @@ class HeirRulesApiTests(InterviewHelpers, TransactionTestCase):
     def preview_body(self):
         return self.client.get(f'{PREVIEW_URL}?case_id={self.case["id"]}', secure=True).json()
 
+    def test_heir_options_room_follows_the_family(self):
+        deceased = {'gender': 'male', 'estate': None}
+        wives = lambda n: [{'relationship': 'wife'}] * n
+        self.assertEqual(anonymous_case.heir_options('hanafi', deceased, wives(3))['room']['wife'], 1)
+        self.assertEqual(anonymous_case.heir_options('hanafi', deceased, wives(1))['room']['wife'], 3)
+        self.assertNotIn('wife', anonymous_case.heir_options('hanafi', deceased, wives(4))['room'])
+        self.assertNotIn('father', anonymous_case.heir_options('hanafi', deceased, [{'relationship': 'father'}])['room'])
+
     def test_heir_options_ride_with_every_case_and_are_never_stored(self):
-        self.assertEqual(self.live()['heir_options'], {'blocked': [], 'invalid': {'husband': 'husband_of_male'}})
+        self.assertEqual(self.live()['heir_options'], {
+            'blocked': [], 'invalid': {'husband': 'husband_of_male'},
+            'room': {'father': 1, 'mother': 1, 'wife': 4, 'grandfather': 1,
+                     'paternal_grandmother': 1, 'maternal_grandmother': 1}})
         self.add('father')
         options = self.live()['heir_options']
         self.assertEqual(options['invalid']['father'], 'second_father')
@@ -3656,6 +3694,34 @@ class SavedCaseTests(InterviewBase):
             self.assertEqual(refused.json()['errors'], {'name': 'invalid'})
         self.assertFalse(SavedCase.objects.exists())
 
+    def post_raw(self, url, raw):
+        return self.client.post(url, raw, content_type='application/json', secure=True,
+                                headers=self.csrf(self.client))
+
+    def test_a_lone_surrogate_name_is_refused_on_first_save_and_stores_nothing(self):
+        self.client.force_login(self.owner)
+        case = self.complete()
+        raw = '{"case_id": "%s", "name": "a\\ud800b"}' % case['id']
+        refused = self.post_raw(self.url, raw)
+        self.assertEqual(refused.status_code, 400)
+        self.assertEqual(refused.json()['errors'], {'name': 'invalid'})
+        self.assertFalse(SavedCase.objects.exists())
+
+    def test_a_paired_surrogate_escape_is_one_character_and_is_stored(self):
+        self.client.force_login(self.owner)
+        case = self.complete()
+        created = self.post_raw(self.url, '{"case_id": "%s", "name": "\\ud83d\\ude00"}' % case['id'])
+        self.assertEqual(created.status_code, 201)
+        self.assertEqual(SavedCase.objects.get().name, '\U0001F600')
+
+    def test_rename_refuses_a_lone_surrogate_name_without_changing_the_row(self):
+        row = self.saved_row()
+        refused = self.post_raw(f'{self.url}{row.pk}/rename/', '{"name": "\\udc00", "expected_revision": 1}')
+        self.assertEqual(refused.status_code, 400)
+        self.assertEqual(refused.json()['errors'], {'name': 'invalid'})
+        row.refresh_from_db()
+        self.assertEqual((row.name, row.revision), ('Original', 1))
+
     def test_duplicate_names_are_allowed_and_an_existing_name_is_kept(self):
         self.client.force_login(self.owner)
         SavedCase.objects.create(owner=self.owner, snapshot={}, name='Same')
@@ -3875,7 +3941,7 @@ class SavedCaseTests(InterviewBase):
         case['heirs'].append(father)
         death = {'heir_id': case['heirs'][0]['id'], 'order': 2, 'gender': 'male',
                  'heirs': [{'id': 'later-father', 'relationship': 'grandfather', 'gender': 'male',
-                            'name': 'Father', 'same_as': father['id']}], 'heir_options': {'blocked': [], 'invalid': {}}}
+                            'name': 'Father', 'same_as': father['id']}], 'heir_options': {'blocked': [], 'invalid': {}, 'room': {}}}
         self.plant(heirs=case['heirs'], deaths=[death], shares=[1], amounts=['999'], pdf='bytes')
         case = self.live()
         response = self.save(case)

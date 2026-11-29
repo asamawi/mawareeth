@@ -11,7 +11,7 @@ import { installDom, teardownDom } from "@/test/dom";
 
 import { AddRelatives, outcomeText } from "./add-relatives";
 
-async function mount(props: { locale?: Locale; atLimit?: boolean; outcome?: PanelOutcome; blocked?: RelationshipId[] } = {}) {
+async function mount(props: { locale?: Locale; atLimit?: boolean; outcome?: PanelOutcome; blocked?: RelationshipId[]; room?: Partial<Record<RelationshipId, number>> } = {}) {
   const dom = installDom("https://localhost/en/interview/");
   const locale = props.locale ?? "en";
   const pressed: [RelationshipId, number][] = [];
@@ -25,7 +25,7 @@ async function mount(props: { locale?: Locale; atLimit?: boolean; outcome?: Pane
       { relationship: "wife", link: "spouse", blocked: false },
       { relationship: "son", link: "child", blocked: false },
     ],
-    { blocked: props.blocked ?? [], invalid: {} },
+    { blocked: props.blocked ?? [], invalid: {}, room: props.room ?? {} },
   );
   const drags: string[] = [];
   async function render(remaining = 50, completed?: Announcement, outcome = props.outcome, disabled = false) {
@@ -266,4 +266,26 @@ test("a drag still in flight is cancelled when the panel unmounts", async () => 
 test("outcomeText turns an anchor schema refusal into its localized text", () => {
   const text = messages.en.interview;
   assert.equal(outcomeText(text, { errors: { anchor: "schema_unsupported" } }), text.fieldErrors.anchor.schema_unsupported);
+});
+
+test("a relationship with room 1 has no stepper and adds one; larger room caps the stepper", async () => {
+  const ui = await mount({ room: { father: 1, wife: 2 } });
+  try {
+    const copy = messages.en.interview;
+    const label = (template: string, id: "father" | "wife") => template.replace("{relationship}", copy.relationships[id]);
+    assert.equal(ui.node.querySelector(`[aria-label="${label(copy.stepperMore, "father")}"]`), null);
+    assert.equal(ui.node.querySelector(`[aria-label="${label(copy.stepperFewer, "father")}"]`), null);
+    assert.equal(ui.node.querySelector(`[aria-label="${label(copy.stepperCount, "father")}"]`), null);
+    assert.equal(ui.button("father").hasAttribute("aria-describedby"), false);
+    await ui.click(ui.button("father"));
+    assert.deepEqual(ui.pressed, [["father", 1]]);
+    const plus = ui.labelled(label(copy.stepperMore, "wife"));
+    await ui.click(plus);
+    await ui.click(plus);
+    await ui.click(plus);
+    assert.equal(ui.labelled(label(copy.stepperCount, "wife")).textContent, "2");
+    assert.equal(plus.getAttribute("aria-disabled"), "true");
+    await ui.render(1);
+    assert.equal(ui.labelled(label(copy.stepperCount, "wife")).textContent, "1");
+  } finally { await ui.close(); }
 });

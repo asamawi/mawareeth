@@ -429,25 +429,25 @@ test("the shared contract matches the relationship ids, their text and every err
 });
 
 test("relationshipIssue only reads what the server sent", () => {
-  const options = { blocked: ["brother" as const], invalid: { father: "second_father" } };
+  const options = { blocked: ["brother" as const], invalid: { father: "second_father" }, room: {} };
   assert.equal(relationshipIssue(options, "father"), "second_father");
   // A relative who would inherit nothing is labelled, never flagged.
   assert.equal(relationshipIssue(options, "brother"), null);
   assert.equal(relationshipIssue(options, "son"), null);
   assert.equal(relationshipIssue(options, ""), null);
   assert.equal(relationshipIssue(options, "cousin"), null);
-  assert.equal(relationshipIssue({ blocked: [], invalid: {} }, "father"), null);
+  assert.equal(relationshipIssue({ blocked: [], invalid: {}, room: {} }, "father"), null);
   // Edit form: passing edit_options with father as invalid flags it.
-  const editOptions = { blocked: [], invalid: { father: "second_father" as const } };
+  const editOptions = { blocked: [], invalid: { father: "second_father" as const }, room: {} };
   assert.equal(relationshipIssue(editOptions, "father"), "second_father");
   // Edit form: passing noHeirOptions (stale heir not found) flags nothing.
-  assert.equal(relationshipIssue({ blocked: [], invalid: {} }, "father"), null);
+  assert.equal(relationshipIssue({ blocked: [], invalid: {}, room: {} }, "father"), null);
 });
 
 test("heirOptionLabels offers every relationship and labels only the blocked ones in the add form", () => {
   const names = messages.en.interview.relationships;
   const template = messages.en.interview.heirRelationshipBlocked;
-  const options = { blocked: ["brother" as const, "sister" as const], invalid: { father: "second_father" } };
+  const options = { blocked: ["brother" as const, "sister" as const], invalid: { father: "second_father" }, room: {} };
   const add = heirOptionLabels(options, true, names, template);
   assert.deepEqual(
     add.map((option) => option.id),
@@ -462,7 +462,7 @@ test("heirOptionLabels offers every relationship and labels only the blocked one
   assert.equal(add.find((option) => option.id === "father")?.label, names.father);
   const edit = heirOptionLabels(options, false, names, template);
   assert.ok(edit.every((option) => !option.blocked && option.label === names[option.id]));
-  assert.ok(heirOptionLabels({ blocked: [], invalid: {} }, true, names, template).every((option) => !option.blocked));
+  assert.ok(heirOptionLabels({ blocked: [], invalid: {}, room: {} }, true, names, template).every((option) => !option.blocked));
   for (const locale of Object.values(messages)) {
     assert.ok(locale.interview.heirRelationshipBlocked.includes("{relationship}"));
   }
@@ -483,11 +483,11 @@ test("the shared fixtures are read as they are, and the kinship codes match the 
   // lineage_locked is only ever a refusal of an edit; edit_options never carries it, so a client
   // that reads edit_options must not accept it there.
   assert.ok(contract.errorCodes.relationship.includes("lineage_locked"));
-  assert.deepEqual(parseHeirOptions({ blocked: [], invalid: { son: "lineage_locked" } }), { blocked: [], invalid: {} });
-  assert.deepEqual(parseHeirOptions({ blocked: [], invalid: { son: "gender_locked" } }), {
-    blocked: [], invalid: { son: "gender_locked" },
+  assert.deepEqual(parseHeirOptions({ blocked: [], invalid: { son: "lineage_locked" }, room: {} }), { blocked: [], invalid: {}, room: {} });
+  assert.deepEqual(parseHeirOptions({ blocked: [], invalid: { son: "gender_locked" }, room: {} }), {
+    blocked: [], invalid: { son: "gender_locked" }, room: {},
   });
-  assert.deepEqual(parseHeirOptions({ blocked: [], invalid: { son: "mystery" } }), { blocked: [], invalid: {} });
+  assert.deepEqual(parseHeirOptions({ blocked: [], invalid: { son: "mystery" }, room: {} }), { blocked: [], invalid: {}, room: {} });
   assert.ok(fixtures.families.length >= 10);
   for (const family of fixtures.families) {
     const options = parseHeirOptions(family.heir_options);

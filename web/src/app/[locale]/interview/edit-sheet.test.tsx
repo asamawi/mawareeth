@@ -11,7 +11,7 @@ import { installDom, teardownDom } from "@/test/dom";
 
 import { EditSheet } from "./edit-sheet";
 
-const NONE = { blocked: [], invalid: {} };
+const NONE = { blocked: [], invalid: {}, room: {} };
 const KASE: Case = {
   id: "c1", revision: 4, started_at: "2026-11-19T10:00:00Z", madhab: null,
   deceased: { gender: "male", estate: "100", name: null } as Case["deceased"],
@@ -281,7 +281,7 @@ test("Add relative here carries an uncommitted name so it is saved before the sh
 function withInvalid(invalid: Record<string, string>, deceasedGender: "male" | "female" = "male"): StartedView {
   const kase: Case = {
     ...KASE, deceased: { ...KASE.deceased, gender: deceasedGender } as Case["deceased"],
-    heirs: [{ ...KASE.heirs[0], edit_options: { blocked: [], invalid } } as Case["heirs"][number], KASE.heirs[1]],
+    heirs: [{ ...KASE.heirs[0], edit_options: { blocked: [], invalid, room: {} } } as Case["heirs"][number], KASE.heirs[1]],
   };
   return viewOf({ case: kase });
 }
@@ -371,7 +371,7 @@ test("a replaced view.case for the same row clears the local message", async () 
 
 test("a refused pick from a saved rare relationship leaves the select on that value", async () => {
   const kase: Case = { ...KASE, heirs: [
-    { ...KASE.heirs[0], relationship: "brother", edit_options: { blocked: [], invalid: { husband: "husband_of_male" } } } as Case["heirs"][number],
+    { ...KASE.heirs[0], relationship: "brother", edit_options: { blocked: [], invalid: { husband: "husband_of_male" }, room: {} } } as Case["heirs"][number],
     KASE.heirs[1]] };
   const t = await mount({ view: viewOf({ case: kase }) });
   try {
@@ -390,7 +390,7 @@ test("a refused pick from a saved rare relationship leaves the select on that va
 
 test("a blocked but not invalid relationship still saves", async () => {
   const kase: Case = { ...KASE, heirs: [
-    { ...KASE.heirs[0], edit_options: { blocked: ["daughter"], invalid: {} } } as Case["heirs"][number], KASE.heirs[1]] };
+    { ...KASE.heirs[0], edit_options: { blocked: ["daughter"], invalid: {}, room: {} } } as Case["heirs"][number], KASE.heirs[1]] };
   const t = await mount({ view: viewOf({ case: kase }) });
   try {
     await act(async () => radio(t.node, "daughter").click());
@@ -402,7 +402,7 @@ test("a blocked but not invalid relationship still saves", async () => {
 test("a later-estate row is refused by its own options, not the root row's", async () => {
   const kase: Case = { ...KASE, deaths: [{ heir_id: "h2", order: 1, placement: {}, heirs: [
     { id: "l1", relationship: "son", gender: "male", name: null,
-      edit_options: { blocked: [], invalid: { daughter: "gender_locked" } } }] } as unknown as Case["deaths"][number]] };
+      edit_options: { blocked: [], invalid: { daughter: "gender_locked" }, room: {} } }] } as unknown as Case["deaths"][number]] };
   const view = { ...viewOf({ case: kase, layer: "h2" }), editingHeir: "l1" };
   const t = await mount({ view });
   try {

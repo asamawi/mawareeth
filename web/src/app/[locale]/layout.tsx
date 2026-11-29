@@ -26,6 +26,14 @@ export async function generateMetadata({
   return {
     metadataBase: new URL(SITE_URL),
     title: isLocale(locale) ? messages[locale].title : undefined,
+    icons: {
+      icon: [
+        { url: "/favicon.ico", sizes: "48x48" },
+        { url: "/icon.svg", type: "image/svg+xml" },
+      ],
+      apple: "/apple-touch-icon.png",
+    },
+    manifest: "/manifest.webmanifest",
     // Private by default; the landing, about, terms and privacy pages opt in.
     robots: { index: false, follow: false },
   };

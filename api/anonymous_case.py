@@ -322,7 +322,7 @@ def _read_edges(value, known):
 
 
 def heir_options(madhab, deceased, heirs, locked_gender=None):
-    """What adding a relative to the whole family would meet: {'blocked': [...], 'invalid': {...}}.
+    """What adding a relative to the whole family would meet: {'blocked': [...], 'invalid': {...}, 'room': {...}}.
 
     `blocked` lists the relationships the engine would give nothing (hajb): they are labelled,
     never refused. `invalid` maps a relationship to the code of the kinship rule it would
@@ -333,7 +333,7 @@ def heir_options(madhab, deceased, heirs, locked_gender=None):
     as `update_heir` answers it.
     """
     if deceased is None:
-        return {'blocked': [], 'invalid': {}}
+        return {'blocked': [], 'invalid': {}, 'room': {}}
     counts = heir_rules.counts(heirs)
     invalid = {}
     for relationship in RELATIONSHIPS:
@@ -346,6 +346,8 @@ def heir_options(madhab, deceased, heirs, locked_gender=None):
     return {
         'blocked': [name for name in RELATIONSHIPS if name in blocked and name not in invalid],
         'invalid': invalid,
+        'room': {name: n for name in RELATIONSHIPS if name not in invalid
+                 for n in [heir_rules.room(name, counts)] if n is not None and n >= 1},
     }
 
 

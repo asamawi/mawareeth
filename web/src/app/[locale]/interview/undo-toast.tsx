@@ -117,7 +117,7 @@ export function UndoToast({
       data-undo-toast
       data-toast-placement={floats ? "float" : "flow"}
       style={floats ? { insetBlockEnd: `${(bar ?? 0) + TOAST_GAP}px` } : undefined}
-      className={`flex flex-wrap items-center justify-between gap-3 rounded-sheet bg-foreground px-4 py-3 text-background${floats ? " fixed inset-x-4 z-40 mx-auto w-auto max-w-xl" : ""}`}
+      className={`flex flex-wrap items-center justify-between gap-3 rounded-sheet bg-foreground px-4 py-3 text-background ${floats ? "fixed inset-x-4 z-40 mx-auto w-auto max-w-xl" : ""}`}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)}

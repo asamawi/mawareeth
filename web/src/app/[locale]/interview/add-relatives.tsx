@@ -63,9 +63,8 @@ export function AddRelatives({ messages, groups, remaining, atLimit, disabled, c
     setLastCompletedSeq(completed?.seq);
     if (completed) setCounts({ ...counts, [completed.heir.relationship]: 1 });
   }
-  const maximum = Math.max(1, remaining);
   const labels = heirOptionLabels(
-    { blocked: groups.flatMap((group) => group.entries.filter((entry) => entry.blocked).map((entry) => entry.id)), invalid: {} },
+    { blocked: groups.flatMap((group) => group.entries.filter((entry) => entry.blocked).map((entry) => entry.id)), invalid: {}, room: {} },
     true,
     messages.relationships,
     messages.heirRelationshipBlocked,
@@ -141,6 +140,8 @@ export function AddRelatives({ messages, groups, remaining, atLimit, disabled, c
             {group.entries.map((entry) => {
               const term = messages.relationships[entry.id];
               const countId = `add-count-${entry.id}`;
+              const maximum = Math.max(1, Math.min(remaining, entry.room ?? remaining));
+              const single = entry.room === 1;
               const count = Math.min(counts[entry.id] ?? 1, maximum);
               const fewerDisabled = unavailable || count <= 1;
               const moreDisabled = unavailable || count >= maximum;
@@ -153,14 +154,14 @@ export function AddRelatives({ messages, groups, remaining, atLimit, disabled, c
                     aria-disabled={unavailable}
                     onPointerDown={(event) => press(event, entry.id)}
                     onDragStart={(event) => event.preventDefault()}
-                    aria-describedby={`${countId} ${countId}-value`}
+                    aria-describedby={single ? undefined : `${countId} ${countId}-value`}
                     data-focus={`add:${entry.id}`}
                     onClick={() => {
                       if (dragged.current) {
                         dragged.current = false;
                         return;
                       }
-                      if (!unavailable) onAdd(entry.id, count);
+                      if (!unavailable) onAdd(entry.id, single ? 1 : count);
                     }}
                   >
                     {before !== "" && <span className="sr-only">{before}</span>}
@@ -168,7 +169,7 @@ export function AddRelatives({ messages, groups, remaining, atLimit, disabled, c
                     {after !== "" && <span className="sr-only">{after}</span>}
                     <span aria-hidden="true"> +</span>
                   </button>
-                  <div className="flex items-center gap-1">
+                  {!single && <div className="flex items-center gap-1">
                     <button type="button" className={stepperButton} aria-disabled={fewerDisabled}
                       aria-label={messages.stepperFewer.replace("{relationship}", term)}
                       onClick={() => { if (!fewerDisabled) setCount(count - 1); }}>
@@ -182,7 +183,7 @@ export function AddRelatives({ messages, groups, remaining, atLimit, disabled, c
                       onClick={() => { if (!moreDisabled) setCount(count + 1); }}>
                       <span aria-hidden="true">+</span>
                     </button>
-                  </div>
+                  </div>}
                 </div>
               );
             })}
