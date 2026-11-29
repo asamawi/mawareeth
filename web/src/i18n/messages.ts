@@ -63,7 +63,6 @@ export type Messages = {
     heading: string;
     noscript: string;
     loading: string;
-    intro: string;
     start: string;
     starting: string;
     started: string;
@@ -386,7 +385,6 @@ export const messages: Record<Locale, Messages> = {
       heading: "ابدأ حالة ميراث",
       noscript: "تتطلب هذه الصفحة تفعيل جافاسكربت. يرجى تفعيله في المتصفح ثم إعادة تحميل الصفحة.",
       loading: "جارٍ التحميل…",
-      intro: "لا حاجة إلى حساب. تُحفظ حالتك على خادمنا لمدة 24 ساعة بعد آخر تغيير تجريه عليها.",
       start: "ابدأ الآن",
       starting: "جارٍ البدء…",
       started: "بدأت حالتك.",
@@ -740,7 +738,6 @@ export const messages: Record<Locale, Messages> = {
       heading: "Start an inheritance case",
       noscript: "This page needs JavaScript. Please turn it on in your browser and reload the page.",
       loading: "Loading…",
-      intro: "No account needed. Your case is kept on our server for 24 hours after your last change.",
       start: "Start now",
       starting: "Starting…",
       started: "Your case has started.",
@@ -1095,7 +1092,6 @@ export const messages: Record<Locale, Messages> = {
       heading: "Commencer un dossier de succession",
       noscript: "Cette page nécessite JavaScript. Veuillez l'activer dans votre navigateur puis recharger la page.",
       loading: "Chargement…",
-      intro: "Aucun compte requis. Votre dossier est conservé sur notre serveur pendant 24 heures après votre dernière modification.",
       start: "Commencer",
       starting: "Démarrage…",
       started: "Votre dossier a commencé.",

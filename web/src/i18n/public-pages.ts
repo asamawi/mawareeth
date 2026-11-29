@@ -591,6 +591,24 @@ export const publicText: Record<Locale, PublicPageText> = {
         {
           "kind": "h2",
           "parts": [
+            "مدة الاحتفاظ بحالتك"
+          ]
+        },
+        {
+          "kind": "p",
+          "parts": [
+            "تُحفظ الحالة التي لم تحفظها في «حالاتي المحفوظة» على خادمنا لمدة 24 ساعة بعد آخر تغيير تجريه عليها، سواء كنت مسجّل الدخول أم لا. بعد ذلك لا يمكن فتحها وتُحذف."
+          ]
+        },
+        {
+          "kind": "p",
+          "parts": [
+            "أما الحالة التي تحفظها في «حالاتي المحفوظة» فتبقى محفوظة في حسابك ولا تُحذف بعد 24 ساعة."
+          ]
+        },
+        {
+          "kind": "h2",
+          "parts": [
             "ملفات السجل"
           ]
         },
@@ -1377,6 +1395,24 @@ export const publicText: Record<Locale, PublicPageText> = {
         {
           "kind": "h2",
           "parts": [
+            "How long we keep your case"
+          ]
+        },
+        {
+          "kind": "p",
+          "parts": [
+            "A case you have not saved to My cases is kept on our server for 24 hours after your last change, whether or not you are signed in. After that it can no longer be opened and is deleted."
+          ]
+        },
+        {
+          "kind": "p",
+          "parts": [
+            "A case you save to My cases is kept with your account and is not deleted after 24 hours."
+          ]
+        },
+        {
+          "kind": "h2",
+          "parts": [
             "Log Files"
           ]
         },
@@ -2158,6 +2194,24 @@ export const publicText: Record<Locale, PublicPageText> = {
             [
               "Trouver et prévenir la fraude"
             ]
+          ]
+        },
+        {
+          "kind": "h2",
+          "parts": [
+            "Durée de conservation de votre dossier"
+          ]
+        },
+        {
+          "kind": "p",
+          "parts": [
+            "Un dossier que vous n'avez pas enregistré dans Mes cas est conservé sur notre serveur pendant 24 heures après votre dernière modification, que vous soyez connecté ou non. Passé ce délai, il ne peut plus être ouvert et il est supprimé."
+          ]
+        },
+        {
+          "kind": "p",
+          "parts": [
+            "Un dossier enregistré dans Mes cas est conservé avec votre compte et n'est pas supprimé au bout de 24 heures."
           ]
         },
         {

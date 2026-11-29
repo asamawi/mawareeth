@@ -594,7 +594,6 @@ export function StartCase({
               <p>{messages.expiredLifetime}</p>
             </>
           )}
-          <p>{messages.intro}</p>
           <div>
             <button type="button" className={buttonClass} onClick={() => void perform("start")}>
               {messages.start}
@@ -651,8 +650,6 @@ export function StartCase({
           <h2 className="text-xl font-semibold">
             {started.resumed ? messages.resumed : messages.started}
           </h2>
-          {/* The only notice of where the case is kept and for how long. */}
-          {!started.resumed && <p>{messages.intro}</p>}
           <p>
             {messages.caseRef}: <bdi dir="ltr">{started.case.id.slice(0, 8)}</bdi>
           </p>
