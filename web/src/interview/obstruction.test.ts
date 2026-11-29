@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { obstructionPx, setObstruction, subscribeObstruction, toastFloats } from "./obstruction.ts";
+import { barFits, obstructionPx, setObstruction, subscribeObstruction, toastFloats } from "./obstruction.ts";
 
 test("the obstruction is the sum of the heights", () => {
   assert.equal(obstructionPx([60, 40], 800), 100);
@@ -64,4 +64,11 @@ test("subscribers are notified on set and remove", () => {
   setObstruction("probe", 5);
   setObstruction("probe", null);
   assert.equal(count, 2);
+});
+
+test("barFits boundary: at a quarter of the viewport it fits, just over it does not, and a zero viewport fits only nothing", () => {
+  assert.equal(barFits(100, 400), true);
+  assert.equal(barFits(100.5, 400), false);
+  assert.equal(barFits(0, 0), true);
+  assert.equal(barFits(1, 0), false);
 });

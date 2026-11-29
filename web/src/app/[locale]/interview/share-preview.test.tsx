@@ -10,6 +10,7 @@ import { terms, type Locale } from "@/i18n/catalog.generated";
 import { messages } from "@/i18n/messages";
 import { installDom, teardownDom } from "@/test/dom";
 import { previewFixture, previewFixtures as allFixtures } from "@/test/preview-fixtures";
+import { setObstruction } from "@/interview/obstruction";
 import type { PreviewContent, SharePreviewView } from "./share-preview";
 
 let dom: Window;
@@ -559,6 +560,80 @@ test("a mode change keeps the sheet open and moves focus between openers", async
     await act(async () => { close.click(); });
     assert.equal(document.activeElement, inflow(r.node));
   } finally { await r.done(); media.restore(); }
+});
+
+// A bar taller than a quarter of the viewport is replaced by the in-flow opener (happy-dom measures 0, so
+// the bar's height is registered by hand and the viewport is stubbed).
+function stubViewport(initial: number) {
+  const w = window as unknown as { innerHeight: number };
+  const original = w.innerHeight;
+  w.innerHeight = initial;
+  return {
+    async set(height: number) { w.innerHeight = height; await act(async () => { window.dispatchEvent(new dom.Event("resize") as unknown as Event); }); },
+    restore() { w.innerHeight = original; setObstruction("bar", null); },
+  };
+}
+
+test("a bar taller than a quarter of the viewport shows the in-flow opener, and the bar returns when the viewport grows", async () => {
+  const media = stubCompact(false);
+  const viewport = stubViewport(400);
+  const r = await summary(ready());
+  try {
+    assert.ok(bar(r.node));
+    await act(async () => setObstruction("bar", 101));
+    assert.equal(bar(r.node), null);
+    assert.equal(inflow(r.node)!.textContent, en.previewHeading);
+    await viewport.set(403);
+    assert.equal(bar(r.node), null, "the last measured height still does not fit");
+    await viewport.set(800);
+    assert.ok(bar(r.node));
+    assert.equal(inflow(r.node), null);
+    await act(async () => setObstruction("bar", 200));
+    assert.ok(bar(r.node), "exactly a quarter fits");
+    await act(async () => setObstruction("bar", 200.5));
+    assert.equal(bar(r.node), null, "just over a quarter does not");
+  } finally { await r.done(); viewport.restore(); media.restore(); }
+});
+
+test("a new preview state tries the bar again after a tall one, and focus follows to the chevron", async () => {
+  const media = stubCompact(false);
+  const viewport = stubViewport(800);
+  const failed = view({ kind: "error", text: en.previewFailed, retry: true }, { state: "error" });
+  const r = await summary(failed);
+  try {
+    await act(async () => setObstruction("bar", 234));
+    assert.equal(bar(r.node), null);
+    await act(async () => inflow(r.node)!.focus());
+    // The bar is unmounted while the opener shows, which clears its registered height.
+    await act(async () => setObstruction("bar", null));
+    await r.draw(ready());
+    assert.ok(bar(r.node), "the bar is back for the new state");
+    assert.equal(inflow(r.node), null);
+    assert.equal(document.activeElement, bar(r.node)!.querySelector("[data-summary-expand]"));
+  } finally { await r.done(); viewport.restore(); media.restore(); }
+});
+
+test("a size switch moves focus chevron to opener and back, and keeps an open sheet open", async () => {
+  const media = stubCompact(false);
+  const viewport = stubViewport(800);
+  const r = await summary(ready());
+  try {
+    await act(async () => bar(r.node)!.querySelector<HTMLButtonElement>("[data-summary-expand]")!.focus());
+    await act(async () => setObstruction("bar", 300));
+    assert.equal(bar(r.node), null);
+    assert.equal(document.activeElement, inflow(r.node));
+    await viewport.set(1600);
+    assert.equal(document.activeElement, bar(r.node)!.querySelector("[data-summary-expand]"));
+    await act(async () => { bar(r.node)!.querySelector<HTMLButtonElement>("[data-summary-expand]")!.click(); });
+    const dialog = r.node.querySelector("dialog")!;
+    await act(async () => setObstruction("bar", 500));
+    assert.equal(bar(r.node), null);
+    assert.equal(r.node.querySelector("dialog"), dialog, "the dialog is not remounted");
+    assert.ok(dialog.hasAttribute("open"));
+    const close = [...dialog.querySelectorAll("button")].find((b) => b.textContent === en.editClose) as HTMLElement;
+    await act(async () => { close.click(); });
+    assert.equal(document.activeElement, inflow(r.node));
+  } finally { await r.done(); viewport.restore(); media.restore(); }
 });
 
 test("the sheet shows the served rounding adjustment as its own line after the rows, and none at zero", async () => {

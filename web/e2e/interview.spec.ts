@@ -2274,7 +2274,11 @@ test.describe("Story 9.11: responsive, RTL and reduced-motion tree interactions"
     await expect(toast).toHaveCount(0);
     // Only the bar can remain, never the toast. If the pending preview timed out, the bar now shows that
     // failure; under the fake clock its registered height may still lag its new box, so this is a bound.
-    await expect.poll(async () => (await variable()) <= ((await bar.boundingBox())?.height ?? 0) + 0.5).toBe(true);
+    // A failure bar too tall for a quarter of the viewport gives way to the in-flow opener, which covers nothing.
+    await expect.poll(async () => {
+      const height = (await bar.count()) > 0 ? ((await bar.boundingBox())?.height ?? 0) : 0;
+      return (await variable()) <= height + 0.5;
+    }).toBe(true);
   });
 
   test.describe("reduced motion", () => {
@@ -2877,7 +2881,7 @@ test.describe("Story 11.4: summary controls at narrow widths and high zoom", () 
     });
   }
 
-  test("too tall at 320x400 with text spacing: the toast stays in the flow and the padding is the bar", async ({ page, api }) => {
+  test("too tall at 320x400 with text spacing: the in-flow opener replaces the bar, the toast stays in the flow and the padding is the toast", async ({ page, api }) => {
     await page.setViewportSize({ width: 320, height: 400 });
     const kase = start();
     await open(page, api, "en", kase);
@@ -2886,11 +2890,18 @@ test.describe("Story 11.4: summary controls at narrow widths and high zoom", () 
     await page.locator('[data-focus="add:son"]').click({ force: true });
     const toast = page.locator("[data-undo-toast]");
     await expect(toast).toHaveAttribute("data-toast-placement", "flow");
-    const bar = await box(page.locator("[data-summary-bar]"));
-    await expect.poll(() => scrollPadding(page)).toBeCloseTo(Math.min(bar.height, 100), 0);
+    // The bar alone would not fit in a quarter of the viewport, so nothing fixed covers the content.
+    await expect(page.locator("[data-summary-bar]")).toHaveCount(0);
+    await expect(page.locator("[data-summary-open]")).toBeVisible();
+    await expect.poll(() => scrollPadding(page)).toBeCloseTo(Math.min((await box(toast)).height, 100), 0);
+    await expect.poll(() => scrollPadding(page)).toBeCloseTo(await variable(page), 0);
     api.set({ postRestore: json(200, { case: stamp(kase, 7) }) });
     await toast.getByRole("button", { name: en.undoAction, exact: true }).click({ force: true });
     await expect.poll(() => api.restorePosts.length).toBe(1);
+    // Once the viewport is tall enough for the bar's last height, the bar comes back.
+    await page.setViewportSize({ width: 320, height: 800 });
+    await expect(page.locator("[data-summary-bar]")).toBeVisible();
+    await expect(page.locator("[data-summary-open]")).toHaveCount(0);
   });
 
   for (const size of [{ width: 800, height: 400 }, { width: 320, height: 200 }]) for (const locale of ["en", "ar"] as const) {

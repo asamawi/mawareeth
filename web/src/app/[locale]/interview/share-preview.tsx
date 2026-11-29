@@ -9,7 +9,7 @@ import type { Messages } from "@/i18n/messages";
 import type { AnnounceKind } from "@/interview/announce";
 import { noticeText } from "@/interview/notices";
 import { rowLabels } from "@/interview/layers";
-import { useObstruction } from "@/interview/obstruction";
+import { barFits, useObstruction, useObstructionHeight } from "@/interview/obstruction";
 import {
   acceptRevision,
   isPending,
@@ -636,23 +636,64 @@ export function SharePreviewSummary({
   const inflow = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
   const carryFocus = useRef(false);
+  // Whether focus is in the bar or on the opener, which are about to be swapped; focus follows to the new one.
+  const rememberFocus = useCallback(() => {
+    const active = document.activeElement;
+    carryFocus.current = active !== null && (active === inflow.current || active.closest("[data-summary-bar]") !== null);
+  }, []);
   const subscribeCompact = useCallback((notify: () => void) => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return () => {};
     const mql = window.matchMedia(COMPACT_LANDSCAPE_QUERY);
     const onChange = () => {
       // The opener in focus is about to be swapped out; remember it so focus can follow to the new one.
-      const active = document.activeElement;
-      carryFocus.current = active !== null && (active === chevron.current || active === inflow.current);
+      rememberFocus();
       notify();
     };
     mql.addEventListener("change", onChange);
     return () => mql.removeEventListener("change", onChange);
-  }, []);
+  }, [rememberFocus]);
   const compact = useSyncExternalStore(
     subscribeCompact,
     () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia(COMPACT_LANDSCAPE_QUERY).matches,
     () => false,
   );
+  // The bar's last measured height (it is unmounted while the opener shows) against the viewport: a bar
+  // taller than a quarter of it would cover what focus scrolls to, so the opener replaces it, as in compact.
+  const measured = useObstructionHeight("bar");
+  const [lastBar, setLastBar] = useState(0);
+  // The viewport height is read on subscribe and on resize only, never on render (a read would force a layout).
+  const viewportHeight = useRef(0);
+  const subscribeViewport = useCallback((notify: () => void) => {
+    const read = () => { viewportHeight.current = window.innerHeight; };
+    const onResize = () => {
+      rememberFocus();
+      read();
+      notify();
+    };
+    read();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [rememberFocus]);
+  const viewport = useSyncExternalStore(subscribeViewport, () => viewportHeight.current, () => 0);
+  // Each new preview state tries the bar again: a tall failure bar must not keep the opener up for the
+  // next, shorter one. The bar mounts and is measured; if still too tall the measured-flip below swaps back.
+  // One reset per state change, since the previous state is recorded in the same render.
+  const [lastState, setLastState] = useState(view.state);
+  if (view.state !== lastState) {
+    setLastState(view.state);
+    if (lastBar !== 0) {
+      // Only when height alone (not compact) is showing the opener, so the swap would move focus.
+      // eslint-disable-next-line react-hooks/refs -- a read of the focused element, before the swap removes it
+      if (!compact && !barFits(lastBar, viewport)) rememberFocus();
+      setLastBar(0);
+    }
+  } else if (measured !== null && measured !== lastBar) {
+    // The bar may be measured tall only after it mounted, with focus already in it.
+    // eslint-disable-next-line react-hooks/refs -- a read of the focused element, before the swap removes it
+    if (barFits(measured, viewport) !== barFits(lastBar, viewport)) rememberFocus();
+    setLastBar(measured);
+  }
+  const swapped = compact || !barFits(lastBar, viewport);
   const sheetOpen = open && showBar;
   const openSheet = useCallback(() => setOpen(true), []);
 
@@ -681,13 +722,13 @@ export function SharePreviewSummary({
   useEffect(() => {
     if (!carryFocus.current) return;
     carryFocus.current = false;
-    (compact ? inflow.current : chevron.current)?.focus();
-  }, [compact]);
+    (swapped ? inflow.current : chevron.current)?.focus();
+  }, [swapped]);
 
   if (!visible) return null;
   return (
     <>
-      {compact ? (
+      {swapped ? (
         <SummaryOpenButton messages={messages} open={sheetOpen} onOpen={openSheet} buttonRef={inflow} />
       ) : (
         <SummaryBar view={view} messages={messages} locale={locale} inert={sheetOpen} open={sheetOpen} onOpen={openSheet} chevronRef={chevron} />
