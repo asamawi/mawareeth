@@ -2519,3 +2519,17 @@ msgstr "the deceased"
 #: reports/templates/reports/draft.html
 msgid "Rounding adjustment"
 msgstr "Rounding adjustment"
+
+#: calc/templates/calc/moved.html
+msgid "This page has moved"
+msgstr "This page has moved"
+
+#: calc/templates/calc/moved.html
+msgid "Your saved cases and their results are now in My cases."
+msgstr "Your saved cases and their results are now in My cases."
+
+#: calc/templates/calc/moved.html
+#: calc/templates/calc/detail.html
+msgid "My cases"
+msgstr "My cases"
+

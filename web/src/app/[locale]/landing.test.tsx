@@ -117,3 +117,72 @@ test("anonymous visitors and failed checks stay on the landing page", async () =
   assert.deepEqual(await visit(false), []);
   assert.deepEqual(await visit("failed"), []);
 });
+
+const GITHUB = "https://github.com/asamawi/mawareeth";
+const oldMeta = {
+  ar: { terms: "الأحكام والشروط الخاصة باستخدام موقع Mawareeth.com.", privacy: "كيف يجمع موقع Mawareeth.com المعلومات ويستخدمها، وملفات تعريف الارتباط، وحقوقك في حماية بياناتك." },
+  en: { terms: "The terms and conditions for using Mawareeth.com.", privacy: "How Mawareeth.com collects and uses information, cookies and your data protection rights." },
+  fr: { terms: "Les termes et conditions d’utilisation de Mawareeth.com.", privacy: "Comment Mawareeth.com collecte et utilise les informations, les cookies et vos droits en matière de protection des données." },
+} as const;
+
+function legalText(blocks: (typeof publicText)["en"]["terms"]["blocks"]) {
+  const part = (p: string | { href: string; text: string }) => (typeof p === "string" ? p : `${p.text} ${p.href}`);
+  return blocks.map((b) => (b.kind === "ul" ? b.items.map((i) => i.map(part).join("")).join("\n") : b.parts.map(part).join(""))).join("\n");
+}
+
+test("terms state the AGPL-3.0 licence with the GitHub link and drop the old claims", () => {
+  for (const locale of locales) {
+    const { blocks } = publicText[locale].terms;
+    const text = legalText(blocks);
+    assert.ok(text.includes("AGPL-3.0"), locale);
+    assert.ok(blocks.some((b) => b.kind === "p" && b.parts.some((p) => typeof p !== "string" && p.href === GITHUB)), locale);
+    for (const banned of ["webste", "intellectual property rights are reserved", "republish", "iFrame", "Company", "Client", "droits de propriété intellectuelle", "republier", "حقوق الملكية الفكرية"]) {
+      assert.ok(!text.includes(banned), `${locale}: ${banned}`);
+    }
+  }
+});
+
+test("the legal pages drop the old advertising boilerplate; privacy only names Google Analytics to say it is not used", () => {
+  for (const locale of locales) {
+    for (const page of ["terms", "privacy"] as const) {
+      const text = legalText(publicText[locale][page].blocks);
+      for (const banned of ["webste", "Google Ads", "DoubleClick", "Google AdSense", "Web Beacons"]) {
+        assert.ok(!text.includes(banned), `${locale}/${page}: ${banned}`);
+      }
+    }
+    const terms = legalText(publicText[locale].terms.blocks);
+    for (const banned of ["Google", "advertis", "publicit", "إعلان"]) assert.ok(!terms.includes(banned), `${locale}/terms: ${banned}`);
+    assert.ok(legalText(publicText[locale].privacy.blocks).split("Google").length === 2, locale);
+    assert.ok(legalText(publicText[locale].privacy.blocks).includes("Google Analytics"), locale);
+  }
+});
+
+test("privacy names Cloudflare Web Analytics, 24 hours and a separate planned-features section", () => {
+  for (const locale of locales) {
+    const { blocks } = publicText[locale].privacy;
+    const text = legalText(blocks);
+    assert.ok(text.includes("Cloudflare Web Analytics"), locale);
+    assert.ok(/24 (hours|heures|ساعة)/.test(text), locale);
+    const headings = blocks.filter((b) => b.kind === "h2").map((b) => (b as { parts: string[] }).parts[0]);
+    const planned = { ar: "ميزات مخطَّطة", en: "Planned features", fr: "Fonctions prévues" }[locale];
+    assert.ok(headings.includes(planned), locale);
+    assert.ok({ ar: /12 شهرًا/, en: /12 months/, fr: /12 mois/ }[locale].test(text), `${locale}: 12 months`);
+    assert.ok({ ar: /30 يومًا/, en: /30 days/, fr: /30 jours/ }[locale].test(text), `${locale}: 30 days`);
+    const rights = { ar: "حقوق الأسر التي تُدخل بياناتها", en: "Rights of the families whose information is entered", fr: "Droits des familles dont les informations sont saisies" }[locale];
+    assert.ok(headings.includes(rights), `${locale}: rights section`);
+    assert.ok(headings.indexOf(rights) < headings.indexOf(planned), `${locale}: rights before planned`);
+    assert.ok({ ar: /المتوفى/, en: /the Deceased/, fr: /personne décédée/ }[locale].test(text), `${locale}: Deceased`);
+    assert.ok(!/AD-22/.test(text), locale);
+  }
+});
+
+test("terms and privacy meta descriptions are corrected in every language", async () => {
+  for (const locale of locales) {
+    for (const [page, metadataOf] of [["terms", termsMetadata], ["privacy", privacyMetadata]] as const) {
+      const description = publicText[locale][page].metaDescription;
+      assert.ok(description.length > 0);
+      assert.notEqual(description, oldMeta[locale][page]);
+      assert.equal((await metadataOf(params(locale))).description, description);
+    }
+  }
+});

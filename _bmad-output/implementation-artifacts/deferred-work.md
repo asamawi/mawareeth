@@ -682,3 +682,12 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-deferred-keep-focus-clear-of-a-tall-summary-bar.md`
   summary: Under parallel load (`--workers=6`), the 9.11 e2e "the obstruction follows the bar plus the floating toast, and the bar alone when the toast flows" fails at `await expect(toast).toHaveCount(0)` (web/e2e/interview.spec.ts:2274): after `page.clock.fastForward(10_500)` the Undo toast is still there.
   evidence: Pre-existing. A build of HEAD (without this spec's change) failed it 6 of 6 with `--repeat-each=6 --workers=6`. It passes alone and in the single-worker targeted run. Probably the fake-clock fast-forward races the toast's timer setup under load; settle by checking that the toast's 10s timer is armed before fast-forwarding.
+- source_spec: `_bmad-output/implementation-artifacts/spec-12-1-replace-outdated-legal-claims-and-record-legacy-retirement-decisions.md`
+  summary: Native-speaker and owner review is still needed for all new or changed ar/en/fr text from Story 12.1: the Terms and Privacy bodies and metadata in `web/src/i18n/public-pages.ts`, and the moved page ("This page has moved", its sentence and "My cases", in `locale/{ar,en,fr}/LC_MESSAGES/django.po`). Arabic and French are AI drafts.
+  evidence: `_bmad-output/implementation-artifacts/epic-12-legal-review-checklist.md` lists every row as "draft - awaiting owner review". No outside legal or scholarly sign-off is claimed.
+- source_spec: `_bmad-output/implementation-artifacts/spec-12-1-replace-outdated-legal-claims-and-record-legacy-retirement-decisions.md`
+  summary: The surviving Django legacy pages (index, detail, forms, deletes, profile, error) are served without a Content-Security-Policy, and they still load Bootstrap, jQuery, Popper and Font Awesome from CDNs.
+  evidence: `mawareeth/web_headers.py` sets the CSP for the exported pages only. The new `calc/templates/calc/moved.html` is standalone (no scripts, no CDN assets) so it does not widen this gap.
+- source_spec: `_bmad-output/implementation-artifacts/spec-12-1-replace-outdated-legal-claims-and-record-legacy-retirement-decisions.md`
+  summary: The `locale/*/LC_MESSAGES/django.po` files still hold old "webste" msgids (the retired Django privacy text: "Provide, operate, and maintain our webste" and similar). No template uses them any more. The spec forbade changing existing msgstr, so they were left; remove them with the next catalog clean-up.
+  evidence: `git grep -n -i webste -- locale`.

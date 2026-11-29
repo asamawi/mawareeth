@@ -2589,3 +2589,17 @@ msgstr "la personne décédée"
 #: reports/templates/reports/draft.html
 msgid "Rounding adjustment"
 msgstr "Ajustement d'arrondi"
+
+#: calc/templates/calc/moved.html
+msgid "This page has moved"
+msgstr "Cette page a déménagé"
+
+#: calc/templates/calc/moved.html
+msgid "Your saved cases and their results are now in My cases."
+msgstr "Vos cas enregistrés et leurs résultats se trouvent désormais dans Mes cas."
+
+#: calc/templates/calc/moved.html
+#: calc/templates/calc/detail.html
+msgid "My cases"
+msgstr "Mes cas"
+

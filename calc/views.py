@@ -5,6 +5,7 @@ from django.views import generic
 from django.contrib.auth.decorators import login_not_required, login_required
 from django.utils.decorators import method_decorator
 from django.views.generic import View
+from django.views.decorators.csrf import csrf_exempt
 from django.contrib import messages
 from django.db import OperationalError, connection, transaction
 from django.utils import translation
@@ -12,10 +13,6 @@ from calc.forms import HeirForm, DeceasedForm
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
 from django.utils.translation import gettext as _
 from .models import *
-from . import schools
-from .adapters import present_calculation
-from .schools import UnsupportedCase
-from engine.contracts import dump_presented_result
 from waffle.mixins import WaffleFlagMixin, WaffleSwitchMixin
 
 import waffle
@@ -780,62 +777,15 @@ class DetailView(OwnedCalculationMixin, LoginRequired, generic.DetailView):
 		context['Heirs'] = self.object.heir_set.order_by('polymorphic_ctype_id')
 		return context
 
-class PresentedResultsMixin:
-	"""The legacy results pages show the PresentedResult of the case under one school, in the active language.
+@csrf_exempt
+@login_not_required
+def moved(request, pk):
+	"""The retired results pages: one plain "This page has moved" answer, whoever asks and whatever the id.
 
-	A GET reads only: it takes no row lock and writes nothing. Later deaths stay refused here, as before."""
+	It never looks up the Calculation, so it cannot reveal whether one exists, and it computes nothing."""
+	language = translation.get_language() or 'en'
+	return render(request, 'calc/moved.html', {'cases_url': f'/{language}/cases/'}, status=410)
 
-	def get_context_data(self, **kwargs):
-		context = super().get_context_data(**kwargs)
-		presented = self.presented
-		people = {row['person']: row for row in presented['rows']}
-		table = presented['table']
-		context['presented'] = presented
-		# Each heir's reason from the evidence, shown as the legacy pages' tooltip did.
-		reasons = {heir['person']: heir['rule']['text'] for layer in presented['evidence'][:1] for heir in layer['heirs']}
-		context['rows'] = [{**row, 'reason': reasons.get(row['person'])} for row in presented['rows']]
-		context['table'] = None if table is None else {
-			'columns': table['columns'],
-			'rows': [{**row, 'person': people.get(row['heir'], {})} for row in table['rows']],
-		}
-		return context
-
-	def dispatch(self, request, *args, **kwargs):
-		"""
-		Overridden so we can make sure the `calc` instance exists
-		before going any further.
-		"""
-		self.calc = get_owned_calculation(request, kwargs['pk'])
-		return super().dispatch(request, *args, **kwargs)
-
-	def get(self, request, *args, **kwargs):
-		try:
-			self.calc.compute()
-			if self.is_layered():
-				raise UnsupportedCase(schools.MANASIKHAT_UNSUPPORTED)
-			self.presented = dump_presented_result(
-				present_calculation(self.calc, self.calc.madhab, translation.get_language() or 'en')[0])
-		except Calculation.DoesNotExist as exc:
-			raise Http404 from exc
-		except UnsupportedCase as exc:
-			messages.error(request, exc.message)
-			return render(request, 'calc/error.html')
-		return super().get(request, *args, **kwargs)
-
-	def is_layered(self):
-		calc = self.calc
-		return (calc.parent_id is not None or calc.layers.exists()
-				or Deceased.objects.filter(heir__calc=calc).exists())
-
-
-class NewResultsView(PresentedResultsMixin, OwnedCalculationMixin, WaffleFlagMixin, LoginRequired, generic.DetailView):
-	model = Calculation
-	template_name = 'calc/new_results.html'
-	waffle_flag= "new_results"
-
-class ResultsView(PresentedResultsMixin, OwnedCalculationMixin, LoginRequired, generic.DetailView):
-	model = Calculation
-	template_name = 'calc/results.html'
 
 class CalculationUpdate(OwnedCalculationMixin, UpdateView):
 	model = Calculation

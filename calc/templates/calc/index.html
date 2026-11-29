@@ -38,13 +38,8 @@
       {% if calculation_list %}
       {% for calculation in calculation_list %}
       <li class="list-group-item">
-        {% flag "new_results" %}
-        <a href="{% url 'calc:new_results' calculation.id %}"> {{calculation.name}}
-      </a>
-      {% else %}
-      <a href="{% url 'calc:results' calculation.id %}"> {{calculation.name}}
-    </a>
-    {% endflag %}
+        <a href="{% url 'calc:detail' calculation.id %}"> {{calculation.name}}
+        </a>
 
 
     <a href="{% url 'calc:delete' calculation.id %}" class="float-right btn btn-primary a-btn-slide-text" aria-label="{% trans 'Delete' %}"><span>{% icon 'trash-o' %}</span></a>

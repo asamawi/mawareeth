@@ -924,7 +924,7 @@ class CalculationSonOfUncleTestCase(TestCase):
 
 
 CALC_ROUTES = {
-    'detail', 'delete', 'calc_update', 'results', 'new_results',
+    'detail', 'delete', 'calc_update',
     'deceased', 'mother', 'father', 'husband', 'wife', 'daughter', 'son',
     'brother', 'sister', 'grandFather', 'grandMother', 'sonOfSon',
     'daughterOfSon', 'paternalSister', 'paternalBrother', 'maternalSister',
@@ -934,6 +934,7 @@ CALC_ROUTES = {
 DECEASED_ROUTES = {'deceased_update', 'deceased_delete'}
 HEIR_ROUTES = {'heir_update', 'heir_delete'}
 PUBLIC_ROUTES = {'error'}
+MOVED_ROUTES = {'results', 'new_results'}
 LOGIN_ONLY_ROUTES = {'index', 'new'}
 TAMPER = {'name': 'HACKED', 'first_name': 'HACKED', 'last_name': 'HACKED', 'sex': 'M', 'estate': '1'}
 
@@ -953,45 +954,82 @@ class CalculationAccessControlTests(TestCase):
                 self.assertEqual(str(queued[0]), str(_("Must enter a name for your calcualtion")))
                 self.assertEqual(Calculation.objects.count(), 0)
 
-    @override_settings(WAFFLE_FLAG_DEFAULT=True)
-    def test_results_post_does_not_compute(self):
-        calc, _, _ = self.make_case()
-        self.client.force_login(self.owner)
-        for route in ('results', 'new_results'):
-            with self.subTest(route=route), mock.patch.object(Calculation, 'compute') as compute:
-                response = self.client.post(reverse(f'calc:{route}', args=[calc.pk]), secure=True)
-                self.assertEqual(response.status_code, 405)
-                compute.assert_not_called()
+    def moved_urls(self, pk):
+        return [f'/{lang}/{pk}/{page}/' for lang in ('en', 'ar', 'fr') for page in ('results', 'new-results')]
 
-    @override_settings(WAFFLE_FLAG_DEFAULT=False)
-    def test_new_results_flag_off_does_not_compute(self):
+    def test_retired_results_routes_answer_410_for_everyone_without_computing(self):
         calc, _, _ = self.make_case()
-        self.client.force_login(self.owner)
-        with mock.patch.object(Calculation, 'compute') as compute:
-            response = self.client.get(reverse('calc:new_results', args=[calc.pk]), secure=True)
-        self.assertEqual(response.status_code, 404)
-        compute.assert_not_called()
+        owner = Client()
+        owner.force_login(self.owner)
+        other = Client()
+        other.force_login(self.other)
+        anonymous = Client()
+        texts = {'en': 'This page has moved', 'ar': 'انتقلت هذه الصفحة', 'fr': 'Cette page a déménagé'}
+        for who, client in (('owner', owner), ('other', other), ('anonymous', anonymous)):
+            for pk in (calc.pk, calc.pk + 99999):
+                for url in self.moved_urls(pk):
+                    for method in ('get', 'post'):
+                        with self.subTest(who=who, url=url, method=method), \
+                                mock.patch.object(Calculation, 'compute') as compute, \
+                                mock.patch.object(Calculation, 'legacy_compute') as legacy:
+                            response = getattr(client, method)(url, {'x': '1'}, secure=True)
+                            lang = url.split('/')[1]
+                            self.assertEqual(response.status_code, 410)
+                            self.assertNotIn('Location', response)
+                            self.assertContains(response, texts[lang], status_code=410)
+                            self.assertContains(response, f'href="/{lang}/cases/"', status_code=410)
+                            self.assertContains(response, f'lang="{lang}"', status_code=410)
+                            if lang == 'ar':
+                                self.assertContains(response, 'dir="rtl"', status_code=410)
+                            compute.assert_not_called()
+                            legacy.assert_not_called()
 
-    @override_settings(WAFFLE_FLAG_DEFAULT=True)
-    def test_results_get_computes_once(self):
+    def test_retired_results_post_with_csrf_checks_is_not_a_403(self):
         calc, _, _ = self.make_case()
-        self.client.force_login(self.owner)
-        for route in ('results', 'new_results'):
-            with self.subTest(route=route), mock.patch.object(Calculation, 'compute') as compute:
-                response = self.client.get(reverse(f'calc:{route}', args=[calc.pk]), secure=True)
-                self.assertEqual(response.status_code, 200)
-                self.assertTemplateUsed(response, f'calc/{route}.html')
-                compute.assert_called_once_with()
+        client = Client(enforce_csrf_checks=True)
+        response = client.post(f'/en/{calc.pk}/results/', secure=True)
+        self.assertEqual(response.status_code, 410)
 
-    @override_settings(WAFFLE_FLAG_DEFAULT=True)
-    def test_results_no_longer_show_a_hanbali_school_note(self):
+    def test_retired_results_page_is_standalone(self):
+        response = self.client.get('/en/1/results/', secure=True)
+        self.assertTemplateUsed(response, 'calc/moved.html')
+        self.assertTemplateNotUsed(response, 'calc/base.html')
+        self.assertNotContains(response, '<script', status_code=410)
+        self.assertNotContains(response, 'http', status_code=410)
+
+    def test_retired_results_do_not_change_the_case(self):
         calc, _, _ = self.make_case()
         self.client.force_login(self.owner)
-        for route in ('results', 'new_results'):
-            with self.subTest(route=route), translation.override('en'):
-                url = reverse(f'calc:{route}', args=[calc.pk])
-                response = self.client.get(url, secure=True)
-                self.assertNotContains(response, "These shares follow the Hanbali school of law")
+        before = self.snapshot()
+        for url in self.moved_urls(calc.pk):
+            self.client.get(url, secure=True)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_no_surviving_template_loads_google_analytics(self):
+        roots = [Path(settings.BASE_DIR) / name for name in ('calc/templates', 'reports/templates', 'templates')]
+        files = [f for root in roots if root.is_dir() for f in root.rglob('*') if f.is_file()]
+        self.assertTrue(files)
+        for f in files:
+            text = f.read_text(encoding='utf-8', errors='ignore')
+            with self.subTest(template=str(f)):
+                self.assertNotIn('googletagmanager', text)
+                self.assertNotIn('gtag(', text)
+
+    def test_legacy_index_and_detail_carry_no_google_analytics_or_retired_links(self):
+        calc, _, _ = self.make_case()
+        self.client.force_login(self.owner)
+        for name, args in (('index', []), ('detail', [calc.pk])):
+            with self.subTest(route=name), translation.override('en'):
+                html = self.client.get(reverse(f'calc:{name}', args=args), secure=True).content.decode()
+                self.assertNotIn('googletagmanager', html)
+                self.assertNotIn('gtag', html)
+                self.assertNotIn('/results/', html)
+                self.assertNotIn('/new-results/', html)
+        with translation.override('en'):
+            index = self.client.get(reverse('calc:index'), secure=True)
+            self.assertContains(index, f'href="{reverse("calc:detail", args=[calc.pk])}"')
+            detail = self.client.get(reverse('calc:detail', args=[calc.pk]), secure=True)
+            self.assertContains(detail, 'href="/en/cases/"')
 
     def setUp(self):
         cache.clear()  # waffle caches flag state across tests
@@ -1026,7 +1064,7 @@ class CalculationAccessControlTests(TestCase):
     def test_every_route_is_classified(self):
         names = {pattern.name for pattern in calc_patterns[0]}
         case_routes = {p.name for p in calc_patterns[0] if p.pattern.converters}
-        self.assertEqual(case_routes, CALC_ROUTES | DECEASED_ROUTES | HEIR_ROUTES)
+        self.assertEqual(case_routes, CALC_ROUTES | DECEASED_ROUTES | HEIR_ROUTES | MOVED_ROUTES)
         self.assertEqual(names - case_routes, PUBLIC_ROUTES | LOGIN_ONLY_ROUTES)
 
     @override_settings(WAFFLE_FLAG_DEFAULT=True)
@@ -1071,7 +1109,7 @@ class CalculationAccessControlTests(TestCase):
     def test_missing_id_matches_another_users_case(self):
         calc, _, _ = self.make_case()
         self.client.force_login(self.other)
-        for name in ('detail', 'results'):
+        for name in ('detail',):
             with self.subTest(route=name):
                 missing = self.client.get(reverse(f'calc:{name}', args=[calc.pk + 1000]), secure=True)
                 denied = self.client.get(reverse(f'calc:{name}', args=[calc.pk]), secure=True)
@@ -1086,12 +1124,6 @@ class CalculationAccessControlTests(TestCase):
         self.client.force_login(User.objects.create_superuser('root', password='x'))
         response = self.client.get(reverse('admin:calc_calculation_change', args=[calc.pk]), secure=True)
         self.assertEqual(response.status_code, 200)
-
-    def test_flag_off_still_404s_for_owner(self):
-        calc, _, _ = self.make_case()
-        self.client.force_login(self.owner)
-        response = self.client.get(reverse('calc:new_results', args=[calc.pk]), secure=True)
-        self.assertEqual(response.status_code, 404)
 
     def test_anonymous_new_redirects_without_creating(self):
         response = self.client.post(reverse('calc:new'), {'name': 'x'}, secure=True)
@@ -1301,7 +1333,7 @@ class ErrorPageTests(TestCase):
     def test_other_accounts_case_looks_the_same_as_a_missing_one(self):
         self.client.force_login(self.other)
         missing_pk = Calculation.objects.order_by('-pk').first().pk + 1
-        for name in ('detail', 'results'):
+        for name in ('detail',):
             with self.subTest(route=name):
                 theirs = self.client.get(reverse(f'calc:{name}', args=[self.calc.pk]), secure=True)
                 missing = self.client.get(reverse(f'calc:{name}', args=[missing_pk]), secure=True)
@@ -1704,13 +1736,6 @@ class DistributionFixtureTests(TransactionTestCase):
         grandfather = stored(heirs[0])
         self.assertEqual(grandfather.get_fraction(), F(1, 2))
         self.assertEqual(stored(heirs[1]).get_fraction(), F(1, 2))
-        cache.clear()
-        client = Client()
-        client.force_login(calc.user)
-        response = client.get(f'/en/{calc.id}/results/', secure=True)
-        self.assertTemplateUsed(response, 'calc/results.html')
-        # The presented page shows each heir's share: the grandfather's 1/2 and the brother's equal 1/2.
-        self.assertContains(response, '<td><span dir="ltr">1/2</span></td>', count=2)
 
     def test_fiqh_order_covers_every_heir_type(self):
         concrete = {cls for cls in Heir.__subclasses__()}
@@ -1749,31 +1774,6 @@ class DistributionFixtureTests(TransactionTestCase):
         self.assertEqual((calc.shares, calc.excess, calc.shares_excess), (8, False, 0))
         self.assertEqual(stored(heirs[0]).amount, Decimal('437.50'))
         self.assertEqual(stored(heirs[2]).amount, Decimal('6125.00'))
-
-    def test_results_pages_show_columns_that_add_up(self):
-        cases = {
-            'awl': ('M', [Wife, Wife, Mother, Father, Daughter, Daughter]),
-            'radd': ('M', [Wife, Mother, Daughter, Daughter, Daughter]),
-            'correction': ('M', [Wife, Wife, Wife, Son, Son]),
-            'grandfather': ('F', [Husband, Mother, GrandFather, Sister]),
-        }
-        cache.clear()
-        client = Client()
-        for title, (sex, types) in cases.items():
-            calc, heirs = build_case(sex, types)
-            # The pages no longer store amounts on GET: the ORM reference stores them to compare against.
-            Calculation.objects.get(pk=calc.pk).legacy_compute()
-            client.force_login(calc.user)
-            for lang in ('en', 'ar'):
-                for page in ('results', 'new-results'):
-                    with self.subTest(f'{title} {lang} {page}'), override_flag('new_results', active=True):
-                        response = client.get(f'/{lang}/{calc.id}/{page}/', secure=True)
-                        self.assertEqual(response.status_code, 200)
-                        self.assertTemplateUsed(response, f'calc/{page.replace("-", "_")}.html')
-                        for heir in heirs:
-                            self.assertContains(response, f'{stored(heir).amount:,}')
-            total = sum(stored(h).amount for h in heirs)
-            self.assertAlmostEqual(float(total), ESTATE, delta=0.05)
 
     def test_new_reasons_are_translated(self):
         import gettext
@@ -3216,22 +3216,6 @@ class ComputeAdapterTests(TransactionTestCase):
         with self.assertRaises(Calculation.DoesNotExist):
             calc.compute()
 
-    def test_results_pages_read_twice_without_writes_or_locks(self):
-        from django.test.utils import CaptureQueriesContext
-        calc, heirs = build_case('M', [Wife, Son])
-        self.client.force_login(calc.user)
-        for route in ('results', 'new_results'):
-            with self.subTest(route=route), override_flag('new_results', active=True):
-                with CaptureQueriesContext(connection) as queries, translation.override('en'):
-                    for _ in range(2):
-                        response = self.client.get(reverse('calc:' + route, args=[calc.pk]), secure=True)
-                        self.assertEqual(response.status_code, 200)
-                self.assertNoCalcWrites(queries.captured_queries)
-                # The page shows the presented strings, SAR explicit.
-                self.assertContains(response, '1/8')
-                self.assertContains(response, 'SAR')
-        self.assertEqual([stored(heir).share for heir in heirs], [0, 0])
-
 
 class LegacyWriteLockTests(TransactionTestCase):
     """A person write waits at most LOCK_WAIT_MS for the case lock, then answers a retryable 503."""
@@ -3316,13 +3300,6 @@ class CalculationWriteViewTests(TestCase):
             if field.name not in {'first_name', 'last_name'}:
                 self.assertEqual(getattr(before, field.attname), getattr(after, field.attname))
 
-    def test_results_return_404_if_case_vanished_at_compute(self):
-        for route in ('results', 'new_results'):
-            with self.subTest(route=route), override_flag('new_results', active=True):
-                with mock.patch.object(Calculation, 'compute', side_effect=Calculation.DoesNotExist):
-                    response = self.client.get(reverse('calc:' + route, args=[self.calc.pk]), secure=True)
-                self.assertEqual(response.status_code, 404)
-
     def test_every_person_write_view_posts_under_the_case_lock(self):
         writers = [view for view in vars(views).values()
                    if isinstance(view, type) and issubclass(view, (views.CreateView, views.UpdateView, views.DeleteView))
@@ -3348,49 +3325,6 @@ class CalculationWriteViewTests(TestCase):
                 response = self.client.post(reverse('calc:' + route, args=[pk]), {}, secure=True)
                 self.assertEqual(response.status_code, 404)
                 lock.assert_not_called()
-
-class LayeredResultsViewTests(TestCase):
-    def setUp(self):
-        self.root, root_heirs = build_case('M', [Wife, Son, Son])
-        self.layer, layer_heirs = build_layer(
-            self.root, root_heirs[1], 'M', [Mother, Brother],
-            [(0, root_heirs[0]), (1, root_heirs[2])])
-        self.heirs = root_heirs + layer_heirs
-        self.client.force_login(self.root.user)
-
-    def test_owner_results_refuse_root_and_layer_without_changing_heirs(self):
-        before = [stored(heir) for heir in self.heirs]
-        for route in ('results', 'new_results'):
-            for calc in (self.root, self.layer):
-                with self.subTest(route=route, case=calc.pk), override_flag('new_results', active=True):
-                    with translation.override('en'):
-                        response = self.client.get(reverse('calc:' + route, args=[calc.pk]), secure=True)
-                    self.assertEqual(response.status_code, 200)
-                    self.assertTemplateUsed(response, 'calc/error.html')
-                    self.assertContains(response, i18n.term('refusal.manasikhat_unsupported', 'en'))
-                    for original in before:
-                        after = stored(original)
-                        for field in original._meta.concrete_fields:
-                            self.assertEqual(getattr(original, field.attname), getattr(after, field.attname))
-
-    def test_non_owner_layered_results_return_404_without_compute(self):
-        self.client.force_login(User.objects.create(username='other-owner'))
-        for route in ('results', 'new_results'):
-            with self.subTest(route=route), override_flag('new_results', active=True):
-                with mock.patch.object(Calculation, 'compute') as compute:
-                    response = self.client.get(reverse('calc:' + route, args=[self.root.pk]), secure=True)
-                self.assertEqual(response.status_code, 404)
-                compute.assert_not_called()
-
-    def test_results_show_other_engine_refusals(self):
-        refusal = schools.UnsupportedCase(schools.SCHOOL_NOT_SUPPORTED)
-        for route in ('results', 'new_results'):
-            with self.subTest(route=route), override_flag('new_results', active=True):
-                with translation.override('en'), mock.patch.object(Calculation, 'compute', side_effect=refusal):
-                    response = self.client.get(reverse('calc:' + route, args=[self.root.pk]), secure=True)
-                    self.assertContains(response, refusal.message)
-                self.assertTemplateUsed(response, 'calc/error.html')
-
 
 # Successive inheritance fixtures keep person identity explicit across layers.
 def build_layer(parent, earlier, sex, heir_types, links=(), order=2):
