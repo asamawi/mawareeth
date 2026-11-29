@@ -4,7 +4,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { installDom, teardownDom } from "@/test/dom";
 import { messages } from "@/i18n/messages";
-import { previewFixture } from "@/test/preview-fixtures";
+import { legacyPreviewFixtures, previewFixture } from "@/test/preview-fixtures";
 import { ReceivedView } from "./received-view";
 test("received fragment accepts only digits and foreign or revoked invites show unavailable", async () => {
   for (const hash of ["7", "7x", "-1", "1?token=secret"]) {
@@ -72,7 +72,7 @@ test("the calculation steps show the presented table's totals: awl, radd with a 
     "Hanbali wife and three sons need correction",
   ]) {
     const served = previewFixture(title);
-    const body = served.response as { proof: { steps: { step: string; value: number }[] } };
+    const body = previewFixture(title, legacyPreviewFixtures).response as { proof: { steps: { step: string; value: number }[] } };
     const dom = installDom("http://localhost/en/received/#9");
     document.cookie = "csrftoken=test";
     globalThis.fetch = async () => Response.json({ status: "available", owner: "Owner", case: { id: "invite-9", started_at: "2026-11-01", madhab: served.case.madhab, deceased: served.case.deceased, heirs: served.case.heirs.map((heir) => ({ ...heir, name: heir.name ?? heir.id })) }, preview: served.response });
@@ -82,7 +82,7 @@ test("the calculation steps show the presented table's totals: awl, radd with a 
       await act(async () => root.render(<ReceivedView messages={messages.en} locale="en" />));
       await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
       const steps = Array.from(node.querySelectorAll("#results-steps ~ ol li, section[aria-labelledby='results-steps'] li"));
-      // Each step line ends with the legacy proof's own value for that step.
+      // Each step line ends with the engine proof's own value for that step (the served body no longer carries it).
       for (const step of body.proof.steps) {
         assert.ok(steps.some((item) => item.querySelector("bdi")?.textContent === String(step.value)), `${title}: ${step.step} ${step.value}`);
       }

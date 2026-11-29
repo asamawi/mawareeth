@@ -2739,3 +2739,15 @@ test("Expired: the server code decides, with or without the remembered flag", as
     assert.deepEqual(log.starts, []);
   }
 });
+
+test("an announcement numbers an heir against the first layer's died-before people too", async () => {
+  const before = { id: "b1", gender: "male" as const, name: null, relationship: "son" as const, status: "died_before_or_with" as const, death_order: null, number: 2 };
+  const saved = { ...WITH_DECEASED, revision: 4, heirs: [{ ...SON, id: "h3", number: 3 }], persons: [before] };
+  const { value } = deps({ answer: () => ({ kind: "saved", case: saved }) });
+  const from = startedOf({ ...WITH_DECEASED, persons: [before] }, true);
+  const view = (await runAction("addHeir", signal, value, WITH_DECEASED, undefined, {
+    kind: "addHeir", from, values: { relationship: "son", name: "" },
+  })) as StartedView;
+  assert.equal(view.announcement?.id, "h3");
+  assert.equal(view.announcement?.ordinal, 3);
+});

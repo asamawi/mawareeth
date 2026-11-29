@@ -30,8 +30,21 @@ def fixture(name, version=1):
     return json.loads((FIXTURES / f'v{version}-{name}.json').read_text(encoding='utf-8'))
 
 
+def unnumbered(encoded):
+    """A v2 snapshot without the heir numbers a read fills in (the fixtures were written without them)."""
+    value = deepcopy(encoded)
+    for estate in value['family']['estates']:
+        for heir in estate['heirs']:
+            heir.pop('number', None)
+    for person in value['family']['persons']:
+        person.pop('number', None)
+    return value
+
+
 def normalized(snapshot):
     value = deepcopy(snapshot)
+    for row in [*value['heirs'], *value.get('died_before', []), *(r for d in value['deaths'] for r in d['heirs'])]:
+        row.pop('number', None)
     if value['deceased'] and value['deceased']['estate'] is not None:
         value['deceased']['estate'] = Decimal(value['deceased']['estate'])
     for death in value['deaths']:
@@ -64,7 +77,8 @@ class SnapshotTests(InterviewHelpers, TestCase):
         v2 = encode_v2(snapshot)
         decoded = decode(2, v2, 'id', 'time')
         self.assertEqual(normalized(anonymous_case.export_snapshot(decoded)), normalized(snapshot))
-        self.assertEqual(encode_v2(anonymous_case.export_snapshot(decoded)), v2)
+        again = encode_v2(anonymous_case.export_snapshot(decoded))
+        self.assertEqual(again if 'number' in json.dumps(v2) else unnumbered(again), v2)
 
     def test_fixture_and_release_matrix(self):
         matrix = json.loads((FIXTURES / 'matrix.json').read_text())
@@ -208,13 +222,26 @@ class SnapshotTests(InterviewHelpers, TestCase):
     def lineage(self, name):
         return fixture(f'lineage-{name}', 2)
 
+    def test_a_read_numbers_every_group_from_one_in_stored_order(self):
+        names = ('died-before', 'later-deaths')
+        cases = [decode(2, self.lineage(name), 'id', 'time') for name in names]
+        cases += [decode(1, fixture(name), 'id', 'time') for name in ('later-deaths', 'jafari', 'estate', 'compare')]
+        cases += [decode(2, fixture(name, 2), 'id', 'time') for name in ('later-deaths', 'jafari', 'estate')]
+        for case in cases:
+            groups = [case['heirs'] + case.get('died_before', [])] + [d['heirs'] for d in case['deaths']]
+            for rows in groups:
+                for relationship in {r['relationship'] for r in rows}:
+                    found = [r['number'] for r in rows if r['relationship'] == relationship]
+                    self.assertEqual(found, list(range(1, len(found) + 1)), (relationship, found))
+        self.assertTrue(any(case.get('died_before') for case in cases))
+
     def test_lineage_fixtures_are_lossless_in_v2(self):
         for name in ('died-before', 'later-deaths'):
             v2 = self.lineage(name)
             case = decode(2, v2, 'id', 'time')
             exported = anonymous_case.export_snapshot(case)
             self.assertTrue(exported['edges'] and exported['died_before'])
-            self.assertEqual(encode_v2(exported), v2)
+            self.assertEqual(unnumbered(encode_v2(exported)), v2)
             self.assertEqual(
                 [p['id'] for p in case['persons'] if p['status'] == 'died_before_or_with'],
                 [p['id'] for p in exported['died_before']])
@@ -239,7 +266,7 @@ class SnapshotTests(InterviewHelpers, TestCase):
             stored = self.put_session(2, v2)
             case = self.live()
             self.assertEqual(self.client.session[anonymous_case.SESSION_KEY], stored)
-            self.assertEqual(encode_v2(anonymous_case.export_snapshot(case)), v2)
+            self.assertEqual(unnumbered(encode_v2(anonymous_case.export_snapshot(case))), v2)
             # a session edit writes the lineage back, and a second read sees the same Case
             edited = self.send('patch', '/api/v1/case/', {'case_id': case['id'], 'madhab': 'hanbali'})
             self.assertEqual(edited.status_code, 200)
@@ -249,19 +276,62 @@ class SnapshotTests(InterviewHelpers, TestCase):
             saved = self.send('post', '/api/v1/saved-cases/', {'case_id': case['id']})
             self.assertEqual(saved.status_code, 201, saved.content)
             row = SavedCase.objects.get(pk=saved.json()['id'])
-            self.assertEqual((row.schema_version, row.snapshot), (2, v2))
+            self.assertEqual((row.schema_version, unnumbered(row.snapshot)), (2, v2))
             opened = self.send('post', f'/api/v1/saved-cases/{row.pk}/open/', {})
             self.assertEqual(opened.status_code, 200)
-            self.assertEqual(encode_v2(anonymous_case.export_snapshot(opened.json()['case'])), v2)
+            self.assertEqual(unnumbered(encode_v2(anonymous_case.export_snapshot(opened.json()['case']))), v2)
             row, share, token, invite = self.readers(v2, 2)
             for response in (self.send('post', '/api/v1/shares/view/', {'token': token}),
                              self.send('post', f'/api/v1/received/{invite.pk}/view/', {}, self.reader)):
                 self.assertEqual(response.status_code, 200, response.content)
                 body = response.json()['case']
-                self.assertEqual(encode_v2(anonymous_case.export_snapshot(body)), v2)
+                self.assertEqual(unnumbered(encode_v2(anonymous_case.export_snapshot(body))), v2)
                 self.assertTrue(body['edges'])
                 self.assertEqual(response.json()['preview']['status'], 'available')
             SavedCase.objects.all().delete()
+
+    NUMBERED = {
+        'madhab': 'hanbali', 'deceased': {'gender': 'male', 'estate': None},
+        'heirs': [
+            {'id': 'h1', 'relationship': 'son', 'gender': 'male', 'name': None, 'number': 2},
+            {'id': 'h2', 'relationship': 'son', 'gender': 'male', 'name': None, 'number': 4},
+            {'id': 'h3', 'relationship': 'wife', 'gender': 'female', 'name': None, 'number': 3}],
+        'died_before': [{'id': 'h9', 'gender': 'male', 'name': None, 'relationship': 'son', 'number': 3}],
+        'deaths': [{'heir_id': 'h1', 'order': 2, 'gender': 'male', 'heirs': [
+            {'id': 'h4', 'relationship': 'daughter', 'gender': 'female', 'name': None, 'number': 2},
+            {'id': 'h5', 'relationship': 'daughter', 'gender': 'female', 'name': None, 'number': 5}]}]}
+
+    @staticmethod
+    def numbers_of(case):
+        return ([(r['relationship'], r['number']) for r in case['heirs']],
+                [(r['relationship'], r['number']) for r in case.get('died_before', [])],
+                [[(r['relationship'], r['number']) for r in d['heirs']] for d in case['deaths']])
+
+    @override_settings(SNAPSHOT_WRITE_VERSION=2)
+    def test_a_numbered_case_keeps_its_exact_numbers_through_open_share_and_received_views(self):
+        v2 = encode_v2(self.NUMBERED)
+        expected = ([('son', 2), ('son', 4), ('wife', 3)], [('son', 3)], [[('daughter', 2), ('daughter', 5)]])
+        self.assertEqual(self.numbers_of(anonymous_case.export_snapshot(decode(2, v2, 'id', 'time'))), expected)
+        row, share, token, invite = self.readers(v2, 2)
+        opened = self.send('post', f'/api/v1/saved-cases/{row.pk}/open/', {})
+        self.assertEqual(opened.status_code, 200, opened.content)
+        self.assertEqual(self.numbers_of(opened.json()['case']), expected)
+        for response in (self.send('post', '/api/v1/shares/view/', {'token': token}),
+                         self.send('post', f'/api/v1/received/{invite.pk}/view/', {}, self.reader)):
+            self.assertEqual(response.status_code, 200, response.content)
+            body = response.json()['case']
+            self.assertEqual(self.numbers_of(body), expected)
+            self.assertEqual([p['number'] for p in body['persons'] if p['status'] == 'died_before_or_with'], [3])
+
+    def test_a_read_exports_exactly_one_to_n_for_an_unnumbered_fixture(self):
+        exported = anonymous_case.export_snapshot(decode(2, self.lineage('died-before'), 'id', 'time'))
+        self.assertEqual([(r['relationship'], r['number']) for r in exported['heirs']],
+                         [('wife', 1), ('son_of_son', 1)])
+        self.assertEqual([(r['relationship'], r['number']) for r in exported['died_before']], [('son', 1)])
+        for rows in [exported['heirs'] + exported['died_before'], *(d['heirs'] for d in exported['deaths'])]:
+            for relationship in {r['relationship'] for r in rows}:
+                found = [r['number'] for r in rows if r['relationship'] == relationship]
+                self.assertEqual(found, list(range(1, len(found) + 1)))
 
     @override_settings(SNAPSHOT_WRITE_VERSION=1)
     def test_writer_1_refuses_lineage_everywhere_and_changes_nothing(self):

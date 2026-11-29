@@ -66,6 +66,74 @@ class FixtureTests(unittest.TestCase):
         self.assertIn('unreduced fraction', names['result'])
 
 
+class HeirNumberTests(unittest.TestCase):
+    def document(self):
+        return load(FIXTURES / 'family' / 'numbered-heirs.json')
+
+    def invalid(self, document):
+        with self.assertRaises(c.ContractError) as caught:
+            c.parse_family(document)
+        self.assertEqual(caught.exception.code, 'invalid_contract')
+
+    def test_a_number_is_optional_and_kept(self):
+        document = self.document()
+        family = c.parse_family(document)
+        self.assertEqual([h.number for h in family.estates[0].heirs], [2, 3, 1])
+        self.assertEqual([h.number for h in family.estates[1].heirs], [1, None, None])
+        self.assertEqual(c.dump_family(family), document)
+        for estate in document['estates']:
+            for heir in estate['heirs']:
+                heir.pop('number', None)
+        self.assertEqual(c.dump_family(c.parse_family(document)), document)
+
+    def test_a_bad_number_is_refused(self):
+        for bad in (0, -1, 1.5, '2', None, True):
+            with self.subTest(number=bad):
+                document = self.document()
+                document['estates'][0]['heirs'][0]['number'] = bad
+                self.invalid(document)
+
+    def test_a_number_is_unique_per_relationship_in_an_estate(self):
+        document = self.document()
+        document['estates'][1]['heirs'][1]['relationship'] = 'wife'
+        document['estates'][1]['heirs'][1]['number'] = 1
+        self.invalid(document)
+
+    def test_a_died_before_person_keeps_its_number(self):
+        document = self.document()
+        died = next(p for p in document['persons'] if p['status'] == 'died_before_or_with')
+        self.assertEqual(died['number'], 2)
+        family = c.parse_family(document)
+        self.assertEqual([p.number for p in family.persons if p.status == 'died_before_or_with'], [2])
+        self.assertEqual(c.dump_family(family), document)
+        del died['number']
+        self.assertEqual(c.dump_family(c.parse_family(document)), document)
+
+    def test_a_bad_person_number_is_refused(self):
+        for bad in (0, -1, 1.5, '2', None, True):
+            with self.subTest(number=bad):
+                document = self.document()
+                next(p for p in document['persons'] if p['status'] == 'died_before_or_with')['number'] = bad
+                self.invalid(document)
+
+    def test_a_number_on_a_person_who_is_not_died_before_is_refused(self):
+        for status in ('alive', 'died_later'):
+            with self.subTest(status=status):
+                document = self.document()
+                next(p for p in document['persons'] if p['status'] == status)['number'] = 1
+                self.invalid(document)
+
+    def test_a_died_before_number_is_unique_with_the_first_estate_heirs_of_its_relationship(self):
+        document = self.document()
+        next(p for p in document['persons'] if p['status'] == 'died_before_or_with')['number'] = 1
+        self.invalid(document)
+
+    def test_an_unknown_heir_key_is_still_refused(self):
+        document = self.document()
+        document['estates'][0]['heirs'][0]['rank'] = 1
+        self.invalid(document)
+
+
 class FractionTests(unittest.TestCase):
     def share(self, value):
         document = load(FIXTURES / 'result' / 'blocked.json')

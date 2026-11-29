@@ -529,3 +529,26 @@ test("form records persist layers and old records default to the first layer", (
 test("numbered labels substitute both placeholders on the original template", () => {
   assert.equal(heirLabel({ name: null, relationship: "son" }, { son: "{n} $&" }, "{heir} {n}", 2), "{n} $& 2");
 });
+
+test("an unnamed heir keeps its server number when another of its relationship is removed", () => {
+  const row = (id: string, number?: number, name: string | null = null) => ({
+    id, relationship: "wife" as const, gender: "female" as const, name, ...(number === undefined ? {} : { number }),
+    edit_options: noHeirOptions(),
+  });
+  const three = [row("a", 1), row("b", 2), row("c", 3)];
+  const rest = three.slice(1);
+  assert.equal(unnamedOrdinal(rest, "b"), 2);
+  assert.equal(unnamedOrdinal(rest, "c"), 3);
+  assert.equal(unnamedOrdinal(three.slice(2), "c"), null, "one left reads without a number");
+  assert.equal(heirLabels(rest, messages.en.interview.relationships, "{heir} {n}").b, "Wife 2");
+  assert.equal(heirLabels(three.slice(2), messages.en.interview.relationships, "{heir} {n}").c, "Wife");
+  // A missing, repeated or invalid number makes that group fall back to position.
+  for (const group of [[row("a"), row("b", 2)], [row("a", 2), row("b", 2)], [row("a", 0), row("b", 2)], [row("a", 1.5), row("b", 2)]]) {
+    assert.equal(unnamedOrdinal(group, "a"), 1);
+    assert.equal(unnamedOrdinal(group, "b"), 2);
+  }
+  // Another relationship's group is judged on its own.
+  const mixed = [row("a", 2), row("b", 3), { ...row("s1"), relationship: "son" as const }, { ...row("s2"), relationship: "son" as const }];
+  assert.equal(unnamedOrdinal(mixed, "a"), 2);
+  assert.equal(unnamedOrdinal(mixed, "s2"), 2);
+});

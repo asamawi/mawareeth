@@ -1,8 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
 import { parsePreview, type Case, type Preview } from "../api/case.ts";
 import { locales, messages } from "../i18n/messages.ts";
@@ -20,6 +17,7 @@ import {
   rowLabels,
   rowsOf,
 } from "./layers.ts";
+import { previewFixtures } from "../test/preview-fixtures.ts";
 import { basisKey, previewKey, previewReady, previewRows, reconcile } from "./preview.ts";
 
 const NONE = { blocked: [], invalid: {} };
@@ -153,13 +151,8 @@ test("the breadcrumb lists the first deceased, then each death with its label", 
 
 // The layered fixtures from the server: every row of the shown case has a label, and no raw id shows.
 
-const dir = dirname(fileURLToPath(import.meta.url));
 type Fixture = { title: string; case: Case; response: unknown };
-const fixtures = (
-  JSON.parse(readFileSync(join(dir, "..", "..", "..", "api", "contracts", "preview-fixtures.json"), "utf8")) as {
-    fixtures: Fixture[];
-  }
-).fixtures.filter((fixture) => Array.isArray(fixture.case.deaths) && fixture.case.deaths.length > 0);
+const fixtures = (previewFixtures as Fixture[]).filter((fixture) => Array.isArray(fixture.case.deaths) && fixture.case.deaths.length > 0);
 
 test("every layered fixture shows a human label for every share, and its key matches the server's basis", () => {
   assert.ok(fixtures.length >= 3);
@@ -265,4 +258,15 @@ test("placementRootOf: the first deceased, a later death, an unknown layer and a
   assert.equal(placementRootOf(kase, "nobody"), undefined);
   assert.equal(placementRootOf({ deaths: [{ ...CASE.deaths[0] }] }, null), undefined);
   assert.equal(placementRootOf({ deaths: [{ ...CASE.deaths[0] }] }, CASE.deaths[0].heir_id), undefined);
+});
+
+test("first-layer labels count the unnamed died-before people, as the tree does", () => {
+  const kase: Case = {
+    ...CASE,
+    heirs: [{ id: "s3", relationship: "son", gender: "male", name: null, number: 3, edit_options: NONE }],
+    deaths: [],
+    persons: [{ id: "s2", gender: "male", name: null, relationship: "son", status: "died_before_or_with", death_order: null, number: 2 }],
+  };
+  assert.equal(rowLabels(kase, REL, NUMBERED, OF).s3, "Son 3");
+  assert.equal(rowLabels({ ...kase, persons: [] }, REL, NUMBERED, OF).s3, "Son");
 });

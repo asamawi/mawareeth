@@ -29,10 +29,10 @@ export function isObject(value: unknown): value is Json {
 }
 
 /** An object with exactly these keys: unknown and missing keys are both rejected. */
-export function obj(value: unknown, path: string, keys: readonly string[]): Json {
+export function obj(value: unknown, path: string, keys: readonly string[], optional: readonly string[] = []): Json {
   if (!isObject(value)) fail(path, "must be an object");
   const record = value as Json;
-  const extra = Object.keys(record).filter((k) => !keys.includes(k));
+  const extra = Object.keys(record).filter((k) => !keys.includes(k) && !optional.includes(k));
   if (extra.length) fail(path, `unknown key '${extra[0]}'`);
   const missing = keys.filter((k) => !(k in record));
   if (missing.length) fail(path, `missing key '${missing[0]}'`);

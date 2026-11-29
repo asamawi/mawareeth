@@ -56,11 +56,15 @@ class LegacyCaseTests(InterviewHelpers, TestCase):
         opened = self.send('post', f'{url}{saved.pk}/open/', {})
         self.assertEqual(opened.status_code, 200)
         case = opened.json()['case']
-        self.assertEqual(anonymous_case.export_snapshot(case), expected)
+        numbered = {**expected, 'heirs': [{**row, 'number': 1} for row in expected['heirs']]}
+        self.assertEqual(anonymous_case.export_snapshot(case), numbered, 'opening backfills the numbers')
         preview = self.client.get(f'/api/v1/case/preview/?case_id={case["id"]}', secure=True)
         self.assertEqual(preview.status_code, 200)
         final = calc.legacy_compute(madhab='hanbali')
-        for share, heir in zip(preview.json()['shares'], heirs):
+        rows = preview.json()['presented']['rows']
+        self.assertEqual(len(rows), len(heirs))
+        for row, heir in zip(rows, heirs):
+            share = row['share']['fraction']
             self.assertEqual((share['numerator'], share['denominator']),
                              (final[heir.pk].numerator, final[heir.pk].denominator))
         other = get_user_model().objects.create_user(username='other')
@@ -83,11 +87,17 @@ class LegacyCaseTests(InterviewHelpers, TestCase):
         self.assertEqual(snapshot['deaths'][0]['heirs'][1]['same_as'], 'h3')
         self.assertEqual(snapshot['deaths'][1]['heirs'][0]['id'], 'h6')
         self.assertEqual(anonymous_case.export_snapshot(
-            anonymous_case.read_snapshot(snapshot, 'id', 'time')), snapshot)
+            anonymous_case.read_snapshot(snapshot, 'id', 'time', backfill=False)), snapshot)
         self.assertEqual(self.import_all(), (1, [], 0))
         self.client.force_login(root.user)
         opened = self.send('post', f'/api/v1/saved-cases/{SavedCase.objects.get().pk}/open/', {})
-        self.assertEqual(anonymous_case.export_snapshot(opened.json()['case']), snapshot)
+        reopened = anonymous_case.export_snapshot(opened.json()['case'])
+        for layer in [reopened, *reopened['deaths']]:
+            seen = {}
+            for row in layer['heirs']:
+                seen[row['relationship']] = seen.get(row['relationship'], 0) + 1
+                self.assertEqual(row.pop('number'), seen[row['relationship']], 'numbers run 1..n per relationship')
+        self.assertEqual(reopened, snapshot, 'opening backfills numbers and changes nothing else')
 
     def test_chained_link_and_later_death_gender(self):
         root, (wife, son, brother) = build_case('M', [Wife, Son, Brother])

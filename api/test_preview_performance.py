@@ -108,6 +108,17 @@ class PreviewPerformanceTests(TransactionTestCase):
         self.assertEqual(response.status_code, 200)
         return seen[0]
 
+    def test_the_two_later_deaths_preview_is_served_slim(self):
+        """Story 9.16: the layered agreement leaves out the legacy fields, so it stays within 8.7 KB gzipped."""
+        import gzip
+        client, case = self.harness.build_interview('two_later_deaths')
+        with translation.override('en'):
+            response = client.get('/api/v1/case/preview/?case_id=' + case['id'], secure=True)
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(set(body), {'status', 'madhab', 'basis', 'agreement', 'presented', 'revision'})
+        self.assertLessEqual(len(gzip.compress(response.content)), 8_700)
+
     def variants(self):
         for name in ('compare', 'school', 'two_later_deaths', 'disagree_compare'):
             case = self.session_case(name)
@@ -119,8 +130,8 @@ class PreviewPerformanceTests(TransactionTestCase):
                 # A repeated husband cannot exist: the family is refused.
                 husband = next(r for r in case['heirs'] if r['relationship'] == 'wife')
                 yield f'{name} impossible', {
-                    **case, 'heirs': case['heirs'] + [{**husband, 'id': 'x1', 'relationship': 'father'},
-                                                      {**husband, 'id': 'x2', 'relationship': 'father'}]}
+                    **case, 'heirs': case['heirs'] + [{**husband, 'id': 'x1', 'relationship': 'father', 'number': 1},
+                                                      {**husband, 'id': 'x2', 'relationship': 'father', 'number': 2}]}
                 yield f'{name} jafari', {**case, 'madhab': 'jafari'}
             if name == 'two_later_deaths':
                 yield f'{name} hanafi', {**case, 'madhab': 'hanafi'}
@@ -130,8 +141,10 @@ class PreviewPerformanceTests(TransactionTestCase):
         for label, case in self.variants():
             for language in ('en', 'ar'):
                 with self.subTest(case=label, language=language), translation.override(language):
-                    actual, expected = preview.preview(case), reference_preview(case)
+                    actual, expected = preview.full_preview(case), reference_preview(case)
                     self.assertEqual(dumped(actual), dumped(expected))
+                    served = {k: v for k, v in expected.items() if k not in (*preview.LEGACY_FIELDS, 'schools')}
+                    self.assertEqual(dumped(preview.preview(case)), dumped(served))
                     statuses.add((actual['status'], actual.get('agreement')))
         self.assertIn(('available', 'all'), statuses)
         self.assertIn(('choose_school', None), statuses)

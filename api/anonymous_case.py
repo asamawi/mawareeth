@@ -18,7 +18,7 @@ from api import heir_rules
 from api.kinship import derive
 from engine.contracts.errors import ContractError
 from engine.contracts.family import EDGE_KINDS
-from engine.contracts.values import ID_RE
+from engine.contracts.values import ID_RE, MAX_SAFE
 from engine.placement import ANCHORS
 from engine.queries import placement_options
 from engine.rule_set import school_rule_set
@@ -210,13 +210,69 @@ def _read_heirs(value):
         except FieldErrors:
             continue
         seen.add(heir_id)
-        heirs.append({
+        row = {
             'id': heir_id,
             'relationship': fields['relationship'],
             'gender': RELATIONSHIPS[fields['relationship']],
             'name': fields['name'],
-        })
+        }
+        if _valid_number(item.get('number')):
+            row['number'] = item['number']
+        heirs.append(row)
     return heirs[:MAX_HEIRS]
+
+
+def _without_numbers(snapshot):
+    """A copy of a stored case with the row numbers left out, whatever shape it is in."""
+    def rows(items):
+        return [{k: v for k, v in item.items() if k != 'number'} if isinstance(item, dict) else item
+                for item in items] if isinstance(items, list) else items
+
+    value = dict(snapshot)
+    for key in ('heirs', 'died_before'):
+        if key in value:
+            value[key] = rows(value[key])
+    if isinstance(value.get('deaths'), list):
+        value['deaths'] = [{**d, 'heirs': rows(d.get('heirs'))} if isinstance(d, dict) else d for d in value['deaths']]
+    return value
+
+
+def _valid_number(value):
+    return type(value) is int and 1 <= value <= MAX_SAFE
+
+
+def _number_layer(heirs, fill=True):
+    """Keep one number per relationship in a group (a layer's rows; in the first layer, the living heirs and the
+    died-before people together): a repeat loses its number. With `fill`, a row without one
+    gets the next free number for its relationship, in stored order, so an unnumbered layer reads 1..n."""
+    top = {}
+    for row in heirs:
+        group = top.setdefault(row['relationship'], set())
+        if row.get('number') in group:
+            row.pop('number')
+        if 'number' in row:
+            group.add(row['number'])
+    if fill:
+        for row in heirs:
+            if 'number' not in row:
+                group = top[row['relationship']]
+                row['number'] = max(group, default=0) + 1
+                group.add(row['number'])
+
+
+def _group(case, heirs):
+    """The rows that share numbers with `heirs`: in the first layer, the died-before people join them."""
+    return heirs + (case.get('died_before') or []) if heirs is case['heirs'] else heirs
+
+
+def _fill_numbers(case):
+    for _, _, heirs in _layers(case):
+        _number_layer(_group(case, heirs))
+
+
+def _next_number(heirs, relationship, skip=None):
+    return max((r['number'] for r in heirs if r is not skip and r['relationship'] == relationship and 'number' in r),
+               default=0) + 1
 
 
 def _read_died_before(value, taken):
@@ -235,12 +291,15 @@ def _read_died_before(value, taken):
         except FieldErrors:
             continue
         seen.add(person_id)
-        people.append({
+        person = {
             'id': person_id,
             'gender': RELATIONSHIPS[fields['relationship']],
             'name': fields['name'],
             'relationship': fields['relationship'],
-        })
+        }
+        if _valid_number(item.get('number')):
+            person['number'] = item['number']
+        people.append(person)
     return people[:MAX_HEIRS]
 
 
@@ -352,7 +411,9 @@ def _decode(request, decorate=True):
     if version == 1:
         inputs = {key: value for key, value in case.items()
                   if key not in ('id', 'started_at', 'schema_version', 'revision', 'changed_at')}
-        normalized = export_snapshot(result)
+        # A number the read filled in is not a normalization: compare without any.
+        normalized = _without_numbers(export_snapshot(result))
+        inputs = _without_numbers(inputs)
         if any(key not in normalized or normalized[key] != value for key, value in inputs.items()):
             logging.getLogger('mawareeth.snapshots').warning(
                 'normalized_on_read', extra={'code': 'normalized_on_read'})
@@ -377,11 +438,12 @@ def get(request, decorate=True):
     return _decode(request, decorate)
 
 
-def read_snapshot(snapshot, case_id, started_at, decorate=True):
+def read_snapshot(snapshot, case_id, started_at, decorate=True, backfill=True):
     """Parse stored case data (a session case or a saved snapshot) into the case dict `get` returns.
 
     Session-free: it reads nothing but its arguments. Invalid parts are dropped as in `get`.
-    `decorate=False` leaves out what `decorate_case(case)` adds.
+    `decorate=False` leaves out what `decorate_case(case)` adds. `backfill=False` leaves a row without a number
+    as stored; the round-trip checks compare against the stored form.
     """
     madhab = snapshot.get('madhab') if isinstance(snapshot, dict) else None
     madhab = madhab if isinstance(madhab, str) and madhab in MADHABS else None
@@ -397,10 +459,11 @@ def read_snapshot(snapshot, case_id, started_at, decorate=True):
         'heir_options': heir_options(madhab, deceased, heirs),
         'deaths': [],
     }
-    _read_deaths(result, snapshot.get('deaths'))
+    _read_deaths(result, snapshot.get('deaths'), backfill)
     died_before = _read_died_before(snapshot.get('died_before'), set(_rows(result)))
     if died_before:
         result['died_before'] = died_before
+    _number_layer(_group(result, heirs), backfill)
     known = {'root'} | {_person(row) for row in _rows(result).values()} | {p['id'] for p in died_before}
     result['edges'] = _read_edges(snapshot.get('edges'), known)
     _link_names(result)
@@ -699,7 +762,8 @@ def _describe(case):
         # The estate amount plays no part here and must not make a stored case unreadable.
         family, _ = family_from_session({**case, 'deceased': {'estate': None}})
         case['persons'] = [{'id': p.id, 'gender': p.gender, 'name': p.name, 'relationship': p.relationship,
-                            'status': p.status, 'death_order': p.death_order} for p in family.persons]
+                            'status': p.status, 'death_order': p.death_order,
+                            **({'number': p.number} if p.number is not None else {})} for p in family.persons]
         # An undecided school has no blocked relatives, as in `heir_options`.
         madhab = case['madhab']
         rules = school_rule_set(madhab or 'hanbali')
@@ -722,7 +786,7 @@ def _describe(case):
             death['placement'] = {}
 
 
-def _read_deaths(case, value):
+def _read_deaths(case, value, backfill=True):
     """Read forward only: every identity and death must refer to an earlier live row."""
     if not isinstance(value, list):
         return
@@ -758,6 +822,7 @@ def _read_deaths(case, value):
                 row['same_as'] = link
             people.add(_person(row))
             heirs.append(row)
+        _number_layer(heirs, backfill)
         case['deaths'].append({'heir_id': target, 'order': len(case['deaths']) + 2,
                                'gender': rows[target]['gender'], 'heirs': heirs})
 
@@ -977,7 +1042,8 @@ def _add_heir(case, data, layer=None, same_as=None):
         edge = _anchor_edge(case, layer, data['anchor'], relationship, link, errors)
     if errors:
         raise FieldErrors(errors)
-    row = {'id': uuid.uuid4().hex, **fields, 'gender': RELATIONSHIPS[relationship]}
+    row = {'id': uuid.uuid4().hex, **fields, 'gender': RELATIONSHIPS[relationship],
+           'number': _next_number(_group(case, heirs), relationship)}
     if link is not None:
         row['same_as'] = link
     heirs.append(row)
@@ -1135,7 +1201,18 @@ def update_heir(request, heir_id, data, case_id):
     else:
         row['same_as'] = link
         row['name'] = None
+    if rel != row['relationship']:
+        # A number belongs to one relationship: the row takes the next free one in its new group.
+        row.pop('number', None)
     row.update(relationship=rel, gender=RELATIONSHIPS[rel])
+    if was_before:
+        group = case['heirs'] + before
+    else:
+        _, _, layer_rows = next(e for e in _layers(case) if row in e[2])
+        group = _group(case, layer_rows)
+    if 'number' not in row or any(r is not row and r['relationship'] == rel and r.get('number') == row['number']
+                                  for r in group):
+        row['number'] = _next_number(group, rel, skip=row)
     if moving_before:
         case['heirs'].remove(row)
         row.pop('edit_options', None)
@@ -1166,7 +1243,7 @@ def remove_heir(request, heir_id, case_id):
 def export_snapshot(case):
     """Only input fields cross the persistence boundary, including linked identities."""
     def row(value):
-        return {key: value[key] for key in ('id', 'relationship', 'gender', 'name', 'same_as') if key in value}
+        return {key: value[key] for key in ('id', 'relationship', 'gender', 'name', 'same_as', 'number') if key in value}
     exported = {
         'madhab': case['madhab'],
         'deceased': {key: case['deceased'][key] for key in ('gender', 'estate')} if case['deceased'] else None,
@@ -1178,7 +1255,7 @@ def export_snapshot(case):
     if case.get('edges'):
         exported['edges'] = [{key: edge[key] for key in ('kind', 'from', 'to')} for edge in case['edges']]
     if case.get('died_before'):
-        exported['died_before'] = [{key: person[key] for key in ('id', 'gender', 'name', 'relationship')}
+        exported['died_before'] = [{key: person[key] for key in ('id', 'gender', 'name', 'relationship', 'number') if key in person}
                                    for person in case['died_before']]
     return exported
 

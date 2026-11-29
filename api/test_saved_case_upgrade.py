@@ -170,7 +170,12 @@ class SavedCaseUpgradeTests(InterviewHelpers, TestCase):
                 row = SavedCase.objects.get(pk=response.json()['id'])
                 self.assertEqual(row.schema_version, version)
                 self.assertEqual(row.name, default_name(row.created_at))
-                self.assertEqual(row.snapshot, fixture('estate') if version == 1 else encode_v2(fixture('estate')))
+                # The numbers a read filled in are written back on the save.
+                numbered = fixture('estate')
+                seen = {}
+                for heir in numbered['heirs']:
+                    seen[heir['relationship']] = heir['number'] = seen.get(heir['relationship'], 0) + 1
+                self.assertEqual(row.snapshot, numbered if version == 1 else encode_v2(numbered))
                 SavedCase.objects.filter(pk=row.pk).update(name='\u0639\u0627\u0626\u0644\u062a\u064a')
                 self.assertEqual(self.send('post', '/api/v1/saved-cases/', {'case_id': case['id']}).status_code, 200)
                 row.refresh_from_db()

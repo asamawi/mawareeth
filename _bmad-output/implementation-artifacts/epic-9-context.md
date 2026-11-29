@@ -1,6 +1,6 @@
 # Epic 9 Context: Build a family fast on an editable Family tree
 
-<!-- Generated from planning artifacts. Regenerate with compile-epic-context if planning docs change. -->
+<!-- Compiled from planning artifacts. Edit freely. Regenerate with compile-epic-context if planning docs change. -->
 
 ## Goal
 
@@ -23,6 +23,8 @@ Let families enter relatives in a few actions, see their lineage and estate stat
 - Story 9.13: Link a later-estate heir to someone already in the Case from the edit sheet, and retire the old add form
 - Story 9.12: Prove the complete family-entry journey meets capacity and speed gates
 - Story 9.14: Keep each generation on one row and let the tree grow sideways
+- Story 9.15: Bring two-later-death Interview actions under the one-second budget
+- Story 9.16: Give two-later-death Interview actions headroom by shrinking what each one downloads
 
 ## Requirements & Constraints
 
@@ -30,13 +32,14 @@ Let families enter relatives in a few actions, see their lineage and estate stat
 - Edit names, relationships and death status in place. Confirm removals that affect descendants or later estates and show exactly who will be removed. Show one estate at a time, with breadcrumb navigation and editing scoped to the open estate. An eligible later-estate Heir can be linked to or unlinked from an existing person through the edit surface.
 - Support 50 Heirs and two later deaths per Case. Reject invalid changes and over-limit batches atomically. Undo restores the exact previous family, one accepted change at a time for the current visit.
 - Keep every generation on one horizontal row at every width. The canvas expands sideways beyond its viewport. Keep the deceased visible during free pan and zoom and verify reachability with 50 Heirs at 375px and 1280px.
-- Release gates include WCAG 2.1 AA, 44px targets, unclipped keyboard focus, and reflow at 320px and 400% zoom. Verify both reading directions, reduced motion, light and dark contrast, axe and the Arabic screen-reader path. With both deployment slots running, the 50-Heir Share preview must update in under 1 s at p95 end to end on a mid-range phone over 4G, including lock waits and rendering. The standard-family engine budget is under 200 ms.
+- Release gates include WCAG 2.1 AA, 44px targets, unclipped keyboard focus, and reflow at 320px and 400% zoom. Verify both reading directions, reduced motion, light and dark contrast, axe and the Arabic screen-reader path. With both deployment slots running, the 50-Heir Share preview must update in under 1 s at p95 end to end on a mid-range phone over 4G, including lock waits and rendering. The standard-family engine budget is under 200 ms. Two-later-death Cases sit close to that budget, so the gate needs margin from smaller gzipped preview and write responses (preview at most 8 KB) without changing the budget, network constants or sample count.
 
 ## Technical Decisions
 
 - The server owns the Case. The engine supplies placement eligibility, refusal reasons and cascade impact for the applicable rule set. The Case command service enforces capacity, checks the expected revision, applies each accepted change atomically and returns the complete Case at a new revision. Conflicts return the current Case. Offline edits and Undo are disabled while the last accepted family stays visible.
 - Use stable person IDs with aliases resolved, explicit death status and parent/spouse edges. A person without a recorded parent connects to the deceased on their generation line. Snapshot schema 2 preserves lineage and predeceased status across session, saved and shared Case readers. Legacy Cases keep their existing meaning, and new lineage/status writes require schema 2 support across active and rollback-eligible releases.
 - Keep the tree, outline and presented shares on the accepted revision. Discard stale preview results. Use the shared presentation contract, term catalog and Locale registry. Store prior accepted snapshots in a page-local Undo stack and restore through the command service against the current revision, preserving IDs. A bulk add or cascade is one history entry.
+- Preview and write response shape changes ship together with the PresentedResult contract version, fixtures, fixture lock and every parser. A tab on an older bundle must show its existing preview error with Retry, never wrong numbers. Every renderer (Share preview, Full results, shared and received views, PDF) must show exactly what it showed before; omit only what no consumer reads or what a consumer already holds.
 - Size the canvas from the greater of the viewport width and the widest padded generation row. Centre the deceased's spine, preserve recorded parent alignment where space permits, and compensate for spine shifts so edits do not move the deceased on screen. Layout coordinates support drop targets and keyboard navigation as well as painting the cards.
 
 ## UX & Interaction Patterns

@@ -76,7 +76,7 @@ def convert(calc, ContentType, Heir, Deceased):
                                   # Like every heir's, the gender follows the relationship, not `sex`.
                                   'gender': genders[target],
                                   'heirs': heirs(layer)})
-    parsed = anonymous_case.read_snapshot(snapshot, 'legacy', 'legacy')
+    parsed = anonymous_case.read_snapshot(snapshot, 'legacy', 'legacy', backfill=False)
     if (not parsed['deceased'] or not parsed['heirs']
             or anonymous_case.export_snapshot(parsed) != snapshot):
         raise Unconvertible('not representable')

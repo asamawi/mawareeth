@@ -197,7 +197,8 @@ def restore(request, snapshot, case_id):
     if not isinstance(snapshot, dict):
         raise InvalidSnapshot()
     try:
-        value = anonymous_case.read_snapshot(snapshot, case['id'], case['started_at'], decorate=False)
+        value = anonymous_case.read_snapshot(snapshot, case['id'], case['started_at'], decorate=False,
+                                             backfill=False)
         same = _canonical(anonymous_case.export_snapshot(value)) == _canonical(snapshot)
     except (TypeError, ValueError, KeyError):
         raise InvalidSnapshot()

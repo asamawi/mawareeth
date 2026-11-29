@@ -1,5 +1,5 @@
 import type { Case, Death, Gender, Heir, HeirOptions, PlacementOption } from "../api/case.ts";
-import { heirLabels } from "./answers.ts";
+import { heirLabels, numberingGroup } from "./answers.ts";
 
 /**
  * Pure helpers for the layers of a case: the first deceased's heirs, then one layer of heirs for
@@ -93,14 +93,14 @@ export function ofDeceased(template: string, heir: string, deceased: string): st
  * person's label.
  */
 export function rowLabels(
-  kase: Pick<Case, "deceased" | "heirs" | "heir_options" | "deaths">,
+  kase: Pick<Case, "deceased" | "heirs" | "heir_options" | "deaths"> & Partial<Pick<Case, "persons">>,
   relationships: Record<string, string>,
   numbered: string,
   ofTemplate: string,
 ): Record<string, string> {
   const layers = layersOf(kase);
   const own: Record<string, string> = {};
-  for (const layer of layers) Object.assign(own, heirLabels(layer.heirs, relationships, numbered));
+  for (const layer of layers) Object.assign(own, heirLabels(numberingGroup(layer.heirs, kase.persons, layer.id === null), relationships, numbered));
   const rows = rowsOf(kase);
   const labels: Record<string, string> = {};
   for (const layer of layers) {
@@ -125,13 +125,13 @@ export type Crumb = {
 
 /** The first deceased, then each later death, in death order. */
 export function breadcrumb(
-  kase: Pick<Case, "deceased" | "heirs" | "heir_options" | "deaths">,
+  kase: Pick<Case, "deceased" | "heirs" | "heir_options" | "deaths"> & Partial<Pick<Case, "persons">>,
   relationships: Record<string, string>,
   numbered: string,
 ): Crumb[] {
   const layers = layersOf(kase);
   const own: Record<string, string> = {};
-  for (const layer of layers) Object.assign(own, heirLabels(layer.heirs, relationships, numbered));
+  for (const layer of layers) Object.assign(own, heirLabels(numberingGroup(layer.heirs, kase.persons, layer.id === null), relationships, numbered));
   return layers.map((layer) => ({
     id: layer.id,
     order: layer.order,

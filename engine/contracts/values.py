@@ -45,6 +45,19 @@ def obj(value, path, keys):
     return value
 
 
+def obj_optional(value, path, keys, optional):
+    """Like obj, but the keys in `optional` may be absent. Unknown keys are still rejected."""
+    if not isinstance(value, dict):
+        fail(path, 'must be an object')
+    extra = sorted(set(value) - set(keys) - set(optional))
+    missing = [k for k in keys if k not in value]
+    if extra:
+        fail(path, f'unknown key {extra[0]!r}')
+    if missing:
+        fail(path, f'missing key {missing[0]!r}')
+    return value
+
+
 def array(value, path):
     if not isinstance(value, list):
         fail(path, 'must be an array')

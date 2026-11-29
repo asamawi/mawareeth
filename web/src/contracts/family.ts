@@ -7,10 +7,10 @@ import {
 const EDGE_KINDS = ["parent_of", "spouse_of"] as const;
 
 export type Person = {
-  id: string; gender: string; name: string | null; relationship: string | null; status: string; death_order: number | null;
+  id: string; gender: string; name: string | null; relationship: string | null; status: string; death_order: number | null; number?: number;
 };
 export type Edge = { kind: string; from: string; to: string };
-export type LayerHeir = { person: string; relationship: string };
+export type LayerHeir = { person: string; relationship: string; number?: number };
 export type Estate = { order: number; deceased: string; heirs: LayerHeir[] };
 export type Answer = { question: string; person: string | null; value: string | boolean };
 export type Amount = { branch: string; amount_minor: number };
@@ -21,11 +21,12 @@ export type Family = {
 };
 
 function parsePerson(value: unknown, path: string): Person {
-  const r = obj(value, path, ["id", "gender", "name", "relationship", "status", "death_order"]);
+  const r = obj(value, path, ["id", "gender", "name", "relationship", "status", "death_order"], ["number"]);
   const status = code(r.status, `${path}.status`, CODES.person_statuses);
   const order = nullable((v, p) => integer(v, p, 2, 3), r.death_order, `${path}.death_order`);
   if (status === "died_later" && order === null) fail(path, "died_later needs a death_order");
   if (status !== "died_later" && order !== null) fail(path, `${status} must not carry a death_order`);
+  if ("number" in r && status !== "died_before_or_with") fail(path, `${status} must not carry a number`);
   return {
     id: ident(r.id, `${path}.id`),
     gender: code(r.gender, `${path}.gender`, CODES.genders),
@@ -33,6 +34,7 @@ function parsePerson(value: unknown, path: string): Person {
     relationship: nullable((v, p) => code(v, p, CODES.relationships), r.relationship, `${path}.relationship`),
     status,
     death_order: order,
+    ...("number" in r ? { number: integer(r.number, `${path}.number`, 1) } : {}),
   };
 }
 
@@ -80,7 +82,7 @@ export function parseFamily(data: unknown): Family {
     }
     const heirs = array(e.heirs, `${p}.heirs`).map((h, j): LayerHeir => {
       const hp = `${p}.heirs[${j}]`;
-      const hr = obj(h, hp, ["person", "relationship"]);
+      const hr = obj(h, hp, ["person", "relationship"], ["number"]);
       const person = ident(hr.person, `${hp}.person`);
       const heir = byId.get(person);
       if (!heir) fail(hp, `heir '${person}' is not in the family`);
@@ -88,8 +90,11 @@ export function parseFamily(data: unknown): Family {
         fail(hp, `heir '${person}' was already dead at this estate`);
       }
       if (person === deceased) fail(hp, "a person cannot inherit from themselves");
-      return { person, relationship: code(hr.relationship, `${hp}.relationship`, CODES.relationships) };
+      const row: LayerHeir = { person, relationship: code(hr.relationship, `${hp}.relationship`, CODES.relationships) };
+      if ("number" in hr) row.number = integer(hr.number, `${hp}.number`, 1);
+      return row;
     });
+    unique(heirs.filter((h) => h.number !== undefined).map((h) => `${h.relationship}:${h.number}`), `${p}.heirs`, "heir number");
     unique(heirs.map((h) => h.person), `${p}.heirs`, "heir");
     return { order, deceased, heirs };
   });
@@ -102,6 +107,12 @@ export function parseFamily(data: unknown): Family {
   }
 
   const first = new Map(estates[0].heirs.map((h) => [h.person, h.relationship]));
+  // In the first estate, the died-before people share each relationship's numbers with the living heirs.
+  unique(
+    [...estates[0].heirs.filter((h) => h.number !== undefined).map((h) => `${h.relationship}:${h.number}`),
+      ...persons.filter((p) => p.number !== undefined).map((p) => `${p.relationship}:${p.number}`)],
+    "family.persons", "person number",
+  );
   const later = new Set(estates.slice(1).flatMap((e) => e.heirs.map((h) => h.person)));
   for (const person of persons) {
     if (first.has(person.id) && person.relationship !== first.get(person.id)) {

@@ -64,6 +64,8 @@ export type Heir = {
   /** Derived from the relationship by the server. */
   gender: Gender;
   name: string | null;
+  /** The server's stable number among this layer's heirs of the same relationship (shared with died-before people in the first layer). */
+  number?: number;
   /** In a later layer: the id of the person's earliest row. The server resolves `name` from it. */
   same_as?: string;
   /** In a later layer: the people this row could be linked to, decided by the server. */
@@ -183,6 +185,8 @@ export type Person = {
   status: PersonStatus;
   /** 2 or 3 for a person who died later, otherwise null. */
   death_order: 2 | 3 | null;
+  /** A died-before person's stable number among the heirs of the same relationship; absent otherwise. */
+  number?: number;
 };
 
 export type EdgeKind = "parent_of" | "spouse_of";
@@ -312,16 +316,22 @@ function parseHeirs(value: unknown): Heir[] {
   const heirs: Heir[] = [];
   for (const item of value as unknown[]) {
     if (typeof item !== "object" || item === null) continue;
-    const { id, relationship, gender, name, edit_options } = item as Record<string, unknown>;
+    const { id, relationship, gender, name, number, edit_options } = item as Record<string, unknown>;
     if (typeof id !== "string" || !isRelationshipId(relationship) || !isGender(gender)) continue;
-    heirs.push({ id, relationship, gender, name: typeof name === "string" ? name : null, edit_options: parseHeirOptions(edit_options) });
+    const heir: Heir = { id, relationship, gender, name: typeof name === "string" ? name : null, edit_options: parseHeirOptions(edit_options) };
+    if (isHeirNumber(number)) heir.number = number;
+    heirs.push(heir);
   }
   return heirs;
 }
 
 const DEATH_KEYS = ["heir_id", "order", "gender", "heir_options", "heirs", "placement"];
 const DEATH_REQUIRED_KEYS = ["heir_id", "order", "gender", "heir_options", "heirs"];
-const ROW_KEYS = ["id", "relationship", "gender", "name", "same_as", "edit_options", "link_candidates"];
+const ROW_KEYS = ["id", "relationship", "gender", "name", "number", "same_as", "edit_options", "link_candidates"];
+
+function isHeirNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 1;
+}
 
 function onlyKeys(value: object, allowed: readonly string[]): boolean {
   return Object.keys(value).every((key) => allowed.includes(key));
@@ -349,10 +359,11 @@ function parseDeaths(value: unknown, first: readonly Heir[]): Death[] {
     const earliest: string[] = [];
     for (const raw of heirs as unknown[]) {
       if (typeof raw !== "object" || raw === null || Array.isArray(raw) || !onlyKeys(raw, ROW_KEYS)) continue;
-      const { id, relationship, gender: rowGender, name, same_as, edit_options: rowEditOptions, link_candidates } = raw as Record<string, unknown>;
+      const { id, relationship, gender: rowGender, name, number, same_as, edit_options: rowEditOptions, link_candidates } = raw as Record<string, unknown>;
       if (typeof id !== "string" || ids.has(id) || !isRelationshipId(relationship) || !isGender(rowGender)) continue;
       if (name !== undefined && name !== null && typeof name !== "string") continue;
       const row: Heir = { id, relationship, gender: rowGender, name: typeof name === "string" ? name : null, edit_options: parseHeirOptions(rowEditOptions) };
+      if (isHeirNumber(number)) row.number = number;
       // Only people from earlier estates can be offered; anything else reads as no candidates.
       if (Array.isArray(link_candidates)) {
         row.link_candidates = link_candidates.filter((candidate): candidate is string => typeof candidate === "string" && people.has(candidate));
@@ -438,18 +449,22 @@ export function parsePersons(value: unknown): Person[] {
   const seen = new Set<string>();
   for (const item of value as unknown[]) {
     if (typeof item !== "object" || item === null || Array.isArray(item)) continue;
-    if (!hasExactKeys(item, ["id", "gender", "name", "relationship", "status", "death_order"])) continue;
-    const { id, gender, name, relationship, status, death_order } = item as Record<string, unknown>;
+    const keys = Object.keys(item);
+    const required = ["id", "gender", "name", "relationship", "status", "death_order"];
+    if (!required.every((key) => keys.includes(key)) || !keys.every((key) => required.includes(key) || key === "number")) continue;
+    const { id, gender, name, relationship, status, death_order, number } = item as Record<string, unknown>;
     if (typeof id !== "string" || id === "" || id === "root" || seen.has(id) || !isGender(gender)) continue;
     if (name !== null && typeof name !== "string") continue;
     if (relationship !== null && !isRelationshipId(relationship)) continue;
     if (typeof status !== "string" || !PERSON_STATUSES.includes(status)) continue;
     // Only a person who died later has an order, and it is 2 or 3.
     if (status === "died_later" ? death_order !== 2 && death_order !== 3 : death_order !== null) continue;
+    // A number belongs to a died-before person only; an invalid one is left out and the group falls back to position.
     seen.add(id);
     people.push({
       id, gender, name, relationship, status: status as PersonStatus,
       death_order: death_order as 2 | 3 | null,
+      ...(status === "died_before_or_with" && isHeirNumber(number) ? { number } : {}),
     });
   }
   return people;
@@ -915,14 +930,6 @@ export function isPreviewReason(value: unknown): value is PreviewReason {
 
 export type FractionBody = { numerator: number; denominator: number };
 
-export type PreviewShare = FractionBody & {
-  heir_id: string;
-  /** True when the heir receives nothing. */
-  blocked: boolean;
-  /** The amount with 2 decimals, or null when the case has no estate. */
-  amount: string | null;
-};
-
 /** What a preview was made for, with no names; compared with the case on screen. */
 export type PreviewBasis = {
   /** Null while the case has no school: the preview then compares the four Sunni schools. */
@@ -937,97 +944,6 @@ export type PreviewBasis = {
   }[];
 };
 
-/** A label for each code of a heir's proof, in the language of the request; null where there is no code. */
-export type PreviewProofLabels = {
-  rule: string;
-  condition: string | null;
-  blocked_by: string | null;
-  verse: string | null;
-  school_rule: string | null;
-  option: string | null;
-};
-
-export type PreviewProofHeir = {
-  /** The session id of the heir. */
-  heir: string;
-  relationship: RelationshipId;
-  rule: string;
-  condition: string | null;
-  blocked_by: string | null;
-  /** The prescribed fraction for a fixed share; null for any other rule. */
-  fraction: FractionBody | null;
-  /** The final share of the whole estate. */
-  share: FractionBody;
-  verse: string | null;
-  school_rule: string | null;
-  option: string | null;
-  labels: PreviewProofLabels;
-};
-
-export type PreviewProofStep = {
-  step: string;
-  /** A whole number, or a fraction for the unallocated part. */
-  value: number | FractionBody;
-  label: string;
-};
-
-/** Why each heir gets their share: stable codes with labels, version 1. Nothing shows it yet. */
-export type PreviewProof = {
-  version: 1;
-  madhab: MadhabId;
-  school_rules: string[];
-  /** The label of each of `school_rules`, in the same order. */
-  school_rule_labels: string[];
-  heirs: PreviewProofHeir[];
-  steps: PreviewProofStep[];
-};
-
-export type LayeredProof = {
-  version: 2; madhab: MadhabId;
-  people: { row: string; person: string }[];
-  layers: { order: number; deceased: string | null; heir: string | null; estate: FractionBody; proof: PreviewProof }[];
-  final: { heir: string; fraction: FractionBody }[];
-  base: number;
-};
-export type LayeredTable = {
-  layers: { order: number; heir: string | null; table: PreviewTable; p: number | null; base: number;
-    gcd: number | null; old_multiplier: number; new_multiplier: number;
-    relation: "tamathul" | "tawafuq" | "tabayun" | "no_share" | null;
-    jamia: number; unallocated_cells: number[]; parts: { heir: string; value: number }[]; unallocated: number }[];
-  rows: { heir: string }[];
-  unallocated: boolean;
-};
-
-export const TABLE_COLUMNS = ["base", "awl", "radd", "remainder", "radd_calc", "radd_union", "correction"] as const;
-export type TableColumnCode = (typeof TABLE_COLUMNS)[number];
-
-export type PreviewTableColumn = {
-  code: TableColumnCode;
-  /** The column's total, a positive whole number: the engine's own. */
-  total: number;
-  /** The caption in the request's language. */
-  label: string;
-};
-
-/** One cell: `value` is the engine's whole number (null for a blocked heir). `span` is the rows a
- * merged group cell covers, 0 for a row that an earlier cell in the column covers. */
-export type PreviewTableCell = { value: number | null; span: number };
-
-export type PreviewTableRow = {
-  /** The session id of the heir. */
-  heir: string;
-  blocked: boolean;
-  /** The fixed fraction; null for a residuary or a blocked heir. */
-  prescribed: FractionBody | null;
-  /** The prescribed cell span; 0 means covered by the group's first row. */
-  group_span: number;
-  /** One cell per column, in column order. */
-  cells: PreviewTableCell[];
-};
-
-/** The scholars' table of a single-death case: the legacy columns with totals. The first column is `base`. */
-export type PreviewTable = { columns: PreviewTableColumn[]; rows: PreviewTableRow[] };
-
 /** The four schools a case with no school is compared under, in display order. */
 export const SUNNI_IDS = ["hanafi", "maliki", "shafii", "hanbali"] as const;
 export type SunniId = (typeof SUNNI_IDS)[number];
@@ -1038,31 +954,23 @@ export type SchoolPreview = Extract<Preview, { status: "available" | "unavailabl
 export type Preview =
   | { status: "not_ready" }
   /** `reason` is any code the server sends; one with no sentence shows the generic text only. `madhab` is null when no school was chosen and every school refuses alike. */
-  | { status: "unavailable"; madhab: MadhabId | null; reason: string; basis: PreviewBasis; presented?: PresentedResult }
-  /** No school was chosen and the schools differ: each school's answer, and the rules or refusals behind it. */
+  | { status: "unavailable"; madhab: MadhabId | null; reason: string; basis: PreviewBasis; presented: PresentedResult }
+  /** No school was chosen and the schools differ: the rules or refusals behind it; the schools' numbers are in `presented.comparison`. */
   | {
       status: "choose_school";
       basis: PreviewBasis;
-      schools: Record<SunniId, SchoolPreview>;
       rules: { code: string; label: string }[];
-      /** The server's PresentedResult (v3); every number and comparison text on screen is its own. */
-      presented?: PresentedResult;
+      /** The server's PresentedResult (v4); every number and comparison text on screen is its own. */
+      presented: PresentedResult;
     }
   | {
       status: "available";
-      /** The server's PresentedResult (v3); every number, School line and evidence text on screen is its own. */
-      presented?: PresentedResult;
+      /** The server's PresentedResult (v4); every number, School line and evidence text on screen is its own. */
+      presented: PresentedResult;
       /** Null with `agreement: "all"`: the case has no school and all four Sunni schools agree. */
       madhab: MadhabId | null;
       agreement?: "all";
       basis: PreviewBasis;
-      shares: PreviewShare[];
-      /** The part of the estate no heir takes, for a spouse alone; otherwise null. */
-      unallocated: FractionBody | null;
-      /** The labelled v1 proof for one death or v2 proof for successive deaths. */
-      proof: PreviewProof | LayeredProof | null;
-      /** A server table; null only when a successive-death table failed its consistency check. */
-      table: PreviewTable | LayeredTable | null;
     };
 
 export type PreviewResult =
@@ -1079,17 +987,6 @@ export type PreviewResult =
 export const PREVIEW_TIMEOUT_MS = 5_000;
 
 const PREVIEW_URL = "/api/v1/case/preview/";
-const PREVIEW_AMOUNT = /^[0-9]{1,17}\.[0-9]{2}$/;
-
-function parseFraction(value: unknown): FractionBody | null {
-  if (typeof value !== "object" || value === null) return null;
-  const { numerator, denominator } = value as Record<string, unknown>;
-  if (!Number.isSafeInteger(numerator) || !Number.isSafeInteger(denominator)) return null;
-  const top = numerator as number;
-  const bottom = denominator as number;
-  // A share is a part of the estate: never negative, never more than the whole.
-  return bottom > 0 && top >= 0 && top <= bottom ? { numerator: top, denominator: bottom } : null;
-}
 
 function parseBasis(value: unknown): PreviewBasis | null {
   if (typeof value !== "object" || value === null) return null;
@@ -1132,417 +1029,50 @@ function isCode(value: unknown): value is string {
   return typeof value === "string" && value !== "";
 }
 
-/** A code or null, and a label that is a string exactly when the code is. */
-function parseCoded(code: unknown, label: unknown): boolean {
-  return code === null ? label === null : isCode(code) && typeof label === "string" && label !== "";
-}
-
-const PROOF_STEPS = ["base", "awl", "radd", "correction", "unallocated"] as const;
-const PROOF_KEYS = ["version", "madhab", "school_rules", "school_rule_labels", "heirs", "steps"];
-const PROOF_HEIR_KEYS = [
-  "heir", "relationship", "rule", "condition", "blocked_by", "fraction", "share", "verse", "school_rule", "option",
-  "labels",
-];
-const PROOF_STEP_KEYS = ["step", "value", "label"];
-
 /** True when the object has exactly these keys, no more and no fewer. */
 function hasExactKeys(value: object, keys: readonly string[]): boolean {
   const own = Object.keys(value);
   return own.length === keys.length && keys.every((key) => own.includes(key));
 }
 
-function parseProofHeir(item: unknown): PreviewProofHeir | null {
-  if (typeof item !== "object" || item === null) return null;
-  const value = item as Record<string, unknown>;
-  if (!hasExactKeys(value, PROOF_HEIR_KEYS)) return null;
-  const { heir, relationship, rule, condition, blocked_by, verse, school_rule, option, labels } = value;
-  if (typeof heir !== "string" || !isRelationshipId(relationship) || !isCode(rule)) return null;
-  if (typeof labels !== "object" || labels === null) return null;
-  const given = labels as Record<string, unknown>;
-  if (Object.keys(given).length !== 6 || typeof given.rule !== "string" || given.rule === "") return null;
-  const pairs: [unknown, unknown][] = [
-    [condition, given.condition],
-    [blocked_by, given.blocked_by],
-    [verse, given.verse],
-    [school_rule, given.school_rule],
-    [option, given.option],
-  ];
-  if (!pairs.every(([code, label]) => parseCoded(code, label))) return null;
-  const share = parseFraction(value.share);
-  if (!share) return null;
-  let fraction: FractionBody | null = null;
-  if (value.fraction !== null) {
-    fraction = parseFraction(value.fraction);
-    if (!fraction) return null;
-  }
-  return {
-    heir,
-    relationship,
-    rule,
-    condition: condition as string | null,
-    blocked_by: blocked_by as string | null,
-    fraction,
-    share,
-    verse: verse as string | null,
-    school_rule: school_rule as string | null,
-    option: option as string | null,
-    labels: {
-      rule: given.rule,
-      condition: given.condition as string | null,
-      blocked_by: given.blocked_by as string | null,
-      verse: given.verse as string | null,
-      school_rule: given.school_rule as string | null,
-      option: given.option as string | null,
-    },
-  };
-}
-
-function parseProof(value: unknown, madhab: MadhabId, shares: readonly PreviewShare[]): PreviewProof | null {
-  if (typeof value !== "object" || value === null || !hasExactKeys(value, PROOF_KEYS)) return null;
-  const { version, school_rules, school_rule_labels, heirs, steps } = value as Record<string, unknown>;
-  if (version !== 1 || (value as Record<string, unknown>).madhab !== madhab) return null;
-  if (!Array.isArray(school_rules) || !Array.isArray(school_rule_labels) || !Array.isArray(heirs) || !Array.isArray(steps)) {
-    return null;
-  }
-  if (!school_rules.every(isCode) || !school_rule_labels.every(isCode)) return null;
-  if (school_rules.length !== school_rule_labels.length) return null;
-  // sorted and unique, as the engine lists them
-  if (!school_rules.every((code, index) => index === 0 || (school_rules[index - 1] as string) < code)) return null;
-  const parsedHeirs: PreviewProofHeir[] = [];
-  for (const item of heirs as unknown[]) {
-    const parsed = parseProofHeir(item);
-    if (!parsed) return null;
-    if (parsed.school_rule !== null && !school_rules.includes(parsed.school_rule)) return null;
-    parsedHeirs.push(parsed);
-  }
-  // every share's heir has exactly one entry, with the same fraction
-  if (parsedHeirs.length !== shares.length) return null;
-  for (const share of shares) {
-    const matches = parsedHeirs.filter((heir) => heir.heir === share.heir_id);
-    if (matches.length !== 1) return null;
-    const mine = matches[0].share;
-    if (mine.numerator * share.denominator !== share.numerator * mine.denominator) return null;
-  }
-  const parsedSteps: PreviewProofStep[] = [];
-  for (const item of steps as unknown[]) {
-    if (typeof item !== "object" || item === null || !hasExactKeys(item, PROOF_STEP_KEYS)) return null;
-    const { step, value: amount, label } = item as Record<string, unknown>;
-    if (!isCode(label) || !(PROOF_STEPS as readonly unknown[]).includes(step)) return null;
-    if (parsedSteps.some((done) => done.step === step)) return null;
-    // the unallocated part is a fraction; every other step is a whole number of parts
-    const parsedValue =
-      step === "unallocated"
-        ? parseFraction(amount)
-        : typeof amount === "number" && Number.isSafeInteger(amount) && amount > 0
-          ? amount
-          : null;
-    if (parsedValue === null) return null;
-    parsedSteps.push({ step: step as string, value: parsedValue, label });
-  }
-  if (parsedSteps.length === 0 || parsedSteps[0].step !== "base") return null;
-  return {
-    version: 1,
-    madhab,
-    school_rules: school_rules as string[],
-    school_rule_labels: school_rule_labels as string[],
-    heirs: parsedHeirs,
-    steps: parsedSteps,
-  };
-}
-
-const TABLE_KEYS = ["columns", "rows"];
-const TABLE_COLUMN_KEYS = ["code", "total", "label"];
-const TABLE_ROW_KEYS = ["heir", "blocked", "prescribed", "group_span", "cells"];
-const TABLE_CELL_KEYS = ["value", "span"];
-
-function isWhole(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
-}
-
-function parseTable(value: unknown, shares: readonly PreviewShare[], proof: PreviewProof | null): PreviewTable | null {
-  if (typeof value !== "object" || value === null || !hasExactKeys(value, TABLE_KEYS)) return null;
-  const { columns, rows } = value as Record<string, unknown>;
-  if (!Array.isArray(columns) || !Array.isArray(rows) || columns.length === 0) return null;
-  const parsedColumns: PreviewTableColumn[] = [];
-  for (const item of columns as unknown[]) {
-    if (typeof item !== "object" || item === null || !hasExactKeys(item, TABLE_COLUMN_KEYS)) return null;
-    const { code, total, label } = item as Record<string, unknown>;
-    if (!(TABLE_COLUMNS as readonly unknown[]).includes(code) || !isCode(label)) return null;
-    if (!isWhole(total) || total < 1) return null;
-    if (parsedColumns.some((done) => done.code === code)) return null;
-    parsedColumns.push({ code: code as TableColumnCode, total, label });
-  }
-  if (parsedColumns[0].code !== "base") return null;
-  // legacy order, and at most one of the two shortage columns
-  const order = parsedColumns.map((column) => TABLE_COLUMNS.indexOf(column.code));
-  if (!order.every((index, position) => position === 0 || order[position - 1] < index)) return null;
-  // the combinations the engine can give: awl excludes the shortage columns; the radd calculation
-  // and its union come together, and only with radd
-  const has = (code: TableColumnCode) => parsedColumns.some((column) => column.code === code);
-  if (has("awl") && (has("radd") || has("remainder"))) return null;
-  if (has("radd") && has("remainder")) return null;
-  if (has("radd_calc") !== has("radd_union") || (has("radd_calc") && !has("radd"))) return null;
-  if (rows.length !== shares.length) return null;
-  const parsedRows: PreviewTableRow[] = [];
-  const seen = new Set<string>();
-  for (const item of rows as unknown[]) {
-    if (typeof item !== "object" || item === null || !hasExactKeys(item, TABLE_ROW_KEYS)) return null;
-    const { heir, blocked, prescribed, group_span, cells } = item as Record<string, unknown>;
-    if (!isCode(heir) || typeof blocked !== "boolean" || seen.has(heir)) return null;
-    if (!isWhole(group_span) || (blocked && group_span !== 1)) return null;
-    const share = shares.find((candidate) => candidate.heir_id === heir);
-    if (!share || !proof) return null;
-    // blocked means the proof says so; a blocked heir has no share. A heir who is not blocked may still
-    // have nothing (a residuary left no remainder): then the share is 0 and every cell is 0.
-    if (blocked !== (proof.heirs.find((entry) => entry.heir === heir)?.rule === "blocked")) return null;
-    if (blocked && !share.blocked) return null;
-    seen.add(heir);
-    let fraction: FractionBody | null = null;
-    if (prescribed !== null) {
-      fraction = parseFraction(prescribed);
-      if (!fraction) return null;
-    }
-    if (!Array.isArray(cells) || cells.length !== parsedColumns.length) return null;
-    const parsedCells: PreviewTableCell[] = [];
-    for (const cell of cells as unknown[]) {
-      if (typeof cell !== "object" || cell === null || !hasExactKeys(cell, TABLE_CELL_KEYS)) return null;
-      const { value: amount, span } = cell as Record<string, unknown>;
-      if (!isWhole(span) || (amount !== null && !isWhole(amount))) return null;
-      // a blocked heir's cells are empty, and nobody else's are
-      if ((amount === null) !== blocked) return null;
-      parsedCells.push({ value: amount as number | null, span });
-    }
-    if (!blocked && share.blocked && (share.numerator !== 0 || parsedCells.some((cell) => cell.value !== 0))) return null;
-    parsedRows.push({ heir, blocked, prescribed: fraction, group_span, cells: parsedCells });
-  }
-  // A shared prescribed cell starts with its row count, followed by rows it covers, which share it.
-  // Share cells may merge wider than it: akdariyya pools two heirs whose own shares differ.
-  for (let start = 0; start < parsedRows.length;) {
-    const first = parsedRows[start];
-    const span = first.group_span;
-    if (span === 0 || span > parsedRows.length - start) return null;
-    for (let offset = 1; offset < span; offset++) {
-      const row = parsedRows[start + offset];
-      if (row.group_span !== 0 || row.blocked) return null;
-      if (row.prescribed?.numerator !== first.prescribed?.numerator ||
-          row.prescribed?.denominator !== first.prescribed?.denominator) return null;
-    }
-    start += span;
-  }
-  // a merged cell covers exactly the next `span - 1` rows, which are not cells of their own
-  for (let column = 0; column < parsedColumns.length; column++) {
-    for (let row = 0; row < parsedRows.length; row++) {
-      const span = parsedRows[row].cells[column].span;
-      if (span === 0) return null;
-      for (let covered = 1; covered < span; covered++) {
-        const next = parsedRows[row + covered]?.cells[column];
-        if (!next || next.span !== 0 || next.value !== parsedRows[row].cells[column].value) return null;
-      }
-      row += span - 1;
-    }
-  }
-  // the last column, read as a fraction of its total, is the share: a merged cell is the sum of its rows
-  const last = parsedColumns.length - 1;
-  const total = BigInt(parsedColumns[last].total);
-  for (let row = 0; row < parsedRows.length; row++) {
-    const cell = parsedRows[row].cells[last];
-    if (cell.value === null || cell.span === 0) continue;
-    let top = BigInt(0);
-    let bottom = BigInt(1);
-    for (const covered of parsedRows.slice(row, row + cell.span)) {
-      const share = shares.find((candidate) => candidate.heir_id === covered.heir);
-      if (!share) return null;
-      top = top * BigInt(share.denominator) + BigInt(share.numerator) * bottom;
-      bottom *= BigInt(share.denominator);
-    }
-    if (BigInt(cell.value) * bottom !== top * total) return null;
-  }
-  return { columns: parsedColumns, rows: parsedRows };
-}
-
 function exact(value: unknown, keys: string[]): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && hasExactKeys(value, keys);
 }
-function sameFraction(a: FractionBody, b: FractionBody): boolean {
-  return BigInt(a.numerator) * BigInt(b.denominator) === BigInt(b.numerator) * BigInt(a.denominator);
-}
-
-function gcd(a: bigint, b: bigint): bigint {
-  return b === BigInt(0) ? a : gcd(b, a % b);
-}
-
-export function parseLayeredProof(value: unknown, basis: PreviewBasis & { madhab: MadhabId }, shares: PreviewShare[]): LayeredProof | null {
-  if (!exact(value, ["version", "madhab", "people", "layers", "final", "base"]) || value.version !== 2 || value.madhab !== basis.madhab) return null;
-  if (!Array.isArray(value.people) || !Array.isArray(value.layers) || !Array.isArray(value.final) || !isWhole(value.base) || value.base < 1) return null;
-  const deaths = basis.deaths;
-  if (!deaths || value.layers.length !== deaths.length + 1) return null;
-  const identity = new Map<string, string>();
-  const expected: { row: string; person: string }[] = [];
-  for (const rows of [basis.heirs, ...deaths.map((d) => d.heirs)]) {
-    for (const row of rows) {
-      if (identity.has(row.id)) return null;
-      const link = "same_as" in row && typeof row.same_as === "string" ? row.same_as : undefined;
-      const person = link ? identity.get(link) : row.id;
-      if (!person) return null;
-      identity.set(row.id, person);
-      if (person !== row.id) expected.push({ row: row.id, person });
-    }
-  }
-  if (value.people.length !== expected.length || !value.people.every((p) => exact(p, ["row", "person"]) && expected.some((e) => e.row === p.row && e.person === p.person)) || new Set(value.people.map((p) => p.row)).size !== expected.length) return null;
-  const layers: LayeredProof["layers"] = [];
-  for (const [index, layer] of value.layers.entries()) {
-    if (!exact(layer, ["order", "deceased", "heir", "estate", "proof"]) || layer.order !== index + 1) return null;
-    const heir = index === 0 ? null : deaths[index - 1].heir_id;
-    if (layer.heir !== heir || layer.deceased !== heir) return null;
-    const estate = parseFraction(layer.estate);
-    if (!estate || !exact(layer.estate, ["numerator", "denominator"])) return null;
-    const rows = index === 0 ? basis.heirs : deaths[index - 1].heirs;
-    if (!exact(layer.proof, PROOF_KEYS) || !Array.isArray(layer.proof.heirs)) return null;
-    const entries = layer.proof.heirs.map(parseProofHeir);
-    if (entries.some((e) => !e) || entries.length !== rows.length) return null;
-    const localShares: PreviewShare[] = [];
-    for (const row of rows) {
-      const entry = entries.find((e) => e?.heir === row.id);
-      if (!entry || entry.relationship !== row.relationship) return null;
-      localShares.push({ heir_id: row.id, ...entry.share, blocked: entry.share.numerator === 0, amount: null });
-    }
-    const proof = parseProof(layer.proof, basis.madhab, localShares);
-    if (!proof) return null;
-    if (new Set(rows.map((r) => identity.get(r.id))).size !== rows.length) return null;
-    for (const entry of layer.proof.heirs) {
-      if (!exact(entry.share, ["numerator", "denominator"]) || (entry.fraction !== null && !exact(entry.fraction, ["numerator", "denominator"]))) return null;
-    }
-    for (const step of proof.steps) {
-      if (typeof step.value === "object" && !exact(step.value, ["numerator", "denominator"])) return null;
-    }
-    layers.push({ order: index + 1, deceased: heir, heir, estate, proof });
-  }
-  // Verify the v2 proof even when a table was deliberately suppressed by the server.
-  type Ratio = { top: bigint; bottom: bigint };
-  const running = new Map<string, Ratio>();
-  const dead = new Set<string>();
-  for (const layer of layers) {
-    const person = layer.heir === null ? null : identity.get(layer.heir);
-    if (person === undefined || (person !== null && dead.has(person))) return null;
-    const estate = person === null ? { top: BigInt(1), bottom: BigInt(1) } : running.get(person) ?? { top: BigInt(0), bottom: BigInt(1) };
-    if (estate.top * BigInt(layer.estate.denominator) !== BigInt(layer.estate.numerator) * estate.bottom) return null;
-    if (person !== null) { running.delete(person); dead.add(person); }
-    for (const entry of layer.proof.heirs) {
-      const id = identity.get(entry.heir)!;
-      if (dead.has(id)) return null;
-      const previous = running.get(id) ?? { top: BigInt(0), bottom: BigInt(1) };
-      const top = estate.top * BigInt(entry.share.numerator);
-      const bottom = estate.bottom * BigInt(entry.share.denominator);
-      running.set(id, { top: previous.top * bottom + top * previous.bottom, bottom: previous.bottom * bottom });
-    }
-  }
-  if (value.final.length !== shares.length || running.size !== shares.length) return null;
-  for (const share of shares) {
-    const computed = running.get(share.heir_id);
-    if (!computed || computed.top * BigInt(share.denominator) !== BigInt(share.numerator) * computed.bottom) return null;
-  }
-  const final: LayeredProof["final"] = [];
-  for (const entry of value.final) {
-    if (!exact(entry, ["heir", "fraction"]) || !isCode(entry.heir) || identity.get(entry.heir) !== entry.heir || final.some((e) => e.heir === entry.heir)) return null;
-    const fraction = parseFraction(entry.fraction);
-    const share = shares.find((s) => s.heir_id === entry.heir);
-    if (!fraction || !exact(entry.fraction, ["numerator", "denominator"]) || !share || !sameFraction(fraction, share) || BigInt(fraction.numerator) * BigInt(value.base) % BigInt(fraction.denominator) !== BigInt(0)) return null;
-    final.push({ heir: entry.heir, fraction });
-  }
-  let base = BigInt(1);
-  for (const entry of final) {
-    const denominator = BigInt(entry.fraction.denominator) / gcd(BigInt(entry.fraction.numerator), BigInt(entry.fraction.denominator));
-    base = base / gcd(base, denominator) * denominator;
-  }
-  if (base !== BigInt(value.base)) return null;
-  return { version: 2, madhab: basis.madhab, people: expected, layers, final, base: value.base };
-}
-
-export function parseLayeredTable(value: unknown, proof: LayeredProof, shares: PreviewShare[], remainder: FractionBody | null, basis: PreviewBasis): LayeredTable | null {
-  if (!exact(value, ["layers", "rows", "unallocated"]) || !Array.isArray(value.layers) || !Array.isArray(value.rows) || typeof value.unallocated !== "boolean" || value.layers.length !== proof.layers.length) return null;
-  const identities = new Map(proof.people.map((p) => [p.row, p.person]));
-  const people = [...new Set([...basis.heirs, ...(basis.deaths ?? []).flatMap((d) => d.heirs)].map((r) => identities.get(r.id) ?? r.id))];
-  if (value.rows.length !== people.length || !value.rows.every((r, i) => exact(r, ["heir"]) && r.heir === people[i]) || new Set(value.rows.map((r) => r.heir)).size !== people.length) return null;
-  const layers: LayeredTable["layers"] = [];
-  for (const [index, layer] of value.layers.entries()) {
-    if (!exact(layer, ["order", "heir", "table", "p", "base", "gcd", "old_multiplier", "new_multiplier", "relation", "jamia", "parts", "unallocated", "unallocated_cells"])) return null;
-    const source = proof.layers[index];
-    if (layer.order !== source.order || layer.heir !== source.heir || !Array.isArray(layer.parts)) return null;
-    if (![layer.base, layer.old_multiplier, layer.new_multiplier, layer.jamia, layer.unallocated].every(isWhole) || !layer.base || !layer.jamia) return null;
-    const table = parseTable(layer.table, source.proof.heirs.map((h) => ({ heir_id: h.heir, ...h.share, blocked: h.share.numerator === 0, amount: null })), source.proof);
-    if (!table || layer.base !== table.columns.at(-1)?.total) return null;
-    for (const column of table.columns) {
-      if (["base", "awl", "correction"].includes(column.code) && source.proof.steps.find((step) => step.step === column.code)?.value !== column.total) return null;
-    }
-    if (!Array.isArray(layer.unallocated_cells) || layer.unallocated_cells.length !== table.columns.length || !layer.unallocated_cells.every(isWhole)) return null;
-    for (const [c, column] of table.columns.entries()) {
-      const allocated = table.rows.reduce((sum, row) => row.cells[c].span > 0 ? sum + BigInt(row.cells[c].value ?? 0) : sum, BigInt(0));
-      const left = BigInt(column.total) - allocated;
-      if (BigInt(layer.unallocated_cells[c]) !== (left > BigInt(0) ? left : BigInt(0))) return null;
-    }
-    if (index === 0) {
-      if (layer.p !== null || layer.gcd !== null || layer.relation !== null || layer.jamia !== layer.base || layer.old_multiplier !== 1 || layer.new_multiplier !== 1) return null;
-    } else {
-      if (!isWhole(layer.p) || !isWhole(layer.gcd) || layer.gcd < 1 || !["tamathul", "tawafuq", "tabayun", "no_share"].includes(layer.relation as string)) return null;
-      const previous = layers[index - 1];
-      const person = identities.get(source.heir!) ?? source.heir;
-      if (layer.p !== previous.parts.find((p) => p.heir === person)?.value || !sameFraction(source.estate, { numerator: layer.p, denominator: previous.jamia })) return null;
-      const g = gcd(BigInt(layer.p), BigInt(layer.base as number));
-      if (BigInt(layer.gcd) !== g) return null;
-      const relation = layer.p === 0 ? "no_share" : layer.p % (layer.base as number) === 0 ? "tamathul" : g > BigInt(1) ? "tawafuq" : "tabayun";
-      if (layer.relation !== relation || BigInt(layer.old_multiplier as number) !== (layer.p === 0 ? BigInt(1) : BigInt(layer.base as number) / g) || BigInt(layer.new_multiplier as number) !== BigInt(layer.p) / g || BigInt(layer.jamia as number) !== BigInt(previous.jamia) * BigInt(layer.old_multiplier as number)) return null;
-    }
-    if (layer.parts.length !== people.length) return null;
-    const parts: { heir: string; value: number }[] = [];
-    for (const part of layer.parts) {
-      if (!exact(part, ["heir", "value"]) || !isCode(part.heir) || !people.includes(part.heir) || !isWhole(part.value) || parts.some((p) => p.heir === part.heir)) return null;
-      parts.push({ heir: part.heir, value: part.value });
-    }
-    const previous = layers[index - 1];
-    const deceased = source.heir === null ? null : identities.get(source.heir) ?? source.heir;
-    for (const part of parts) {
-      const old = index === 0 || part.heir === deceased ? 0 : previous.parts.find((p) => p.heir === part.heir)!.value;
-      const entries = source.proof.heirs.filter((h) => (identities.get(h.heir) ?? h.heir) === part.heir);
-      const local = entries[0]?.share ?? { numerator: 0, denominator: 1 };
-      const numerator = BigInt(local.numerator) * BigInt(layer.base as number);
-      if (numerator % BigInt(local.denominator) !== BigInt(0) || BigInt(part.value) !== BigInt(old) * BigInt(layer.old_multiplier as number) + numerator / BigInt(local.denominator) * BigInt(layer.new_multiplier as number)) return null;
-    }
-    const localLeft = layer.unallocated_cells.at(-1)!;
-    if (BigInt(layer.unallocated as number) !== BigInt(previous?.unallocated ?? 0) * BigInt(layer.old_multiplier as number) + BigInt(localLeft) * BigInt(layer.new_multiplier as number)) return null;
-    if (parts.reduce((sum, p) => sum + BigInt(p.value), BigInt(layer.unallocated as number)) !== BigInt(layer.jamia as number)) return null;
-    layers.push({ ...layer, table, parts } as LayeredTable["layers"][number]);
-  }
-  const last = layers.at(-1)!;
-  for (const person of people) {
-    const share = shares.find((s) => s.heir_id === person) ?? { numerator: 0, denominator: 1 };
-    if (!sameFraction({ numerator: last.parts.find((p) => p.heir === person)!.value, denominator: last.jamia }, share)) return null;
-  }
-  if (!sameFraction({ numerator: last.unallocated, denominator: last.jamia }, remainder ?? { numerator: 0, denominator: 1 }) || value.unallocated !== layers.some((l) => l.unallocated > 0)) return null;
-  return { layers, rows: value.rows as { heir: string }[], unallocated: value.unallocated };
-}
-
 const STATE_OF_STATUS = { available: "answer", unavailable: "refused", choose_school: "selection_required" } as const;
 
 /**
- * The body's PresentedResult: undefined when the body has none (a school's own body inside a choice
- * has none), null when it is not a valid v3 for this status. Rows must be the very heirs of `shares`.
+ * The body's PresentedResult: null when it is missing or not a valid one for this status. Its rows
+ * must be exactly the people of the Basis who are left a share.
  */
-function parsePresented(value: Record<string, unknown>, status: keyof typeof STATE_OF_STATUS, heirs?: Set<string>): PresentedResult | undefined | null {
-  if (!Object.hasOwn(value, "presented")) return undefined;
+function parsePresented(value: Record<string, unknown>, status: keyof typeof STATE_OF_STATUS, people?: Set<string>): PresentedResult | null {
+  if (!Object.hasOwn(value, "presented")) return null;
   try {
     const presented = parsePresentedResult(value.presented);
     if (presented.state !== STATE_OF_STATUS[status]) return null;
-    if (heirs && (presented.rows.length !== heirs.size || presented.rows.some((row) => !heirs.has(row.person)))) return null;
+    if (people && (presented.rows.length !== people.size || presented.rows.some((row) => !people.has(row.person)))) return null;
     return presented;
   } catch {
     return null;
   }
 }
 
-/** A body the server just served: every answer carries its PresentedResult, so nothing is shown without one. */
+/** The people a basis leaves a share to: each distinct person (a repeated row is the person it repeats), less anyone who dies later. */
+function basisPeople(basis: PreviewBasis): Set<string> {
+  const identity = new Map<string, string>();
+  const people = new Set<string>();
+  for (const row of [...basis.heirs, ...(basis.deaths ?? []).flatMap((death) => death.heirs)]) {
+    const link = "same_as" in row && typeof row.same_as === "string" ? row.same_as : undefined;
+    const person = (link && identity.get(link)) || row.id;
+    identity.set(row.id, person);
+    people.add(person);
+  }
+  for (const death of basis.deaths ?? []) people.delete(identity.get(death.heir_id) ?? death.heir_id);
+  return people;
+}
+
+/** A body the server just served. Every answer carries its PresentedResult, so nothing is shown without one. */
 export function parseServedPreview(body: unknown): Preview | null {
-  const preview = parsePreview(body);
-  return preview && (preview.status === "not_ready" || preview.presented) ? preview : null;
+  return parsePreview(body);
 }
 
 /** Strict: anything that is not exactly the documented shape is rejected, never repaired. */
@@ -1556,70 +1086,30 @@ export function parsePreview(body: unknown): Preview | null {
   const basis = parseBasis(value.basis);
   if (!basis || ((basis.deaths || madhab === null) && basis.madhab !== madhab)) return null;
   if (value.status === "unavailable") {
+    if (!hasExactKeys(value, ["status", "madhab", "reason", "basis", "presented"])) return null;
     if (typeof value.reason !== "string" || value.reason === "") return null;
     const presented = parsePresented(value, "unavailable");
-    if (presented === null) return null;
-    return { status: "unavailable", madhab, reason: value.reason, basis, ...(presented ? { presented } : {}) };
+    return presented ? { status: "unavailable", madhab, reason: value.reason, basis, presented } : null;
   }
-  if (value.status !== "available" || !Array.isArray(value.shares)) return null;
+  if (value.status !== "available") return null;
   // Agreement is exactly the answer to a case with no school.
-  if ((madhab === null) !== (value.agreement === "all") || (value.agreement !== undefined && value.agreement !== "all")) return null;
-  // The agreeing body carries the Hanbali proof the server computed it from.
-  const proofMadhab: MadhabId = madhab ?? "hanbali";
-  const rowIds = new Set([...basis.heirs, ...(basis.deaths ?? []).flatMap((death) => death.heirs)].map((row) => row.id));
-  const seen = new Set<string>();
-  const shares: PreviewShare[] = [];
-  for (const item of value.shares as unknown[]) {
-    const fraction = parseFraction(item);
-    if (!fraction) return null;
-    const { heir_id, blocked, amount } = item as Record<string, unknown>;
-    if (typeof heir_id !== "string" || typeof blocked !== "boolean") return null;
-    if (amount !== null && !(typeof amount === "string" && PREVIEW_AMOUNT.test(amount))) return null;
-    if (!rowIds.has(heir_id) || seen.has(heir_id)) return null;
-    seen.add(heir_id);
-    shares.push({ ...fraction, heir_id, blocked, amount });
-  }
-  let unallocated: FractionBody | null = null;
-  if (value.unallocated !== null) {
-    unallocated = parseFraction(value.unallocated);
-    if (!unallocated) return null;
-  }
-  const proof = basis.deaths ? parseLayeredProof(value.proof, { ...basis, madhab: proofMadhab }, shares) : parseProof(value.proof, proofMadhab, shares);
-  if (!proof) return null;
-  const table = proof.version === 2
-    ? value.table === null ? null : parseLayeredTable(value.table, proof, shares, unallocated, basis)
-    : parseTable(value.table, shares, proof);
-  if (table === null && !(basis.deaths && value.table === null)) return null;
-  if (basis.deaths) {
-    let top = BigInt(0), bottom = BigInt(1);
-    for (const fraction of [...shares, unallocated ?? { numerator: 0, denominator: 1 }]) {
-      top = top * BigInt(fraction.denominator) + BigInt(fraction.numerator) * bottom;
-      bottom *= BigInt(fraction.denominator);
-    }
-    if (top !== bottom) return null;
-  }
-  const presented = parsePresented(value, "available", seen);
-  if (presented === null) return null;
-  const extra = presented ? { presented } : {};
+  if ((madhab === null) !== (value.agreement === "all")) return null;
+  if (!hasExactKeys(value, madhab === null ? ["status", "madhab", "basis", "agreement", "presented"] : ["status", "madhab", "basis", "presented"])) return null;
+  const presented = parsePresented(value, "available", basisPeople(basis));
+  if (!presented) return null;
   return madhab === null
-    ? { status: "available", madhab, agreement: "all", basis, shares, unallocated, proof, table, ...extra }
-    : { status: "available", madhab, basis, shares, unallocated, proof, table, ...extra };
+    ? { status: "available", madhab, agreement: "all", basis, presented }
+    : { status: "available", madhab, basis, presented };
 }
 
-/** The family a basis is for, whatever its school. */
-function familyKey(basis: PreviewBasis): string {
-  return JSON.stringify([basis.gender, basis.estate, basis.heirs, basis.deaths ?? null]);
-}
-
-/** A `choose_school` body: the four Sunni schools' own answers and the rules behind the difference. */
+/** A `choose_school` body: the rules behind the difference; each school's numbers are in `presented.comparison`. */
 function parseChoice(value: Record<string, unknown>): Preview | null {
-  if (!hasExactKeys(value, Object.hasOwn(value, "presented") ? ["status", "basis", "schools", "rules", "presented"] : ["status", "basis", "schools", "rules"])) return null;
+  if (!hasExactKeys(value, ["status", "basis", "rules", "presented"])) return null;
   const presented = parsePresented(value, "choose_school");
-  if (presented === null) return null;
+  if (!presented) return null;
   const basis = parseBasis(value.basis);
   if (!basis || basis.madhab !== null) return null;
-  const { schools, rules } = value;
-  if (typeof schools !== "object" || schools === null || !hasExactKeys(schools, SUNNI_IDS)) return null;
+  const { rules } = value;
   // The list can be empty: the schools may differ in fractions alone, with the same rule tags.
   if (!Array.isArray(rules)) return null;
   const parsedRules: { code: string; label: string }[] = [];
@@ -1627,16 +1117,7 @@ function parseChoice(value: Record<string, unknown>): Preview | null {
     if (!exact(rule, ["code", "label"]) || !isCode(rule.code) || !isCode(rule.label)) return null;
     parsedRules.push({ code: rule.code, label: rule.label });
   }
-  const family = familyKey(basis);
-  const parsed: Partial<Record<SunniId, SchoolPreview>> = {};
-  for (const id of SUNNI_IDS) {
-    const body = parsePreview((schools as Record<string, unknown>)[id]);
-    if (!body || (body.status !== "available" && body.status !== "unavailable") || body.madhab !== id) return null;
-    // Every school answers for the family the case holds.
-    if (familyKey(body.basis) !== family) return null;
-    parsed[id] = body;
-  }
-  return { status: "choose_school", basis, schools: parsed as Record<SunniId, SchoolPreview>, rules: parsedRules, ...(presented ? { presented } : {}) };
+  return { status: "choose_school", basis, rules: parsedRules, presented };
 }
 
 /**

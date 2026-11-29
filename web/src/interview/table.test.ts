@@ -49,7 +49,7 @@ test("every available fixture has a table", () => {
     if (!hasTable(preview)) continue;
     const view = tableView(preview.presented.table, preview);
     const presentedTable = preview.presented.table;
-    assert.equal(view.rows.length, preview.basis.deaths ? presentedTable.rows.length + ("layers" in presentedTable && presentedTable.unallocated ? 1 : 0) : preview.shares.length, fixture.title);
+    assert.equal(view.rows.length, preview.basis.deaths ? presentedTable.rows.length + ("layers" in presentedTable && presentedTable.unallocated ? 1 : 0) : preview.presented.rows.length, fixture.title);
     for (const row of view.rows) {
       if (row.prescribed.kind === "blocked") assert.ok(row.cells.every((cell) => cell.value === null), fixture.title);
     }
@@ -172,11 +172,11 @@ test("layered tables group columns and notes by death and preserve final server 
   let hasRepeatedPerson = false;
   for (const fixture of fixtureFile.fixtures) {
     const preview = parsePreview(fixture.response);
-    if (preview?.status !== "available" || preview.proof?.version !== 2) continue;
+    if (preview?.status !== "available" || !preview.basis.deaths) continue;
     assert.ok(hasTable(preview) && "layers" in preview.presented.table);
     const table = preview.presented.table;
     const view = tableView(table, preview);
-    assert.equal(view.groups?.length, preview.proof.layers.length);
+    assert.equal(view.groups?.length, preview.basis.deaths.length + 1);
     assert.equal(new Set(view.columns.map((c) => c.code)).size, view.columns.length);
     assert.deepEqual(view.rows.filter((r) => r.kind !== "unallocated").map((r) => r.heirId), table.rows.map((r) => r.heir));
     const last = table.layers.at(-1)!;
@@ -212,7 +212,7 @@ test("layered vocabulary is translated in every locale", async () => {
 
 test("layered rows distinguish unallocated people and annotate separated prescribed groups", () => {
   const preview = fixtureFile.fixtures.map((f) => parsePreview(f.response))
-    .find((p) => p?.status === "available" && p.proof?.version === 2);
+    .find((p) => p?.status === "available" && p.basis.deaths);
   assert.ok(preview?.status === "available" && hasTable(preview) && "layers" in preview.presented.table);
   const table = structuredClone(preview.presented.table);
   const layer = table.layers[0];
