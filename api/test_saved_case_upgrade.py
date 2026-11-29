@@ -1,3 +1,4 @@
+import json
 from copy import deepcopy
 from decimal import Decimal
 from io import StringIO
@@ -356,6 +357,15 @@ class SaveAsNewCaseCases:
         # A later Save updates the copy, not the original.
         saved = self.send('post', '/api/v1/saved-cases/', {'case_id': reopened['id']})
         self.assertEqual((saved.status_code, saved.json()['id'], saved.json()['revision']), (200, new['id'], 2))
+
+    def test_create_refuses_a_lone_surrogate_name_and_stores_nothing(self):
+        token = self.csrf(self.client)
+        response = self.client.post(self.url, json.dumps(self.body(name='\ud800')), content_type='application/json',
+                                    secure=True, headers=token)
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json()['errors'], {'name': 'invalid'})
+        self.assertEqual(SavedCase.objects.filter(owner=self.owner).count(), 1)
+        self.assertFalse(SavedCaseCreateRequest.objects.exists())
 
     def test_create_without_name_uses_default(self):
         response = self.send('post', self.url, self.body())

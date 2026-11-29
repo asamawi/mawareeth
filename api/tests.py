@@ -3656,6 +3656,34 @@ class SavedCaseTests(InterviewBase):
             self.assertEqual(refused.json()['errors'], {'name': 'invalid'})
         self.assertFalse(SavedCase.objects.exists())
 
+    def post_raw(self, url, raw):
+        return self.client.post(url, raw, content_type='application/json', secure=True,
+                                headers=self.csrf(self.client))
+
+    def test_a_lone_surrogate_name_is_refused_on_first_save_and_stores_nothing(self):
+        self.client.force_login(self.owner)
+        case = self.complete()
+        raw = '{"case_id": "%s", "name": "a\\ud800b"}' % case['id']
+        refused = self.post_raw(self.url, raw)
+        self.assertEqual(refused.status_code, 400)
+        self.assertEqual(refused.json()['errors'], {'name': 'invalid'})
+        self.assertFalse(SavedCase.objects.exists())
+
+    def test_a_paired_surrogate_escape_is_one_character_and_is_stored(self):
+        self.client.force_login(self.owner)
+        case = self.complete()
+        created = self.post_raw(self.url, '{"case_id": "%s", "name": "\\ud83d\\ude00"}' % case['id'])
+        self.assertEqual(created.status_code, 201)
+        self.assertEqual(SavedCase.objects.get().name, '\U0001F600')
+
+    def test_rename_refuses_a_lone_surrogate_name_without_changing_the_row(self):
+        row = self.saved_row()
+        refused = self.post_raw(f'{self.url}{row.pk}/rename/', '{"name": "\\udc00", "expected_revision": 1}')
+        self.assertEqual(refused.status_code, 400)
+        self.assertEqual(refused.json()['errors'], {'name': 'invalid'})
+        row.refresh_from_db()
+        self.assertEqual((row.name, row.revision), ('Original', 1))
+
     def test_duplicate_names_are_allowed_and_an_existing_name_is_kept(self):
         self.client.force_login(self.owner)
         SavedCase.objects.create(owner=self.owner, snapshot={}, name='Same')

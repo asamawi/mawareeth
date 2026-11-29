@@ -5,6 +5,7 @@ import io
 import json
 import logging
 import traceback
+import unicodedata
 import uuid
 import zlib
 
@@ -445,9 +446,10 @@ def _parse_name(data):
     """The trimmed name from a save body (None when absent) and a 400 Response when it is refused."""
     if 'name' not in data:
         return None, None
-    if not isinstance(data['name'], str) or '\x00' in data['name']:
+    value = data['name']
+    if not isinstance(value, str) or '\x00' in value or any(unicodedata.category(char) == 'Cs' for char in value):
         return None, Response({'detail': 'Invalid input.', 'errors': {'name': 'invalid'}}, status=400)
-    name = data['name'].strip()
+    name = value.strip()
     if grapheme_count(name) > NAME_LIMIT:
         return None, Response({'detail': 'Invalid input.', 'errors': {'name': 'too_long'}}, status=400)
     return name, None
