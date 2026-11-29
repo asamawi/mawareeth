@@ -117,3 +117,29 @@ reachable, the focus outline is not clipped, and the deceased stays visible afte
 7. The 50-Heir browser fixture (`web/e2e/fixtures/fifty-heirs.json`) is the server's own answer for a
    made-up family, rewritten with `WRITE_FIFTY_HEIR_FIXTURE=1 uv run python manage.py test
    api.test_fifty_heir_fixture --noinput`. It must be rewritten when the Case or preview contract changes.
+
+## Story 9.16: preview download size
+
+The preview endpoint now serves only `status`, `madhab`, `agreement`, `basis`, `revision`, `reason`, `rules`
+and `presented`. Local runs on 2026-11-29: `SNAPSHOT_WRITE_VERSION=2 uv run python manage.py capacity_check
+--enforce-interview --samples 20`, once on the baseline commit 7721faf8 and three times on this change. Every
+run passed the 1000 ms gate. The table gives two-later-deaths p95 in ms; Δ is each run minus the baseline.
+
+| action | baseline | run 1 (Δ) | run 2 (Δ) | run 3 (Δ) |
+|---|---|---|---|---|
+| add | 698.2 | 612.6 (−86) | 619.7 (−79) | 631.1 (−67) |
+| bulk_add | 688.6 | 636.5 (−52) | 623.3 (−65) | 617.8 (−71) |
+| delete | 652.4 | 635.5 (−17) | 640.5 (−12) | 636.5 (−16) |
+| drop | 692.3 | 634.0 (−58) | 618.7 (−74) | 620.1 (−72) |
+| edit | 670.3 | 626.4 (−44) | 616.0 (−54) | 614.4 (−56) |
+| undo | 725.0 | 692.3 (−33) | 668.9 (−56) | 667.9 (−57) |
+
+- **Preview size:** the gzipped two-later-deaths preview fell from 15,959–16,634 bytes to 8,392–8,600 bytes.
+  The simple Cases fell from about 5.3 KB to about 3.9 KB.
+- **Delete:** delete measures two cascade-confirmation 409s (6.4 KB and 8.9 KB, which are write responses
+  and out of this story's scope) and a preview of the smaller family that remains, so it gains only about
+  15 ms.
+- **Conflicts and autosave:** both are unchanged from the baseline. Delete has 20 cascade conflicts in every
+  run, as by design; there are no other conflicts, and autosave saved in every Case.
+- **50-Heir fixture:** `web/e2e/fixtures/fifty-heirs.json` was rewritten with
+  `WRITE_FIFTY_HEIR_FIXTURE=1 uv run python manage.py test api.test_fifty_heir_fixture --noinput`.

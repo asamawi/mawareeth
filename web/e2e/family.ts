@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { parsePresentedResult } from "../src/contracts/presented";
 import { parsePreview } from "../src/api/case";
 import { messages } from "../src/i18n/messages";
-import { fullCase, json, sessionAnonymous, type Api } from "./api";
+import { fullCase, json, sessionAnonymous, slimPreview, type Api } from "./api";
 
 type Fixture = { title: string; case: Record<string, unknown>; response: Record<string, unknown> };
 const contracts = join(process.cwd(), "..", "api", "contracts");
@@ -83,7 +83,7 @@ export function lineageFixture() {
   grandchild(layered.case); grandchild(layered.response); grandchild(presented);
   parsePresentedResult(presented);
   const response = { ...layered.response, presented };
-  if (!parsePreview(response)) throw new Error("Lineage preview fixture failed parsePreview");
+  if (!parsePreview(Object.fromEntries(Object.entries(slimPreview(response) as Row).filter(([key]) => key !== "revision")))) throw new Error("Lineage preview fixture failed parsePreview");
   const options = { blocked: [], invalid: {} };
   const deaths = (layered.case.deaths as Record<string, unknown>[]).map(d => ({ ...d, heir_options: options, heirs: (d.heirs as Record<string, unknown>[]).map(h => ({ ...h, edit_options: options })) }));
   return { kase: fullCase(layered.case, {
@@ -120,7 +120,8 @@ type Row = Record<string, unknown>;
 export function fiftyHeirFixture() {
   const data = JSON.parse(readFileSync(join(process.cwd(), "e2e", "fixtures", "fifty-heirs.json"), "utf8")) as { case: Row; preview: Row };
   const kase = data.case, response = data.preview;
-  if (!parsePreview(response)) throw new Error("Fifty-heir preview fixture failed parsePreview");
+  // The fixture is the server's own served body, so it parses as served: only the revision is stripped, as fetchPreview does.
+  if (!parsePreview(Object.fromEntries(Object.entries(response).filter(([key]) => key !== "revision")))) throw new Error("Fifty-heir preview fixture failed parsePreview");
   const heirs = kase.heirs as Row[], deaths = kase.deaths as Row[];
   const dead = new Set(deaths.map(d => d.heir_id));
   const parents = new Set((kase.edges as Row[]).flatMap(e => [e.from, e.to]));

@@ -468,10 +468,12 @@ class DraftEndpointTests(TransactionTestCase):
                 response = self.get(case['id'])
             self.assertEqual(response.status_code, 200)
             body = render.call_args.args[1]
-            self.assertEqual(body['shares'], fixture['response']['shares'])
-            self.assertEqual(body['proof']['version'], 2)
-            self.assertEqual(len(body['proof']['layers']), count + 1)
-            self.assertIsNotNone(body['table'])
+            # the served body carries only `presented`: its rows are the final shares the report prints
+            self.assertEqual({row['person'] for row in body['presented']['rows']},
+                             {share['heir_id'] for share in fixture['response']['shares']})
+            self.assertEqual(body['presented']['state'], 'answer')
+            for legacy in ('shares', 'proof', 'table', 'unallocated'):
+                self.assertNotIn(legacy, body)
 
     def test_unavailable_and_not_ready_never_render(self):
         for body in [{'status': 'not_ready'}, {'status': 'unavailable', 'reason': 'school_not_supported'}]:

@@ -74,7 +74,7 @@ test("every available fixture joins each heir to its proof by heir id, layered o
     const { entries } = resultEntries(state.preview);
     assert.deepEqual(
       entries.map((entry) => entry.row.heirId),
-      state.preview.shares.map((share) => share.heir_id),
+      state.preview.presented.rows.map((row) => row.person),
     );
     if (isLayeredPreview(state.preview)) {
       layered += 1;
@@ -158,7 +158,9 @@ test("a case with no school and differing schools asks for a choice, and agreein
 
 test("all four Schools refusing for different reasons shows every distinct presented refusal, never shares", () => {
   const { kase } = by("Impossible family");
-  const preview = parsePreview(mixedRefusalFixture().response) as Preview;
+  const served = { ...(mixedRefusalFixture().response as Record<string, unknown>) };
+  delete served.revision;
+  const preview = parsePreview(served) as Preview;
   const state = resultsState(kase, { kind: "preview", preview });
   assert.ok(state.kind === "unavailable");
   assert.equal(state.refusals?.length, 2);

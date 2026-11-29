@@ -9,6 +9,26 @@ type Answer = (route: Route) => Promise<void> | void;
 export const json = (status: number, body: unknown): Answer => (route) =>
   route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
 
+/** The fields the preview endpoint no longer serves: no browser code reads them. */
+const LEGACY_PREVIEW_FIELDS = ["shares", "unallocated", "proof", "table", "schools"];
+
+/** A preview body as the server serves it: fixtures keep the legacy fields, the stubs cut them here, once. */
+export function slimPreview(body: unknown): unknown {
+  if (typeof body !== "object" || body === null || Array.isArray(body)) return body;
+  return Object.fromEntries(Object.entries(body).filter(([key]) => !LEGACY_PREVIEW_FIELDS.includes(key)));
+}
+
+/** Answers `stub` through `route`, with the embedded or served preview in its JSON body slimmed. */
+function slimmed(route: Route, embedded: boolean): void {
+  const original = route.fulfill.bind(route);
+  route.fulfill = (options) => {
+    if (typeof options?.body !== "string") return original(options);
+    const body = JSON.parse(options.body) as Record<string, unknown>;
+    const slim = embedded ? (typeof body === "object" && body !== null && "preview" in body ? { ...body, preview: slimPreview(body.preview) } : body) : slimPreview(body);
+    return original({ ...options, body: JSON.stringify(slim) });
+  };
+}
+
 /** A network failure: the browser sees no response at all. */
 export const abort: Answer = (route) => route.abort("failed");
 
@@ -213,6 +233,8 @@ export class Api {
           headers: { ...options?.headers, "Set-Cookie": "csrftoken=e2e-token; Path=/; SameSite=Lax" },
         });
     }
+    if (name === "get preview") slimmed(route, false);
+    if (name === "post share view" || name === "post received view") slimmed(route, true);
     await stub(route);
   }
 }

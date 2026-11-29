@@ -1707,7 +1707,7 @@ test.describe("one status and pending shares (story 9.10)", () => {
   const status = (page: Page) => page.locator("[role='status'][aria-atomic='true']");
   const heirsOf = (kase: Record<string, any>) => kase.heirs.map(({ id, relationship }: { id: string; relationship: string }) => ({ id, relationship })); // eslint-disable-line @typescript-eslint/no-explicit-any
   /** The agree preview as the server would answer for `kase`: same rows, its own revision and family. */
-  const previewOf = (kase: Record<string, any>) => ({ ...agree.response, revision: kase.revision, basis: { ...agree.response.basis, heirs: heirsOf(kase) } }); // eslint-disable-line @typescript-eslint/no-explicit-any
+  const previewOf = (kase: Record<string, any>) => ({ ...agree.response, revision: kase.revision, basis: { ...agree.response.basis, heirs: heirsOf(kase) }, presented: { ...agree.response.presented, rows: heirsOf(kase).map(({ id }: { id: string }, i: number) => ({ ...agree.response.presented.rows[Math.min(i, agree.response.presented.rows.length - 1)], person: id })) } }); // eslint-disable-line @typescript-eslint/no-explicit-any
   /** Revision 2's answer: the same rows with a different percent for the first heir, so old and new shares can be told apart. */
   const distinct = (kase: Record<string, any>) => { // eslint-disable-line @typescript-eslint/no-explicit-any
     const body = previewOf(kase) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any

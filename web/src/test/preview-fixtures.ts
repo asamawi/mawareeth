@@ -13,13 +13,24 @@ const presented = (JSON.parse(readFileSync(join(contracts, "preview-presented-fi
   presented: Record<string, unknown>;
 }).presented;
 
+const LEGACY_FIELDS = ["shares", "unallocated", "proof", "table", "schools"];
+
+/** A body as the preview endpoint serves it: without the legacy fields no browser code reads. */
+export function slim<T>(body: T): T {
+  if (typeof body !== "object" || body === null) return body;
+  return Object.fromEntries(Object.entries(body).filter(([key]) => !LEGACY_FIELDS.includes(key))) as T;
+}
+
 /**
- * The shared preview fixtures as the server serves them today: each legacy response with the
- * PresentedResult (v3, English) the preview adds beside it. The legacy bodies are unchanged.
+ * The shared preview fixtures with their legacy fields (shares, proof, table) and the
+ * PresentedResult (English): the server's internal body, for tests of the evidence itself.
  */
-export const previewFixtures: PreviewFixture[] = legacy.map((fixture) =>
+export const legacyPreviewFixtures: PreviewFixture[] = legacy.map((fixture) =>
   fixture.title in presented ? { ...fixture, response: { ...(fixture.response as object), presented: presented[fixture.title] } } : fixture,
 );
+
+/** The shared preview fixtures as the server serves them: slim, with the PresentedResult. */
+export const previewFixtures: PreviewFixture[] = legacyPreviewFixtures.map((fixture) => ({ ...fixture, response: slim(fixture.response) }));
 
 /**
  * What the server serves when no School is chosen and all four refuse for different reasons: the legacy
@@ -44,8 +55,8 @@ export function mixedRefusalFixture(): PreviewFixture {
   };
 }
 
-export function previewFixture(title: string): PreviewFixture {
-  const fixture = previewFixtures.find((item) => item.title === title);
+export function previewFixture(title: string, source: PreviewFixture[] = previewFixtures): PreviewFixture {
+  const fixture = source.find((item) => item.title === title);
   if (!fixture) throw new Error(`no preview fixture titled ${title}`);
   return fixture;
 }

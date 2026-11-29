@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-16-2026 21:00
-last_updated: "11-28-2026 05:57"
+last_updated: "11-29-2026 05:40"
 project: mawareeth
 project_key: NOKEY
 tracking_system: file-system
@@ -69,7 +69,7 @@ development_status:
   9-12-prove-the-complete-family-entry-journey-meets-capacity-and-s: done
   9-14-keep-each-generation-on-one-row-and-let-the-tree-grow-sideways: done
   9-15-bring-two-later-death-interview-actions-under-the-one-second-budget: done
-  9-16-give-two-later-death-interview-actions-headroom-by-shrinking-downloads: backlog
+  9-16-give-two-later-death-interview-actions-headroom-by-shrinking-downloads: review
   epic-9-retrospective: done
 
   epic-10: done

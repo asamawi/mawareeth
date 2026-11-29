@@ -41,7 +41,7 @@ class SwitchGate:
                 session_evaluation = engine.evaluate(session_family, engine.school_rule_set(school))
                 selected = {**case, 'madhab': school}
                 expected = reference.preview(selected)
-                served = production.preview(selected)
+                served = production.full_preview(selected)
                 self.assertEqual(switched(served), expected)
                 if expected['status'] != 'not_ready':
                     contracts.parse_presented_result(served['presented'])
@@ -84,7 +84,7 @@ class SwitchGate:
                     self.assertEqual({row['person']: Fraction(**row['share']['fraction']) for row in shown.rows}, final)
                     self.assertEqual({row['person']: row['blocked'] for row in shown.rows},
                                      {pid: share == 0 for pid, share in final.items()})
-        self.assertEqual(switched(production.preview({**case, 'madhab': None})), reference.preview({**case, 'madhab': None}))
+        self.assertEqual(switched(production.full_preview({**case, 'madhab': None})), reference.preview({**case, 'madhab': None}))
         resolved = basis_from_madhab(None)
         shown = presentation.present(presentation.outcome(session_family, resolved), resolved, 'en', currency)
         expected = reference.preview({**case, 'madhab': None})

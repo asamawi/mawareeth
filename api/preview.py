@@ -1,8 +1,9 @@
 """The share preview: the one bridge between the anonymous session case and the engine.
 
 A preview is computed in memory by the pure core and the presenter. It creates, updates and locks no
-rows and advances no sequence. The legacy fields (`shares`, `proof`, `table`, ...) stay for one release
-so a cached web bundle keeps working; `presented` carries the PresentedResult every renderer shows.
+rows and advances no sequence. `full_preview` keeps the legacy fields (`shares`, `proof`, `table`, ...)
+for the agreement and refusal logic and the switch gate; the served `preview` drops them, since
+`presented` carries the PresentedResult every renderer shows.
 The core gets relationships and genders; amounts are worked out from exact fractions in integer minor
 units by the presenter's own rounding.
 """
@@ -254,13 +255,26 @@ def _differences(bodies):
     return rules
 
 
+LEGACY_FIELDS = ('shares', 'unallocated', 'proof', 'table')
+
+
 def preview(case):
-    """The preview body for a session case: available, unavailable, choose_school or not ready.
+    """The preview body for a session case, as served: `full_preview` without the fields no browser reads.
+
+    The legacy fields are left out of a School's answer and `schools` out of a School choice.
+    """
+    body = full_preview(case)
+    return {k: v for k, v in body.items() if k not in (*LEGACY_FIELDS, 'schools')}
+
+
+def full_preview(case):
+    """The preview body with its legacy fields: available, unavailable, choose_school or not ready.
 
     With a school it is that school's answer. Without one the four Sunni schools are compared:
     when they agree the answer is one result with `agreement: "all"`, and when they differ the
     visitor is asked to choose. Never writes: the core runs in memory. Raises only for an
-    unexpected core error, which the caller turns into a 503.
+    unexpected core error, which the caller turns into a 503. The switch gate checks this body
+    against the legacy reference; `preview` serves it slimmed.
     """
     if not _ready(case):
         return {'status': 'not_ready'}

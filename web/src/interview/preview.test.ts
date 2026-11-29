@@ -29,7 +29,7 @@ const layeredBasis = (layered.response as Exclude<Preview, { status: "not_ready"
 fixtures.push({
   title: "Successive deaths are not supported for this case",
   case: layered.case,
-  response: { status: "unavailable", madhab: "hanafi", reason: "manasikhat_unsupported", basis: layeredBasis },
+  response: { status: "unavailable", madhab: "hanafi", reason: "manasikhat_unsupported", basis: layeredBasis, presented: (fixtures.find((fixture) => fixture.title === "Jafari is not supported")!.response as { presented: unknown }).presented },
   display: null,
 });
 const contract = read("interview.json") as { previewReasons: string[] };
@@ -70,86 +70,17 @@ test("every fixture response parses strictly and displays as the fixture says", 
   }
 });
 
-test("every available fixture carries the proof version for its death count", () => {
+test("every available fixture is the slim body: its PresentedResult and the Basis it was made for", () => {
   const available = fixtures.filter((fixture) => (fixture.response as Preview).status === "available");
   assert.ok(available.length >= 10);
   for (const fixture of available) {
     const preview = parsePreview(fixture.response) as Extract<Preview, { status: "available" }>;
     assert.ok(preview, fixture.title);
-    if (preview.basis.deaths) {
-      assert.equal(preview.proof?.version, 2, fixture.title);
-      continue;
-    }
-    assert.ok(preview.proof, fixture.title);
-    assert.equal(preview.proof.version, 1, fixture.title);
-    assert.deepEqual(
-      preview.proof.heirs.map((heir) => heir.heir).sort(),
-      preview.shares.map((share) => share.heir_id).sort(),
-      fixture.title,
-    );
+    assert.equal(preview.presented.version, 4, fixture.title);
+    const keys = Object.keys(preview).sort();
+    assert.deepEqual(keys, preview.madhab === null ? ["agreement", "basis", "madhab", "presented", "status"] : ["basis", "madhab", "presented", "status"], fixture.title);
   }
   assert.equal(available.filter((fixture) => (fixture.response as Exclude<Preview, { status: "not_ready" }>).basis.deaths).length, 13);
-  const hanafi = fixtures.find((fixture) => fixture.title === "Grandfather and brother under Hanafi");
-  const proof = (parsePreview(hanafi?.response) as Extract<Preview, { status: "available" }>).proof;
-  assert.ok(proof?.version === 1);
-  assert.deepEqual(proof.school_rules, ["grandfather_blocks_siblings"]);
-  assert.equal(proof.heirs.find((heir) => heir.rule === "blocked")?.blocked_by, "grandfather");
-});
-
-test("a malformed proof is rejected, never repaired", () => {
-  const source = fixtures.find((fixture) => fixture.title === "Grandfather and brother under Hanafi")?.response;
-  // The breakers reach into a parsed body at will, so it is deliberately untyped.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  type Body = Record<string, any>;
-  const fresh = () => JSON.parse(JSON.stringify(source)) as Body;
-  assert.ok(parsePreview(fresh()));
-  const breakers: [string, (body: Body) => void][] = [
-    ["no proof", (body) => delete body.proof],
-    ["null proof", (body) => (body.proof = null)],
-    ["version 2", (body) => (body.proof.version = 2)],
-    ["another school", (body) => (body.proof.madhab = "maliki")],
-    ["heirs not a list", (body) => (body.proof.heirs = {})],
-    ["empty rule", (body) => (body.proof.heirs[0].rule = "")],
-    ["unknown relationship", (body) => (body.proof.heirs[0].relationship = "cousin")],
-    ["fraction as a number", (body) => (body.proof.heirs[0].share = 0.5)],
-    ["share above the whole", (body) => (body.proof.heirs[0].share = { numerator: 3, denominator: 2 })],
-    ["label without a code", (body) => (body.proof.heirs[0].labels.verse = "Quran")],
-    ["code without a label", (body) => (body.proof.heirs[1].labels.blocked_by = null)],
-    ["missing labels", (body) => delete body.proof.heirs[0].labels],
-    ["extra label", (body) => (body.proof.heirs[0].labels.extra = "x")],
-    ["school rule labels out of step", (body) => (body.proof.school_rule_labels = [])],
-    ["steps not starting at base", (body) => (body.proof.steps = [{ step: "awl", value: 7, label: "Awl" }])],
-    ["no steps", (body) => (body.proof.steps = [])],
-    ["step value is text", (body) => (body.proof.steps[0].value = "1")],
-    ["step value is negative", (body) => (body.proof.steps[0].value = -1)],
-    ["step without a label", (body) => delete body.proof.steps[0].label],
-    ["extra key on the proof", (body) => (body.proof.extra = 1)],
-    ["extra key on a heir entry", (body) => (body.proof.heirs[0].extra = 1)],
-    ["extra key on a step", (body) => (body.proof.steps[0].extra = 1)],
-    ["unknown step name", (body) => (body.proof.steps[0].step = "other")],
-    ["duplicate step", (body) => body.proof.steps.push({ ...body.proof.steps[0] })],
-    ["base as a fraction", (body) => (body.proof.steps[0].value = { numerator: 1, denominator: 2 })],
-    ["base of zero", (body) => (body.proof.steps[0].value = 0)],
-    ["unallocated as a number", (body) => body.proof.steps.push({ step: "unallocated", value: 1, label: "x" })],
-    ["a heir entry missing", (body) => body.proof.heirs.pop()],
-    ["a heir entry twice", (body) => (body.proof.heirs[1] = { ...body.proof.heirs[0] })],
-    ["a heir that has no share", (body) => (body.proof.heirs[0].heir = "nobody")],
-    ["a proof share unlike the share", (body) => (body.proof.heirs[0].share = { numerator: 1, denominator: 3 })],
-    ["school rules unsorted", (body) => {
-      body.proof.school_rules = ["radd", "grandfather_blocks_siblings"];
-      body.proof.school_rule_labels = ["a", "b"];
-    }],
-    ["school rules repeated", (body) => {
-      body.proof.school_rules = ["grandfather_blocks_siblings", "grandfather_blocks_siblings"];
-      body.proof.school_rule_labels = ["a", "a"];
-    }],
-    ["a heir school rule not in the list", (body) => (body.proof.heirs[0].school_rule = "radd")],
-  ];
-  for (const [name, breakIt] of breakers) {
-    const body = fresh();
-    breakIt(body);
-    assert.equal(parsePreview(body), null, name);
-  }
 });
 
 test("the fixtures cover every refusal reason and each kind of answer", () => {
@@ -195,7 +126,7 @@ test("the matrix's displayed rows", () => {
 test("a preview without its PresentedResult shows no rows at all", () => {
   const preview = parsePreview(fixtures.find((fixture) => fixture.title === "Hanbali wife and son with an estate")?.response);
   assert.equal(preview?.status, "available");
-  const bare = { ...(preview as Extract<Preview, { status: "available" }>), presented: undefined };
+  const bare = { ...(preview as Extract<Preview, { status: "available" }>), presented: undefined } as unknown as Extract<Preview, { status: "available" }>;
   assert.deepEqual(previewRows(bare), { rows: [], unallocated: null, rounding: null });
 });
 
@@ -285,11 +216,11 @@ test("a case with no school: the agreeing body and the choose_school body parse,
   const choice = parsePreview(differ.response);
   assert.ok(choice && choice.status === "choose_school");
   assert.deepEqual(choice.rules.map((rule) => rule.code), ["grandfather_blocks_siblings", "grandfather_shares_with_siblings"]);
-  assert.equal(choice.schools.hanafi.status, "available");
+  assert.deepEqual(choice.presented.comparison?.schools.map((school) => school.school), ["hanafi", "maliki", "shafii", "hanbali"]);
   assert.equal(previewKey(differ.case), basisKey(differ.case.id, choice.basis));
   const refused = parsePreview(refusal.response);
   assert.ok(refused && refused.status === "choose_school");
-  assert.equal(refused.schools.maliki.status, "unavailable");
+  assert.equal(refused.presented.comparison?.schools.find((school) => school.school === "maliki")?.status, "refused");
   assert.ok(refused.rules.some((rule) => rule.code === "malikiyya_disputed"));
 
   const fresh = (fixture: Fixture) => JSON.parse(JSON.stringify(fixture.response)) as Body;
@@ -299,15 +230,12 @@ test("a case with no school: the agreeing body and the choose_school body parse,
     ["an unknown agreement", agree, (body) => (body.agreement = "some")],
     ["a basis with a school while the body has none", agree, (body) => (body.basis.madhab = "hanbali")],
     ["a school body with an agreement", source("Hanbali wife and son with an estate"), (body) => (body.agreement = "all")],
-    ["a missing school", differ, (body) => delete body.schools.shafii],
-    ["an extra school", differ, (body) => (body.schools.jafari = body.schools.hanafi)],
-    ["a school answering as another school", differ, (body) => (body.schools.hanafi = body.schools.hanbali)],
+    ["the schools' own bodies", differ, (body) => (body.schools = {})],
+    ["no PresentedResult", differ, (body) => delete body.presented],
     ["rules that are not a list", differ, (body) => (body.rules = null)],
     ["a rule with no label", differ, (body) => (body.rules[0] = { code: "x" })],
     ["a basis with a school", differ, (body) => (body.basis.madhab = "hanafi")],
-    ["a school for another family", differ, (body) => body.schools.maliki.basis.heirs.pop()],
     ["an extra key", differ, (body) => (body.shares = [])],
-    ["a nested choose_school", differ, (body) => (body.schools.hanafi = fresh(differ))],
   ];
   for (const [name, fixture, breaker] of breakers) {
     const body = fresh(fixture);
@@ -325,7 +253,8 @@ test("a choose_school body may have no rules, when the schools differ in fractio
 });
 
 test("a refusal every school shares has no school and no choice", () => {
-  const body = { status: "unavailable", madhab: null, reason: "invalid_family", basis: { ...BASE, madhab: null, heirs: BASE.heirs.map(({ id, relationship }) => ({ id, relationship })) } };
+  const presented = (fixtures.find((fixture) => fixture.title === "Impossible family")!.response as { presented: unknown }).presented;
+  const body = { status: "unavailable", madhab: null, reason: "invalid_family", basis: { ...BASE, madhab: null, heirs: BASE.heirs.map(({ id, relationship }) => ({ id, relationship })) }, presented };
   const preview = parsePreview({ ...body, basis: { madhab: null, gender: "male", estate: "8000", heirs: body.basis.heirs } });
   assert.ok(preview && preview.status === "unavailable");
   assert.equal(preview.madhab, null);

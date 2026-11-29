@@ -31,6 +31,7 @@ from rest_framework.views import APIView
 from api import urls as api_urls
 from api.snapshots import default_name, grapheme_count
 from api import anonymous_case, heir_rules
+from api import preview as preview_module
 from api.models import AppendOnlyError, SavedCase, ShareAuditEvent, ShareLink
 from api.throttling import CaseWriteThrottle
 from api.views import ApiView, SessionView
@@ -1305,6 +1306,16 @@ PREVIEW_FIXTURES = json.loads(
     (Path(__file__).parent / 'contracts' / 'preview-fixtures.json').read_text(encoding='utf-8'))['fixtures']
 
 
+def internal_shares(case):
+    """Every heir's exact share and amount of a stored case: the internal body's `shares`, which are not served."""
+    return preview_module._single(case)['shares']
+
+
+def served(body):
+    """The fixture's internal body as the endpoint serves it: without the fields no browser code reads."""
+    return {k: v for k, v in body.items() if k not in (*preview_module.LEGACY_FIELDS, 'schools')}
+
+
 # Engine-heavy tests are TransactionTestCase: inside TestCase's per-test transaction every
 # compute() and case write is a savepoint, and past 64 subtransactions PostgreSQL slows every query sharply.
 class PreviewTests(InterviewHelpers, TransactionTestCase):
@@ -1346,8 +1357,38 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
         from calc.models import Calculation, Marriage, Person
         return (Calculation.objects.count(), Person.objects.count(), Marriage.objects.count(), calc_sequences())
 
+    def internal(self, language):
+        """The internal body (with proof, table and shares) of the stored case, in a language."""
+        from django.utils import translation
+        case = self.live()  # the request runs first: it would otherwise reset the language
+        with translation.override(language):
+            return preview_module._single(case)
+
     def test_route_is_versioned(self):
         self.assertEqual(reverse('api:case-preview'), PREVIEW_URL)
+
+    def test_the_served_body_leaves_out_the_fields_no_browser_reads(self):
+        legacy = {'shares', 'unallocated', 'proof', 'table', 'schools'}
+        chosen = self.build('hanafi', 'male', '9000', ['wife', 'son'])
+        body = self.preview(chosen['id']).json()
+        self.assertEqual(set(body), {'status', 'madhab', 'basis', 'presented', 'revision'})
+        self.client = APIClient(enforce_csrf_checks=True)
+        agreed = self.build(None, 'male', '9000', ['wife', 'son'])
+        body = self.preview(agreed['id']).json()
+        self.assertEqual(set(body), {'status', 'madhab', 'basis', 'agreement', 'presented', 'revision'})
+        self.client = APIClient(enforce_csrf_checks=True)
+        differing = self.build(None, 'male', None, ['grandfather', 'brother'])
+        body = self.preview(differing['id']).json()
+        self.assertEqual(set(body), {'status', 'basis', 'rules', 'presented', 'revision'})
+        self.assertFalse(legacy & set(body))
+        refusal = {'status', 'madhab', 'reason', 'basis', 'presented', 'revision'}
+        for madhab in ('hanbali', None):
+            with self.subTest(refused=madhab):
+                self.client = APIClient(enforce_csrf_checks=True)
+                refused = self.build(madhab, 'male', None, ['wife'] * 5)
+                body = self.preview(refused['id']).json()
+                self.assertEqual((body['status'], body['madhab']), ('unavailable', madhab))
+                self.assertEqual(set(body), refusal)
 
     def test_every_fixture_is_served_as_the_engine_computes_it(self):
         from decimal import Decimal
@@ -1363,7 +1404,7 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
                     live = self.start()
                     self.plant(**{k: v for k, v in case.items() if k not in ('id', 'started_at')})
                     self.assertEqual(legacy_fields(self.preview(live['id'], headers={'Accept-Language': 'en'}).json()),
-                                     fixture['response'])
+                                     served(fixture['response']))
                     continue
                 live = self.build(
                     case['madhab'], case['deceased']['gender'], case['deceased']['estate'],
@@ -1387,7 +1428,7 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
                         for item in node:
                             with_real_ids(item)
                 with_real_ids(expected)
-                self.assertEqual(legacy_fields(response.json()), expected)
+                self.assertEqual(legacy_fields(response.json()), served(expected))
                 # And the numbers are the engine's own, run directly on a persisted case.
                 if expected['status'] == 'available':
                     # A null school is the Hanbali body, which every school agreed with.
@@ -1425,7 +1466,19 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
         from api import preview
         for fixture in PREVIEW_FIXTURES:
             with self.subTest(fixture['title']), translation.override('en'):
-                self.assertEqual(legacy_fields(preview.preview(fixture['case'])), fixture['response'])
+                self.assertEqual(legacy_fields(preview.preview(fixture['case'])), served(fixture['response']))
+                # The internal body the served one is cut from still carries the evidence.
+                case, expected = fixture['case'], fixture['response']
+                if expected['status'] == 'choose_school':
+                    self.assertEqual(preview.compare(case), expected['schools'])
+                elif expected['status'] == 'not_ready':
+                    pass
+                elif case['madhab'] is not None:
+                    self.assertEqual(preview._single(case), {k: v for k, v in expected.items() if k != 'agreement'})
+                elif expected['status'] == 'available':
+                    inner = preview.compare(case)['hanbali']
+                    self.assertEqual({k: inner[k] for k in preview_module.LEGACY_FIELDS},
+                                     {k: expected[k] for k in preview_module.LEGACY_FIELDS})
 
     def test_presented_fixtures_are_the_bridge_output(self):
         """The web's PresentedResult fixtures are this bridge's own English output, never hand-edited."""
@@ -1440,7 +1493,7 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
                 if body['status'] == 'choose_school':
                     # What each school's own preview presents once the visitor chooses it (the e2e flow).
                     chosen[fixture['title']] = {school: preview.preview({**fixture['case'], 'madhab': school})['presented']
-                                                for school in body['schools']}
+                                                for school in schools.SUNNI}
             if body['status'] != 'not_ready':
                 made[fixture['title']] = body['presented']
         self.assertEqual(stored['presented'], made)
@@ -1460,6 +1513,7 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
                     self.assertEqual(body, {'status': 'not_ready'})
                     continue
                 presented = body['presented']
+                legacy = fixture['response']
                 parse_presented_result(presented)
                 self.assertEqual(presented['version'], 4)
                 self.assertEqual(presented['state'], states[body['status']])
@@ -1469,12 +1523,12 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
                     self.assertEqual(presented['school_line']['code'], code)
                     # the legacy amount is the presented amount scaled to two decimals
                     amounts = {row['person']: row['amount'] for row in presented['rows']}
-                    for share in body['shares']:
+                    for share in legacy['shares']:
                         minor = amounts[share['heir_id']]
                         self.assertEqual(share['amount'], None if minor is None
                                          else f"{Decimal(minor['amount_minor']).scaleb(-2):.2f}")
                         self.assertTrue(minor is None or minor['currency'] == 'SAR')
-                    self.assertEqual(presented['table'] is None, body['table'] is None)
+                    self.assertEqual(presented['table'] is None, legacy['table'] is None)
                 elif body['status'] == 'choose_school':
                     self.assertEqual(len(presented['comparison']['schools']), 4)
                 else:
@@ -1496,7 +1550,7 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
         from api import preview
         fixture = next(f for f in PREVIEW_FIXTURES if f['title'] == 'Husband and two sisters need awl')
         with translation.override('fr'):
-            labels = [c['label'] for c in preview.preview(fixture['case'])['table']['columns']]
+            labels = [c['label'] for c in preview._single(fixture['case'])['table']['columns']]
         self.assertEqual(labels, ['Parts', 'Excès'])
         layered = next(f for f in PREVIEW_FIXTURES
                        if f['response']['status'] == 'available' and f['case'].get('deaths'))
@@ -1511,18 +1565,19 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
         # a cookie left by the legacy pages must not override the web page's own language
         self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = 'en'
         body = self.preview(live['id'], headers={'Accept-Language': 'ar'}).json()
-        self.assertEqual([c['label'] for c in body['table']['columns']], ['السهام', 'العول'])
-        self.assertTrue(all(any('؀' <= ch <= 'ۿ' for ch in e['labels']['rule']) for e in body['proof']['heirs']))
+        self.assertEqual([c['label'] for c in body['presented']['table']['columns']], ['السهام', 'العول'])
+        self.assertTrue(all(any('؀' <= ch <= 'ۿ' for ch in e['labels']['rule'])
+                            for e in self.internal('ar')['proof']['heirs']))
         # an unsupported language falls back to the one the middleware chose
         body = self.preview(live['id'], HTTP_ACCEPT_LANGUAGE='de').json()
-        self.assertEqual([c['label'] for c in body['table']['columns']], ['Shares', 'Excess'])
+        self.assertEqual([c['label'] for c in body['presented']['table']['columns']], ['Shares', 'Excess'])
 
     def test_the_remainder_column_is_not_called_radd(self):
         live = self.build('hanbali', 'male', None, ['father', 'daughter'])
-        columns = self.preview(live['id'], headers={'Accept-Language': 'ar'}).json()['table']['columns']
+        columns = self.preview(live['id'], headers={'Accept-Language': 'ar'}).json()['presented']['table']['columns']
         self.assertEqual([c['code'] for c in columns], ['base', 'remainder'])
         self.assertEqual(columns[1]['label'], 'الباقي تعصيبًا')
-        english = self.preview(live['id'], headers={'Accept-Language': 'en'}).json()['table']['columns']
+        english = self.preview(live['id'], headers={'Accept-Language': 'en'}).json()['presented']['table']['columns']
         self.assertEqual(english[1]['label'], 'Remainder')
 
     def test_every_available_fixture_carries_its_versioned_proof(self):
@@ -1569,9 +1624,7 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
         case = fixture['case']
         live = self.build(case['madhab'], case['deceased']['gender'], case['deceased']['estate'],
                           [heir['relationship'] for heir in case['heirs']])
-        english = self.preview(live['id'], headers={'Accept-Language': 'en'}).json()['proof']
-        arabic = self.preview(live['id'], headers={'Accept-Language': 'ar'}).json()['proof']
-        french = self.preview(live['id'], HTTP_ACCEPT_LANGUAGE='fr').json()['proof']
+        english, arabic, french = self.internal('en')['proof'], self.internal('ar')['proof'], self.internal('fr')['proof']
         for other in (arabic, french):
             self.assertEqual([(e['heir'], e['rule'], e['school_rule']) for e in other['heirs']],
                              [(e['heir'], e['rule'], e['school_rule']) for e in english['heirs']])
@@ -1589,7 +1642,7 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
         case = fixture['case']
         live = self.build(case['madhab'], case['deceased']['gender'], case['deceased']['estate'],
                           [heir['relationship'] for heir in case['heirs']])
-        arabic = self.preview(live['id'], headers={'Accept-Language': 'ar'}).json()['proof']
+        arabic = self.internal('ar')['proof']
         self.assertEqual(arabic['school_rules'], ['radd_later_scholars'])
         self.assertTrue(any('؀' <= ch <= 'ۿ' for ch in arabic['school_rule_labels'][0]))
 
@@ -1673,15 +1726,15 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
         body = self.preview(live['id'], headers={'Accept-Language': 'en'}).json()
         self.assertEqual(body['status'], 'choose_school')
         self.assertIsNone(body['basis']['madhab'])
-        self.assertEqual(list(body['schools']), ['hanafi', 'maliki', 'shafii', 'hanbali'])
         self.assertEqual([r['code'] for r in body['rules']],
                          ['grandfather_blocks_siblings', 'grandfather_shares_with_siblings'])
         self.assertTrue(all(r['label'] for r in body['rules']))
-        self.assertEqual({k: v['madhab'] for k, v in body['schools'].items()},
-                         {k: k for k in body['schools']})
+        self.assertEqual([s['school'] for s in body['presented']['comparison']['schools']],
+                         ['hanafi', 'maliki', 'shafii', 'hanbali'])
         arabic = self.preview(live['id'], headers={'Accept-Language': 'ar'}).json()
         self.assertTrue(any('؀' <= ch <= 'ۿ' for ch in arabic['rules'][0]['label']))
-        self.assertNotIn('shares', body)
+        for legacy in ('shares', 'schools', 'proof', 'table', 'unallocated'):
+            self.assertNotIn(legacy, body)
 
     def test_choose_school_carries_a_list_of_rules_even_when_no_rule_differs(self):
         from api import preview
@@ -1701,7 +1754,7 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
             answer = preview.preview(case)
         self.assertEqual(answer['status'], 'choose_school')
         self.assertEqual(answer['rules'], [])
-        self.assertEqual(list(answer['schools']), ['hanafi', 'maliki', 'shafii', 'hanbali'])
+        self.assertNotIn('schools', answer)
         self.assertIsNotNone(live)
 
     def test_a_refusal_from_any_school_means_the_schools_differ(self):
@@ -1710,9 +1763,10 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
         live = self.build(None, case['deceased']['gender'], None, [h['relationship'] for h in case['heirs']])
         body = self.preview(live['id'], headers={'Accept-Language': 'en'}).json()
         self.assertEqual(body['status'], 'choose_school')
-        self.assertEqual(body['schools']['maliki']['status'], 'unavailable')
-        self.assertEqual(body['schools']['maliki']['reason'], 'malikiyya_disputed')
-        self.assertEqual(body['schools']['hanafi']['status'], 'available')
+        bodies = preview_module.compare(self.live())
+        self.assertEqual(bodies['maliki']['status'], 'unavailable')
+        self.assertEqual(bodies['maliki']['reason'], 'malikiyya_disputed')
+        self.assertEqual(bodies['hanafi']['status'], 'available')
         self.assertIn('malikiyya_disputed', [r['code'] for r in body['rules']])
 
     def test_a_refusal_every_school_shares_is_not_a_choice(self):
@@ -2192,7 +2246,7 @@ class HeirRulesApiTests(InterviewHelpers, TransactionTestCase):
                 body = self.preview_body()
                 self.assertEqual(body['status'], 'available')
                 mother = next(heir['id'] for heir in self.heirs() if heir['relationship'] == 'mother')
-                share = next(item for item in body['shares'] if item['heir_id'] == mother)
+                share = next(item for item in internal_shares(self.live()) if item['heir_id'] == mother)
                 self.assertEqual((share['numerator'], share['denominator']), (1, 6))
 
     def test_the_grandfather_labels_a_brother_under_hanafi_only(self):
@@ -2336,7 +2390,7 @@ class HeirRulesApiTests(InterviewHelpers, TransactionTestCase):
         body = self.preview_body()
         self.assertEqual(body['status'], 'available')
         self.assertEqual(body['basis']['heirs'][0], {'id': 'old', 'relationship': 'paternal_grandmother'})
-        shares = {share['heir_id']: (share['numerator'], share['denominator']) for share in body['shares']}
+        shares = {share['heir_id']: (share['numerator'], share['denominator']) for share in internal_shares(self.live())}
         self.assertEqual(shares, {'old': (0, 1), 'dad': (1, 1)})
 
     def test_the_paternal_grandmother_is_labelled_blocked_by_school(self):
@@ -2748,15 +2802,16 @@ class InterviewDeathsTests(InterviewDeathsHelpers, InterviewHelpers, Transaction
         self.two()
         counts = self.rows()
         body = self.preview(self.case_id).json()
-        self.assertEqual([(r['numerator'], r['denominator']) for r in body['shares']], [(13, 48), (35, 48)])
+        self.assertEqual([(r['numerator'], r['denominator']) for r in internal_shares(self.live())], [(13, 48), (35, 48)])
         self.assertEqual(self.rows(), counts)
         self.assertEqual(self.mark(self.w).status_code, 201)
         self.assertTrue(any(r.get('same_as') == self.s2 for r in self.live()['deaths'][1]['heirs']))
         self.assertEqual(self.add_layer(self.w, 'mother', name='M').status_code, 201)
         body = self.preview(self.case_id).json()
-        self.assertEqual([(r['numerator'], r['denominator']) for r in body['shares']], [(275, 288), (13, 288)])
-        self.assertEqual(body['proof']['version'], 2)
-        self.assertEqual([layer['heir'] for layer in body['proof']['layers']],
+        self.assertEqual([(r['numerator'], r['denominator']) for r in internal_shares(self.live())], [(275, 288), (13, 288)])
+        proof = preview_module._single(self.live())['proof']
+        self.assertEqual(proof['version'], 2)
+        self.assertEqual([layer['heir'] for layer in proof['layers']],
                          [None] + [d['heir_id'] for d in self.live()['deaths']])
         before = self.stored()
         self.refused(self.mark(self.s2), {'death': 'limit'}, before)
@@ -2953,7 +3008,7 @@ class InterviewDeathsTests(InterviewDeathsHelpers, InterviewHelpers, Transaction
         son = self.live()['deaths'][1]['heirs'][0]['id']
         body = self.preview(self.case_id).json()
         self.assertEqual(body['status'], 'available')
-        self.assertEqual({r['heir_id']: (r['numerator'], r['denominator']) for r in body['shares']},
+        self.assertEqual({r['heir_id']: (r['numerator'], r['denominator']) for r in internal_shares(self.live())},
                          {self.w: (13, 48), self.s2: (119, 192), son: (7, 64)})
         self.send('delete', HEIRS_URL + self.s1 + '/', {'case_id': self.case_id, 'confirm_cascade': 'true'})
         self.assertEqual(self.live()['deaths'], [])
@@ -3025,7 +3080,7 @@ class InterviewDeathsTests(InterviewDeathsHelpers, InterviewHelpers, Transaction
         self.two()
         self.assertEqual(self.deceased(self.live(), estate='4800').status_code, 200)
         body = self.preview(self.case_id).json()
-        self.assertEqual([(r['heir_id'], r['amount']) for r in body['shares']],
+        self.assertEqual([(r['heir_id'], r['amount']) for r in internal_shares(self.live())],
                          [(self.w, '1300.00'), (self.s2, '3500.00')])
 
     def test_rename_linked_row_updates_every_identity_row(self):
@@ -3247,7 +3302,7 @@ class AutomaticRelativesTests(InterviewDeathsHelpers, InterviewHelpers, Transact
         self.assertEqual(response.status_code, 200)
         body = response.json()
         self.assertEqual(body['status'], 'available')
-        shares = {row['heir_id']: (row['numerator'], row['denominator']) for row in body['shares']}
+        shares = {row['heir_id']: (row['numerator'], row['denominator']) for row in internal_shares(self.live())}
         self.assertEqual(shares, {w: (13, 48), s2: (35, 48)})
         self.assertNotIn(s1, shares)
 
@@ -3460,7 +3515,7 @@ class LayeredPreviewTableTests(TestCase):
     def test_all_layered_fixtures_have_exact_parts_and_session_ids(self):
         from fractions import Fraction
         from django.utils import translation
-        from api.preview import preview
+        from api.preview import _single as preview  # the internal body: it carries proof, table and shares
         for fixture in PREVIEW_FIXTURES:
             if not fixture['case'].get('deaths'):
                 continue
@@ -3485,7 +3540,7 @@ class LayeredPreviewTableTests(TestCase):
     def test_layer_labels_follow_request_language_and_mismatch_keeps_cards(self):
         from unittest.mock import patch
         from django.utils import translation
-        from api.preview import preview
+        from api.preview import _single as preview  # the internal body: it carries proof, table and shares
         fixture = next(f for f in PREVIEW_FIXTURES if f['title'] == 'Layered two under hanafi')
         for language, caption in [('ar', '\u0627\u0644\u0633\u0647\u0627\u0645'), ('en', 'Shares'), ('fr', 'Parts')]:
             with translation.override(language):
