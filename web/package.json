@@ -11,6 +11,7 @@
     "lint": "eslint",
     "i18n": "node --import ./src/test/loader.mjs scripts/i18n.mjs",
     "i18n:write": "node --import ./src/test/loader.mjs scripts/i18n.mjs --write",
+    "i18n:review-ui": "node --import ./src/test/loader.mjs scripts/review-ui.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "test:e2e": "playwright test",
     "test:e2e:live": "node e2e-live/run.mjs",

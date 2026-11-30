@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Translation review</title>
+<style>
+  :root { --bg: #fafaf7; --fg: #1d1d1b; --muted: #5d5d57; --line: #d6d4cc; --card: #fff; --accent: #0b5d4b; --warn: #8a4b00; --bad: #a32020; --ok: #17633a; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #151614; --fg: #ecebe6; --muted: #a5a49b; --line: #3a3b37; --card: #1e1f1c; --accent: #5fc2a6; --warn: #e0a85a; --bad: #ff8b8b; --ok: #7fd9a2; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, sans-serif; }
+  header, main { max-width: 1280px; margin: 0 auto; padding: 0 16px; }
+  h1 { font-size: 1.3rem; margin: 16px 0 4px; }
+  .rule { border: 1px solid var(--warn); border-radius: 6px; padding: 8px 12px; margin: 8px 0; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; position: sticky; top: 0; background: var(--bg); padding: 8px 0; z-index: 2; border-bottom: 1px solid var(--line); }
+  .filters label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); }
+  select, input, textarea, button { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
+  button { cursor: pointer; }
+  button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  article { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: 12px 0; }
+  article h2 { font-size: 1rem; margin: 0; word-break: break-all; }
+  .meta { color: var(--muted); font-size: 13px; }
+  .badge { display: inline-block; border: 1px solid var(--line); border-radius: 10px; padding: 0 8px; font-size: 12px; margin-inline-end: 4px; }
+  .badge.warn { color: var(--warn); border-color: var(--warn); }
+  .badge.ok { color: var(--ok); border-color: var(--ok); }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+  .cell { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; min-width: 0; }
+  .cell .label { font-size: 12px; color: var(--muted); }
+  .text { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .path { font-size: 12px; color: var(--muted); font-family: ui-monospace, monospace; word-break: break-all; }
+  textarea { width: 100%; min-height: 4.5em; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+  .err { color: var(--bad); white-space: pre-wrap; }
+  #status { white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: 13px; }
+  #status.bad { color: var(--bad); }
+  details > summary { cursor: pointer; }
+  .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  @media (max-width: 800px) { .controls { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Translation review</h1>
+  <div class="rule"><strong>Only the owner records owner review.</strong> This page records it for whoever runs it, on this machine only. Editing Arabic or French text sends that locale's review back to pending. Local only: nothing is committed or sent anywhere.</div>
+  <div id="status" role="status" aria-live="polite"></div>
+  <details id="problemsBox"><summary id="problemsSummary"></summary><div id="problems" class="err"></div></details>
+  <form class="filters" id="filters" role="search" onsubmit="return false">
+    <label>Owner state<select id="fOwner"></select></label>
+    <label>Native state<select id="fNative"></select></label>
+    <label>Locale<select id="fLocale"><option value="">both</option><option value="ar">Arabic</option><option value="fr">French</option></select></label>
+    <label>Topic<select id="fTopic"></select></label>
+    <label>Backlog group<select id="fGroup"></select></label>
+    <label>Follow-up<select id="fFollow"><option value="">any</option><option value="story-12.3">story-12.3</option><option value="none">none</option></select></label>
+    <label>Search<input id="fSearch" type="search" placeholder="key, en, ar, fr text" size="28"></label>
+    <span class="meta" id="count" style="align-self:end"></span>
+  </form>
+</header>
+<main id="list"></main>
+<script>
+"use strict";
+const TOKEN = "__REVIEW_TOKEN__";
+const NAMES = { ar: "Arabic", fr: "French", en: "English" };
+let data = null;
+const opened = new Set();
+const $ = (id) => document.getElementById(id);
+
+function el(tag, props, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k === "class") node.className = v;
+    else if (k === "text") node.textContent = v;
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else if (v !== false && v !== null && v !== undefined) node.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids) if (kid !== null && kid !== undefined) node.append(kid);
+  return node;
+}
+
+async function api(method, url, body) {
+  const res = await fetch(url, { method, headers: { "content-type": "application/json", "x-review-token": TOKEN }, body: body ? JSON.stringify(body) : undefined });
+  const json = await res.json().catch(() => ({ ok: false, error: "bad response" }));
+  if (!res.ok) throw new Error(json.error || `HTTP ${res.status}`);
+  return json;
+}
+
+function setStatus(text, bad) {
+  const s = $("status");
+  s.textContent = text || "";
+  s.className = bad ? "bad" : "";
+}
+
+function reportResult(result) {
+  const parts = [];
+  if (result.reset && result.reset.length) parts.push(`Review reset to pending: ${result.reset.join(", ")}`);
+  if (result.compile) parts.push(result.compile.ok ? "compile_catalog: ok" : `compile_catalog FAILED (the .po was kept):\n${result.compile.output}`);
+  parts.push(result.check.ok ? "npm run i18n: ok" : `npm run i18n reported problems:\n${result.check.output}`);
+  setStatus(parts.join("\n"), !result.check.ok || (result.compile && !result.compile.ok));
+}
+
+async function load() {
+  data = await api("GET", "/api/state");
+  const probs = data.problems;
+  $("problemsSummary").textContent = probs.length ? `${probs.length} checklist problem(s) found by the validator` : "The checklist validates against the sources";
+  $("problems").textContent = probs.join("\n");
+  fillFilters();
+  render();
+}
+
+function fillFilters() {
+  const keep = (id, values, first) => {
+    const select = $(id);
+    const current = select.value;
+    select.replaceChildren(el("option", { value: "", text: first }), ...values.map((v) => el("option", { value: v, text: v })));
+    select.value = values.includes(current) ? current : "";
+  };
+  const owner = ["pending", "owner-reviewed", "rejected", "awaiting-scholar", "owner-question", "changed since review"];
+  const native = ["pending", "native-reviewed", "changed since review"];
+  keep("fOwner", owner, "any");
+  keep("fNative", native, "any");
+  const active = data.entries.filter((e) => !e.status);
+  keep("fTopic", [...new Set(data.entries.flatMap((e) => e.topics || []))].sort(), "any");
+  keep("fGroup", [...new Set(data.entries.flatMap((e) => e.backlog.map(groupOf)))].sort(), "any");
+}
+
+const groupOf = (ref) => ref.split(" — ")[0];
+
+function matches(entry) {
+  const q = $("fSearch").value.trim().toLowerCase();
+  const topic = $("fTopic").value, group = $("fGroup").value, follow = $("fFollow").value;
+  if (topic && !(entry.topics || []).includes(topic)) return false;
+  if (group && !entry.backlog.some((r) => groupOf(r) === group)) return false;
+  if (follow === "none" && entry.follow_up) return false;
+  if (follow && follow !== "none" && entry.follow_up !== follow) return false;
+  const loc = $("fLocale").value, owner = $("fOwner").value, native = $("fNative").value;
+  if (!entry.status && (owner || native)) {
+    const codes = loc ? [loc] : ["ar", "fr"];
+    const ok = codes.some((code) => {
+      const s = entry.review && entry.review[code];
+      if (!s) return false;
+      const st = (entry.stale && entry.stale[code]) || {};
+      const o = owner === "" || (owner === "changed since review" ? st.owner : s.owner === owner);
+      const n = native === "" || (native === "changed since review" ? st.native : s.native === native);
+      return o && n;
+    });
+    if (!ok) return false;
+  } else if (entry.status && (owner || native)) return false;
+  if (q) {
+    const hay = [entry.key, entry.consumer, entry.evidence, ...(entry.backlog || [])];
+    for (const code of ["en", "ar", "fr"]) for (const leaf of ((entry.locales || {})[code] || { leaves: [] }).leaves) hay.push(leaf.text, leaf.path);
+    if (!hay.join("\n").toLowerCase().includes(q)) return false;
+  }
+  return true;
+}
+
+function render() {
+  const list = $("list");
+  const shown = data.entries.filter(matches);
+  $("count").textContent = `${shown.length} of ${data.entries.length} entries`;
+  list.replaceChildren(...shown.map(card));
+}
+
+function badge(text, cls) { return el("span", { class: "badge" + (cls ? " " + cls : ""), text }); }
+
+function card(entry) {
+  const head = el("div", {}, el("h2", { text: entry.key }));
+  if (entry.status) {
+    head.append(el("div", { class: "meta", text: `${entry.status}: ${entry.evidence || ""}` }));
+    head.append(el("div", { class: "meta", text: (entry.backlog || []).join("; ") }));
+    if (entry.topics) head.append(el("div", {}, ...entry.topics.map((t) => badge(t))));
+    return el("article", {}, head);
+  }
+  head.append(el("div", { class: "meta", text: entry.consumer + (entry.moved_from ? ` (moved from ${entry.moved_from})` : "") }));
+  head.append(el("div", {}, ...(entry.topics || []).map((t) => badge(t)), entry.follow_up ? badge(entry.follow_up, "warn") : null));
+  head.append(el("div", { class: "meta", text: entry.backlog.join("; ") }));
+  if (entry.note) head.append(el("div", { class: "meta", text: "Note: " + entry.note }));
+  if (entry.proposal) for (const code of ["ar", "fr"]) if (entry.proposal[code]) head.append(el("div", { class: "meta" }, `Proposal ${code}: `, el("span", { dir: code === "ar" ? "rtl" : "ltr", lang: code, text: entry.proposal[code] })));
+
+  const paths = [];
+  for (const code of ["en", "ar", "fr"]) for (const leaf of ((entry.locales || {})[code] || { leaves: [] }).leaves) if (!paths.includes(leaf.path)) paths.push(leaf.path);
+  const exact = paths.length === 1;
+  const leafRow = (p) => el("div", {}, exact ? null : el("div", { class: "path", text: p }), el("div", { class: "grid" }, ...["en", "ar", "fr"].map((code) => textCell(entry, code, p))));
+  const body = el("div", {});
+  if (exact) body.append(leafRow(paths[0]));
+  else {
+    body.append(leafRow(paths[0]));
+    const rest = paths.slice(1);
+    const id = entry.key + "#leaves";
+    const details = el("details", { open: opened.has(id) }, el("summary", { text: `${paths.length} strings (${rest.length} more)` }));
+    details.addEventListener("toggle", () => (details.open ? opened.add(id) : opened.delete(id)));
+    let built = false;
+    const build = () => { if (!built) { built = true; details.append(...rest.map(leafRow)); } };
+    details.addEventListener("toggle", build);
+    if (details.open) build();
+    body.append(details);
+  }
+  const controls = el("div", { class: "controls" }, ...["ar", "fr"].map((code) => reviewControls(entry, code)));
+  return el("article", {}, head, body, controls);
+}
+
+function textCell(entry, code, p) {
+  const kind = entry.key.slice(0, entry.key.indexOf(":"));
+  const leaf = ((entry.locales || {})[code] || { leaves: [] }).leaves.find((l) => l.path === p);
+  const cell = el("div", { class: "cell" }, el("div", { class: "label", text: NAMES[code] }));
+  if (!leaf) { cell.append(el("div", { class: "meta", text: "—" })); return cell; }
+  const attrs = { class: "text", lang: code };
+  if (code === "ar") attrs.dir = "rtl";
+  const textBox = el("div", attrs, leaf.text);
+  cell.append(textBox);
+  if (code === "en") return cell;
+  if (!leaf.editable) { cell.append(el("div", { class: "meta", text: leaf.why || "read-only" })); return cell; }
+  const err = el("div", { class: "err", role: "alert" });
+  const editor = () => {
+    const area = el("textarea", { lang: code, dir: code === "ar" ? "rtl" : "ltr", "aria-label": `${NAMES[code]} text for ${entry.key} ${p}` });
+    area.value = leaf.text;
+    const save = el("button", { class: "primary", type: "button", text: "Save" });
+    const cancel = el("button", { type: "button", text: "Cancel" });
+    const row = el("div", { class: "row" }, save, cancel);
+    textBox.hidden = true; edit.hidden = true;
+    cell.insertBefore(area, err); cell.insertBefore(row, err);
+    area.focus();
+    cancel.addEventListener("click", () => { area.remove(); row.remove(); textBox.hidden = false; edit.hidden = false; err.textContent = ""; edit.focus(); });
+    save.addEventListener("click", async () => {
+      err.textContent = ""; save.disabled = true;
+      let result;
+      try {
+        result = await api("POST", "/api/edit", { kind, path: p, locale: code, text: area.value });
+      } catch (e) { err.textContent = e.message; save.disabled = false; return; }
+      try {
+        await load();
+        reportResult(result.check ? result : { check: { ok: true, output: "" }, reset: [] });
+        if (result.unchanged) setStatus("No change: the text is the same.");
+      } catch (e) { setStatus("Saved, but the list could not be reloaded (" + e.message + "). Reload the page.", true); }
+    });
+  };
+  const edit = el("button", { type: "button", text: "Edit", onclick: editor, "aria-label": `Edit ${NAMES[code]} text` });
+  cell.append(el("div", { class: "row" }, edit), err);
+  return cell;
+}
+
+function reviewControls(entry, code) {
+  const s = entry.review[code];
+  const st = (entry.stale && entry.stale[code]) || {};
+  const box = el("div", { class: "cell" }, el("div", { class: "label", text: `${NAMES[code]} review` }));
+  if (!entry.locales || !entry.locales[code]) { box.append(el("div", { class: "meta", text: "no text in this locale" })); return box; }
+  const proofOn = (kind) => (kind === "owner" ? s.on : (s.native_on || s.on));
+  box.append(el("div", {},
+    badge("owner: " + s.owner + (s.owner === "owner-reviewed" ? ` (${s.on})` : ""), s.owner === "owner-reviewed" ? (st.owner ? "warn" : "ok") : ""),
+    badge("native: " + s.native + (s.native === "native-reviewed" ? ` by ${s.native_by || s.by} (${proofOn("native")})` : ""), s.native === "native-reviewed" ? (st.native ? "warn" : "ok") : ""),
+    st.owner || st.native ? badge("changed since review", "warn") : null));
+  const msg = el("div", { class: "err", role: "alert" });
+  const send = async (outcome, nativeBy) => {
+    msg.textContent = "";
+    let r;
+    try { r = await api("POST", "/api/outcome", { key: entry.key, locale: code, outcome, nativeBy, expectedSha: entry.shas[code] }); }
+    catch (e) { msg.textContent = e.message; return; }
+    try { await load(); reportResult(r); }
+    catch (e) { setStatus("Saved, but the list could not be reloaded (" + e.message + "). Reload the page.", true); }
+  };
+  const select = el("select", { "aria-label": `Owner outcome for ${entry.key} ${code}` }, ...data.ownerOutcomes.map((o) => el("option", { value: o, text: o })));
+  select.value = s.owner === "awaiting-scholar" ? "pending" : s.owner;
+  const record = el("button", { class: "primary", type: "button", text: "Record owner outcome", onclick: () => send(select.value) });
+  const name = el("input", { type: "text", placeholder: "Native reviewer name", size: "16", "aria-label": `Native reviewer name for ${entry.key} ${code}`, value: s.native_by || "" });
+  const nativeBtn = el("button", { type: "button", text: "Native reviewed", onclick: () => send("native-reviewed", name.value) });
+  const nativeOff = el("button", { type: "button", text: "Native pending", onclick: () => send("native-pending") });
+  box.append(el("div", { class: "row" }, select, record), el("div", { class: "row" }, name, nativeBtn, nativeOff), msg);
+  if (s.owner === "awaiting-scholar") box.append(el("div", { class: "meta", text: "Awaiting a scholar: switch to pending first to set owner-reviewed." }));
+  return box;
+}
+
+for (const id of ["fOwner", "fNative", "fLocale", "fTopic", "fGroup", "fFollow"]) $(id).addEventListener("change", () => data && render());
+$("fSearch").addEventListener("input", () => data && render());
+load().catch((e) => setStatus("Cannot load: " + e.message, true));
+</script>
+</body>
+</html>
