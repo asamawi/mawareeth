@@ -65,7 +65,14 @@ for part in global site sites; do
   ! grep -Eqv '^[[:space:]]*(#|$)' "$edge/acme/$part.caddy" || fail "acme edge snippet $part.caddy must add nothing"
 done
 [[ "$(find "$edge" -type f | wc -l | tr -d ' ')" == 9 ]] || fail 'unexpected edge snippet files'
-! grep -Eq 'remote_ip|client_ip|\{remote_host\}' "$edge"/*/*.caddy || fail 'edge snippets must not rely on client source addresses'
+# The one exception is the country header (Story 12.4): in cloudflare mode only, the direct peer must
+# be a Cloudflare address before CF-IPCountry is believed.
+! grep -Eq 'remote_ip|client_ip|\{remote_host\}' "$edge"/acme/*.caddy "$edge"/cloudflare-aop/*.caddy "$edge"/cloudflare/global.caddy "$edge"/cloudflare/sites.caddy   || fail 'edge snippets must not rely on client source addresses'
+! grep -Eq 'client_ip|\{remote_host\}' "$edge"/cloudflare/site.caddy || fail 'only remote_ip (the direct peer) may gate the country header'
+# Story 12.4: Caddy always deletes a client-sent country header before any edge snippet runs.
+grep -Eq '^[[:space:]]*request_header -X-Mawareeth-Country[[:space:]]*$' "$root/deploy/Caddyfile"   || fail 'deploy/Caddyfile must delete any client-sent X-Mawareeth-Country'
+[[ "$(grep -n 'request_header -X-Mawareeth-Country' "$root/deploy/Caddyfile" | cut -d: -f1)" -lt "$(grep -n 'import /etc/caddy/edge/{$EDGE_MODE:acme}/site.caddy' "$root/deploy/Caddyfile" | cut -d: -f1)" ]]   || fail 'the country header must be deleted before the edge site snippet sets it'
+! grep -Fq 'X-Mawareeth-Country' "$edge"/acme/*.caddy || fail 'acme mode must never set the country header'
 need "$edge/cloudflare/global.caddy" 'auto_https disable_certs'
 grep -Eq '^[[:space:]]*trusted_proxies static( [0-9a-f.:]+/[0-9]+){10,}$' "$edge/cloudflare/global.caddy" \
   || fail 'cloudflare mode must trust only static Cloudflare ranges'
@@ -92,7 +99,11 @@ aop_globals="$(grep -Ev '^[[:space:]]*(#|$)' "$edge/cloudflare-aop/global.caddy"
   || fail 'cloudflare-aop must take Cloudflare ranges from cloudflare/global.caddy'
 client_auth_site=$'tls /etc/caddy/origin-tls/cert.pem /etc/caddy/origin-tls/key.pem {\n\tclient_auth {\n\t\tmode require_and_verify\n\t\ttrust_pool file /etc/caddy/origin-tls/aop-ca.pem\n\t}\n}'
 client_auth_block=$'\t'"${client_auth_site//$'\n'/$'\n\t'}"
-[[ "$(grep -Ev '^[[:space:]]*(#|$)' "$edge/cloudflare-aop/site.caddy")" == "$client_auth_site" ]] \
+[[ "$(grep -Ev '^[[:space:]]*(#|$)' "$edge/cloudflare-aop/site.caddy")" == "$client_auth_site"$'
+route {
+	request_header -X-Mawareeth-Country
+	request_header X-Mawareeth-Country "{http.request.header.CF-IPCountry}"
+}' ]] \
   || fail 'the cloudflare-aop DOMAIN site must load the Origin certificate and require AOP client certificates'
 [[ "$(grep -Ev '^[[:space:]]*(#|$)' "$edge/cloudflare-aop/sites.caddy")" \
   == "{\$REDIRECT_DOMAIN:unprepared-redirect.invalid} {"$'\n'"$client_auth_block"$'\n\tredir https://{$DOMAIN:unprepared.invalid}{uri} permanent\n}' ]] \
@@ -125,6 +136,15 @@ done < "$root/deploy/cloudflare-ips.txt"
 ((${#file_ranges[@]} > 0)) || fail 'deploy/cloudflare-ips.txt lists no ranges'
 [[ "${file_ranges[*]}" == "${trusted_ranges[*]}" ]] \
   || fail 'Caddy trusted_proxies in deploy/caddy/edge/cloudflare/global.caddy differ from deploy/cloudflare-ips.txt'
+# The cloudflare-mode country matcher trusts exactly the same ranges, in the same order.
+peer_line="$(grep -E '^@cloudflare_peer remote_ip ' "$edge/cloudflare/site.caddy")" || fail 'cloudflare/site.caddy must gate the country header on remote_ip'
+read -ra peer_ranges <<<"${peer_line#*remote_ip }"
+[[ "${file_ranges[*]}" == "${peer_ranges[*]}" ]]   || fail 'the country header remote_ip ranges in deploy/caddy/edge/cloudflare/site.caddy differ from deploy/cloudflare-ips.txt'
+need "$edge/cloudflare/site.caddy" 'request_header @cloudflare_peer X-Mawareeth-Country "{http.request.header.CF-IPCountry}"'
+# The setter must sit in a route block after a delete, so directive sorting cannot run it first.
+for snippet in cloudflare cloudflare-aop; do
+  awk '/^route \{/{r=1;next} r&&/^[[:space:]]*request_header -X-Mawareeth-Country[[:space:]]*$/{d=1;next} r&&d&&/^[[:space:]]*request_header .*X-Mawareeth-Country "/{ok=1} /^\}/{r=0;d=0} END{exit ok?0:1}' "$edge/$snippet/site.caddy"     || fail "$snippet/site.caddy must set the country header inside a route block after deleting it"
+done
 # Only Cloudflare's public Origin CA roots are tracked. No tracked file under
 # deploy/ carries a private key; the test suites' own fixtures are excluded.
 ca_bundle="$root/deploy/cloudflare-origin-ca.pem"

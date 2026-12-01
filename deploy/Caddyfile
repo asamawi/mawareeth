@@ -10,6 +10,9 @@
 }
 
 {$DOMAIN:unprepared.invalid} {
+	# Story 12.4: a client-sent country header is never trusted. Every mode deletes it
+	# first; the edge snippet below rebuilds it only from a proven Cloudflare request.
+	request_header -X-Mawareeth-Country
 	# cloudflare: load the Origin CA certificate instead of using ACME.
 	import /etc/caddy/edge/{$EDGE_MODE:acme}/site.caddy
 	encode zstd gzip

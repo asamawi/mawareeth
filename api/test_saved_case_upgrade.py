@@ -358,6 +358,16 @@ class SaveAsNewCaseCases:
         saved = self.send('post', '/api/v1/saved-cases/', {'case_id': reopened['id']})
         self.assertEqual((saved.status_code, saved.json()['id'], saved.json()['revision']), (200, new['id'], 2))
 
+    def test_create_counts_case_saved_once_and_a_replay_does_not(self):
+        from metrics.models import DailyCount
+        before = sum(DailyCount.objects.filter(event='case_saved').values_list('count', flat=True))
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertEqual(self.send('post', self.url, self.body(name='Copy')).status_code, 201)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertEqual(self.send('post', self.url, self.body(name='Copy')).status_code, 200)
+        after = sum(DailyCount.objects.filter(event='case_saved').values_list('count', flat=True))
+        self.assertEqual(after - before, 1)
+
     def test_create_refuses_a_lone_surrogate_name_and_stores_nothing(self):
         token = self.csrf(self.client)
         response = self.client.post(self.url, json.dumps(self.body(name='\ud800')), content_type='application/json',

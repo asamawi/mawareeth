@@ -232,6 +232,14 @@ async function renderResultsFixture(title: string) {
   await settle();
 }
 
+test("Full results: the results page marks its preview read so the server can count Full results opened", async () => {
+  await act(async () => { root.render(<ResultsView messages={en} locale="en" />); });
+  await settle();
+  const previews = calls.filter((c) => c.url.includes("/api/v1/case/preview/"));
+  assert.ok(previews.length > 0);
+  assert.ok(previews.every((c) => c.url.includes("&view=results")));
+});
+
 test("Full results: agreement under a chosen school shows the shared school line", async () => {
   await renderResultsFixture("Hanbali wife and son with an estate");
   assert.ok([...container.querySelectorAll("p")].some((p) => p.textContent === "Same result in all four Sunni schools"));

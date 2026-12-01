@@ -1142,7 +1142,7 @@ function parseChoice(value: Record<string, unknown>): Preview | null {
 export async function fetchPreview(
   signal: AbortSignal,
   caseId: string,
-  options: { timeoutMs?: number; locale?: string } = {},
+  options: { timeoutMs?: number; locale?: string; view?: "results" } = {},
 ): Promise<PreviewResult> {
   const controller = new AbortController();
   // the server labels the proof and the table in the language it is asked for: the page's, not the browser's
@@ -1152,7 +1152,7 @@ export async function fetchPreview(
   const timeout = setTimeout(abort, options.timeoutMs ?? PREVIEW_TIMEOUT_MS);
   signal.addEventListener("abort", abort, { once: true });
   try {
-    const response = await fetch(`${PREVIEW_URL}?case_id=${encodeURIComponent(caseId)}`, {
+    const response = await fetch(`${PREVIEW_URL}?case_id=${encodeURIComponent(caseId)}${options.view ? `&view=${options.view}` : ""}`, {
       credentials: "same-origin",
       headers,
       signal: controller.signal,

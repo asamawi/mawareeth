@@ -470,6 +470,18 @@ class DraftEndpointTests(TransactionTestCase):
         self.assertEqual(dict(self.client.session), session_before)
         self.assertEqual(Calculation.objects.count(), 0)
 
+    def test_a_successful_pdf_counts_and_a_failed_one_does_not(self):
+        from metrics.models import DailyCount
+        with mock.patch('reports.views.render_pdf', return_value=b'%PDF-test'):
+            self.assertEqual(self.get(HTTP_ACCEPT_LANGUAGE='fr').status_code, 200)
+        row = DailyCount.objects.get()
+        self.assertEqual((row.event, row.locale, row.country, row.count), ('pdf_downloaded', 'fr', 'unknown', 1))
+        with mock.patch('reports.views.preview.preview', return_value={'status': 'not_ready'}):
+            self.assertEqual(self.get().status_code, 409)
+        with mock.patch('reports.views.render_pdf', side_effect=RuntimeError):
+            self.assertEqual(self.get().status_code, 503)
+        self.assertEqual(DailyCount.objects.get().count, 1)
+
     def test_wildcard_and_absent_accept(self):
         with mock.patch('reports.views.render_pdf', return_value=b'%PDF-test'):
             for headers in ({}, {'HTTP_ACCEPT': '*/*'}):

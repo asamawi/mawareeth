@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-16-2026 21:00
-last_updated: "11-29-2026 05:40"
+last_updated: "12-01-2026 07:40"
 project: mawareeth
 project_key: NOKEY
 tracking_system: file-system
@@ -93,7 +93,7 @@ development_status:
   12-1-replace-outdated-legal-claims-and-record-legacy-retirement-d: done
   12-2-reconcile-the-arabic-and-french-copy-backlog-with-owner-revi: done
   12-3-clarify-proof-and-refusal-wording-without-implying-scholarly: done
-  12-4-count-product-outcomes-in-privacy-safe-server-aggregates: backlog
+  12-4-count-product-outcomes-in-privacy-safe-server-aggregates: review
   12-5-expose-daily-counts-and-document-metric-interpretation: backlog
   12-6-give-the-owner-a-repeatable-five-heir-usability-test: backlog
   epic-12-retrospective: optional

@@ -608,6 +608,14 @@ test("fetchPreview asks for the page's language, so labels follow the page and n
   assert.equal(header(calls[0], "Accept-Language"), "ar");
 });
 
+test("fetchPreview marks a read from the results page, and only then", async () => {
+  const calls = stubFetch(async () => Response.json(SERVED));
+  await fetchPreview(signal(), "abc", { view: "results" });
+  await fetchPreview(signal(), "abc");
+  assert.equal(calls[0].url, "/api/v1/case/preview/?case_id=abc&view=results");
+  assert.equal(calls[1].url, "/api/v1/case/preview/?case_id=abc");
+});
+
 test("fetchPreview reads each status", async () => {
   const refused = previewFixture("Jafari is not supported").response;
   const cases: [number, unknown, unknown][] = [

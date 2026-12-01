@@ -412,7 +412,8 @@ cmd_clear_sessions() {
   # The inner timeout stops the work inside the container; the outer one stops docker itself.
   timeout --kill-after=5 "$((sessions_timeout + 30))" docker exec "$ids" timeout "$sessions_timeout" python manage.py clearsessions 9>&- \
     || install_fail "clearsessions failed in app-$ACTIVE_SLOT"
-  say "cleared expired sessions in app-$ACTIVE_SLOT"
+  timeout --kill-after=5 "$((sessions_timeout + 30))" docker exec "$ids" timeout "$sessions_timeout" python manage.py purge_metric_markers 9>&-     || install_fail "purge_metric_markers failed in app-$ACTIVE_SLOT"
+  say "cleared expired sessions and old metric markers in app-$ACTIVE_SLOT"
 }
 
 # unit_service in backup.sh runs backup.sh; this runs monitor.sh and needs Docker. A deploy

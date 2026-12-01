@@ -1,0 +1,243 @@
+import ast
+import re
+import threading
+import uuid
+from datetime import date, datetime, timedelta, timezone as dt_timezone
+from io import StringIO
+from pathlib import Path
+from unittest import mock, skipUnless
+
+from django.conf import settings
+from django.core.management import call_command
+from django.db import OperationalError, connection
+from django.test import RequestFactory, SimpleTestCase, TransactionTestCase
+
+from metrics import events, record as record_module
+from metrics.countries import ISO_COUNTRIES
+from metrics.models import CaseMarker, DailyCount
+from metrics.record import country_of, record
+
+METRICS_DIR = Path(__file__).resolve().parent
+WIRED = ['case_started', 'first_preview_with_shares', 'full_results_opened', 'pdf_downloaded', 'case_saved',
+         'basis_chosen', 'locale_used']
+PLANNED = {'ticket_opened': 13, 'ticket_first_reply': 13, 'api_call': 20, 'mcp_call': 20, 'prefill_opened': 20}
+
+
+def request_with(country=None):
+    extra = {'HTTP_X_MAWAREETH_COUNTRY': country} if country is not None else {}
+    return RequestFactory().get('/', **extra)
+
+
+class RegistryTests(SimpleTestCase):
+    def test_every_event_is_registered_with_its_status(self):
+        self.assertEqual(set(events.EVENTS), set(WIRED) | set(PLANNED))
+        for code in WIRED:
+            self.assertEqual(events.EVENTS[code]['status'], events.WIRED, code)
+        for code, epic in PLANNED.items():
+            self.assertEqual(events.EVENTS[code]['status'], events.PLANNED, code)
+            self.assertEqual(events.EVENTS[code]['owner_epic'], epic, code)
+
+    def test_every_entry_has_a_trigger_dimensions_and_dedup(self):
+        for code, entry in events.EVENTS.items():
+            with self.subTest(code=code):
+                self.assertTrue(entry['trigger'].strip())
+                self.assertTrue(set(entry['dimensions']) >= {'day', 'locale', 'country'})
+                self.assertIn(entry['dedup'], (events.DEDUP_NONE, events.DEDUP_CASE, events.DEDUP_CASE_LOCALE))
+        self.assertEqual({c for c, e in events.EVENTS.items() if 'basis_kind' in e['dimensions']}, {'basis_chosen'})
+
+    def test_planned_events_have_no_producer(self):
+        for code in PLANNED:
+            with self.assertRaises(ValueError):
+                record(code, locale='en', request=request_with())
+
+    def test_basis_kinds_match_the_engine_contract_without_importing_it(self):
+        source = (Path(settings.BASE_DIR) / 'engine/contracts/codes.py').read_text(encoding='utf-8')
+        literal = re.search(r'^BASIS_KINDS = (\(.*\))$', source, re.MULTILINE).group(1)
+        self.assertEqual(events.BASIS_KINDS, ast.literal_eval(literal))
+
+    def test_daily_count_holds_only_the_allowed_fields(self):
+        names = {field.name for field in DailyCount._meta.get_fields()}
+        self.assertEqual(names, {'id', 'day', 'event', 'locale', 'country', 'basis_kind', 'basis_id', 'count'})
+        unique = [c for c in DailyCount._meta.constraints if getattr(c, 'fields', None)]
+        self.assertEqual(set(unique[0].fields), {'day', 'event', 'locale', 'country', 'basis_kind', 'basis_id'})
+
+    def test_case_marker_holds_only_its_fields(self):
+        names = {field.name for field in CaseMarker._meta.get_fields()}
+        self.assertEqual(names, {'id', 'case_id', 'marker', 'created_on'})
+
+    def test_metrics_imports_nothing_from_engine_calc_presentation_or_api(self):
+        banned = {'engine', 'calc', 'presentation', 'api'}
+        for path in METRICS_DIR.rglob('*.py'):
+            if path.name == 'tests.py':
+                continue
+            for node in ast.walk(ast.parse(path.read_text(encoding='utf-8'))):
+                names = []
+                if isinstance(node, ast.Import):
+                    names = [alias.name for alias in node.names]
+                elif isinstance(node, ast.ImportFrom) and node.level == 0:
+                    names = [node.module or '']
+                for name in names:
+                    self.assertNotIn(name.split('.')[0], banned, f'{path.name} imports {name}')
+
+
+class CountryTests(SimpleTestCase):
+    def test_only_upper_case_iso_codes_are_accepted(self):
+        self.assertEqual(country_of(request_with('LB')), 'LB')
+        for value in ('XX', 'T1', 'lb', 'ZZZ', '', 'L', 'Lb', 'LB ', None):
+            self.assertEqual(country_of(request_with(value)), 'unknown', repr(value))
+
+    def test_client_sent_cf_header_alone_is_never_read(self):
+        request = RequestFactory().get('/', HTTP_CF_IPCOUNTRY='LB')
+        self.assertEqual(country_of(request), 'unknown')
+
+    def test_the_list_is_complete_and_excludes_special_codes(self):
+        self.assertEqual(len(ISO_COUNTRIES), 249)
+        self.assertFalse({'XX', 'T1', 'ZZ', 'XK'} & ISO_COUNTRIES)
+
+
+class RecordTests(TransactionTestCase):
+    def counts(self):
+        return {(r.event, r.locale, r.country, r.basis_kind, r.basis_id): r.count for r in DailyCount.objects.all()}
+
+    def test_a_count_increments_one_row_per_dimension_set(self):
+        record('pdf_downloaded', locale='ar', request=request_with('LB'))
+        record('pdf_downloaded', locale='ar', request=request_with('LB'))
+        record('pdf_downloaded', locale='en', request=request_with())
+        self.assertEqual(self.counts(), {('pdf_downloaded', 'ar', 'LB', '', ''): 2,
+                                         ('pdf_downloaded', 'en', 'unknown', '', ''): 1})
+        today = datetime.now(dt_timezone.utc).date()
+        self.assertEqual({row.day for row in DailyCount.objects.all()}, {today})
+        tomorrow = today + timedelta(days=1)
+        with mock.patch.object(record_module, '_today', return_value=tomorrow):
+            record('pdf_downloaded', locale='ar', request=request_with('LB'))
+        self.assertEqual(DailyCount.objects.filter(event='pdf_downloaded', locale='ar', country='LB').count(), 2)
+        self.assertEqual(DailyCount.objects.get(day=tomorrow).count, 1)
+
+    def test_unknown_locale_becomes_unknown(self):
+        record('pdf_downloaded', locale='xx', request=request_with())
+        self.assertIn(('pdf_downloaded', 'unknown', 'unknown', '', ''), self.counts())
+        self.assertIn('en', dict(settings.LANGUAGES))
+
+    def test_basis_dimensions_belong_to_basis_chosen_only(self):
+        record('basis_chosen', locale='en', request=request_with(), basis_kind='school', basis_id='hanbali')
+        self.assertEqual(self.counts(), {('basis_chosen', 'en', 'unknown', 'school', 'hanbali'): 1})
+        with self.assertRaises(ValueError):
+            record('pdf_downloaded', locale='en', request=request_with(), basis_kind='school', basis_id='hanbali')
+        with self.assertRaises(ValueError):
+            record('basis_chosen', locale='en', request=request_with(), basis_kind='bogus', basis_id='x')
+        with self.assertRaises(ValueError):
+            record('basis_chosen', locale='en', request=request_with(), basis_kind='school', basis_id='Han Bali')
+        for kind, ident in (('compare', 'hanbali'), ('school', 'hanbali\n'), ('school', None), ('school', 5),
+                            ('school', '')):
+            with self.assertRaises(ValueError, msg=(kind, ident)):
+                record('basis_chosen', locale='en', request=request_with(), basis_kind=kind, basis_id=ident)
+        record('basis_chosen', locale='en', request=request_with(), basis_kind='compare')
+        self.assertIn(('basis_chosen', 'en', 'unknown', 'compare', ''), self.counts())
+
+    def test_a_rolled_back_action_never_counts(self):
+        from django.db import transaction
+        try:
+            with transaction.atomic():
+                record('pdf_downloaded', locale='en', request=request_with())
+                raise RuntimeError
+        except RuntimeError:
+            pass
+        self.assertEqual(DailyCount.objects.count(), 0)
+
+    def test_first_preview_needs_the_started_marker_and_counts_once(self):
+        case = uuid.uuid4().hex
+        record('first_preview_with_shares', locale='en', request=request_with(), case_id=case)
+        self.assertEqual(DailyCount.objects.count(), 0)
+        record('case_started', locale='en', request=request_with(), case_id=case)
+        for _ in range(3):
+            record('first_preview_with_shares', locale='en', request=request_with(), case_id=case)
+        self.assertEqual(self.counts(), {('case_started', 'en', 'unknown', '', ''): 1,
+                                         ('first_preview_with_shares', 'en', 'unknown', '', ''): 1})
+
+    def test_locale_used_counts_once_per_case_per_locale(self):
+        case = uuid.uuid4().hex
+        record('case_started', locale='en', request=request_with(), case_id=case)
+        for locale in ('en', 'en', 'fr'):
+            record('locale_used', locale=locale, request=request_with(), case_id=case)
+        counts = self.counts()
+        self.assertEqual(counts[('locale_used', 'en', 'unknown', '', '')], 1)
+        self.assertEqual(counts[('locale_used', 'fr', 'unknown', '', '')], 1)
+
+    def test_concurrent_first_previews_count_once(self):
+        case = uuid.uuid4().hex
+        record('case_started', locale='en', request=request_with(), case_id=case)
+        barrier = threading.Barrier(2, timeout=30)
+        errors = []
+
+        def run():
+            try:
+                barrier.wait()
+                record('first_preview_with_shares', locale='en', request=request_with(), case_id=case)
+            except Exception as error:  # pragma: no cover - reported below
+                errors.append(error)
+            finally:
+                connection.close()
+
+        threads = [threading.Thread(target=run) for _ in range(2)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(timeout=30)
+        self.assertFalse(any(thread.is_alive() for thread in threads))
+        self.assertEqual(errors, [])
+        self.assertEqual(DailyCount.objects.get(event='first_preview_with_shares').count, 1)
+
+    @skipUnless(connection.vendor == 'postgresql', 'SQLite serialises writers by failing, not waiting')
+    def test_concurrent_increments_from_different_cases_add_up(self):
+        cases = [uuid.uuid4().hex, uuid.uuid4().hex]
+        for case in cases:
+            record('case_started', locale='en', request=request_with(), case_id=case)
+        before = DailyCount.objects.get(event='case_started').count
+        barrier = threading.Barrier(2, timeout=30)
+        errors = []
+
+        def run(case):
+            try:
+                barrier.wait()
+                record('first_preview_with_shares', locale='en', request=request_with(), case_id=case)
+            except Exception as error:  # pragma: no cover - reported below
+                errors.append(error)
+            finally:
+                connection.close()
+
+        threads = [threading.Thread(target=run, args=(case,)) for case in cases]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(timeout=30)
+        self.assertFalse(any(thread.is_alive() for thread in threads))
+        self.assertEqual(errors, [])
+        self.assertEqual(before, 2)
+        self.assertEqual(DailyCount.objects.get(event='first_preview_with_shares').count, 2)
+
+    def test_a_failed_write_is_logged_without_ids_and_never_raises(self):
+        case = uuid.uuid4().hex
+        with mock.patch.object(record_module, '_upsert', side_effect=OperationalError('secret detail')):
+            with self.assertLogs('mawareeth.metrics', level='WARNING') as logs:
+                record('case_started', locale='en', request=request_with(), case_id=case)
+        self.assertEqual(logs.output, ['WARNING:mawareeth.metrics:metrics write failed event=case_started error=OperationalError'])
+        self.assertNotIn(case, logs.output[0])
+        self.assertEqual(DailyCount.objects.count(), 0)
+        # the marker was rolled back with the savepoint, so a later success still counts
+        record('case_started', locale='en', request=request_with(), case_id=case)
+        self.assertEqual(DailyCount.objects.count(), 1)
+
+
+class PurgeMarkersTests(TransactionTestCase):
+    def test_markers_older_than_thirty_days_are_deleted_and_counts_kept(self):
+        today = date.today()
+        old, fresh = uuid.uuid4(), uuid.uuid4()
+        CaseMarker.objects.create(case_id=old, marker='started', created_on=today - timedelta(days=45))
+        CaseMarker.objects.create(case_id=fresh, marker='started', created_on=today - timedelta(days=5))
+        DailyCount.objects.create(day=today - timedelta(days=45), event='case_started', locale='en',
+                                  country='unknown', count=3)
+        out = StringIO()
+        call_command('purge_metric_markers', stdout=out)
+        self.assertEqual(list(CaseMarker.objects.values_list('case_id', flat=True)), [fresh])
+        self.assertEqual(DailyCount.objects.count(), 1)
+        self.assertNotIn(str(old), out.getvalue())

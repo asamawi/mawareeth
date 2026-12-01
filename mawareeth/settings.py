@@ -199,6 +199,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'api.apps.ApiConfig',
     'reports.apps.ReportsConfig',
+    'metrics.apps.MetricsConfig',
 ]
 
 # Default primary key field type for models
@@ -465,6 +466,7 @@ LOGGING = {
         },
     },
     "loggers": {
+        "mawareeth.metrics": {"level": "INFO"},
         "weasyprint": {"level": "WARNING"},
         "fontTools": {"level": "WARNING"},
         "django.request": {

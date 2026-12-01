@@ -9,3 +9,12 @@ tls /etc/caddy/origin-tls/cert.pem /etc/caddy/origin-tls/key.pem {
 		trust_pool file /etc/caddy/origin-tls/aop-ca.pem
 	}
 }
+
+# Country for the privacy-safe counts (Story 12.4): the client certificate proves the
+# request came through this zone's Cloudflare edge, so CF-IPCountry is trusted.
+# deploy/Caddyfile deleted any client-sent X-Mawareeth-Country before this point.
+# A route keeps the delete ahead of the setter regardless of directive sorting.
+route {
+	request_header -X-Mawareeth-Country
+	request_header X-Mawareeth-Country "{http.request.header.CF-IPCountry}"
+}

@@ -34,6 +34,7 @@ from api.models import SavedCase, SavedCaseCreateRequest, ShareInvite, ShareLink
 from api.permissions import CsrfProtectedWrites
 from api.throttling import CasePreviewThrottle, CaseWriteThrottle, ShareInviteThrottle, ShareViewThrottle
 from mawareeth.middleware import busy_response, is_lock_timeout
+from metrics.record import record
 from reports.status import report_status
 
 logger = logging.getLogger(__name__)
@@ -112,7 +113,10 @@ class CaseView(ApiView):
             return Response(
                 {'detail': 'A case already exists.', 'case': _with_snapshot(existing)},
                 status=status.HTTP_409_CONFLICT)
-        return Response({'case': _with_snapshot(anonymous_case.start(request))}, status=status.HTTP_201_CREATED)
+        started = anonymous_case.start(request)
+        response = Response({'case': _with_snapshot(started)}, status=status.HTTP_201_CREATED)
+        record('case_started', locale=_asked_language(request), request=request, case_id=started['id'])
+        return response
 
     def patch(self, request):
         data = request.data
@@ -124,9 +128,13 @@ class CaseView(ApiView):
         madhab = data.get('madhab')
         if not isinstance(madhab, str) or madhab not in anonymous_case.MADHABS:
             return Response({'detail': 'Unknown madhab.'}, status=status.HTTP_400_BAD_REQUEST)
-        return respond_to_command(
+        response = respond_to_command(
             request, 'set_basis', data, case_id,
             lambda: anonymous_case.set_madhab(request, madhab, case_id))
+        if response.status_code == status.HTTP_200_OK:
+            record('basis_chosen', locale=_asked_language(request), request=request,
+                   basis_kind='school', basis_id=madhab)
+        return response
 
 
 @method_decorator(never_cache, name='dispatch')
@@ -362,7 +370,14 @@ class PreviewView(ApiView):
                 'Share preview failed: %s\n%s', type(error).__name__,
                 ''.join(traceback.format_tb(error.__traceback__)))
             return Response({'detail': 'The preview is unavailable.'}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
-        return Response(body)
+        response = Response(body)
+        if body.get('status') == 'available':
+            locale = _asked_language(request)
+            record('first_preview_with_shares', locale=locale, request=request, case_id=case['id'])
+            record('locale_used', locale=locale, request=request, case_id=case['id'])
+            if request.query_params.get('view') == 'results':
+                record('full_results_opened', locale=locale, request=request)
+        return response
 
 
 class DeathsView(CaseWriteView):
@@ -438,6 +453,7 @@ class SavedCasesView(ApiView):
                 return busy_response()
             raise
         anonymous_case.set_saved_link(request, case['id'], row.pk, row.revision, case['revision'])
+        record('case_saved', locale=_asked_language(request), request=request)
         return Response({'id': row.pk, 'name': row.name, 'updated_at': row.updated_at, 'revision': row.revision},
                         status=201 if created else 200)
 
@@ -626,6 +642,7 @@ class SavedCaseCreateView(ApiView):
                 raise
             return replay
         anonymous_case.set_saved_link(request, case['id'], row.pk, row.revision, case['revision'])
+        record('case_saved', locale=_asked_language(request), request=request)
         return Response({'id': row.pk, 'name': row.name, 'updated_at': row.updated_at, 'revision': row.revision},
                         status=201)
 
