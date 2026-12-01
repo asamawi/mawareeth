@@ -76,7 +76,7 @@ test("terms and privacy keep every source block and the about page has its secti
     const privacy = await html(PrivacyPage, locale);
     assert.equal(privacy.match(/<h2\b/g)?.length, publicText[locale].privacy.blocks.filter((block) => block.kind === "h2").length);
     const about = await html(AboutPage, locale);
-    assert.ok(about.includes(publicText[locale].about.limitsBody));
+    assert.ok(about.replace(/&#x27;/g, "'").includes(publicText[locale].about.limitsBody));
   }
 });
 
@@ -184,5 +184,21 @@ test("terms and privacy meta descriptions are corrected in every language", asyn
       assert.notEqual(description, oldMeta[locale][page]);
       assert.equal((await metadataOf(params(locale))).description, description);
     }
+  }
+});
+
+test("the landing coverage, the FAQ schools answer and the about limits all say the Ja'fari school is not supported yet", () => {
+  const sentences: Record<string, string> = {
+    en: "The Ja'fari school is not supported yet: if you choose it, Mawareeth says so and shows no shares.",
+    ar: "المذهب الجعفري غير مدعوم بعد: إذا اخترته تُبيّن مواريث ذلك ولا تعرض أنصبة.",
+    fr: "L'école jafarite n'est pas encore prise en charge : si vous la choisissez, Mawareeth le signale et n'affiche aucune part.",
+  };
+  for (const locale of locales) {
+    const text = publicText[locale];
+    const sunni = text.landing.coverage[0];
+    assert.ok(sunni.body.endsWith(sentences[locale]), `${locale} coverage`);
+    assert.ok(text.about.limitsBody.endsWith(sentences[locale]), `${locale} about`);
+    const answers = JSON.stringify(text.faq);
+    assert.ok(answers.includes(sentences[locale]), `${locale} faq`);
   }
 });

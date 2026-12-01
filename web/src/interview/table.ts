@@ -35,6 +35,8 @@ export type ViewColumn = { code: string; label: string; total: number; totalText
 export type ProofText = {
   labels: {
     rule: string;
+    /** The server's sentence for a share split inside a group, such as two wives sharing 1/8; null otherwise. */
+    group: string | null;
     condition: string | null;
     blocked_by: string | null;
     school_rule: string | null;
@@ -73,6 +75,7 @@ export function evidenceNotes(preview: AvailablePreview): Record<string, { order
         proof: {
           labels: {
             rule: heir.rule.text,
+            group: heir.group?.text ?? null,
             condition: heir.condition?.text ?? null,
             blocked_by: heir.blocked_by?.text ?? null,
             school_rule: heir.school_rule?.text ?? null,

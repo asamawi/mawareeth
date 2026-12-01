@@ -1,6 +1,9 @@
 """`present` is the only producer of a PresentedResult. It never calls the engine: the Outcome carries the
 evaluations. Every number is an integer, an exact Fraction or a Decimal, and every number string is Babel's."""
+from fractions import Fraction
+
 import i18n
+from engine import thaw
 from engine.contracts.basis import ResolvedBasis
 from engine.contracts import codes
 from engine.contracts.codes import CONTRACT_VERSIONS
@@ -41,7 +44,39 @@ def _steps(locale, steps):
              'params': {name: _param(param) for name, param in s.params.items()}} for s in steps]
 
 
-def _evidence_heir(locale, a):
+def _groups(table):
+    """person id -> (count, prescribed Fraction) for each heir of a table's shared fixed group."""
+    found = {}
+    rows = [] if table is None else table['rows']
+    index = 0
+    while index < len(rows):
+        row = rows[index]
+        span = row.get('group_span', 1)
+        if span > 1 and row.get('prescribed') is not None and not row['blocked']:
+            members = rows[index:index + span]
+            prescribed = Fraction(row['prescribed']['numerator'], row['prescribed']['denominator'])
+            found.update({m['heir']: (span, prescribed) for m in members if not m['blocked']})
+            index += span
+        else:
+            index += 1
+    return found
+
+
+def _group(fmt, a, groups):
+    """The shared entitlement of a fixed heir in a group: worded and divided here, never by a consumer."""
+    if a.rule not in ('fixed', 'fixed_and_residuary') or a.person not in groups:
+        return None
+    count, prescribed = groups[a.person]
+    if count < 2:
+        return None
+    share = prescribed / count
+    text = i18n.term('proof.group.shared', fmt.locale).format(
+        count=fmt.integer(count), fraction=fmt.fraction(prescribed), share=fmt.fraction(share))
+    return {'count': count, 'fraction': _fraction(fmt, prescribed), 'share': _fraction(fmt, share), 'text': text}
+
+
+def _evidence_heir(fmt, a, groups):
+    locale = fmt.locale
     return {
         'person': a.person,
         'stage': None if a.stage is None else {'step': a.stage.step, 'base': a.stage.base},
@@ -51,14 +86,16 @@ def _evidence_heir(locale, a):
         'school_rule': _optional(locale, 'school_rule', a.school_rule),
         'option': _optional(locale, 'option', a.option),
         'verses': [_label(locale, 'verse', c) for c in a.citations],
+        'group': _group(fmt, a, groups),
     }
 
 
-def _estate_evidence(fmt, order, deceased, inherited, allocations, steps, unallocated):
+def _estate_evidence(fmt, order, deceased, inherited, allocations, steps, unallocated, table):
+    groups = _groups(table)
     return {
         'order': order, 'deceased': deceased,
         'inherited': None if inherited is None else _fraction(fmt, inherited),
-        'heirs': [_evidence_heir(fmt.locale, a) for a in allocations],
+        'heirs': [_evidence_heir(fmt, a, groups) for a in allocations],
         'school_rules': [_label(fmt.locale, 'school_rule', code)
                          for code in sorted({a.school_rule for a in allocations if a.school_rule})],
         'steps': _steps(fmt.locale, steps),
@@ -66,10 +103,21 @@ def _estate_evidence(fmt, order, deceased, inherited, allocations, steps, unallo
     }
 
 
-def _evidence(fmt, result):
-    entries = [_estate_evidence(fmt, 1, None, None, result.allocations, result.steps, result.unallocated)]
+def _estate_table(table, order):
+    """The engine table of the estate of `order`: the single table, or that layer's table."""
+    table = thaw(table)
+    if table is None:
+        return None
+    if 'layers' not in table:
+        return table if order == 1 else None
+    return table['layers'][order - 1]['table'] if order <= len(table['layers']) else None
+
+
+def _evidence(fmt, result, table):
+    entries = [_estate_evidence(fmt, 1, None, None, result.allocations, result.steps, result.unallocated,
+                                _estate_table(table, 1))]
     entries += [_estate_evidence(fmt, layer.order, layer.deceased, layer.inherited, layer.allocations, layer.steps,
-                                 layer.unallocated) for layer in result.layers]
+                                 layer.unallocated, _estate_table(table, layer.order)) for layer in result.layers]
     return entries
 
 
@@ -196,7 +244,7 @@ def present(out, basis, locale, currency):
         if not rows:
             raise PresentationError('no_heirs', 'there is no one to show an answer for')
         shown['rows'] = tuple(rows)
-        shown['evidence'] = tuple(_evidence(fmt, result))
+        shown['evidence'] = tuple(_evidence(fmt, result, table))
         left = unallocated_of(result)
         left_minor = money.of(left) if left > 0 else 0
         if left > 0:

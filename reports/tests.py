@@ -304,6 +304,24 @@ class ReportContentTests(SimpleTestCase):
                     self.assertIn(escape(row['relationship']['translated']['text']), html)
                 self.assertIn('dir="auto"', html)
 
+    def test_the_proof_states_a_shared_group_for_two_wives_and_not_for_one(self):
+        by = {f['title']: f for f in AVAILABLE}
+        two, one = by['Two wives and a son, rounded half up'], by['Hanbali wife and son with an estate']
+        for lang in ('en', 'ar'):
+            with self.subTest(lang), translation.override(lang):
+                body = served(two, lang)
+                group = body['presented']['evidence'][0]['heirs'][0]['group']
+                self.assertEqual((group['count'], group['share']['fraction']), (2, {'numerator': 1, 'denominator': 16}))
+                context = build_context(two['case'], body)
+                heirs = [h for layer in context['evidence'] for h in layer['heirs'] if h['labels']['group']]
+                self.assertEqual([h['labels']['group'] for h in heirs], [group['text']] * 2)
+                from django.utils.html import escape
+                self.assertEqual(render_html(two['case'], body).count(escape(group['text'])), 2)
+        with translation.override('en'):
+            body = served(one)
+            context = build_context(one['case'], body)
+            self.assertEqual([h['labels']['group'] for layer in context['evidence'] for h in layer['heirs']], [None, None])
+
     def test_the_school_line_says_all_four_agree_when_the_case_has_no_school(self):
         fixture = next(f for f in AVAILABLE if f['response'].get('agreement') == 'all')
         self.assertIsNone(fixture['case']['madhab'])

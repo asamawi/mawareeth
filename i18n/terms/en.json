@@ -202,6 +202,15 @@
       "review": "pending",
       "text": "Together with a son of a son"
     },
+    "proof.group.shared": {
+      "placeholders": {
+        "count": "int",
+        "fraction": "fraction",
+        "share": "fraction"
+      },
+      "review": "pending",
+      "text": "{count} heirs share the prescribed {fraction} together: {share} each before any adjustment"
+    },
     "proof.option.muqasama": {
       "placeholders": {},
       "review": "pending",
@@ -335,12 +344,12 @@
     "refusal.invalid_family": {
       "placeholders": {},
       "review": "pending",
-      "text": "This family is not possible (for example two fathers, or a husband for a male deceased), so no shares are shown. Please check the heirs."
+      "text": "These relatives cannot all be present together (for example two fathers, or a husband for a male deceased), so no shares are shown. Changing or removing the relative that does not fit will show the shares."
     },
     "refusal.malikiyya_disputed": {
       "placeholders": {},
       "review": "pending",
-      "text": "Scholars of the Maliki school disagree about this family (the Malikiyya case), so no shares are shown."
+      "text": "For this exact family (a husband, a mother or grandmother, a grandfather, two or more maternal siblings and a paternal brother), Maliki scholars give different answers, so Mawareeth does not choose between them and shows no shares."
     },
     "refusal.manasikhat_unsupported": {
       "placeholders": {},

@@ -1,4 +1,4 @@
-"""PresentedResult v3. Nested values retain the wire shape; readers validate every key.
+"""PresentedResult v5. Nested values retain the wire shape; readers validate every key.
 
 This contract contains display strings, never calculation or localization policy.
 """
@@ -181,6 +181,20 @@ def _table(v, p):
         _single_table(v, p)
 
 
+def _group(v, p, rule):
+    """A shared fixed entitlement: the group's fraction, its count and the exact per-person share."""
+    obj(v, p, ('count', 'fraction', 'share', 'text'))
+    count = integer(v['count'], p + '.count', 2)
+    _fraction(v['fraction'], p + '.fraction')
+    _fraction(v['share'], p + '.share')
+    string(v['text'], p + '.text', True)
+    whole, each = fraction(v['fraction']['fraction'], p + '.fraction'), fraction(v['share']['fraction'], p + '.share')
+    if each * count != whole:
+        fail(p, 'the share times the count must equal the fraction')
+    if rule not in ('fixed', 'fixed_and_residuary'):
+        fail(p, 'only a fixed share can be shared in a group')
+
+
 def _evidence(v, p):
     obj(v, p, ('order', 'deceased', 'inherited', 'heirs', 'school_rules', 'steps', 'unallocated'))
     integer(v['order'], p + '.order', 1, 3)
@@ -190,7 +204,7 @@ def _evidence(v, p):
     heirs = array(v['heirs'], p + '.heirs')
     for i, h in enumerate(heirs):
         q = f'{p}.heirs[{i}]'
-        obj(h, q, ('person', 'stage', 'rule', 'condition', 'blocked_by', 'school_rule', 'option', 'verses'))
+        obj(h, q, ('person', 'stage', 'rule', 'condition', 'blocked_by', 'school_rule', 'option', 'verses', 'group'))
         ident(h['person'], q + '.person')
         if h['stage'] is not None:
             obj(h['stage'], q + '.stage', ('step', 'base'))
@@ -203,6 +217,8 @@ def _evidence(v, p):
                 _label(h[key], q + '.' + key, vocabulary)
             else:
                 nullable(_label, h[key], q + '.' + key, vocabulary)
+        if h['group'] is not None:
+            _group(h['group'], q + '.group', h['rule']['code'])
         for j, verse in enumerate(array(h['verses'], q + '.verses')):
             _label(verse, f'{q}.verses[{j}]', ('quran_4_11', 'quran_4_12', 'quran_4_176'))
     unique([h['person'] for h in heirs], p + '.heirs', 'person')

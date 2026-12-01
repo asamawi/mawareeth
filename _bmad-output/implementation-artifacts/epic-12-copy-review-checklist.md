@@ -8,9 +8,9 @@ To review and edit the text, run `npm run i18n:review-ui` in `web/`. It opens a 
 
 ## Summary
 
-- Active entries: 153. Obsolete: 1. Not built yet: 6. Owner questions: 1.
-- Arabic: owner-reviewed 2, native-reviewed 2, awaiting scholar 35.
-- French: owner-reviewed 3, native-reviewed 3, awaiting scholar 35.
+- Active entries: 154. Obsolete: 1. Not built yet: 6. Owner questions: 1.
+- Arabic: owner-reviewed 2, native-reviewed 2, awaiting scholar 36.
+- French: owner-reviewed 3, native-reviewed 3, awaiting scholar 36.
 - The legal pages (`public:terms`, `public:privacy`) are reviewed section by section in `epic-12-legal-review-checklist.md`. The rows here record the page-level state.
 
 ## Rows by backlog reference
@@ -153,6 +153,7 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 | `catalog:proof.blocked_by` | Proof panels on Full results, the Share preview sheet and the draft PDF | 16 strings; first: Blocked by a full brother | 16 strings; first: محجوب بالأخ الشقيق | 16 strings; first: Exclu par un frère germain | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 | `catalog:proof.option` | Proof panels on Full results, the Share preview sheet and the draft PDF | 3 strings; first: Sharing the estate with the siblings as one more brother | 3 strings; first: المقاسمة مع الإخوة كأخ واحد منهم | 3 strings; first: Partage de la succession avec les frères et sœurs comme un frère de plus | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 | `catalog:proof.step` | Proof panels on Full results, the Share preview sheet and the draft PDF | 5 strings; first: Awl: the base is raised because the fixed shares exceed the estate | 5 strings; first: العول: يُزاد الأصل لأن الفروض زادت عن التركة | 5 strings; first: Awl : la base est augmentée car les parts fixes dépassent la succession | owner: owner-reviewed (2026-11-30)<br>native: native-reviewed (2026-11-30) | owner: owner-reviewed (2026-11-30)<br>native: native-reviewed (2026-11-30) | follow-up: story-12.3 |
+| `catalog:proof.group.shared` | Proof panels on Full results, the Share preview sheet and the draft PDF | {count} heirs share the prescribed {fraction} together: {share} each before any adjustment | يشترك {count} من الورثة في الفرض {fraction}، فلكل واحد منهم {share} قبل أي تعديل | {count} héritiers se partagent la part prescrite de {fraction}, soit {share} chacun avant tout ajustement | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: Deferred Work — Qualified review of the automatic relatives derivation table
 
@@ -240,15 +241,15 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `catalog:refusal` | Refusal reasons on the Share preview, Full results and the draft PDF | 4 strings; first: This family is not possible (for example two fathers, or a husband for a male de… | 4 strings; first: هذه الأسرة غير ممكنة (مثل أكثر من أب واحد، أو زوج لمتوفى ذكر)، فلا تُعرض أنصبة. … | 4 strings; first: Cette famille n'est pas possible (par exemple deux pères, ou un mari pour un déf… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
-| `messages:interview.previewReasons` | Why the Share preview shows no shares (the Maliki sentence reads like a repeat of the School name in Arabic) | 4 strings; first: This family is not possible (for example two fathers, or a husband for a male de… | 4 strings; first: هذه الأسرة غير ممكنة (مثل أكثر من أب واحد، أو زوج لمتوفى ذكر)، فلا تُعرض أنصبة. … | 4 strings; first: Cette famille n'est pas possible (par exemple deux pères, ou un mari pour un déf… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `catalog:refusal` | Refusal reasons on the Share preview, Full results and the draft PDF | 4 strings; first: These relatives cannot all be present together (for example two fathers, or a hu… | 4 strings; first: لا يمكن أن يجتمع هؤلاء الأقارب معًا (مثل أكثر من أب واحد، أو زوج لمتوفى ذكر)، فل… | 4 strings; first: Ces proches ne peuvent pas être tous présents ensemble (par exemple deux pères, … | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `messages:interview.previewReasons` | Why the Share preview shows no shares (the Maliki sentence reads like a repeat of the School name in Arabic) | 4 strings; first: These relatives cannot all be present together (for example two fathers, or a hu… | 4 strings; first: لا يمكن أن يجتمع هؤلاء الأقارب معًا (مثل أكثر من أب واحد، أو زوج لمتوفى ذكر)، فل… | 4 strings; first: Ces proches ne peuvent pas être tous présents ensemble (par exemple deux pères, … | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: Interview & web UI — Have qualified reviewers check the manasikhat matrix
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `catalog:refusal` | Refusal reasons on the Share preview, Full results and the draft PDF | 4 strings; first: This family is not possible (for example two fathers, or a husband for a male de… | 4 strings; first: هذه الأسرة غير ممكنة (مثل أكثر من أب واحد، أو زوج لمتوفى ذكر)، فلا تُعرض أنصبة. … | 4 strings; first: Cette famille n'est pas possible (par exemple deux pères, ou un mari pour un déf… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
-| `messages:interview.previewReasons` | Why the Share preview shows no shares (the Maliki sentence reads like a repeat of the School name in Arabic) | 4 strings; first: This family is not possible (for example two fathers, or a husband for a male de… | 4 strings; first: هذه الأسرة غير ممكنة (مثل أكثر من أب واحد، أو زوج لمتوفى ذكر)، فلا تُعرض أنصبة. … | 4 strings; first: Cette famille n'est pas possible (par exemple deux pères, ou un mari pour un déf… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `catalog:refusal` | Refusal reasons on the Share preview, Full results and the draft PDF | 4 strings; first: These relatives cannot all be present together (for example two fathers, or a hu… | 4 strings; first: لا يمكن أن يجتمع هؤلاء الأقارب معًا (مثل أكثر من أب واحد، أو زوج لمتوفى ذكر)، فل… | 4 strings; first: Ces proches ne peuvent pas être tous présents ensemble (par exemple deux pères, … | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `messages:interview.previewReasons` | Why the Share preview shows no shares (the Maliki sentence reads like a repeat of the School name in Arabic) | 4 strings; first: These relatives cannot all be present together (for example two fathers, or a hu… | 4 strings; first: لا يمكن أن يجتمع هؤلاء الأقارب معًا (مثل أكثر من أب واحد، أو زوج لمتوفى ذكر)، فل… | 4 strings; first: Ces proches ne peuvent pas être tous présents ensemble (par exemple deux pères, … | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: One presented answer (Story 8.6) — Native and fiqh review of the two new catalog keys
 
@@ -476,7 +477,7 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `catalog:refusal` | Refusal reasons on the Share preview, Full results and the draft PDF | 4 strings; first: This family is not possible (for example two fathers, or a husband for a male de… | 4 strings; first: هذه الأسرة غير ممكنة (مثل أكثر من أب واحد، أو زوج لمتوفى ذكر)، فلا تُعرض أنصبة. … | 4 strings; first: Cette famille n'est pas possible (par exemple deux pères, ou un mari pour un déf… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `catalog:refusal` | Refusal reasons on the Share preview, Full results and the draft PDF | 4 strings; first: These relatives cannot all be present together (for example two fathers, or a hu… | 4 strings; first: لا يمكن أن يجتمع هؤلاء الأقارب معًا (مثل أكثر من أب واحد، أو زوج لمتوفى ذكر)، فل… | 4 strings; first: Ces proches ne peuvent pas être tous présents ensemble (par exemple deux pères, … | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 | `catalog:school` | School names and descriptions in every consumer | 10 strings; first: Hanafi | 10 strings; first: الحنفي | 10 strings; first: Hanafite | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: Terms and Locale settings (Story 8.5) — Native review of the new `basis.*` terms

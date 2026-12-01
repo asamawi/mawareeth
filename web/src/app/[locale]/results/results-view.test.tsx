@@ -256,7 +256,7 @@ test("Full results: a partial refusal shows the other schools' shares and leaves
   assert.ok(maliki);
   assert.equal(
     maliki.querySelector("p")?.textContent,
-    "Scholars of the Maliki school disagree about this family (the Malikiyya case), so no shares are shown.",
+    "For this exact family (a husband, a mother or grandmother, a grandfather, two or more maternal siblings and a paternal brother), Maliki scholars give different answers, so Mawareeth does not choose between them and shows no shares.",
   );
   assert.equal(maliki.querySelectorAll("ul > li").length, 0);
 

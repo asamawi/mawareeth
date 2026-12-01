@@ -1515,7 +1515,7 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
                 presented = body['presented']
                 legacy = fixture['response']
                 parse_presented_result(presented)
-                self.assertEqual(presented['version'], 4)
+                self.assertEqual(presented['version'], 5)
                 self.assertEqual(presented['state'], states[body['status']])
                 seen.add(presented['state'])
                 if body['status'] == 'available':
@@ -5054,3 +5054,36 @@ class InterviewLineageTests(InterviewDeathsHelpers, InterviewHelpers, TestCase):
         self.assertEqual(response.status_code, 200, response.content)
         self.assertEqual(response.json()['case']['edges'], [{'kind': 'parent_of', 'from': 'omar', 'to': self.s2}])
         self.assertEqual(self.stored()['edges'], response.json()['case']['edges'])
+
+
+class ProofReviewPacketTests(SimpleTestCase):
+    """Story 12.3: the owner's review packet is generated and drift-checked."""
+
+    def check(self):
+        from io import StringIO
+        from django.core.management import call_command
+        call_command('proof_review_packet', '--check', stdout=StringIO(), stderr=StringIO())
+
+    def test_the_committed_packet_is_up_to_date(self):
+        self.check()
+
+    def test_the_packet_claims_no_sign_off_and_lists_the_required_sections(self):
+        text = (Path(settings.BASE_DIR) / '_bmad-output' / 'implementation-artifacts'
+                / 'epic-12-proof-refusal-review-packet.md').read_text(encoding='utf-8')
+        self.assertIn('**No outside legal or scholarly sign-off is claimed. Only the owner sets owner-reviewed; '
+                      'no test, AI edit or browser test may.**', text)
+        for heading in ('## Proof codes', '## Verses by relationship', '## Grandmother positions', '## Refusals',
+                        '## Kinship and lineage', '## Hints, ambiguity questions and spouse wording',
+                        '## Worked examples', '## Manasikhat', '## Open questions for a qualified scholar'):
+            self.assertIn(heading, text)
+
+    def test_the_check_fails_when_a_term_changes(self):
+        import i18n
+        real = i18n.term
+
+        def changed(key, locale):
+            return real(key, locale) + ' changed' if key == 'refusal.invalid_family' else real(key, locale)
+
+        with mock.patch.object(i18n, 'term', changed), self.assertRaises(SystemExit) as raised:
+            self.check()
+        self.assertEqual(raised.exception.code, 1)

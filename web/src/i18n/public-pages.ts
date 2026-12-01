@@ -58,7 +58,7 @@ export const publicText: Record<Locale, PublicPageText> = {
       "coverage": [
         {
           "title": "المذاهب السنية الأربعة",
-          "body": "الحنفي والمالكي والشافعي والحنبلي."
+          "body": "الحنفي والمالكي والشافعي والحنبلي. المذهب الجعفري غير مدعوم بعد: إذا اخترته تُبيّن مواريث ذلك ولا تعرض أنصبة."
         },
         {
           "title": "الوفيات المتتالية",
@@ -100,7 +100,7 @@ export const publicText: Record<Locale, PublicPageText> = {
         "تتيح لك حفظ الحالات في حساب ومشاركتها برابط أو بالبريد الإلكتروني أو عبر واتساب."
       ],
       "limitsHeading": "ما لا تقدمه مواريث",
-      "limitsBody": "لا تُصدر مواريث فتاوى ولا استشارات قانونية. وإذا اختلفت المذاهب بيّنت مواضع الخلاف وطلبت منك الاختيار، وإذا كانت الأسرة خارج ما يستطيع المحرك الحسم فيه ذكرت ذلك ولم تخمّن.",
+      "limitsBody": "لا تُصدر مواريث فتاوى ولا استشارات قانونية. وإذا اختلفت المذاهب بيّنت مواضع الخلاف وطلبت منك الاختيار، وإذا كانت الأسرة خارج ما يستطيع المحرك الحسم فيه ذكرت ذلك ولم تخمّن. المذهب الجعفري غير مدعوم بعد: إذا اخترته تُبيّن مواريث ذلك ولا تعرض أنصبة.",
       "heading": "من نحن",
       "promiseHeading": "مهمتنا",
       "promiseBody": "نعدكم بتقديم أفضل النتائج لتقسيم التركات بدقة ووضوح وبساطة لا مثيل لها في أي مكان آخر. هدفنا هو أن نقدم للمجتمع أفضل خدمة يستحقها مع الاهتمام باحتياجاته و التجاوب معها.",
@@ -117,7 +117,7 @@ export const publicText: Record<Locale, PublicPageText> = {
         },
         {
           "q": "ما المذاهب المدعومة؟",
-          "a": "المذاهب السنية الأربعة: الحنفي والمالكي والشافعي والحنبلي. إذا اتفقت على نتيجة الأسرة ظهرت نتيجة واحدة، وإذا اختلفت تختار المذهب فتُحسب الأنصبة بقواعده."
+          "a": "المذاهب السنية الأربعة: الحنفي والمالكي والشافعي والحنبلي. إذا اتفقت على نتيجة الأسرة ظهرت نتيجة واحدة، وإذا اختلفت تختار المذهب فتُحسب الأنصبة بقواعده. المذهب الجعفري غير مدعوم بعد: إذا اخترته تُبيّن مواريث ذلك ولا تعرض أنصبة."
         },
         {
           "q": "هل أحتاج إلى حساب؟",
@@ -426,7 +426,7 @@ export const publicText: Record<Locale, PublicPageText> = {
       "coverage": [
         {
           "title": "Four Sunni schools",
-          "body": "Hanafi, Maliki, Shafi'i and Hanbali."
+          "body": "Hanafi, Maliki, Shafi'i and Hanbali. The Ja'fari school is not supported yet: if you choose it, Mawareeth says so and shows no shares."
         },
         {
           "title": "Successive deaths",
@@ -468,7 +468,7 @@ export const publicText: Record<Locale, PublicPageText> = {
         "Lets you save cases to an account and share them by link, email or WhatsApp."
       ],
       "limitsHeading": "What it does not do",
-      "limitsBody": "Mawareeth does not issue fatwas or legal advice. When the schools disagree, it shows how and asks you to choose; when a family is outside what the engine can decide, it says so instead of guessing.",
+      "limitsBody": "Mawareeth does not issue fatwas or legal advice. When the schools disagree, it shows how and asks you to choose; when a family is outside what the engine can decide, it says so instead of guessing. The Ja'fari school is not supported yet: if you choose it, Mawareeth says so and shows no shares.",
       "heading": "About Us",
       "promiseHeading": "Our promise",
       "promiseBody": "We promise to provide the best calculations results with accuracy, clarity and simplicity that is not matched elsewhere. Our goal is to provide to our community the best service they deserve paying attention and responding to their needs.",
@@ -485,7 +485,7 @@ export const publicText: Record<Locale, PublicPageText> = {
         },
         {
           "q": "Which schools of law does it support?",
-          "a": "The four Sunni schools: Hanafi, Maliki, Shafi'i and Hanbali. When they give the same result for a family you see one result; when they differ, you choose the school and the shares follow its rules."
+          "a": "The four Sunni schools: Hanafi, Maliki, Shafi'i and Hanbali. When they give the same result for a family you see one result; when they differ, you choose the school and the shares follow its rules. The Ja'fari school is not supported yet: if you choose it, Mawareeth says so and shows no shares."
         },
         {
           "q": "Do I need an account?",
@@ -794,7 +794,7 @@ export const publicText: Record<Locale, PublicPageText> = {
       "coverage": [
         {
           "title": "Quatre écoles sunnites",
-          "body": "Hanafite, malikite, chaféite et hanbalite."
+          "body": "Hanafite, malikite, chaféite et hanbalite. L'école jafarite n'est pas encore prise en charge : si vous la choisissez, Mawareeth le signale et n'affiche aucune part."
         },
         {
           "title": "Décès successifs",
@@ -836,7 +836,7 @@ export const publicText: Record<Locale, PublicPageText> = {
         "Permet d’enregistrer des dossiers dans un compte et de les partager par lien, e-mail ou WhatsApp."
       ],
       "limitsHeading": "Ce qu’il ne fait pas",
-      "limitsBody": "Mawareeth n’émet ni fatwa ni conseil juridique. Lorsque les écoles divergent, il montre en quoi et vous demande de choisir ; lorsqu’une famille dépasse ce que le moteur peut trancher, il l’indique au lieu de deviner.",
+      "limitsBody": "Mawareeth n’émet ni fatwa ni conseil juridique. Lorsque les écoles divergent, il montre en quoi et vous demande de choisir ; lorsqu’une famille dépasse ce que le moteur peut trancher, il l’indique au lieu de deviner. L'école jafarite n'est pas encore prise en charge : si vous la choisissez, Mawareeth le signale et n'affiche aucune part.",
       "heading": "A propos de nous",
       "promiseHeading": "Notre promesse",
       "promiseBody": "Nous nous engageons à fournir les meilleurs résultats de calcul avec une précision, une clarté et une simplicité qui ne sont égalées nulle part ailleurs. Notre objectif est de fournir à notre communauté le meilleur service qu'elle mérite en prêtant attention et en répondant à ses besoins.",
@@ -853,7 +853,7 @@ export const publicText: Record<Locale, PublicPageText> = {
         },
         {
           "q": "Quelles écoles juridiques sont prises en charge ?",
-          "a": "Les quatre écoles sunnites : hanafite, malikite, chaféite et hanbalite. Lorsqu’elles donnent le même résultat pour une famille, vous voyez un seul résultat ; lorsqu’elles divergent, vous choisissez l’école et les parts suivent ses règles."
+          "a": "Les quatre écoles sunnites : hanafite, malikite, chaféite et hanbalite. Lorsqu’elles donnent le même résultat pour une famille, vous voyez un seul résultat ; lorsqu’elles divergent, vous choisissez l’école et les parts suivent ses règles. L'école jafarite n'est pas encore prise en charge : si vous la choisissez, Mawareeth le signale et n'affiche aucune part."
         },
         {
           "q": "Ai-je besoin d’un compte ?",

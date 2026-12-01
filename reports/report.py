@@ -19,12 +19,14 @@ COMBINATION_RELATIONS = {
     'tabayun': gettext_noop('Coprime'),
     'no_share': gettext_noop('No share'),
 }
-LABEL_KINDS = ('rule', 'condition', 'blocked_by', 'verse', 'school_rule', 'option')
+LABEL_KINDS = ('rule', 'group', 'condition', 'blocked_by', 'verse', 'school_rule', 'option')
 
 
 def _label(entry, kind):
     if kind == 'verse':
         return '; '.join(verse['text'] for verse in entry['verses']) or None
+    if kind == 'group':
+        return None if entry['group'] is None else entry['group']['text']
     label = entry[kind]
     return None if label is None else label['text']
 

@@ -147,6 +147,27 @@
       }
     },
     {
+      "key": "catalog:proof.group.shared",
+      "consumer": "Proof panels on Full results, the Share preview sheet and the draft PDF",
+      "backlog": [
+        "deferred-work.md: Calculation engine & proof — Say in the proof when a fixed share is split"
+      ],
+      "topics": [
+        "proof"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
       "key": "catalog:proof.verse",
       "consumer": "The verse given to a relationship in the proof",
       "backlog": [

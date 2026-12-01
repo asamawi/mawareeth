@@ -441,3 +441,19 @@ for (const locale of ["en", "ar", "fr"] as const) {
     });
   });
 }
+
+test.describe("Story 12.3 shared group line", () => {
+  test("two wives: a wife's proof states the group, the count and each share, from the server's text", async ({ page, api }) => {
+    const title = "Two wives and a son, rounded half up";
+    const fx = fixtureNamed(title);
+    const presented = served.presented[title] as { evidence: { heirs: { group: { text: string } | null }[] }[] };
+    const sentence = presented.evidence[0].heirs[0].group!.text;
+    expect(sentence).toBe("2 heirs share the prescribed 1/8 together: 1/16 each before any adjustment");
+    stubResults(api, { getCase: json(200, { case: fullCase(fx.case) }), getPreview: json(200, { ...fx.response, presented: served.presented[title] }) });
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/en/results/");
+    const region = page.getByRole("region", { name: messages.en.results.table.caption });
+    await region.locator("button[aria-controls]").first().click();
+    await expect(page.locator("[data-proof-group]").first()).toHaveText(sentence);
+  });
+});

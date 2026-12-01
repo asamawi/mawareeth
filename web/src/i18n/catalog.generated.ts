@@ -94,6 +94,7 @@ export type TermKey =
   | "proof.condition.with_sister"
   | "proof.condition.with_son"
   | "proof.condition.with_son_of_son"
+  | "proof.group.shared"
   | "proof.option.muqasama"
   | "proof.option.sixth_of_estate"
   | "proof.option.third_of_remainder"
@@ -211,6 +212,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.condition.with_sister": "مع أخت شقيقة واحدة",
     "proof.condition.with_son": "مع الابن",
     "proof.condition.with_son_of_son": "مع ابن الابن",
+    "proof.group.shared": "يشترك {count} من الورثة في الفرض {fraction}، فلكل واحد منهم {share} قبل أي تعديل",
     "proof.option.muqasama": "المقاسمة مع الإخوة كأخ واحد منهم",
     "proof.option.sixth_of_estate": "سدس التركة كلها",
     "proof.option.third_of_remainder": "ثلث الباقي بعد الفروض",
@@ -237,8 +239,8 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.verse.quran_4_11": "القرآن الكريم، سورة النساء، الآية 11",
     "proof.verse.quran_4_12": "القرآن الكريم، سورة النساء، الآية 12",
     "proof.verse.quran_4_176": "القرآن الكريم، سورة النساء، الآية 176",
-    "refusal.invalid_family": "هذه الأسرة غير ممكنة (مثل أكثر من أب واحد، أو زوج لمتوفى ذكر)، فلا تُعرض أنصبة. يرجى مراجعة الورثة.",
-    "refusal.malikiyya_disputed": "اختلف علماء المذهب المالكي في هذه الحالة (المالكية)، فلا تُعرض أنصبة.",
+    "refusal.invalid_family": "لا يمكن أن يجتمع هؤلاء الأقارب معًا (مثل أكثر من أب واحد، أو زوج لمتوفى ذكر)، فلا تُعرض أنصبة. عند تعديل القريب غير المناسب أو حذفه تظهر الأنصبة.",
+    "refusal.malikiyya_disputed": "في هذه الأسرة بعينها (زوج، وأم أو جدة، وجد، واثنان فأكثر من الإخوة لأم، وأخ لأب) اختلفت أجوبة علماء المالكية، فلا يرجّح مواريث بينها ولا تُعرض أنصبة.",
     "refusal.manasikhat_unsupported": "معاينة الوفيات المتعاقبة غير مدعومة لهذه الحالة. يرجى مراجعة البيانات وطلب مراجعة من مختص في المواريث.",
     "refusal.school_not_supported": "المذهب الجعفري غير مدعوم بعد، فلا تُعرض أنصبة.",
     "relationship.brother": "أخ شقيق",
@@ -327,6 +329,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.condition.with_sister": "Together with one full sister",
     "proof.condition.with_son": "Together with a son",
     "proof.condition.with_son_of_son": "Together with a son of a son",
+    "proof.group.shared": "{count} heirs share the prescribed {fraction} together: {share} each before any adjustment",
     "proof.option.muqasama": "Sharing the estate with the siblings as one more brother",
     "proof.option.sixth_of_estate": "A sixth of the whole estate",
     "proof.option.third_of_remainder": "A third of what is left after the fixed shares",
@@ -353,8 +356,8 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.verse.quran_4_11": "Quran 4:11 (An-Nisa)",
     "proof.verse.quran_4_12": "Quran 4:12 (An-Nisa)",
     "proof.verse.quran_4_176": "Quran 4:176 (An-Nisa)",
-    "refusal.invalid_family": "This family is not possible (for example two fathers, or a husband for a male deceased), so no shares are shown. Please check the heirs.",
-    "refusal.malikiyya_disputed": "Scholars of the Maliki school disagree about this family (the Malikiyya case), so no shares are shown.",
+    "refusal.invalid_family": "These relatives cannot all be present together (for example two fathers, or a husband for a male deceased), so no shares are shown. Changing or removing the relative that does not fit will show the shares.",
+    "refusal.malikiyya_disputed": "For this exact family (a husband, a mother or grandmother, a grandfather, two or more maternal siblings and a paternal brother), Maliki scholars give different answers, so Mawareeth does not choose between them and shows no shares.",
     "refusal.manasikhat_unsupported": "A preview for successive deaths is not supported for this case. Check the details and seek a qualified inheritance review.",
     "refusal.school_not_supported": "The Jafari school is not supported yet, so no shares are shown.",
     "relationship.brother": "Full brother",
@@ -443,6 +446,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.condition.with_sister": "Avec une seule sœur germaine",
     "proof.condition.with_son": "Avec un fils",
     "proof.condition.with_son_of_son": "Avec un fils de fils",
+    "proof.group.shared": "{count} héritiers se partagent la part prescrite de {fraction}, soit {share} chacun avant tout ajustement",
     "proof.option.muqasama": "Partage de la succession avec les frères et sœurs comme un frère de plus",
     "proof.option.sixth_of_estate": "Un sixième de toute la succession",
     "proof.option.third_of_remainder": "Le tiers de ce qui reste après les parts fixes",
@@ -469,8 +473,8 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.verse.quran_4_11": "Coran 4:11 (An-Nisa)",
     "proof.verse.quran_4_12": "Coran 4:12 (An-Nisa)",
     "proof.verse.quran_4_176": "Coran 4:176 (An-Nisa)",
-    "refusal.invalid_family": "Cette famille n'est pas possible (par exemple deux pères, ou un mari pour un défunt de sexe masculin), aucune part n'est donc affichée. Vérifiez les héritiers.",
-    "refusal.malikiyya_disputed": "Les savants de l'école malikite divergent sur cette famille (le cas de la Malikiyya), aucune part n'est donc affichée.",
+    "refusal.invalid_family": "Ces proches ne peuvent pas être tous présents ensemble (par exemple deux pères, ou un mari pour un défunt de sexe masculin) ; aucune part n'est donc affichée. Modifiez ou retirez le proche qui ne convient pas pour voir les parts.",
+    "refusal.malikiyya_disputed": "Pour cette famille précise (un mari, une mère ou grand-mère, un grand-père, au moins deux frères ou sœurs utérins et un frère consanguin), les savants malikites donnent des réponses différentes ; Mawareeth ne tranche pas et n'affiche aucune part.",
     "refusal.manasikhat_unsupported": "L'aperçu des décès successifs n'est pas pris en charge pour ce cas. Vérifiez les informations et demandez un examen par une personne qualifiée en successions.",
     "refusal.school_not_supported": "L'école jafarite n'est pas encore prise en charge, aucune part n'est donc affichée.",
     "relationship.brother": "Frère germain",
@@ -561,6 +565,7 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "proof.condition.with_sister": {},
   "proof.condition.with_son": {},
   "proof.condition.with_son_of_son": {},
+  "proof.group.shared": { "count": "int", "fraction": "fraction", "share": "fraction" },
   "proof.option.muqasama": {},
   "proof.option.sixth_of_estate": {},
   "proof.option.third_of_remainder": {},

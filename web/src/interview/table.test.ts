@@ -242,3 +242,16 @@ test("layered rows distinguish unallocated people and annotate separated prescri
   assert.deepEqual(view.rows[2].cells[0].members, ["unallocated", "__proto__"]);
   assert.equal(view.rows[2].cells[0].covered, true);
 });
+
+test("evidenceNotes passes the server's group sentence through and leaves a lone heir without one", () => {
+  const two = available("Two wives and a son, rounded half up");
+  const notes = evidenceNotes(two);
+  const wives = two.presented.evidence[0].heirs.filter((h) => h.group !== null);
+  assert.equal(wives.length, 2);
+  for (const wife of wives) {
+    assert.equal(wife.group?.text, "2 heirs share the prescribed 1/8 together: 1/16 each before any adjustment");
+    assert.equal(notes[wife.person][0].proof.labels.group, wife.group?.text);
+  }
+  const lone = available("Hanbali wife and son with an estate");
+  for (const list of Object.values(evidenceNotes(lone))) assert.equal(list[0].proof.labels.group, null);
+});
