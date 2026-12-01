@@ -187,18 +187,9 @@ test("terms and privacy meta descriptions are corrected in every language", asyn
   }
 });
 
-test("the landing coverage, the FAQ schools answer and the about limits all say the Ja'fari school is not supported yet", () => {
-  const sentences: Record<string, string> = {
-    en: "The Ja'fari school is not supported yet: if you choose it, Mawareeth says so and shows no shares.",
-    ar: "المذهب الجعفري غير مدعوم بعد: إذا اخترته تُبيّن مواريث ذلك ولا تعرض أنصبة.",
-    fr: "L'école jafarite n'est pas encore prise en charge : si vous la choisissez, Mawareeth le signale et n'affiche aucune part.",
-  };
+test("no public page mentions the Ja'fari school", () => {
+  const jafari = /ja.?fari|jafarite|جعفري/i;
   for (const locale of locales) {
-    const text = publicText[locale];
-    const sunni = text.landing.coverage[0];
-    assert.ok(sunni.body.endsWith(sentences[locale]), `${locale} coverage`);
-    assert.ok(text.about.limitsBody.endsWith(sentences[locale]), `${locale} about`);
-    const answers = JSON.stringify(text.faq);
-    assert.ok(answers.includes(sentences[locale]), `${locale} faq`);
+    assert.doesNotMatch(JSON.stringify(publicText[locale]), jafari, locale);
   }
 });
