@@ -688,6 +688,7 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-12-1-replace-outdated-legal-claims-and-record-legacy-retirement-decisions.md`
   summary: The surviving Django legacy pages (index, detail, forms, deletes, profile, error) are served without a Content-Security-Policy, and they still load Bootstrap, jQuery, Popper and Font Awesome from CDNs.
   evidence: `mawareeth/web_headers.py` sets the CSP for the exported pages only. The new `calc/templates/calc/moved.html` is standalone (no scripts, no CDN assets) so it does not widen this gap.
+  resolution: Resolved by `_bmad-output/implementation-artifacts/spec-deferred-12-1-legacy-pages-csp-and-local-assets.md` (assets vendored under `calc/static/calc/vendor/`, `LegacyPageCSPMiddleware` adds a same-origin CSP).
 - source_spec: `_bmad-output/implementation-artifacts/spec-12-1-replace-outdated-legal-claims-and-record-legacy-retirement-decisions.md`
   summary: The `locale/*/LC_MESSAGES/django.po` files still hold old "webste" msgids (the retired Django privacy text: "Provide, operate, and maintain our webste" and similar). No template uses them any more. The spec forbade changing existing msgstr, so they were left; remove them with the next catalog clean-up.
   evidence: `git grep -n -i webste -- locale`.
@@ -720,3 +721,7 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-12-6-give-the-owner-a-repeatable-five-heir-usability-test.md`
   summary: Four owner confirmations are open, not yet recorded: (1) the fixture family; (2) the start and stop boundaries and the counting rules; (3) the median scoring method; (4) native review of the Arabic protocol. The Arabic protocol `metrics/usability/protocol.ar.md` is AI-drafted and needs native and owner review.
   evidence: `metrics/usability/README.md` is marked "Status: draft — awaiting owner review". No participant has been tested and SM-1 has not been measured.
+
+- source_spec: none
+  summary: Epic 12 deferred small cleanups bundle — remove the unused "webste" msgids (12.1), add an automated browser test for `web/scripts/review-ui.html` (12.2), and make the Daily counts admin strings translatable (12.5).
+  evidence: Split on 2026-12-02 from the Epic 12 deferred-work build so the legacy-page CSP and local assets change ships as its own spec; this bundle is built next as a separate spec.

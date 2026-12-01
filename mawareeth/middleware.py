@@ -9,6 +9,7 @@ from django.middleware.security import SecurityMiddleware
 from django.urls import NoReverseMatch, reverse
 
 from mawareeth import ops_views
+from mawareeth.web_headers import LEGACY_CSP
 
 HEALTH_VIEWS = {
     "/health/live/": ops_views.live,
@@ -193,3 +194,40 @@ class FoundationOutcomeMiddleware:
             foundation_logger.log(logging.WARNING if outcome in {"busy", "error", "unavailable"} else logging.INFO,
                 "foundation route=%s method=%s status=%d outcome=%s latency_ms=%d bucket=%s",
                 *fields.values(), extra=fields)
+
+
+class LegacyPageCSPMiddleware:
+    """Give every Django-rendered HTML page a strict same-origin Content-Security-Policy.
+
+    Admin pages (`/<lang>/admin/`) are out of scope, and a response that already carries
+    a CSP keeps it. Non-HTML responses (JSON, redirects) get nothing.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+        self._admin_prefixes = None
+
+    def admin_prefixes(self):
+        if self._admin_prefixes is None:
+            from django.utils import translation
+            prefixes = []
+            for code, _name in settings.LANGUAGES:
+                with translation.override(code):
+                    try:
+                        prefixes.append(reverse("admin:index"))
+                    except NoReverseMatch:
+                        pass
+            if not prefixes:
+                return ("/admin/",)  # not cached: the URLconf may not be loaded yet
+            self._admin_prefixes = tuple(prefixes) + tuple(f"/{code}/admin/" for code, _ in settings.LANGUAGES)
+        return self._admin_prefixes
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        # Redirects carry Django's default text/html type but render nothing.
+        if (not 300 <= response.status_code < 400
+                and response.get("Content-Type", "").startswith("text/html")
+                and "Content-Security-Policy" not in response
+                and not request.path_info.startswith(self.admin_prefixes())):
+            response["Content-Security-Policy"] = LEGACY_CSP
+        return response
