@@ -16,6 +16,7 @@ import {
   parseCase,
   hasUnsavedChanges,
   savedBehind,
+  hasEntries,
   parseHeirOptions,
   parsePreview,
   parseQuestions,
@@ -1141,6 +1142,15 @@ test("hasUnsavedChanges and savedBehind follow the revision, never-saved content
   assert.equal(savedBehind(read({ revision: 3 })), false);
   assert.equal(savedBehind(read(null)), false);
   assert.equal(savedBehind(read()), false);
+});
+
+test("hasEntries is false only for a case with nothing to discard", () => {
+  const read = (extra: object = {}) => parseCase({ case: { id: "c", started_at: "now", revision: 1, deceased: null, heirs: [], ...extra } });
+  assert.equal(hasEntries(read()), false);
+  assert.equal(hasEntries(read({ saved: null })), false);
+  assert.equal(hasEntries(read({ madhab: "hanafi" })), true);
+  assert.equal(hasEntries(read({ deceased: { gender: "male", estate: null } })), true);
+  assert.equal(hasEntries(read({ saved: { revision: 1 } })), true);
 });
 
 test("a mixed-reason all-refused envelope reads as unavailable with every presented refusal", async () => {

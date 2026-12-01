@@ -157,6 +157,12 @@ export function savedBehind(value: Case | null): boolean {
   return !!value && !!value.saved && value.saved.revision !== value.revision;
 }
 
+/** Whether starting over would discard anything: a Madhab, the deceased, an heir, a later death or a Saved link. */
+export function hasEntries(value: Case | null): boolean {
+  if (!value) return false;
+  return value.madhab !== null || value.deceased !== null || value.heirs.length > 0 || value.deaths.length > 0 || !!value.saved;
+}
+
 /** Whether leaving this working copy could lose changes; true when the state cannot be read. */
 export function hasUnsavedChanges(value: Case | null): boolean {
   if (!value) return false;
