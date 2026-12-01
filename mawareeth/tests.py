@@ -2,6 +2,7 @@ import importlib.util
 import json
 import os
 import re
+import subprocess
 import time
 import unittest
 from pathlib import Path
@@ -75,14 +76,27 @@ class ProductionSettingsTests(SimpleTestCase):
         base = (PROJECT_ROOT / "VERSION").read_text(encoding="utf-8").strip()
         self.assertRegex(base, r"^\d+\.\d+$")
         for extra_env in ({}, {"APP_VERSION": ""}):
-            with self.subTest(extra_env=extra_env):
+            with self.subTest(extra_env=extra_env), patch("subprocess.run", side_effect=FileNotFoundError):
                 settings_module = load_settings_module(extra_env)
                 self.assertEqual(settings_module.APP_VERSION, f"{base}.0-dev")
                 self.assertEqual(settings_module.RELEASE_VERSION, f"{base}.0-dev")
 
+    def test_dev_version_continues_after_the_latest_release_tag(self):
+        base = (PROJECT_ROOT / "VERSION").read_text(encoding="utf-8").strip()
+        tags = "".join(f"v{base}.{patch}\n" for patch in ("9", "15", "14", "16-rc1", "x"))
+        with patch("subprocess.run", return_value=Mock(stdout=tags)) as run:
+            settings_module = load_settings_module({})
+        self.assertEqual(settings_module.APP_VERSION, f"{base}.16-dev")
+        self.assertEqual(run.call_args.args[0], ["git", "tag", "--merged", "HEAD", "--list", f"v{base}.*"])
+        for failure in (FileNotFoundError(), subprocess.CalledProcessError(128, "git"), subprocess.TimeoutExpired("git", 5)):
+            with self.subTest(failure=failure), patch("subprocess.run", side_effect=failure):
+                self.assertEqual(load_settings_module({}).APP_VERSION, f"{base}.0-dev")
+        with patch("subprocess.run", return_value=Mock(stdout="")):
+            self.assertEqual(load_settings_module({}).APP_VERSION, f"{base}.0-dev")
+
     def test_blank_app_version_counts_as_unset(self):
         settings_module = load_settings_module({"APP_VERSION": "   "})
-        self.assertTrue(settings_module.APP_VERSION.endswith(".0-dev"))
+        self.assertRegex(settings_module.APP_VERSION, r"^\d+\.\d+\.\d+-dev$")
 
     def test_committed_version_file_is_exactly_what_publishing_accepts(self):
         # Matches deploy/version.sh, so a bad edit fails before it reaches master.

@@ -1,5 +1,6 @@
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 from urllib.parse import urlparse
@@ -16,6 +17,21 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Application version (major.minor.patch). The publish workflow derives it and
 # bakes it into the image; see "Release version numbers" in deploy/README.md.
+def _dev_patch(base):
+    """The patch after the highest v<base>.N release tag in this checkout's history, or 0
+    when there is no git, no history, or no such tag (as in the image, which has no .git)."""
+    try:
+        tags = subprocess.run(
+            ["git", "tag", "--merged", "HEAD", "--list", f"v{base}.*"],
+            cwd=BASE_DIR, capture_output=True, text=True, timeout=5, check=True,
+        ).stdout.split()
+    except (OSError, subprocess.SubprocessError):
+        return 0
+    pattern = rf"v{re.escape(base)}\.(0|[1-9][0-9]*)"
+    patches = [int(match.group(1)) for tag in tags if (match := re.fullmatch(pattern, tag))]
+    return max(patches) + 1 if patches else 0
+
+
 def _app_version():
     version = config("APP_VERSION", default="").strip()
     if version:
@@ -26,7 +42,7 @@ def _app_version():
         raise ImproperlyConfigured("The VERSION file is required when APP_VERSION is not set.") from error
     if not re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", base):
         raise ImproperlyConfigured("The VERSION file must contain major.minor.")
-    return f"{base}.0-dev"
+    return f"{base}.{_dev_patch(base)}-dev"
 
 
 APP_VERSION = _app_version()
