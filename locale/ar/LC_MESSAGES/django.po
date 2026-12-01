@@ -1226,7 +1226,7 @@ msgid ""
 "including for customer service, to provide you with updates and other "
 "information relating to the webste, and for marketing and promotional purposes"
 msgstr ""
-"الاتصال بكم, مباشرة او من خلال احد شركائنا, و تشمل خدمة العميل, لتزويدكم "
+"الاتصال بكم, مباشرة او من خلال احد شركائنا, و تشمل خدمة العملاء, لتزويدكم "
 "بالتحديثات و المعلومات المتعلقة بالموقع, و لأهداف تسويقية و دعائية"
 
 #: .\calc\templates\calc\privacy.html:39

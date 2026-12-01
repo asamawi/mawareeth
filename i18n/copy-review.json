@@ -15,12 +15,24 @@
       "follow_up": "story-12.3",
       "review": {
         "ar": {
-          "owner": "awaiting-scholar",
-          "native": "pending"
+          "owner": "owner-reviewed",
+          "native": "native-reviewed",
+          "native_by": "Ahmad Samawi",
+          "native_on": "2026-11-30",
+          "native_sha": "3c9496c05fd511f7c9f274bfac319aaed248157ead1ddc993cdb61f869aa00a5",
+          "by": "owner",
+          "on": "2026-11-30",
+          "sha": "3c9496c05fd511f7c9f274bfac319aaed248157ead1ddc993cdb61f869aa00a5"
         },
         "fr": {
-          "owner": "awaiting-scholar",
-          "native": "pending"
+          "owner": "owner-reviewed",
+          "native": "native-reviewed",
+          "native_by": "Ahmad Samawi",
+          "native_on": "2026-11-30",
+          "native_sha": "dc53c0509433fb68f6bf4d940586728c994c434375a00370d06381e6fb6782ed",
+          "by": "owner",
+          "on": "2026-11-30",
+          "sha": "dc53c0509433fb68f6bf4d940586728c994c434375a00370d06381e6fb6782ed"
         }
       }
     },
@@ -38,12 +50,18 @@
       "follow_up": "story-12.3",
       "review": {
         "ar": {
-          "owner": "awaiting-scholar",
+          "owner": "pending",
           "native": "pending"
         },
         "fr": {
-          "owner": "awaiting-scholar",
-          "native": "pending"
+          "owner": "owner-reviewed",
+          "native": "native-reviewed",
+          "native_by": "Ahmad Samawi",
+          "native_on": "2026-11-30",
+          "native_sha": "8eaa7d3744017ef5f2ea852461a340130277805512b26c9eadec566bcdcb1a52",
+          "by": "owner",
+          "on": "2026-11-30",
+          "sha": "8eaa7d3744017ef5f2ea852461a340130277805512b26c9eadec566bcdcb1a52"
         }
       }
     },
@@ -107,12 +125,24 @@
       "follow_up": "story-12.3",
       "review": {
         "ar": {
-          "owner": "awaiting-scholar",
-          "native": "pending"
+          "owner": "owner-reviewed",
+          "native": "native-reviewed",
+          "native_by": "Ahmad Samawi",
+          "native_on": "2026-11-30",
+          "native_sha": "da0981a52ba42c0ef890fe9b75155c774fb0aeee117a9f9b7ba268a0e6c3aeba",
+          "by": "owner",
+          "on": "2026-11-30",
+          "sha": "da0981a52ba42c0ef890fe9b75155c774fb0aeee117a9f9b7ba268a0e6c3aeba"
         },
         "fr": {
-          "owner": "awaiting-scholar",
-          "native": "pending"
+          "owner": "owner-reviewed",
+          "native": "native-reviewed",
+          "native_by": "Ahmad Samawi",
+          "native_on": "2026-11-30",
+          "native_sha": "f56fda8e0607deb2eef28e0770dd2e67c644f288183d85777e502e879efb5ed3",
+          "by": "owner",
+          "on": "2026-11-30",
+          "sha": "f56fda8e0607deb2eef28e0770dd2e67c644f288183d85777e502e879efb5ed3"
         }
       }
     },
