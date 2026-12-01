@@ -714,3 +714,9 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-12-5-expose-daily-counts-and-document-metric-interpretation.md`
   summary: The Daily counts admin strings ("No recorded events for this selection.", "Total events in this selection: N") are English-only and not translatable. They are owner-only, so no `.po` change was made.
   evidence: `metrics/templates/admin/metrics/dailycount/change_list.html`.
+
+## Story 12.6
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-12-6-give-the-owner-a-repeatable-five-heir-usability-test.md`
+  summary: Four owner confirmations are open, not yet recorded: (1) the fixture family; (2) the start and stop boundaries and the counting rules; (3) the median scoring method; (4) native review of the Arabic protocol. The Arabic protocol `metrics/usability/protocol.ar.md` is AI-drafted and needs native and owner review.
+  evidence: `metrics/usability/README.md` is marked "Status: draft — awaiting owner review". No participant has been tested and SM-1 has not been measured.

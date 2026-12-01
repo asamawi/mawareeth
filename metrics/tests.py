@@ -11,7 +11,7 @@ from django.conf import settings
 from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 from django.db import OperationalError, connection
 from django.test import RequestFactory, SimpleTestCase, TestCase, TransactionTestCase
 from django.urls import reverse
@@ -367,3 +367,168 @@ class DictionaryTests(SimpleTestCase):
     def test_required_phrases_are_present(self):
         for phrase in ('baseline unavailable', 'not unique people', 'open, not yet recorded'):
             self.assertIn(phrase, self.text)
+
+
+USABILITY_DIR = METRICS_DIR / 'usability'
+SHEET_COLUMNS = ('pack_version,release,session_date,participant_code,script_language,device,input_method,'
+                 'attempt_status,assisted,assistance_count,action_count,elapsed_seconds,undo_count,'
+                 'refused_or_error_count,deviations,notes')
+REQUIRED_LABELS = {
+    'en': ['Male', 'Save and continue', 'Add relatives', 'Start over', 'Yes, start over', 'Share preview',
+           'Same result in all four Sunni schools', 'Undo', 'Wife', 'Mother', 'Father', 'Son', 'Daughter'],
+    'ar': ['ذكر', 'حفظ ومتابعة', 'إضافة أقارب', 'البدء من جديد', 'نعم، ابدأ من جديد', 'معاينة الأنصبة',
+           'النتيجة نفسها في المذاهب السنية الأربعة', 'تراجع', 'زوجة', 'أم', 'أب', 'ابن', 'بنت'],
+}
+
+
+class UsabilityPackTests(SimpleTestCase):
+    def protocol(self, lang):
+        return (USABILITY_DIR / f'protocol.{lang}.md').read_text(encoding='utf-8')
+
+    def test_protocols_have_identical_ordered_ids_and_pack_version(self):
+        ids = {lang: re.findall(r'^## (\[U\d\])', self.protocol(lang), re.MULTILINE) for lang in ('en', 'ar')}
+        self.assertEqual(ids['en'], [f'[U{n}]' for n in range(1, 10)])
+        self.assertEqual(ids['ar'], ids['en'])
+        for lang in ('en', 'ar'):
+            self.assertIn('Pack version: 1', self.protocol(lang))
+        for name in ('README.md',):
+            self.assertIn('Pack version: 1', (USABILITY_DIR / name).read_text(encoding='utf-8'))
+
+    def test_ui_labels_exist_in_the_app_catalogues(self):
+        source = ''
+        for name in ('messages.ts', 'catalog.generated.ts'):
+            source += (Path(settings.BASE_DIR) / 'web/src/i18n' / name).read_text(encoding='utf-8')
+        for lang in ('en', 'ar'):
+            text = self.protocol(lang)
+            labels = re.findall(r'`([^`]+)`', text.split('## UI labels', 1)[1])
+            for label in labels:
+                with self.subTest(lang=lang, label=label):
+                    self.assertIn(f'"{label}"', source)
+            for label in REQUIRED_LABELS[lang]:
+                with self.subTest(lang=lang, required=label):
+                    self.assertIn(label, labels)
+
+    def test_sheet_header_matches_and_has_no_rows(self):
+        lines = (USABILITY_DIR / 'recording-sheet.csv').read_text(encoding='utf-8').splitlines()
+        self.assertEqual(lines, [SHEET_COLUMNS])
+
+    def test_readme_states_the_honest_status(self):
+        text = (USABILITY_DIR / 'README.md').read_text(encoding='utf-8')
+        self.assertTrue(text.split('\n', 4)[2:4] and 'Status: draft — awaiting owner review' in text)
+        self.assertIn('awaiting owner review', text)
+        self.assertIn('open, not yet recorded', text)
+        self.assertNotIn('owner-reviewed', text)
+
+
+class UsabilitySummaryTests(SimpleTestCase):
+    def run_summary(self, rows, header=SHEET_COLUMNS):
+        import os
+        import tempfile
+        with tempfile.NamedTemporaryFile('w', suffix='.csv', delete=False, encoding='utf-8', newline='') as handle:
+            handle.write(header + '\n' + ''.join(row + '\n' for row in rows))
+        try:
+            out = StringIO()
+            call_command('usability_summary', handle.name, stdout=out)
+            return out.getvalue()
+        finally:
+            os.unlink(handle.name)
+
+    @staticmethod
+    def row(code, status='completed', assisted='no', actions=5, seconds=100, version='1', lang='en', count=None):
+        if count is None:
+            count = 1 if assisted == 'yes' else 0
+        return f'{version},r1,2026-12-02,{code},{lang},phone,touch,{status},{assisted},{count},{actions},{seconds},0,0,,'
+
+    def test_mixed_sheet_keeps_every_attempt_in_order(self):
+        out = self.run_summary([
+            self.row('P01', seconds=100, actions=5), self.row('P02', seconds=120, actions=5),
+            self.row('P03', seconds=140, actions=6), self.row('P04', seconds=160, actions=5),
+            self.row('P05', assisted='yes', seconds=400, actions=9),
+            self.row('P06', status='unfinished', seconds=600, actions=12)])
+        positions = [out.index(f'P0{n}') for n in range(1, 7)]
+        self.assertEqual(positions, sorted(positions))
+        self.assertIn('  n: 6', out)
+        self.assertIn('  completed: 5', out)
+        self.assertIn('  completed unassisted: 4', out)
+        self.assertIn('  unfinished: 1', out)
+        self.assertIn('completed median elapsed_seconds: 140', out)
+        self.assertIn('completed median action_count: 5', out)
+        self.assertIn('unassisted median elapsed_seconds: 130', out)
+        self.assertIn('completed with 5 or fewer actions: 3', out)
+        self.assertIn('completed median under 180 s: yes', out)
+        self.assertNotIn('Fewer than 5', out)
+        self.assertTrue(out.rstrip().endswith(
+            'Small moderated sample: not a statistical result and not a production baseline.'))
+
+    def test_fewer_than_five_completed_warns(self):
+        out = self.run_summary([self.row('P01'), self.row('P02'), self.row('P03')])
+        self.assertIn('Fewer than 5 participants completed: SM-1 cannot be assessed.', out)
+
+    def test_empty_sheet_says_so_without_a_verdict(self):
+        out = self.run_summary([])
+        self.assertIn('No attempts recorded.', out)
+        self.assertNotIn('median', out)
+        self.assertNotIn('under 180', out)
+
+    def test_bad_rows_name_row_and_column(self):
+        with self.assertRaisesMessage(CommandError, 'Row 2, column elapsed_seconds'):
+            self.run_summary([self.row('P01', seconds='abc')])
+        with self.assertRaisesMessage(CommandError, 'Row 3, column attempt_status'):
+            self.run_summary([self.row('P01'), self.row('P02', status='done')])
+
+    def test_wrong_header_lists_expected_columns(self):
+        with self.assertRaisesMessage(CommandError, SHEET_COLUMNS):
+            self.run_summary([], header=SHEET_COLUMNS.replace('notes', 'comments'))
+
+    def test_versions_are_summarised_separately(self):
+        out = self.run_summary([self.row('P01', seconds=100), self.row('P02', seconds=300, version='2')])
+        self.assertIn('Pack version 1', out)
+        self.assertIn('Pack version 2', out)
+        self.assertEqual(out.count('  n: 1'), 2)
+        self.assertIn('completed median elapsed_seconds: 100', out)
+        self.assertIn('completed median elapsed_seconds: 300', out)
+
+    def test_median_of_exactly_180_is_not_under(self):
+        out = self.run_summary([self.row('P01', seconds=180)])
+        self.assertIn('completed median under 180 s: no', out)
+
+    def test_unfinished_only_sheet_lists_attempts_and_prints_na(self):
+        out = self.run_summary([self.row('P01', status='unfinished', seconds=600),
+                                '1,r1,2026-12-02,P02,en,phone,touch,unfinished,no,0,,,0,0,,'])
+        self.assertIn('P01', out)
+        self.assertIn('P02', out)
+        self.assertIn('  unfinished: 2', out)
+        self.assertIn('completed median elapsed_seconds: n/a', out)
+        self.assertIn('completed median under 180 s: n/a', out)
+
+    def test_shipped_sheet_runs_straight_through(self):
+        out = StringIO()
+        call_command('usability_summary', str(USABILITY_DIR / 'recording-sheet.csv'), stdout=out)
+        self.assertIn('No attempts recorded.', out.getvalue())
+
+    def test_arabic_row_is_accepted_and_listed(self):
+        out = self.run_summary([self.row('P09', lang='ar')])
+        self.assertIn('P09 ar completed', out)
+
+    def test_unclosed_quote_is_an_error(self):
+        with self.assertRaisesMessage(CommandError, 'Line'):
+            self.run_summary([self.row('P01').replace(',,', ',"open,', 1), self.row('P02')])
+
+    def test_assisted_must_match_assistance_count(self):
+        with self.assertRaisesMessage(CommandError, 'Row 2, column assisted'):
+            self.run_summary([self.row('P01', assisted='no', count=2)])
+        with self.assertRaisesMessage(CommandError, 'Row 2, column assisted'):
+            self.run_summary([self.row('P01', assisted='yes', count=0)])
+
+    def test_blank_participant_code_is_an_error(self):
+        with self.assertRaisesMessage(CommandError, 'Row 2, column participant_code'):
+            self.run_summary([self.row('')])
+
+    def test_completed_over_ten_minutes_is_an_error(self):
+        with self.assertRaisesMessage(CommandError, 'Row 2, column elapsed_seconds'):
+            self.run_summary([self.row('P01', seconds=601)])
+
+    def test_repeat_attempts_by_one_participant_still_warn(self):
+        out = self.run_summary([self.row('P01') for _ in range(5)])
+        self.assertIn('  completed: 5', out)
+        self.assertIn('Fewer than 5 participants completed: SM-1 cannot be assessed.', out)

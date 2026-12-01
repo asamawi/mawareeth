@@ -45,7 +45,7 @@ Counting began with the Story 12.4 release, inside wave 1. There is no pre-relea
 
 ## 4. SM-1
 
-SM-1 is measured only by Story 12.6's moderated FR-45 protocol, never inferred from page views or these counts.
+SM-1 is measured only by Story 12.6's moderated FR-45 protocol, never inferred from page views or these counts. The pack and its owner guide are in `metrics/usability/README.md`.
 
 ## 5. SM-3 to SM-6
 
