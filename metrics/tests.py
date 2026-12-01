@@ -8,10 +8,15 @@ from pathlib import Path
 from unittest import mock, skipUnless
 
 from django.conf import settings
+from django.contrib import admin
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from django.core.management import call_command
 from django.db import OperationalError, connection
-from django.test import RequestFactory, SimpleTestCase, TransactionTestCase
+from django.test import RequestFactory, SimpleTestCase, TestCase, TransactionTestCase
+from django.urls import reverse
 
+from metrics.admin import DailyCountAdmin
 from metrics import events, record as record_module
 from metrics.countries import ISO_COUNTRIES
 from metrics.models import CaseMarker, DailyCount
@@ -241,3 +246,124 @@ class PurgeMarkersTests(TransactionTestCase):
         self.assertEqual(list(CaseMarker.objects.values_list('case_id', flat=True)), [fresh])
         self.assertEqual(DailyCount.objects.count(), 1)
         self.assertNotIn(str(old), out.getvalue())
+
+
+class MeasurementAdminTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        User = get_user_model()
+        cls.owner = User.objects.create_superuser('owner', 'o@example.com', 'pw')
+        cls.staff = User.objects.create_user('staff', 's@example.com', 'pw', is_staff=True)
+        cls.staff.user_permissions.add(Permission.objects.get(codename='view_dailycount'))
+        cls.day = date(2026, 12, 1)
+        DailyCount.objects.create(day=cls.day, event='case_started', locale='ar', country='unknown', count=4)
+        DailyCount.objects.create(day=cls.day, event='case_started', locale='en', country='unknown', count=3)
+        DailyCount.objects.create(day=cls.day, event='pdf_downloaded', locale='ar', country='unknown', count=2)
+        cls.url = reverse('admin:metrics_dailycount_changelist')
+
+    def test_owner_sees_rows_and_total(self):
+        self.client.force_login(self.owner)
+        response = self.client.get(self.url, secure=True)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Total events in this selection: 9')
+        self.assertContains(response, 'column-event')
+        self.assertContains(response, 'column-count')
+        self.assertContains(response, 'case_started')
+        self.assertContains(response, 'field-event">pdf_downloaded')
+        self.assertNotContains(response, 'No recorded events')
+
+    def test_filter_limits_rows_and_total(self):
+        self.client.force_login(self.owner)
+        response = self.client.get(self.url, {'event': 'case_started', 'locale': 'ar'}, secure=True)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Total events in this selection: 4')
+        self.assertContains(response, 'column-event')
+        self.assertContains(response, 'case_started')
+        self.assertNotContains(response, 'field-event">pdf_downloaded')
+
+    def test_empty_selection_has_no_total(self):
+        self.client.force_login(self.owner)
+        response = self.client.get(self.url, {'day__gte': '2020-01-01', 'day__lt': '2020-01-02'}, secure=True)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'No recorded events for this selection.')
+        self.assertNotContains(response, 'Total events')
+
+    def test_anonymous_goes_to_login(self):
+        response = self.client.get(self.url, secure=True)
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('login/?next=', response['Location'])
+
+    def test_staff_without_superuser_is_denied_and_has_no_index_link(self):
+        self.client.force_login(self.staff)
+        self.assertEqual(self.client.get(self.url, secure=True).status_code, 403)
+        index = self.client.get(reverse('admin:index'), secure=True)
+        self.assertNotContains(index, 'dailycount')
+
+    def test_owner_index_links_to_daily_counts(self):
+        self.client.force_login(self.owner)
+        self.assertContains(self.client.get(reverse('admin:index'), secure=True), self.url)
+
+    def test_no_write_endpoint_succeeds_and_rows_do_not_link(self):
+        self.client.force_login(self.owner)
+        row = DailyCount.objects.first()
+        self.assertEqual(self.client.post(reverse('admin:metrics_dailycount_add'), {'count': 1}, secure=True).status_code, 403)
+        change = reverse('admin:metrics_dailycount_change', args=[row.pk])
+        self.assertEqual(self.client.get(change, secure=True).status_code, 403)
+        self.assertEqual(self.client.post(change, {'count': 99}, secure=True).status_code, 403)
+        self.assertEqual(self.client.get(reverse('admin:metrics_dailycount_history', args=[row.pk]), secure=True).status_code, 403)
+        self.assertEqual(self.client.get(reverse('admin:metrics_dailycount_delete', args=[row.pk]), secure=True).status_code, 403)
+        self.assertEqual(self.client.post(self.url, {'action': 'delete_selected', '_selected_action': [row.pk]}, secure=True).status_code, 200)
+        self.assertEqual(DailyCount.objects.count(), 3)
+        self.assertNotContains(self.client.get(self.url, secure=True), f'/{row.pk}/change/')
+
+    def test_case_marker_is_not_registered(self):
+        self.assertNotIn(CaseMarker, admin.site._registry)
+
+    def test_sidebar_filters_select_only_matching_rows(self):
+        DailyCount.objects.create(day=self.day, event='case_saved', locale='en', country='LB', count=5)
+        DailyCount.objects.create(day=date(2026, 11, 30), event='basis_chosen', locale='en', country='unknown',
+                                  basis_kind='school', basis_id='hanbali', count=7)
+        self.client.force_login(self.owner)
+        page = self.client.get(self.url, secure=True)
+        for link in ('country=LB', 'basis_kind=school', 'basis_id=hanbali'):
+            self.assertContains(page, link)
+        lb = self.client.get(self.url, {'country': 'LB'}, secure=True)
+        self.assertContains(lb, 'Total events in this selection: 5')
+        self.assertContains(lb, 'field-event">case_saved')
+        self.assertNotContains(lb, 'field-event">pdf_downloaded')
+        school = self.client.get(self.url, {'basis_kind': 'school'}, secure=True)
+        self.assertContains(school, 'Total events in this selection: 7')
+        self.assertContains(school, 'field-event">basis_chosen')
+        self.assertNotContains(school, 'field-event">case_saved')
+
+    def test_total_covers_the_whole_selection_on_every_page(self):
+        self.client.force_login(self.owner)
+        with mock.patch.object(DailyCountAdmin, 'list_per_page', 2):
+            for page in (1, 2):
+                response = self.client.get(self.url, {'p': page}, secure=True)
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, 'Total events in this selection: 9')
+
+    def test_day_filter_uses_utc_dates(self):
+        self.client.force_login(self.owner)
+        now = datetime(2026, 12, 1, 22, 30, tzinfo=dt_timezone.utc)  # 01:30 on 2 December in Riyadh
+        with mock.patch('django.utils.timezone.now', return_value=now):
+            page = self.client.get(self.url, secure=True)
+            self.assertContains(page, 'day__gte=2026-12-01')
+            today = self.client.get(self.url, {'day__gte': '2026-12-01', 'day__lt': '2026-12-02'}, secure=True)
+        self.assertContains(today, 'Total events in this selection: 9')
+
+
+class DictionaryTests(SimpleTestCase):
+    def setUp(self):
+        self.text = (METRICS_DIR / 'DICTIONARY.md').read_text(encoding='utf-8')
+
+    def test_every_event_and_trigger_is_documented(self):
+        for code, entry in events.EVENTS.items():
+            with self.subTest(code=code):
+                self.assertIn(f'`{code}`', self.text)
+                self.assertIn(f"| `{code}` | {entry['trigger']} |", self.text)
+
+    def test_required_phrases_are_present(self):
+        for phrase in ('baseline unavailable', 'not unique people', 'open, not yet recorded'):
+            self.assertIn(phrase, self.text)
