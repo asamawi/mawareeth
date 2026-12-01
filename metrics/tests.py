@@ -15,6 +15,7 @@ from django.core.management import CommandError, call_command
 from django.db import OperationalError, connection
 from django.test import RequestFactory, SimpleTestCase, TestCase, TransactionTestCase
 from django.urls import reverse
+from django.utils import translation
 
 from metrics.admin import DailyCountAdmin
 from metrics import events, record as record_module
@@ -259,7 +260,8 @@ class MeasurementAdminTests(TestCase):
         DailyCount.objects.create(day=cls.day, event='case_started', locale='ar', country='unknown', count=4)
         DailyCount.objects.create(day=cls.day, event='case_started', locale='en', country='unknown', count=3)
         DailyCount.objects.create(day=cls.day, event='pdf_downloaded', locale='ar', country='unknown', count=2)
-        cls.url = reverse('admin:metrics_dailycount_changelist')
+        with translation.override('en'):
+            cls.url = reverse('admin:metrics_dailycount_changelist')
 
     def test_owner_sees_rows_and_total(self):
         self.client.force_login(self.owner)
@@ -271,6 +273,22 @@ class MeasurementAdminTests(TestCase):
         self.assertContains(response, 'case_started')
         self.assertContains(response, 'field-event">pdf_downloaded')
         self.assertNotContains(response, 'No recorded events')
+
+    def test_owner_sees_translated_total_and_empty_text(self):
+        self.client.force_login(self.owner)
+        cases = {
+            'ar': ('إجمالي الأحداث في هذا الاختيار: 9', 'لا توجد أحداث مسجلة لهذا الاختيار.'),
+            'fr': ('Total des événements dans cette sélection : 9', 'Aucun événement enregistré pour cette sélection.'),
+        }
+        for lang, (total, empty) in cases.items():
+            with translation.override(lang):
+                url = reverse('admin:metrics_dailycount_changelist')
+            response = self.client.get(url, secure=True)
+            self.assertEqual(response.status_code, 200, lang)
+            self.assertContains(response, total)
+            self.assertNotContains(response, 'Total events in this selection')
+            response = self.client.get(url, {'day__gte': '2020-01-01', 'day__lt': '2020-01-02'}, secure=True)
+            self.assertContains(response, empty)
 
     def test_filter_limits_rows_and_total(self):
         self.client.force_login(self.owner)
@@ -296,12 +314,16 @@ class MeasurementAdminTests(TestCase):
     def test_staff_without_superuser_is_denied_and_has_no_index_link(self):
         self.client.force_login(self.staff)
         self.assertEqual(self.client.get(self.url, secure=True).status_code, 403)
-        index = self.client.get(reverse('admin:index'), secure=True)
+        with translation.override('en'):
+            index_url = reverse('admin:index')
+        index = self.client.get(index_url, secure=True)
         self.assertNotContains(index, 'dailycount')
 
     def test_owner_index_links_to_daily_counts(self):
         self.client.force_login(self.owner)
-        self.assertContains(self.client.get(reverse('admin:index'), secure=True), self.url)
+        with translation.override('en'):
+            index_url = reverse('admin:index')
+        self.assertContains(self.client.get(index_url, secure=True), self.url)
 
     def test_no_write_endpoint_succeeds_and_rows_do_not_link(self):
         self.client.force_login(self.owner)

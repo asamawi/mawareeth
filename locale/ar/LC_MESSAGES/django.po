@@ -1204,30 +1204,9 @@ msgstr "كيف نستخدم معلوماتك"
 msgid "We use the information we collect in various ways, including to:"
 msgstr "نستخدم المعلومات التي نحصل عليها بطرق مختلفة, تشمل:"
 
-#: .\calc\templates\calc\privacy.html:34
-msgid "Provide, operate, and maintain our webste"
-msgstr "تزويد, تشغيل و صيانة الموقع"
-
-#: .\calc\templates\calc\privacy.html:35
-msgid "Improve, personalize, and expand our webste"
-msgstr "تحسين, تخصيص, وتطوير موقعنا"
-
-#: .\calc\templates\calc\privacy.html:36
-msgid "Understand and analyze how you use our webste"
-msgstr "فهم و تحليل كيف تقوم باستخدام موقعنا"
-
 #: .\calc\templates\calc\privacy.html:37
 msgid "Develop new products, services, features, and functionality"
 msgstr "تطوير منتجات, خدمات, مميزات, و وظائف جديدة"
-
-#: .\calc\templates\calc\privacy.html:38
-msgid ""
-"Communicate with you, either directly or through one of our partners, "
-"including for customer service, to provide you with updates and other "
-"information relating to the webste, and for marketing and promotional purposes"
-msgstr ""
-"الاتصال بكم, مباشرة او من خلال احد شركائنا, و تشمل خدمة العملاء, لتزويدكم "
-"بالتحديثات و المعلومات المتعلقة بالموقع, و لأهداف تسويقية و دعائية"
 
 #: .\calc\templates\calc\privacy.html:39
 msgid "Send you emails"
@@ -2513,3 +2492,11 @@ msgstr "أصبحت حالاتك المحفوظة ونتائجها الآن في 
 msgid "My cases"
 msgstr "حالاتي"
 
+#: metrics/templates/admin/metrics/dailycount/change_list.html
+msgid "No recorded events for this selection."
+msgstr "لا توجد أحداث مسجلة لهذا الاختيار."
+
+#: metrics/templates/admin/metrics/dailycount/change_list.html
+#, python-format
+msgid "Total events in this selection: %(total)s"
+msgstr "إجمالي الأحداث في هذا الاختيار: %(total)s"

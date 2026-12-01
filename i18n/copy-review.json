@@ -1539,6 +1539,42 @@
       }
     },
     {
+      "key": "po:No recorded events for this selection.",
+      "consumer": "Daily counts admin list (owner only)",
+      "backlog": [
+        "deferred-work.md: Epic 12 small cleanups (2026-12-02) — Daily counts admin strings ar and fr are AI drafts"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "po:Total events in this selection: %(total)s",
+      "consumer": "Daily counts admin list (owner only)",
+      "backlog": [
+        "deferred-work.md: Epic 12 small cleanups (2026-12-02) — Daily counts admin strings ar and fr are AI drafts"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
       "key": "messages:interview.treeDeceased",
       "consumer": "Label of the root person in the family tree and Heirs list",
       "backlog": [
@@ -3042,79 +3078,35 @@
     },
     {
       "key": "po:Provide, operate, and maintain our webste",
-      "consumer": "Nothing: the retired Django privacy page was the only user",
+      "status": "obsolete",
       "backlog": [
         "deferred-work.md: Epic 11 follow-up review (retro action item 3, 2026-11-28) — The `locale/*/LC_MESSAGES/django.po` files still hold old"
       ],
-      "topics": [],
-      "note": "Retired text with the \"webste\" typo. No template uses it, but the msgid is still in the .po files, so it cannot be marked obsolete yet. Remove it with the next catalog clean-up.",
-      "review": {
-        "ar": {
-          "owner": "pending",
-          "native": "pending"
-        },
-        "fr": {
-          "owner": "pending",
-          "native": "pending"
-        }
-      }
+      "evidence": "Retired with the Django privacy page (Story 12.1). Removed from locale/{ar,en,fr} by spec-deferred-12-small-cleanups; `git grep -n -i webste -- locale i18n` now finds only these obsolete copy-review entries."
     },
     {
       "key": "po:Improve, personalize, and expand our webste",
-      "consumer": "Nothing: the retired Django privacy page was the only user",
+      "status": "obsolete",
       "backlog": [
         "deferred-work.md: Epic 11 follow-up review (retro action item 3, 2026-11-28) — The `locale/*/LC_MESSAGES/django.po` files still hold old"
       ],
-      "topics": [],
-      "note": "Retired text with the \"webste\" typo. No template uses it, but the msgid is still in the .po files, so it cannot be marked obsolete yet. Remove it with the next catalog clean-up.",
-      "review": {
-        "ar": {
-          "owner": "pending",
-          "native": "pending"
-        },
-        "fr": {
-          "owner": "pending",
-          "native": "pending"
-        }
-      }
+      "evidence": "Retired with the Django privacy page (Story 12.1). Removed from locale/{ar,en,fr} by spec-deferred-12-small-cleanups; `git grep -n -i webste -- locale i18n` now finds only these obsolete copy-review entries."
     },
     {
       "key": "po:Understand and analyze how you use our webste",
-      "consumer": "Nothing: the retired Django privacy page was the only user",
+      "status": "obsolete",
       "backlog": [
         "deferred-work.md: Epic 11 follow-up review (retro action item 3, 2026-11-28) — The `locale/*/LC_MESSAGES/django.po` files still hold old"
       ],
-      "topics": [],
-      "note": "Retired text with the \"webste\" typo. No template uses it, but the msgid is still in the .po files, so it cannot be marked obsolete yet. Remove it with the next catalog clean-up.",
-      "review": {
-        "ar": {
-          "owner": "pending",
-          "native": "pending"
-        },
-        "fr": {
-          "owner": "pending",
-          "native": "pending"
-        }
-      }
+      "evidence": "Retired with the Django privacy page (Story 12.1). Removed from locale/{ar,en,fr} by spec-deferred-12-small-cleanups; `git grep -n -i webste -- locale i18n` now finds only these obsolete copy-review entries."
     },
     {
       "key": "po:Communicate with you, either directly or through one of our partners, including for customer service, to provide you with updates and other information relating to the webste, and for marketing and promotional purposes",
-      "consumer": "Nothing: the retired Django privacy page was the only user",
+      "status": "obsolete",
       "backlog": [
         "deferred-work.md: Epic 11 follow-up review (retro action item 3, 2026-11-28) — The `locale/*/LC_MESSAGES/django.po` files still hold old"
       ],
-      "topics": [],
-      "note": "Retired text with the \"webste\" typo. No template uses it, but the msgid is still in the .po files, so it cannot be marked obsolete yet. Remove it with the next catalog clean-up.",
-      "review": {
-        "ar": {
-          "owner": "pending",
-          "native": "pending"
-        },
-        "fr": {
-          "owner": "pending",
-          "native": "pending"
-        }
-      }
+      "evidence": "Retired with the Django privacy page (Story 12.1). Removed from locale/{ar,en,fr} by spec-deferred-12-small-cleanups; `git grep -n -i webste -- locale i18n` now finds only these obsolete copy-review entries."
     },
     {
       "key": "catalog:notice.country_notice",

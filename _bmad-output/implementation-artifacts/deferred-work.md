@@ -692,6 +692,7 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-12-1-replace-outdated-legal-claims-and-record-legacy-retirement-decisions.md`
   summary: The `locale/*/LC_MESSAGES/django.po` files still hold old "webste" msgids (the retired Django privacy text: "Provide, operate, and maintain our webste" and similar). No template uses them any more. The spec forbade changing existing msgstr, so they were left; remove them with the next catalog clean-up.
   evidence: `git grep -n -i webste -- locale`.
+  resolution: Resolved by `_bmad-output/implementation-artifacts/spec-deferred-12-small-cleanups.md` (the four msgids were removed from the three `.po` files, `.mo` recompiled, copy-review entries marked obsolete).
 
 ## Story 12.2
 
@@ -700,6 +701,7 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-12-2-local-translation-review-ui.md`
   summary: The translation review page's browser JavaScript (`web/scripts/review-ui.html`: filters, edit and save, outcome controls) has no automated test; only the server API is tested.
   evidence: A one-off Playwright smoke run passed on 2026-11-30 (load 160 entries, Arabic RTL, search, edit and revert, owner outcome), but it is not part of `npm test` or the e2e suite.
+  resolution: Resolved by `_bmad-output/implementation-artifacts/spec-deferred-12-small-cleanups.md` (`web/e2e/review-ui.spec.ts` runs in the `chromium` e2e project against a temporary copy of the repo).
 
 ## Story 12.3
 
@@ -715,6 +717,7 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-12-5-expose-daily-counts-and-document-metric-interpretation.md`
   summary: The Daily counts admin strings ("No recorded events for this selection.", "Total events in this selection: N") are English-only and not translatable. They are owner-only, so no `.po` change was made.
   evidence: `metrics/templates/admin/metrics/dailycount/change_list.html`.
+  resolution: Resolved by `_bmad-output/implementation-artifacts/spec-deferred-12-small-cleanups.md` (both strings are translatable; ar and fr are AI drafts tracked as pending in `i18n/copy-review.json`).
 
 ## Story 12.6
 
@@ -725,3 +728,8 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: none
   summary: Epic 12 deferred small cleanups bundle — remove the unused "webste" msgids (12.1), add an automated browser test for `web/scripts/review-ui.html` (12.2), and make the Daily counts admin strings translatable (12.5).
   evidence: Split on 2026-12-02 from the Epic 12 deferred-work build so the legacy-page CSP and local assets change ships as its own spec; this bundle is built next as a separate spec.
+  resolution: Resolved 2026-12-02 by `_bmad-output/implementation-artifacts/spec-deferred-12-small-cleanups.md`.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-deferred-12-small-cleanups.md`
+  summary: The translation review tool's `checkEdit` accepts a python-format edit that changes a placeholder's conversion type (e.g. `%(total)s` to `%(total)d`), which then compiles into the `.mo` and makes the Django page raise TypeError at render.
+  evidence: The 2026-12-02 review's read-only probe showed `web/src/i18n/review-edit.ts:186` accepting `%(total)d` for the Daily counts total msgid. The rule covers every python-format msgid, so it predates this spec. Settle by making `checkEdit` require the same placeholder names and conversion types as the msgid.
