@@ -67,7 +67,6 @@ export type Messages = {
     starting: string;
     started: string;
     resumed: string;
-    caseRef: string;
     deceasedHeading: string;
     genderLegend: string;
     genderMale: string;
@@ -389,7 +388,6 @@ export const messages: Record<Locale, Messages> = {
       starting: "جارٍ البدء…",
       started: "بدأت حالتك.",
       resumed: "أهلًا بعودتك. تمت متابعة حالتك.",
-      caseRef: "رقم الحالة",
       deceasedHeading: "بيانات المتوفى",
       genderLegend: "جنس المتوفى",
       genderMale: "ذكر",
@@ -742,7 +740,6 @@ export const messages: Record<Locale, Messages> = {
       starting: "Starting…",
       started: "Your case has started.",
       resumed: "Welcome back. Your case has been resumed.",
-      caseRef: "Case reference",
       deceasedHeading: "About the deceased",
       genderLegend: "Gender of the deceased",
       genderMale: "Male",
@@ -1096,7 +1093,6 @@ export const messages: Record<Locale, Messages> = {
       starting: "Démarrage…",
       started: "Votre dossier a commencé.",
       resumed: "Bon retour. Votre dossier a été repris.",
-      caseRef: "Référence du dossier",
       deceasedHeading: "Informations sur le défunt",
       genderLegend: "Sexe du défunt",
       genderMale: "Homme",

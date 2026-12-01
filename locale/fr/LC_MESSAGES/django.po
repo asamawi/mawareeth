@@ -1239,35 +1239,11 @@ msgstr ""
 "Nous utilisons les informations que nous collectons de différentes manières, "
 "notamment pour:"
 
-#: .\calc\templates\calc\privacy.html:34
-msgid "Provide, operate, and maintain our webste"
-msgstr "Fournir, exploiter et entretenir notre site Web"
-
-#: .\calc\templates\calc\privacy.html:35
-msgid "Improve, personalize, and expand our webste"
-msgstr "Améliorez, personnalisez et développez notre site Web"
-
-#: .\calc\templates\calc\privacy.html:36
-msgid "Understand and analyze how you use our webste"
-msgstr "Comprendre et analyser la façon dont vous utilisez notre site Web"
-
 #: .\calc\templates\calc\privacy.html:37
 msgid "Develop new products, services, features, and functionality"
 msgstr ""
 "Développer de nouveaux produits, services, caractéristiques et "
 "fonctionnalités"
-
-#: .\calc\templates\calc\privacy.html:38
-msgid ""
-"Communicate with you, either directly or through one of our partners, "
-"including for customer service, to provide you with updates and other "
-"information relating to the webste, and for marketing and promotional "
-"purposes"
-msgstr ""
-"Communiquer avec vous, soit directement, soit par l'intermédiaire de l'un de "
-"nos partenaires, y compris pour le service client, pour vous fournir des "
-"mises à jour et d'autres informations relatives au site Web, ainsi qu'à des "
-"fins de marketing et de promotion"
 
 #: .\calc\templates\calc\privacy.html:39
 msgid "Send you emails"
@@ -2603,3 +2579,11 @@ msgstr "Vos cas enregistrés et leurs résultats se trouvent désormais dans Mes
 msgid "My cases"
 msgstr "Mes cas"
 
+#: metrics/templates/admin/metrics/dailycount/change_list.html
+msgid "No recorded events for this selection."
+msgstr "Aucun événement enregistré pour cette sélection."
+
+#: metrics/templates/admin/metrics/dailycount/change_list.html
+#, python-format
+msgid "Total events in this selection: %(total)s"
+msgstr "Total des événements dans cette sélection : %(total)s"

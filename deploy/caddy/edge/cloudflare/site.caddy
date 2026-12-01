@@ -2,3 +2,15 @@
 # CA certificate installed out of band in /etc/mawareeth/origin-tls (mounted
 # read-only). Imported inside deploy/Caddyfile's DOMAIN site block.
 tls /etc/caddy/origin-tls/cert.pem /etc/caddy/origin-tls/key.pem
+
+# Country for the privacy-safe counts (Story 12.4): Django reads only
+# X-Mawareeth-Country, which deploy/Caddyfile deletes first. Here it is rebuilt from
+# CF-IPCountry only when the direct TCP peer is a Cloudflare address, because the host
+# firewall is invisible to Caddy. The list must equal deploy/cloudflare-ips.txt, in the
+# same order; the offline tests compare them.
+@cloudflare_peer remote_ip 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32
+# A route keeps the delete ahead of the setter: Caddy sorts a matched request_header before an unmatched one.
+route {
+	request_header -X-Mawareeth-Country
+	request_header @cloudflare_peer X-Mawareeth-Country "{http.request.header.CF-IPCountry}"
+}

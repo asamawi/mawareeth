@@ -10,8 +10,14 @@ COPY web/package.json web/package-lock.json web/.npmrc ./
 RUN npm ci
 
 COPY web/ ./
+# web/scripts/app-version.mjs reads ../../VERSION, which from /web/scripts/ is /VERSION.
+COPY VERSION /VERSION
 
-RUN npm run build && node scripts/check-export.mjs
+# The footer shows the release number, so the export is built with it. Declared after npm ci
+# so a new number does not invalidate the dependency layer.
+ARG APP_VERSION=
+
+RUN APP_VERSION="$APP_VERSION" npm run build && node scripts/check-export.mjs
 
 FROM python:3.12.15-slim@sha256:a6e34c598f2467ed0e9a8d349809fcd8b5c603269512df273a0bb1784edc11b1 AS builder
 

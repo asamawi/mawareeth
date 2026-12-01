@@ -2,6 +2,7 @@ import importlib.util
 import json
 import os
 import re
+import subprocess
 import time
 import unittest
 from pathlib import Path
@@ -75,14 +76,27 @@ class ProductionSettingsTests(SimpleTestCase):
         base = (PROJECT_ROOT / "VERSION").read_text(encoding="utf-8").strip()
         self.assertRegex(base, r"^\d+\.\d+$")
         for extra_env in ({}, {"APP_VERSION": ""}):
-            with self.subTest(extra_env=extra_env):
+            with self.subTest(extra_env=extra_env), patch("subprocess.run", side_effect=FileNotFoundError):
                 settings_module = load_settings_module(extra_env)
                 self.assertEqual(settings_module.APP_VERSION, f"{base}.0-dev")
                 self.assertEqual(settings_module.RELEASE_VERSION, f"{base}.0-dev")
 
+    def test_dev_version_continues_after_the_latest_release_tag(self):
+        base = (PROJECT_ROOT / "VERSION").read_text(encoding="utf-8").strip()
+        tags = "".join(f"v{base}.{patch}\n" for patch in ("9", "15", "14", "16-rc1", "x"))
+        with patch("subprocess.run", return_value=Mock(stdout=tags)) as run:
+            settings_module = load_settings_module({})
+        self.assertEqual(settings_module.APP_VERSION, f"{base}.16-dev")
+        self.assertEqual(run.call_args.args[0], ["git", "tag", "--merged", "HEAD", "--list", f"v{base}.*"])
+        for failure in (FileNotFoundError(), subprocess.CalledProcessError(128, "git"), subprocess.TimeoutExpired("git", 5)):
+            with self.subTest(failure=failure), patch("subprocess.run", side_effect=failure):
+                self.assertEqual(load_settings_module({}).APP_VERSION, f"{base}.0-dev")
+        with patch("subprocess.run", return_value=Mock(stdout="")):
+            self.assertEqual(load_settings_module({}).APP_VERSION, f"{base}.0-dev")
+
     def test_blank_app_version_counts_as_unset(self):
         settings_module = load_settings_module({"APP_VERSION": "   "})
-        self.assertTrue(settings_module.APP_VERSION.endswith(".0-dev"))
+        self.assertRegex(settings_module.APP_VERSION, r"^\d+\.\d+\.\d+-dev$")
 
     def test_committed_version_file_is_exactly_what_publishing_accepts(self):
         # Matches deploy/version.sh, so a bad edit fails before it reaches master.
@@ -875,8 +889,24 @@ class WorkflowContractTests(SimpleTestCase):
 
     def test_image_build_passes_app_version_in_every_stage(self):
         dockerfile = (PROJECT_ROOT / "Dockerfile").read_text(encoding="utf-8")
-        self.assertEqual(len(re.findall(r"(?m)^ARG APP_VERSION=$", dockerfile)), 2)
-        self.assertEqual(dockerfile.count('APP_VERSION="$APP_VERSION"'), 3)
+        stages = {
+            match.group(1): body
+            for match, body in zip(
+                re.finditer(r"(?m)^FROM \S+ AS (\w+)$", dockerfile),
+                re.split(r"(?m)^FROM .*$", dockerfile)[1:],
+            )
+        }
+        self.assertEqual(set(stages), {"web", "builder", "runtime"})
+        for name, body in stages.items():
+            self.assertEqual(len(re.findall(r"(?m)^ARG APP_VERSION=$", body)), 1, name)
+        self.assertEqual(stages["builder"].count('APP_VERSION="$APP_VERSION"'), 2)
+        self.assertEqual(stages["runtime"].count('APP_VERSION="$APP_VERSION"'), 1)
+        # The export bakes the version into the footer; the ARG comes after npm ci so a new
+        # number keeps the dependency layer cached.
+        web = stages["web"]
+        self.assertLess(web.index("RUN npm ci"), web.index("ARG APP_VERSION="))
+        self.assertLess(web.index("ARG APP_VERSION="), web.index('RUN APP_VERSION="$APP_VERSION" npm run build'))
+        self.assertIn("COPY VERSION /VERSION", web)
         ignored = (PROJECT_ROOT / ".dockerignore").read_text(encoding="utf-8").split()
         self.assertNotIn("VERSION", ignored)
 
@@ -1123,3 +1153,151 @@ class FoundationReadinessTests(SimpleTestCase):
             response = ops_views.ready(RequestFactory().get("/health/ready/"))
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.content, b'{"status": "error"}')
+
+
+class LegacyPageCSPTests(TestCase):
+    """The Django legacy pages carry a strict same-origin CSP and load only local assets."""
+
+    @classmethod
+    def setUpTestData(cls):
+        from django.contrib.auth.models import User
+        from calc.models import Calculation
+
+        cls.user = User.objects.create_user("legacy", "legacy@example.com", "legacy-pass")
+        cls.calc = Calculation.objects.create(name="legacy-calc", user=cls.user)
+
+    def setUp(self):
+        self.client.login(username="legacy", password="legacy-pass")
+
+    def get(self, path, **extra):
+        return self.client.get(path, secure=True, **extra)
+
+    def assert_legacy(self, response, status=200):
+        from mawareeth.web_headers import LEGACY_CSP
+
+        self.assertEqual(response.status_code, status)
+        self.assertTrue(response["Content-Type"].startswith("text/html"))
+        self.assertEqual(response["Content-Security-Policy"], LEGACY_CSP)
+
+    def test_policy_text(self):
+        from mawareeth.web_headers import LEGACY_CSP
+
+        self.assertEqual(LEGACY_CSP, (
+            "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; "
+            "style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; "
+            "connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; "
+            "frame-ancestors 'none'; form-action 'self'"))
+        script_src = next(d for d in LEGACY_CSP.split("; ") if d.startswith("script-src"))
+        self.assertNotIn("unsafe", script_src)
+
+    def test_legacy_pages_carry_the_policy_and_local_assets(self):
+        pk = self.calc.pk
+        pages = ["/en/calc/", f"/ar/{pk}/", f"/en/{pk}/", f"/en/{pk}/deceased", f"/en/{pk}/father",
+                 f"/en/{pk}/delete/", f"/en/{pk}/calc_update", "/en/profile/", "/en/error/"]
+        for path in pages:
+            with self.subTest(path=path):
+                response = self.get(path)
+                self.assert_legacy(response)
+                html = response.content.decode()
+                refs = re.findall(r'<(?:script|link)\b[^>]*?(?:src|href)="([^"]+)"', html)
+                self.assertTrue(refs)
+                for ref in refs:
+                    if "stylesheet" in ref or ref.endswith((".css", ".js")):
+                        self.assertTrue(ref.startswith("/static/"), ref)
+                self.assertNotRegex(html, r'(?:src|href)="https?://[^"]*\.(?:css|js)')
+
+    def test_rtl_page_uses_the_rtl_bootstrap(self):
+        from django.templatetags.static import static
+
+        html = self.get(f"/ar/{self.calc.pk}/").content.decode()
+        self.assertIn(static("calc/vendor/bootstrap-rtl-4.2.1/bootstrap.min.css"), html)
+        self.assertIn(static("calc/vendor/bootstrap-rtl-4.2.1/bootstrap.min.js"), html)
+        ltr = self.get(f"/en/{self.calc.pk}/").content.decode()
+        self.assertIn(static("calc/vendor/bootstrap-4.3.1/bootstrap.min.css"), ltr)
+        self.assertIn(static("calc/js/detail.js"), ltr)
+
+    def test_detail_modal_script_is_static_and_loads_after_its_libraries(self):
+        from django.templatetags.static import static
+
+        script = (Path(settings.BASE_DIR) / "calc/static/calc/js/detail.js").read_text(encoding="utf-8")
+        for needle in ("$('#add').on('show.bs.modal'", "#modal-form", "#estate-form-group",
+                       "#sex-form-group", "#mother-form-group"):
+            self.assertIn(needle, script)
+        for lang in ("en", "ar"):
+            with self.subTest(lang=lang):
+                html = self.get(f"/{lang}/{self.calc.pk}/").content.decode()
+                srcs = re.findall(r'<script\b[^>]*\bsrc="([^"]+)"', html)
+                bootstrap_url = static("calc/vendor/bootstrap-4.3.1/bootstrap.min.js") if lang == "en" else static("calc/vendor/bootstrap-rtl-4.2.1/bootstrap.min.js")
+                order = [next(i for i, s in enumerate(srcs) if key in s)
+                         for key in ("jquery-3.3.1.slim", "popper-1.14.7", bootstrap_url, static("calc/js/detail.js"))]
+                self.assertEqual(order, sorted(order))
+
+    def test_not_found_page(self):
+        self.assert_legacy(self.get("/en/no-such-legacy-page/"), status=404)
+
+    def test_server_error_page(self):
+        from django.http import HttpResponse
+        from django.urls import path
+        from mawareeth.web_headers import LEGACY_CSP
+
+        def boom(request):
+            raise RuntimeError("boom")
+
+        class Urls:
+            urlpatterns = [path("boom/", boom)]
+            handler500 = "django.views.defaults.server_error"
+
+        client = self.client_class(raise_request_exception=False)
+        with override_settings(ROOT_URLCONF=Urls), self.assertLogs("django.request", level="ERROR"):
+            response = client.get("/boom/", secure=True)
+        self.assertEqual(response.status_code, 500)
+        self.assertEqual(response["Content-Security-Policy"], LEGACY_CSP)
+
+    def test_moved_page(self):
+        self.assert_legacy(self.get(f"/en/{self.calc.pk}/results/"), status=410)
+
+    def test_admin_gets_no_policy(self):
+        for lang in ("en", "ar", "fr"):
+            with self.subTest(lang=lang):
+                response = self.get(f"/{lang}/admin/login/")
+                self.assertEqual(response.status_code, 200)
+                self.assertNotIn("Content-Security-Policy", response)
+
+    def test_non_html_gets_no_policy(self):
+        response = self.get("/health/live/")
+        self.assertNotIn("Content-Security-Policy", response)
+        redirect = self.get(f"/en/{self.calc.pk}/delete", follow=False)
+        self.assertNotIn("Content-Security-Policy", redirect)
+
+    def test_preset_policy_is_left_alone(self):
+        from django.http import HttpResponse
+        from mawareeth.middleware import LegacyPageCSPMiddleware
+
+        def view(request):
+            response = HttpResponse("<p>x</p>", content_type="text/html")
+            response["Content-Security-Policy"] = "default-src 'none'"
+            return response
+
+        from django.test import RequestFactory
+        response = LegacyPageCSPMiddleware(view)(RequestFactory().get("/en/calc/"))
+        self.assertEqual(response["Content-Security-Policy"], "default-src 'none'")
+
+    def test_json_response_gets_no_policy(self):
+        from django.http import JsonResponse
+        from django.test import RequestFactory
+        from mawareeth.middleware import LegacyPageCSPMiddleware
+
+        response = LegacyPageCSPMiddleware(lambda r: JsonResponse({}))(RequestFactory().get("/en/calc/"))
+        self.assertNotIn("Content-Security-Policy", response)
+
+    def test_no_legacy_template_loads_remote_assets_or_runs_inline_script(self):
+        root = Path(settings.BASE_DIR)
+        templates = [*root.glob("calc/templates/**/*.html"), *root.glob("user_auth/templates/**/*.html")]
+        self.assertTrue(templates)
+        remote = re.compile(r'<(?:script|img|iframe|source)\b[^>]*\bsrc\s*=\s*["\']https?://|<link\b[^>]*\bhref\s*=\s*["\']https?://', re.I)
+        inline = re.compile(r'<script\b(?![^>]*\bsrc\s*=)(?![^>]*\btype\s*=\s*["\'](?!(?:text/javascript|application/javascript|module)\b)[^"\']*["\'])[^>]*>\s*\S', re.I)
+        for template in templates:
+            text = template.read_text(encoding="utf-8")
+            with self.subTest(template=str(template.relative_to(root))):
+                self.assertIsNone(remote.search(text))
+                self.assertIsNone(inline.search(text))

@@ -1134,6 +1134,7 @@ class CalculationAccessControlTests(TestCase):
         self.client.force_login(self.owner)
         response = self.client.get(reverse('calc:new'), secure=True)
         self.assertRedirects(response, reverse('calc:index'), fetch_redirect_response=False)
+        self.assertNotIn('Content-Security-Policy', response)
 
     def test_owner_can_still_create_a_case(self):
         self.client.force_login(self.owner)
@@ -1226,6 +1227,7 @@ class CalculationAccessControlTests(TestCase):
                 self.assertTrue(Calculation.objects.filter(pk=calc.pk).exists())
 
     def test_post_without_csrf_token_does_not_delete(self):
+        from mawareeth.web_headers import LEGACY_CSP
         calc, _, _ = self.make_case()
         client = Client(enforce_csrf_checks=True)
         client.force_login(self.owner)
@@ -1233,6 +1235,7 @@ class CalculationAccessControlTests(TestCase):
             reverse('calc:delete', args=[calc.pk]), secure=True, headers={'referer': 'https://testserver/'},
         )
         self.assertEqual(response.status_code, 403)
+        self.assertEqual(response['Content-Security-Policy'], LEGACY_CSP)
         self.assertTrue(Calculation.objects.filter(pk=calc.pk).exists())
 
     def test_delete_button_on_the_list_works_with_csrf_checks_on(self):

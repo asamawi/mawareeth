@@ -45,7 +45,7 @@
     "proof.blocked_by.male_descendant": {
       "placeholders": {},
       "review": "pending",
-      "text": "محجوب بفرع وارث مذكر"
+      "text": "محجوب بفرع وارث ذكر"
     },
     "proof.blocked_by.mother": {
       "placeholders": {},
@@ -115,12 +115,12 @@
     "proof.condition.female_descendant": {
       "placeholders": {},
       "review": "pending",
-      "text": "لوجود فرع وارث مؤنث وعدم وجود فرع وارث مذكر"
+      "text": "لوجود فرع وارث انثى وعدم وجود فرع وارث ذكر"
     },
     "proof.condition.male_descendant": {
       "placeholders": {},
       "review": "pending",
-      "text": "لوجود فرع وارث مذكر"
+      "text": "لوجود فرع وارث ذكر"
     },
     "proof.condition.no_descendant": {
       "placeholders": {},
@@ -130,7 +130,7 @@
     "proof.condition.no_descendant_or_siblings": {
       "placeholders": {},
       "review": "pending",
-      "text": "لعدم وجود فرع وارث ولا جمعٍ من الإخوة"
+      "text": "لعدم وجود فرع وارث و جمعٍ من الإخوة"
     },
     "proof.condition.no_mother": {
       "placeholders": {},
@@ -202,6 +202,15 @@
       "review": "pending",
       "text": "مع ابن الابن"
     },
+    "proof.group.shared": {
+      "placeholders": {
+        "count": "int",
+        "fraction": "fraction",
+        "share": "fraction"
+      },
+      "review": "pending",
+      "text": "يشترك {count} من الورثة في الفرض {fraction}، فلكل واحد منهم {share} قبل أي تعديل"
+    },
     "proof.option.muqasama": {
       "placeholders": {},
       "review": "pending",
@@ -219,37 +228,37 @@
     },
     "proof.rule.akdariyya": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "الجدّ والأخت يجمعان نصيبيهما ويقتسمان مجموعهما للذكر مثل حظ الأنثيين"
     },
     "proof.rule.blocked": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "محجوب من الميراث"
     },
     "proof.rule.fixed": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "فرض مقدّر"
     },
     "proof.rule.fixed_and_residuary": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "فرض مقدّر مع الباقي بالتعصيب"
     },
     "proof.rule.grandfather_best_option": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "الجدّ يأخذ الأفضل له من أحواله مع الإخوة"
     },
     "proof.rule.mushtaraka": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "يشارك الإخوة لأمّ في الثلث بالتساوي"
     },
     "proof.rule.residuary": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "عاصب يأخذ ما بقي"
     },
     "proof.school_rule.father_blocks_his_mother": {
@@ -294,27 +303,27 @@
     },
     "proof.step.awl": {
       "placeholders": {},
-      "review": "pending",
-      "text": "العول: يُزاد الأصل لأن الفروض زادت على التركة"
+      "review": "reviewed",
+      "text": "العول: يُزاد الأصل لأن الفروض زادت عن التركة"
     },
     "proof.step.base": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "أصل المسألة المشترك للفروض"
     },
     "proof.step.correction": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "التصحيح: يُضرب الأصل ليأخذ كل وارث أجزاء صحيحة"
     },
     "proof.step.radd": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "الردّ: تُعاد القسمة ليرجع الباقي على الورثة"
     },
     "proof.step.unallocated": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "الجزء من التركة الذي لا يأخذه أي وارث"
     },
     "proof.verse.quran_4_11": {
@@ -335,12 +344,12 @@
     "refusal.invalid_family": {
       "placeholders": {},
       "review": "pending",
-      "text": "هذه الأسرة غير ممكنة (مثل أكثر من أب واحد، أو زوج لمتوفى ذكر)، فلا تُعرض أنصبة. يرجى مراجعة الورثة."
+      "text": "لا يمكن أن يجتمع هؤلاء الأقارب معًا (مثل أكثر من أب واحد، أو زوج لمتوفى ذكر)، فلا تُعرض أنصبة. عند تعديل القريب غير المناسب أو حذفه تظهر الأنصبة."
     },
     "refusal.malikiyya_disputed": {
       "placeholders": {},
       "review": "pending",
-      "text": "اختلف علماء المذهب المالكي في هذه الحالة (المالكية)، فلا تُعرض أنصبة."
+      "text": "في هذه الأسرة بعينها (زوج، وأم أو جدة، وجد، واثنان فأكثر من الإخوة لأم، وأخ لأب) اختلفت أجوبة علماء المالكية، فلا يرجّح مواريث بينها ولا تُعرض أنصبة."
     },
     "refusal.manasikhat_unsupported": {
       "placeholders": {},

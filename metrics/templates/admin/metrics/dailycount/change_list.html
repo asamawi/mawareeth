@@ -1,0 +1,10 @@
+{% extends "admin/change_list.html" %}
+{% load i18n %}
+{% block result_list %}
+  {% if cl.result_count == 0 %}
+    <p class="metrics-empty">{% translate "No recorded events for this selection." %}</p>
+  {% else %}
+    <p class="metrics-total">{% blocktranslate with total=metrics_total %}Total events in this selection: {{ total }}{% endblocktranslate %}</p>
+    {{ block.super }}
+  {% endif %}
+{% endblock %}

@@ -168,7 +168,7 @@ def legacy_evidence(evaluation, ids):
 
 
 def present_calculation(calc, madhab, locale):
-    """The PresentedResult (v4, SAR explicit) of a stored calculation under one school, and the person ids."""
+    """The PresentedResult (v5, SAR explicit) of a stored calculation under one school, and the person ids."""
     from presentation import outcome, present
 
     family, ids = family_from_calculation(calc)

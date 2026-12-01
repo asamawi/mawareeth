@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "locale": "en",
   "direction": "ltr",
   "basis": {
@@ -99,7 +99,7 @@
         "status": "refused",
         "refusal": {
           "reason": "malikiyya_disputed",
-          "text": "Scholars of the Maliki school disagree about this family (the Malikiyya case), so no shares are shown."
+          "text": "For this exact family (a husband, a mother or grandmother, a grandfather, two or more maternal siblings and a paternal brother), Maliki scholars give different answers, so Mawareeth does not choose between them and shows no shares."
         },
         "shares": []
       },
@@ -274,7 +274,7 @@
     {
       "school": "maliki",
       "reason": "malikiyya_disputed",
-      "text": "Scholars of the Maliki school disagree about this family (the Malikiyya case), so no shares are shown."
+      "text": "For this exact family (a husband, a mother or grandmother, a grandfather, two or more maternal siblings and a paternal brother), Maliki scholars give different answers, so Mawareeth does not choose between them and shows no shares."
     }
   ],
   "notices": [

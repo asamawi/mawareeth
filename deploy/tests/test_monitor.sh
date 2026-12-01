@@ -1700,6 +1700,7 @@ compose_project="$(sed -n 's/^project=//p' "$root/deploy/runtime.sh")"
 [[ -n "$compose_project" ]] || fail 'cannot read the Compose project name from runtime.sh'
 need "$S/calls.log" "label=com.docker.compose.project=$compose_project"
 need "$S/calls.log" "docker exec $container timeout 300 python manage.py clearsessions"
+need "$S/calls.log" "docker exec $container timeout 300 python manage.py purge_metric_markers"
 lacks "$S/calls.log" 'app-blue'
 write_route blue
 run "$monitor" clear-sessions; expect_rc 0 'clear-sessions on the blue slot'

@@ -9,6 +9,7 @@ import {
   addHeirs,
   MAX_HEIRS,
   fetchCaseOrExpired,
+  hasEntries,
   savedBehind,
   markDeceased,
   removeHeir,
@@ -616,9 +617,6 @@ export function StartCase({
       {view.name === "existing" && (
         <>
           <p role="status">{messages.existing}</p>
-          <p>
-            {messages.caseRef}: <bdi dir="ltr">{view.case.id.slice(0, 8)}</bdi>
-          </p>
           <div className="flex flex-wrap gap-3">
             <button type="button" className={buttonClass} onClick={() => void perform("resume")}>
               {messages.resume}
@@ -652,23 +650,24 @@ export function StartCase({
           <h2 className="text-xl font-semibold">
             {started.resumed ? messages.resumed : messages.started}
           </h2>
-          <p>
-            {messages.caseRef}: <bdi dir="ltr">{started.case.id.slice(0, 8)}</bdi>
-          </p>
-          {/* A form in progress skips the existing-case view, so start over must be reachable here. */}
-          <div>
-            <button
-              type="button"
-              className={buttonClass}
-              aria-disabled={started.saving || asking}
-              onClick={() => {
-                if (!started.saving) void askStart();
-              }}
-            >
-              {messages.startOver}
-            </button>
-            {undoOffer && <span className="ms-3"><UndoButton messages={messages} disabled={undoDisabled} onUndo={undo} /></span>}
-          </div>
+          {/* A form in progress skips the existing-case view, so start over must be reachable here, once there is anything to discard. */}
+          {(hasEntries(started.case) || undoOffer) && (
+            <div className="flex flex-wrap gap-3">
+              {hasEntries(started.case) && (
+                <button
+                  type="button"
+                  className={buttonClass}
+                  aria-disabled={started.saving || asking}
+                  onClick={() => {
+                    if (!started.saving) void askStart();
+                  }}
+                >
+                  {messages.startOver}
+                </button>
+              )}
+              {undoOffer && <UndoButton messages={messages} disabled={undoDisabled} onUndo={undo} />}
+            </div>
+          )}
           {started.undoFailed && <p role="alert">{messages.undoFailed}</p>}
           {started.case.saved && (
             <AutosaveLine locale={locale} messages={messages} text={results} caseId={started.case.id}

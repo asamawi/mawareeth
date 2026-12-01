@@ -6,10 +6,14 @@
  * Every error names the file, the Locale and the key or msgid path.
  */
 
+import { createHash } from "node:crypto";
+
 export const REGISTRY_FILE = "i18n/locales.json";
 export const MESSAGES_FILE = "web/src/i18n/messages.ts";
 export const PUBLIC_PAGES_FILE = "web/src/i18n/public-pages.ts";
 export const GENERATED_FILE = "web/src/i18n/catalog.generated.ts";
+export const COPY_REVIEW_FILE = "i18n/copy-review.json";
+export const COPY_REVIEW_VIEW_FILE = "_bmad-output/implementation-artifacts/epic-12-copy-review-checklist.md";
 
 export const catalogFile = (code: string): string => `i18n/terms/${code}.json`;
 export const poFile = (code: string): string => `locale/${code}/LC_MESSAGES/django.po`;
@@ -55,7 +59,7 @@ const sorted = (items: Iterable<string>): string[] => [...items].sort();
 const fmt = (items: Iterable<string>): string => `{${sorted(items).join(", ")}}`;
 const sameSet = (a: Set<string>, b: Set<string>): boolean => a.size === b.size && [...a].every((item) => b.has(item));
 
-function placeholdersOf(text: string): Set<string> {
+export function placeholdersOf(text: string): Set<string> {
   return new Set([...text.matchAll(/\{([^{}]*)\}/g)].map((match) => match[1]));
 }
 
@@ -64,7 +68,7 @@ function placeholdersOf(text: string): Set<string> {
 
 /** The term keys every catalog must have, derived from the shared code vocabularies. */
 export function requiredKeys(codes: Codes): string[] {
-  const keys: string[] = ["notice.disclaimer", "notice.supplied_facts", "notice.supplied_facts_no_amount", "comparison.same_in_all_schools"];
+  const keys: string[] = ["notice.disclaimer", "notice.supplied_facts", "notice.supplied_facts_no_amount", "comparison.same_in_all_schools", "proof.group.shared"];
   for (const id of codes.relationships) keys.push(`relationship.${id}`);
   for (const id of codes.schools) keys.push(`school.${id}`, `school.${id}.description`);
   for (const id of codes.basis_kinds) keys.push(`basis.${id}`);
@@ -323,13 +327,13 @@ export function parsePo(text: string): PoFile {
   return { header, entries };
 }
 
-function poPlaceholders(text: string): Set<string> {
+export function poPlaceholders(text: string): Set<string> {
   const found = new Set<string>();
   for (const match of text.matchAll(/%\(([A-Za-z_][A-Za-z0-9_]*)\)[sdifr]|\{([A-Za-z_][A-Za-z0-9_]*)\}/g)) found.add(match[1] ?? match[2]);
   return found;
 }
 
-const idOf = (entry: PoEntry): string => (entry.ctxt === undefined ? entry.msgid : `${entry.ctxt}\u0004${entry.msgid}`);
+export const idOf = (entry: PoEntry): string => (entry.ctxt === undefined ? entry.msgid : `${entry.ctxt}\u0004${entry.msgid}`);
 const shown = (id: string): string => JSON.stringify(id.replace("\u0004", " | "));
 
 /** Empty or fuzzy entries, lost placeholders and msgid parity across the published Locales. */
@@ -438,5 +442,327 @@ export function generateModule(registry: Registry, catalogs: Record<string, Cata
     lines.push(`  ${q(key)}: {${entries.map(([name, type]) => ` ${q(name)}: ${q(type)}`).join(",")}${entries.length ? " " : ""}},`);
   }
   lines.push("};", "");
+  return lines.join("\n");
+}
+
+// ---------------------------------------------------------------------------------------------
+// General-copy review checklist (i18n/copy-review.json)
+
+const OWNER_STATES = ["pending", "owner-reviewed", "rejected", "awaiting-scholar", "owner-question"];
+const NATIVE_STATES = ["pending", "native-reviewed"];
+const COPY_KINDS = ["messages", "public", "po", "catalog"];
+const FOLLOW_UP_TOPICS = ["proof", "refusal", "fiqh"];
+const FOLLOW_UP = "story-12.3";
+const BACKLOG_RE = /^(deferred-work\.md: .+ — .+|EXPERIENCE\.md Voice and Tone: .+)$/;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** A real calendar date (it round-trips through Date) that is not after today, UTC. */
+function isPastDate(value: string): boolean {
+  if (!ISO_DATE.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value && value <= new Date().toISOString().slice(0, 10);
+}
+
+/** The Voice-and-Tone and wave-1 topics that at least one entry must carry. */
+export const REQUIRED_TOPICS = [
+  "deceased", "died-before", "died-later", "edit-status", "breadcrumb", "blocked", "agreement", "preview", "full-results",
+  "disclaimer", "beta-law", "beta-translation", "smart-prompt", "undo", "refused-add", "heir-limit", "female-deceased",
+];
+
+/** `by`, `on` and `sha` record the owner review; `native_*` record a native review made after an owner review. */
+export type ReviewState = {
+  owner: string;
+  native: string;
+  by?: string;
+  on?: string;
+  sha?: string;
+  native_by?: string;
+  native_on?: string;
+  native_sha?: string;
+};
+export type CopyEntry = {
+  key: string;
+  status?: "obsolete" | "not-built";
+  consumer?: string;
+  backlog: string[];
+  topics?: string[];
+  evidence?: string;
+  follow_up?: string;
+  moved_from?: string;
+  proposal?: { ar?: string; fr?: string };
+  note?: string;
+  review?: { ar: ReviewState; fr: ReviewState; en?: ReviewState };
+};
+export type CopyReview = { schema_version: 1; entries: CopyEntry[] };
+
+/** The live text per Locale: flattened trees, gettext msgid -> msgstr, and the catalog terms. */
+export type CopySources = {
+  messages: Record<string, Map<string, string>>;
+  public: Record<string, Map<string, string>>;
+  po: Record<string, Map<string, string>>;
+  catalogs: Record<string, Record<string, { text: string; review: string }>>;
+};
+export type Resolved = { leaves: [string, string][]; exact: boolean };
+
+/** The gettext msgid (with its context, if any) -> msgstr of one .po file; plural forms are joined by a newline. */
+export function poTexts(text: string): Map<string, string> {
+  return new Map(parsePo(text).entries.map((entry) => [idOf(entry), entry.msgstr.join("\n")]));
+}
+
+export function splitCopyKey(key: string): { kind: string; path: string } | null {
+  const at = key.indexOf(":");
+  if (at < 0) return null;
+  const kind = key.slice(0, at);
+  const path = key.slice(at + 1);
+  return COPY_KINDS.includes(kind) && path !== "" ? { kind, path } : null;
+}
+
+export const covers = (path: string, leaf: string): boolean => leaf === path || leaf.startsWith(`${path}.`) || leaf.startsWith(`${path}[`);
+
+function textsOf(kind: string, locale: string, sources: CopySources): Map<string, string> | undefined {
+  if (kind === "catalog") {
+    const terms = sources.catalogs[locale];
+    return terms === undefined ? undefined : new Map(Object.entries(terms).map(([key, term]) => [key, term.text]));
+  }
+  return (sources as unknown as Record<string, Record<string, Map<string, string>>>)[kind]?.[locale];
+}
+
+/** The strings a checklist key names in one Locale: the leaf itself, or every leaf under a subtree; null when none. */
+export function resolveCopy(key: string, locale: string, sources: CopySources): Resolved | null {
+  const parts = splitCopyKey(key);
+  if (!parts) return null;
+  const map = textsOf(parts.kind, locale, sources);
+  if (!map) return null;
+  const leaves: [string, string][] = [];
+  for (const [path, text] of map) {
+    if (parts.kind === "po" ? path === parts.path : covers(parts.path, path)) leaves.push([path, text]);
+  }
+  if (leaves.length === 0) return null;
+  leaves.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  return { leaves, exact: leaves.length === 1 && leaves[0][0] === parts.path };
+}
+
+/** The sha256 hex of the texts joined by a newline. */
+export function textSha(texts: string[]): string {
+  return createHash("sha256").update(texts.join("\n")).digest("hex");
+}
+
+/** The hash of what an entry names: the text itself for one leaf, the sorted `path\ttext` lines for a subtree. */
+export function copySha(resolved: Resolved): string {
+  return resolved.exact ? textSha([resolved.leaves[0][1]]) : textSha(resolved.leaves.map(([path, text]) => `${path}\t${text}`));
+}
+
+function copyLocales(sources: CopySources): string[] {
+  const all = new Set<string>();
+  for (const group of [sources.messages, sources.public, sources.po, sources.catalogs]) for (const code of Object.keys(group)) all.add(code);
+  return sorted(all);
+}
+
+/** The by/on/sha of one review kind. A native review uses the `native_*` fields when present, else the shared ones. */
+function proofOf(state: ReviewState, kind: "owner" | "native"): { by?: string; on?: string; sha?: string } {
+  if (kind === "native" && (state.native_on !== undefined || state.owner === "owner-reviewed")) {
+    return { by: state.native_by, on: state.native_on, sha: state.native_sha };
+  }
+  return { by: state.by, on: state.on, sha: state.sha };
+}
+
+/**
+ * Checks the keyed copy-review checklist against the live sources. Each problem is an error string in the
+ * `file: locale: detail` style; entry-level problems use `-` for the locale.
+ */
+export function validateCopyReview(review: unknown, sources: CopySources): string[] {
+  const errors: string[] = [];
+  const add = (locale: string, message: string) => errors.push(`${COPY_REVIEW_FILE}: ${locale}: ${message}`);
+  if (!isObject(review)) return [`${COPY_REVIEW_FILE}: -: the checklist must be an object`];
+  if (review.schema_version !== 1) add("-", "schema_version must be 1");
+  if (!Array.isArray(review.entries)) {
+    add("-", "entries must be an array");
+    return errors;
+  }
+  const allLocales = copyLocales(sources);
+  const seen = new Set<string>();
+  const topics = new Set<string>();
+  const activeCatalog: { entry: CopyEntry; locales: string[] }[] = [];
+  for (const [index, raw] of review.entries.entries()) {
+    const entry = (isObject(raw) ? raw : {}) as Partial<CopyEntry> & Record<string, unknown>;
+    const key = typeof entry.key === "string" ? entry.key : "";
+    if (key === "" || !splitCopyKey(key)) {
+      add("-", `entries[${index}]: key must be messages:<path>, public:<path>, po:<msgid> or catalog:<term key>`);
+      continue;
+    }
+    if (seen.has(key)) add("-", `duplicate key ${key}`);
+    seen.add(key);
+    const backlog = entry.backlog;
+    if (!Array.isArray(backlog) || backlog.length === 0 || backlog.some((ref) => typeof ref !== "string" || !BACKLOG_RE.test(ref))) {
+      add("-", `key ${key}: backlog must be a non-empty list of deferred-work.md or EXPERIENCE.md references`);
+    }
+    const status = entry.status;
+    if (status !== undefined && status !== "obsolete" && status !== "not-built") {
+      add("-", `key ${key}: status must be obsolete or not-built`);
+      continue;
+    }
+    if (status !== undefined) {
+      if (typeof entry.evidence !== "string" || entry.evidence.trim() === "") add("-", `key ${key}: a ${status} entry needs evidence`);
+      if (entry.review !== undefined) add("-", `key ${key}: a ${status} entry has no review`);
+    }
+    if (status === "obsolete") {
+      for (const locale of allLocales) {
+        if (resolveCopy(key, locale, sources)) add(locale, `key ${key} is still present, so it is not obsolete`);
+      }
+      continue;
+    }
+    const entryTopics = entry.topics;
+    if (!Array.isArray(entryTopics) || entryTopics.some((topic) => typeof topic !== "string")) {
+      add("-", `key ${key}: topics must be a list`);
+    } else {
+      for (const topic of entryTopics) topics.add(topic);
+      const needing = entryTopics.filter((topic) => FOLLOW_UP_TOPICS.includes(topic));
+      if (needing.length > 0 && entry.follow_up !== FOLLOW_UP) add("-", `key ${key}: topic ${needing.join(", ")} needs follow_up "${FOLLOW_UP}"`);
+    }
+    if (status === "not-built") continue;
+    if (typeof entry.consumer !== "string" || entry.consumer.trim() === "") add("-", `key ${key}: consumer must be a non-empty string`);
+    if (entry.follow_up !== undefined && typeof entry.follow_up !== "string") add("-", `key ${key}: follow_up must be a string`);
+    if (entry.moved_from !== undefined) {
+      const from = entry.moved_from;
+      if (typeof from !== "string" || !splitCopyKey(from)) add("-", `key ${key}: moved_from must be a checklist key`);
+      else for (const locale of allLocales) if (resolveCopy(from, locale, sources)) add(locale, `key ${key}: moved_from ${from} still resolves`);
+    }
+    const states = (isObject(entry.review) ? entry.review : null) as Record<string, unknown> | null;
+    if (!states || !isObject(states.ar) || !isObject(states.fr)) {
+      add("-", `key ${key}: review must have ar and fr states`);
+      continue;
+    }
+    const locales = Object.keys(states);
+    if (key.startsWith("catalog:")) activeCatalog.push({ entry: entry as CopyEntry, locales });
+    for (const locale of locales) {
+      const state = states[locale];
+      if (!isObject(state)) {
+        add(locale, `key ${key}: review state must be an object`);
+        continue;
+      }
+      const resolved = resolveCopy(key, locale, sources);
+      if (!resolved) add(locale, `key ${key} does not resolve`);
+      if (!OWNER_STATES.includes(state.owner as string)) add(locale, `key ${key}: owner state must be ${OWNER_STATES.join("|")}`);
+      if (!NATIVE_STATES.includes(state.native as string)) add(locale, `key ${key}: native state must be ${NATIVE_STATES.join("|")}`);
+      for (const [kind, label] of [["owner", "owner-reviewed"], ["native", "native-reviewed"]] as const) {
+        if (state[kind] !== label) continue;
+        const proof = proofOf(state as ReviewState, kind);
+        if (kind === "owner" && proof.by !== "owner") add(locale, `key ${key}: owner review needs by "owner"`);
+        if (kind === "native" && (typeof proof.by !== "string" || proof.by.trim() === "")) add(locale, `key ${key}: native review needs by`);
+        if (typeof proof.on !== "string" || !isPastDate(proof.on)) add(locale, `key ${key}: ${kind} review needs a real date on, not after today`);
+        if (typeof proof.sha !== "string" || !/^[0-9a-f]{64}$/.test(proof.sha)) add(locale, `key ${key}: ${kind} review needs the sha of the reviewed text`);
+        else if (resolved && proof.sha !== copySha(resolved)) {
+          add(locale, `key ${key}: changed since ${kind} review on ${proof.on}: needs renewed ${kind} review`);
+        }
+      }
+    }
+  }
+  // The AD-21 catalog review and the checklist must agree in both directions.
+  for (const [locale, terms] of Object.entries(sources.catalogs)) {
+    for (const [term, { review: termReview }] of Object.entries(terms)) {
+      const claimed = activeCatalog.filter(
+        ({ entry, locales }) =>
+          locales.includes(locale) && covers(entry.key.slice("catalog:".length), term) && (entry.review as Record<string, ReviewState>)[locale]?.owner === "owner-reviewed",
+      );
+      if (termReview === "reviewed") {
+        const matching = claimed.some(({ entry }) => {
+          const resolved = resolveCopy(entry.key, locale, sources);
+          return resolved !== null && (entry.review as Record<string, ReviewState>)[locale].sha === copySha(resolved);
+        });
+        if (!matching) add(locale, `catalog term ${term} is reviewed in ${catalogFile(locale)} but has no owner-reviewed checklist entry with a matching sha`);
+      } else if (claimed.length > 0) {
+        add(locale, `key catalog:${term}: checklist says owner-reviewed but the term is ${termReview} in ${catalogFile(locale)}`);
+      }
+    }
+  }
+  for (const topic of REQUIRED_TOPICS) if (!topics.has(topic)) add("-", `missing topic ${topic}`);
+  return errors;
+}
+
+/** The drift error when the committed owner view (null when absent) differs from a fresh render. */
+export function copyReviewDriftErrors(current: string | null, rendered: string): string[] {
+  const normalized = current === null ? null : current.replace(/\r\n/g, "\n");
+  return normalized === rendered ? [] : [`${COPY_REVIEW_VIEW_FILE}: -: generated output drift: run npm run i18n:write`];
+}
+
+const cell = (text: string): string => text.replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ").trim();
+const code = (text: string): string => `\`${text.replace(/`/g, "'")}\``;
+const clip = (text: string): string => (text.length > 80 ? `${text.slice(0, 80)}…` : text);
+
+function shownText(entry: CopyEntry, locale: string, sources: CopySources): string {
+  const resolved = resolveCopy(entry.key, locale, sources);
+  if (!resolved) return "—";
+  if (resolved.exact) return cell(resolved.leaves[0][1]);
+  return cell(`${resolved.leaves.length} strings; first: ${clip(resolved.leaves[0][1])}`);
+}
+
+function shownState(state: ReviewState | undefined): string {
+  if (!state) return "—";
+  const owner = state.owner === "owner-reviewed" ? `${state.owner} (${proofOf(state, "owner").on})` : state.owner;
+  const native = state.native === "native-reviewed" ? `${state.native} (${proofOf(state, "native").on})` : state.native;
+  return `owner: ${owner}<br>native: ${native}`;
+}
+
+/** The owner-readable markdown view of the checklist. Deterministic: LF, trailing newline. */
+export function renderCopyReview(review: CopyReview, sources: CopySources): string {
+  const entries = review.entries;
+  const active = entries.filter((entry) => entry.status === undefined);
+  const obsolete = entries.filter((entry) => entry.status === "obsolete");
+  const notBuilt = entries.filter((entry) => entry.status === "not-built");
+  const questions = active.filter((entry) => entry.review?.ar.owner === "owner-question" || entry.review?.fr.owner === "owner-question");
+  const count = (locale: "ar" | "fr", field: "owner" | "native", value: string) =>
+    active.filter((entry) => entry.review?.[locale][field] === value).length;
+  const lines: string[] = [
+    "# Epic 12 copy review checklist",
+    "",
+    "Generated by `npm run i18n:write` from `i18n/copy-review.json` and the live text sources. Do not edit by hand: change the JSON, then regenerate. `npm run i18n` fails when this file drifts.",
+    "",
+    "To review and edit the text, run `npm run i18n:review-ui` in `web/`. It opens a page on localhost where the owner reads en/ar/fr side by side, edits the Arabic and French text in place, and records review outcomes with the date and sha filled in.",
+    "",
+    "**Only the owner sets `owner-reviewed`. No test, AI edit or browser test may.** A native-speaker review is recorded separately as `native-reviewed`. Each review records who, the date and the sha256 of the reviewed text, so a later change to that text makes `npm run i18n` fail until the owner reviews it again. Nothing here is an outside legal or scholarly sign-off. Items that need a qualified scholar stay `awaiting-scholar` and link to Story 12.3.",
+    "",
+    "## Summary",
+    "",
+    `- Active entries: ${active.length}. Obsolete: ${obsolete.length}. Not built yet: ${notBuilt.length}. Owner questions: ${questions.length}.`,
+    `- Arabic: owner-reviewed ${count("ar", "owner", "owner-reviewed")}, native-reviewed ${count("ar", "native", "native-reviewed")}, awaiting scholar ${count("ar", "owner", "awaiting-scholar")}.`,
+    `- French: owner-reviewed ${count("fr", "owner", "owner-reviewed")}, native-reviewed ${count("fr", "native", "native-reviewed")}, awaiting scholar ${count("fr", "owner", "awaiting-scholar")}.`,
+    "- The legal pages (`public:terms`, `public:privacy`) are reviewed section by section in `epic-12-legal-review-checklist.md`. The rows here record the page-level state.",
+    "",
+    "## Rows by backlog reference",
+    "",
+    "An entry appears under every backlog reference it answers. A subtree entry shows its number of strings and the first one.",
+  ];
+  const groups = new Map<string, CopyEntry[]>();
+  for (const entry of active) for (const ref of entry.backlog) groups.set(ref, [...(groups.get(ref) ?? []), entry]);
+  const head = "| Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |";
+  const rule = "| --- | --- | --- | --- | --- | --- | --- | --- |";
+  const row = (entry: CopyEntry): string => {
+    const consumer = entry.moved_from ? `${entry.consumer} (moved from ${code(entry.moved_from)})` : (entry.consumer ?? "");
+    const extra: string[] = [];
+    if (entry.follow_up) extra.push(`follow-up: ${entry.follow_up}`);
+    if (entry.proposal?.ar) extra.push(`proposal ar: ${entry.proposal.ar}`);
+    if (entry.proposal?.fr) extra.push(`proposal fr: ${entry.proposal.fr}`);
+    if (entry.note) extra.push(`note: ${entry.note}`);
+    return `| ${code(entry.key)} | ${cell(consumer)} | ${shownText(entry, "en", sources)} | ${shownText(entry, "ar", sources)} | ${shownText(entry, "fr", sources)} | ${shownState(entry.review?.ar)} | ${shownState(entry.review?.fr)} | ${cell(extra.join("; "))} |`;
+  };
+  for (const ref of [...groups.keys()].sort()) lines.push("", `### ${cell(ref)}`, "", head, rule, ...groups.get(ref)!.map(row));
+  lines.push("", "## Owner questions", "");
+  if (questions.length === 0) lines.push("None.");
+  else lines.push(head, rule, ...questions.map(row));
+  lines.push("", "## Not built yet", "", "Copy with no key yet. These rows are never checked against the sources.", "");
+  if (notBuilt.length === 0) lines.push("None.");
+  else {
+    lines.push("| Key | Topics | Evidence | Backlog |", "| --- | --- | --- | --- |");
+    for (const entry of notBuilt) {
+      lines.push(`| ${code(entry.key)} | ${cell((entry.topics ?? []).join(", "))} | ${cell(entry.evidence ?? "")} | ${cell(entry.backlog.join("; "))} |`);
+    }
+  }
+  lines.push("", "## Obsolete", "", "Keys that no longer exist in any source. The checker fails if one comes back.", "");
+  if (obsolete.length === 0) lines.push("None.");
+  else {
+    lines.push("| Key | Evidence | Backlog |", "| --- | --- | --- |");
+    for (const entry of obsolete) lines.push(`| ${code(entry.key)} | ${cell(entry.evidence ?? "")} | ${cell(entry.backlog.join("; "))} |`);
+  }
+  lines.push("");
   return lines.join("\n");
 }

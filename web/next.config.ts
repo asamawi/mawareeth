@@ -1,8 +1,10 @@
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants.js";
 import type { NextConfig } from "next";
+import { appVersion } from "./scripts/app-version.mjs";
 
 const shared: NextConfig = {
   trailingSlash: true,
+  env: { APP_VERSION: appVersion() },
   turbopack: {
     rules: {
       "*.css": {

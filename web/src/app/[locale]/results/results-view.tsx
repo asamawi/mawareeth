@@ -55,7 +55,7 @@ export function ResultsView({ messages, locale }: { messages: Messages; locale: 
         const kase = await fetchCase(own.signal);
         let outcome: PreviewResult | null = null;
         if (kase !== null && previewReady(kase)) {
-          outcome = previewForCase(kase, await fetchPreview(own.signal, kase.id, { locale }));
+          outcome = previewForCase(kase, await fetchPreview(own.signal, kase.id, { locale, view: "results" }));
         }
         value = { kind: "case", kase, outcome };
       } catch {

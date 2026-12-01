@@ -282,6 +282,89 @@ class RowTests(unittest.TestCase):
         self.assertEqual(entry['school_rules'], [{'code': 'radd', 'text': i18n.term('proof.school_rule.radd', 'fr')}])
 
 
+class SharedGroupTests(unittest.TestCase):
+    """Story 12.3: the server words a fixed share that several heirs split; nobody else divides."""
+
+    HANBALI = {'kind': 'school', 'school': 'hanbali'}
+
+    def groups(self, relationships, basis=HANBALI, locale='en'):
+        r = run(family(relationships), basis, locale)
+        return {h['person']: h['group'] for h in r.evidence[0]['heirs']}
+
+    def test_two_wives_share_an_eighth(self):
+        groups = self.groups(['wife', 'wife', 'son'])
+        for person in ('h0', 'h1'):
+            group = groups[person]
+            self.assertEqual((group['count'], group['fraction']['fraction'], group['share']['fraction']),
+                             (2, {'numerator': 1, 'denominator': 8}, {'numerator': 1, 'denominator': 16}))
+            self.assertEqual(group['text'], '2 heirs share the prescribed 1/8 together: 1/16 each before any adjustment')
+        self.assertIsNone(groups['h2'])
+
+    def test_both_grandmothers_share_a_sixth(self):
+        groups = self.groups(['paternal_grandmother', 'maternal_grandmother', 'son'])
+        for person in ('h0', 'h1'):
+            self.assertEqual((groups[person]['count'], groups[person]['fraction']['fraction'],
+                              groups[person]['share']['fraction']),
+                             (2, {'numerator': 1, 'denominator': 6}, {'numerator': 1, 'denominator': 12}))
+
+    def test_a_lone_heir_and_a_residuary_group_have_no_group(self):
+        self.assertIsNone(self.groups(['wife', 'son'])['h0'])
+        self.assertEqual(set(self.groups(['son', 'son']).values()), {None})
+
+    def test_a_blocked_member_shrinks_the_group(self):
+        both = ['father', 'paternal_grandmother', 'maternal_grandmother', 'son']
+        # Hanbali: the father does not block his mother, so both grandmothers share a sixth.
+        hanbali = self.groups(both)
+        self.assertIsNone(hanbali['h0'])
+        for person in ('h1', 'h2'):
+            self.assertEqual((hanbali[person]['count'], hanbali[person]['share']['fraction']),
+                             (2, {'numerator': 1, 'denominator': 12}))
+        # Hanafi: the father blocks his mother, so the maternal grandmother is alone and has no group.
+        hanafi = self.groups(both, {'kind': 'school', 'school': 'hanafi'})
+        self.assertEqual(hanafi, {'h0': None, 'h1': None, 'h2': None, 'h3': None})
+        r = run(family(both), {'kind': 'school', 'school': 'hanafi'})
+        self.assertTrue(next(row for row in r.rows if row['person'] == 'h1')['blocked'])
+
+    def test_a_later_estate_picks_its_own_table(self):
+        document = later_deaths_document((('h2', 'wife'), ('h3', 'wife')))
+        document['persons'].append(person('h3', 'wife'))
+        r = run(c.parse_family(document), self.HANBALI)
+        first, second = r.evidence
+        self.assertEqual((first['order'], second['order']), (1, 2))
+        self.assertEqual([h['group'] for h in first['heirs']], [None, None])
+        self.assertEqual([h['person'] for h in second['heirs']], ['h2', 'h3'])
+        for heir in second['heirs']:
+            self.assertEqual((heir['group']['count'], heir['group']['fraction']['fraction'],
+                              heir['group']['share']['fraction']),
+                             (2, {'numerator': 1, 'denominator': 4}, {'numerator': 1, 'denominator': 8}))
+
+    def test_arabic_text_uses_babel_digits_and_fr_uses_its_own_wording(self):
+        ar = self.groups(['wife', 'wife', 'son'], locale='ar')['h0']
+        self.assertEqual(ar['count'], 2)
+        from presentation.formatting import formatter
+        fmt = formatter('ar')
+        self.assertEqual(ar['text'], i18n.term('proof.group.shared', 'ar').format(
+            count=fmt.integer(2), fraction=fmt.fraction(F(1, 8)), share=fmt.fraction(F(1, 16))))
+        fr = self.groups(['wife', 'wife', 'son'], locale='fr')['h0']
+        self.assertEqual(fr['text'], '2 héritiers se partagent la part prescrite de 1/8, soit 1/16 chacun avant tout ajustement')
+
+    def test_group_is_exact_and_validated(self):
+        r = run(family(['wife', 'wife', 'son']), self.HANBALI)
+        data = c.dump_presented_result(r)
+        group = data['evidence'][0]['heirs'][0]['group']
+        data['evidence'][0]['heirs'][0]['group'] = {**group, 'count': 3}
+        with self.assertRaises(c.ContractError):
+            c.parse_presented_result(data)
+
+    def test_version_four_is_unsupported(self):
+        data = c.dump_presented_result(run(family(['wife', 'son']), self.HANBALI))
+        self.assertEqual(data['version'], 5)
+        data['version'] = 4
+        with self.assertRaises(c.ContractError) as raised:
+            c.parse_presented_result(data)
+        self.assertEqual(raised.exception.code, 'unsupported_version')
+
+
 def percent_of(numerator, denominator):
     """reports.report.percent_of, copied: the PDF's formula (this module may not import Django)."""
     tenths = (numerator * 2000 + denominator) // (2 * denominator)

@@ -99,108 +99,117 @@
     },
     "proof.condition.descendant": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "Il y a un descendant"
     },
     "proof.condition.estate_exhausted": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "Les parts fixes épuisent toute la succession"
     },
     "proof.condition.excluded_by_full_siblings": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "Les frères et sœurs germains reçoivent tout ce qui reste"
     },
     "proof.condition.female_descendant": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "Il y a une descendante et aucun descendant masculin"
     },
     "proof.condition.male_descendant": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "Il y a un descendant masculin"
     },
     "proof.condition.no_descendant": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "Il n'y a aucun descendant"
     },
     "proof.condition.no_descendant_or_siblings": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "Il n'y a ni descendant ni deux frères et sœurs"
     },
     "proof.condition.no_mother": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "Il n'y a pas de mère"
     },
     "proof.condition.several": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "Plusieurs héritiers de ce type se partagent une même part fixe"
     },
     "proof.condition.siblings": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "Il y a au moins deux frères et sœurs"
     },
     "proof.condition.single": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "Un seul héritier de ce type"
     },
     "proof.condition.spouse_and_father": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "Un conjoint et le père sont présents, donc elle reçoit le tiers du reste"
     },
     "proof.condition.with_brother": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "Avec un frère germain"
     },
     "proof.condition.with_daughter": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "Avec une seule fille"
     },
     "proof.condition.with_grandfather": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "Avec le grand-père"
     },
     "proof.condition.with_maternal_siblings": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "Les frères et sœurs utérins se partagent un tiers"
     },
     "proof.condition.with_paternal_brother": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "Avec un frère consanguin"
     },
     "proof.condition.with_siblings": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "Avec des frères et sœurs germains ou consanguins"
     },
     "proof.condition.with_sister": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "Avec une seule sœur germaine"
     },
     "proof.condition.with_son": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "Avec un fils"
     },
     "proof.condition.with_son_of_son": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "Avec un fils de fils"
+    },
+    "proof.group.shared": {
+      "placeholders": {
+        "count": "int",
+        "fraction": "fraction",
+        "share": "fraction"
+      },
+      "review": "pending",
+      "text": "{count} héritiers se partagent la part prescrite de {fraction}, soit {share} chacun avant tout ajustement"
     },
     "proof.option.muqasama": {
       "placeholders": {},
@@ -219,37 +228,37 @@
     },
     "proof.rule.akdariyya": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "Le grand-père et la sœur mettent leurs parts en commun et les partagent à raison de deux pour un"
     },
     "proof.rule.blocked": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "Exclu de la succession"
     },
     "proof.rule.fixed": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "Part fixe"
     },
     "proof.rule.fixed_and_residuary": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "Part fixe plus le reste"
     },
     "proof.rule.grandfather_best_option": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "Le grand-père prend la meilleure de ses options avec les frères et sœurs"
     },
     "proof.rule.mushtaraka": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "Partage à parts égales le tiers des utérins"
     },
     "proof.rule.residuary": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "Héritier résiduaire, qui reçoit ce qui reste"
     },
     "proof.school_rule.father_blocks_his_mother": {
@@ -294,27 +303,27 @@
     },
     "proof.step.awl": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "Awl : la base est augmentée car les parts fixes dépassent la succession"
     },
     "proof.step.base": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "La base commune des parts fixes"
     },
     "proof.step.correction": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "Correction : la base est multipliée pour que chaque héritier reçoive des parts entières"
     },
     "proof.step.radd": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "Radd : les parts sont recalculées pour que le reste revienne aux héritiers"
     },
     "proof.step.unallocated": {
       "placeholders": {},
-      "review": "pending",
+      "review": "reviewed",
       "text": "La part de la succession qu'aucun héritier ne reçoit"
     },
     "proof.verse.quran_4_11": {
@@ -335,12 +344,12 @@
     "refusal.invalid_family": {
       "placeholders": {},
       "review": "pending",
-      "text": "Cette famille n'est pas possible (par exemple deux pères, ou un mari pour un défunt de sexe masculin), aucune part n'est donc affichée. Vérifiez les héritiers."
+      "text": "Ces proches ne peuvent pas être tous présents ensemble (par exemple deux pères, ou un mari pour un défunt de sexe masculin) ; aucune part n'est donc affichée. Modifiez ou retirez le proche qui ne convient pas pour voir les parts."
     },
     "refusal.malikiyya_disputed": {
       "placeholders": {},
       "review": "pending",
-      "text": "Les savants de l'école malikite divergent sur cette famille (le cas de la Malikiyya), aucune part n'est donc affichée."
+      "text": "Pour cette famille précise (un mari, une mère ou grand-mère, un grand-père, au moins deux frères ou sœurs utérins et un frère consanguin), les savants malikites donnent des réponses différentes ; Mawareeth ne tranche pas et n'affiche aucune part."
     },
     "refusal.manasikhat_unsupported": {
       "placeholders": {},

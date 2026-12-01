@@ -1,0 +1,3191 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "key": "catalog:proof.rule",
+      "consumer": "Proof panels on Full results, the Share preview sheet and the draft PDF",
+      "backlog": [
+        "deferred-work.md: Calculation engine & proof — Have a qualified reviewer check the proof's codes",
+        "deferred-work.md: Calculation engine & proof — Say in the proof when a fixed share is split"
+      ],
+      "topics": [
+        "proof",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "owner-reviewed",
+          "native": "native-reviewed",
+          "native_by": "Ahmad Samawi",
+          "native_on": "2026-11-30",
+          "native_sha": "3c9496c05fd511f7c9f274bfac319aaed248157ead1ddc993cdb61f869aa00a5",
+          "by": "owner",
+          "on": "2026-11-30",
+          "sha": "3c9496c05fd511f7c9f274bfac319aaed248157ead1ddc993cdb61f869aa00a5"
+        },
+        "fr": {
+          "owner": "owner-reviewed",
+          "native": "native-reviewed",
+          "native_by": "Ahmad Samawi",
+          "native_on": "2026-11-30",
+          "native_sha": "dc53c0509433fb68f6bf4d940586728c994c434375a00370d06381e6fb6782ed",
+          "by": "owner",
+          "on": "2026-11-30",
+          "sha": "dc53c0509433fb68f6bf4d940586728c994c434375a00370d06381e6fb6782ed"
+        }
+      }
+    },
+    {
+      "key": "catalog:proof.condition",
+      "consumer": "Proof panels on Full results, the Share preview sheet and the draft PDF",
+      "backlog": [
+        "deferred-work.md: Calculation engine & proof — Have a qualified reviewer check the proof's codes",
+        "deferred-work.md: Calculation engine & proof — Say in the proof when a fixed share is split"
+      ],
+      "topics": [
+        "proof",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "owner-reviewed",
+          "native": "native-reviewed",
+          "native_by": "Ahmad Samawi",
+          "native_on": "2026-11-30",
+          "native_sha": "8eaa7d3744017ef5f2ea852461a340130277805512b26c9eadec566bcdcb1a52",
+          "by": "owner",
+          "on": "2026-11-30",
+          "sha": "8eaa7d3744017ef5f2ea852461a340130277805512b26c9eadec566bcdcb1a52"
+        }
+      }
+    },
+    {
+      "key": "catalog:proof.blocked_by",
+      "consumer": "Proof panels on Full results, the Share preview sheet and the draft PDF",
+      "backlog": [
+        "deferred-work.md: Calculation engine & proof — Have a qualified reviewer check the proof's codes",
+        "deferred-work.md: Calculation engine & proof — Say in the proof when a fixed share is split"
+      ],
+      "topics": [
+        "proof",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "catalog:proof.option",
+      "consumer": "Proof panels on Full results, the Share preview sheet and the draft PDF",
+      "backlog": [
+        "deferred-work.md: Calculation engine & proof — Have a qualified reviewer check the proof's codes",
+        "deferred-work.md: Calculation engine & proof — Say in the proof when a fixed share is split"
+      ],
+      "topics": [
+        "proof",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "catalog:proof.step",
+      "consumer": "Proof panels on Full results, the Share preview sheet and the draft PDF",
+      "backlog": [
+        "deferred-work.md: Calculation engine & proof — Have a qualified reviewer check the proof's codes",
+        "deferred-work.md: Calculation engine & proof — Say in the proof when a fixed share is split"
+      ],
+      "topics": [
+        "proof",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "owner-reviewed",
+          "native": "native-reviewed",
+          "native_by": "Ahmad Samawi",
+          "native_on": "2026-11-30",
+          "native_sha": "da0981a52ba42c0ef890fe9b75155c774fb0aeee117a9f9b7ba268a0e6c3aeba",
+          "by": "owner",
+          "on": "2026-11-30",
+          "sha": "da0981a52ba42c0ef890fe9b75155c774fb0aeee117a9f9b7ba268a0e6c3aeba"
+        },
+        "fr": {
+          "owner": "owner-reviewed",
+          "native": "native-reviewed",
+          "native_by": "Ahmad Samawi",
+          "native_on": "2026-11-30",
+          "native_sha": "f56fda8e0607deb2eef28e0770dd2e67c644f288183d85777e502e879efb5ed3",
+          "by": "owner",
+          "on": "2026-11-30",
+          "sha": "f56fda8e0607deb2eef28e0770dd2e67c644f288183d85777e502e879efb5ed3"
+        }
+      }
+    },
+    {
+      "key": "catalog:proof.group.shared",
+      "consumer": "Proof panels on Full results, the Share preview sheet and the draft PDF",
+      "backlog": [
+        "deferred-work.md: Calculation engine & proof — Say in the proof when a fixed share is split"
+      ],
+      "topics": [
+        "proof"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "catalog:proof.verse",
+      "consumer": "The verse given to a relationship in the proof",
+      "backlog": [
+        "deferred-work.md: Calculation engine & proof — Have a qualified reviewer check the proof's codes"
+      ],
+      "topics": [
+        "proof",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "catalog:proof.school_rule.grandfather_blocks_siblings",
+      "consumer": "School rules in the proof (grandfather and siblings, Mushtaraka)",
+      "backlog": [
+        "deferred-work.md: Calculation engine & proof — Have a qualified reviewer check the proof's codes"
+      ],
+      "topics": [
+        "proof",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "catalog:proof.school_rule.grandfather_shares_with_siblings",
+      "consumer": "School rules in the proof (grandfather and siblings, Mushtaraka)",
+      "backlog": [
+        "deferred-work.md: Calculation engine & proof — Have a qualified reviewer check the proof's codes"
+      ],
+      "topics": [
+        "proof",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "catalog:proof.school_rule.mushtaraka",
+      "consumer": "School rules in the proof (grandfather and siblings, Mushtaraka)",
+      "backlog": [
+        "deferred-work.md: Calculation engine & proof — Have a qualified reviewer check the proof's codes"
+      ],
+      "topics": [
+        "proof",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "catalog:proof.school_rule.no_mushtaraka",
+      "consumer": "School rules in the proof (grandfather and siblings, Mushtaraka)",
+      "backlog": [
+        "deferred-work.md: Calculation engine & proof — Have a qualified reviewer check the proof's codes"
+      ],
+      "topics": [
+        "proof",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "catalog:proof.school_rule.father_blocks_his_mother",
+      "consumer": "Grandmother school rules in the proof",
+      "backlog": [
+        "deferred-work.md: Calculation engine & proof — Have a qualified reviewer read the grandmother rules"
+      ],
+      "topics": [
+        "proof",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "catalog:proof.school_rule.grandmother_inherits_with_her_son",
+      "consumer": "Grandmother school rules in the proof",
+      "backlog": [
+        "deferred-work.md: Calculation engine & proof — Have a qualified reviewer read the grandmother rules"
+      ],
+      "topics": [
+        "proof",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "catalog:relationship.paternal_grandmother",
+      "consumer": "Relationship names for the grandmothers in the proof, PDF and server text",
+      "backlog": [
+        "deferred-work.md: Calculation engine & proof — Have a qualified reviewer read the grandmother rules"
+      ],
+      "topics": [
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "catalog:relationship.maternal_grandmother",
+      "consumer": "Relationship names for the grandmothers in the proof, PDF and server text",
+      "backlog": [
+        "deferred-work.md: Calculation engine & proof — Have a qualified reviewer read the grandmother rules"
+      ],
+      "topics": [
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "catalog:proof.school_rule.radd",
+      "consumer": "The radd school rule in the proof. The plain radd label says nothing about a spouse; the French \"tardifs\" was flagged as awkward",
+      "backlog": [
+        "deferred-work.md: Calculation engine & proof — Have a qualified reviewer and native Arabic and French speakers check"
+      ],
+      "topics": [
+        "proof",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "catalog:proof.school_rule.radd_later_scholars",
+      "consumer": "The radd school rule in the proof. The plain radd label says nothing about a spouse; the French \"tardifs\" was flagged as awkward",
+      "backlog": [
+        "deferred-work.md: Calculation engine & proof — Have a qualified reviewer and native Arabic and French speakers check"
+      ],
+      "topics": [
+        "proof",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "catalog:refusal",
+      "consumer": "Refusal reasons on the Share preview, Full results and the draft PDF",
+      "backlog": [
+        "deferred-work.md: Interview & web UI — Have a native reviewer check the preview's refusal sentences",
+        "deferred-work.md: Interview & web UI — Have qualified reviewers check the manasikhat matrix",
+        "deferred-work.md: Terms and Locale settings (Story 8.5) — Native and fiqh review of every server or PDF string that converged"
+      ],
+      "topics": [
+        "refusal",
+        "preview"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.previewReasons",
+      "consumer": "Why the Share preview shows no shares (the Maliki sentence reads like a repeat of the School name in Arabic)",
+      "backlog": [
+        "deferred-work.md: Interview & web UI — Have a native reviewer check the preview's refusal sentences",
+        "deferred-work.md: Interview & web UI — Have qualified reviewers check the manasikhat matrix"
+      ],
+      "topics": [
+        "refusal",
+        "preview"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.relativesQuestion",
+      "consumer": "Kinship questions asked when someone is linked into a later death",
+      "backlog": [
+        "deferred-work.md: Deferred Work — Qualified review of the automatic relatives derivation table"
+      ],
+      "topics": [
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.relativesMotherQuestion",
+      "consumer": "Kinship questions asked when someone is linked into a later death",
+      "backlog": [
+        "deferred-work.md: Deferred Work — Qualified review of the automatic relatives derivation table"
+      ],
+      "topics": [
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.sharedFatherQuestion",
+      "consumer": "Kinship questions asked when someone is linked into a later death",
+      "backlog": [
+        "deferred-work.md: Deferred Work — Qualified review of the automatic relatives derivation table"
+      ],
+      "topics": [
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.fieldErrors.relatives",
+      "consumer": "Errors on the kinship questions",
+      "backlog": [
+        "deferred-work.md: Deferred Work — Qualified review of the automatic relatives derivation table"
+      ],
+      "topics": [
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.fieldErrors.relationship",
+      "consumer": "Add and edit sheet errors on a refused relationship (second father, fifth wife and similar)",
+      "backlog": [
+        "deferred-work.md: Interview & web UI — Have a native Arabic and French speaker and a fiqh reviewer check the new text",
+        "EXPERIENCE.md Voice and Tone: Add refused"
+      ],
+      "topics": [
+        "refused-add",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.heirRelationshipBlocked",
+      "consumer": "Relationship list label for a relative who does not inherit with the family so far",
+      "backlog": [
+        "deferred-work.md: Interview & web UI — Have a native Arabic and French speaker and a fiqh reviewer check the new text",
+        "EXPERIENCE.md Voice and Tone: Blocked heir"
+      ],
+      "topics": [
+        "blocked",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.fieldErrors.anchor",
+      "consumer": "Errors when a relative can no longer be added at a person",
+      "backlog": [
+        "deferred-work.md: Story 9.7 — Native review is pending for these interview strings",
+        "EXPERIENCE.md Voice and Tone: Add refused"
+      ],
+      "topics": [
+        "refused-add"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.positionNotAllowed",
+      "consumer": "Message when a relative cannot be added at this person",
+      "backlog": [
+        "deferred-work.md: Story 9.7 — Native review is pending for these interview strings",
+        "EXPERIENCE.md Voice and Tone: Add refused"
+      ],
+      "topics": [
+        "refused-add"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.notAllowedHere",
+      "consumer": "Message when a relative cannot be added at this person",
+      "backlog": [
+        "deferred-work.md: Story 9.7 — Native review is pending for these interview strings",
+        "EXPERIENCE.md Voice and Tone: Add refused"
+      ],
+      "topics": [
+        "refused-add"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.fieldErrors.heirs.limit",
+      "consumer": "Add refused at the 50-Heir limit",
+      "backlog": [
+        "EXPERIENCE.md Voice and Tone: Limit"
+      ],
+      "topics": [
+        "heir-limit"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "po:Cancel",
+      "consumer": "Cancel buttons on the surviving legacy Django delete pages",
+      "backlog": [
+        "deferred-work.md: Interview & web UI — Have a native Arabic and French speaker review the new \"Cancel\" label",
+        "deferred-work.md: Terms and Locale settings (Story 8.5) — Native review of the two empty `Cancel` msgstrs"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:invites",
+      "consumer": "Invitation UI on the share panel and Shared with me",
+      "backlog": [
+        "deferred-work.md: Product scope / future epics — Request native review of the new Arabic, English and French invitation UI"
+      ],
+      "topics": [
+        "sharing"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "po:You have been invited to view a draft case",
+      "consumer": "Invitation email text",
+      "backlog": [
+        "deferred-work.md: Product scope / future epics — Request native review of the new Arabic, English and French invitation UI"
+      ],
+      "topics": [
+        "sharing"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "po:Sign in or register to accept this invitation. The invitation expires in 30 days.\n\n%(link)s",
+      "consumer": "Invitation email text",
+      "backlog": [
+        "deferred-work.md: Product scope / future epics — Request native review of the new Arabic, English and French invitation UI"
+      ],
+      "topics": [
+        "sharing"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:share.whatsappReady",
+      "consumer": "WhatsApp share button, ready status and fallback on Full results",
+      "backlog": [
+        "deferred-work.md: Product scope / future epics — Request native review of the new Arabic, English and French WhatsApp"
+      ],
+      "topics": [
+        "sharing"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:share.whatsappOpen",
+      "consumer": "WhatsApp share button, ready status and fallback on Full results",
+      "backlog": [
+        "deferred-work.md: Product scope / future epics — Request native review of the new Arabic, English and French WhatsApp"
+      ],
+      "topics": [
+        "sharing"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:share.whatsappUnavailable",
+      "consumer": "WhatsApp share button, ready status and fallback on Full results",
+      "backlog": [
+        "deferred-work.md: Product scope / future epics — Request native review of the new Arabic, English and French WhatsApp"
+      ],
+      "topics": [
+        "sharing"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:results.whatsappAction",
+      "consumer": "WhatsApp share button, ready status and fallback on Full results",
+      "backlog": [
+        "deferred-work.md: Product scope / future epics — Request native review of the new Arabic, English and French WhatsApp"
+      ],
+      "topics": [
+        "sharing"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.heirMoreRelatives",
+      "consumer": "Add-heir picker: More relatives button and Other relationship select",
+      "backlog": [
+        "deferred-work.md: Product scope / future epics — Request native review of the two new add-heir picker strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.heirMoreRelativesLabel",
+      "consumer": "Add-heir picker: More relatives button and Other relationship select",
+      "backlog": [
+        "deferred-work.md: Product scope / future epics — Request native review of the two new add-heir picker strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:auth.change",
+      "consumer": "Password change page",
+      "backlog": [
+        "deferred-work.md: Product scope / future epics — Request native Arabic, English and French review of the new password-change"
+      ],
+      "topics": [
+        "account"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:auth.old_password",
+      "consumer": "Password change page",
+      "backlog": [
+        "deferred-work.md: Product scope / future epics — Request native Arabic, English and French review of the new password-change"
+      ],
+      "topics": [
+        "account"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:auth.noPassword",
+      "consumer": "Password change page",
+      "backlog": [
+        "deferred-work.md: Product scope / future epics — Request native Arabic, English and French review of the new password-change"
+      ],
+      "topics": [
+        "account"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:pageError",
+      "consumer": "The error fallback when a page or script chunk fails to load",
+      "backlog": [
+        "deferred-work.md: Product scope / future epics — Native Arabic and French review of the new `pageError` text"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "public:landing",
+      "consumer": "Landing page text and metadata",
+      "backlog": [
+        "deferred-work.md: Product scope / future epics — Request native Arabic, English and French review, and fiqh review for the Arabic and French fiqh terms"
+      ],
+      "topics": [
+        "fiqh",
+        "landing"
+      ],
+      "follow_up": "story-12.3",
+      "moved_from": "messages:landing",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "public:about",
+      "consumer": "About page text and metadata",
+      "backlog": [
+        "deferred-work.md: Product scope / future epics — Request native Arabic, English and French review, and fiqh review for the Arabic and French fiqh terms"
+      ],
+      "topics": [
+        "fiqh",
+        "landing"
+      ],
+      "follow_up": "story-12.3",
+      "moved_from": "messages:about",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "public:faq",
+      "consumer": "FAQ on the landing page",
+      "backlog": [
+        "deferred-work.md: Product scope / future epics — Request native Arabic, English and French review, and fiqh review for the Arabic and French fiqh terms"
+      ],
+      "topics": [
+        "fiqh",
+        "landing"
+      ],
+      "follow_up": "story-12.3",
+      "moved_from": "messages:faq",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:footer",
+      "consumer": "Footer links and the calculation-aid note",
+      "backlog": [
+        "deferred-work.md: Product scope / future epics — Request native Arabic, English and French review, and fiqh review for the Arabic and French fiqh terms"
+      ],
+      "topics": [
+        "landing"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "public:terms",
+      "consumer": "Terms and Conditions page; the legal rows are in epic-12-legal-review-checklist.md",
+      "backlog": [
+        "deferred-work.md: Product scope / future epics — Review the ported terms and privacy text",
+        "deferred-work.md: Product scope / future epics — Update the terms and privacy text for accounts, sharing and email delivery",
+        "deferred-work.md: Epic 11 follow-up review (retro action item 3, 2026-11-28) — Native-speaker and owner review is still needed for all new or changed"
+      ],
+      "topics": [
+        "legal",
+        "licence"
+      ],
+      "moved_from": "messages:terms",
+      "note": "Section-level rows: epic-12-legal-review-checklist.md",
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "public:privacy",
+      "consumer": "Privacy Policy page; the legal rows are in epic-12-legal-review-checklist.md",
+      "backlog": [
+        "deferred-work.md: Product scope / future epics — Review the ported terms and privacy text",
+        "deferred-work.md: Product scope / future epics — Update the terms and privacy text for accounts, sharing and email delivery",
+        "deferred-work.md: Epic 11 follow-up review (retro action item 3, 2026-11-28) — Native-speaker and owner review is still needed for all new or changed"
+      ],
+      "topics": [
+        "legal",
+        "privacy"
+      ],
+      "moved_from": "messages:privacy",
+      "note": "Section-level rows: epic-12-legal-review-checklist.md",
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "po:This page has moved",
+      "consumer": "The plain page that replaces a retired legacy results URL",
+      "backlog": [
+        "deferred-work.md: Epic 11 follow-up review (retro action item 3, 2026-11-28) — Native-speaker and owner review is still needed for all new or changed"
+      ],
+      "topics": [
+        "legal"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "po:Your saved cases and their results are now in My cases.",
+      "consumer": "The plain page that replaces a retired legacy results URL",
+      "backlog": [
+        "deferred-work.md: Epic 11 follow-up review (retro action item 3, 2026-11-28) — Native-speaker and owner review is still needed for all new or changed"
+      ],
+      "topics": [
+        "legal"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "po:My cases",
+      "consumer": "The plain page that replaces a retired legacy results URL",
+      "backlog": [
+        "deferred-work.md: Epic 11 follow-up review (retro action item 3, 2026-11-28) — Native-speaker and owner review is still needed for all new or changed"
+      ],
+      "topics": [
+        "legal"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.schoolsAgree",
+      "consumer": "Share preview and Full results line when the four Schools agree",
+      "backlog": [
+        "deferred-work.md: Product scope / future epics — Request native Arabic, English and French review, and fiqh review for the Arabic and French wording",
+        "EXPERIENCE.md Voice and Tone: Schools agree"
+      ],
+      "topics": [
+        "agreement",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.schoolsDiffer",
+      "consumer": "Share preview and Full results lines when the Schools differ",
+      "backlog": [
+        "deferred-work.md: Product scope / future epics — Request native Arabic, English and French review, and fiqh review for the Arabic and French wording"
+      ],
+      "topics": [
+        "agreement",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.schoolsDifferBecause",
+      "consumer": "Share preview and Full results lines when the Schools differ",
+      "backlog": [
+        "deferred-work.md: Product scope / future epics — Request native Arabic, English and French review, and fiqh review for the Arabic and French wording"
+      ],
+      "topics": [
+        "agreement",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.chooseSchool",
+      "consumer": "Legend of the School choice group",
+      "backlog": [
+        "deferred-work.md: Product scope / future epics — Request native Arabic, English and French review, and fiqh review for the Arabic and French wording",
+        "deferred-work.md: Story 9.12 — Native review needed for the changed `interview.chooseSchool` question"
+      ],
+      "topics": [
+        "agreement",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:results.saveNeedsSchool",
+      "consumer": "Save message when no School is chosen yet",
+      "backlog": [
+        "deferred-work.md: Product scope / future epics — Request native Arabic, English and French review, and fiqh review for the Arabic and French wording"
+      ],
+      "topics": [
+        "agreement",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "catalog:comparison.same_in_all_schools",
+      "consumer": "Agreement line on the draft PDF and server text",
+      "backlog": [
+        "deferred-work.md: One presented answer (Story 8.6) — Native and fiqh review of the two new catalog keys",
+        "EXPERIENCE.md Voice and Tone: Schools agree"
+      ],
+      "topics": [
+        "agreement",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "po:Same result in all four Sunni schools",
+      "consumer": "Draft PDF School line when the Schools agree",
+      "backlog": [
+        "deferred-work.md: Product scope / future epics — Request native Arabic, English and French review, and fiqh review for the Arabic and French wording"
+      ],
+      "topics": [
+        "agreement",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "catalog:basis",
+      "consumer": "The Basis names on Full results and the PDF",
+      "backlog": [
+        "deferred-work.md: Terms and Locale settings (Story 8.5) — Native review of the new `basis.*` terms"
+      ],
+      "topics": [
+        "basis",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "catalog:school",
+      "consumer": "School names and descriptions in every consumer",
+      "backlog": [
+        "deferred-work.md: Terms and Locale settings (Story 8.5) — Native and fiqh review of every server or PDF string that converged"
+      ],
+      "topics": [
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "catalog:notice.disclaimer",
+      "consumer": "Disclaimer on Full results, shared pages and the draft PDF",
+      "backlog": [
+        "deferred-work.md: One presented answer (Story 8.6) — Native and fiqh review of the two new catalog keys",
+        "EXPERIENCE.md Voice and Tone: Disclaimer"
+      ],
+      "topics": [
+        "disclaimer",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:footer.note",
+      "consumer": "Disclaimer in the site footer",
+      "backlog": [
+        "deferred-work.md: One presented answer (Story 8.6) — Native and fiqh review of the two new catalog keys",
+        "EXPERIENCE.md Voice and Tone: Disclaimer"
+      ],
+      "topics": [
+        "disclaimer"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "catalog:notice.supplied_facts",
+      "consumer": "Notice that the estate is a user-supplied fact on Full results and the draft PDF",
+      "backlog": [
+        "deferred-work.md: Story 9.12 — Native review needed for the changed `interview.estateHint`"
+      ],
+      "topics": [
+        "estate"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "catalog:notice.supplied_facts_no_amount",
+      "consumer": "Notice that the estate is a user-supplied fact on Full results and the draft PDF",
+      "backlog": [
+        "deferred-work.md: Story 9.12 — Native review needed for the changed `interview.estateHint`"
+      ],
+      "topics": [
+        "estate"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "catalog:table.column",
+      "consumer": "Column captions of the scholars' table on Full results and the PDF. Needs a terminology review (\"مسالة\" lacks its hamza)",
+      "backlog": [
+        "deferred-work.md: Existing consumers switched after full parity (Story 8.7) — Native and fiqh review of the seven new column catalog keys",
+        "deferred-work.md: Existing consumers switched after full parity (Story 8.7) — The copied column captions need a terminology review"
+      ],
+      "topics": [
+        "fiqh",
+        "table"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.offlineEditing",
+      "consumer": "Notice while the browser is offline",
+      "backlog": [
+        "deferred-work.md: Story 8.9 follow-ups — The new offline message"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "po:Estate of %(deceased)s, %(date)s",
+      "consumer": "Default names given to saved cases",
+      "backlog": [
+        "deferred-work.md: Story 8.10 — The new name msgids need native review"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "po:the deceased",
+      "consumer": "Default names given to saved cases",
+      "backlog": [
+        "deferred-work.md: Story 8.10 — The new name msgids need native review"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.previewRounding",
+      "consumer": "Rounding line in the Share preview sheet and Full results",
+      "backlog": [
+        "deferred-work.md: Story 9.12 — Native review needed for the new `interview.previewRounding` message"
+      ],
+      "topics": [
+        "preview"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "po:Rounding adjustment",
+      "consumer": "Rounding line in the draft PDF",
+      "backlog": [
+        "deferred-work.md: Story 9.12 — Native review needed for the new `interview.previewRounding` message"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "po:No recorded events for this selection.",
+      "consumer": "Daily counts admin list (owner only)",
+      "backlog": [
+        "deferred-work.md: Epic 12 small cleanups (2026-12-02) — Daily counts admin strings ar and fr are AI drafts"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "po:Total events in this selection: %(total)s",
+      "consumer": "Daily counts admin list (owner only)",
+      "backlog": [
+        "deferred-work.md: Epic 12 small cleanups (2026-12-02) — Daily counts admin strings ar and fr are AI drafts"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.treeDeceased",
+      "consumer": "Label of the root person in the family tree and Heirs list",
+      "backlog": [
+        "deferred-work.md: Epic 8 retrospective follow-ups — Story 9.2 added or changed Interview tree and Heirs-list copy",
+        "EXPERIENCE.md Voice and Tone: Deceased node"
+      ],
+      "topics": [
+        "deceased",
+        "female-deceased"
+      ],
+      "proposal": {
+        "ar": "المتوفاة"
+      },
+      "note": "Owner decision: one label for any gender. The female Arabic form is still open (EXPERIENCE.md). The proposal is an AI draft and is not applied.",
+      "review": {
+        "ar": {
+          "owner": "owner-question",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.treeDiedBefore",
+      "consumer": "Tree card tag for a relative who died before the deceased",
+      "backlog": [
+        "deferred-work.md: Epic 8 retrospective follow-ups — Story 9.2 added or changed Interview tree and Heirs-list copy",
+        "EXPERIENCE.md Voice and Tone: Died before"
+      ],
+      "topics": [
+        "died-before"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.treeDiedLater",
+      "consumer": "Tree card tag for a relative who died later",
+      "backlog": [
+        "deferred-work.md: Epic 8 retrospective follow-ups — Story 9.2 added or changed Interview tree and Heirs-list copy",
+        "EXPERIENCE.md Voice and Tone: Died later"
+      ],
+      "topics": [
+        "died-later"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.treeNoShare",
+      "consumer": "Tree card tag for a relative with no share",
+      "backlog": [
+        "deferred-work.md: Epic 8 retrospective follow-ups — Story 9.2 added or changed Interview tree and Heirs-list copy",
+        "EXPERIENCE.md Voice and Tone: Blocked heir"
+      ],
+      "topics": [
+        "blocked"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.treeAddParent",
+      "consumer": "Family tree controls and the empty Heirs list",
+      "backlog": [
+        "deferred-work.md: Epic 8 retrospective follow-ups — Story 9.2 added or changed Interview tree and Heirs-list copy"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.treeAddSpouse",
+      "consumer": "Family tree controls and the empty Heirs list",
+      "backlog": [
+        "deferred-work.md: Epic 8 retrospective follow-ups — Story 9.2 added or changed Interview tree and Heirs-list copy"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.treeFit",
+      "consumer": "Family tree controls and the empty Heirs list",
+      "backlog": [
+        "deferred-work.md: Epic 8 retrospective follow-ups — Story 9.2 added or changed Interview tree and Heirs-list copy"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.treeZoomIn",
+      "consumer": "Family tree controls and the empty Heirs list",
+      "backlog": [
+        "deferred-work.md: Epic 8 retrospective follow-ups — Story 9.2 added or changed Interview tree and Heirs-list copy"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.treeZoomOut",
+      "consumer": "Family tree controls and the empty Heirs list",
+      "backlog": [
+        "deferred-work.md: Epic 8 retrospective follow-ups — Story 9.2 added or changed Interview tree and Heirs-list copy"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.treeZoomStatus",
+      "consumer": "Family tree controls and the empty Heirs list",
+      "backlog": [
+        "deferred-work.md: Epic 8 retrospective follow-ups — Story 9.2 added or changed Interview tree and Heirs-list copy"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.treeHint",
+      "consumer": "Family tree controls and the empty Heirs list",
+      "backlog": [
+        "deferred-work.md: Epic 8 retrospective follow-ups — Story 9.2 added or changed Interview tree and Heirs-list copy"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.heirsEmpty",
+      "consumer": "Family tree controls and the empty Heirs list",
+      "backlog": [
+        "deferred-work.md: Epic 8 retrospective follow-ups — Story 9.2 added or changed Interview tree and Heirs-list copy"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.addRelativesHeading",
+      "consumer": "Add relatives panel and the conflict notice",
+      "backlog": [
+        "deferred-work.md: Epic 8 retrospective follow-ups — Story 9.3 added Add relatives panel copy"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.addGroupSpouse",
+      "consumer": "Add relatives panel and the conflict notice",
+      "backlog": [
+        "deferred-work.md: Epic 8 retrospective follow-ups — Story 9.3 added Add relatives panel copy"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.addGroupParents",
+      "consumer": "Add relatives panel and the conflict notice",
+      "backlog": [
+        "deferred-work.md: Epic 8 retrospective follow-ups — Story 9.3 added Add relatives panel copy"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.addGroupChildren",
+      "consumer": "Add relatives panel and the conflict notice",
+      "backlog": [
+        "deferred-work.md: Epic 8 retrospective follow-ups — Story 9.3 added Add relatives panel copy"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.addGroupSiblings",
+      "consumer": "Add relatives panel and the conflict notice",
+      "backlog": [
+        "deferred-work.md: Epic 8 retrospective follow-ups — Story 9.3 added Add relatives panel copy"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.addRelative",
+      "consumer": "Add relatives panel and the conflict notice",
+      "backlog": [
+        "deferred-work.md: Epic 8 retrospective follow-ups — Story 9.3 added Add relatives panel copy"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.conflictNotice",
+      "consumer": "Add relatives panel and the conflict notice",
+      "backlog": [
+        "deferred-work.md: Epic 8 retrospective follow-ups — Story 9.3 added Add relatives panel copy"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.editClose",
+      "consumer": "Edit sheet close button and the remove-impact lines",
+      "backlog": [
+        "deferred-work.md: Story 9.4 — Native review pending for the following Arabic, English and French interview strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.removeImpactIntro",
+      "consumer": "Edit sheet close button and the remove-impact lines",
+      "backlog": [
+        "deferred-work.md: Story 9.4 — Native review pending for the following Arabic, English and French interview strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.removeImpactEstate",
+      "consumer": "Edit sheet close button and the remove-impact lines",
+      "backlog": [
+        "deferred-work.md: Story 9.4 — Native review pending for the following Arabic, English and French interview strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.statusLegend",
+      "consumer": "Status choices on the edit sheet",
+      "backlog": [
+        "deferred-work.md: Story 9.4 — Native review pending for the following Arabic, English and French interview strings",
+        "EXPERIENCE.md Voice and Tone: Edit sheet: later death"
+      ],
+      "topics": [
+        "edit-status",
+        "died-before"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.statusAlive",
+      "consumer": "Status choices on the edit sheet",
+      "backlog": [
+        "deferred-work.md: Story 9.4 — Native review pending for the following Arabic, English and French interview strings",
+        "EXPERIENCE.md Voice and Tone: Edit sheet: later death"
+      ],
+      "topics": [
+        "edit-status",
+        "died-before"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.statusDiedBefore",
+      "consumer": "Status choices on the edit sheet",
+      "backlog": [
+        "deferred-work.md: Story 9.4 — Native review pending for the following Arabic, English and French interview strings",
+        "EXPERIENCE.md Voice and Tone: Edit sheet: later death"
+      ],
+      "topics": [
+        "edit-status",
+        "died-before"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.fieldErrors.status",
+      "consumer": "Errors on the status choice of the edit sheet",
+      "backlog": [
+        "deferred-work.md: Story 9.4 — Native review pending for the following Arabic, English and French interview strings"
+      ],
+      "topics": [
+        "edit-status"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.stepperFewer",
+      "consumer": "Count stepper beside the add buttons",
+      "backlog": [
+        "deferred-work.md: Story 9.5 — Native review is pending for these interview strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.stepperMore",
+      "consumer": "Count stepper beside the add buttons",
+      "backlog": [
+        "deferred-work.md: Story 9.5 — Native review is pending for these interview strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.stepperCount",
+      "consumer": "Count stepper beside the add buttons",
+      "backlog": [
+        "deferred-work.md: Story 9.5 — Native review is pending for these interview strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.heirsAdded",
+      "consumer": "Count stepper beside the add buttons",
+      "backlog": [
+        "deferred-work.md: Story 9.5 — Native review is pending for these interview strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.undoLastChange",
+      "consumer": "Undo button, toast and result messages",
+      "backlog": [
+        "deferred-work.md: Story 9.6 — Native review is pending for these interview strings",
+        "EXPERIENCE.md Voice and Tone: Undo"
+      ],
+      "topics": [
+        "undo"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.undoAction",
+      "consumer": "Undo button, toast and result messages",
+      "backlog": [
+        "deferred-work.md: Story 9.6 — Native review is pending for these interview strings",
+        "EXPERIENCE.md Voice and Tone: Undo"
+      ],
+      "topics": [
+        "undo"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.undoDone",
+      "consumer": "Undo button, toast and result messages",
+      "backlog": [
+        "deferred-work.md: Story 9.6 — Native review is pending for these interview strings",
+        "EXPERIENCE.md Voice and Tone: Undo"
+      ],
+      "topics": [
+        "undo"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.undoFailed",
+      "consumer": "Undo button, toast and result messages",
+      "backlog": [
+        "deferred-work.md: Story 9.6 — Native review is pending for these interview strings",
+        "EXPERIENCE.md Voice and Tone: Undo"
+      ],
+      "topics": [
+        "undo"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.heirRemoved",
+      "consumer": "Toast after removing a relative, with Undo",
+      "backlog": [
+        "EXPERIENCE.md Voice and Tone: Undo"
+      ],
+      "topics": [
+        "undo"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.addRelativeHere",
+      "consumer": "Add relative here and tree drop hints",
+      "backlog": [
+        "deferred-work.md: Story 9.7 — Native review is pending for these interview strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.addHereGroup",
+      "consumer": "Add relative here and tree drop hints",
+      "backlog": [
+        "deferred-work.md: Story 9.7 — Native review is pending for these interview strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.addHereNone",
+      "consumer": "Add relative here and tree drop hints",
+      "backlog": [
+        "deferred-work.md: Story 9.7 — Native review is pending for these interview strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.dropHere",
+      "consumer": "Add relative here and tree drop hints",
+      "backlog": [
+        "deferred-work.md: Story 9.7 — Native review is pending for these interview strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.dropNotHere",
+      "consumer": "Add relative here and tree drop hints",
+      "backlog": [
+        "deferred-work.md: Story 9.7 — Native review is pending for these interview strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.statusDiedLater",
+      "consumer": "Status choice for a relative who died after the deceased",
+      "backlog": [
+        "deferred-work.md: Story 9.8 — Arabic and French copy for later-death estates awaits native review",
+        "EXPERIENCE.md Voice and Tone: Edit sheet: later death",
+        "EXPERIENCE.md Voice and Tone: Died later"
+      ],
+      "topics": [
+        "edit-status",
+        "died-later"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.laterDeathLimit",
+      "consumer": "Later-death estates: limit, open own estate and the added notice",
+      "backlog": [
+        "deferred-work.md: Story 9.8 — Arabic and French copy for later-death estates awaits native review"
+      ],
+      "topics": [
+        "died-later"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.openOwnEstate",
+      "consumer": "Later-death estates: limit, open own estate and the added notice",
+      "backlog": [
+        "deferred-work.md: Story 9.8 — Arabic and French copy for later-death estates awaits native review"
+      ],
+      "topics": [
+        "died-later"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.laterDeathAddedMale",
+      "consumer": "Later-death estates: limit, open own estate and the added notice",
+      "backlog": [
+        "deferred-work.md: Story 9.8 — Arabic and French copy for later-death estates awaits native review"
+      ],
+      "topics": [
+        "died-later"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.laterDeathAddedFemale",
+      "consumer": "Later-death estates: limit, open own estate and the added notice",
+      "backlog": [
+        "deferred-work.md: Story 9.8 — Arabic and French copy for later-death estates awaits native review"
+      ],
+      "topics": [
+        "died-later"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.estateLevel",
+      "consumer": "Later-death estates: limit, open own estate and the added notice",
+      "backlog": [
+        "deferred-work.md: Story 9.8 — Arabic and French copy for later-death estates awaits native review"
+      ],
+      "topics": [
+        "died-later"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.fieldErrors.empty",
+      "consumer": "Error when a request could not be read",
+      "backlog": [
+        "deferred-work.md: Story 9.8 — Arabic and French copy for later-death estates awaits native review"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.deathsFirst",
+      "consumer": "Death breadcrumb above the Interview",
+      "backlog": [
+        "EXPERIENCE.md Voice and Tone: Death breadcrumb"
+      ],
+      "topics": [
+        "breadcrumb"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.deathSecond",
+      "consumer": "Death breadcrumb above the Interview",
+      "backlog": [
+        "EXPERIENCE.md Voice and Tone: Death breadcrumb"
+      ],
+      "topics": [
+        "breadcrumb"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.deathLayerLabel",
+      "consumer": "Death breadcrumb above the Interview",
+      "backlog": [
+        "EXPERIENCE.md Voice and Tone: Death breadcrumb"
+      ],
+      "topics": [
+        "breadcrumb"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.previewReadyCount",
+      "consumer": "Interview status line and summary bar",
+      "backlog": [
+        "deferred-work.md: Story 9.10 — Native review of the new Interview status copy in Arabic and French",
+        "EXPERIENCE.md Voice and Tone: Preview"
+      ],
+      "topics": [
+        "preview"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.previewStillWorking",
+      "consumer": "Interview status line and summary bar",
+      "backlog": [
+        "deferred-work.md: Story 9.10 — Native review of the new Interview status copy in Arabic and French",
+        "EXPERIENCE.md Voice and Tone: Preview"
+      ],
+      "topics": [
+        "preview"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.previewFailed",
+      "consumer": "Interview summary bar and Share preview sheet",
+      "backlog": [
+        "deferred-work.md: Story 9.10 — Native review of the new Interview status copy in Arabic and French"
+      ],
+      "topics": [
+        "preview"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.previewResultsLink",
+      "consumer": "The Full results button in the Share preview and summary bar",
+      "backlog": [
+        "EXPERIENCE.md Voice and Tone: Primary action"
+      ],
+      "topics": [
+        "full-results"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.unsavedLink",
+      "consumer": "The Full results button in the Share preview and summary bar",
+      "backlog": [
+        "EXPERIENCE.md Voice and Tone: Primary action"
+      ],
+      "topics": [
+        "full-results"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:cases.sortLabel",
+      "consumer": "My cases sorting and renaming",
+      "backlog": [
+        "deferred-work.md: Story 9.12 — Native review needed for the new My cases strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:cases.sortRecent",
+      "consumer": "My cases sorting and renaming",
+      "backlog": [
+        "deferred-work.md: Story 9.12 — Native review needed for the new My cases strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:cases.sortName",
+      "consumer": "My cases sorting and renaming",
+      "backlog": [
+        "deferred-work.md: Story 9.12 — Native review needed for the new My cases strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:cases.rename",
+      "consumer": "My cases sorting and renaming",
+      "backlog": [
+        "deferred-work.md: Story 9.12 — Native review needed for the new My cases strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:cases.renameSave",
+      "consumer": "My cases sorting and renaming",
+      "backlog": [
+        "deferred-work.md: Story 9.12 — Native review needed for the new My cases strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:cases.renameCancel",
+      "consumer": "My cases sorting and renaming",
+      "backlog": [
+        "deferred-work.md: Story 9.12 — Native review needed for the new My cases strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:cases.renameSaving",
+      "consumer": "My cases sorting and renaming",
+      "backlog": [
+        "deferred-work.md: Story 9.12 — Native review needed for the new My cases strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:cases.renameFailed",
+      "consumer": "My cases sorting and renaming",
+      "backlog": [
+        "deferred-work.md: Story 9.12 — Native review needed for the new My cases strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:cases.renameConflict",
+      "consumer": "My cases sorting and renaming",
+      "backlog": [
+        "deferred-work.md: Story 9.12 — Native review needed for the new My cases strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:cases.retry",
+      "consumer": "My cases sorting and renaming",
+      "backlog": [
+        "deferred-work.md: Story 9.12 — Native review needed for the new My cases strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:cases.loading",
+      "consumer": "My cases sorting and renaming",
+      "backlog": [
+        "deferred-work.md: Story 9.12 — Native review needed for the new My cases strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:cases.untitled",
+      "consumer": "My cases sorting and renaming",
+      "backlog": [
+        "deferred-work.md: Story 9.12 — Native review needed for the new My cases strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:cases.newCase",
+      "consumer": "Starting a new case, an expired case and failing to open a case",
+      "backlog": [
+        "deferred-work.md: Story 9.12 — Native review needed for the new strings in en, ar and fr (`cases.newCase`"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:cases.newCaseFailed",
+      "consumer": "Starting a new case, an expired case and failing to open a case",
+      "backlog": [
+        "deferred-work.md: Story 9.12 — Native review needed for the new strings in en, ar and fr (`cases.newCase`"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.expiredTitle",
+      "consumer": "Starting a new case, an expired case and failing to open a case",
+      "backlog": [
+        "deferred-work.md: Story 9.12 — Native review needed for the new strings in en, ar and fr (`cases.newCase`"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.expiredLifetime",
+      "consumer": "Starting a new case, an expired case and failing to open a case",
+      "backlog": [
+        "deferred-work.md: Story 9.12 — Native review needed for the new strings in en, ar and fr (`cases.newCase`"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.openFailed",
+      "consumer": "Starting a new case, an expired case and failing to open a case",
+      "backlog": [
+        "deferred-work.md: Story 9.12 — Native review needed for the new strings in en, ar and fr (`cases.newCase`"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.backToCases",
+      "consumer": "Starting a new case, an expired case and failing to open a case",
+      "backlog": [
+        "deferred-work.md: Story 9.12 — Native review needed for the new strings in en, ar and fr (`cases.newCase`"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:cases.discardConfirmNew",
+      "consumer": "Starting a new case, an expired case and failing to open a case",
+      "backlog": [
+        "deferred-work.md: Story 9.12 — Native review needed for the new strings in en, ar and fr (`cases.newCase`"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:shared.readOnly",
+      "consumer": "First line of the shared-case banner",
+      "backlog": [
+        "deferred-work.md: Story 9.12 — Native review needed for the new `shared.readOnly` string"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.autosaveNeedsHeirs",
+      "consumer": "Interview autosave line and the sign-out discard dialog",
+      "backlog": [
+        "deferred-work.md: Story 9.12 — Native review needed for the new strings in en, ar and fr (`interview.autosaveNeedsHeirs`"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.autosaveUnavailable",
+      "consumer": "Interview autosave line and the sign-out discard dialog",
+      "backlog": [
+        "deferred-work.md: Story 9.12 — Native review needed for the new strings in en, ar and fr (`interview.autosaveNeedsHeirs`"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:nav.discardAndSignOut",
+      "consumer": "Interview autosave line and the sign-out discard dialog",
+      "backlog": [
+        "deferred-work.md: Story 9.12 — Native review needed for the new strings in en, ar and fr (`interview.autosaveNeedsHeirs`"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.estateHint",
+      "consumer": "Hint under the estate field",
+      "backlog": [
+        "deferred-work.md: Story 9.12 — Native review needed for the changed `interview.estateHint`"
+      ],
+      "topics": [
+        "estate"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "po:Provide, operate, and maintain our webste",
+      "status": "obsolete",
+      "backlog": [
+        "deferred-work.md: Epic 11 follow-up review (retro action item 3, 2026-11-28) — The `locale/*/LC_MESSAGES/django.po` files still hold old"
+      ],
+      "evidence": "Retired with the Django privacy page (Story 12.1). Removed from locale/{ar,en,fr} by spec-deferred-12-small-cleanups; `git grep -n -i webste -- locale i18n` now finds only these obsolete copy-review entries."
+    },
+    {
+      "key": "po:Improve, personalize, and expand our webste",
+      "status": "obsolete",
+      "backlog": [
+        "deferred-work.md: Epic 11 follow-up review (retro action item 3, 2026-11-28) — The `locale/*/LC_MESSAGES/django.po` files still hold old"
+      ],
+      "evidence": "Retired with the Django privacy page (Story 12.1). Removed from locale/{ar,en,fr} by spec-deferred-12-small-cleanups; `git grep -n -i webste -- locale i18n` now finds only these obsolete copy-review entries."
+    },
+    {
+      "key": "po:Understand and analyze how you use our webste",
+      "status": "obsolete",
+      "backlog": [
+        "deferred-work.md: Epic 11 follow-up review (retro action item 3, 2026-11-28) — The `locale/*/LC_MESSAGES/django.po` files still hold old"
+      ],
+      "evidence": "Retired with the Django privacy page (Story 12.1). Removed from locale/{ar,en,fr} by spec-deferred-12-small-cleanups; `git grep -n -i webste -- locale i18n` now finds only these obsolete copy-review entries."
+    },
+    {
+      "key": "po:Communicate with you, either directly or through one of our partners, including for customer service, to provide you with updates and other information relating to the webste, and for marketing and promotional purposes",
+      "status": "obsolete",
+      "backlog": [
+        "deferred-work.md: Epic 11 follow-up review (retro action item 3, 2026-11-28) — The `locale/*/LC_MESSAGES/django.po` files still hold old"
+      ],
+      "evidence": "Retired with the Django privacy page (Story 12.1). Removed from locale/{ar,en,fr} by spec-deferred-12-small-cleanups; `git grep -n -i webste -- locale i18n` now finds only these obsolete copy-review entries."
+    },
+    {
+      "key": "catalog:notice.country_notice",
+      "status": "not-built",
+      "topics": [
+        "beta-law"
+      ],
+      "backlog": [
+        "EXPERIENCE.md Voice and Tone: Beta (law)",
+        "deferred-work.md: One presented answer (Story 8.6) — Notice slots with no copy yet"
+      ],
+      "evidence": "The notice slot `country_notice` is selected by presentation.select_notices but disabled in ENABLED_NOTICES, and no catalog key or string exists yet. The Country Basis has no production path yet."
+    },
+    {
+      "key": "catalog:notice.locale_beta",
+      "status": "not-built",
+      "topics": [
+        "beta-translation"
+      ],
+      "backlog": [
+        "EXPERIENCE.md Voice and Tone: Beta (language)",
+        "deferred-work.md: One presented answer (Story 8.6) — Notice slots with no copy yet"
+      ],
+      "evidence": "The notice slot `locale_beta` is selected by presentation.select_notices but disabled in ENABLED_NOTICES, and no catalog key or string exists yet."
+    },
+    {
+      "key": "catalog:notice.obligatory_bequest_prompt",
+      "status": "not-built",
+      "topics": [
+        "smart-prompt"
+      ],
+      "backlog": [
+        "EXPERIENCE.md Voice and Tone: Smart prompt",
+        "deferred-work.md: One presented answer (Story 8.6) — Notice slots with no copy yet"
+      ],
+      "evidence": "The notice slot `obligatory_bequest_prompt` is selected by presentation.select_notices but disabled in ENABLED_NOTICES, and no catalog key or string exists yet. FR-14."
+    },
+    {
+      "key": "catalog:notice.citation",
+      "status": "not-built",
+      "topics": [
+        "proof"
+      ],
+      "backlog": [
+        "deferred-work.md: One presented answer (Story 8.6) — Notice slots with no copy yet"
+      ],
+      "evidence": "The notice slot `citation` is selected by presentation.select_notices but disabled in ENABLED_NOTICES, and no catalog key or string exists yet.",
+      "follow_up": "story-12.3"
+    },
+    {
+      "key": "catalog:notice.civil_law",
+      "status": "not-built",
+      "topics": [
+        "fiqh"
+      ],
+      "backlog": [
+        "deferred-work.md: One presented answer (Story 8.6) — Notice slots with no copy yet"
+      ],
+      "evidence": "The notice slot `civil_law` is selected by presentation.select_notices but disabled in ENABLED_NOTICES, and no catalog key or string exists yet.",
+      "follow_up": "story-12.3"
+    },
+    {
+      "key": "po:The case is busy. Try again.",
+      "status": "not-built",
+      "topics": [
+        "busy"
+      ],
+      "backlog": [
+        "deferred-work.md: Existing consumers switched after full parity (Story 8.7) — Two new gettext msgids have no ar or fr translation yet"
+      ],
+      "evidence": "Still used: calc/views.py:37 and mawareeth/middleware.py:141 (the 503 busy body), but `git grep -n \"case is busy\" -- locale` finds no msgid in any .po, so ar and fr show English. Needs a translation before it can be reviewed."
+    },
+    {
+      "key": "po:Rounding",
+      "status": "obsolete",
+      "backlog": [
+        "deferred-work.md: Existing consumers switched after full parity (Story 8.7) — Two new gettext msgids have no ar or fr translation yet"
+      ],
+      "evidence": "Replaced by the msgid \"Rounding adjustment\" (Story 11.7). `git grep -n \"Rounding\" -- '*.py' '*.html' '*.po'` finds only \"Rounding adjustment\", and no msgid \"Rounding\" is in locale/{ar,en,fr}."
+    }
+  ]
+}

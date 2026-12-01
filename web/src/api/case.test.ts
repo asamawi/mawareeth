@@ -16,6 +16,7 @@ import {
   parseCase,
   hasUnsavedChanges,
   savedBehind,
+  hasEntries,
   parseHeirOptions,
   parsePreview,
   parseQuestions,
@@ -561,7 +562,7 @@ const LEGACY = {
 test("fetchPreview makes one read with the case id and returns the typed preview", async () => {
   const calls = stubFetch(async () => Response.json(SERVED));
   assert.deepEqual(await fetchPreview(signal(), "a b"), { kind: "preview", preview: SERVED });
-  assert.equal((SERVED.presented as { version: number }).version, 4);
+  assert.equal((SERVED.presented as { version: number }).version, 5);
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, "/api/v1/case/preview/?case_id=a%20b");
   assert.equal(calls[0].init?.method, undefined);
@@ -606,6 +607,14 @@ test("fetchPreview asks for the page's language, so labels follow the page and n
   const calls = stubFetch(async () => Response.json(SERVED));
   await fetchPreview(signal(), "abc", { locale: "ar" });
   assert.equal(header(calls[0], "Accept-Language"), "ar");
+});
+
+test("fetchPreview marks a read from the results page, and only then", async () => {
+  const calls = stubFetch(async () => Response.json(SERVED));
+  await fetchPreview(signal(), "abc", { view: "results" });
+  await fetchPreview(signal(), "abc");
+  assert.equal(calls[0].url, "/api/v1/case/preview/?case_id=abc&view=results");
+  assert.equal(calls[1].url, "/api/v1/case/preview/?case_id=abc");
 });
 
 test("fetchPreview reads each status", async () => {
@@ -1133,6 +1142,15 @@ test("hasUnsavedChanges and savedBehind follow the revision, never-saved content
   assert.equal(savedBehind(read({ revision: 3 })), false);
   assert.equal(savedBehind(read(null)), false);
   assert.equal(savedBehind(read()), false);
+});
+
+test("hasEntries is false only for a case with nothing to discard", () => {
+  const read = (extra: object = {}) => parseCase({ case: { id: "c", started_at: "now", revision: 1, deceased: null, heirs: [], ...extra } });
+  assert.equal(hasEntries(read()), false);
+  assert.equal(hasEntries(read({ saved: null })), false);
+  assert.equal(hasEntries(read({ madhab: "hanafi" })), true);
+  assert.equal(hasEntries(read({ deceased: { gender: "male", estate: null } })), true);
+  assert.equal(hasEntries(read({ saved: { revision: 1 } })), true);
 });
 
 test("a mixed-reason all-refused envelope reads as unavailable with every presented refusal", async () => {

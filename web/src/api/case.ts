@@ -157,6 +157,12 @@ export function savedBehind(value: Case | null): boolean {
   return !!value && !!value.saved && value.saved.revision !== value.revision;
 }
 
+/** Whether starting over would discard anything: a Madhab, the deceased, an heir, a later death or a Saved link. */
+export function hasEntries(value: Case | null): boolean {
+  if (!value) return false;
+  return value.madhab !== null || value.deceased !== null || value.heirs.length > 0 || value.deaths.length > 0 || !!value.saved;
+}
+
 /** Whether leaving this working copy could lose changes; true when the state cannot be read. */
 export function hasUnsavedChanges(value: Case | null): boolean {
   if (!value) return false;
@@ -1142,7 +1148,7 @@ function parseChoice(value: Record<string, unknown>): Preview | null {
 export async function fetchPreview(
   signal: AbortSignal,
   caseId: string,
-  options: { timeoutMs?: number; locale?: string } = {},
+  options: { timeoutMs?: number; locale?: string; view?: "results" } = {},
 ): Promise<PreviewResult> {
   const controller = new AbortController();
   // the server labels the proof and the table in the language it is asked for: the page's, not the browser's
@@ -1152,7 +1158,7 @@ export async function fetchPreview(
   const timeout = setTimeout(abort, options.timeoutMs ?? PREVIEW_TIMEOUT_MS);
   signal.addEventListener("abort", abort, { once: true });
   try {
-    const response = await fetch(`${PREVIEW_URL}?case_id=${encodeURIComponent(caseId)}`, {
+    const response = await fetch(`${PREVIEW_URL}?case_id=${encodeURIComponent(caseId)}${options.view ? `&view=${options.view}` : ""}`, {
       credentials: "same-origin",
       headers,
       signal: controller.signal,

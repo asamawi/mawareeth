@@ -13,6 +13,7 @@ from rest_framework.response import Response
 from api import anonymous_case, preview, sharing
 from api.throttling import ReportDraftThrottle, ShareViewThrottle
 from api.views import ApiView, ReceivedCaseMixin, SharedCaseMixin, _asked_language
+from metrics.record import record
 from reports.report import render_pdf
 from reports.status import report_status
 
@@ -50,7 +51,10 @@ class DraftReportView(ApiView):
         if case['id'] != case_id:
             return Response({'detail': 'That case is no longer the current one.',
                              'case': anonymous_case.decorate_case(case)}, status=409)
-        return draft_pdf_response(request, case)
+        response = draft_pdf_response(request, case)
+        if response.status_code == 200:
+            record('pdf_downloaded', locale=_asked_language(request), request=request)
+        return response
 
 
 def draft_pdf_response(request, case):
@@ -87,6 +91,7 @@ class SharedReportView(SharedCaseMixin, ApiView):
         response = draft_pdf_response(request, case)
         if response.status_code == 200:
             sharing.audit(share, request.user, 'report_downloaded')
+            record('pdf_downloaded', locale=_asked_language(request), request=request)
         return response
 
 
@@ -103,4 +108,5 @@ class ReceivedReportView(ReceivedCaseMixin, ApiView):
         response = draft_pdf_response(request, case)
         if response.status_code == 200:
             sharing.audit(invite, request.user, 'report_downloaded', subject='invite')
+            record('pdf_downloaded', locale=_asked_language(request), request=request)
         return response

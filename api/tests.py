@@ -1515,7 +1515,7 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
                 presented = body['presented']
                 legacy = fixture['response']
                 parse_presented_result(presented)
-                self.assertEqual(presented['version'], 4)
+                self.assertEqual(presented['version'], 5)
                 self.assertEqual(presented['state'], states[body['status']])
                 seen.add(presented['state'])
                 if body['status'] == 'available':
@@ -4352,6 +4352,13 @@ class ShareTests(InterviewBase):
         self.assertEqual(response.content, b'%PDF-fake')
         self.assertEqual(render.call_args[0][0]['id'], f'share-{ShareLink.objects.get().pk}')
         self.assertTrue(ShareAuditEvent.objects.filter(action='report_downloaded').exists())
+        from metrics.models import DailyCount
+        def downloads():
+            return sum(DailyCount.objects.filter(event='pdf_downloaded').values_list('count', flat=True))
+        before = downloads()
+        with mock.patch('reports.views.render_pdf', return_value=b'%PDF-fake'),                 self.captureOnCommitCallbacks(execute=True):
+            self.assertEqual(self.send('post', url, {'token': token}, self.anonymous()).status_code, 200)
+        self.assertEqual(downloads(), before + 1)
         private = self.create().json()['token']
         self.assertEqual(self.send('post', url, {'token': private}, self.anonymous()).status_code, 403)
         with mock.patch('reports.views.render_pdf', side_effect=RuntimeError('boom')):
@@ -4520,8 +4527,10 @@ class InviteTests(InterviewBase):
         self.assertEqual(viewed.json()['status'], 'draft')
         self.assertEqual(viewed.json()['case']['id'], f'invite-{row.pk}')
         self.assertEqual(viewed.json()['owner'], self.owner.username)
-        with mock.patch('reports.views.render_pdf', return_value=b'%PDF draft'):
+        from metrics.models import DailyCount
+        with mock.patch('reports.views.render_pdf', return_value=b'%PDF draft'),                 self.captureOnCommitCallbacks(execute=True):
             self.assertEqual(self.report(row.pk).status_code, 200)
+        self.assertEqual(DailyCount.objects.get(event='pdf_downloaded').count, 1)
         self.assertEqual(dict(self.client.session), before)
         self.assertEqual(self.live()['id'], recipient_case['id'])
         self.assertEqual(ShareAuditEvent.objects.filter(subject='invite', action='viewed').count(), 1)
@@ -5054,3 +5063,213 @@ class InterviewLineageTests(InterviewDeathsHelpers, InterviewHelpers, TestCase):
         self.assertEqual(response.status_code, 200, response.content)
         self.assertEqual(response.json()['case']['edges'], [{'kind': 'parent_of', 'from': 'omar', 'to': self.s2}])
         self.assertEqual(self.stored()['edges'], response.json()['case']['edges'])
+
+
+class ProofReviewPacketTests(SimpleTestCase):
+    """Story 12.3: the owner's review packet is generated and drift-checked."""
+
+    def check(self):
+        from io import StringIO
+        from django.core.management import call_command
+        call_command('proof_review_packet', '--check', stdout=StringIO(), stderr=StringIO())
+
+    def test_the_committed_packet_is_up_to_date(self):
+        self.check()
+
+    def test_the_packet_claims_no_sign_off_and_lists_the_required_sections(self):
+        text = (Path(settings.BASE_DIR) / '_bmad-output' / 'implementation-artifacts'
+                / 'epic-12-proof-refusal-review-packet.md').read_text(encoding='utf-8')
+        self.assertIn('**No outside legal or scholarly sign-off is claimed. Only the owner sets owner-reviewed; '
+                      'no test, AI edit or browser test may.**', text)
+        for heading in ('## Proof codes', '## Verses by relationship', '## Grandmother positions', '## Refusals',
+                        '## Kinship and lineage', '## Hints, ambiguity questions and spouse wording',
+                        '## Worked examples', '## Manasikhat', '## Open questions for a qualified scholar'):
+            self.assertIn(heading, text)
+
+    def test_the_check_fails_when_a_term_changes(self):
+        import i18n
+        real = i18n.term
+
+        def changed(key, locale):
+            return real(key, locale) + ' changed' if key == 'refusal.invalid_family' else real(key, locale)
+
+        with mock.patch.object(i18n, 'term', changed), self.assertRaises(SystemExit) as raised:
+            self.check()
+        self.assertEqual(raised.exception.code, 1)
+
+
+LC = settings.LANGUAGE_CODE
+
+
+def metric_counts(event=None):
+    from metrics.models import DailyCount
+    rows = DailyCount.objects.all() if event is None else DailyCount.objects.filter(event=event)
+    return {(r.event, r.locale, r.country, r.basis_kind, r.basis_id): r.count for r in rows}
+
+
+class MetricsTriggerTests(InterviewHelpers, TransactionTestCase):
+    """Story 12.4: each wired event counts once, only after its success response."""
+    build = PreviewTests.build
+    put_heirs = PreviewTests.put_heirs
+    preview = PreviewTests.preview
+
+    def start_in(self, language='en', client=None, **extra):
+        client = client or self.client
+        headers = {**self.csrf(client), 'Accept-Language': language}
+        return client.post(CASE_URL, {}, format='json', secure=True, headers=headers, **extra)
+
+    def available(self):
+        return self.build('hanafi', 'male', '9000', ['wife', 'son'])
+
+    def test_start_counts_with_locale_and_country(self):
+        response = self.start_in('ar', HTTP_X_MAWAREETH_COUNTRY='LB')
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(metric_counts('case_started'), {('case_started', 'ar', 'LB', '', ''): 1})
+
+    def test_a_start_conflict_counts_nothing(self):
+        self.start_in('en')
+        before = metric_counts()
+        self.assertEqual(self.start_in('en').status_code, 409)
+        self.assertEqual(metric_counts(), before)
+
+    def test_a_spoofed_or_bad_country_is_unknown(self):
+        for value in ('XX', 'T1', 'lb', 'ZZZ'):
+            self.client = APIClient(enforce_csrf_checks=True)
+            self.start_in('en', HTTP_X_MAWAREETH_COUNTRY=value)
+        self.client = APIClient(enforce_csrf_checks=True)
+        self.start_in('en', HTTP_CF_IPCOUNTRY='LB')
+        self.assertEqual(metric_counts('case_started'), {('case_started', 'en', 'unknown', '', ''): 5})
+
+    def test_first_preview_counts_once_across_repeats_and_changes(self):
+        case = self.available()
+        for _ in range(2):
+            self.assertEqual(self.preview(case['id']).json()['status'], 'available')
+        self.assertEqual(self.send('patch', CASE_URL, {'case_id': case['id'], 'madhab': 'hanbali'}).status_code, 200)
+        self.assertEqual(self.preview(case['id']).json()['status'], 'available')
+        self.assertEqual(metric_counts('first_preview_with_shares'),
+                         {('first_preview_with_shares', LC, 'unknown', '', ''): 1})
+        self.assertEqual(sum(metric_counts('full_results_opened').values()), 0)
+
+    def test_undo_restore_cannot_erase_the_first_preview_marker(self):
+        case = self.available()
+        self.assertEqual(self.preview(case['id']).json()['status'], 'available')
+        before = self.live()
+        self.heir(case, 'daughter')
+        restored = self.send('post', '/api/v1/case/restore/', {'case_id': case['id'], 'snapshot': before['snapshot']})
+        self.assertEqual(restored.status_code, 200)
+        self.assertEqual(self.preview(case['id']).json()['status'], 'available')
+        self.assertEqual(sum(metric_counts('first_preview_with_shares').values()), 1)
+
+    def test_locale_used_counts_once_per_case_per_locale(self):
+        case = self.available()
+        for language in ('en', 'en', 'fr'):
+            response = self.preview(case['id'], HTTP_ACCEPT_LANGUAGE=language)
+            self.assertEqual(response.status_code, 200)
+        self.assertEqual(metric_counts('locale_used'), {('locale_used', 'en', 'unknown', '', ''): 1,
+                                                        ('locale_used', 'fr', 'unknown', '', ''): 1})
+        self.assertEqual(sum(metric_counts('first_preview_with_shares').values()), 1)
+
+    def test_results_view_counts_each_available_read(self):
+        case = self.available()
+        for _ in range(2):
+            response = self.client.get(f'{PREVIEW_URL}?case_id={case["id"]}&view=results', secure=True)
+            self.assertEqual(response.status_code, 200)
+        self.assertEqual(metric_counts('full_results_opened'), {('full_results_opened', LC, 'unknown', '', ''): 2})
+
+    def test_a_refused_preview_counts_nothing(self):
+        case = self.build('jafari', 'male', None, ['wife'])
+        before = metric_counts()
+        response = self.client.get(f'{PREVIEW_URL}?case_id={case["id"]}&view=results', secure=True)
+        self.assertEqual(response.json()['status'], 'unavailable')
+        self.assertEqual(metric_counts(), before)
+        stale = self.client.get(f'{PREVIEW_URL}?case_id=other&view=results', secure=True)
+        self.assertEqual(stale.status_code, 409)
+        self.assertEqual(metric_counts(), before)
+
+    def test_not_ready_and_choose_school_previews_count_nothing(self):
+        not_ready = self.start()
+        choose = None
+        for case in (not_ready, choose):
+            if case is None:
+                self.client = APIClient(enforce_csrf_checks=True)
+                case = self.build(None, 'male', None, ['grandfather', 'brother'])
+            before = metric_counts()
+            for suffix in ('', '&view=results'):
+                body = self.client.get(f'{PREVIEW_URL}?case_id={case["id"]}{suffix}', secure=True).json()
+                self.assertIn(body['status'], ('not_ready', 'choose_school'))
+            self.assertEqual(metric_counts(), before)
+
+    def test_a_case_not_started_here_never_counts_a_first_preview_or_locale(self):
+        from reports.tests import AVAILABLE
+        case = copy.deepcopy(AVAILABLE[0]['case'])
+        case['changed_at'] = timezone.now().isoformat()
+        session = self.client.session
+        session[anonymous_case.SESSION_KEY] = case
+        session.save()
+        response = self.client.get(f'{PREVIEW_URL}?case_id={case["id"]}&view=results', secure=True)
+        self.assertEqual(response.json()['status'], 'available')
+        self.assertEqual({event for event, *_ in metric_counts()}, {'full_results_opened'})
+
+    def test_set_basis_counts_the_new_school_and_a_rejected_one_does_not(self):
+        case = self.start()
+        self.assertEqual(self.send('patch', CASE_URL, {'case_id': case['id'], 'madhab': 'hanbali'}).status_code, 200)
+        self.assertEqual(metric_counts('basis_chosen'), {('basis_chosen', LC, 'unknown', 'school', 'hanbali'): 1})
+        self.assertEqual(self.send('patch', CASE_URL, {'case_id': case['id'], 'madhab': 'nope'}).status_code, 400)
+        stale = self.send('patch', CASE_URL, {'case_id': case['id'], 'madhab': 'shafii', 'expected_revision': 999})
+        self.assertEqual(stale.status_code, 409)
+        self.assertEqual(sum(metric_counts('basis_chosen').values()), 1)
+
+    def test_write_failure_still_answers_2xx_and_logs_one_redacted_line(self):
+        from django.db import OperationalError
+        with mock.patch('metrics.record._upsert', side_effect=OperationalError('boom')), \
+                self.assertLogs('mawareeth.metrics', level='WARNING') as logs:
+            response = self.start_in('en')
+        self.assertEqual(response.status_code, 201)
+        case_id = response.json()['case']['id']
+        self.assertEqual(
+            logs.output, ['WARNING:mawareeth.metrics:metrics write failed event=case_started error=OperationalError'])
+        self.assertNotIn(case_id, logs.output[0])
+
+    def test_counting_adds_no_cookie(self):
+        response = self.start_in('en')
+        self.assertLessEqual(set(response.cookies), {settings.SESSION_COOKIE_NAME, settings.CSRF_COOKIE_NAME})
+
+
+class MetricsSavedCaseTests(InterviewHelpers, TransactionTestCase):
+    def setUp(self):
+        super().setUp()
+        self.owner = get_user_model().objects.create_user(username='metric-owner', password='test')
+        self.client.force_login(self.owner)
+        case = self.start()
+        self.assertEqual(self.deceased(case).status_code, 200)
+        self.send('patch', CASE_URL, {'case_id': case['id'], 'madhab': 'hanafi'})
+        self.heir(case, 'son')
+        self.case = self.live()
+
+    def test_a_save_counts_and_autosave_and_failures_do_not(self):
+        stale = self.send('post', '/api/v1/saved-cases/', {'case_id': 'stale'})
+        self.assertEqual(stale.status_code, 409)
+        self.assertEqual(metric_counts('case_saved'), {})
+        created = self.send('post', '/api/v1/saved-cases/', {'case_id': self.case['id'], 'name': 'Mine'})
+        self.assertEqual(created.status_code, 201)
+        self.assertEqual(metric_counts('case_saved'), {('case_saved', LC, 'unknown', '', ''): 1})
+        case = self.live()
+        auto = self.send(
+            'post', '/api/v1/saved-cases/autosave/', {'case_id': case['id'], 'case_revision': case['revision']})
+        self.assertEqual(auto.status_code, 200)
+        self.assertEqual(sum(metric_counts('case_saved').values()), 1)
+        again = self.send('post', '/api/v1/saved-cases/', {'case_id': case['id']})
+        self.assertEqual(again.status_code, 200)
+        self.assertEqual(sum(metric_counts('case_saved').values()), 2)
+
+    def test_an_opened_saved_case_never_counts_a_start_first_preview_or_locale(self):
+        created = self.send('post', '/api/v1/saved-cases/', {'case_id': self.case['id'], 'name': 'Mine'})
+        self.assertEqual(created.status_code, 201)
+        before = metric_counts()
+        opened = self.send('post', f'/api/v1/saved-cases/{created.json()["id"]}/open/', {})
+        self.assertEqual(opened.status_code, 200)
+        case = opened.json()['case']
+        self.assertNotEqual(case['id'], self.case['id'])
+        preview = self.client.get(f'{PREVIEW_URL}?case_id={case["id"]}', secure=True)
+        self.assertEqual(preview.json()['status'], 'available')
+        self.assertEqual(metric_counts(), before)

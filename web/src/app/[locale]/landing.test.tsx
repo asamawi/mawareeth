@@ -13,6 +13,7 @@ import { LandingRedirect } from "./landing-redirect.tsx";
 import LandingPage, { generateMetadata as landingMetadata } from "./page.tsx";
 import PrivacyPage, { generateMetadata as privacyMetadata } from "./privacy/page.tsx";
 import { SiteFooter } from "./site-footer.tsx";
+import { versionMarkup } from "../../../scripts/app-version.mjs";
 import TermsPage, { generateMetadata as termsMetadata } from "./terms/page.tsx";
 
 const params = (locale: string) => ({ params: Promise.resolve({ locale }) });
@@ -76,7 +77,7 @@ test("terms and privacy keep every source block and the about page has its secti
     const privacy = await html(PrivacyPage, locale);
     assert.equal(privacy.match(/<h2\b/g)?.length, publicText[locale].privacy.blocks.filter((block) => block.kind === "h2").length);
     const about = await html(AboutPage, locale);
-    assert.ok(about.includes(publicText[locale].about.limitsBody));
+    assert.ok(about.replace(/&#x27;/g, "'").includes(publicText[locale].about.limitsBody));
   }
 });
 
@@ -86,6 +87,15 @@ test("the footer links to about, terms and privacy in each language", () => {
     for (const page of ["about", "terms", "privacy"]) assert.ok(markup.includes(`href="/${locale}/${page}/"`), `${locale}/${page}`);
     assert.ok(markup.includes(messages[locale].footer.note));
   }
+});
+
+test("the footer shows the release version it is given, in each language", () => {
+  for (const locale of locales) {
+    const markup = renderToStaticMarkup(<SiteFooter locale={locale} footer={messages[locale].footer} version="3.0.16" />);
+    assert.ok(markup.includes(versionMarkup("3.0.16")), locale);
+  }
+  const without = renderToStaticMarkup(<SiteFooter locale="ar" footer={messages.ar.footer} />);
+  assert.ok(!without.includes("data-app-version"));
 });
 
 const nativeFetch = globalThis.fetch;
@@ -184,5 +194,12 @@ test("terms and privacy meta descriptions are corrected in every language", asyn
       assert.notEqual(description, oldMeta[locale][page]);
       assert.equal((await metadataOf(params(locale))).description, description);
     }
+  }
+});
+
+test("no public page mentions the Ja'fari school", () => {
+  const jafari = /ja.?fari|jafarite|جعفري/i;
+  for (const locale of locales) {
+    assert.doesNotMatch(JSON.stringify(publicText[locale]), jafari, locale);
   }
 });

@@ -76,7 +76,7 @@ test("every available fixture is the slim body: its PresentedResult and the Basi
   for (const fixture of available) {
     const preview = parsePreview(fixture.response) as Extract<Preview, { status: "available" }>;
     assert.ok(preview, fixture.title);
-    assert.equal(preview.presented.version, 4, fixture.title);
+    assert.equal(preview.presented.version, 5, fixture.title);
     const keys = Object.keys(preview).sort();
     assert.deepEqual(keys, preview.madhab === null ? ["agreement", "basis", "madhab", "presented", "status"] : ["basis", "madhab", "presented", "status"], fixture.title);
   }

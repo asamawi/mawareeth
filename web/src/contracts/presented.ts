@@ -26,6 +26,7 @@ type Evidence = {
     person: string; stage: { step: string; base: number } | null; rule: Label;
     condition: Label | null; blocked_by: Label | null; school_rule: Label | null;
     option: Label | null; verses: Label[];
+    group: { count: number; fraction: FractionText; share: FractionText; text: string } | null;
   }[];
   school_rules: Label[];
   steps: { step: string; text: string; params: Record<string, { type: string; value: unknown }> }[];
@@ -162,13 +163,21 @@ const comparison: Reader = (v, p) => {
   const calculated = schools.filter((s) => s.status === "calculated");
   if (!calculated.length || (!differing.length && calculated.length === schools.length)) fail(p, "a comparison needs a difference or a partial refusal");
 };
+const group = (v: unknown, p: string, rule: string): void => {
+  const g = obj(v, p, ["count", "fraction", "share", "text"]);
+  const count = integer(g.count, `${p}.count`, 2);
+  fractionText(g.fraction, `${p}.fraction`); fractionText(g.share, `${p}.share`); string(g.text, `${p}.text`, true);
+  const whole = (g.fraction as FractionText).fraction, each = (g.share as FractionText).fraction;
+  if (each.numerator * count * whole.denominator !== whole.numerator * each.denominator) fail(p, "the share times the count must equal the fraction");
+  if (rule !== "fixed" && rule !== "fixed_and_residuary") fail(p, "only a fixed share can be shared in a group");
+};
 const evidence: Reader = (v, p) => {
   const r = obj(v, p, ["order", "deceased", "inherited", "heirs", "school_rules", "steps", "unallocated"]);
   integer(r.order, `${p}.order`, 1, 3); nullable(ident, r.deceased, `${p}.deceased`);
   nullable(fractionText, r.inherited, `${p}.inherited`); nullable(fractionText, r.unallocated, `${p}.unallocated`);
   const heirs = array(r.heirs, `${p}.heirs`).map((v, i) => {
     const q = `${p}.heirs[${i}]`;
-    const h = obj(v, q, ["person", "stage", "rule", "condition", "blocked_by", "school_rule", "option", "verses"]);
+    const h = obj(v, q, ["person", "stage", "rule", "condition", "blocked_by", "school_rule", "option", "verses", "group"]);
     ident(h.person, `${q}.person`);
     if (h.stage !== null) {
       const s = obj(h.stage, `${q}.stage`, ["step", "base"]);
@@ -179,6 +188,7 @@ const evidence: Reader = (v, p) => {
       ["school_rule", CODES.school_rules], ["option", CODES.proof_options]] as const) {
       nullable((v, p) => label(v, p, vocabulary), h[key], `${q}.${key}`);
     }
+    nullable((g, gp) => group(g, gp, (h.rule as Label).code), h.group, `${q}.group`);
     array(h.verses, `${q}.verses`).forEach((v, i) => label(v, `${q}.verses[${i}]`, ["quran_4_11", "quran_4_12", "quran_4_176"]));
     return h;
   });

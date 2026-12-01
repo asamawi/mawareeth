@@ -3,6 +3,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { appVersion, versionMarkup } from "./app-version.mjs";
+
 const out = join(dirname(fileURLToPath(import.meta.url)), "..", "out");
 const expected = { ar: "rtl", en: "ltr", fr: "ltr" };
 // Every page under a locale that Django links to; each must exist in every locale.
@@ -53,6 +55,18 @@ for (const [locale, dir] of Object.entries(expected)) {
     }
     if (attribute(tag, "dir") !== dir) {
       problems.push(`out/${name} does not have dir="${dir}"`);
+    }
+  }
+}
+
+// Every page's footer carries the release number this build was given (APP_VERSION in a release).
+const footerVersion = versionMarkup(appVersion());
+for (const locale of Object.keys(expected)) {
+  for (const route of pages) {
+    const name = [locale, route, "index.html"].filter(Boolean).join("/");
+    const page = join(out, ...name.split("/"));
+    if (existsSync(page) && !readFileSync(page, "utf8").includes(footerVersion)) {
+      problems.push(`out/${name} does not show ${footerVersion} in its footer`);
     }
   }
 }

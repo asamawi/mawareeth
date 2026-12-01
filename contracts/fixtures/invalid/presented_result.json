@@ -263,7 +263,7 @@
   {
     "name": "unknown key",
     "input": {
-      "version": 4,
+      "version": 5,
       "locale": "en",
       "direction": "ltr",
       "basis": {
@@ -436,7 +436,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             },
             {
               "person": "h1",
@@ -457,7 +458,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             },
             {
               "person": "h2",
@@ -478,7 +480,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             }
           ],
           "school_rules": [],
@@ -519,7 +522,7 @@
   {
     "name": "refused with rows",
     "input": {
-      "version": 4,
+      "version": 5,
       "locale": "en",
       "direction": "ltr",
       "basis": {
@@ -692,7 +695,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             },
             {
               "person": "h1",
@@ -713,7 +717,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             },
             {
               "person": "h2",
@@ -734,7 +739,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             }
           ],
           "school_rules": [],
@@ -780,7 +786,7 @@
   {
     "name": "original relationship not Arabic",
     "input": {
-      "version": 4,
+      "version": 5,
       "locale": "en",
       "direction": "ltr",
       "basis": {
@@ -953,7 +959,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             },
             {
               "person": "h1",
@@ -974,7 +981,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             },
             {
               "person": "h2",
@@ -995,7 +1003,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             }
           ],
           "school_rules": [],
@@ -1035,7 +1044,7 @@
   {
     "name": "bad direction",
     "input": {
-      "version": 4,
+      "version": 5,
       "locale": "en",
       "direction": "up",
       "basis": {
@@ -1208,7 +1217,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             },
             {
               "person": "h1",
@@ -1229,7 +1239,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             },
             {
               "person": "h2",
@@ -1250,7 +1261,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             }
           ],
           "school_rules": [],
@@ -1290,7 +1302,7 @@
   {
     "name": "unreduced share fraction",
     "input": {
-      "version": 4,
+      "version": 5,
       "locale": "en",
       "direction": "ltr",
       "basis": {
@@ -1463,7 +1475,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             },
             {
               "person": "h1",
@@ -1484,7 +1497,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             },
             {
               "person": "h2",
@@ -1505,7 +1519,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             }
           ],
           "school_rules": [],
@@ -1545,7 +1560,7 @@
   {
     "name": "malformed basis",
     "input": {
-      "version": 4,
+      "version": 5,
       "locale": "en",
       "direction": "ltr",
       "basis": {
@@ -1718,7 +1733,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             },
             {
               "person": "h1",
@@ -1739,7 +1755,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             },
             {
               "person": "h2",
@@ -1760,7 +1777,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             }
           ],
           "school_rules": [],
@@ -1800,7 +1818,7 @@
   {
     "name": "selection required with rows",
     "input": {
-      "version": 4,
+      "version": 5,
       "locale": "en",
       "direction": "ltr",
       "basis": {
@@ -1973,7 +1991,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             },
             {
               "person": "h1",
@@ -1994,7 +2013,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             },
             {
               "person": "h2",
@@ -2015,7 +2035,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             }
           ],
           "school_rules": [],
@@ -2055,7 +2076,7 @@
   {
     "name": "selection required with an agreement outcome",
     "input": {
-      "version": 4,
+      "version": 5,
       "locale": "en",
       "direction": "ltr",
       "basis": {
@@ -2218,7 +2239,7 @@
   {
     "name": "refused without a refusal",
     "input": {
-      "version": 4,
+      "version": 5,
       "locale": "en",
       "direction": "ltr",
       "basis": {
@@ -2247,7 +2268,7 @@
   {
     "name": "refused with rounding",
     "input": {
-      "version": 4,
+      "version": 5,
       "locale": "en",
       "direction": "ltr",
       "basis": {
@@ -2287,7 +2308,7 @@
   {
     "name": "duplicate row persons",
     "input": {
-      "version": 4,
+      "version": 5,
       "locale": "en",
       "direction": "ltr",
       "basis": {
@@ -2460,7 +2481,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             },
             {
               "person": "h1",
@@ -2481,7 +2503,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             },
             {
               "person": "h2",
@@ -2502,7 +2525,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             }
           ],
           "school_rules": [],
@@ -2542,7 +2566,7 @@
   {
     "name": "answer without rows",
     "input": {
-      "version": 4,
+      "version": 5,
       "locale": "en",
       "direction": "ltr",
       "basis": {
@@ -2588,7 +2612,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             },
             {
               "person": "h1",
@@ -2609,7 +2634,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             },
             {
               "person": "h2",
@@ -2630,7 +2656,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             }
           ],
           "school_rules": [],
@@ -2670,7 +2697,7 @@
   {
     "name": "answer with a comparison",
     "input": {
-      "version": 4,
+      "version": 5,
       "locale": "en",
       "direction": "ltr",
       "basis": {
@@ -2978,7 +3005,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             },
             {
               "person": "h1",
@@ -2999,7 +3027,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             },
             {
               "person": "h2",
@@ -3020,7 +3049,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             }
           ],
           "school_rules": [],
@@ -3060,7 +3090,7 @@
   {
     "name": "selection required without a comparison",
     "input": {
-      "version": 4,
+      "version": 5,
       "locale": "en",
       "direction": "ltr",
       "basis": {
@@ -3088,7 +3118,7 @@
   {
     "name": "comparison person shares repeat",
     "input": {
-      "version": 4,
+      "version": 5,
       "locale": "en",
       "direction": "ltr",
       "basis": {
@@ -3263,7 +3293,7 @@
   {
     "name": "zero rounding emitted",
     "input": {
-      "version": 4,
+      "version": 5,
       "locale": "en",
       "direction": "ltr",
       "basis": {
@@ -3436,7 +3466,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             },
             {
               "person": "h1",
@@ -3457,7 +3488,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             },
             {
               "person": "h2",
@@ -3478,7 +3510,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             }
           ],
           "school_rules": [],
@@ -3518,7 +3551,7 @@
   {
     "name": "amount text without isolation",
     "input": {
-      "version": 4,
+      "version": 5,
       "locale": "en",
       "direction": "ltr",
       "basis": {
@@ -3691,7 +3724,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             },
             {
               "person": "h1",
@@ -3712,7 +3746,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             },
             {
               "person": "h2",
@@ -3733,7 +3768,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             }
           ],
           "school_rules": [],
@@ -3773,7 +3809,7 @@
   {
     "name": "float amount",
     "input": {
-      "version": 4,
+      "version": 5,
       "locale": "en",
       "direction": "ltr",
       "basis": {
@@ -3946,7 +3982,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             },
             {
               "person": "h1",
@@ -3967,7 +4004,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             },
             {
               "person": "h2",
@@ -3988,7 +4026,8 @@
                   "code": "quran_4_11",
                   "text": "Quran 4:11 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             }
           ],
           "school_rules": [],
@@ -4028,7 +4067,7 @@
   {
     "name": "table number without text",
     "input": {
-      "version": 4,
+      "version": 5,
       "locale": "fr",
       "direction": "ltr",
       "basis": {
@@ -4130,7 +4169,8 @@
                   "code": "quran_4_12",
                   "text": "Coran 4:12 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             }
           ],
           "school_rules": [],
@@ -4219,7 +4259,7 @@
   {
     "name": "table float number",
     "input": {
-      "version": 4,
+      "version": 5,
       "locale": "fr",
       "direction": "ltr",
       "basis": {
@@ -4321,7 +4361,8 @@
                   "code": "quran_4_12",
                   "text": "Coran 4:12 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             }
           ],
           "school_rules": [],
@@ -4411,7 +4452,7 @@
   {
     "name": "table number not left to right",
     "input": {
-      "version": 4,
+      "version": 5,
       "locale": "fr",
       "direction": "ltr",
       "basis": {
@@ -4513,7 +4554,8 @@
                   "code": "quran_4_12",
                   "text": "Coran 4:12 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             }
           ],
           "school_rules": [],
@@ -4603,7 +4645,7 @@
   {
     "name": "table column without label",
     "input": {
-      "version": 4,
+      "version": 5,
       "locale": "fr",
       "direction": "ltr",
       "basis": {
@@ -4705,7 +4747,8 @@
                   "code": "quran_4_12",
                   "text": "Coran 4:12 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             }
           ],
           "school_rules": [],
@@ -4794,7 +4837,7 @@
   {
     "name": "table unknown column code",
     "input": {
-      "version": 4,
+      "version": 5,
       "locale": "fr",
       "direction": "ltr",
       "basis": {
@@ -4896,7 +4939,8 @@
                   "code": "quran_4_12",
                   "text": "Coran 4:12 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             }
           ],
           "school_rules": [],
@@ -4986,7 +5030,7 @@
   {
     "name": "table row cell count",
     "input": {
-      "version": 4,
+      "version": 5,
       "locale": "fr",
       "direction": "ltr",
       "basis": {
@@ -5088,7 +5132,8 @@
                   "code": "quran_4_12",
                   "text": "Coran 4:12 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             }
           ],
           "school_rules": [],
@@ -5169,7 +5214,7 @@
   {
     "name": "table on a refused answer",
     "input": {
-      "version": 4,
+      "version": 5,
       "locale": "fr",
       "direction": "ltr",
       "basis": {
@@ -5241,7 +5286,7 @@
   {
     "name": "school answer with agreement but a School line",
     "input": {
-      "version": 4,
+      "version": 5,
       "locale": "fr",
       "direction": "ltr",
       "basis": {
@@ -5343,7 +5388,8 @@
                   "code": "quran_4_12",
                   "text": "Coran 4:12 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             }
           ],
           "school_rules": [],
@@ -5433,7 +5479,7 @@
   {
     "name": "school answer with difference but the shared line",
     "input": {
-      "version": 4,
+      "version": 5,
       "locale": "fr",
       "direction": "ltr",
       "basis": {
@@ -5535,7 +5581,8 @@
                   "code": "quran_4_12",
                   "text": "Coran 4:12 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             }
           ],
           "school_rules": [],
@@ -5625,7 +5672,7 @@
   {
     "name": "school answer with a comparison",
     "input": {
-      "version": 4,
+      "version": 5,
       "locale": "fr",
       "direction": "ltr",
       "basis": {
@@ -5730,7 +5777,8 @@
                   "code": "quran_4_12",
                   "text": "Coran 4:12 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             }
           ],
           "school_rules": [],
@@ -5820,7 +5868,7 @@
   {
     "name": "jafari answer with a comparison outcome",
     "input": {
-      "version": 4,
+      "version": 5,
       "locale": "fr",
       "direction": "ltr",
       "basis": {
@@ -5922,7 +5970,8 @@
                   "code": "quran_4_12",
                   "text": "Coran 4:12 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             }
           ],
           "school_rules": [],
@@ -6012,7 +6061,7 @@
   {
     "name": "country answer with a comparison outcome",
     "input": {
-      "version": 4,
+      "version": 5,
       "locale": "fr",
       "direction": "ltr",
       "basis": {
@@ -6115,7 +6164,8 @@
                   "code": "quran_4_12",
                   "text": "Coran 4:12 (An-Nisa)"
                 }
-              ]
+              ],
+              "group": null
             }
           ],
           "school_rules": [],
@@ -6191,6 +6241,2864 @@
                 "value": {
                   "value": 1,
                   "text": "1",
+                  "dir": "ltr"
+                },
+                "span": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "error": "invalid_contract"
+  },
+  {
+    "name": "version four is unsupported",
+    "input": {
+      "version": 4,
+      "locale": "en",
+      "direction": "ltr",
+      "basis": {
+        "kind": "school",
+        "school": "hanbali"
+      },
+      "state": "answer",
+      "comparison_outcome": "agreement",
+      "school_line": {
+        "code": "same_in_all_schools",
+        "text": "Same result in all four Sunni schools"
+      },
+      "rows": [
+        {
+          "person": "h0",
+          "name": null,
+          "relationship": {
+            "translated": {
+              "text": "Wife",
+              "lang": "en",
+              "dir": "ltr"
+            },
+            "original": {
+              "text": "زوجة",
+              "lang": "ar",
+              "dir": "rtl"
+            }
+          },
+          "kind": "fixed",
+          "blocked": false,
+          "share": {
+            "fraction": {
+              "numerator": 1,
+              "denominator": 16
+            },
+            "text": "1/16",
+            "dir": "ltr"
+          },
+          "percent": {
+            "text": "6.3%",
+            "dir": "ltr"
+          },
+          "kirat": {
+            "text": "1.50",
+            "dir": "ltr"
+          },
+          "amount": {
+            "amount_minor": 10000,
+            "currency": "USD",
+            "text": "$100.00",
+            "dir": "auto"
+          }
+        },
+        {
+          "person": "h1",
+          "name": null,
+          "relationship": {
+            "translated": {
+              "text": "Wife",
+              "lang": "en",
+              "dir": "ltr"
+            },
+            "original": {
+              "text": "زوجة",
+              "lang": "ar",
+              "dir": "rtl"
+            }
+          },
+          "kind": "fixed",
+          "blocked": false,
+          "share": {
+            "fraction": {
+              "numerator": 1,
+              "denominator": 16
+            },
+            "text": "1/16",
+            "dir": "ltr"
+          },
+          "percent": {
+            "text": "6.3%",
+            "dir": "ltr"
+          },
+          "kirat": {
+            "text": "1.50",
+            "dir": "ltr"
+          },
+          "amount": {
+            "amount_minor": 10000,
+            "currency": "USD",
+            "text": "$100.00",
+            "dir": "auto"
+          }
+        },
+        {
+          "person": "h2",
+          "name": null,
+          "relationship": {
+            "translated": {
+              "text": "Son",
+              "lang": "en",
+              "dir": "ltr"
+            },
+            "original": {
+              "text": "ابن",
+              "lang": "ar",
+              "dir": "rtl"
+            }
+          },
+          "kind": "residue",
+          "blocked": false,
+          "share": {
+            "fraction": {
+              "numerator": 7,
+              "denominator": 8
+            },
+            "text": "7/8",
+            "dir": "ltr"
+          },
+          "percent": {
+            "text": "87.5%",
+            "dir": "ltr"
+          },
+          "kirat": {
+            "text": "21.00",
+            "dir": "ltr"
+          },
+          "amount": {
+            "amount_minor": 140000,
+            "currency": "USD",
+            "text": "$1,400.00",
+            "dir": "auto"
+          }
+        }
+      ],
+      "rounding": null,
+      "unallocated": null,
+      "comparison": null,
+      "evidence": [
+        {
+          "order": 1,
+          "deceased": null,
+          "inherited": null,
+          "heirs": [
+            {
+              "person": "h0",
+              "stage": {
+                "step": "correction",
+                "base": 16
+              },
+              "rule": {
+                "code": "fixed",
+                "text": "Fixed share"
+              },
+              "condition": {
+                "code": "descendant",
+                "text": "There is a descendant"
+              },
+              "blocked_by": null,
+              "school_rule": null,
+              "option": null,
+              "verses": [
+                {
+                  "code": "quran_4_12",
+                  "text": "Quran 4:12 (An-Nisa)"
+                }
+              ],
+              "group": {
+                "count": 2,
+                "fraction": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 8
+                  },
+                  "text": "1/8",
+                  "dir": "ltr"
+                },
+                "share": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 16
+                  },
+                  "text": "1/16",
+                  "dir": "ltr"
+                },
+                "text": "2 heirs share the prescribed 1/8 together: 1/16 each before any adjustment"
+              }
+            },
+            {
+              "person": "h1",
+              "stage": {
+                "step": "correction",
+                "base": 16
+              },
+              "rule": {
+                "code": "fixed",
+                "text": "Fixed share"
+              },
+              "condition": {
+                "code": "descendant",
+                "text": "There is a descendant"
+              },
+              "blocked_by": null,
+              "school_rule": null,
+              "option": null,
+              "verses": [
+                {
+                  "code": "quran_4_12",
+                  "text": "Quran 4:12 (An-Nisa)"
+                }
+              ],
+              "group": {
+                "count": 2,
+                "fraction": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 8
+                  },
+                  "text": "1/8",
+                  "dir": "ltr"
+                },
+                "share": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 16
+                  },
+                  "text": "1/16",
+                  "dir": "ltr"
+                },
+                "text": "2 heirs share the prescribed 1/8 together: 1/16 each before any adjustment"
+              }
+            },
+            {
+              "person": "h2",
+              "stage": {
+                "step": "correction",
+                "base": 16
+              },
+              "rule": {
+                "code": "residuary",
+                "text": "Residuary heir, who takes what is left"
+              },
+              "condition": null,
+              "blocked_by": null,
+              "school_rule": null,
+              "option": null,
+              "verses": [
+                {
+                  "code": "quran_4_11",
+                  "text": "Quran 4:11 (An-Nisa)"
+                }
+              ],
+              "group": null
+            }
+          ],
+          "school_rules": [],
+          "steps": [
+            {
+              "step": "base",
+              "text": "The common base of the fixed shares",
+              "params": {
+                "base": {
+                  "type": "int",
+                  "value": 8
+                }
+              }
+            },
+            {
+              "step": "correction",
+              "text": "Correction: the base is multiplied so that every heir gets whole parts",
+              "params": {
+                "base": {
+                  "type": "int",
+                  "value": 16
+                }
+              }
+            }
+          ],
+          "unallocated": {
+            "fraction": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "text": "0/1",
+            "dir": "ltr"
+          }
+        }
+      ],
+      "refusals": [],
+      "notices": [
+        {
+          "code": "disclaimer",
+          "text": "Mawareeth is a calculation aid, not a fatwa or legal advice."
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "code": "base",
+            "label": "Shares",
+            "total": {
+              "value": 8,
+              "text": "8",
+              "dir": "ltr"
+            }
+          },
+          {
+            "code": "correction",
+            "label": "Correction",
+            "total": {
+              "value": 16,
+              "text": "16",
+              "dir": "ltr"
+            }
+          }
+        ],
+        "rows": [
+          {
+            "heir": "h0",
+            "blocked": false,
+            "group_span": 2,
+            "prescribed": {
+              "value": {
+                "numerator": 1,
+                "denominator": 8
+              },
+              "text": "1/8",
+              "dir": "ltr"
+            },
+            "cells": [
+              {
+                "value": {
+                  "value": 1,
+                  "text": "1",
+                  "dir": "ltr"
+                },
+                "span": 2
+              },
+              {
+                "value": {
+                  "value": 1,
+                  "text": "1",
+                  "dir": "ltr"
+                },
+                "span": 1
+              }
+            ]
+          },
+          {
+            "heir": "h1",
+            "blocked": false,
+            "group_span": 0,
+            "prescribed": {
+              "value": {
+                "numerator": 1,
+                "denominator": 8
+              },
+              "text": "1/8",
+              "dir": "ltr"
+            },
+            "cells": [
+              {
+                "value": {
+                  "value": 1,
+                  "text": "1",
+                  "dir": "ltr"
+                },
+                "span": 0
+              },
+              {
+                "value": {
+                  "value": 1,
+                  "text": "1",
+                  "dir": "ltr"
+                },
+                "span": 1
+              }
+            ]
+          },
+          {
+            "heir": "h2",
+            "blocked": false,
+            "group_span": 1,
+            "prescribed": null,
+            "cells": [
+              {
+                "value": {
+                  "value": 7,
+                  "text": "7",
+                  "dir": "ltr"
+                },
+                "span": 1
+              },
+              {
+                "value": {
+                  "value": 14,
+                  "text": "14",
+                  "dir": "ltr"
+                },
+                "span": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "error": "unsupported_version"
+  },
+  {
+    "name": "group key missing",
+    "input": {
+      "version": 5,
+      "locale": "en",
+      "direction": "ltr",
+      "basis": {
+        "kind": "school",
+        "school": "hanbali"
+      },
+      "state": "answer",
+      "comparison_outcome": "agreement",
+      "school_line": {
+        "code": "same_in_all_schools",
+        "text": "Same result in all four Sunni schools"
+      },
+      "rows": [
+        {
+          "person": "h0",
+          "name": null,
+          "relationship": {
+            "translated": {
+              "text": "Wife",
+              "lang": "en",
+              "dir": "ltr"
+            },
+            "original": {
+              "text": "زوجة",
+              "lang": "ar",
+              "dir": "rtl"
+            }
+          },
+          "kind": "fixed",
+          "blocked": false,
+          "share": {
+            "fraction": {
+              "numerator": 1,
+              "denominator": 16
+            },
+            "text": "1/16",
+            "dir": "ltr"
+          },
+          "percent": {
+            "text": "6.3%",
+            "dir": "ltr"
+          },
+          "kirat": {
+            "text": "1.50",
+            "dir": "ltr"
+          },
+          "amount": {
+            "amount_minor": 10000,
+            "currency": "USD",
+            "text": "$100.00",
+            "dir": "auto"
+          }
+        },
+        {
+          "person": "h1",
+          "name": null,
+          "relationship": {
+            "translated": {
+              "text": "Wife",
+              "lang": "en",
+              "dir": "ltr"
+            },
+            "original": {
+              "text": "زوجة",
+              "lang": "ar",
+              "dir": "rtl"
+            }
+          },
+          "kind": "fixed",
+          "blocked": false,
+          "share": {
+            "fraction": {
+              "numerator": 1,
+              "denominator": 16
+            },
+            "text": "1/16",
+            "dir": "ltr"
+          },
+          "percent": {
+            "text": "6.3%",
+            "dir": "ltr"
+          },
+          "kirat": {
+            "text": "1.50",
+            "dir": "ltr"
+          },
+          "amount": {
+            "amount_minor": 10000,
+            "currency": "USD",
+            "text": "$100.00",
+            "dir": "auto"
+          }
+        },
+        {
+          "person": "h2",
+          "name": null,
+          "relationship": {
+            "translated": {
+              "text": "Son",
+              "lang": "en",
+              "dir": "ltr"
+            },
+            "original": {
+              "text": "ابن",
+              "lang": "ar",
+              "dir": "rtl"
+            }
+          },
+          "kind": "residue",
+          "blocked": false,
+          "share": {
+            "fraction": {
+              "numerator": 7,
+              "denominator": 8
+            },
+            "text": "7/8",
+            "dir": "ltr"
+          },
+          "percent": {
+            "text": "87.5%",
+            "dir": "ltr"
+          },
+          "kirat": {
+            "text": "21.00",
+            "dir": "ltr"
+          },
+          "amount": {
+            "amount_minor": 140000,
+            "currency": "USD",
+            "text": "$1,400.00",
+            "dir": "auto"
+          }
+        }
+      ],
+      "rounding": null,
+      "unallocated": null,
+      "comparison": null,
+      "evidence": [
+        {
+          "order": 1,
+          "deceased": null,
+          "inherited": null,
+          "heirs": [
+            {
+              "person": "h0",
+              "stage": {
+                "step": "correction",
+                "base": 16
+              },
+              "rule": {
+                "code": "fixed",
+                "text": "Fixed share"
+              },
+              "condition": {
+                "code": "descendant",
+                "text": "There is a descendant"
+              },
+              "blocked_by": null,
+              "school_rule": null,
+              "option": null,
+              "verses": [
+                {
+                  "code": "quran_4_12",
+                  "text": "Quran 4:12 (An-Nisa)"
+                }
+              ]
+            },
+            {
+              "person": "h1",
+              "stage": {
+                "step": "correction",
+                "base": 16
+              },
+              "rule": {
+                "code": "fixed",
+                "text": "Fixed share"
+              },
+              "condition": {
+                "code": "descendant",
+                "text": "There is a descendant"
+              },
+              "blocked_by": null,
+              "school_rule": null,
+              "option": null,
+              "verses": [
+                {
+                  "code": "quran_4_12",
+                  "text": "Quran 4:12 (An-Nisa)"
+                }
+              ],
+              "group": {
+                "count": 2,
+                "fraction": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 8
+                  },
+                  "text": "1/8",
+                  "dir": "ltr"
+                },
+                "share": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 16
+                  },
+                  "text": "1/16",
+                  "dir": "ltr"
+                },
+                "text": "2 heirs share the prescribed 1/8 together: 1/16 each before any adjustment"
+              }
+            },
+            {
+              "person": "h2",
+              "stage": {
+                "step": "correction",
+                "base": 16
+              },
+              "rule": {
+                "code": "residuary",
+                "text": "Residuary heir, who takes what is left"
+              },
+              "condition": null,
+              "blocked_by": null,
+              "school_rule": null,
+              "option": null,
+              "verses": [
+                {
+                  "code": "quran_4_11",
+                  "text": "Quran 4:11 (An-Nisa)"
+                }
+              ],
+              "group": null
+            }
+          ],
+          "school_rules": [],
+          "steps": [
+            {
+              "step": "base",
+              "text": "The common base of the fixed shares",
+              "params": {
+                "base": {
+                  "type": "int",
+                  "value": 8
+                }
+              }
+            },
+            {
+              "step": "correction",
+              "text": "Correction: the base is multiplied so that every heir gets whole parts",
+              "params": {
+                "base": {
+                  "type": "int",
+                  "value": 16
+                }
+              }
+            }
+          ],
+          "unallocated": {
+            "fraction": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "text": "0/1",
+            "dir": "ltr"
+          }
+        }
+      ],
+      "refusals": [],
+      "notices": [
+        {
+          "code": "disclaimer",
+          "text": "Mawareeth is a calculation aid, not a fatwa or legal advice."
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "code": "base",
+            "label": "Shares",
+            "total": {
+              "value": 8,
+              "text": "8",
+              "dir": "ltr"
+            }
+          },
+          {
+            "code": "correction",
+            "label": "Correction",
+            "total": {
+              "value": 16,
+              "text": "16",
+              "dir": "ltr"
+            }
+          }
+        ],
+        "rows": [
+          {
+            "heir": "h0",
+            "blocked": false,
+            "group_span": 2,
+            "prescribed": {
+              "value": {
+                "numerator": 1,
+                "denominator": 8
+              },
+              "text": "1/8",
+              "dir": "ltr"
+            },
+            "cells": [
+              {
+                "value": {
+                  "value": 1,
+                  "text": "1",
+                  "dir": "ltr"
+                },
+                "span": 2
+              },
+              {
+                "value": {
+                  "value": 1,
+                  "text": "1",
+                  "dir": "ltr"
+                },
+                "span": 1
+              }
+            ]
+          },
+          {
+            "heir": "h1",
+            "blocked": false,
+            "group_span": 0,
+            "prescribed": {
+              "value": {
+                "numerator": 1,
+                "denominator": 8
+              },
+              "text": "1/8",
+              "dir": "ltr"
+            },
+            "cells": [
+              {
+                "value": {
+                  "value": 1,
+                  "text": "1",
+                  "dir": "ltr"
+                },
+                "span": 0
+              },
+              {
+                "value": {
+                  "value": 1,
+                  "text": "1",
+                  "dir": "ltr"
+                },
+                "span": 1
+              }
+            ]
+          },
+          {
+            "heir": "h2",
+            "blocked": false,
+            "group_span": 1,
+            "prescribed": null,
+            "cells": [
+              {
+                "value": {
+                  "value": 7,
+                  "text": "7",
+                  "dir": "ltr"
+                },
+                "span": 1
+              },
+              {
+                "value": {
+                  "value": 14,
+                  "text": "14",
+                  "dir": "ltr"
+                },
+                "span": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "error": "invalid_contract"
+  },
+  {
+    "name": "group count of one",
+    "input": {
+      "version": 5,
+      "locale": "en",
+      "direction": "ltr",
+      "basis": {
+        "kind": "school",
+        "school": "hanbali"
+      },
+      "state": "answer",
+      "comparison_outcome": "agreement",
+      "school_line": {
+        "code": "same_in_all_schools",
+        "text": "Same result in all four Sunni schools"
+      },
+      "rows": [
+        {
+          "person": "h0",
+          "name": null,
+          "relationship": {
+            "translated": {
+              "text": "Wife",
+              "lang": "en",
+              "dir": "ltr"
+            },
+            "original": {
+              "text": "زوجة",
+              "lang": "ar",
+              "dir": "rtl"
+            }
+          },
+          "kind": "fixed",
+          "blocked": false,
+          "share": {
+            "fraction": {
+              "numerator": 1,
+              "denominator": 16
+            },
+            "text": "1/16",
+            "dir": "ltr"
+          },
+          "percent": {
+            "text": "6.3%",
+            "dir": "ltr"
+          },
+          "kirat": {
+            "text": "1.50",
+            "dir": "ltr"
+          },
+          "amount": {
+            "amount_minor": 10000,
+            "currency": "USD",
+            "text": "$100.00",
+            "dir": "auto"
+          }
+        },
+        {
+          "person": "h1",
+          "name": null,
+          "relationship": {
+            "translated": {
+              "text": "Wife",
+              "lang": "en",
+              "dir": "ltr"
+            },
+            "original": {
+              "text": "زوجة",
+              "lang": "ar",
+              "dir": "rtl"
+            }
+          },
+          "kind": "fixed",
+          "blocked": false,
+          "share": {
+            "fraction": {
+              "numerator": 1,
+              "denominator": 16
+            },
+            "text": "1/16",
+            "dir": "ltr"
+          },
+          "percent": {
+            "text": "6.3%",
+            "dir": "ltr"
+          },
+          "kirat": {
+            "text": "1.50",
+            "dir": "ltr"
+          },
+          "amount": {
+            "amount_minor": 10000,
+            "currency": "USD",
+            "text": "$100.00",
+            "dir": "auto"
+          }
+        },
+        {
+          "person": "h2",
+          "name": null,
+          "relationship": {
+            "translated": {
+              "text": "Son",
+              "lang": "en",
+              "dir": "ltr"
+            },
+            "original": {
+              "text": "ابن",
+              "lang": "ar",
+              "dir": "rtl"
+            }
+          },
+          "kind": "residue",
+          "blocked": false,
+          "share": {
+            "fraction": {
+              "numerator": 7,
+              "denominator": 8
+            },
+            "text": "7/8",
+            "dir": "ltr"
+          },
+          "percent": {
+            "text": "87.5%",
+            "dir": "ltr"
+          },
+          "kirat": {
+            "text": "21.00",
+            "dir": "ltr"
+          },
+          "amount": {
+            "amount_minor": 140000,
+            "currency": "USD",
+            "text": "$1,400.00",
+            "dir": "auto"
+          }
+        }
+      ],
+      "rounding": null,
+      "unallocated": null,
+      "comparison": null,
+      "evidence": [
+        {
+          "order": 1,
+          "deceased": null,
+          "inherited": null,
+          "heirs": [
+            {
+              "person": "h0",
+              "stage": {
+                "step": "correction",
+                "base": 16
+              },
+              "rule": {
+                "code": "fixed",
+                "text": "Fixed share"
+              },
+              "condition": {
+                "code": "descendant",
+                "text": "There is a descendant"
+              },
+              "blocked_by": null,
+              "school_rule": null,
+              "option": null,
+              "verses": [
+                {
+                  "code": "quran_4_12",
+                  "text": "Quran 4:12 (An-Nisa)"
+                }
+              ],
+              "group": {
+                "count": 1,
+                "fraction": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 8
+                  },
+                  "text": "1/8",
+                  "dir": "ltr"
+                },
+                "share": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 16
+                  },
+                  "text": "1/16",
+                  "dir": "ltr"
+                },
+                "text": "2 heirs share the prescribed 1/8 together: 1/16 each before any adjustment"
+              }
+            },
+            {
+              "person": "h1",
+              "stage": {
+                "step": "correction",
+                "base": 16
+              },
+              "rule": {
+                "code": "fixed",
+                "text": "Fixed share"
+              },
+              "condition": {
+                "code": "descendant",
+                "text": "There is a descendant"
+              },
+              "blocked_by": null,
+              "school_rule": null,
+              "option": null,
+              "verses": [
+                {
+                  "code": "quran_4_12",
+                  "text": "Quran 4:12 (An-Nisa)"
+                }
+              ],
+              "group": {
+                "count": 2,
+                "fraction": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 8
+                  },
+                  "text": "1/8",
+                  "dir": "ltr"
+                },
+                "share": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 16
+                  },
+                  "text": "1/16",
+                  "dir": "ltr"
+                },
+                "text": "2 heirs share the prescribed 1/8 together: 1/16 each before any adjustment"
+              }
+            },
+            {
+              "person": "h2",
+              "stage": {
+                "step": "correction",
+                "base": 16
+              },
+              "rule": {
+                "code": "residuary",
+                "text": "Residuary heir, who takes what is left"
+              },
+              "condition": null,
+              "blocked_by": null,
+              "school_rule": null,
+              "option": null,
+              "verses": [
+                {
+                  "code": "quran_4_11",
+                  "text": "Quran 4:11 (An-Nisa)"
+                }
+              ],
+              "group": null
+            }
+          ],
+          "school_rules": [],
+          "steps": [
+            {
+              "step": "base",
+              "text": "The common base of the fixed shares",
+              "params": {
+                "base": {
+                  "type": "int",
+                  "value": 8
+                }
+              }
+            },
+            {
+              "step": "correction",
+              "text": "Correction: the base is multiplied so that every heir gets whole parts",
+              "params": {
+                "base": {
+                  "type": "int",
+                  "value": 16
+                }
+              }
+            }
+          ],
+          "unallocated": {
+            "fraction": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "text": "0/1",
+            "dir": "ltr"
+          }
+        }
+      ],
+      "refusals": [],
+      "notices": [
+        {
+          "code": "disclaimer",
+          "text": "Mawareeth is a calculation aid, not a fatwa or legal advice."
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "code": "base",
+            "label": "Shares",
+            "total": {
+              "value": 8,
+              "text": "8",
+              "dir": "ltr"
+            }
+          },
+          {
+            "code": "correction",
+            "label": "Correction",
+            "total": {
+              "value": 16,
+              "text": "16",
+              "dir": "ltr"
+            }
+          }
+        ],
+        "rows": [
+          {
+            "heir": "h0",
+            "blocked": false,
+            "group_span": 2,
+            "prescribed": {
+              "value": {
+                "numerator": 1,
+                "denominator": 8
+              },
+              "text": "1/8",
+              "dir": "ltr"
+            },
+            "cells": [
+              {
+                "value": {
+                  "value": 1,
+                  "text": "1",
+                  "dir": "ltr"
+                },
+                "span": 2
+              },
+              {
+                "value": {
+                  "value": 1,
+                  "text": "1",
+                  "dir": "ltr"
+                },
+                "span": 1
+              }
+            ]
+          },
+          {
+            "heir": "h1",
+            "blocked": false,
+            "group_span": 0,
+            "prescribed": {
+              "value": {
+                "numerator": 1,
+                "denominator": 8
+              },
+              "text": "1/8",
+              "dir": "ltr"
+            },
+            "cells": [
+              {
+                "value": {
+                  "value": 1,
+                  "text": "1",
+                  "dir": "ltr"
+                },
+                "span": 0
+              },
+              {
+                "value": {
+                  "value": 1,
+                  "text": "1",
+                  "dir": "ltr"
+                },
+                "span": 1
+              }
+            ]
+          },
+          {
+            "heir": "h2",
+            "blocked": false,
+            "group_span": 1,
+            "prescribed": null,
+            "cells": [
+              {
+                "value": {
+                  "value": 7,
+                  "text": "7",
+                  "dir": "ltr"
+                },
+                "span": 1
+              },
+              {
+                "value": {
+                  "value": 14,
+                  "text": "14",
+                  "dir": "ltr"
+                },
+                "span": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "error": "invalid_contract"
+  },
+  {
+    "name": "group share times count is not the fraction",
+    "input": {
+      "version": 5,
+      "locale": "en",
+      "direction": "ltr",
+      "basis": {
+        "kind": "school",
+        "school": "hanbali"
+      },
+      "state": "answer",
+      "comparison_outcome": "agreement",
+      "school_line": {
+        "code": "same_in_all_schools",
+        "text": "Same result in all four Sunni schools"
+      },
+      "rows": [
+        {
+          "person": "h0",
+          "name": null,
+          "relationship": {
+            "translated": {
+              "text": "Wife",
+              "lang": "en",
+              "dir": "ltr"
+            },
+            "original": {
+              "text": "زوجة",
+              "lang": "ar",
+              "dir": "rtl"
+            }
+          },
+          "kind": "fixed",
+          "blocked": false,
+          "share": {
+            "fraction": {
+              "numerator": 1,
+              "denominator": 16
+            },
+            "text": "1/16",
+            "dir": "ltr"
+          },
+          "percent": {
+            "text": "6.3%",
+            "dir": "ltr"
+          },
+          "kirat": {
+            "text": "1.50",
+            "dir": "ltr"
+          },
+          "amount": {
+            "amount_minor": 10000,
+            "currency": "USD",
+            "text": "$100.00",
+            "dir": "auto"
+          }
+        },
+        {
+          "person": "h1",
+          "name": null,
+          "relationship": {
+            "translated": {
+              "text": "Wife",
+              "lang": "en",
+              "dir": "ltr"
+            },
+            "original": {
+              "text": "زوجة",
+              "lang": "ar",
+              "dir": "rtl"
+            }
+          },
+          "kind": "fixed",
+          "blocked": false,
+          "share": {
+            "fraction": {
+              "numerator": 1,
+              "denominator": 16
+            },
+            "text": "1/16",
+            "dir": "ltr"
+          },
+          "percent": {
+            "text": "6.3%",
+            "dir": "ltr"
+          },
+          "kirat": {
+            "text": "1.50",
+            "dir": "ltr"
+          },
+          "amount": {
+            "amount_minor": 10000,
+            "currency": "USD",
+            "text": "$100.00",
+            "dir": "auto"
+          }
+        },
+        {
+          "person": "h2",
+          "name": null,
+          "relationship": {
+            "translated": {
+              "text": "Son",
+              "lang": "en",
+              "dir": "ltr"
+            },
+            "original": {
+              "text": "ابن",
+              "lang": "ar",
+              "dir": "rtl"
+            }
+          },
+          "kind": "residue",
+          "blocked": false,
+          "share": {
+            "fraction": {
+              "numerator": 7,
+              "denominator": 8
+            },
+            "text": "7/8",
+            "dir": "ltr"
+          },
+          "percent": {
+            "text": "87.5%",
+            "dir": "ltr"
+          },
+          "kirat": {
+            "text": "21.00",
+            "dir": "ltr"
+          },
+          "amount": {
+            "amount_minor": 140000,
+            "currency": "USD",
+            "text": "$1,400.00",
+            "dir": "auto"
+          }
+        }
+      ],
+      "rounding": null,
+      "unallocated": null,
+      "comparison": null,
+      "evidence": [
+        {
+          "order": 1,
+          "deceased": null,
+          "inherited": null,
+          "heirs": [
+            {
+              "person": "h0",
+              "stage": {
+                "step": "correction",
+                "base": 16
+              },
+              "rule": {
+                "code": "fixed",
+                "text": "Fixed share"
+              },
+              "condition": {
+                "code": "descendant",
+                "text": "There is a descendant"
+              },
+              "blocked_by": null,
+              "school_rule": null,
+              "option": null,
+              "verses": [
+                {
+                  "code": "quran_4_12",
+                  "text": "Quran 4:12 (An-Nisa)"
+                }
+              ],
+              "group": {
+                "count": 3,
+                "fraction": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 8
+                  },
+                  "text": "1/8",
+                  "dir": "ltr"
+                },
+                "share": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 16
+                  },
+                  "text": "1/16",
+                  "dir": "ltr"
+                },
+                "text": "2 heirs share the prescribed 1/8 together: 1/16 each before any adjustment"
+              }
+            },
+            {
+              "person": "h1",
+              "stage": {
+                "step": "correction",
+                "base": 16
+              },
+              "rule": {
+                "code": "fixed",
+                "text": "Fixed share"
+              },
+              "condition": {
+                "code": "descendant",
+                "text": "There is a descendant"
+              },
+              "blocked_by": null,
+              "school_rule": null,
+              "option": null,
+              "verses": [
+                {
+                  "code": "quran_4_12",
+                  "text": "Quran 4:12 (An-Nisa)"
+                }
+              ],
+              "group": {
+                "count": 2,
+                "fraction": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 8
+                  },
+                  "text": "1/8",
+                  "dir": "ltr"
+                },
+                "share": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 16
+                  },
+                  "text": "1/16",
+                  "dir": "ltr"
+                },
+                "text": "2 heirs share the prescribed 1/8 together: 1/16 each before any adjustment"
+              }
+            },
+            {
+              "person": "h2",
+              "stage": {
+                "step": "correction",
+                "base": 16
+              },
+              "rule": {
+                "code": "residuary",
+                "text": "Residuary heir, who takes what is left"
+              },
+              "condition": null,
+              "blocked_by": null,
+              "school_rule": null,
+              "option": null,
+              "verses": [
+                {
+                  "code": "quran_4_11",
+                  "text": "Quran 4:11 (An-Nisa)"
+                }
+              ],
+              "group": null
+            }
+          ],
+          "school_rules": [],
+          "steps": [
+            {
+              "step": "base",
+              "text": "The common base of the fixed shares",
+              "params": {
+                "base": {
+                  "type": "int",
+                  "value": 8
+                }
+              }
+            },
+            {
+              "step": "correction",
+              "text": "Correction: the base is multiplied so that every heir gets whole parts",
+              "params": {
+                "base": {
+                  "type": "int",
+                  "value": 16
+                }
+              }
+            }
+          ],
+          "unallocated": {
+            "fraction": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "text": "0/1",
+            "dir": "ltr"
+          }
+        }
+      ],
+      "refusals": [],
+      "notices": [
+        {
+          "code": "disclaimer",
+          "text": "Mawareeth is a calculation aid, not a fatwa or legal advice."
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "code": "base",
+            "label": "Shares",
+            "total": {
+              "value": 8,
+              "text": "8",
+              "dir": "ltr"
+            }
+          },
+          {
+            "code": "correction",
+            "label": "Correction",
+            "total": {
+              "value": 16,
+              "text": "16",
+              "dir": "ltr"
+            }
+          }
+        ],
+        "rows": [
+          {
+            "heir": "h0",
+            "blocked": false,
+            "group_span": 2,
+            "prescribed": {
+              "value": {
+                "numerator": 1,
+                "denominator": 8
+              },
+              "text": "1/8",
+              "dir": "ltr"
+            },
+            "cells": [
+              {
+                "value": {
+                  "value": 1,
+                  "text": "1",
+                  "dir": "ltr"
+                },
+                "span": 2
+              },
+              {
+                "value": {
+                  "value": 1,
+                  "text": "1",
+                  "dir": "ltr"
+                },
+                "span": 1
+              }
+            ]
+          },
+          {
+            "heir": "h1",
+            "blocked": false,
+            "group_span": 0,
+            "prescribed": {
+              "value": {
+                "numerator": 1,
+                "denominator": 8
+              },
+              "text": "1/8",
+              "dir": "ltr"
+            },
+            "cells": [
+              {
+                "value": {
+                  "value": 1,
+                  "text": "1",
+                  "dir": "ltr"
+                },
+                "span": 0
+              },
+              {
+                "value": {
+                  "value": 1,
+                  "text": "1",
+                  "dir": "ltr"
+                },
+                "span": 1
+              }
+            ]
+          },
+          {
+            "heir": "h2",
+            "blocked": false,
+            "group_span": 1,
+            "prescribed": null,
+            "cells": [
+              {
+                "value": {
+                  "value": 7,
+                  "text": "7",
+                  "dir": "ltr"
+                },
+                "span": 1
+              },
+              {
+                "value": {
+                  "value": 14,
+                  "text": "14",
+                  "dir": "ltr"
+                },
+                "span": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "error": "invalid_contract"
+  },
+  {
+    "name": "group on a residuary rule",
+    "input": {
+      "version": 5,
+      "locale": "en",
+      "direction": "ltr",
+      "basis": {
+        "kind": "school",
+        "school": "hanbali"
+      },
+      "state": "answer",
+      "comparison_outcome": "agreement",
+      "school_line": {
+        "code": "same_in_all_schools",
+        "text": "Same result in all four Sunni schools"
+      },
+      "rows": [
+        {
+          "person": "h0",
+          "name": null,
+          "relationship": {
+            "translated": {
+              "text": "Wife",
+              "lang": "en",
+              "dir": "ltr"
+            },
+            "original": {
+              "text": "زوجة",
+              "lang": "ar",
+              "dir": "rtl"
+            }
+          },
+          "kind": "fixed",
+          "blocked": false,
+          "share": {
+            "fraction": {
+              "numerator": 1,
+              "denominator": 16
+            },
+            "text": "1/16",
+            "dir": "ltr"
+          },
+          "percent": {
+            "text": "6.3%",
+            "dir": "ltr"
+          },
+          "kirat": {
+            "text": "1.50",
+            "dir": "ltr"
+          },
+          "amount": {
+            "amount_minor": 10000,
+            "currency": "USD",
+            "text": "$100.00",
+            "dir": "auto"
+          }
+        },
+        {
+          "person": "h1",
+          "name": null,
+          "relationship": {
+            "translated": {
+              "text": "Wife",
+              "lang": "en",
+              "dir": "ltr"
+            },
+            "original": {
+              "text": "زوجة",
+              "lang": "ar",
+              "dir": "rtl"
+            }
+          },
+          "kind": "fixed",
+          "blocked": false,
+          "share": {
+            "fraction": {
+              "numerator": 1,
+              "denominator": 16
+            },
+            "text": "1/16",
+            "dir": "ltr"
+          },
+          "percent": {
+            "text": "6.3%",
+            "dir": "ltr"
+          },
+          "kirat": {
+            "text": "1.50",
+            "dir": "ltr"
+          },
+          "amount": {
+            "amount_minor": 10000,
+            "currency": "USD",
+            "text": "$100.00",
+            "dir": "auto"
+          }
+        },
+        {
+          "person": "h2",
+          "name": null,
+          "relationship": {
+            "translated": {
+              "text": "Son",
+              "lang": "en",
+              "dir": "ltr"
+            },
+            "original": {
+              "text": "ابن",
+              "lang": "ar",
+              "dir": "rtl"
+            }
+          },
+          "kind": "residue",
+          "blocked": false,
+          "share": {
+            "fraction": {
+              "numerator": 7,
+              "denominator": 8
+            },
+            "text": "7/8",
+            "dir": "ltr"
+          },
+          "percent": {
+            "text": "87.5%",
+            "dir": "ltr"
+          },
+          "kirat": {
+            "text": "21.00",
+            "dir": "ltr"
+          },
+          "amount": {
+            "amount_minor": 140000,
+            "currency": "USD",
+            "text": "$1,400.00",
+            "dir": "auto"
+          }
+        }
+      ],
+      "rounding": null,
+      "unallocated": null,
+      "comparison": null,
+      "evidence": [
+        {
+          "order": 1,
+          "deceased": null,
+          "inherited": null,
+          "heirs": [
+            {
+              "person": "h0",
+              "stage": {
+                "step": "correction",
+                "base": 16
+              },
+              "rule": {
+                "code": "residuary",
+                "text": "Residuary"
+              },
+              "condition": {
+                "code": "descendant",
+                "text": "There is a descendant"
+              },
+              "blocked_by": null,
+              "school_rule": null,
+              "option": null,
+              "verses": [
+                {
+                  "code": "quran_4_12",
+                  "text": "Quran 4:12 (An-Nisa)"
+                }
+              ],
+              "group": {
+                "count": 2,
+                "fraction": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 8
+                  },
+                  "text": "1/8",
+                  "dir": "ltr"
+                },
+                "share": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 16
+                  },
+                  "text": "1/16",
+                  "dir": "ltr"
+                },
+                "text": "2 heirs share the prescribed 1/8 together: 1/16 each before any adjustment"
+              }
+            },
+            {
+              "person": "h1",
+              "stage": {
+                "step": "correction",
+                "base": 16
+              },
+              "rule": {
+                "code": "fixed",
+                "text": "Fixed share"
+              },
+              "condition": {
+                "code": "descendant",
+                "text": "There is a descendant"
+              },
+              "blocked_by": null,
+              "school_rule": null,
+              "option": null,
+              "verses": [
+                {
+                  "code": "quran_4_12",
+                  "text": "Quran 4:12 (An-Nisa)"
+                }
+              ],
+              "group": {
+                "count": 2,
+                "fraction": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 8
+                  },
+                  "text": "1/8",
+                  "dir": "ltr"
+                },
+                "share": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 16
+                  },
+                  "text": "1/16",
+                  "dir": "ltr"
+                },
+                "text": "2 heirs share the prescribed 1/8 together: 1/16 each before any adjustment"
+              }
+            },
+            {
+              "person": "h2",
+              "stage": {
+                "step": "correction",
+                "base": 16
+              },
+              "rule": {
+                "code": "residuary",
+                "text": "Residuary heir, who takes what is left"
+              },
+              "condition": null,
+              "blocked_by": null,
+              "school_rule": null,
+              "option": null,
+              "verses": [
+                {
+                  "code": "quran_4_11",
+                  "text": "Quran 4:11 (An-Nisa)"
+                }
+              ],
+              "group": null
+            }
+          ],
+          "school_rules": [],
+          "steps": [
+            {
+              "step": "base",
+              "text": "The common base of the fixed shares",
+              "params": {
+                "base": {
+                  "type": "int",
+                  "value": 8
+                }
+              }
+            },
+            {
+              "step": "correction",
+              "text": "Correction: the base is multiplied so that every heir gets whole parts",
+              "params": {
+                "base": {
+                  "type": "int",
+                  "value": 16
+                }
+              }
+            }
+          ],
+          "unallocated": {
+            "fraction": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "text": "0/1",
+            "dir": "ltr"
+          }
+        }
+      ],
+      "refusals": [],
+      "notices": [
+        {
+          "code": "disclaimer",
+          "text": "Mawareeth is a calculation aid, not a fatwa or legal advice."
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "code": "base",
+            "label": "Shares",
+            "total": {
+              "value": 8,
+              "text": "8",
+              "dir": "ltr"
+            }
+          },
+          {
+            "code": "correction",
+            "label": "Correction",
+            "total": {
+              "value": 16,
+              "text": "16",
+              "dir": "ltr"
+            }
+          }
+        ],
+        "rows": [
+          {
+            "heir": "h0",
+            "blocked": false,
+            "group_span": 2,
+            "prescribed": {
+              "value": {
+                "numerator": 1,
+                "denominator": 8
+              },
+              "text": "1/8",
+              "dir": "ltr"
+            },
+            "cells": [
+              {
+                "value": {
+                  "value": 1,
+                  "text": "1",
+                  "dir": "ltr"
+                },
+                "span": 2
+              },
+              {
+                "value": {
+                  "value": 1,
+                  "text": "1",
+                  "dir": "ltr"
+                },
+                "span": 1
+              }
+            ]
+          },
+          {
+            "heir": "h1",
+            "blocked": false,
+            "group_span": 0,
+            "prescribed": {
+              "value": {
+                "numerator": 1,
+                "denominator": 8
+              },
+              "text": "1/8",
+              "dir": "ltr"
+            },
+            "cells": [
+              {
+                "value": {
+                  "value": 1,
+                  "text": "1",
+                  "dir": "ltr"
+                },
+                "span": 0
+              },
+              {
+                "value": {
+                  "value": 1,
+                  "text": "1",
+                  "dir": "ltr"
+                },
+                "span": 1
+              }
+            ]
+          },
+          {
+            "heir": "h2",
+            "blocked": false,
+            "group_span": 1,
+            "prescribed": null,
+            "cells": [
+              {
+                "value": {
+                  "value": 7,
+                  "text": "7",
+                  "dir": "ltr"
+                },
+                "span": 1
+              },
+              {
+                "value": {
+                  "value": 14,
+                  "text": "14",
+                  "dir": "ltr"
+                },
+                "span": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "error": "invalid_contract"
+  },
+  {
+    "name": "group text empty",
+    "input": {
+      "version": 5,
+      "locale": "en",
+      "direction": "ltr",
+      "basis": {
+        "kind": "school",
+        "school": "hanbali"
+      },
+      "state": "answer",
+      "comparison_outcome": "agreement",
+      "school_line": {
+        "code": "same_in_all_schools",
+        "text": "Same result in all four Sunni schools"
+      },
+      "rows": [
+        {
+          "person": "h0",
+          "name": null,
+          "relationship": {
+            "translated": {
+              "text": "Wife",
+              "lang": "en",
+              "dir": "ltr"
+            },
+            "original": {
+              "text": "زوجة",
+              "lang": "ar",
+              "dir": "rtl"
+            }
+          },
+          "kind": "fixed",
+          "blocked": false,
+          "share": {
+            "fraction": {
+              "numerator": 1,
+              "denominator": 16
+            },
+            "text": "1/16",
+            "dir": "ltr"
+          },
+          "percent": {
+            "text": "6.3%",
+            "dir": "ltr"
+          },
+          "kirat": {
+            "text": "1.50",
+            "dir": "ltr"
+          },
+          "amount": {
+            "amount_minor": 10000,
+            "currency": "USD",
+            "text": "$100.00",
+            "dir": "auto"
+          }
+        },
+        {
+          "person": "h1",
+          "name": null,
+          "relationship": {
+            "translated": {
+              "text": "Wife",
+              "lang": "en",
+              "dir": "ltr"
+            },
+            "original": {
+              "text": "زوجة",
+              "lang": "ar",
+              "dir": "rtl"
+            }
+          },
+          "kind": "fixed",
+          "blocked": false,
+          "share": {
+            "fraction": {
+              "numerator": 1,
+              "denominator": 16
+            },
+            "text": "1/16",
+            "dir": "ltr"
+          },
+          "percent": {
+            "text": "6.3%",
+            "dir": "ltr"
+          },
+          "kirat": {
+            "text": "1.50",
+            "dir": "ltr"
+          },
+          "amount": {
+            "amount_minor": 10000,
+            "currency": "USD",
+            "text": "$100.00",
+            "dir": "auto"
+          }
+        },
+        {
+          "person": "h2",
+          "name": null,
+          "relationship": {
+            "translated": {
+              "text": "Son",
+              "lang": "en",
+              "dir": "ltr"
+            },
+            "original": {
+              "text": "ابن",
+              "lang": "ar",
+              "dir": "rtl"
+            }
+          },
+          "kind": "residue",
+          "blocked": false,
+          "share": {
+            "fraction": {
+              "numerator": 7,
+              "denominator": 8
+            },
+            "text": "7/8",
+            "dir": "ltr"
+          },
+          "percent": {
+            "text": "87.5%",
+            "dir": "ltr"
+          },
+          "kirat": {
+            "text": "21.00",
+            "dir": "ltr"
+          },
+          "amount": {
+            "amount_minor": 140000,
+            "currency": "USD",
+            "text": "$1,400.00",
+            "dir": "auto"
+          }
+        }
+      ],
+      "rounding": null,
+      "unallocated": null,
+      "comparison": null,
+      "evidence": [
+        {
+          "order": 1,
+          "deceased": null,
+          "inherited": null,
+          "heirs": [
+            {
+              "person": "h0",
+              "stage": {
+                "step": "correction",
+                "base": 16
+              },
+              "rule": {
+                "code": "fixed",
+                "text": "Fixed share"
+              },
+              "condition": {
+                "code": "descendant",
+                "text": "There is a descendant"
+              },
+              "blocked_by": null,
+              "school_rule": null,
+              "option": null,
+              "verses": [
+                {
+                  "code": "quran_4_12",
+                  "text": "Quran 4:12 (An-Nisa)"
+                }
+              ],
+              "group": {
+                "count": 2,
+                "fraction": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 8
+                  },
+                  "text": "1/8",
+                  "dir": "ltr"
+                },
+                "share": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 16
+                  },
+                  "text": "1/16",
+                  "dir": "ltr"
+                },
+                "text": ""
+              }
+            },
+            {
+              "person": "h1",
+              "stage": {
+                "step": "correction",
+                "base": 16
+              },
+              "rule": {
+                "code": "fixed",
+                "text": "Fixed share"
+              },
+              "condition": {
+                "code": "descendant",
+                "text": "There is a descendant"
+              },
+              "blocked_by": null,
+              "school_rule": null,
+              "option": null,
+              "verses": [
+                {
+                  "code": "quran_4_12",
+                  "text": "Quran 4:12 (An-Nisa)"
+                }
+              ],
+              "group": {
+                "count": 2,
+                "fraction": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 8
+                  },
+                  "text": "1/8",
+                  "dir": "ltr"
+                },
+                "share": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 16
+                  },
+                  "text": "1/16",
+                  "dir": "ltr"
+                },
+                "text": "2 heirs share the prescribed 1/8 together: 1/16 each before any adjustment"
+              }
+            },
+            {
+              "person": "h2",
+              "stage": {
+                "step": "correction",
+                "base": 16
+              },
+              "rule": {
+                "code": "residuary",
+                "text": "Residuary heir, who takes what is left"
+              },
+              "condition": null,
+              "blocked_by": null,
+              "school_rule": null,
+              "option": null,
+              "verses": [
+                {
+                  "code": "quran_4_11",
+                  "text": "Quran 4:11 (An-Nisa)"
+                }
+              ],
+              "group": null
+            }
+          ],
+          "school_rules": [],
+          "steps": [
+            {
+              "step": "base",
+              "text": "The common base of the fixed shares",
+              "params": {
+                "base": {
+                  "type": "int",
+                  "value": 8
+                }
+              }
+            },
+            {
+              "step": "correction",
+              "text": "Correction: the base is multiplied so that every heir gets whole parts",
+              "params": {
+                "base": {
+                  "type": "int",
+                  "value": 16
+                }
+              }
+            }
+          ],
+          "unallocated": {
+            "fraction": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "text": "0/1",
+            "dir": "ltr"
+          }
+        }
+      ],
+      "refusals": [],
+      "notices": [
+        {
+          "code": "disclaimer",
+          "text": "Mawareeth is a calculation aid, not a fatwa or legal advice."
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "code": "base",
+            "label": "Shares",
+            "total": {
+              "value": 8,
+              "text": "8",
+              "dir": "ltr"
+            }
+          },
+          {
+            "code": "correction",
+            "label": "Correction",
+            "total": {
+              "value": 16,
+              "text": "16",
+              "dir": "ltr"
+            }
+          }
+        ],
+        "rows": [
+          {
+            "heir": "h0",
+            "blocked": false,
+            "group_span": 2,
+            "prescribed": {
+              "value": {
+                "numerator": 1,
+                "denominator": 8
+              },
+              "text": "1/8",
+              "dir": "ltr"
+            },
+            "cells": [
+              {
+                "value": {
+                  "value": 1,
+                  "text": "1",
+                  "dir": "ltr"
+                },
+                "span": 2
+              },
+              {
+                "value": {
+                  "value": 1,
+                  "text": "1",
+                  "dir": "ltr"
+                },
+                "span": 1
+              }
+            ]
+          },
+          {
+            "heir": "h1",
+            "blocked": false,
+            "group_span": 0,
+            "prescribed": {
+              "value": {
+                "numerator": 1,
+                "denominator": 8
+              },
+              "text": "1/8",
+              "dir": "ltr"
+            },
+            "cells": [
+              {
+                "value": {
+                  "value": 1,
+                  "text": "1",
+                  "dir": "ltr"
+                },
+                "span": 0
+              },
+              {
+                "value": {
+                  "value": 1,
+                  "text": "1",
+                  "dir": "ltr"
+                },
+                "span": 1
+              }
+            ]
+          },
+          {
+            "heir": "h2",
+            "blocked": false,
+            "group_span": 1,
+            "prescribed": null,
+            "cells": [
+              {
+                "value": {
+                  "value": 7,
+                  "text": "7",
+                  "dir": "ltr"
+                },
+                "span": 1
+              },
+              {
+                "value": {
+                  "value": 14,
+                  "text": "14",
+                  "dir": "ltr"
+                },
+                "span": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "error": "invalid_contract"
+  },
+  {
+    "name": "group has an extra key",
+    "input": {
+      "version": 5,
+      "locale": "en",
+      "direction": "ltr",
+      "basis": {
+        "kind": "school",
+        "school": "hanbali"
+      },
+      "state": "answer",
+      "comparison_outcome": "agreement",
+      "school_line": {
+        "code": "same_in_all_schools",
+        "text": "Same result in all four Sunni schools"
+      },
+      "rows": [
+        {
+          "person": "h0",
+          "name": null,
+          "relationship": {
+            "translated": {
+              "text": "Wife",
+              "lang": "en",
+              "dir": "ltr"
+            },
+            "original": {
+              "text": "زوجة",
+              "lang": "ar",
+              "dir": "rtl"
+            }
+          },
+          "kind": "fixed",
+          "blocked": false,
+          "share": {
+            "fraction": {
+              "numerator": 1,
+              "denominator": 16
+            },
+            "text": "1/16",
+            "dir": "ltr"
+          },
+          "percent": {
+            "text": "6.3%",
+            "dir": "ltr"
+          },
+          "kirat": {
+            "text": "1.50",
+            "dir": "ltr"
+          },
+          "amount": {
+            "amount_minor": 10000,
+            "currency": "USD",
+            "text": "$100.00",
+            "dir": "auto"
+          }
+        },
+        {
+          "person": "h1",
+          "name": null,
+          "relationship": {
+            "translated": {
+              "text": "Wife",
+              "lang": "en",
+              "dir": "ltr"
+            },
+            "original": {
+              "text": "زوجة",
+              "lang": "ar",
+              "dir": "rtl"
+            }
+          },
+          "kind": "fixed",
+          "blocked": false,
+          "share": {
+            "fraction": {
+              "numerator": 1,
+              "denominator": 16
+            },
+            "text": "1/16",
+            "dir": "ltr"
+          },
+          "percent": {
+            "text": "6.3%",
+            "dir": "ltr"
+          },
+          "kirat": {
+            "text": "1.50",
+            "dir": "ltr"
+          },
+          "amount": {
+            "amount_minor": 10000,
+            "currency": "USD",
+            "text": "$100.00",
+            "dir": "auto"
+          }
+        },
+        {
+          "person": "h2",
+          "name": null,
+          "relationship": {
+            "translated": {
+              "text": "Son",
+              "lang": "en",
+              "dir": "ltr"
+            },
+            "original": {
+              "text": "ابن",
+              "lang": "ar",
+              "dir": "rtl"
+            }
+          },
+          "kind": "residue",
+          "blocked": false,
+          "share": {
+            "fraction": {
+              "numerator": 7,
+              "denominator": 8
+            },
+            "text": "7/8",
+            "dir": "ltr"
+          },
+          "percent": {
+            "text": "87.5%",
+            "dir": "ltr"
+          },
+          "kirat": {
+            "text": "21.00",
+            "dir": "ltr"
+          },
+          "amount": {
+            "amount_minor": 140000,
+            "currency": "USD",
+            "text": "$1,400.00",
+            "dir": "auto"
+          }
+        }
+      ],
+      "rounding": null,
+      "unallocated": null,
+      "comparison": null,
+      "evidence": [
+        {
+          "order": 1,
+          "deceased": null,
+          "inherited": null,
+          "heirs": [
+            {
+              "person": "h0",
+              "stage": {
+                "step": "correction",
+                "base": 16
+              },
+              "rule": {
+                "code": "fixed",
+                "text": "Fixed share"
+              },
+              "condition": {
+                "code": "descendant",
+                "text": "There is a descendant"
+              },
+              "blocked_by": null,
+              "school_rule": null,
+              "option": null,
+              "verses": [
+                {
+                  "code": "quran_4_12",
+                  "text": "Quran 4:12 (An-Nisa)"
+                }
+              ],
+              "group": {
+                "count": 2,
+                "fraction": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 8
+                  },
+                  "text": "1/8",
+                  "dir": "ltr"
+                },
+                "share": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 16
+                  },
+                  "text": "1/16",
+                  "dir": "ltr"
+                },
+                "text": "2 heirs share the prescribed 1/8 together: 1/16 each before any adjustment",
+                "extra": 1
+              }
+            },
+            {
+              "person": "h1",
+              "stage": {
+                "step": "correction",
+                "base": 16
+              },
+              "rule": {
+                "code": "fixed",
+                "text": "Fixed share"
+              },
+              "condition": {
+                "code": "descendant",
+                "text": "There is a descendant"
+              },
+              "blocked_by": null,
+              "school_rule": null,
+              "option": null,
+              "verses": [
+                {
+                  "code": "quran_4_12",
+                  "text": "Quran 4:12 (An-Nisa)"
+                }
+              ],
+              "group": {
+                "count": 2,
+                "fraction": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 8
+                  },
+                  "text": "1/8",
+                  "dir": "ltr"
+                },
+                "share": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 16
+                  },
+                  "text": "1/16",
+                  "dir": "ltr"
+                },
+                "text": "2 heirs share the prescribed 1/8 together: 1/16 each before any adjustment"
+              }
+            },
+            {
+              "person": "h2",
+              "stage": {
+                "step": "correction",
+                "base": 16
+              },
+              "rule": {
+                "code": "residuary",
+                "text": "Residuary heir, who takes what is left"
+              },
+              "condition": null,
+              "blocked_by": null,
+              "school_rule": null,
+              "option": null,
+              "verses": [
+                {
+                  "code": "quran_4_11",
+                  "text": "Quran 4:11 (An-Nisa)"
+                }
+              ],
+              "group": null
+            }
+          ],
+          "school_rules": [],
+          "steps": [
+            {
+              "step": "base",
+              "text": "The common base of the fixed shares",
+              "params": {
+                "base": {
+                  "type": "int",
+                  "value": 8
+                }
+              }
+            },
+            {
+              "step": "correction",
+              "text": "Correction: the base is multiplied so that every heir gets whole parts",
+              "params": {
+                "base": {
+                  "type": "int",
+                  "value": 16
+                }
+              }
+            }
+          ],
+          "unallocated": {
+            "fraction": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "text": "0/1",
+            "dir": "ltr"
+          }
+        }
+      ],
+      "refusals": [],
+      "notices": [
+        {
+          "code": "disclaimer",
+          "text": "Mawareeth is a calculation aid, not a fatwa or legal advice."
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "code": "base",
+            "label": "Shares",
+            "total": {
+              "value": 8,
+              "text": "8",
+              "dir": "ltr"
+            }
+          },
+          {
+            "code": "correction",
+            "label": "Correction",
+            "total": {
+              "value": 16,
+              "text": "16",
+              "dir": "ltr"
+            }
+          }
+        ],
+        "rows": [
+          {
+            "heir": "h0",
+            "blocked": false,
+            "group_span": 2,
+            "prescribed": {
+              "value": {
+                "numerator": 1,
+                "denominator": 8
+              },
+              "text": "1/8",
+              "dir": "ltr"
+            },
+            "cells": [
+              {
+                "value": {
+                  "value": 1,
+                  "text": "1",
+                  "dir": "ltr"
+                },
+                "span": 2
+              },
+              {
+                "value": {
+                  "value": 1,
+                  "text": "1",
+                  "dir": "ltr"
+                },
+                "span": 1
+              }
+            ]
+          },
+          {
+            "heir": "h1",
+            "blocked": false,
+            "group_span": 0,
+            "prescribed": {
+              "value": {
+                "numerator": 1,
+                "denominator": 8
+              },
+              "text": "1/8",
+              "dir": "ltr"
+            },
+            "cells": [
+              {
+                "value": {
+                  "value": 1,
+                  "text": "1",
+                  "dir": "ltr"
+                },
+                "span": 0
+              },
+              {
+                "value": {
+                  "value": 1,
+                  "text": "1",
+                  "dir": "ltr"
+                },
+                "span": 1
+              }
+            ]
+          },
+          {
+            "heir": "h2",
+            "blocked": false,
+            "group_span": 1,
+            "prescribed": null,
+            "cells": [
+              {
+                "value": {
+                  "value": 7,
+                  "text": "7",
+                  "dir": "ltr"
+                },
+                "span": 1
+              },
+              {
+                "value": {
+                  "value": 14,
+                  "text": "14",
                   "dir": "ltr"
                 },
                 "span": 1

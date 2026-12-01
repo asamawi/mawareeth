@@ -19,6 +19,7 @@ export function ProofList({
   proof: ProofText;
 }) {
   return (
+    <>
     <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
       <dt>{text.proofRule}</dt>
       <dd>{proof.labels.rule}</dd>
@@ -61,6 +62,8 @@ export function ProofList({
         </>
       )}
     </dl>
+    {proof.labels.group && <p data-proof-group>{proof.labels.group}</p>}
+    </>
   );
 }
 

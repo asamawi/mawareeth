@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "locale": "en",
   "direction": "ltr",
   "basis": {
@@ -172,7 +172,8 @@
               "code": "quran_4_11",
               "text": "Quran 4:11 (An-Nisa)"
             }
-          ]
+          ],
+          "group": null
         },
         {
           "person": "h1",
@@ -193,7 +194,8 @@
               "code": "quran_4_11",
               "text": "Quran 4:11 (An-Nisa)"
             }
-          ]
+          ],
+          "group": null
         },
         {
           "person": "h2",
@@ -214,7 +216,8 @@
               "code": "quran_4_11",
               "text": "Quran 4:11 (An-Nisa)"
             }
-          ]
+          ],
+          "group": null
         }
       ],
       "school_rules": [],

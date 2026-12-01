@@ -232,6 +232,14 @@ async function renderResultsFixture(title: string) {
   await settle();
 }
 
+test("Full results: the results page marks its preview read so the server can count Full results opened", async () => {
+  await act(async () => { root.render(<ResultsView messages={en} locale="en" />); });
+  await settle();
+  const previews = calls.filter((c) => c.url.includes("/api/v1/case/preview/"));
+  assert.ok(previews.length > 0);
+  assert.ok(previews.every((c) => c.url.includes("&view=results")));
+});
+
 test("Full results: agreement under a chosen school shows the shared school line", async () => {
   await renderResultsFixture("Hanbali wife and son with an estate");
   assert.ok([...container.querySelectorAll("p")].some((p) => p.textContent === "Same result in all four Sunni schools"));
@@ -256,7 +264,7 @@ test("Full results: a partial refusal shows the other schools' shares and leaves
   assert.ok(maliki);
   assert.equal(
     maliki.querySelector("p")?.textContent,
-    "Scholars of the Maliki school disagree about this family (the Malikiyya case), so no shares are shown.",
+    "For this exact family (a husband, a mother or grandmother, a grandfather, two or more maternal siblings and a paternal brother), Maliki scholars give different answers, so Mawareeth does not choose between them and shows no shares.",
   );
   assert.equal(maliki.querySelectorAll("ul > li").length, 0);
 
