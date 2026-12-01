@@ -616,9 +616,6 @@ export function StartCase({
       {view.name === "existing" && (
         <>
           <p role="status">{messages.existing}</p>
-          <p>
-            {messages.caseRef}: <bdi dir="ltr">{view.case.id.slice(0, 8)}</bdi>
-          </p>
           <div className="flex flex-wrap gap-3">
             <button type="button" className={buttonClass} onClick={() => void perform("resume")}>
               {messages.resume}
@@ -652,9 +649,6 @@ export function StartCase({
           <h2 className="text-xl font-semibold">
             {started.resumed ? messages.resumed : messages.started}
           </h2>
-          <p>
-            {messages.caseRef}: <bdi dir="ltr">{started.case.id.slice(0, 8)}</bdi>
-          </p>
           {/* A form in progress skips the existing-case view, so start over must be reachable here. */}
           <div>
             <button
