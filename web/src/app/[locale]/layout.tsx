@@ -56,7 +56,7 @@ export default async function RootLayout({
       <body className="flex min-h-screen flex-col">
         <SiteNav locale={locale} nav={messages[locale].nav} />
         <div className="flex-1">{children}</div>
-        <SiteFooter locale={locale} footer={messages[locale].footer} />
+        <SiteFooter locale={locale} footer={messages[locale].footer} version={process.env.APP_VERSION} />
       </body>
     </html>
   );

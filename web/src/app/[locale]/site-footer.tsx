@@ -5,7 +5,15 @@ import type { Locale, Messages } from "@/i18n/messages";
 const linkClass =
   "rounded px-1 underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current";
 
-export function SiteFooter({ locale, footer }: { locale: Locale; footer: Messages["footer"] }) {
+export function SiteFooter({
+  locale,
+  footer,
+  version,
+}: {
+  locale: Locale;
+  footer: Messages["footer"];
+  version?: string;
+}) {
   return (
     <footer className="mt-auto border-t border-line bg-surface px-6 py-8">
       <div className="mx-auto flex max-w-5xl flex-col gap-4 text-sm">
@@ -18,6 +26,11 @@ export function SiteFooter({ locale, footer }: { locale: Locale; footer: Message
           </ul>
         </nav>
         <p className="text-muted">{footer.note}</p>
+        {version ? (
+          <p className="text-xs text-muted">
+            <span dir="ltr">{`v${version}`}</span>
+          </p>
+        ) : null}
       </div>
     </footer>
   );

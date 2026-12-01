@@ -875,8 +875,8 @@ class WorkflowContractTests(SimpleTestCase):
 
     def test_image_build_passes_app_version_in_every_stage(self):
         dockerfile = (PROJECT_ROOT / "Dockerfile").read_text(encoding="utf-8")
-        self.assertEqual(len(re.findall(r"(?m)^ARG APP_VERSION=$", dockerfile)), 2)
-        self.assertEqual(dockerfile.count('APP_VERSION="$APP_VERSION"'), 3)
+        self.assertEqual(len(re.findall(r"(?m)^ARG APP_VERSION=$", dockerfile)), 3)
+        self.assertEqual(dockerfile.count('APP_VERSION="$APP_VERSION"'), 4)
         ignored = (PROJECT_ROOT / ".dockerignore").read_text(encoding="utf-8").split()
         self.assertNotIn("VERSION", ignored)
 

@@ -88,6 +88,13 @@ test("the footer links to about, terms and privacy in each language", () => {
   }
 });
 
+test("the footer shows the release version only when the build has one", () => {
+  const withVersion = renderToStaticMarkup(<SiteFooter locale="ar" footer={messages.ar.footer} version="3.0.16" />);
+  assert.ok(withVersion.includes('<span dir="ltr">v3.0.16</span>'));
+  const without = renderToStaticMarkup(<SiteFooter locale="ar" footer={messages.ar.footer} />);
+  assert.ok(!without.includes("dir=\"ltr\""));
+});
+
 const nativeFetch = globalThis.fetch;
 
 async function visit(authenticated: boolean | "failed") {

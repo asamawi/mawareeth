@@ -1,8 +1,20 @@
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants.js";
 import type { NextConfig } from "next";
+import { readFileSync } from "node:fs";
+
+// The release number the footer shows, by the same rule as Django's settings.APP_VERSION:
+// the publish workflow passes APP_VERSION; otherwise the repository's VERSION (major.minor) + ".0-dev".
+function appVersion(): string {
+  const released = process.env.APP_VERSION?.trim();
+  if (released) return released;
+  const base = readFileSync(new URL("../VERSION", import.meta.url), "utf8").trim();
+  if (!/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/.test(base)) throw new Error("The VERSION file must contain major.minor.");
+  return `${base}.0-dev`;
+}
 
 const shared: NextConfig = {
   trailingSlash: true,
+  env: { APP_VERSION: appVersion() },
   turbopack: {
     rules: {
       "*.css": {

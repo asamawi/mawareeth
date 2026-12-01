@@ -1,6 +1,9 @@
 # Builds the Next.js static export, which the release image serves under /app/.
 FROM node:26.13.0-slim@sha256:5adad64f9a1fca2d51972caa65983634c8a774eb300d72b20f7f2a0f60368072 AS web
 
+# The footer shows the release number, so the export is built with it.
+ARG APP_VERSION=
+
 ENV NEXT_TELEMETRY_DISABLED=1
 
 WORKDIR /web
@@ -10,8 +13,9 @@ COPY web/package.json web/package-lock.json web/.npmrc ./
 RUN npm ci
 
 COPY web/ ./
+COPY VERSION /VERSION
 
-RUN npm run build && node scripts/check-export.mjs
+RUN APP_VERSION="$APP_VERSION" npm run build && node scripts/check-export.mjs
 
 FROM python:3.12.15-slim@sha256:a6e34c598f2467ed0e9a8d349809fcd8b5c603269512df273a0bb1784edc11b1 AS builder
 
