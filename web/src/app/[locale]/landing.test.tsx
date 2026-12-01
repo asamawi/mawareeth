@@ -13,6 +13,7 @@ import { LandingRedirect } from "./landing-redirect.tsx";
 import LandingPage, { generateMetadata as landingMetadata } from "./page.tsx";
 import PrivacyPage, { generateMetadata as privacyMetadata } from "./privacy/page.tsx";
 import { SiteFooter } from "./site-footer.tsx";
+import { versionMarkup } from "../../../scripts/app-version.mjs";
 import TermsPage, { generateMetadata as termsMetadata } from "./terms/page.tsx";
 
 const params = (locale: string) => ({ params: Promise.resolve({ locale }) });
@@ -88,11 +89,13 @@ test("the footer links to about, terms and privacy in each language", () => {
   }
 });
 
-test("the footer shows the release version only when the build has one", () => {
-  const withVersion = renderToStaticMarkup(<SiteFooter locale="ar" footer={messages.ar.footer} version="3.0.16" />);
-  assert.ok(withVersion.includes('<span dir="ltr">v3.0.16</span>'));
+test("the footer shows the release version it is given, in each language", () => {
+  for (const locale of locales) {
+    const markup = renderToStaticMarkup(<SiteFooter locale={locale} footer={messages[locale].footer} version="3.0.16" />);
+    assert.ok(markup.includes(versionMarkup("3.0.16")), locale);
+  }
   const without = renderToStaticMarkup(<SiteFooter locale="ar" footer={messages.ar.footer} />);
-  assert.ok(!without.includes("dir=\"ltr\""));
+  assert.ok(!without.includes("data-app-version"));
 });
 
 const nativeFetch = globalThis.fetch;

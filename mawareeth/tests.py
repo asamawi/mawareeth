@@ -875,8 +875,24 @@ class WorkflowContractTests(SimpleTestCase):
 
     def test_image_build_passes_app_version_in_every_stage(self):
         dockerfile = (PROJECT_ROOT / "Dockerfile").read_text(encoding="utf-8")
-        self.assertEqual(len(re.findall(r"(?m)^ARG APP_VERSION=$", dockerfile)), 3)
-        self.assertEqual(dockerfile.count('APP_VERSION="$APP_VERSION"'), 4)
+        stages = {
+            match.group(1): body
+            for match, body in zip(
+                re.finditer(r"(?m)^FROM \S+ AS (\w+)$", dockerfile),
+                re.split(r"(?m)^FROM .*$", dockerfile)[1:],
+            )
+        }
+        self.assertEqual(set(stages), {"web", "builder", "runtime"})
+        for name, body in stages.items():
+            self.assertEqual(len(re.findall(r"(?m)^ARG APP_VERSION=$", body)), 1, name)
+        self.assertEqual(stages["builder"].count('APP_VERSION="$APP_VERSION"'), 2)
+        self.assertEqual(stages["runtime"].count('APP_VERSION="$APP_VERSION"'), 1)
+        # The export bakes the version into the footer; the ARG comes after npm ci so a new
+        # number keeps the dependency layer cached.
+        web = stages["web"]
+        self.assertLess(web.index("RUN npm ci"), web.index("ARG APP_VERSION="))
+        self.assertLess(web.index("ARG APP_VERSION="), web.index('RUN APP_VERSION="$APP_VERSION" npm run build'))
+        self.assertIn("COPY VERSION /VERSION", web)
         ignored = (PROJECT_ROOT / ".dockerignore").read_text(encoding="utf-8").split()
         self.assertNotIn("VERSION", ignored)
 

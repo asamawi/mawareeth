@@ -28,7 +28,7 @@ export function SiteFooter({
         <p className="text-muted">{footer.note}</p>
         {version ? (
           <p className="text-xs text-muted">
-            <span dir="ltr">{`v${version}`}</span>
+            <span dir="ltr" translate="no" data-app-version="">{`v${version}`}</span>
           </p>
         ) : null}
       </div>

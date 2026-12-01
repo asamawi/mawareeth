@@ -1,9 +1,6 @@
 # Builds the Next.js static export, which the release image serves under /app/.
 FROM node:26.13.0-slim@sha256:5adad64f9a1fca2d51972caa65983634c8a774eb300d72b20f7f2a0f60368072 AS web
 
-# The footer shows the release number, so the export is built with it.
-ARG APP_VERSION=
-
 ENV NEXT_TELEMETRY_DISABLED=1
 
 WORKDIR /web
@@ -13,7 +10,12 @@ COPY web/package.json web/package-lock.json web/.npmrc ./
 RUN npm ci
 
 COPY web/ ./
+# web/scripts/app-version.mjs reads ../../VERSION, which from /web/scripts/ is /VERSION.
 COPY VERSION /VERSION
+
+# The footer shows the release number, so the export is built with it. Declared after npm ci
+# so a new number does not invalidate the dependency layer.
+ARG APP_VERSION=
 
 RUN APP_VERSION="$APP_VERSION" npm run build && node scripts/check-export.mjs
 
