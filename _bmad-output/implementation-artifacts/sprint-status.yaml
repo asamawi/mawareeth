@@ -89,11 +89,11 @@ development_status:
   11-7-make-rounding-adjustments-visible-and-reconcile-displayed-to: done
   epic-11-retrospective: done
 
-  epic-12: in-progress
+  epic-12: done
   12-1-replace-outdated-legal-claims-and-record-legacy-retirement-d: done
   12-2-reconcile-the-arabic-and-french-copy-backlog-with-owner-revi: done
   12-3-clarify-proof-and-refusal-wording-without-implying-scholarly: done
-  12-4-count-product-outcomes-in-privacy-safe-server-aggregates: review
+  12-4-count-product-outcomes-in-privacy-safe-server-aggregates: done
   12-5-expose-daily-counts-and-document-metric-interpretation: done
   12-6-give-the-owner-a-repeatable-five-heir-usability-test: done
   epic-12-retrospective: optional
