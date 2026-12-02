@@ -3,7 +3,13 @@ import base64
 import gzip
 import json
 import math
+import multiprocessing
+import os
 import secrets
+import select
+import signal
+import sys
+import traceback
 import threading
 import time
 from contextlib import ExitStack, contextmanager
@@ -17,6 +23,7 @@ from django.db import connection, connections
 from django.test import Client
 
 from api.throttling import CaseWriteThrottle, CasePreviewThrottle
+from metrics import record as metrics_record
 from calc.adapters import family_from_session, basis_from_madhab
 from presentation import outcome as evaluate_outcome
 from engine.contracts.errors import ContractError
@@ -43,6 +50,16 @@ AUTOSAVE_SETTLE_S = 15
 # which no browser does, and the production gate of 2026-11-28 measured that load, not the release.
 AUTOSAVE_PACE_S = 1.0
 
+# The contention writer stands for the other deployment slot: another process, on another core. As a
+# thread here it shared this process's GIL with the timed sampler, so a sample waited for the writer's
+# Python work as well as for its locks, and the gate measured the harness, not the release (Dec 2026:
+# two_later_deaths sat at 930-1040 ms p95 on a host whose CPU explained about 60% of it, and failed
+# four of seven deploys). Where fork is available (Linux: the release image and CI) the writer gets
+# its own process; elsewhere it stays a thread, which only overstates the time.
+# A plain os.fork, not multiprocessing.Process: the test runner's --parallel workers are daemonic, and
+# a daemonic process may not start a multiprocessing child. The context only supplies shared Events.
+FORK = multiprocessing.get_context("fork") if hasattr(os, "fork") else None
+
 
 class SetupError(Exception):
     pass
@@ -61,9 +78,10 @@ class Harness:
         # The last request's timings, per thread: the contention writer shares this Harness.
         self.seen = threading.local()
         # While a person reads the cascade confirmation, the contention writer holds off (`hold`), and
-        # says so once its write in flight has finished (`held`). Only set while a writer runs.
-        self.hold = threading.Event()
-        self.held = threading.Event()
+        # says so once its write in flight has finished (`held`). Only set while a writer runs. They
+        # cross into the writer's process when it has one, so they are made before it forks.
+        self.hold = (FORK or threading).Event()
+        self.held = (FORK or threading).Event()
         self.contending = False
         hosts = [h for h in settings.ALLOWED_HOSTS if h != "*"]
         self.host = hosts[0].lstrip(".") if hosts else "localhost"
@@ -223,48 +241,117 @@ class Harness:
 
     @contextmanager
     def contention(self, client, case, expected_status, enabled=True):
-        """Run a second writer on the same Case, as the other deployment slot does during a handover."""
-        stop = threading.Event()
+        """Run a second writer on the same Case, as the other deployment slot does during a handover.
+
+        It runs in its own process where fork is available (see FORK), so start it before any other
+        thread of this process: a fork copies only the calling thread."""
+        if not enabled:
+            yield
+            return
+        stop = (FORK or threading).Event()
         errors = []
         writer = self.client(); writer.cookies = client.cookies.copy()
         def compete():
             current = case
-            try:
-                while not stop.is_set():
-                    if self.hold.is_set():
-                        self.held.set(); stop.wait(.002); continue
-                    current, _, _ = self.sample(writer, current, 120002, expected_status)
-                    stop.wait(.002)
-            except Exception:
-                errors.append(True)
-            finally:
-                connections.close_all()
-        thread = threading.Thread(target=compete, daemon=True)
-        if enabled:
+            while not stop.is_set():
+                if self.hold.is_set():
+                    self.held.set(); stop.wait(.002); continue
+                current, _, _ = self.sample(writer, current, 120002, expected_status)
+                stop.wait(.002)
+        if FORK:
+            # The writer's process opens its own database connection; it must not share this one.
+            connections.close_all()
+            read_end, write_end = os.pipe()
+            sys.stdout.flush(); sys.stderr.flush()
+            pid = os.fork()
+            if pid == 0:
+                os.close(read_end)
+                self._compete_process(compete, write_end)
+            os.close(write_end)
+        else:
+            def run():
+                try:
+                    compete()
+                except Exception:
+                    errors.append(True)
+                finally:
+                    connections.close_all()
+            thread = threading.Thread(target=run, daemon=True)
             thread.start()
-        self.contending = enabled
+        self.contending = True
         try:
             yield
         finally:
             self.contending = False
             self.hold.clear()
             stop.set()
-            if enabled:
+            if FORK:
+                if not self._reap(pid, read_end):
+                    errors.append(True)
+            else:
                 thread.join(30)
                 if thread.is_alive():
-                    raise SetupError()
+                    raise SetupError("the contention writer did not stop")
         if errors:
-            raise SetupError()
+            raise SetupError("the contention writer failed")
+
+    def _compete_process(self, compete, write_end):
+        """The contention writer's forked process: write, then report its session keys and exit, never
+        returning into the caller's stack (it holds the test runner's and the command's frames)."""
+        code = 1
+        try:
+            try:
+                compete()
+                code = 0
+            except Exception:
+                traceback.print_exc()
+            # Its sessions, including any it rotated, are the parent's to delete.
+            data = memoryview(json.dumps(sorted(self.keys)).encode())
+            while data:
+                data = data[os.write(write_end, data):]
+            connections.close_all()
+        except BaseException:
+            traceback.print_exc()
+            code = 1
+        finally:
+            sys.stdout.flush(); sys.stderr.flush()
+            os._exit(code)
+
+    def _reap(self, pid, read_end, timeout=30):
+        """Wait for the writer's process, take its session keys; False when it failed or had to be killed."""
+        deadline = time.monotonic() + timeout
+        chunks = []
+        try:
+            # Read as it writes (a long list would fill the pipe), until it exits and the pipe closes.
+            while (left := deadline - time.monotonic()) > 0:
+                if select.select([read_end], [], [], min(left, .1))[0]:
+                    chunk = os.read(read_end, 65536)
+                    if not chunk:
+                        break
+                    chunks.append(chunk)
+            else:
+                os.kill(pid, signal.SIGKILL)
+                os.waitpid(pid, 0)
+                raise SetupError("the contention writer did not stop")
+        finally:
+            os.close(read_end)
+        _, status = os.waitpid(pid, 0)
+        try:
+            self.keys.update(json.loads(b"".join(chunks) or b"[]"))
+        except ValueError:
+            return False
+        return os.waitstatus_to_exitcode(status) == 0
 
     @contextmanager
     def autosaving(self, client, case, enabled=True):
         """Link the Case to a Saved case of a throwaway account, then run an autosave worker on it.
 
         It posts autosave for the latest working revision, as the Interview does after accepted changes,
-        beside the contention writer. Yields the counts it reached; the account and its row are removed."""
+        beside the contention writer. Yields the counts it reached and `start`, which starts the worker:
+        the caller starts the contention writer first, which forks. The account and its row are removed."""
         result = dict(attempts=0, saved=0, stale=0, conflicts=0, other=0)
         if not enabled:
-            yield result
+            yield result, lambda: None
             return
         user = get_user_model().objects.create_user(username="capacity-" + secrets.token_hex(6))
         stop = threading.Event()
@@ -316,14 +403,16 @@ class Harness:
                 finally:
                     connections.close_all()
             thread = threading.Thread(target=run, daemon=True)
-            thread.start()
             try:
-                yield result
+                yield result, thread.start
             finally:
                 stop.set()
-                thread.join(AUTOSAVE_SETTLE_S + 25)
-                if thread.is_alive():
-                    raise SetupError("the autosave worker did not stop")
+                if thread.ident is not None:
+                    thread.join(AUTOSAVE_SETTLE_S + 25)
+                    if thread.is_alive():
+                        raise SetupError("the autosave worker did not stop")
+            if thread.ident is None:
+                raise SetupError("the autosave worker was never started")
             if errors:
                 raise SetupError(f"the autosave worker failed: {errors[0]!r}") from errors[0]
             if not result["saved"]:
@@ -408,7 +497,10 @@ class Harness:
                               later_deaths=len(case["deaths"]), school="hanbali" if name == "school" else "compare")
             evidence[name] = {}
             # The login comes first: the contention writer copies the session cookie the login issued.
-            with self.autosaving(client, case, contention) as saves,                     self.contention(client, case, "available", contention):
+            # The contention writer forks, so it starts before the autosave worker's thread does.
+            with self.autosaving(client, case, contention) as (saves, start_autosave), \
+                    self.contention(client, case, "available", contention):
+                start_autosave()
                 autosave[name] = saves
                 for action in INTERVIEW_ACTIONS:
                     values = []; busy = conflicts = 0; phases = []
@@ -429,7 +521,8 @@ class Harness:
         if connection.vendor != "postgresql" or samples < 1:
             raise SetupError()
         result = dict(commit=settings.RELEASE_COMMIT_SHA, model=NETWORK.copy(), device=device,
-                      network=dict(label=network, **NETWORK), workloads={})
+                      network=dict(label=network, **NETWORK), workloads={},
+                      contention_writer=("process" if FORK else "thread") if contention else None)
         try:
             with ExitStack() as stack:
                 # Only these Clients bypass throttles; concurrent real requests keep their limits.
@@ -437,6 +530,11 @@ class Harness:
                     original = cls.allow_request
                     stack.enter_context(patch.object(cls, "allow_request", lambda throttle, request, view, original=original:
                         True if request.META.get("HTTP_X_CAPACITY_CHECK") == marker else original(throttle, request, view)))
+                # Nor do they count in the product metrics: the first deploys after Epic 12 each added
+                # 8 started Cases and their previews and saves to the production DailyCounts.
+                original_counted = metrics_record.counted
+                stack.enter_context(patch.object(metrics_record, "counted", lambda request, original=original_counted:
+                    request.META.get("HTTP_X_CAPACITY_CHECK") != marker and original(request)))
                 for name in WORKLOADS:
                     client, case = self.build(name)
                     expected_status = "choose_school" if name == "disagree_compare" else "available"
