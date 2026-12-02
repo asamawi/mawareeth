@@ -70,6 +70,7 @@ jobs:
       RELEASE_COMMIT_SHA: ${{ github.sha }}
       BREVO_SMTP_KEY: dummy
       BREVO_SMTP_LOGIN: dummy
+      SUPPORT_REPLY_DOMAIN: reply.example.com
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -185,6 +186,7 @@ jobs:
       RELEASE_COMMIT_SHA: ${{ github.sha }}
       BREVO_SMTP_KEY: dummy
       BREVO_SMTP_LOGIN: dummy
+      SUPPORT_REPLY_DOMAIN: reply.example.com
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 

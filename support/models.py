@@ -1,0 +1,68 @@
+import secrets
+
+from django.db import models
+from django.utils import timezone
+
+
+def new_reply_token():
+    return secrets.token_hex(16)
+
+
+class Ticket(models.Model):
+    """What a visitor deliberately typed, plus system fields. Nothing here comes from the session, a Case or a user."""
+
+    OPEN = 'open'
+    CLOSED = 'closed'
+    STATES = [(OPEN, 'open'), (CLOSED, 'closed')]
+
+    number = models.BigAutoField(primary_key=True)
+    topic = models.CharField(max_length=40)
+    email = models.CharField(max_length=254)
+    locale = models.CharField(max_length=16)
+    case_link = models.CharField(max_length=500, blank=True, default='')
+    state = models.CharField(max_length=8, choices=STATES, default=OPEN)
+    closed_at = models.DateTimeField(null=True, blank=True)
+    first_reply_at = models.DateTimeField(null=True, blank=True)
+    reply_token = models.CharField(max_length=32, unique=True, default=new_reply_token)
+    idempotency_key = models.UUIDField(unique=True)
+    created_at = models.DateTimeField(default=timezone.now)
+
+
+class TicketMessage(models.Model):
+    VISITOR = 'visitor'
+    ACKNOWLEDGEMENT = 'acknowledgement'
+    KINDS = [(VISITOR, 'visitor'), (ACKNOWLEDGEMENT, 'acknowledgement')]
+
+    ticket = models.ForeignKey(Ticket, on_delete=models.CASCADE, related_name='messages')
+    kind = models.CharField(max_length=16, choices=KINDS)
+    body = models.TextField()
+    created_at = models.DateTimeField(default=timezone.now)
+
+
+class Outbox(models.Model):
+    PENDING = 'pending'
+    SENDING = 'sending'
+    SENT = 'sent'
+    FAILED = 'failed'
+    STATUSES = [(PENDING, 'pending'), (SENDING, 'sending'), (SENT, 'sent'), (FAILED, 'failed')]
+
+    ticket_message = models.OneToOneField(TicketMessage, on_delete=models.CASCADE, related_name='outbox')
+    to = models.CharField(max_length=254)
+    reply_to = models.CharField(max_length=254)
+    subject = models.CharField(max_length=200)
+    body = models.TextField()
+    message_id = models.CharField(max_length=255, unique=True)
+    status = models.CharField(max_length=8, choices=STATUSES, default=PENDING)
+    attempts = models.PositiveIntegerField(default=0)
+    next_attempt_at = models.DateTimeField(default=timezone.now)
+    claimed_until = models.DateTimeField(null=True, blank=True)
+    claim_token = models.CharField(max_length=32, blank=True, default='')
+    sent_at = models.DateTimeField(null=True, blank=True)
+    last_error = models.CharField(max_length=100, blank=True, default='')
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=['status', 'next_attempt_at'], name='support_outbox_due_idx'),
+            models.Index(fields=['status', 'claimed_until'], name='support_outbox_lease_idx'),
+        ]

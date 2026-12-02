@@ -63,7 +63,7 @@ optional_app_keys=(SITE_ID FACEBOOK_KEY FACEBOOK_SECRET LINKEDIN_KEY LINKEDIN_SE
 optional_edge_keys=(EDGE_MODE REDIRECT_DOMAIN ORIGIN_CLIENT_AUTH)
 # Keys every runtime.env must carry. Together with optional_app_keys and
 # optional_edge_keys this is the complete allow-list.
-required_runtime_keys=(APP_IMAGE_REPOSITORY BREVO_SMTP_KEY BREVO_SMTP_LOGIN DJANGO_KEY DOMAIN POSTGRES_DB POSTGRES_PASSWORD POSTGRES_USER)
+required_runtime_keys=(APP_IMAGE_REPOSITORY BREVO_SMTP_KEY BREVO_SMTP_LOGIN DJANGO_KEY DOMAIN POSTGRES_DB POSTGRES_PASSWORD POSTGRES_USER SUPPORT_REPLY_DOMAIN)
 
 load_raw_env() {
   local file="$1" line key value
@@ -91,6 +91,7 @@ validate_values() {
     [[ "${runtime_values[$key]}" != *[$'\001'-$'\037'$'\177']* ]] || die "runtime value contains a control character: $key"
   done
   validate_hostname "${runtime_values[DOMAIN]}" DOMAIN lowercase
+  validate_hostname "${runtime_values[SUPPORT_REPLY_DOMAIN]}" SUPPORT_REPLY_DOMAIN lowercase
   [[ "${runtime_values[APP_IMAGE_REPOSITORY]}" =~ ^ghcr\.io/[a-z0-9]+([._-][a-z0-9]+)*/[a-z0-9]+([._-][a-z0-9]+)*$ ]] || die 'APP_IMAGE_REPOSITORY must be a canonical lowercase GHCR repository'
   [[ "${runtime_values[POSTGRES_DB]}" =~ ^[a-z_][a-z0-9_]{0,62}$ ]] || die 'POSTGRES_DB is invalid'
   [[ "${runtime_values[POSTGRES_USER]}" =~ ^[a-z_][a-z0-9_]{0,62}$ ]] || die 'POSTGRES_USER is invalid'
@@ -437,7 +438,8 @@ DJANGO_CSRF_TRUSTED_ORIGINS=https://${runtime_values[DOMAIN]}
 DATABASE_URL=postgresql://${runtime_values[POSTGRES_USER]}:${runtime_values[POSTGRES_PASSWORD]}@postgres:5432/${runtime_values[POSTGRES_DB]}
 DATABASE_SSL_MODE=disable
 BREVO_SMTP_KEY=${runtime_values[BREVO_SMTP_KEY]}
-BREVO_SMTP_LOGIN=${runtime_values[BREVO_SMTP_LOGIN]}"
+BREVO_SMTP_LOGIN=${runtime_values[BREVO_SMTP_LOGIN]}
+SUPPORT_REPLY_DOMAIN=${runtime_values[SUPPORT_REPLY_DOMAIN]}"
   local key
   for key in "${optional_app_keys[@]}"; do
     [[ -z "${runtime_values[$key]+x}" ]] || printf '%s=%s\n' "$key" "${runtime_values[$key]}"

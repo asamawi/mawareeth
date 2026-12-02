@@ -189,6 +189,27 @@ groups:
           description: 'GitHub rejected /etc/mawareeth/github-read.token, the token file or its check record is unusable, no check has succeeded for 2 days, the last good check is more than 5 minutes in the future (clock skew), the token expires in under 30 days, or the metric is missing from mawareeth.prom, for 5 minutes. Production deploys refuse once the token stops working; the running site is not affected.'
           runbook: 'deploy/README.md#runbook-mawareethgithubtokenunhealthy'
 
+      - alert: MawareethSupportMailUndelivered
+        expr: mawareeth_support_outbox_failed{job="mawareeth-node"} > 0
+        for: 5m
+        labels:
+          severity: warning
+          project: mawareeth
+        annotations:
+          summary: 'Mawareeth has {{ $value | printf "%.0f" }} support emails it gave up on after 24 hours'
+          description: 'The support outbox on {{ $labels.alias }} holds rows marked failed: a visitor never received their Ticket number or a reply, for 5 minutes. The Ticket itself is saved.'
+          runbook: 'deploy/README.md#runbook-mawareethsupportmailundelivered'
+
+      - alert: MawareethSupportOutboxStale
+        expr: (time() - mawareeth_support_outbox_last_success_timestamp_seconds{job="mawareeth-node"}) > 30 * 60
+        labels:
+          severity: warning
+          project: mawareeth
+        annotations:
+          summary: 'Mawareeth support outbox has not run successfully for over 30 minutes'
+          description: 'mawareeth-support-outbox.timer on {{ $labels.alias }} last ran send_support_outbox to completion more than 30 minutes ago (it runs every 5 minutes), so queued support emails are not being retried. The alert only fires while the series exists.'
+          runbook: 'deploy/README.md#runbook-mawareethsupportoutboxstale'
+
       - alert: MawareethInodesLow
         expr: |
           100 * (1 - node_filesystem_files_free{job="mawareeth-node",fstype=~"ext4|xfs|btrfs"}

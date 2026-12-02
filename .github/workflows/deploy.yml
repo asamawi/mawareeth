@@ -103,6 +103,7 @@ jobs:
             --env DATABASE_SSL_MODE=disable \
             --env BREVO_SMTP_KEY=build-only \
             --env BREVO_SMTP_LOGIN=build@example.invalid \
+            --env SUPPORT_REPLY_DOMAIN=reply.example.invalid \
             "$IMAGE_TAG"
           docker exec "$container" python manage.py release_check
           port="$(docker port "$container" 8000/tcp | head -n 1 | sed 's/.*://')"

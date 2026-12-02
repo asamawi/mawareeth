@@ -733,3 +733,13 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-deferred-12-small-cleanups.md`
   summary: The translation review tool's `checkEdit` accepts a python-format edit that changes a placeholder's conversion type (e.g. `%(total)s` to `%(total)d`), which then compiles into the `.mo` and makes the Django page raise TypeError at render.
   evidence: The 2026-12-02 review's read-only probe showed `web/src/i18n/review-edit.ts:186` accepting `%(total)d` for the Daily counts total msgid. The rule covers every python-format msgid, so it predates this spec. Settle by making `checkEdit` require the same placeholder names and conversion types as the msgid.
+
+## Story 13.1
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-13-1-accept-a-question-and-email-its-ticket-number-reliably.md`
+  summary: Native review is needed for the new AI-drafted Arabic and French `django.po` msgstrs: the topic labels "Question about my result", "API access" and "Something else", the acknowledgement subject "Mawareeth support: your request, Ticket %(number)s", and the acknowledgement body ("Thank you for contacting Mawareeth. / Your Ticket number is %(number)s. / You can reply to this email to add to your request."). Arabic: "سؤال عن نتيجتي", "الوصول إلى واجهة البرمجة (API)", "شيء آخر", "دعم مواريث: طلبك، التذكرة رقم %(number)s". French: "Question sur mon résultat", "Accès à l'API", "Autre chose", "Assistance Mawareeth : votre demande, ticket n° %(number)s".
+  evidence: `locale/ar/LC_MESSAGES/django.po` and `locale/fr/LC_MESSAGES/django.po` (entries referencing `support/topics.py` and `support/views.py`); nothing is marked reviewed.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-13-1-accept-a-question-and-email-its-ticket-number-reliably.md`
+  summary: Open configuration questions, not decided: (1) how long `metrics_ratewindow` rows are kept (nothing deletes them yet, one row per IP and hour); (2) when delivered (`sent`) and `failed` outbox rows are cleaned up (Story 13.5); (3) the 503 `Retry-After` is a fixed 30 seconds.
+  evidence: `metrics/admission.py` writes one row per hashed IP per hour window and never deletes; `support/outbox.py` never deletes rows.

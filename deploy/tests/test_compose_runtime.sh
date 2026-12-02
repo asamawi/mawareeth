@@ -227,6 +227,7 @@ POSTGRES_PASSWORD=LongUrlSafePassword_123456
 DJANGO_KEY=a-long-django-$-#-quote-'-"-key-that-is-never-printed-123456
 BREVO_SMTP_KEY=brevo-secret-value
 BREVO_SMTP_LOGIN=login@smtp-brevo.example.com
+SUPPORT_REPLY_DOMAIN=reply.example.com
 EOF
 chmod 600 "$tmp/runtime.env"
 
@@ -363,6 +364,7 @@ DATABASE_URL=postgresql://mawareeth:LongUrlSafePassword_123456@postgres:5432/maw
 DATABASE_SSL_MODE=disable
 BREVO_SMTP_KEY=brevo-secret-value
 BREVO_SMTP_LOGIN=login@smtp-brevo.example.com
+SUPPORT_REPLY_DOMAIN=reply.example.com
 EOF
 cmp -s "$tmp/expected-eight.snapshot.env" "$first_snapshot" || fail 'the eight-key snapshot is not byte-identical to the established content'
 [[ "$(basename "$first_snapshot")" == "$(sha256sum "$tmp/expected-eight.snapshot.env" | awk '{print $1}').snapshot.env" ]] \

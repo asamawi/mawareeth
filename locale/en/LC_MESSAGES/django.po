@@ -2517,3 +2517,31 @@ msgstr "No recorded events for this selection."
 #, python-format
 msgid "Total events in this selection: %(total)s"
 msgstr "Total events in this selection: %(total)s"
+
+#: support/topics.py
+msgid "Question about my result"
+msgstr "Question about my result"
+
+#: support/topics.py
+msgid "API access"
+msgstr "API access"
+
+#: support/topics.py
+msgid "Something else"
+msgstr "Something else"
+
+#: support/views.py
+#, python-format
+msgid "Mawareeth support: your request, Ticket %(number)s"
+msgstr "Mawareeth support: your request, Ticket %(number)s"
+
+#: support/views.py
+#, python-format
+msgid ""
+"Thank you for contacting Mawareeth.\n\n"
+"Your Ticket number is %(number)s.\n\n"
+"You can reply to this email to add to your request."
+msgstr ""
+"Thank you for contacting Mawareeth.\n\n"
+"Your Ticket number is %(number)s.\n\n"
+"You can reply to this email to add to your request."

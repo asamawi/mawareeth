@@ -40,6 +40,7 @@ def load_settings_module(extra_env):
         "DATABASE_SSL_MODE": "disable",
         "BREVO_SMTP_KEY": "dummy",
         "BREVO_SMTP_LOGIN": "dummy",
+        "SUPPORT_REPLY_DOMAIN": "reply.example.com",
     }
     env.update(extra_env)
 
@@ -208,6 +209,23 @@ class ProductionSettingsTests(SimpleTestCase):
         for name in ("BREVO_SMTP_KEY", "BREVO_SMTP_LOGIN"):
             with self.subTest(name=name), self.assertRaisesRegex(ImproperlyConfigured, name):
                 load_settings_module({name: ""})
+
+    def test_support_reply_domain_is_required_in_production(self):
+        with self.assertRaisesRegex(ImproperlyConfigured, "SUPPORT_REPLY_DOMAIN"):
+            load_settings_module({"SUPPORT_REPLY_DOMAIN": ""})
+
+    def test_support_reply_domain_must_be_a_hostname(self):
+        long_host = ".".join(["a" * 50] * 4) + ".com"
+        for value in ("not a host", "reply@example.com", "-bad.example.com", "a..b", long_host):
+            with self.subTest(value=value), self.assertRaisesRegex(ImproperlyConfigured, "SUPPORT_REPLY_DOMAIN"):
+                load_settings_module({"SUPPORT_REPLY_DOMAIN": value})
+
+    def test_support_settings_reach_settings(self):
+        module = load_settings_module({"SUPPORT_REPLY_DOMAIN": "Reply.Example.com"})
+        self.assertEqual(module.SUPPORT_REPLY_DOMAIN, "reply.example.com")
+        self.assertEqual(module.SUPPORT_CONTACT_PER_IP_PER_HOUR, 5)
+        self.assertEqual(module.SUPPORT_CONTACT_MIN_SECONDS, 3)
+        self.assertEqual(module.SUPPORT_MESSAGE_MAX_CHARS, 5000)
 
     def test_production_sends_through_brevo_over_tls(self):
         module = load_settings_module({"BREVO_SMTP_LOGIN": "login@smtp-brevo.com", "BREVO_SMTP_KEY": "secret"})

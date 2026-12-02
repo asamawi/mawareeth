@@ -18,10 +18,10 @@ scrape="$root/deploy/monitoring/prometheus-scrape.yml"
 route="$root/deploy/monitoring/alertmanager-route.yml"
 bash -n "$monitor_src" "$root/deploy/backup.sh" "$root/deploy/runtime.sh" "$0"
 ! grep -Eq '\|\|[[:space:]]*(true|:)([[:space:]]|$|;)' "$monitor_src" || fail 'monitor.sh must not mask failures with || true'
-# Only the marked clear-sessions block may reach a container, and only through the active route.
-! sed '/^# --- clear-sessions begin/,/^# --- clear-sessions end/d' "$monitor_src" \
+# Only the marked container-commands block (clear-sessions, support-outbox) may reach a container, and only through the active route.
+! sed '/^# --- container-commands begin/,/^# --- container-commands end/d' "$monitor_src" \
   | grep -Eq 'acquire_deploy_lock|deploy_lock_file|journal_file|route_file|slots_dir|write_snapshot|routes_dir|acquire_backup_lock|backup_lock_file|docker|compose' \
-  || fail 'monitor.sh must not take the deploy or backup locks or touch slots, routes, the journal, snapshots, containers, or the database outside clear-sessions'
+  || fail 'monitor.sh must not take the deploy or backup locks or touch slots, routes, the journal, snapshots, containers, or the database outside the container-commands block'
 ! grep -Eiq 'authkey|auth-key|SMTP_PASS|smtp_auth_password' "$monitor_src" "$alerts" "$scrape" "$route" || fail 'no Tailscale or SMTP secret may appear in the repository'
 ! grep -Eq '0\.0\.0\.0|\[::\]' "$monitor_src" || fail 'monitor.sh must never mention a wildcard listen address'
 # No real Better Stack heartbeat URL (it works as a bearer secret) anywhere in
@@ -1002,6 +1002,12 @@ for line in 'Type=oneshot' 'Requires=docker.service' "Environment=MAWAREETH_RUNT
 [[ "$(grep -n '^Restart=' "$sessions_service" | cut -d: -f1)" -gt "$(grep -n '^\[Service\]' "$sessions_service" | cut -d: -f1)" ]] || fail 'Restart must be in [Service]'
 lacks "$sessions_service" 'SuccessExitStatus'
 need "$S/calls.log" 'systemctl enable --now mawareeth-clear-sessions.timer'
+# The support outbox: a 5-minute timer runs support-outbox with Docker.
+support_timer="$units/mawareeth-support-outbox.timer"; support_service="$units/mawareeth-support-outbox.service"
+for line in 'OnCalendar=*:0/5' 'Persistent=true' 'Unit=mawareeth-support-outbox.service' 'WantedBy=timers.target'; do need "$support_timer" "$line"; done
+for line in 'Type=oneshot' 'Requires=docker.service' "Environment=MAWAREETH_RUNTIME_DIR=$state" "Environment=MAWAREETH_TEXTFILE_DIR=$textfile" 'Environment=MAWAREETH_SUPPORT_OUTBOX_TIMEOUT=300' "ExecStart=/bin/bash $bundle/deploy/monitor.sh support-outbox" 'TimeoutStartSec=420'; do need "$support_service" "$line"; done
+lacks "$support_timer" 'RandomizedDelaySec'
+need "$S/calls.log" 'systemctl enable --now mawareeth-support-outbox.timer'
 [[ "$(grep -c rate_limit "$S/calls.log")" == 1 ]] || fail 'install must run exactly one token check'
 expect_cert cert.pem "$end90" 'install publishes the certificate series'
 expect_metric mawareeth_github_token_usable 1 'install publishes the token series'
@@ -1090,7 +1096,7 @@ need "$route" '    equal: [project, mountpoint]'
 [[ "$(grep -c '^  - source_matchers:$' "$route")" == 2 ]] || fail 'the route snippet must define exactly two inhibit rules'
 host_rules='MawareethInodesLow MawareethFilesystemReadOnly MawareethMemoryPressure MawareethOOMKill MawareethSystemdUnitFailed MawareethClockUnsynced MawareethHostMetricsMissing'
 all_rules="MawareethHostDown MawareethBackupUnhealthy MawareethBackupIncomplete MawareethRestoreUnhealthy MawareethDiskWarning MawareethDiskCritical
-  MawareethCollectorStale MawareethAlertDrill MawareethDrillOverdue MawareethOriginCertificateExpiring MawareethGithubTokenUnhealthy $host_rules MawareethWatchdog"
+  MawareethCollectorStale MawareethAlertDrill MawareethDrillOverdue MawareethOriginCertificateExpiring MawareethGithubTokenUnhealthy MawareethSupportMailUndelivered MawareethSupportOutboxStale $host_rules MawareethWatchdog"
 for name in $all_rules; do
   need "$alerts" "alert: $name"
   # Each rule's own runbook annotation names a README anchor that exists.
@@ -1098,10 +1104,10 @@ for name in $all_rules; do
   [[ -n "$anchor" ]] || fail "$name has no runbook annotation"
   need "$root/deploy/README.md" "<a id=\"$anchor\"></a>"
 done
-[[ "$(grep -c '^ *- alert:' "$alerts")" == 22 ]] || fail 'expected exactly twenty-two alert rules'
-[[ "$(grep -c '^ *project: mawareeth$' "$alerts")" == 22 ]] || fail 'every rule needs a project: mawareeth label'
-[[ "$(grep -c '^ *severity: ' "$alerts")" == 22 ]] || fail 'every rule needs a severity label'
-[[ "$(grep -c '^ *runbook: ' "$alerts")" == 22 ]] || fail 'every rule needs a runbook annotation'
+[[ "$(grep -c '^ *- alert:' "$alerts")" == 24 ]] || fail 'expected exactly twenty-four alert rules'
+[[ "$(grep -c '^ *project: mawareeth$' "$alerts")" == 24 ]] || fail 'every rule needs a project: mawareeth label'
+[[ "$(grep -c '^ *severity: ' "$alerts")" == 24 ]] || fail 'every rule needs a severity label'
+[[ "$(grep -c '^ *runbook: ' "$alerts")" == 24 ]] || fail 'every rule needs a runbook annotation'
 [[ "$(grep -c '^ *- alert: MawareethOriginCertificateExpiring$' "$alerts")" == 2 ]] || fail 'the certificate alert needs a warning and a critical rule'
 # shellcheck disable=SC2013 # anchors are single words without spaces.
 for anchor in $(grep -o 'README.md#runbook-[a-z]*' "$alerts" | sort -u | cut -d# -f2); do
@@ -1147,9 +1153,9 @@ for text in 'up{job="mawareeth-node"} == 0 or absent(up{job="mawareeth-node"})' 
 # GitHub token, and collector/drill absent-only branches 5m (missing metrics
 # must wait for HostDown to inhibit them); memory and clock 10m. Backup,
 # restore, collector/drill thresholds, certificates, OOM, and Watchdog fire at once.
-[[ "$(grep -c '^ *for: ' "$alerts")" == 12 ]] || fail 'expected exactly twelve for: delays'
+[[ "$(grep -c '^ *for: ' "$alerts")" == 13 ]] || fail 'expected exactly thirteen for: delays'
 [[ "$(grep -c '^ *for: 2m$' "$alerts")" == 2 ]] || fail 'HostDown and the read-only alert need for: 2m'
-[[ "$(grep -c '^ *for: 5m$' "$alerts")" == 8 ]] || fail 'expected eight for: 5m delays'
+[[ "$(grep -c '^ *for: 5m$' "$alerts")" == 9 ]] || fail 'expected nine for: 5m delays'
 for name in MawareethCollectorStale MawareethDrillOverdue; do
   awk -v name="$name" '
     /^ *- alert: / { selected = ($3 == name); absent = 0; delay = "" }
@@ -1165,6 +1171,10 @@ for name in MawareethCollectorStale MawareethDrillOverdue; do
   ' "$alerts" || fail "$name needs an immediate threshold rule and an absent-only rule with for: 5m"
 done
 sed -n '/alert: MawareethGithubTokenUnhealthy$/,/labels:/p' "$alerts" | grep -q 'for: 5m' || fail 'MawareethGithubTokenUnhealthy needs for: 5m'
+sed -n '/alert: MawareethSupportMailUndelivered$/,/labels:/p' "$alerts" | grep -q 'for: 5m' || fail 'MawareethSupportMailUndelivered needs for: 5m'
+need "$alerts" 'mawareeth_support_outbox_failed{job="mawareeth-node"} > 0'
+need "$alerts" '(time() - mawareeth_support_outbox_last_success_timestamp_seconds{job="mawareeth-node"}) > 30 * 60'
+! grep -q 'absent(mawareeth_support' "$alerts" || fail 'the support stale alert must fire only while its series exists'
 [[ "$(grep -c '^ *for: 10m$' "$alerts")" == 2 ]] || fail 'the memory and clock alerts need for: 10m'
 for name in MawareethOOMKill MawareethOriginCertificateExpiring MawareethWatchdog; do
   ! sed -n "/alert: $name\$/,/labels:/p" "$alerts" | grep -q 'for: ' || fail "$name must fire at once"
@@ -1248,7 +1258,7 @@ elif command -v promtool >/dev/null 2>&1; then
     printf "      - {series: 'mawareeth_github_token_last_ok_timestamp_seconds{%s}', values: '0x40'}\n" "$labels"
     printf "      - {series: 'mawareeth_github_token_expiry_timestamp_seconds{%s}', values: '99999999x40'}\n" "$labels"
     printf '    alert_rule_test:\n'
-    for name in MawareethOriginCertificateExpiring MawareethGithubTokenUnhealthy MawareethHostDown MawareethBackupUnhealthy MawareethBackupIncomplete MawareethRestoreUnhealthy MawareethDiskWarning MawareethDiskCritical \
+    for name in MawareethSupportMailUndelivered MawareethSupportOutboxStale MawareethOriginCertificateExpiring MawareethGithubTokenUnhealthy MawareethHostDown MawareethBackupUnhealthy MawareethBackupIncomplete MawareethRestoreUnhealthy MawareethDiskWarning MawareethDiskCritical \
       MawareethCollectorStale MawareethAlertDrill MawareethDrillOverdue $host_rules; do
       printf '      - {eval_time: 30m, alertname: %s, exp_alerts: []}\n' "$name"
     done
@@ -1460,6 +1470,17 @@ elif command -v promtool >/dev/null 2>&1; then
     printf '    alert_rule_test:\n'
     printf '      - {eval_time: 4m, alertname: MawareethGithubTokenUnhealthy, exp_alerts: []}\n'
     printf '      - eval_time: 6m\n        alertname: MawareethGithubTokenUnhealthy\n        exp_alerts:\n          - exp_labels: {severity: warning, project: mawareeth, alertname: MawareethGithubTokenUnhealthy, job: mawareeth-node}\n'
+    # Support outbox: failed rows fire after for: 5m (pending from 3m, firing at 8m); a last success
+    # older than 30 minutes fires at once, and nothing fires while the series is absent.
+    printf '  - interval: 1m\n    input_series:\n'
+    printf "      - {series: 'mawareeth_support_outbox_failed{%s}', values: '0x2 2x14'}\n" "$labels"
+    printf "      - {series: 'mawareeth_support_outbox_last_success_timestamp_seconds{%s}', values: '0x40'}\n" "$labels"
+    printf '    alert_rule_test:\n'
+    printf '      - {eval_time: 2m, alertname: MawareethSupportMailUndelivered, exp_alerts: []}\n'
+    printf '      - {eval_time: 7m, alertname: MawareethSupportMailUndelivered, exp_alerts: []}\n'
+    printf '      - eval_time: 9m\n        alertname: MawareethSupportMailUndelivered\n        exp_alerts:\n'; alert_labels warning MawareethSupportMailUndelivered
+    printf '      - {eval_time: 29m, alertname: MawareethSupportOutboxStale, exp_alerts: []}\n'
+    printf '      - eval_time: 32m\n        alertname: MawareethSupportOutboxStale\n        exp_alerts:\n'; alert_labels warning MawareethSupportOutboxStale
     # Last ok more than 2 days old, with the token still usable (a transient
     # failure that persists).
     {
@@ -1683,7 +1704,7 @@ cat > "$stub/docker" <<EOF
 printf '%s\n' "docker \$*" >> '$S/calls.log'
 case "\$1" in
   ps) [[ ! -e '$S/docker-ps-fails' ]] || exit 1; [[ ! -e '$S/docker-ids' ]] || cat '$S/docker-ids' ;;
-  exec) [[ ! -e '$S/docker-exec-fails' ]] || exit 1 ;;
+  exec) [[ ! -e '$S/docker-exec-fails' ]] || exit 1; [[ ! -e '$S/docker-exec-output' ]] || cat '$S/docker-exec-output' ;;
 esac
 EOF
 chmod +x "$stub/docker"
@@ -1725,6 +1746,58 @@ rm -f "$units"/mawareeth-*
 run "$monitor" MAWAREETH_CLEAR_SESSIONS_TIMEOUT=0 install; expect_rc 2 'install with a bad clear-sessions timeout'
 [[ ! -e "$units/mawareeth-clear-sessions.service" && ! -e "$units/mawareeth-github-token-check.service" ]] || fail 'install wrote units despite a bad timeout'
 [[ ! -e "$state/backup.lock" && ! -e "$state/deploy.lock" ]] || fail 'clear-sessions opened the backup or deploy lock'
+
+# --- support-outbox: runs manage.py send_support_outbox in the active slot and publishes its metrics ---
+sprom="$textfile/mawareeth-support.prom"
+rm -f "$route_active" "$sprom"
+run "$monitor" support-outbox; expect_rc 2 'support-outbox with no persisted route'
+lacks "$S/calls.log" 'docker exec'
+[[ ! -e "$sprom" ]] || fail 'support-outbox wrote metrics with no route'
+write_route green; printf '%s
+' "$container" > "$S/docker-ids"
+printf 'support_outbox sent=2 retried=1 failed_total=3
+' > "$S/docker-exec-output"
+run "$monitor" support-outbox; expect_rc 0 'support-outbox on the green slot'
+need "$S/calls.log" 'label=com.docker.compose.service=app-green'
+need "$S/calls.log" "label=com.docker.compose.project=$compose_project"
+need "$S/calls.log" "docker exec $container timeout 300 python manage.py send_support_outbox"
+lacks "$S/calls.log" 'app-blue'
+need "$sprom" 'mawareeth_support_outbox_failed 3'
+grep -Eq '^mawareeth_support_outbox_last_success_timestamp_seconds [1-9][0-9]{9}$' "$sprom" || fail 'support-outbox must publish the last-success epoch'
+! grep -vE '^(# (HELP|TYPE) mawareeth_[a-z_]+ .+|mawareeth_[a-z_]+ (0|[1-9][0-9]*))$' "$sprom" || fail 'mawareeth-support.prom has a malformed line'
+[[ -z "$(find "$textfile" -name '.tmp.*' -print -quit)" ]] || fail 'support-outbox left a temporary file in the textfile directory'
+if (( modes_work )); then [[ "$("$real_stat" -c %a "$sprom")" == 644 ]] || fail 'mawareeth-support.prom must be mode 0644'; fi
+printf 'support_outbox sent=0 retried=0 failed_total=0
+' > "$S/docker-exec-output"
+run "$monitor" support-outbox; expect_rc 0 'support-outbox with nothing failed'
+need "$sprom" 'mawareeth_support_outbox_failed 0'
+write_route blue
+run "$monitor" support-outbox; expect_rc 0 'support-outbox on the blue slot'
+need "$S/calls.log" 'label=com.docker.compose.service=app-blue'
+cp "$sprom" "$tmp/sprom-before"
+: > "$S/docker-exec-fails"
+run "$monitor" support-outbox; expect_rc 1 'support-outbox when the command fails'
+rm -f "$S/docker-exec-fails"
+cmp -s "$tmp/sprom-before" "$sprom" || fail 'a failed support-outbox run changed the metrics (the stale alert needs the old timestamp)'
+printf 'unexpected output
+' > "$S/docker-exec-output"
+run "$monitor" support-outbox; expect_rc 1 'support-outbox with no failed_total line'
+cmp -s "$tmp/sprom-before" "$sprom" || fail 'support-outbox without a failed_total changed the metrics'
+printf 'support_outbox sent=0 retried=0 failed_total=0
+' > "$S/docker-exec-output"
+: > "$S/docker-ps-fails"
+run "$monitor" support-outbox; expect_rc 1 'support-outbox when Docker cannot list containers'
+rm -f "$S/docker-ps-fails"
+printf '%s
+%s
+' "$container" abcdef012345 > "$S/docker-ids"
+run "$monitor" support-outbox; expect_rc 1 'support-outbox with two containers'
+lacks "$S/calls.log" 'docker exec'
+printf '%s
+' "$container" > "$S/docker-ids"
+run "$monitor" MAWAREETH_SUPPORT_OUTBOX_TIMEOUT=0 support-outbox; expect_rc 2 'support-outbox with a bad timeout'
+[[ ! -e "$state/backup.lock" && ! -e "$state/deploy.lock" ]] || fail 'support-outbox opened the backup or deploy lock'
+rm -f "$S/docker-exec-output" "$sprom"
 rm -f "$stub/docker" "$route_active"
 
 if ((rule_tools_skipped)); then

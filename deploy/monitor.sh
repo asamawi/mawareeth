@@ -23,6 +23,10 @@
 #                                    clearsessions) in the container of the
 #                                    active slot; the only command here that
 #                                    touches a container or the database
+#   sudo deploy/monitor.sh support-outbox
+#                                    send due support emails (manage.py
+#                                    send_support_outbox) in the active slot's
+#                                    container and publish mawareeth-support.prom
 #   sudo deploy/monitor.sh status    print the metrics a collect would publish,
 #                                    the drill record and the token check record
 #   sudo deploy/monitor.sh drill start
@@ -47,7 +51,7 @@
 # and waits for it instead of giving up the day's check). The token value is never
 # printed, logged, or put on argv or in the environment. Staleness and expiry
 # are judged by the Prometheus rules (time() - metric); this script never
-# compares clocks. Apart from `clear-sessions` (which reads the persisted route and
+# compares clocks. Apart from `clear-sessions` and `support-outbox` (which read the persisted route and
 # runs one command in the active slot's container), it never takes the deploy or
 # backup locks and never touches slots, routes, the deploy journal, snapshots,
 # containers, or the database. `clear-sessions` exits 0 on success, 1 when it cannot
@@ -389,7 +393,7 @@ cmd_token_check() {
   say "token check recorded result=$probe_result in $token_record; the next collect publishes it"
 }
 
-# --- clear-sessions begin: the only part of this script that touches a container ---
+# --- container-commands begin: the only part of this script that touches a container ---
 # Anonymous interview cases live in database-backed Django sessions, and nothing
 # else deletes them once they expire. The command runs in the container of the slot
 # the persisted route serves, found by its Compose labels (the same way backup.sh
@@ -426,7 +430,51 @@ sessions_service_content() {
   printf 'ExecStart=/bin/bash %s/monitor.sh clear-sessions\nTimeoutStartSec=%s\nNice=10\n' "$deploy_dir" "$((sessions_timeout + 120))"
   printf 'Restart=on-failure\nRestartSec=900\n'
 }
-# --- clear-sessions end ---
+
+# The support email outbox: its timer runs send_support_outbox in the active slot's container every
+# 5 minutes, then publishes two series from the command's one output line. A failed run publishes
+# nothing new, so the last-success timestamp goes stale and MawareethSupportOutboxStale fires.
+support_unit=mawareeth-support-outbox
+support_timeout="${MAWAREETH_SUPPORT_OUTBOX_TIMEOUT:-300}"
+support_prom_file="$textfile_dir/mawareeth-support.prom"
+check_support_timeout() {
+  [[ "$support_timeout" =~ ^[1-9][0-9]{0,3}$ ]] || die 'MAWAREETH_SUPPORT_OUTBOX_TIMEOUT must be 1-9999 seconds'
+}
+
+cmd_support_outbox() {
+  require_root
+  require_command docker; require_command timeout; require_command date
+  clean_path "$state_dir" MAWAREETH_RUNTIME_DIR
+  clean_path "$textfile_dir" MAWAREETH_TEXTFILE_DIR
+  check_support_timeout
+  check_textfile_dir
+  read_active_slot || die 'no persisted route exists; run deploy/runtime.sh prepare, then bootstrap with deploy/release.sh deploy'
+  local ids output failed_total now
+  ids="$(timeout 60 docker ps --filter "label=com.docker.compose.project=$project" \
+    --filter "label=com.docker.compose.service=app-$ACTIVE_SLOT" --format '{{.ID}}' 9>&-)" \
+    || install_fail 'cannot list running containers'
+  [[ "$ids" =~ ^[0-9a-f]{12,64}$ ]] || install_fail "expected exactly one running app-$ACTIVE_SLOT container, found: ${ids:-none}"
+  output="$(timeout --kill-after=5 "$((support_timeout + 30))" docker exec "$ids" timeout "$support_timeout" python manage.py send_support_outbox 9>&-)" \
+    || install_fail "send_support_outbox failed in app-$ACTIVE_SLOT"
+  failed_total="$(printf '%s\n' "$output" | sed -n 's/^support_outbox .*failed_total=\([0-9][0-9]*\)$/\1/p' | tail -n 1)"
+  [[ "$failed_total" =~ ^[0-9]{1,9}$ ]] || install_fail 'send_support_outbox printed no failed_total'
+  now="$(date +%s)"
+  [[ "$now" =~ $epoch_re ]] || install_fail 'cannot read the clock'
+  atomic_write "$support_prom_file" 0644 "# HELP mawareeth_support_outbox_failed Support emails given up on after 24 hours.
+# TYPE mawareeth_support_outbox_failed gauge
+mawareeth_support_outbox_failed $failed_total
+# HELP mawareeth_support_outbox_last_success_timestamp_seconds When the support outbox last ran to completion.
+# TYPE mawareeth_support_outbox_last_success_timestamp_seconds gauge
+mawareeth_support_outbox_last_success_timestamp_seconds $now" || die "could not write $support_prom_file"
+  say "support outbox ran in app-$ACTIVE_SLOT failed_total=$failed_total"
+}
+
+support_service_content() {
+  printf '[Unit]\nDescription=Mawareeth support email outbox\nWants=network-online.target\nAfter=network-online.target docker.service\nRequires=docker.service\n'
+  printf '[Service]\nType=oneshot\nEnvironment=HOME=/root\nEnvironment=MAWAREETH_RUNTIME_DIR=%s\nEnvironment=MAWAREETH_TEXTFILE_DIR=%s\nEnvironment=MAWAREETH_SUPPORT_OUTBOX_TIMEOUT=%s\n' "$state_dir" "$textfile_dir" "$support_timeout"
+  printf 'ExecStart=/bin/bash %s/monitor.sh support-outbox\nTimeoutStartSec=%s\nNice=10\n' "$deploy_dir" "$((support_timeout + 120))"
+}
+# --- container-commands end ---
 
 # --- Alert-path drill -------------------------------------------------------------
 # Refusals (exit 2) happen before anything is written. Only a start creates the
@@ -636,6 +684,7 @@ cmd_install() {
   clean_path "$deploy_dir" 'the deployment checkout'
   clean_path "$state_dir" MAWAREETH_RUNTIME_DIR
   check_sessions_timeout
+  check_support_timeout
   clean_path "$textfile_dir" MAWAREETH_TEXTFILE_DIR
   clean_path "$systemd_dir" MAWAREETH_SYSTEMD_DIR
   clean_path "$journald_dir" MAWAREETH_JOURNALD_DIR
@@ -705,6 +754,8 @@ cmd_install() {
   atomic_write "$systemd_dir/$token_unit.timer" 0644 "$(unit_timer 'Mawareeth GitHub read token check every day' daily 1h "$token_unit.service")" \
     || install_fail "could not write $token_unit.timer"
   atomic_write "$systemd_dir/$sessions_unit.service" 0644 "$(sessions_service_content)" || install_fail "could not write $sessions_unit.service"
+  atomic_write "$systemd_dir/$support_unit.service" 0644 "$(support_service_content)" || install_fail "could not write $support_unit.service"
+  atomic_write "$systemd_dir/$support_unit.timer" 0644 "$(unit_timer 'Mawareeth support email outbox every 5 minutes' '*:0/5' '' "$support_unit.service")"     || install_fail "could not write $support_unit.timer"
   atomic_write "$systemd_dir/$sessions_unit.timer" 0644 "$(unit_timer 'Mawareeth expired session cleanup every day' daily 1h "$sessions_unit.service")" \
     || install_fail "could not write $sessions_unit.timer"
 
@@ -722,6 +773,7 @@ cmd_install() {
   timeout 60 systemctl enable --now "$collect_unit.timer" || install_fail "could not enable $collect_unit.timer"
   timeout 60 systemctl enable --now "$token_unit.timer" || install_fail "could not enable $token_unit.timer"
   timeout 60 systemctl enable --now "$sessions_unit.timer" || install_fail "could not enable $sessions_unit.timer"
+  timeout 60 systemctl enable --now "$support_unit.timer" || install_fail "could not enable $support_unit.timer"
   say "installed; join the tailnet with 'sudo tailscale up' if not done yet, then add the p1 snippets (deploy/README.md)"
 }
 
@@ -733,8 +785,9 @@ monitor_main() {
     status) cmd_status ;;
     token-check) cmd_token_check ;;
     clear-sessions) cmd_clear_sessions ;;
+    support-outbox) cmd_support_outbox ;;
     drill) shift; cmd_drill "$@" ;;
-    *) die 'usage: monitor.sh {install|collect|token-check|clear-sessions|status|drill}' ;;
+    *) die 'usage: monitor.sh {install|collect|token-check|clear-sessions|support-outbox|status|drill}' ;;
   esac
 }
 

@@ -216,6 +216,7 @@ INSTALLED_APPS = [
     'api.apps.ApiConfig',
     'reports.apps.ReportsConfig',
     'metrics.apps.MetricsConfig',
+    'support.apps.SupportConfig',
 ]
 
 # Default primary key field type for models
@@ -400,6 +401,16 @@ EMAIL_TIMEOUT = 10
 DEFAULT_FROM_EMAIL = "noreply@mawareeth.com"
 SERVER_EMAIL = "notifications@mawareeth.com"
 
+# Support: every Ticket's Reply-To is t-<token>@SUPPORT_REPLY_DOMAIN, and Message-IDs use the same domain.
+_HOSTNAME_RE = re.compile(r'^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$')
+SUPPORT_REPLY_DOMAIN = _required_production_setting('SUPPORT_REPLY_DOMAIN', default='reply.localhost').lower()
+# At most 200 characters, so t-<32 hex>@<domain> and the Message-ID fit their database columns.
+if len(SUPPORT_REPLY_DOMAIN) > 200 or not _HOSTNAME_RE.fullmatch(SUPPORT_REPLY_DOMAIN):
+    raise ImproperlyConfigured('SUPPORT_REPLY_DOMAIN must be a hostname of at most 200 characters.')
+SUPPORT_CONTACT_PER_IP_PER_HOUR = 5
+SUPPORT_CONTACT_MIN_SECONDS = 3
+SUPPORT_MESSAGE_MAX_CHARS = 5000
+
 CRISPY_TEMPLATE_PACK = 'bootstrap4'
 CRISPY_ALLOWED_TEMPLATE_PACKS = ("bootstrap4",)
 
@@ -484,6 +495,7 @@ LOGGING = {
     },
     "loggers": {
         "mawareeth.metrics": {"level": "INFO"},
+        "mawareeth.support": {"level": "INFO"},
         "weasyprint": {"level": "WARNING"},
         "fontTools": {"level": "WARNING"},
         "django.request": {

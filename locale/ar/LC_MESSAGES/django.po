@@ -2500,3 +2500,31 @@ msgstr "لا توجد أحداث مسجلة لهذا الاختيار."
 #, python-format
 msgid "Total events in this selection: %(total)s"
 msgstr "إجمالي الأحداث في هذا الاختيار: %(total)s"
+
+#: support/topics.py
+msgid "Question about my result"
+msgstr "سؤال عن نتيجتي"
+
+#: support/topics.py
+msgid "API access"
+msgstr "الوصول إلى واجهة البرمجة (API)"
+
+#: support/topics.py
+msgid "Something else"
+msgstr "شيء آخر"
+
+#: support/views.py
+#, python-format
+msgid "Mawareeth support: your request, Ticket %(number)s"
+msgstr "دعم مواريث: طلبك، التذكرة رقم %(number)s"
+
+#: support/views.py
+#, python-format
+msgid ""
+"Thank you for contacting Mawareeth.\n\n"
+"Your Ticket number is %(number)s.\n\n"
+"You can reply to this email to add to your request."
+msgstr ""
+"شكرًا لتواصلك مع مواريث.\n\n"
+"رقم تذكرتك هو %(number)s.\n\n"
+"يمكنك الرد على هذه الرسالة لإضافة المزيد إلى طلبك."
