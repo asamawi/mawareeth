@@ -257,6 +257,8 @@ export type Messages = {
     startOverUnsaved: string;
     autosaveNeedsHeirs: string;
     autosaveUnavailable: string;
+    /** Link shown in the refused preview state. */
+    contactHelp: string;
   };
   results: {
     save: string;
@@ -353,8 +355,31 @@ export type Messages = {
       noteTitle: string;
       noteHint: string;
     };
+    /** Link shown in the unavailable refusal state. */
+    contactHelp: string;
   };
-  footer: { label: string; about: string; terms: string; privacy: string; note: string };
+  contact: {
+    heading: string;
+    topicLabel: string;
+    messageLab: string;
+    messageHint: string;
+    emailLabel: string;
+    caseLinkLabel: string;
+    caseLinkHint: string;
+    submit: string;
+    submitting: string;
+    successSent: string;
+    successPending: string;
+    whatsappLabel: string;
+    whatsappGreeting: string;
+    retryAt: string;
+    errorNetwork: string;
+    errorRejected: string;
+    errorUnknown: string;
+    loadError: string;
+    characterCount: string;
+  };
+  footer: { label: string; about: string; terms: string; privacy: string; note: string; contact: string; whatsapp: string; whatsappGreeting: string };
   cta: string;
   pageError: { title: string; body: string; reload: string; interview: string };
 };
@@ -614,6 +639,7 @@ export const messages: Record<Locale, Messages> = {
       startOverUnsaved: "وسيُفقد ما لم يُحفظ من تغييرات في حالتك المحفوظة.",
       autosaveNeedsHeirs: "أضف وارثًا واحدًا على الأقل ليتم الحفظ في حالاتي.",
       autosaveUnavailable: "لم تعد هذه الحالة المحفوظة متاحة، فلن تُحفظ التغييرات تلقائيًا.",
+      contactHelp: "هل تحتاج مساعدة؟ تواصل مع الدعم",
     },
     results: {
       save: "حفظ",
@@ -701,6 +727,7 @@ export const messages: Record<Locale, Messages> = {
         noteTitle: "تفسير نصيب {heir}",
         noteHint: "مرّر المؤشر أو ركّز أو انقر على وريث لعرض تفسير نصيبه. اضغط Esc للإغلاق.",
       },
+      contactHelp: "هل تحتاج مساعدة؟ تواصل مع الدعم",
     },
     cta: "ابدأ حالة الآن",
     pageError: { title: "لم يتم تحميل هذه الصفحة بشكل صحيح", body: "أعد تحميل الصفحة للمتابعة. إجاباتك المحفوظة باقية.", reload: "إعادة تحميل الصفحة", interview: "العودة إلى المقابلة" },
@@ -709,7 +736,31 @@ export const messages: Record<Locale, Messages> = {
       "about": "من نحن",
       "terms": "الأحكام و الشروط",
       "privacy": "سياسة الخصوصية",
-      "note": "مواريث أداة مساعدة على الحساب وليست فتوى ولا استشارة قانونية."
+      "note": "مواريث أداة مساعدة على الحساب وليست فتوى ولا استشارة قانونية.",
+      "contact": "تواصل معنا",
+      "whatsapp": "واتساب",
+      "whatsappGreeting": "مرحبًا، أحتاج مساعدة في مواريث.",
+    },
+    contact: {
+      heading: "تواصل مع الدعم",
+      topicLabel: "موضوع الاستفسار",
+      messageLab: "رسالتك",
+      messageHint: "صِف استفسارك أو مشكلتك",
+      emailLabel: "البريد الإلكتروني",
+      caseLinkLabel: "رابط الحالة (اختياري)",
+      caseLinkHint: "إذا كان استفسارك يتعلق بحالة محددة، الصق رابطها هنا",
+      submit: "إرسال",
+      submitting: "جارٍ الإرسال…",
+      successSent: "تم استلام طلبك. رقم التذكرة: #{number}. تم إرسال تأكيد إلى بريدك الإلكتروني.",
+      successPending: "تم استلام طلبك. رقم التذكرة: #{number}. ستصلك رسالة التأكيد قريبًا.",
+      whatsappLabel: "تواصل عبر واتساب",
+      whatsappGreeting: "مرحبًا، أحتاج مساعدة في مواريث.",
+      retryAt: "طلبات كثيرة. حاول مرة أخرى بعد {time}.",
+      errorNetwork: "تعذّر الاتصال بالخادم. لم يُرسَل طلبك.",
+      errorRejected: "لم نتمكن من معالجة طلبك. تأكد من التفاصيل وحاول مرة أخرى.",
+      errorUnknown: "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.",
+      loadError: "تعذّر تحميل النموذج.",
+      characterCount: "{count} / {limit}",
     },
   },
   en: {
@@ -967,6 +1018,7 @@ export const messages: Record<Locale, Messages> = {
       startOverUnsaved: "Changes not saved to My cases will be lost.",
       autosaveNeedsHeirs: "Add at least one heir to save to My cases.",
       autosaveUnavailable: "This saved case is no longer available, so changes are not saved automatically.",
+      contactHelp: "Need help? Contact support",
     },
     results: {
       save: "Save",
@@ -1054,6 +1106,7 @@ export const messages: Record<Locale, Messages> = {
         noteTitle: "Explanation of the share of {heir}",
         noteHint: "Hover, focus or click a heir to see how their share was reached. Press Escape to close.",
       },
+      contactHelp: "Need help? Contact support",
     },
     cta: "Start a case now",
     pageError: { title: "This page did not load correctly", body: "Reload the page to continue. Your saved answers are kept.", reload: "Reload page", interview: "Back to the interview" },
@@ -1062,7 +1115,31 @@ export const messages: Record<Locale, Messages> = {
       "about": "About",
       "terms": "Terms and Conditions",
       "privacy": "Privacy Policy",
-      "note": "Mawareeth is a calculation aid, not a fatwa or legal advice."
+      "note": "Mawareeth is a calculation aid, not a fatwa or legal advice.",
+      "contact": "Contact",
+      "whatsapp": "WhatsApp",
+      "whatsappGreeting": "Hello, I need help with Mawareeth.",
+    },
+    contact: {
+      heading: "Contact support",
+      topicLabel: "Topic",
+      messageLab: "Message",
+      messageHint: "Describe your question or issue",
+      emailLabel: "Email address",
+      caseLinkLabel: "Case link (optional)",
+      caseLinkHint: "If your question relates to a specific case, paste its link here",
+      submit: "Send",
+      submitting: "Sending…",
+      successSent: "Request received. Ticket #{number}, a confirmation was sent to your email.",
+      successPending: "Request received. Ticket #{number}. You will receive a confirmation email shortly.",
+      whatsappLabel: "Contact us on WhatsApp",
+      whatsappGreeting: "Hello, I need help with Mawareeth.",
+      retryAt: "Too many requests. Try again after {time}.",
+      errorNetwork: "Could not reach the server. Your message was not sent.",
+      errorRejected: "Your request could not be processed. Check your details and try again.",
+      errorUnknown: "An unexpected error occurred. Please try again.",
+      loadError: "Could not load the form.",
+      characterCount: "{count} / {limit}",
     },
   },
   fr: {
@@ -1322,6 +1399,7 @@ export const messages: Record<Locale, Messages> = {
       startOverUnsaved: "Les modifications non enregistrées dans Mes cas seront perdues.",
       autosaveNeedsHeirs: "Ajoutez au moins un héritier pour enregistrer dans Mes cas.",
       autosaveUnavailable: "Ce cas enregistré n’est plus disponible ; les modifications ne sont donc pas enregistrées automatiquement.",
+      contactHelp: "Besoin d’aide ? Contacter le support",
     },
     results: {
       save: "Enregistrer",
@@ -1409,6 +1487,7 @@ export const messages: Record<Locale, Messages> = {
         noteTitle: "Explication de la part de {heir}",
         noteHint: "Survolez, mettez le focus ou cliquez sur un héritier pour voir comment sa part a été établie. Échap pour fermer.",
       },
+      contactHelp: "Besoin d'aide ? Contacter le support",
     },
     cta: "Commencer un dossier maintenant",
     pageError: { title: "Cette page ne s'est pas chargée correctement", body: "Rechargez la page pour continuer. Vos réponses enregistrées sont conservées.", reload: "Recharger la page", interview: "Retour à l'entretien" },
@@ -1417,7 +1496,31 @@ export const messages: Record<Locale, Messages> = {
       "about": "À propos",
       "terms": "Termes et conditions",
       "privacy": "Politique de confidentialité",
-      "note": "Mawareeth est une aide au calcul, pas une fatwa ni un conseil juridique."
+      "note": "Mawareeth est une aide au calcul, pas une fatwa ni un conseil juridique.",
+      "contact": "Contact",
+      "whatsapp": "WhatsApp",
+      "whatsappGreeting": "Bonjour, j'ai besoin d'aide avec Mawareeth.",
+    },
+    contact: {
+      heading: "Contacter le support",
+      topicLabel: "Sujet",
+      messageLab: "Message",
+      messageHint: "Décrivez votre question ou problème",
+      emailLabel: "Adresse e-mail",
+      caseLinkLabel: "Lien du dossier (facultatif)",
+      caseLinkHint: "Si votre question concerne un dossier particulier, collez son lien ici",
+      submit: "Envoyer",
+      submitting: "Envoi en cours…",
+      successSent: "Demande reçue. Ticket n° {number}, une confirmation a été envoyée à votre adresse e-mail.",
+      successPending: "Demande reçue. Ticket n° {number}. Vous recevrez un e-mail de confirmation bientôt.",
+      whatsappLabel: "Nous contacter sur WhatsApp",
+      whatsappGreeting: "Bonjour, j'ai besoin d'aide avec Mawareeth.",
+      retryAt: "Trop de demandes. Réessayez après {time}.",
+      errorNetwork: "Impossible de joindre le serveur. Votre message n'a pas été envoyé.",
+      errorRejected: "Votre demande n'a pas pu être traitée. Vérifiez vos informations et réessayez.",
+      errorUnknown: "Une erreur inattendue s'est produite. Veuillez réessayer.",
+      loadError: "Impossible de charger le formulaire.",
+      characterCount: "{count} / {limit}",
     },
   },
 };

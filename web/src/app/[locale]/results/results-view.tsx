@@ -149,6 +149,15 @@ export function ResultsView({ messages, locale }: { messages: Messages; locale: 
           {text.startInterview}
         </Link>
       </p>
+    ) : state.kind === "unavailable" ? (
+      <>
+        {back}
+        <p>
+          <Link href={`/${locale}/contact/`} prefetch={false} className={linkClass}>
+            {text.contactHelp}
+          </Link>
+        </p>
+      </>
     ) : (
       back
     ),

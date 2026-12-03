@@ -101,7 +101,7 @@ development_status:
 
   epic-13: in-progress
   13-1-accept-a-question-and-email-its-ticket-number-reliably: done
-  13-2-ask-for-help-from-contact-or-whatsapp-and-see-the-real-outco: backlog
+  13-2-ask-for-help-from-contact-or-whatsapp-and-see-the-real-outco: done
   13-3-answer-and-manage-tickets-in-one-admin-queue: backlog
   13-4-attach-visitor-email-replies-to-the-correct-ticket: backlog
   13-5-delete-support-data-on-schedule-and-on-request: backlog

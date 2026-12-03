@@ -4,7 +4,7 @@ import { appVersion } from "./scripts/app-version.mjs";
 
 const shared: NextConfig = {
   trailingSlash: true,
-  env: { APP_VERSION: appVersion() },
+  env: { APP_VERSION: appVersion(), WHATSAPP_NUMBER: process.env.WHATSAPP_NUMBER ?? "" },
   turbopack: {
     rules: {
       "*.css": {

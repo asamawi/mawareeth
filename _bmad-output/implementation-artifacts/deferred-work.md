@@ -743,3 +743,62 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-13-1-accept-a-question-and-email-its-ticket-number-reliably.md`
   summary: Open configuration questions, not decided: (1) how long `metrics_ratewindow` rows are kept (nothing deletes them yet, one row per IP and hour); (2) when delivered (`sent`) and `failed` outbox rows are cleaned up (Story 13.5); (3) the 503 `Retry-After` is a fixed 30 seconds.
   evidence: `metrics/admission.py` writes one row per hashed IP per hour window and never deletes; `support/outbox.py` never deletes rows.
+
+## Story 13.2
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-13-2-ask-for-help-from-contact-or-whatsapp-and-see-the-real-outcome.md`
+  summary: Native review is needed for all new Arabic and French UI strings in `web/src/i18n/messages.ts`.
+  evidence: |-
+    All Arabic and French values below are AI-drafted and ship as pending; nothing is marked reviewed.
+
+    **`contact` namespace** (all three locales — ar and fr need native review):
+    | Key | English | Arabic | French |
+    | --- | --- | --- | --- |
+    | `heading` | Contact support | تواصل مع الدعم | Contacter le support |
+    | `topicLabel` | Topic | موضوع الاستفسار | Sujet |
+    | `messageLab` | Message | رسالتك | Message |
+    | `messageHint` | Describe your question or issue | صِف استفسارك أو مشكلتك | Décrivez votre question ou problème |
+    | `emailLabel` | Email address | البريد الإلكتروني | Adresse e-mail |
+    | `caseLinkLabel` | Case link (optional) | رابط الحالة (اختياري) | Lien du dossier (facultatif) |
+    | `caseLinkHint` | If your question relates to a specific case, paste its link here | إذا كان استفسارك يتعلق بحالة محددة، الصق رابطها هنا | Si votre question concerne un dossier particulier, collez son lien ici |
+    | `submit` | Send | إرسال | Envoyer |
+    | `submitting` | Sending… | جارٍ الإرسال… | Envoi en cours… |
+    | `successSent` | Request received. Ticket #{number}, a confirmation was sent to your email. | تم استلام طلبك. رقم التذكرة: #{number}. تم إرسال تأكيد إلى بريدك الإلكتروني. | Demande reçue. Ticket n° {number}, une confirmation a été envoyée à votre adresse e-mail. |
+    | `successPending` | Request received. Ticket #{number}. You will receive a confirmation email shortly. | تم استلام طلبك. رقم التذكرة: #{number}. ستصلك رسالة التأكيد قريبًا. | Demande reçue. Ticket n° {number}. Vous recevrez un e-mail de confirmation bientôt. |
+    | `whatsappLabel` | Contact us on WhatsApp | تواصل عبر واتساب | Nous contacter sur WhatsApp |
+    | `whatsappGreeting` | Hello, I need help with Mawareeth. | مرحبًا، أحتاج مساعدة في مواريث. | Bonjour, j'ai besoin d'aide avec Mawareeth. |
+    | `retryAt` | Too many requests. Try again after {time}. | طلبات كثيرة. حاول مرة أخرى بعد {time}. | Trop de demandes. Réessayez après {time}. |
+    | `errorNetwork` | Could not reach the server. Your message was not sent. | تعذّر الاتصال بالخادم. لم يُرسَل طلبك. | Impossible de joindre le serveur. Votre message n'a pas été envoyé. |
+    | `errorRejected` | Your request could not be processed. Check your details and try again. | لم نتمكن من معالجة طلبك. تأكد من التفاصيل وحاول مرة أخرى. | Votre demande n'a pas pu être traitée. Vérifiez vos informations et réessayez. |
+    | `errorUnknown` | An unexpected error occurred. Please try again. | حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى. | Une erreur inattendue s'est produite. Veuillez réessayer. |
+    | `loadError` | Could not load the form. | تعذّر تحميل النموذج. | Impossible de charger le formulaire. |
+    | `characterCount` | {count} / {limit} | {count} / {limit} | {count} / {limit} |
+
+    **`footer` additions** (ar and fr need native review):
+    | Key | English | Arabic | French |
+    | --- | --- | --- | --- |
+    | `contact` | Contact | تواصل معنا | Contact |
+    | `whatsapp` | WhatsApp | واتساب | WhatsApp |
+    | `whatsappGreeting` | Hello, I need help with Mawareeth. | مرحبًا، أحتاج مساعدة في مواريث. | Bonjour, j'ai besoin d'aide avec Mawareeth. |
+
+    **`results.contactHelp`** (ar and fr need native review):
+    | Locale | Value |
+    | --- | --- |
+    | ar | هل تحتاج مساعدة؟ تواصل مع الدعم |
+    | en | Need help? Contact support |
+    | fr | Besoin d'aide ? Contacter le support |
+
+    **`interview.contactHelp`** (ar and fr need native review):
+    | Locale | Value |
+    | --- | --- |
+    | ar | هل تحتاج مساعدة؟ تواصل مع الدعم |
+    | en | Need help? Contact support |
+    | fr | Besoin d'aide ? Contacter le support |
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-13-2-ask-for-help-from-contact-or-whatsapp-and-see-the-real-outcome.md`
+  summary: The Contact honeypot does nothing today. The hidden `website` input is uncontrolled and the submit body always sends `website: ""`, so a bot that fills it is never caught by the honeypot (form-token timing still applies). Reading it with `new FormData(form)` breaks the happy-dom tests, so it needs a controlled input or a ref.
+  evidence: `web/src/app/[locale]/contact/contact-form.tsx` (honeypot `<input name="website">` and `website: ""` in `handleSubmit`).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-13-2-ask-for-help-from-contact-or-whatsapp-and-see-the-real-outcome.md`
+  summary: Per-field errors and the over-limit message all show the generic `contact.errorUnknown` text ("An unexpected error occurred"), not a field-specific reason such as "Enter a valid email" or "Message is too long". Needs new copy in ar/en/fr with native review. A 413 `too_large` reply is also shown as the generic error with WhatsApp.
+  evidence: `FieldError` calls in `contact-form.tsx`; `support/views.py:112` returns 413 `too_large`; `web/src/api/support.ts` maps any other status to `network`.
