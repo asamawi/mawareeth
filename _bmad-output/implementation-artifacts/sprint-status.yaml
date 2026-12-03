@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-16-2026 21:00
-last_updated: "12-02-2026 01:54"
+last_updated: "12-04-2026 01:48"
 project: mawareeth
 project_key: NOKEY
 tracking_system: file-system
@@ -106,7 +106,7 @@ development_status:
   13-4-attach-visitor-email-replies-to-the-correct-ticket: backlog
   13-5-delete-support-data-on-schedule-and-on-request: backlog
   13-6-verify-support-delivery-alerts-and-recovery-on-the-shared-ho: backlog
-  13-7-manage-account-details-in-the-web-app: backlog
+  13-7-manage-account-details-in-the-web-app: ready-for-dev
   13-8-retire-the-remaining-legacy-django-pages: backlog
   epic-13-retrospective: optional
 
