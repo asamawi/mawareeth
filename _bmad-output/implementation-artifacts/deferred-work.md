@@ -803,3 +803,21 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-13-2-ask-for-help-from-contact-or-whatsapp-and-see-the-real-outcome.md`
   summary: Per-field errors and the over-limit message all show the generic `contact.errorUnknown` text ("An unexpected error occurred"), not a field-specific reason such as "Enter a valid email" or "Message is too long". Needs new copy in ar/en/fr with native review. A 413 `too_large` reply is also shown as the generic error with WhatsApp.
   evidence: `FieldError` calls in `contact-form.tsx`; `support/views.py:112` returns 413 `too_large`; `web/src/api/support.ts` maps any other status to `network`.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-13-7-manage-account-details-in-the-web-app.md`
+  summary: Native review needed for the new Account strings in ar and fr (`nav.account` and the `account` namespace).
+  evidence: `web/src/i18n/messages.ts`.
+
+    | Key | ar | en | fr |
+    | --- | --- | --- | --- |
+    | `nav.account` | حسابي | Account | Compte |
+    | `account.heading` | حسابي | Account | Compte |
+    | `account.save` | حفظ التغييرات | Save changes | Enregistrer les modifications |
+    | `account.saved` | تم حفظ التغييرات. | Your changes have been saved. | Vos modifications ont été enregistrées. |
+    | `account.passwordLink` | تغيير كلمة المرور | Change password | Modifier le mot de passe |
+    | `account.emailNote` | لا يمكن تغيير البريد الإلكتروني هنا. | Your email address cannot be changed here. | Votre adresse e-mail ne peut pas être modifiée ici. |
+    | `account.contactLink` | تواصل معنا لتغييره | Contact us to change it | Contactez-nous pour la modifier |
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-13-7-manage-account-details-in-the-web-app.md`
+  summary: The Account page cannot change the email. A verified email change is deferred: send a confirmation link to the new address, apply the change only after it is followed, and reject an address already on another account. An unverified change would let an account holder capture a victim's later Facebook/LinkedIn sign-in and saved cases because the social pipeline uses `associate_by_email` (`mawareeth/settings.py:465`).
+  evidence: `api/auth_views.py` `AccountView` ignores any `email` key.

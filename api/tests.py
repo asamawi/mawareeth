@@ -4852,6 +4852,123 @@ class PasswordChangeApiTests(TestCase):
         self.assertEqual(self.client.get(self.url, secure=True).status_code, 200)
 
 
+class AccountApiTests(TestCase):
+    password = AuthApiTests.password
+    setUp = AuthApiTests.setUp
+    url = '/api/v1/account/'
+
+    def save(self, data, **extra):
+        return self.client.post(self.url, data, format='json', secure=True,
+                                HTTP_X_CSRFTOKEN=self.client.cookies['csrftoken'].value, **extra)
+
+    def test_anonymous_and_csrf(self):
+        self.assertEqual(self.client.get(self.url, secure=True).status_code, 403)
+        self.assertEqual(self.save({'username': 'x'}).status_code, 403)
+        self.client.force_login(self.user)
+        self.assertEqual(self.client.post(self.url, {'username': 'x'}, format='json', secure=True).status_code, 403)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.username, 'auth-user')
+
+    def test_read_allow_list(self):
+        self.client.force_login(self.user)
+        self.assertEqual(self.client.get(self.url, secure=True).json(),
+                         {'username': 'auth-user', 'email': 'auth@example.com', 'has_password': True})
+
+    def test_rename_keeps_other_session_and_ignores_email(self):
+        other = APIClient()
+        other.force_login(self.user)
+        self.client.force_login(self.user)
+        response = self.save({'username': 'renamed', 'email': 'x@evil.test'})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {'username': 'renamed', 'email': 'auth@example.com', 'has_password': True})
+        self.user.refresh_from_db()
+        self.assertEqual((self.user.username, self.user.email), ('renamed', 'auth@example.com'))
+        self.assertTrue(other.get(SESSION_URL, secure=True).json()['authenticated'])
+        self.assertTrue(self.client.get(SESSION_URL, secure=True).json()['authenticated'])
+
+    def test_keeping_own_name_is_allowed(self):
+        self.client.force_login(self.user)
+        self.assertEqual(self.save({'username': 'auth-user'}).status_code, 200)
+
+    def test_social_only_user(self):
+        self.user.set_unusable_password()
+        self.user.save()
+        self.client.force_login(self.user)
+        self.assertFalse(self.client.get(self.url, secure=True).json()['has_password'])
+        self.assertEqual(self.save({'username': 'social-name'}).json(),
+                         {'username': 'social-name', 'email': 'auth@example.com', 'has_password': False})
+
+    def test_taken_and_invalid_names_are_localized(self):
+        from django.utils import translation
+        get_user_model().objects.create_user('taken', password=self.password)
+        self.client.force_login(self.user)
+        for language in ('ar', 'en', 'fr'):
+            with translation.override(language):
+                expected = get_user_model()().unique_error_message(get_user_model(), ('username',)).messages
+            response = self.save({'username': 'taken'}, HTTP_ACCEPT_LANGUAGE=language)
+            self.assertEqual(response.status_code, 400)
+            self.assertEqual(response.json(), {'errors': {'username': expected}})
+        english = self.save({'username': 'taken'}, HTTP_ACCEPT_LANGUAGE='en').json()
+        arabic = self.save({'username': 'taken'}, HTTP_ACCEPT_LANGUAGE='ar').json()
+        self.assertNotEqual(english, arabic)
+        from api.auth_views import AccountForm
+        for value in ('', 'a' * 151, 'bad name!'):
+            for language in ('ar', 'en', 'fr'):
+                with self.subTest(value=value, language=language):
+                    with translation.override(language):
+                        expected = dict(AccountForm({'username': value}, instance=self.user).errors)
+                    response = self.save({'username': value}, HTTP_ACCEPT_LANGUAGE=language)
+                    self.assertEqual(response.status_code, 400)
+                    self.assertEqual(response.json(), {'errors': expected})
+        for value in (None, 5, ['x']):
+            with self.subTest(value=value):
+                response = self.save({'username': value} if value is not None else {})
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(list(response.json()['errors']), ['username'])
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.username, 'auth-user')
+
+    def test_rename_never_rewrites_stored_email(self):
+        get_user_model().objects.filter(pk=self.user.pk).update(email='Auth@EXAMPLE.COM')
+        self.client.force_login(self.user)
+        response = self.save({'username': 'renamed-mixed'})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['email'], 'Auth@EXAMPLE.COM')
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.email, 'Auth@EXAMPLE.COM')
+
+    def test_save_quota_and_free_probe(self):
+        self.client.force_login(self.user)
+        for _ in range(20):
+            self.assertEqual(self.client.get(self.url, secure=True).status_code, 200)
+            self.assertEqual(self.save({'username': ''}).status_code, 400)
+        self.assertEqual(self.save({'username': 'quota-name'}).status_code, 429)
+        self.assertEqual(self.client.get(self.url, secure=True).status_code, 200)
+
+    def test_concurrent_duplicate_is_localized(self):
+        from django.db import IntegrityError
+        from django.utils import translation
+        self.client.force_login(self.user)
+        for language in ('ar', 'en', 'fr'):
+            with translation.override(language):
+                expected = get_user_model()().unique_error_message(get_user_model(), ('username',)).messages
+            with mock.patch('api.auth_views.AccountForm.save', side_effect=IntegrityError('duplicate')):
+                response = self.save({'username': 'raced'}, HTTP_ACCEPT_LANGUAGE=language)
+            self.assertEqual(response.status_code, 400)
+            self.assertEqual(response.json(), {'errors': {'username': expected}})
+
+    def test_non_object_payload_and_throttle(self):
+        self.client.force_login(self.user)
+        for data in ([], 'scalar', 123):
+            response = self.save(data)
+            self.assertEqual(response.status_code, 400)
+            self.assertEqual(response.json(), {'error': 'invalid_payload'})
+        with mock.patch('api.throttling.AuthThrottle.allow_request', return_value=False), \
+                mock.patch('api.throttling.AuthThrottle.wait', return_value=None):
+            self.assertEqual(self.client.get(self.url, secure=True).status_code, 429)
+            self.assertEqual(self.save({'username': 'x'}).status_code, 429)
+
+
 class InterviewLineageTests(InterviewDeathsHelpers, InterviewHelpers, TestCase):
     """Story 9.1b: the Case carries persons, edges and engine-computed placement."""
 

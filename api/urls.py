@@ -20,6 +20,7 @@ urlpatterns = [
     path('auth/password-reset/', auth_views.PasswordResetView.as_view(), name='auth-password-reset'),
     path('auth/password-reset/confirm/', auth_views.PasswordResetConfirmView.as_view(), name='auth-password-reset-confirm'),
     path('auth/password-change/', auth_views.PasswordChangeView.as_view(), name='auth-password-change'),
+    path('account/', auth_views.AccountView.as_view(), name='account'),
     path('session/', SessionView.as_view(), name='session'),
     path('case/', CaseView.as_view(), name='case'),
     path('case/preview/', PreviewView.as_view(), name='case-preview'),

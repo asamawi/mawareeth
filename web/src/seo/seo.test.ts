@@ -58,7 +58,7 @@ test("robots.txt allows the public pages, blocks the private ones and names the 
   for (const locale of locales) {
     assert.ok(rules.allow.includes(`/${locale}/$`));
     for (const page of ["about", "terms", "privacy"]) assert.ok(rules.allow.includes(`/${locale}/${page}/`));
-    for (const page of ["interview", "results", "cases", "login", "signup", "shared", "invite", "received"]) {
+    for (const page of ["interview", "results", "cases", "login", "signup", "shared", "invite", "received", "account"]) {
       assert.ok(rules.disallow.includes(`/${locale}/${page}/`), `${locale}/${page}`);
     }
   }

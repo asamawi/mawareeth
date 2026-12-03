@@ -41,6 +41,7 @@ function refusalTerms(locale: Locale): Record<PreviewReason, string> {
 
 export type Messages = {
   auth: { change: string; old_password: string; noPassword: string; passwordRequirements: string; login: string; signup: string; reset: string; confirm: string; username: string; email: string; password: string; password2: string; new_password1: string; new_password2: string; pending: string; throttled: string; error: string; invalid: string; sent: string; complete: string; facebook: string; linkedin: string; socialError: string; logout: string };
+  account: { heading: string; save: string; saved: string; passwordLink: string; emailNote: string; contactLink: string };
   invites: { heading: string; email: string; send: string; sent: string; error: string; list: string; pending: string; accepted: string; expired: string; expires: string; revoke: string; received: string; owner: string; empty: string; open: string; accept: string };
   title: string;
   cases: { heading: string; empty: string; error: string; signIn: string; open: string; updated: string; heirs: string; draft: string; discardTitle: string; discardBody: string; discardYes: string; discardNo: string; sortLabel: string; sortRecent: string; sortName: string; rename: string; renameSave: string; renameCancel: string; renameSaving: string; renameFailed: string; renameConflict: string; retry: string; loading: string; untitled: string; newCase: string; newCaseFailed: string; discardConfirmNew: string };
@@ -56,6 +57,7 @@ export type Messages = {
     login: string;
     signup: string;
     cases: string;
+    account: string;
     language: string;
     discardAndSignOut: string;
   };
@@ -386,6 +388,7 @@ export type Messages = {
 
 export const messages: Record<Locale, Messages> = {
   ar: {
+    account: { heading: "حسابي", save: "حفظ التغييرات", saved: "تم حفظ التغييرات.", passwordLink: "تغيير كلمة المرور", emailNote: "لا يمكن تغيير البريد الإلكتروني هنا.", contactLink: "تواصل معنا لتغييره" },
     auth: {"change": "تغيير كلمة المرور", "old_password": "كلمة المرور الحالية", "noPassword": "هذا الحساب يسجّل الدخول عبر فيسبوك أو لينكد إن وليست له كلمة مرور لتغييرها.", "passwordRequirements": "يجب أن تحتوي كلمة المرور على 8 أحرف على الأقل، وألا تكون مشابهة جدًا لاسم المستخدم، أو شائعة، أو مكونة بالكامل من أرقام.", "login": "تسجيل الدخول", "signup": "إنشاء حساب", "reset": "إعادة تعيين كلمة المرور", "confirm": "اختيار كلمة مرور جديدة", "username": "اسم المستخدم", "email": "البريد الإلكتروني", "password": "كلمة المرور", "password2": "تأكيد كلمة المرور", "new_password1": "كلمة المرور الجديدة", "new_password2": "تأكيد كلمة المرور الجديدة", "pending": "يرجى الانتظار…", "throttled": "يرجى المحاولة لاحقًا.", "error": "تعذر الاتصال. يرجى المحاولة مرة أخرى.", "invalid": "رابط إعادة التعيين غير صالح أو انتهت صلاحيته.", "sent": "إذا كان الحساب موجودًا، فقد أرسلنا تعليمات إعادة تعيين كلمة المرور.", "complete": "تم تغيير كلمة المرور.", "facebook": "فيسبوك", "linkedin": "لينكد إن", "socialError": "فشل تسجيل الدخول الاجتماعي. يرجى المحاولة مرة أخرى.", "logout": "تسجيل الخروج"},
     invites: {"heading": "دعوة لعرض مسودة", "email": "البريد الإلكتروني", "send": "إرسال الدعوة", "sent": "تم إرسال الدعوة.", "error": "تعذّر تنفيذ ذلك. يُرجى المحاولة مرة أخرى.", "list": "الدعوات", "pending": "قيد الانتظار", "accepted": "مقبولة", "expired": "منتهية الصلاحية", "expires": "تنتهي في", "revoke": "إلغاء الدعوة", "received": "حالات مُشاركة معي", "owner": "صاحب الحالة", "empty": "لا توجد حالات مُشاركة.", "open": "عرض المسودة", "accept": "قبول الدعوة"},
     title: "مواريث",
@@ -397,6 +400,7 @@ export const messages: Record<Locale, Messages> = {
     shared: {"heading": "حالة مشاركة", "loading": "جارٍ تحميل الحالة المشاركة…", "signInTitle": "سجّل الدخول لعرض هذه الحالة المشاركة.", "signIn": "تسجيل الدخول", "createAccount": "إنشاء حساب", "unavailable": "هذا الرابط غير متاح.", "error": "تعذر تحميل الحالة المشاركة.", "retry": "إعادة المحاولة", "banner": "مسودة أولية غير معتمدة، للعرض فقط وليست فتوى ولا حكمًا.", "readOnly": "عرض للقراءة فقط لآخر نسخة محفوظة من حالة المالك. لا يمكنك تعديلها أو إعادة تسميتها هنا.", "throttled": "طلبات كثيرة. حاول لاحقًا.", "privateBadge": "خاص", "publicBadge": "عام"},
     nav: {
       cases: "حالاتي المحفوظة",
+      account: "حسابي",
       label: "التنقل الرئيسي",
       home: "مواريث",
       interview: "ابدأ حالة",
@@ -764,6 +768,7 @@ export const messages: Record<Locale, Messages> = {
     },
   },
   en: {
+    account: { heading: "Account", save: "Save changes", saved: "Your changes have been saved.", passwordLink: "Change password", emailNote: "Your email address cannot be changed here.", contactLink: "Contact us to change it" },
     auth: {"change": "Change password", "old_password": "Current password", "noPassword": "This account signs in with Facebook or LinkedIn and has no password to change.", "passwordRequirements": "Use at least 8 characters, avoid similarity to your username and common passwords, and do not use only numbers.", "login": "Sign in", "signup": "Create account", "reset": "Reset password", "confirm": "Choose a new password", "username": "Username", "email": "Email address", "password": "Password", "password2": "Confirm password", "new_password1": "New password", "new_password2": "Confirm new password", "pending": "Please wait...", "throttled": "Please try again later.", "error": "Unable to connect. Please try again.", "invalid": "This reset link is invalid or has expired.", "sent": "If an account exists, we have sent password reset instructions.", "complete": "Your password has been changed.", "facebook": "Facebook", "linkedin": "LinkedIn", "socialError": "Social sign in failed. Please try again.", "logout": "Sign out"},
     invites: {"heading": "Invitation to view a draft", "email": "Email address", "send": "Send invitation", "sent": "Invitation sent.", "error": "That did not work. Please try again.", "list": "Invitations", "pending": "Pending", "accepted": "Accepted", "expired": "Expired", "expires": "Expires", "revoke": "Revoke invitation", "received": "Shared with me", "owner": "Case owner", "empty": "No shared cases.", "open": "View draft", "accept": "Accept invitation"},
     title: "Mawareeth",
@@ -775,6 +780,7 @@ export const messages: Record<Locale, Messages> = {
     shared: {"heading": "Shared case", "loading": "Loading the shared case…", "signInTitle": "Sign in to view this shared case.", "signIn": "Sign in", "createAccount": "Create account", "unavailable": "This link is unavailable.", "error": "Could not load the shared case.", "retry": "Try again", "banner": "Draft, not certified. Preliminary results for information only; not a fatwa or legal ruling.", "readOnly": "Read-only view of the owner's latest saved case. You cannot edit or rename it here.", "throttled": "Too many requests. Try again later.", "privateBadge": "Private", "publicBadge": "Public"},
     nav: {
       cases: "My saved cases",
+      account: "Account",
       label: "Main navigation",
       home: "Mawareeth",
       interview: "Start a case",
@@ -1143,6 +1149,7 @@ export const messages: Record<Locale, Messages> = {
     },
   },
   fr: {
+    account: { heading: "Compte", save: "Enregistrer les modifications", saved: "Vos modifications ont été enregistrées.", passwordLink: "Modifier le mot de passe", emailNote: "Votre adresse e-mail ne peut pas être modifiée ici.", contactLink: "Contactez-nous pour la modifier" },
     auth: {"change": "Modifier le mot de passe", "old_password": "Mot de passe actuel", "noPassword": "Ce compte se connecte avec Facebook ou LinkedIn et n’a pas de mot de passe à modifier.", "passwordRequirements": "Utilisez au moins 8 caractères, un mot de passe peu similaire au nom d’utilisateur, non courant et pas entièrement numérique.", "login": "Se connecter", "signup": "Créer un compte", "reset": "Réinitialiser le mot de passe", "confirm": "Choisir un nouveau mot de passe", "username": "Nom d’utilisateur", "email": "Adresse e-mail", "password": "Mot de passe", "password2": "Confirmer le mot de passe", "new_password1": "Nouveau mot de passe", "new_password2": "Confirmer le nouveau mot de passe", "pending": "Veuillez patienter…", "throttled": "Veuillez réessayer plus tard.", "error": "Connexion impossible. Veuillez réessayer.", "invalid": "Ce lien est invalide ou a expiré.", "sent": "Si un compte existe, les instructions de réinitialisation ont été envoyées.", "complete": "Votre mot de passe a été modifié.", "facebook": "Facebook", "linkedin": "LinkedIn", "socialError": "La connexion sociale a échoué. Veuillez réessayer.", "logout": "Se déconnecter"},
     invites: {"heading": "Invitation à consulter un brouillon", "email": "Adresse e-mail", "send": "Envoyer l'invitation", "sent": "Invitation envoyée.", "error": "L'action a échoué. Réessayez.", "list": "Invitations", "pending": "En attente", "accepted": "Acceptée", "expired": "Expirée", "expires": "Expire le", "revoke": "Révoquer l'invitation", "received": "Partagés avec moi", "owner": "Propriétaire du cas", "empty": "Aucun cas partagé.", "open": "Voir le brouillon", "accept": "Accepter l'invitation"},
     title: "Mawareeth",
@@ -1154,6 +1161,7 @@ export const messages: Record<Locale, Messages> = {
     shared: {"heading": "Cas partagé", "loading": "Chargement du cas partagé…", "signInTitle": "Connectez-vous pour voir ce cas partagé.", "signIn": "Se connecter", "createAccount": "Créer un compte", "unavailable": "Ce lien est indisponible.", "error": "Impossible de charger le cas partagé.", "retry": "Réessayer", "banner": "Brouillon non certifié. Résultats préliminaires, à titre informatif uniquement ; ne constitue ni une fatwa ni une décision juridique.", "readOnly": "Vue en lecture seule de la dernière version enregistrée du dossier du propriétaire. Vous ne pouvez pas le modifier ni le renommer ici.", "throttled": "Trop de requêtes. Réessayez plus tard.", "privateBadge": "Privé", "publicBadge": "Public"},
     nav: {
       cases: "Mes cas enregistrés",
+      account: "Compte",
       label: "Navigation principale",
       home: "Mawareeth",
       interview: "Commencer un dossier",

@@ -71,7 +71,7 @@ export function SiteNav({ locale, nav }: { locale: Locale; nav: Messages["nav"] 
       </div>
       <div className="flex flex-wrap items-center gap-4">
         {authenticated && <Link href={casesPath(locale)} prefetch={false} className={linkClass}>{nav.cases}</Link>}
-        {authenticated && <a href={`/${locale}/password-change/`} className={linkClass}>{messages[locale].auth.change}</a>}
+        {authenticated && <a href={`/${locale}/account/`} className={linkClass}>{nav.account}</a>}
         {authenticated && <button className={linkClass} disabled={loggingOut} onClick={(event) => void requestLogout(event.currentTarget)}>{loggingOut ? messages[locale].auth.pending : messages[locale].auth.logout}</button>}
         {logoutError && <p role="alert">{logoutError}</p>}
         {discarding && (
