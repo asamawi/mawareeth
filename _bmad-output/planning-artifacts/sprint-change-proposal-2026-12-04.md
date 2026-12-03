@@ -208,3 +208,7 @@ Under `epic-13`, after 13-6:
 - 6.3 done (approved by the owner 2026-12-04). 6.4 done: `sprint-status.yaml` has 13-7 and 13-8 as `backlog`. 6.5 done: handed off to `bmad-create-story` for 13.7, then 13.8.
 - Applied 2026-12-04: `epics.md`, `prd.md`, `ARCHITECTURE-SPINE.md`, `EXPERIENCE.md`, `deferred-work.md`, `sprint-status.yaml`.
 - Narrowing: the planning documents were searched for legacy, retirement, account, profile and FR passages, and those parts were read; they were not read in full.
+
+## Addendum (2026-12-04, during Story 13.7 planning)
+
+**Email is read-only on the Account page** (owner decision). The social sign-in pipeline uses `associate_by_email`, so the unverified email change approved above (sections 4.1, 4.2, 4.4 and the success criteria) would let an account holder capture a victim's later Facebook/LinkedIn sign-in. Story 13.7, FR-46 and EXPERIENCE.md were updated to match: the username is editable, the email is read-only with a Contact link, and a verified email change is deferred. The old `/profile/` page keeps the unverified change until Story 13.8 retires it.

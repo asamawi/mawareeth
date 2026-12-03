@@ -248,7 +248,7 @@ FR-45: The owner can run a repeatable usability test for SM-1. _(§4.10 Measurem
   - A written five-Heir test family and task script exist in Arabic and English, with a way to record the number of actions and time per participant.
 
 FR-46: A signed-in user manages their username and email in the web app; the old calculation and profile pages are retired. _(§4.2 Saved cases; wave 1)_
-  - An Account page shows and changes the username and email (an email change asks for the current password) and links to password change, in every published Locale.
+  - An Account page shows the username and email, lets the user change the username, shows the email read-only with a way to ask for a change through Contact, and links to password change, in every published Locale.
   - Every old calculation page URL returns a "This page has moved" page linking to My cases, never redirecting into a migrated Saved case; the old profile URL goes to the Account page.
   - Signing in without a destination lands on My cases; no sign-in, sign-out or error page links to an old page.
 
@@ -2607,20 +2607,24 @@ So that questions do not disappear while the rest of the application appears hea
 ### Story 13.7: Manage account details in the web app
 
 As a signed-in user,
-I want one Account page where I can see and change my username and email and reach password change,
+I want one Account page where I can see my username and email, change my username and reach password change,
 So that I don't need the old Django profile page.
 
 **Acceptance Criteria:**
 
 **Given** a signed-in user opens `/<locale>/account/` (ar/en/fr)
 **When** the page loads
-**Then** it shows the current username and email, with a link to the existing password-change page (FR-46)
+**Then** it shows the current username and email, with a link to the existing password-change page when the account has a password (FR-46)
 **And** a guest is sent to sign-in with `next` set to the Account page.
 
-**Given** the user changes their username or email and submits
-**When** the new values are valid and the current password is supplied (required for an email change)
-**Then** a new `api/v1/account/` endpoint, CSRF-protected and throttled like `auth`, saves them, and the page confirms the change (FR-46)
-**And** a username already taken, an invalid email or a wrong password returns a localized field error, never a 500; a user who signed in through Facebook or LinkedIn and has no usable password cannot change the email here, and the page says so and points to Contact.
+**Given** the user changes their username and submits
+**When** the new value is valid
+**Then** a new `api/v1/account/` endpoint, CSRF-protected and throttled like `auth`, saves it, and the page confirms the change (FR-46)
+**And** a username already taken or invalid returns a localized field error, never a 500.
+
+**Given** the email shown on the Account page
+**When** the user wants to change it
+**Then** it is read-only, with a note and link to Contact, and the endpoint never changes the email (owner decision 2026-12-04: social sign-in uses `associate_by_email`, so an unverified email change would allow account takeover; a verified email change is deferred).
 
 **Given** the signed-in nav
 **When** it renders

@@ -36,7 +36,7 @@ Spines win over any mock. Mock reference: [mockups/interview-layout-b.html](mock
 | Contact us | `/{locale}/contact/` (Story 13.2; on `development`, not yet in production) | Footer, results refusal, Full results help link | Ticket form and WhatsApp | UJ-5 |
 | API page | new, `/{locale}/api/` [ASSUMPTION: route] | Footer; API terms | OpenAPI link, MCP setup, usage terms, key request | UJ-7 |
 | Account: Log in, Sign up, Password change, Password reset (+ confirm) | shipped | Nav, sign-in dialog on Save or Share | Registered features | UJ-2 |
-| Account details | new, `/{locale}/account/` | Nav (signed in): "Account" replaces "Change password" | See and change username and email; link to Password change (FR-46) | UJ-3 |
+| Account details | new, `/{locale}/account/` | Nav (signed in): "Account" replaces "Change password" | See username and email, change username; email read-only with a Contact link; link to Password change (FR-46) | UJ-3 |
 | Retired legacy pages | `/{locale}/calc/…`, `/{locale}/<id>/…`, `/{locale}/profile/` | Old bookmarks, old emails | 410 "This page has moved" linking to My cases; profile goes to Account (FR-46) | — |
 | Legal and about: About, Terms, Privacy | shipped | Footer | What Mawareeth is, licence, data handling (FR-31) | **No PRD journey lands here** (see gaps) |
 | Language switcher | in nav | Every page | Each language in its own script | UJ-4 |

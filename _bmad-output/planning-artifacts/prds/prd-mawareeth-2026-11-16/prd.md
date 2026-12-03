@@ -233,7 +233,7 @@ Saved cases from before phase 2, including migrated legacy cases, keep working.
 A signed-in user manages their account in the web app, and the old server-rendered calculation and profile pages are no longer served.
 
 **Consequences (testable):**
-- An Account page shows the username and email, lets the user change them (an email change asks for the current password), and links to password change. It is available in every published Locale.
+- An Account page shows the username and email, lets the user change the username, and links to password change. The email is read-only there; a change is requested through Contact, because social sign-in matches accounts by email. It is available in every published Locale.
 - Every old calculation page URL returns a "This page has moved" page linking to My cases. None redirects into a migrated Saved case. The old profile URL goes to the Account page.
 - Signing in without a destination lands on My cases. No sign-in, sign-out or error page links to an old page.
 
