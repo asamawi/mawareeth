@@ -352,7 +352,7 @@ These are the versions pinned in the repo at authoring time. Patch upgrades belo
 engine/            # pure core: value objects, calculate, queries, parse_preset — no Django, no I/O
 presets/           # <iso2>/<YYYY-MM-DD>.toml, schema, known-answer tests; registry module in the shell
 i18n/              # terms/<locale>.json, locales.json, validator + Next.js codegen
-calc/              # legacy ORM models; compute() becomes an adapter onto engine
+calc/              # legacy ORM models and the 410 "moved" view; compute() becomes an adapter onto engine; no other HTML pages (FR-46)
 api/               # internal /api/v1/ — Case command service, revisions, SavedCase, shares, restore
 presentation/      # present(): comparison envelope, labels, notices, rounding, Babel
 public_api/        # /api/public/v1/, OpenAPI, MCP view, API keys, admission, prefill
@@ -412,6 +412,7 @@ erDiagram
 | FR-38 to FR-43 API, MCP, keys, prefill | `public_api`, `metrics` | AD-22, AD-23, AD-26, AD-19 |
 | FR-44 event counts | `metrics` | AD-23 |
 | FR-45 moderated test protocol | docs (no code) | — |
+| FR-46 account page, legacy page retirement | `api` (account endpoint), `web`, `calc` (moved view), settings (login/logout redirects) | AD-21 |
 | NFR-3 budgets, operations | all new endpoints | AD-27 |
 
 ## Deferred
@@ -424,6 +425,6 @@ erDiagram
 - **Separate MCP process or an ASGI switch.** Revisit if stateless MCP stops covering what hosted assistants need. Either needs an AD-1 amendment.
 - **In-app billing.** Phase 2 invoices manually from usage (FR-43).
 - **Guest Cases kept in the browser before save.** Deferred by the PRD §6.2.
-- **Retiring the legacy server-rendered results pages and the Google Analytics tag.** Decide in the wave-1 content and legal stories. Until then they must not compute or format shares outside AD-19.
+- ~~**Retiring the legacy server-rendered results pages and the Google Analytics tag.**~~ Decided and done in Story 12.1 (owner, 2026-11-16). The remaining legacy pages (calculation list, detail, forms, profile, error) are retired by Stories 13.7 and 13.8 (FR-46). After that, the only server-rendered HTML left is `/admin/` and the 410 moved page.
 - **Preset research blockers** (Jordan numbering, UAE articles, Algeria daughters' line, Egypt art. 76 limits, Lebanon Council decisions). These are data, gated by the AD-17 registry.
 - **Owner configuration.** WhatsApp number type, Locale order within waves, API pricing and free-limit values.

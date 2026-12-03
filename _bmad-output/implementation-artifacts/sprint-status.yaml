@@ -106,6 +106,8 @@ development_status:
   13-4-attach-visitor-email-replies-to-the-correct-ticket: backlog
   13-5-delete-support-data-on-schedule-and-on-request: backlog
   13-6-verify-support-delivery-alerts-and-recovery-on-the-shared-ho: backlog
+  13-7-manage-account-details-in-the-web-app: backlog
+  13-8-retire-the-remaining-legacy-django-pages: backlog
   epic-13-retrospective: optional
 
   epic-14: backlog

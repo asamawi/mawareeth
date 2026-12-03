@@ -33,13 +33,15 @@ Spines win over any mock. Mock reference: [mockups/interview-layout-b.html](mock
 | My cases | `/{locale}/cases/` | Nav (signed in), after Save | Named Saved cases; new Case; received invites | UJ-3 |
 | Shared case | `/{locale}/shared/` | Private link from a user | Read-only result with banner and version | UJ-6 |
 | Received / Invite | `/{locale}/received/`, `/{locale}/invite/` | Invite link, My cases | Open a Case shared with the user | UJ-6 |
-| Contact us | new, `/{locale}/contact/` [ASSUMPTION: route] | Footer, results refusal, Full results help link | Ticket form and WhatsApp | UJ-5 |
+| Contact us | `/{locale}/contact/` (Story 13.2; on `development`, not yet in production) | Footer, results refusal, Full results help link | Ticket form and WhatsApp | UJ-5 |
 | API page | new, `/{locale}/api/` [ASSUMPTION: route] | Footer; API terms | OpenAPI link, MCP setup, usage terms, key request | UJ-7 |
 | Account: Log in, Sign up, Password change, Password reset (+ confirm) | shipped | Nav, sign-in dialog on Save or Share | Registered features | UJ-2 |
+| Account details | new, `/{locale}/account/` | Nav (signed in): "Account" replaces "Change password" | See and change username and email; link to Password change (FR-46) | UJ-3 |
+| Retired legacy pages | `/{locale}/calc/…`, `/{locale}/<id>/…`, `/{locale}/profile/` | Old bookmarks, old emails | 410 "This page has moved" linking to My cases; profile goes to Account (FR-46) | — |
 | Legal and about: About, Terms, Privacy | shipped | Footer | What Mawareeth is, licence, data handling (FR-31) | **No PRD journey lands here** (see gaps) |
 | Language switcher | in nav | Every page | Each language in its own script | UJ-4 |
 
-Global shell: top nav (Home, Interview, My cases and account links when signed in, language list) and footer (About, Terms, Privacy, plus Contact us, WhatsApp, API, and the Beta note for an unreviewed Locale). Modal depth is one: a sheet or dialog never opens on another.
+Global shell: top nav (Home, Interview, and, when signed in, My cases and Account, language list) and footer (About, Terms, Privacy, plus Contact us, WhatsApp, API, and the Beta note for an unreviewed Locale). Modal depth is one: a sheet or dialog never opens on another.
 
 Closure notes: every stated need has a surface. Gaps are listed at the end of this file.
 
@@ -283,7 +285,7 @@ Genealogy sites (Ancestry, MyHeritage, FamilySearch, Gramps Web) per research `.
 ## Gaps and open items
 
 - Legal and about pages have no PRD journey landing on them; either add a journey or accept them as supporting surfaces.
-- Account pages, Shared case, Received/Invite are covered only indirectly by UJ-2 and UJ-6.
+- Shared case and Received/Invite are covered only indirectly by UJ-2 and UJ-6. Account pages are now covered by FR-46.
 - The Basis step is dropped; the PRD's UJ-1 and FR-15 describe an upfront choice. The PRD needs an update (memlog decision) to say the default is all four Schools and a Country law is reached by link or prompt.
 - `directionOf` is `ar` only; Urdu RTL is not in code. The nav language list has three Locales.
 - The code has gendered deceased labels ("The deceased, male" / "المتوفاة (أنثى)"); the owner decision is a single neutral "The deceased" / "المتوفى". Needs confirmation for female deceased in Arabic.
