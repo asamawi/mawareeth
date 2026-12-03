@@ -2,9 +2,12 @@ import { PHASE_DEVELOPMENT_SERVER } from "next/constants.js";
 import type { NextConfig } from "next";
 import { appVersion } from "./scripts/app-version.mjs";
 
+// The public support WhatsApp number; set WHATSAPP_NUMBER (empty to hide the links) to override.
+const DEFAULT_WHATSAPP_NUMBER = "+966553829334";
+
 const shared: NextConfig = {
   trailingSlash: true,
-  env: { APP_VERSION: appVersion(), WHATSAPP_NUMBER: process.env.WHATSAPP_NUMBER ?? "" },
+  env: { APP_VERSION: appVersion(), WHATSAPP_NUMBER: process.env.WHATSAPP_NUMBER ?? DEFAULT_WHATSAPP_NUMBER },
   turbopack: {
     rules: {
       "*.css": {
