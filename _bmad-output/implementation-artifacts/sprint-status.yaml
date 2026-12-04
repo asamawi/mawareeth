@@ -99,7 +99,7 @@ development_status:
   12-6-give-the-owner-a-repeatable-five-heir-usability-test: done
   epic-12-retrospective: done
 
-  epic-13: in-progress
+  epic-13: done
   13-1-accept-a-question-and-email-its-ticket-number-reliably: done
   13-2-ask-for-help-from-contact-or-whatsapp-and-see-the-real-outco: done
   13-3-answer-and-manage-tickets-in-one-admin-queue: done
@@ -107,7 +107,7 @@ development_status:
   13-5-delete-support-data-on-schedule-and-on-request: done
   13-6-verify-support-delivery-alerts-and-recovery-on-the-shared-ho: done
   13-7-manage-account-details-in-the-web-app: done
-  13-8-retire-the-remaining-legacy-django-pages: backlog
+  13-8-retire-the-remaining-legacy-django-pages: done
   epic-13-retrospective: optional
 
   epic-14: backlog
