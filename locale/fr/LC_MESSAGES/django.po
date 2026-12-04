@@ -2615,3 +2615,19 @@ msgstr ""
 "Merci d'avoir contacté Mawareeth.\n\n"
 "Le numéro de votre ticket est %(number)s.\n\n"
 "Vous pouvez répondre à cet e-mail pour compléter votre demande."
+
+#: support/admin.py
+msgid "Reply to the visitor"
+msgstr "Répondre au visiteur"
+
+#: support/admin.py
+msgid "Sent by email when you save."
+msgstr "Envoyé par e-mail à l'enregistrement."
+
+#: support/admin.py
+msgid "Delivery"
+msgstr "Livraison"
+
+#: support/admin.py
+msgid "Sent at"
+msgstr "Envoyé le"

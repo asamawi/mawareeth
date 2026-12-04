@@ -550,6 +550,234 @@ class OutboxTests(SupportCase):
         self.assertIsNone(row.ticket_message.ticket.first_reply_at)
 
 
+class TicketAdminTests(SupportCase):
+    def setUp(self):
+        super().setUp()
+        from django.contrib.auth import get_user_model
+        from django.contrib.auth.models import Permission
+        from django.urls import reverse
+        from django.utils import translation
+        User = get_user_model()
+        self.owner = User.objects.create_superuser('owner', 'o@example.com', 'pw')
+        self.staff = User.objects.create_user('staff', 's@example.com', 'pw', is_staff=True)
+        self.staff.user_permissions.add(*Permission.objects.filter(content_type__app_label='support'))
+        self.http = self.client_class()
+        self.ticket = self.make_ticket(message='hello <script>alert(1)</script>')
+        with translation.override('en'):
+            self.list_url = reverse('admin:support_ticket_changelist')
+            self.change_url = reverse('admin:support_ticket_change', args=[self.ticket.pk])
+            self.history_url = reverse('admin:support_ticket_history', args=[self.ticket.pk])
+            self.add_url = reverse('admin:support_ticket_add')
+            self.delete_url = reverse('admin:support_ticket_delete', args=[self.ticket.pk])
+
+    def make_ticket(self, message=MESSAGE, **changes):
+        fields = {'topic': 'something_else', 'email': EMAIL, 'locale': 'en', 'idempotency_key': uuid.uuid4()}
+        fields.update(changes)
+        ticket = Ticket.objects.create(**fields)
+        TicketMessage.objects.create(ticket=ticket, kind='visitor', body=message)
+        ack = TicketMessage.objects.create(ticket=ticket, kind='acknowledgement', body='Ack')
+        Outbox.objects.create(ticket_message=ack, to=EMAIL, reply_to='t-x@reply.localhost',
+                              subject=f'Ack subject {ticket.number}', body='Ack', status='sent',
+                              sent_at=timezone.now(), message_id=f'<ack{uuid.uuid4().hex}@reply.localhost>')
+        return ticket
+
+    def save(self, state='open', reply=''):
+        return self.http.post(self.change_url, {
+            'state': state, 'reply': reply,
+            'messages-TOTAL_FORMS': '0', 'messages-INITIAL_FORMS': '0',
+            'messages-MIN_NUM_FORMS': '0', 'messages-MAX_NUM_FORMS': '1000'}, secure=True)
+
+    def test_list_shows_open_and_closed(self):
+        closed = self.make_ticket(topic='api_access', locale='fr', state='closed', closed_at=timezone.now(),
+                                  first_reply_at=timezone.now())
+        self.http.force_login(self.owner)
+        response = self.http.get(self.list_url, secure=True)
+        self.assertEqual(response.status_code, 200)
+        for name in ('number', 'topic', 'locale', 'state', 'first_reply_at', 'closed_at'):
+            self.assertContains(response, f'column-{name}')
+        self.assertContains(response, f'>{self.ticket.number}<')
+        self.assertContains(response, f'>{closed.number}<')
+        self.assertContains(response, 'field-topic">api_access')
+        response = self.http.get(self.list_url, {'state': 'closed'}, secure=True)
+        self.assertNotContains(response, 'field-topic">something_else')
+
+    def test_search_by_number_only(self):
+        self.http.force_login(self.owner)
+        self.assertContains(self.http.get(self.list_url, {'q': str(self.ticket.number)}, secure=True),
+                            f'>{self.ticket.number}<')
+        response = self.http.get(self.list_url, {'q': 'visitor.private'}, secure=True)
+        self.assertNotContains(response, 'field-topic">something_else')
+
+    def test_change_page_escapes_the_body_and_shows_delivery(self):
+        self.http.force_login(self.owner)
+        response = self.http.get(self.change_url, secure=True)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '&lt;script&gt;')
+        self.assertNotContains(response, '<script>alert(1)</script>')
+        self.assertContains(response, 'sent')
+        self.assertNotContains(response, 'name="messages-0-body"')
+
+    def test_owner_reply_sends_one_threaded_email_and_sets_first_reply(self):
+        ack = Outbox.objects.get()
+        self.http.force_login(self.owner)
+        response = self.save(reply='  We can help.  ')
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(len(mail.outbox), 1)
+        sent = mail.outbox[0]
+        self.assertEqual(sent.subject, f'Re: {ack.subject}')
+        self.assertEqual(sent.body, 'We can help.')
+        self.assertEqual(sent.to, [EMAIL])
+        self.assertEqual(sent.reply_to, [f't-{self.ticket.reply_token}@reply.localhost'])
+        self.assertEqual(sent.extra_headers['In-Reply-To'], ack.message_id)
+        self.assertEqual(sent.extra_headers['References'], ack.message_id)
+        self.assertEqual(sent.extra_headers['Message-ID'],
+                         Outbox.objects.get(ticket_message__kind='reply').message_id)
+        self.ticket.refresh_from_db()
+        self.assertIsNotNone(self.ticket.first_reply_at)
+        self.assertEqual(self.ticket.messages.filter(kind='reply').count(), 1)
+
+    def test_second_reply_threads_and_keeps_first_reply_at(self):
+        ack = Outbox.objects.get()
+        self.http.force_login(self.owner)
+        self.save(reply='one')
+        first = Ticket.objects.get(pk=self.ticket.pk).first_reply_at
+        self.save(reply='two')
+        first_row = Outbox.objects.get(ticket_message__body='one')
+        second = mail.outbox[1]
+        self.assertEqual(second.extra_headers['In-Reply-To'], first_row.message_id)
+        self.assertEqual(second.extra_headers['References'], f'{ack.message_id} {first_row.message_id}')
+        self.assertEqual(Ticket.objects.get(pk=self.ticket.pk).first_reply_at, first)
+
+    def test_smtp_down_keeps_reply_pending_then_retry_sets_first_reply_once(self):
+        self.http.force_login(self.owner)
+        with mock.patch.object(mail.EmailMessage, 'send', side_effect=SMTPException):
+            self.save(reply='later')
+        row = Outbox.objects.get(ticket_message__kind='reply')
+        self.assertEqual((row.status, row.last_error), ('pending', 'SMTPException'))
+        self.assertIsNone(Ticket.objects.get(pk=self.ticket.pk).first_reply_at)
+        self.assertContains(self.http.get(self.change_url, secure=True), 'pending')
+        Outbox.objects.update(next_attempt_at=timezone.now() - timedelta(seconds=1))
+        outbox.process()
+        stamped = Ticket.objects.get(pk=self.ticket.pk).first_reply_at
+        self.assertIsNotNone(stamped)
+        self.assertEqual(len(mail.outbox), 1)
+        ack = Outbox.objects.get(ticket_message__kind='acknowledgement')
+        self.assertEqual(mail.outbox[0].extra_headers['Message-ID'], row.message_id)
+        self.assertEqual(mail.outbox[0].extra_headers['In-Reply-To'], ack.message_id)
+        self.assertEqual(mail.outbox[0].extra_headers['References'], ack.message_id)
+        outbox.process()
+        self.assertEqual(Ticket.objects.get(pk=self.ticket.pk).first_reply_at, stamped)
+
+    def test_admin_save_on_a_stale_ticket_keeps_first_reply_at(self):
+        from django.contrib import admin
+        from django.test import RequestFactory
+        from support.admin import TicketAdmin, TicketAdminForm
+        stale = Ticket.objects.get(pk=self.ticket.pk)
+        stamp = timezone.now() - timedelta(hours=1)
+        Ticket.objects.filter(pk=stale.pk).update(first_reply_at=stamp)
+        form = TicketAdminForm({'state': 'closed', 'reply': ''}, instance=stale)
+        self.assertTrue(form.is_valid())
+        request = RequestFactory().post('/')
+        request.user = self.owner
+        TicketAdmin(Ticket, admin.site).save_model(request, form.save(commit=False), form, change=True)
+        fresh = Ticket.objects.get(pk=stale.pk)
+        self.assertEqual(fresh.first_reply_at, stamp)
+        self.assertEqual(fresh.state, 'closed')
+        self.assertIsNotNone(fresh.closed_at)
+
+    def test_history_rows_are_oldest_first_with_their_own_delivery_cells(self):
+        now = timezone.now()
+        base = Outbox.objects.get().ticket_message
+        TicketMessage.objects.filter(pk=base.pk).update(created_at=now - timedelta(minutes=30))
+        TicketMessage.objects.filter(ticket=self.ticket, kind='visitor').update(created_at=now - timedelta(minutes=40))
+        sent_at = now - timedelta(minutes=29)
+        Outbox.objects.update(sent_at=sent_at)
+        for i, (status, body) in enumerate((('pending', 'reply-pending'), ('failed', 'reply-failed'))):
+            message = TicketMessage.objects.create(ticket=self.ticket, kind='reply', body=body,
+                                                   created_at=now - timedelta(minutes=20 - i))
+            Outbox.objects.create(ticket_message=message, to=EMAIL, reply_to='t-x@reply.localhost', subject='S',
+                                  body=body, status=status, message_id=f'<{uuid.uuid4().hex}@reply.localhost>')
+        self.http.force_login(self.owner)
+        html = self.http.get(self.change_url, secure=True).content.decode()
+        rows = re.findall(r'<tr class="form-row[^"]*"[^>]*>(.*?)</tr>', html, re.S)
+        rows = [r for r in rows if 'field-delivery' in r]
+        self.assertEqual(len(rows), 4)
+
+        def cells(row):
+            delivery = re.search(r'field-delivery">\s*<p>(.*?)</p>|field-delivery">(.*?)</td>', row, re.S)
+            sent = re.search(r'field-sent_at">(.*?)</td>', row, re.S)
+            clean = lambda m: re.sub(r'<[^>]+>', '', next(g for g in m.groups() if g is not None)).strip()
+            return clean(delivery), clean(sent)
+
+        self.assertIn('hello', rows[0])
+        self.assertIn('Ack', rows[1])
+        self.assertIn('reply-pending', rows[2])
+        self.assertIn('reply-failed', rows[3])
+        self.assertEqual(cells(rows[0]), ('-', '-'))
+        self.assertEqual(cells(rows[1])[0], 'sent')
+        self.assertNotEqual(cells(rows[1])[1], '-')
+        self.assertEqual(cells(rows[2]), ('pending', '-'))
+        self.assertEqual(cells(rows[3]), ('failed', '-'))
+
+    def test_rollback_leaves_nothing(self):
+        from django.db import transaction
+        from support.replies import queue_reply
+        with self.assertRaises(RuntimeError):
+            with transaction.atomic():
+                queue_reply(self.ticket, 'x')
+                raise RuntimeError
+        self.assertEqual(TicketMessage.objects.filter(kind='reply').count(), 0)
+        self.assertEqual(Outbox.objects.count(), 1)
+        self.assertEqual(mail.outbox, [])
+
+    def test_blank_reply_creates_nothing(self):
+        self.http.force_login(self.owner)
+        self.save(reply='   \n ')
+        self.assertEqual(TicketMessage.objects.filter(kind='reply').count(), 0)
+        self.assertEqual(mail.outbox, [])
+
+    def test_close_and_reopen(self):
+        self.http.force_login(self.owner)
+        self.save(state='closed')
+        ticket = Ticket.objects.get(pk=self.ticket.pk)
+        self.assertEqual(ticket.state, 'closed')
+        closed_at = ticket.closed_at
+        self.assertIsNotNone(closed_at)
+        self.save(state='closed')
+        self.assertEqual(Ticket.objects.get(pk=self.ticket.pk).closed_at, closed_at)
+        self.save(state='open')
+        self.assertIsNone(Ticket.objects.get(pk=self.ticket.pk).closed_at)
+
+    def test_non_owner_and_anonymous_are_refused(self):
+        urls = (self.list_url, self.change_url, self.history_url)
+        for url in urls:
+            self.assertEqual(self.http.get(url, secure=True).status_code, 302)
+        self.http.force_login(self.staff)
+        for url in urls:
+            self.assertEqual(self.http.get(url, secure=True).status_code, 403, url)
+        self.assertEqual(self.save(state='closed', reply='x').status_code, 403)
+        ticket = Ticket.objects.get(pk=self.ticket.pk)
+        self.assertEqual(ticket.state, 'open')
+        self.assertEqual(TicketMessage.objects.filter(kind='reply').count(), 0)
+
+    def test_add_and_delete_are_forbidden_even_for_the_owner(self):
+        self.http.force_login(self.owner)
+        self.assertEqual(self.http.get(self.add_url, secure=True).status_code, 403)
+        self.assertEqual(self.http.post(self.add_url, {}, secure=True).status_code, 403)
+        self.assertEqual(self.http.get(self.delete_url, secure=True).status_code, 403)
+        self.assertEqual(self.http.post(self.delete_url, {'post': 'yes'}, secure=True).status_code, 403)
+        self.assertEqual(Ticket.objects.count(), 1)
+
+    def test_acknowledgement_has_no_threading_headers_and_no_first_reply(self):
+        row = Outbox.objects.get()
+        row.status, row.next_attempt_at = 'pending', timezone.now() - timedelta(seconds=1)
+        row.save()
+        outbox.process()
+        self.assertNotIn('In-Reply-To', mail.outbox[0].extra_headers)
+        self.assertNotIn('References', mail.outbox[0].extra_headers)
+        self.assertIsNone(Ticket.objects.get(pk=self.ticket.pk).first_reply_at)
+
+
 class BoundaryTests(SimpleTestCase):
     def test_support_imports_nothing_from_the_engine_or_presentation(self):
         forbidden = ('engine', 'calc', 'presentation', 'api.case_commands')

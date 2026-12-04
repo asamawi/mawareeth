@@ -14,7 +14,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
-from support.models import Outbox
+from support.models import Outbox, Ticket, TicketMessage
 
 logger = logging.getLogger('mawareeth.support')
 
@@ -59,9 +59,13 @@ def claim(outbox_id=None, now=None):
 
 
 def _send(row):
+    headers = {'Message-ID': row.message_id}
+    if row.in_reply_to:
+        headers['In-Reply-To'] = row.in_reply_to
+    if row.references:
+        headers['References'] = row.references
     message = EmailMessage(
-        subject=row.subject, body=row.body, to=[row.to], reply_to=[row.reply_to],
-        headers={'Message-ID': row.message_id})
+        subject=row.subject, body=row.body, to=[row.to], reply_to=[row.reply_to], headers=headers)
     message.from_email = settings.DEFAULT_FROM_EMAIL
     if message.send(fail_silently=False) != 1:
         raise RuntimeError('not accepted')
@@ -71,7 +75,13 @@ def _finish(row, error=None):
     now = timezone.now()
     held = Outbox.objects.filter(pk=row.pk, status=Outbox.SENDING, claim_token=row.claim_token)
     if error is None:
-        done = held.update(status=Outbox.SENT, sent_at=now, claim_token='', claimed_until=None, last_error='')
+        with transaction.atomic():
+            done = held.update(status=Outbox.SENT, sent_at=now, claim_token='', claimed_until=None, last_error='')
+            if done:
+                message = TicketMessage.objects.filter(pk=row.ticket_message_id).values('kind', 'ticket_id').first()
+                if message is not None and message['kind'] == TicketMessage.REPLY:
+                    Ticket.objects.filter(pk=message['ticket_id'], first_reply_at__isnull=True).update(
+                        first_reply_at=now)
         return SENT if done else SKIPPED
     if now - row.created_at >= GIVE_UP_AFTER:
         done = held.update(status=Outbox.FAILED, claim_token='', claimed_until=None, last_error=error)

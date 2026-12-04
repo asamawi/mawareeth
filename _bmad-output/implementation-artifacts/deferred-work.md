@@ -821,3 +821,9 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-13-7-manage-account-details-in-the-web-app.md`
   summary: The Account page cannot change the email. A verified email change is deferred: send a confirmation link to the new address, apply the change only after it is followed, and reject an address already on another account. An unverified change would let an account holder capture a victim's later Facebook/LinkedIn sign-in and saved cases because the social pipeline uses `associate_by_email` (`mawareeth/settings.py:465`).
   evidence: `api/auth_views.py` `AccountView` ignores any `email` key.
+
+## Story 13.3
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-13-3-answer-and-manage-tickets-in-one-admin-queue.md`
+  summary: Native review is needed for the new AI-drafted Arabic and French `django.po` msgstrs on the Ticket admin: "Reply to the visitor", "Sent by email when you save.", "Delivery" and "Sent at". Arabic: "الرد على الزائر", "يُرسل بالبريد الإلكتروني عند الحفظ.", "التسليم", "وقت الإرسال". French: "Répondre au visiteur", "Envoyé par e-mail à l'enregistrement.", "Livraison", "Envoyé le".
+  evidence: `locale/ar/LC_MESSAGES/django.po` and `locale/fr/LC_MESSAGES/django.po` (entries referencing `support/admin.py`); nothing is marked reviewed.

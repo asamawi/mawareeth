@@ -2528,3 +2528,19 @@ msgstr ""
 "شكرًا لتواصلك مع مواريث.\n\n"
 "رقم تذكرتك هو %(number)s.\n\n"
 "يمكنك الرد على هذه الرسالة لإضافة المزيد إلى طلبك."
+
+#: support/admin.py
+msgid "Reply to the visitor"
+msgstr "الرد على الزائر"
+
+#: support/admin.py
+msgid "Sent by email when you save."
+msgstr "يُرسل بالبريد الإلكتروني عند الحفظ."
+
+#: support/admin.py
+msgid "Delivery"
+msgstr "التسليم"
+
+#: support/admin.py
+msgid "Sent at"
+msgstr "وقت الإرسال"

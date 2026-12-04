@@ -2545,3 +2545,19 @@ msgstr ""
 "Thank you for contacting Mawareeth.\n\n"
 "Your Ticket number is %(number)s.\n\n"
 "You can reply to this email to add to your request."
+
+#: support/admin.py
+msgid "Reply to the visitor"
+msgstr "Reply to the visitor"
+
+#: support/admin.py
+msgid "Sent by email when you save."
+msgstr "Sent by email when you save."
+
+#: support/admin.py
+msgid "Delivery"
+msgstr "Delivery"
+
+#: support/admin.py
+msgid "Sent at"
+msgstr "Sent at"

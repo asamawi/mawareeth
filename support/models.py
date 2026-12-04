@@ -31,7 +31,8 @@ class Ticket(models.Model):
 class TicketMessage(models.Model):
     VISITOR = 'visitor'
     ACKNOWLEDGEMENT = 'acknowledgement'
-    KINDS = [(VISITOR, 'visitor'), (ACKNOWLEDGEMENT, 'acknowledgement')]
+    REPLY = 'reply'
+    KINDS = [(VISITOR, 'visitor'), (ACKNOWLEDGEMENT, 'acknowledgement'), (REPLY, 'reply')]
 
     ticket = models.ForeignKey(Ticket, on_delete=models.CASCADE, related_name='messages')
     kind = models.CharField(max_length=16, choices=KINDS)
@@ -52,6 +53,8 @@ class Outbox(models.Model):
     subject = models.CharField(max_length=200)
     body = models.TextField()
     message_id = models.CharField(max_length=255, unique=True)
+    in_reply_to = models.CharField(max_length=255, blank=True, default='')
+    references = models.TextField(blank=True, default='')
     status = models.CharField(max_length=8, choices=STATUSES, default=PENDING)
     attempts = models.PositiveIntegerField(default=0)
     next_attempt_at = models.DateTimeField(default=timezone.now)
