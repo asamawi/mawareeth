@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-16-2026 21:00
-last_updated: "12-04-2026 01:48"
+last_updated: "12-04-2026 21:30"
 project: mawareeth
 project_key: NOKEY
 tracking_system: file-system
@@ -108,7 +108,7 @@ development_status:
   13-6-verify-support-delivery-alerts-and-recovery-on-the-shared-ho: done
   13-7-manage-account-details-in-the-web-app: done
   13-8-retire-the-remaining-legacy-django-pages: done
-  epic-13-retrospective: optional
+  epic-13-retrospective: done
 
   epic-14: backlog
   14-1-register-immutable-presets-behind-the-owner-go-live-gate: backlog
@@ -420,7 +420,7 @@ action_items:
     action: "Open the Epic 12 PR so Django CI on PostgreSQL and the Caddy adapt check
       run before release (F-4)."
     owner: "Ahmad"
-    status: open
+    status: in-progress
     ref: "_bmad-output/implementation-artifacts/epic-12-retro-2026-12-02.md"
   - id: "epic-12-retro-item-34-run-the-outstanding-follow-up-reviews-12"
     epic: 12
@@ -472,3 +472,87 @@ action_items:
     owner: "dev workflow"
     status: open
     ref: "_bmad-output/implementation-artifacts/epic-12-retro-2026-12-02.md"
+  - id: "epic-13-retro-item-41-push-development-and-get-a-green-django"
+    epic: 13
+    action: "Push development and get a green Django CI run on the Epic 13 head; investigate
+      the KeyError('csrftoken') worker failure from run 46964445122 and add tblib
+      to CI so parallel failures name their test (F-1)"
+    owner: "Ahmad (push), dev (investigation)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-13-retro-2026-12-04.md"
+  - id: "epic-13-retro-item-42-complete-the-five-host-unverified-rows-i"
+    epic: 13
+    action: "Complete the five host: unverified rows in epic-13-support-release-evidence.md
+      (both-slot capacity_check, four support drills via the operator route, real
+      inbound MX/Brevo routing, restore rehearsal with replay and restore_check, outbox
+      recovery after an SMTP break) before support goes live (F-2)"
+    owner: "Ahmad"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-13-retro-2026-12-04.md"
+  - id: "epic-13-retro-item-43-run-one-follow-up-review-over-the-named"
+    epic: 13
+    action: "Run one follow-up review over the named risks of 13.1, 13.2, 13.4, 13.5,
+      13.6 and 13.7 (gunicorn secret redaction, send_claimed window, setval race,
+      lock_timeout restore, AccountView.post save path) (F-3)"
+    owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-13-retro-2026-12-04.md"
+  - id: "epic-13-retro-item-44-one-privacy-pass-in-ar-en-fr-support-as"
+    epic: 13
+    action: "One Privacy pass in ar/en/fr: support as present fact (12 months, 30
+      days, request channel, own-address verification), what Contact stores, Brevo,
+      the support channel in the rights paragraph, plus Epic 12 item 31's counting
+      paragraph, with tests (F-5)"
+    owner: "dev, then Ahmad reviews copy"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-13-retro-2026-12-04.md"
+  - id: "epic-13-retro-item-45-remove-the-built-in-default-whatsapp-num"
+    epic: 13
+    action: "Remove the built-in default WhatsApp number from web/next.config so only
+      deployment configuration sets WHATSAPP_NUMBER, as 13.2 AC6 requires (F-6)"
+    owner: "dev, then Ahmad sets the deployment value"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-13-retro-2026-12-04.md"
+  - id: "epic-13-retro-item-46-keep-one-contact-idempotency-key-per-for"
+    epic: 13
+    action: "Keep one Contact idempotency key per form fill (renew only after success)
+      so a resend after a lost response returns the same Ticket; soften errorNetwork;
+      add a resend test (F-8)"
+    owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-13-retro-2026-12-04.md"
+  - id: "epic-13-retro-item-47-process-push-each-story-and-get-green-ci"
+    epic: 13
+    action: "Process: push each story and get green CI on it before marking it done
+      (per story, not per epic)"
+    owner: "Ahmad / dev workflow"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-13-retro-2026-12-04.md"
+  - id: "epic-13-retro-item-48-process-the-dev-workflow-refuses-done-wh"
+    epic: 13
+    action: "Process: the dev workflow refuses done while followup_review_recommended
+      is true"
+    owner: "dev workflow"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-13-retro-2026-12-04.md"
+  - id: "epic-13-retro-item-49-process-run-review-layers-as-separate-ca"
+    epic: 13
+    action: "Process: run review layers as separate calls even when Codex is available;
+      split diffs too large for one call"
+    owner: "dev workflow"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-13-retro-2026-12-04.md"
+  - id: "epic-13-retro-item-50-process-a-story-that-hands-copy-to-anoth"
+    epic: 13
+    action: "Process: a story that hands copy to another owner (Privacy, legal) records
+      it as a sprint-status action item, not only in deferred-work.md"
+    owner: "dev workflow"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-13-retro-2026-12-04.md"
+  - id: "epic-13-retro-item-51-process-start-the-next-epic-only-after-t"
+    epic: 13
+    action: "Process: start the next epic only after the previous retro's fix-now
+      items are scheduled as stories or explicitly deferred"
+    owner: "Ahmad"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-13-retro-2026-12-04.md"
