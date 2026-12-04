@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-16-2026 21:00
-last_updated: "12-04-2026 21:30"
+last_updated: "12-05-2026 01:18"
 project: mawareeth
 project_key: NOKEY
 tracking_system: file-system
@@ -478,7 +478,7 @@ action_items:
       the KeyError('csrftoken') worker failure from run 46964445122 and add tblib
       to CI so parallel failures name their test (F-1)"
     owner: "Ahmad (push), dev (investigation)"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-13-retro-2026-12-04.md"
   - id: "epic-13-retro-item-42-complete-the-five-host-unverified-rows-i"
     epic: 13
