@@ -25,6 +25,20 @@ from metrics.models import RateWindow
 from support import forms, outbox, signals, topics
 from support.models import Outbox, SupportSignal, Ticket, TicketDeletion, TicketMessage
 
+
+class HttpsAPIClient(APIClient):
+    """Sends every request over HTTPS with a same-origin Referer, as a browser on the site does. With
+    DJANGO_ENV=production (CI) SECURE_SSL_REDIRECT is on, so a plain-HTTP request would get a 301, and CSRF
+    checks the Referer on secure writes."""
+
+    def __init__(self, *args, **defaults):
+        defaults.setdefault('HTTP_REFERER', 'https://testserver/en/contact/')
+        super().__init__(*args, **defaults)
+
+    def generic(self, method, path, *args, **kwargs):
+        kwargs['secure'] = True
+        return super().generic(method, path, *args, **kwargs)
+
 CONTACT_URL = '/api/v1/support/contact/'
 TICKETS_URL = '/api/v1/support/tickets/'
 IP = '203.0.113.7'
@@ -35,7 +49,7 @@ CASE_LINK = 'https://mawareeth.com/en/shared/secret-case-link-123'
 
 class SupportCase(TransactionTestCase):
     def setUp(self):
-        self.client = APIClient(enforce_csrf_checks=True)
+        self.client = HttpsAPIClient(enforce_csrf_checks=True)
 
     def csrf(self):
         if 'csrftoken' not in self.client.cookies:
@@ -628,7 +642,7 @@ class TicketAdminTests(SupportCase):
         self.assertEqual(sent.subject, f'Re: {ack.subject}')
         self.assertEqual(sent.body, 'We can help.')
         self.assertEqual(sent.to, [EMAIL])
-        self.assertEqual(sent.reply_to, [f't-{self.ticket.reply_token}@reply.localhost'])
+        self.assertEqual(sent.reply_to, [f't-{self.ticket.reply_token}@{settings.SUPPORT_REPLY_DOMAIN}'])
         self.assertEqual(sent.extra_headers['In-Reply-To'], ack.message_id)
         self.assertEqual(sent.extra_headers['References'], ack.message_id)
         self.assertEqual(sent.extra_headers['Message-ID'],
@@ -870,7 +884,7 @@ class InboundTests(SupportCase):
 
         def run():
             try:
-                client = APIClient()
+                client = HttpsAPIClient()
                 results.append(client.post(inbound_url(), {'items': [item]}, format='json').status_code)
             finally:
                 connection.close()
@@ -1391,7 +1405,7 @@ class DeletionAdminTests(DeletionBase):
         # the token is nowhere in the database except the outbox body
         self.assertNotIn(token, ''.join(TicketMessage.objects.values_list('body', flat=True)))
         # the emailed token confirms through the public endpoint and deletes the Ticket
-        visitor = APIClient(enforce_csrf_checks=True)
+        visitor = HttpsAPIClient(enforce_csrf_checks=True)
         visitor.get(CONTACT_URL, REMOTE_ADDR=IP)
         confirmed = visitor.post(DELETION_CONFIRM_URL, {'token': token}, format='json', REMOTE_ADDR=IP,
                                  HTTP_X_CSRFTOKEN=visitor.cookies['csrftoken'].value)

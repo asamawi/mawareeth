@@ -1180,9 +1180,7 @@ need "$alerts" 'or mawareeth_support_outbox_pending{job="mawareeth-node"} > 50'
 need "$alerts" 'outcome=~"not_found|invalid|too_large|unavailable"}) >= 20'
 need "$alerts" 'source=~"contact|deletion|inbound",outcome="unavailable"}) > 0'
 need "$alerts" '(time() - mawareeth_support_cleanup_last_success_timestamp_seconds{job="mawareeth-node"}) > 36 * 3600'
-for name in MawareethSupportOutboxBacklog; do
-  sed -n "/alert: $name\$/,/labels:/p" "$alerts" | grep -q 'for: 10m' || fail "$name needs for: 10m"
-done
+sed -n '/alert: MawareethSupportOutboxBacklog$/,/labels:/p' "$alerts" | grep -q 'for: 10m' || fail 'MawareethSupportOutboxBacklog needs for: 10m'
 for name in MawareethSupportWebhookRejections MawareethSupportUnavailable; do
   sed -n "/alert: $name\$/,/labels:/p" "$alerts" | grep -q 'for: 5m' || fail "$name needs for: 5m"
 done

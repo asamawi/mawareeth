@@ -107,7 +107,6 @@ support_drill_usage='usage: monitor.sh support-drill {start backlog|rejections|u
 support_cleanup_file="$textfile_dir/mawareeth-support-cleanup.prom"
 # One text per metric: the drill file repeats it, because node_exporter rejects one metric family with two helps.
 help_pending='Support emails waiting to be sent.'
-help_oldest='Age of the oldest unsent support email.'
 help_events='Support outcomes in the last hour.'
 help_cleanup='When the support cleanup last ran to completion.'
 drill_usage='usage: monitor.sh drill {start|confirm CODE --better-stack-received|abort}'
