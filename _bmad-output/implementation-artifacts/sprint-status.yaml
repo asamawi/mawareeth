@@ -105,7 +105,7 @@ development_status:
   13-3-answer-and-manage-tickets-in-one-admin-queue: done
   13-4-attach-visitor-email-replies-to-the-correct-ticket: done
   13-5-delete-support-data-on-schedule-and-on-request: done
-  13-6-verify-support-delivery-alerts-and-recovery-on-the-shared-ho: backlog
+  13-6-verify-support-delivery-alerts-and-recovery-on-the-shared-ho: done
   13-7-manage-account-details-in-the-web-app: done
   13-8-retire-the-remaining-legacy-django-pages: backlog
   epic-13-retrospective: optional
