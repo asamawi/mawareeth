@@ -4627,10 +4627,9 @@ class AuthApiTests(TestCase):
         self.client.force_login(self.user)
         count = get_user_model().objects.count()
         for target, expected in ((self.destination, self.destination), ('https://evil.com/', None)):
-            from django.shortcuts import resolve_url
             response = self.post('signup', {'username': 'ignored', 'next': target})
             self.assertEqual(response.status_code, 200)
-            self.assertEqual(response.json(), {'redirect': expected or resolve_url(settings.LOGIN_REDIRECT_URL)})
+            self.assertRegex(response.json()['redirect'], r'^/(ar|en|fr)/cases/$') if expected is None else self.assertEqual(response.json(), {'redirect': expected})
         self.assertEqual(get_user_model().objects.count(), count)
         self.assertEqual(self.client.session['_auth_user_id'], str(self.user.pk))
 
@@ -4696,8 +4695,14 @@ class AuthApiTests(TestCase):
     def test_next_is_relative_only(self):
         for target in ('https://evil.com/', '//evil.com/', 'https://testserver/en/', '/\\evil.com/', 'javascript:alert(1)'):
             response = self.post('login', {'username': self.user.username, 'password': self.password, 'next': target})
-            from django.shortcuts import resolve_url
-            self.assertEqual(response.json()['redirect'], resolve_url(settings.LOGIN_REDIRECT_URL))
+            self.assertRegex(response.json()['redirect'], r'^/(ar|en|fr)/cases/$')
+
+    def test_login_without_next_lands_on_my_cases_in_the_page_language(self):
+        for language in ('ar', 'en', 'fr'):
+            with self.subTest(language=language):
+                response = self.post('login', {'username': self.user.username, 'password': self.password},
+                                     HTTP_ACCEPT_LANGUAGE=language)
+                self.assertEqual(response.json(), {'redirect': f'/{language}/cases/'})
 
     def test_signup_errors_and_success_keep_case(self):
         self.client.post('/api/v1/case/', {}, format='json', secure=True, HTTP_X_CSRFTOKEN=self.client.cookies['csrftoken'].value)
@@ -4714,6 +4719,20 @@ class AuthApiTests(TestCase):
         self.assertIn('_auth_user_id', self.client.session)
         self.assertGreater(self.client.session.get_expiry_age(), 10 * 24 * 3600)
         self.assertEqual(self.client.get('/api/v1/case/', secure=True).json()['case']['id'], original['id'])
+
+    def test_first_signup_without_next_lands_on_my_cases_in_the_request_language(self):
+        count = 0
+        for language in ('ar', 'en', 'fr'):
+            for extra in ({}, {'next': ''}):
+                count += 1
+                with self.subTest(language=language, extra=extra):
+                    self.client = APIClient(enforce_csrf_checks=True, HTTP_ORIGIN='https://testserver')
+                    self.client.get(SESSION_URL, secure=True)
+                    data = {'username': f'fresh-{count}', 'email': f'fresh{count}@example.com',
+                            'password1': self.password, 'password2': self.password, **extra}
+                    response = self.post('signup', data, HTTP_ACCEPT_LANGUAGE=language)
+                    self.assertEqual(response.status_code, 201)
+                    self.assertEqual(response.json(), {'redirect': f'/{language}/cases/'})
 
     def test_csrf_required_for_every_post(self):
         for action in ('login', 'signup', 'logout', 'password-reset', 'password-reset/confirm'):

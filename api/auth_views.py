@@ -31,7 +31,7 @@ def safe_next(request, value=None):
     if (isinstance(value, str) and value.startswith('/') and not value.startswith('//')
             and url_has_allowed_host_and_scheme(value, {request.get_host()}, require_https=request.is_secure())):
         return value
-    return resolve_url(settings.LOGIN_REDIRECT_URL)
+    return f'/{locale()}/cases/'
 
 
 def locale():

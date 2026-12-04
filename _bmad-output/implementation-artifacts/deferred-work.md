@@ -280,10 +280,9 @@ Completed and obsolete items are removed; their history is in git.
   summary: Request native review of the two new add-heir picker strings in Arabic, English and French: "More relatives" (button) and "Other relationship" (select label).
   evidence: ar "أقارب آخرون" / "صلة قرابة أخرى"; en "More relatives" / "Other relationship"; fr "Autres proches" / "Autre lien de parenté". Check wording and the Arabic RTL layout of the picker.
 
-- source_spec: none
-  summary: Retire the remaining legacy Django HTML pages (calc list, new, detail, forms, delete confirmations, profile, error). Results were retired in 12.1; the rest return the 410 moved page, and profile goes to the new Account page.
-  evidence: Split on 2026-11-13 from the "move all Django HTML to Next.js" intent at the project owner's choice (order 6 of 6); must follow the legacy-calculation migration. The old Django home, about, terms and privacy pages are already gone (replaced by the Next.js pages at the site root). Owner decision 2026-11-13: old calculation URLs are not displayed any more; they are retired with the Django pages and not redirected to the migrated saved case (migrated cases are reached from My saved cases). Owner decision 2026-12-04: 410 moved page for every calc URL; build a Next.js Account page to replace profile.
-  resolved_by: scheduled as Stories 13.7 and 13.8 (`_bmad-output/planning-artifacts/sprint-change-proposal-2026-12-04.md`). Remove this entry when 13.8 is done.
+- source_spec: `_bmad-output/implementation-artifacts/spec-13-8-retire-the-remaining-legacy-django-pages.md`
+  summary: Remove the `django-crispy-forms`, `crispy-bootstrap4` and `django-icons` dependencies from `pyproject.toml` and `uv.lock`.
+  evidence: Story 13.8 removed their apps and settings and deleted every template that loaded them, but kept `pyproject.toml` and `uv.lock` unchanged by spec. Nothing imports them now.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-nextjs-auth-pages.md`
   summary: Harden auth abuse controls beyond the per-IP `auth` quota: per-account login attempt limits (and current-password attempts on `auth/password-change/`), a per-recipient password-reset email cooldown, and sending reset email off the request path so response timing cannot reveal whether an account exists.

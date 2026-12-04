@@ -18,14 +18,6 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Generator: Poedit 2.3\n"
 
-#: .\calc\forms.py:7 .\calc\forms.py:12
-msgid "First Name"
-msgstr "Prénom"
-
-#: .\calc\forms.py:8 .\calc\forms.py:13
-msgid "Last Name"
-msgstr "Nom de famille"
-
 #: .\calc\models.py:54
 msgid "father already exist"
 msgstr "père existent déjà"
@@ -177,7 +169,8 @@ msgstr "Le grand-père est bloqué par le père"
 
 #: .\calc\models.py:1116
 msgid "Grandfather gets 1/6 prescribed share because of male descendant"
-msgstr "Grand-père obtient 1/6 part prescrite en raison de descendant masculin"
+msgstr ""
+"Grand-père obtient 1/6 part prescrite en raison de descendant masculin"
 
 #: .\calc\models.py:1120
 msgid "Grandfather gets 1/6 plus remainder because of female descendant"
@@ -211,8 +204,8 @@ msgstr "La fille de fils est bloquée par fils"
 
 #: .\calc\models.py:1176
 msgid ""
-"Daughter/s of son with Son/s of son share the residuary. The son of son will "
-"receive a share of two daughters of son."
+"Daughter/s of son with Son/s of son share the residuary. The son of son will"
+" receive a share of two daughters of son."
 msgstr ""
 "Fille (s) de fils avec fils (s) de fils partagent le résiduaire. Le fils de "
 "fils recevra une part de deux filles de fils."
@@ -257,8 +250,8 @@ msgid ""
 "the amount if no other heir exist. The brother will receive a share of two "
 "sisters"
 msgstr ""
-"La sœur paternelle avec le frère paternel partage le reste ou la totalité du "
-"montant s'il n'existe aucun autre héritier. Le frère recevra une part de "
+"La sœur paternelle avec le frère paternel partage le reste ou la totalité du"
+" montant s'il n'existe aucun autre héritier. Le frère recevra une part de "
 "deux sœurs"
 
 #: .\calc\models.py:1223
@@ -426,11 +419,11 @@ msgstr "Le fils du frère paternel est bloqué par le fils du frère"
 
 #: .\calc\models.py:1411
 msgid ""
-"Son/s of Paternal Brother share the remainder or all amount if no other heir "
-"exist"
+"Son/s of Paternal Brother share the remainder or all amount if no other heir"
+" exist"
 msgstr ""
-"Les fils du frère paternel partagent le reste ou la totalité du montant s'il "
-"n'existe aucun autre héritier"
+"Les fils du frère paternel partagent le reste ou la totalité du montant s'il"
+" n'existe aucun autre héritier"
 
 #: .\calc\models.py:1426
 msgid "Uncle/s are blocked by male descendant"
@@ -623,17 +616,15 @@ msgstr "Le fils de l'oncle paternel est bloqué par le fils de l'oncle"
 
 #: .\calc\models.py:1597
 msgid ""
-"Son/s of paternal Uncle/s share the remainder or all amount if no other heir "
-"exist"
+"Son/s of paternal Uncle/s share the remainder or all amount if no other heir"
+" exist"
 msgstr ""
 "Le fils de l'oncle paternel partage le reste ou la totalité du montant s'il "
 "n'existe aucun autre héritier"
 
-#: .\calc\templates\calc\about.html:5 .\calc\templates\calc\about.html:12
 msgid "About Us"
 msgstr "A propos de nous"
 
-#: .\calc\templates\calc\about.html:15
 msgid ""
 "Mawareeth.com is was first launched in 2008 during which there was a clear "
 "and strong need for inheritance distribution software that produce "
@@ -641,10 +632,9 @@ msgid ""
 msgstr ""
 "Mawareeth.com a été lancé pour la première fois en 2008, au cours de "
 "laquelle il y avait un besoin clair et fort de logiciel de distribution "
-"d'héritage qui produise des rapports de calcul conformément aux lois sur les "
-"successions et aux exigences des tribunaux."
+"d'héritage qui produise des rapports de calcul conformément aux lois sur les"
+" successions et aux exigences des tribunaux."
 
-#: .\calc\templates\calc\about.html:18
 msgid ""
 "Mawareeth.com was started to make inheritance learning easier and help "
 "people do their own calculations without the need of lawyers saving people "
@@ -654,19 +644,15 @@ msgstr ""
 "aider les gens à faire leurs propres calculs, ce qui leur fait gagner du "
 "temps et de l'argent."
 
-#: .\calc\templates\calc\about.html:21
 msgid ""
-"Mawareeth is the latest release for our website and it was started in "
-"2020."
+"Mawareeth is the latest release for our website and it was started in 2020."
 msgstr ""
-"Mawareeth est la dernière version de notre site Web et elle a été lancée "
-"en 2020."
+"Mawareeth est la dernière version de notre site Web et elle a été lancée en "
+"2020."
 
-#: .\calc\templates\calc\about.html:24
 msgid "Our promise"
 msgstr "Notre promesse"
 
-#: .\calc\templates\calc\about.html:27
 msgid ""
 "We promise to provide the best calculations results with accuracy, clarity "
 "and simplicity that is not matched elsewhere. Our goal is to provide to our "
@@ -678,11 +664,9 @@ msgstr ""
 "ailleurs. Notre objectif est de fournir à notre communauté le meilleur "
 "service qu'elle mérite en prêtant attention et en répondant à ses besoins."
 
-#: .\calc\templates\calc\about.html:30
 msgid "Contribution"
 msgstr "Contribution"
 
-#: .\calc\templates\calc\about.html:33
 msgid ""
 "We are open to any contribution you are willing to make. This project is "
 "open source and non-profit. To contribute to source code please visit"
@@ -691,474 +675,235 @@ msgstr ""
 "projet est open source et à but non lucratif. Pour contribuer au code "
 "source, veuillez visiter"
 
-#: .\calc\templates\calc\about.html:35
 msgid "GitHub Repository."
 msgstr "Référentiel GitHub."
 
-#: .\calc\templates\calc\base.html:49 .\calc\templates\calc\home.html:6
 msgid "Home"
 msgstr "Accueil"
 
-#: .\calc\templates\calc\base.html:52 .\calc\templates\calc\home.html:27
-#: .\calc\templates\calc\index.html:8
-msgid "Calculations"
-msgstr "Calculs"
-
-#: .\calc\templates\calc\base.html:55
-msgid "About"
-msgstr "À propos"
-
-#: .\calc\templates\calc\base.html:59
-msgid "Welcome "
-msgstr "Bienvenue "
-
-#: .\calc\templates\calc\base.html:61
-msgid " logout "
-msgstr " Déconnexion "
-
-#: .\calc\templates\calc\base.html:63 .\calc\templates\calc\home.html:59
 msgid "login"
 msgstr "s'identifier"
 
-#: .\calc\templates\calc\base.html:64 .\calc\templates\calc\home.html:56
-#: .\calc\templates\registration\login.html:80
-#: .\calc\templates\registration\signup.html:7
-msgid "Sign Up"
-msgstr "S'inscrire"
-
-#: .\calc\templates\calc\base.html:99 .\calc\templates\calc\terms.html:5
-#: .\calc\templates\calc\terms.html:11
-msgid "Terms and Conditions"
-msgstr "Termes et conditions"
-
-#: .\calc\templates\calc\base.html:102
-msgid "Privacy Policy"
-msgstr "Politique de confidentialité"
-
-#: .\calc\templates\calc\calculation_form.html:7
-#: .\calc\templates\calc\detail.html:9
 msgid "Calculation"
 msgstr "Calcul"
 
-#: .\calc\templates\calc\deceased_confirm_delete.html:6
-#: .\calc\templates\calc\heir_confirm_delete.html:6
 msgid "Delete"
 msgstr "Supprimer"
 
-#: .\calc\templates\calc\deceased_confirm_delete.html:19
-#: .\calc\templates\calc\heir_confirm_delete.html:19
-msgid "Are you sure you want to delete"
-msgstr "Etes-vous sûr que vous voulez supprimer"
-
-#: .\calc\templates\calc\calculation_confirm_delete.html:21
 msgid "Cancel"
 msgstr "Annuler"
 
-#: .\calc\templates\calc\deceased_confirm_delete.html:19
-msgid "All heirs will be deleted"
-msgstr "Tous les héritiers seront supprimés"
-
-#: .\calc\templates\calc\deceased_form.html:7
-#: .\calc\templates\calc\detail.html:29 .\calc\templates\calc\detail.html:239
 msgid "Deceased"
 msgstr "Décédé"
 
-#: .\calc\templates\calc\detail.html:17
-msgid "Calculation name:"
-msgstr "Nom du calcul:"
-
-#: .\calc\templates\calc\detail.html:55
-msgid "Deceased name:"
-msgstr "Nom décédé:"
-
-#: .\calc\templates\calc\detail.html:56
-msgid "Deceased estate:"
-msgstr "Succession décédée:"
-
-#: .\calc\templates\calc\detail.html:61
 msgid "Mother"
 msgstr "Mère"
 
-#: .\calc\templates\calc\detail.html:63
 msgid " Mother"
 msgstr " Mère"
 
-#: .\calc\templates\calc\detail.html:68
 msgid "Father"
 msgstr "Père"
 
-#: .\calc\templates\calc\detail.html:70
 msgid " Father"
 msgstr " Père"
 
-#: .\calc\templates\calc\detail.html:75
 msgid "Wife"
 msgstr "Femme"
 
-#: .\calc\templates\calc\detail.html:77
 msgid " Wife"
 msgstr " Femme"
 
-#: .\calc\templates\calc\detail.html:82
 msgid "Husband"
 msgstr "Mari"
 
-#: .\calc\templates\calc\detail.html:84
 msgid " Husband"
 msgstr " Mari"
 
-#: .\calc\templates\calc\detail.html:88
 msgid "Daughter"
 msgstr "Fille"
 
-#: .\calc\templates\calc\detail.html:90
 msgid " Daughter"
 msgstr " Fille"
 
-#: .\calc\templates\calc\detail.html:93
 msgid "Son"
 msgstr "Fils"
 
-#: .\calc\templates\calc\detail.html:95
 msgid " Son"
 msgstr " Fils"
 
-#: .\calc\templates\calc\detail.html:101
 msgid " more"
 msgstr " plus"
 
-#: .\calc\templates\calc\detail.html:108
 msgid "Brother"
 msgstr "Frère"
 
-#: .\calc\templates\calc\detail.html:110
 msgid " Brother"
 msgstr " Frère"
 
-#: .\calc\templates\calc\detail.html:115
 msgid "Sister"
 msgstr "Sœur"
 
-#: .\calc\templates\calc\detail.html:117
 msgid " Sister"
 msgstr " Sœur"
 
-#: .\calc\templates\calc\detail.html:123
 msgid "GrandFather"
 msgstr "Grand-père"
 
-#: .\calc\templates\calc\detail.html:125
 msgid " Grandfather"
 msgstr " Grand-père"
 
-#: .\calc\templates\calc\detail.html:131
 msgid "GrandMother"
 msgstr "Grand-mère"
 
-#: .\calc\templates\calc\detail.html:133
 msgid " Grandmother"
 msgstr " Grand-mère"
 
-#: .\calc\templates\calc\detail.html:140
 msgid "SonOfSon"
 msgstr "Fils de fils"
 
-#: .\calc\templates\calc\detail.html:142
-msgid " Son of son"
-msgstr " Fils de fils"
-
-#: .\calc\templates\calc\detail.html:149
 msgid "DaughterOfSon"
 msgstr "Fille de fils"
 
-#: .\calc\templates\calc\detail.html:151
-msgid " Daughter of son"
-msgstr " Fille de fils"
-
-#: .\calc\templates\calc\detail.html:157
 msgid "PaternalSister"
 msgstr "Soeur paternelle"
 
-#: .\calc\templates\calc\detail.html:159
-msgid " Paternal sister"
-msgstr " Sœur paternelle"
-
-#: .\calc\templates\calc\detail.html:165
 msgid "PaternalBrother"
 msgstr "Frère paternel"
 
-#: .\calc\templates\calc\detail.html:167
-msgid " Paternal brother"
-msgstr " Frère paternel"
-
-#: .\calc\templates\calc\detail.html:173
 msgid "MaternalSister"
 msgstr "Soeur maternelle"
 
-#: .\calc\templates\calc\detail.html:175
-msgid " Maternal sister"
-msgstr " Sœur maternelle"
-
-#: .\calc\templates\calc\detail.html:181
 msgid "MaternalBrother"
 msgstr "Frère maternel"
 
-#: .\calc\templates\calc\detail.html:183
-msgid " Maternal brother"
-msgstr " Frère maternel"
-
-#: .\calc\templates\calc\detail.html:189
 msgid "SonOfBrother"
 msgstr "Fils de frère"
 
-#: .\calc\templates\calc\detail.html:191
-msgid " Son of brother"
-msgstr " Fils de frère"
-
-#: .\calc\templates\calc\detail.html:198
 msgid "SonOfPaternalBrother"
 msgstr "Fils du frère paternel"
 
-#: .\calc\templates\calc\detail.html:200
-msgid " Son of paternal brother"
-msgstr " Fils de frère paternel"
-
-#: .\calc\templates\calc\detail.html:206
 msgid "Uncle"
 msgstr "Oncle"
 
-#: .\calc\templates\calc\detail.html:208
 msgid " Uncle"
 msgstr " Oncle"
 
-#: .\calc\templates\calc\detail.html:214
 msgid "PaternalUncle"
 msgstr "Oncle paternel"
 
-#: .\calc\templates\calc\detail.html:216
-msgid " Paternal uncle"
-msgstr " Oncle paternel"
-
-#: .\calc\templates\calc\detail.html:222
 msgid "SonOfUncle"
 msgstr "Fils d'oncle"
 
-#: .\calc\templates\calc\detail.html:224
-msgid " Son of uncle"
-msgstr " Fils d'oncle"
-
-#: .\calc\templates\calc\detail.html:230
 msgid "SonOfPaternalUncle"
 msgstr "Fils de l'oncle paternel"
 
-#: .\calc\templates\calc\detail.html:232
-msgid " Son of paternal uncle"
-msgstr " Fils de l'oncle paternel"
-
-#: .\calc\templates\calc\detail.html:239
-msgid "Add Deceased"
-msgstr "Ajouter décédé"
-
-#: .\calc\templates\calc\detail.html:246
-#: .\calc\templates\calc\new_results.html:20
-#: .\calc\templates\calc\results.html:19
 msgid "Relation"
 msgstr "Relation"
 
-#: .\calc\templates\calc\detail.html:247
-#: .\calc\templates\calc\new_results.html:18
-#: .\calc\templates\calc\results.html:17
 msgid "Name"
 msgstr "Nom"
 
-#: .\calc\templates\calc\detail.html:279 .\calc\templates\calc\detail.html:323
 msgid "Add"
 msgstr "Ajouter"
 
-#: .\calc\templates\calc\detail.html:283
-msgid "First Name:"
-msgstr "Prénom:"
-
-#: .\calc\templates\calc\detail.html:287
-msgid "Last Name:"
-msgstr "Nom de famille:"
-
-#: .\calc\templates\calc\detail.html:291
-msgid "Sex:"
-msgstr "Sexe:"
-
-#: .\calc\templates\calc\detail.html:293
 msgid "Male"
 msgstr "Mâle"
 
-#: .\calc\templates\calc\detail.html:294
 msgid "Female"
 msgstr "Femelle"
 
-#: .\calc\templates\calc\detail.html:298
 msgid "Estate:"
 msgstr "L'héritage:"
 
-#: .\calc\templates\calc\detail.html:303
 msgid "Mother:"
 msgstr "La mère:"
 
-#: .\calc\templates\calc\detail.html:306
-msgid "--- Select Mother ---"
-msgstr "--- Sélectionnez la mère ---"
-
-#: .\calc\templates\calc\detail.html:322
-msgid "Close"
-msgstr "Fermer"
-
-#: .\calc\templates\calc\error.html:5
 msgid "error"
 msgstr "erreur"
 
-#: .\calc\templates\calc\heir_form.html:7
 msgid "Heir"
 msgstr "Héritier"
 
-#: .\calc\templates\calc\home.html:20
+#: .\calc\templates\404.html:7
 msgid "Mawareeth"
 msgstr "Mawareeth"
 
-#: .\calc\templates\calc\home.html:21
 msgid "Distribution of wealth according to the principles of Islam"
 msgstr "Répartition des richesses selon les principes de l'islam"
 
-#: .\calc\templates\calc\home.html:28
 msgid "Get reliable and simple results for your calculations"
 msgstr "Obtenez des résultats fiables et simples pour vos calculs"
 
-#: .\calc\templates\calc\home.html:34
 msgid "Easy and Simple"
 msgstr "Facile et simple"
 
-#: .\calc\templates\calc\home.html:35
 msgid "New imporved and interactive user interface"
 msgstr "Nouvelle interface utilisateur améliorée et interactive"
 
-#: .\calc\templates\calc\home.html:54
 msgid "Welcome to Mawareeth"
 msgstr "Bienvenue dans Mawareeth"
 
-#: .\calc\templates\calc\home.html:55
 msgid ""
 "Get started now with our new interface and improved inheritance calculation "
 "algorithms."
 msgstr ""
-"Commencez dès maintenant avec notre nouvelle interface et des algorithmes de "
-"calcul d'héritage améliorés."
+"Commencez dès maintenant avec notre nouvelle interface et des algorithmes de"
+" calcul d'héritage améliorés."
 
-#: .\calc\templates\calc\home.html:57
 msgid "for free or"
 msgstr "gratuitement ou"
 
-#: .\calc\templates\calc\home.html:61
 msgid "if you are an exiting user."
 msgstr "si vous êtes un utilisateur existant."
 
-#: .\calc\templates\calc\index.html:16
-msgid "Create new calculation"
-msgstr "Créer un nouveau calcul"
-
-#: .\calc\templates\calc\index.html:20
-msgid "Name your Calculation"
-msgstr "Nommez votre calcul"
-
-#: .\calc\templates\calc\index.html:21
-msgid "Calculation name"
-msgstr "Nom du calcul"
-
-#: .\calc\templates\calc\index.html:23
-msgid "Submit and continue"
-msgstr "Soumettre et continuer"
-
-#: .\calc\templates\calc\index.html:24
-msgid "Save and add another"
-msgstr "Enregistrer et ajouter un autre"
-
-#: .\calc\templates\calc\new_results.html:8
-#: .\calc\templates\calc\new_results.html:14
-#: .\calc\templates\calc\results.html:8
 msgid "Result"
 msgstr "Résultat"
 
-#: .\calc\templates\calc\new_results.html:19
-#: .\calc\templates\calc\results.html:18
 msgid "Quote"
 msgstr "Quotes-parts"
 
-#: .\calc\templates\calc\new_results.html:21
-#: .\calc\templates\calc\results.html:20
 msgid "Shares"
 msgstr "Parts"
 
-#: .\calc\templates\calc\new_results.html:23
-#: .\calc\templates\calc\results.html:22
 msgid "Excess"
 msgstr "Excès"
 
-#: .\calc\templates\calc\new_results.html:26
-#: .\calc\templates\calc\results.html:25
 msgid "Shortage"
 msgstr "Pénurie"
 
-#: .\calc\templates\calc\new_results.html:29
-#: .\calc\templates\calc\results.html:28
 msgid "Shortage calc"
 msgstr "Pénurie calc"
 
-#: .\calc\templates\calc\new_results.html:30
-#: .\calc\templates\calc\results.html:29
 msgid "Calc Union"
 msgstr "Calc Union"
 
-#: .\calc\templates\calc\new_results.html:33
-#: .\calc\templates\calc\results.html:32
 msgid "Correction"
 msgstr "Correction"
 
-#: .\calc\templates\calc\new_results.html:35
-#: .\calc\templates\calc\results.html:34
 msgid "Amount"
 msgstr "Montant"
 
-#: .\calc\templates\calc\new_results.html:63
-#: .\calc\templates\calc\new_results.html:105
-#: .\calc\templates\calc\results.html:88 .\calc\templates\calc\results.html:189
-#: .\calc\templates\calc\results.html:254
-#: .\calc\templates\calc\results.html:305
-#: .\calc\templates\calc\results.html:376
-#: .\calc\templates\calc\results.html:437
 msgid "asaba"
 msgstr "asaba"
 
-#: .\calc\templates\calc\new_results.html:67
-#: .\calc\templates\calc\results.html:315
-#: .\calc\templates\calc\results.html:383
-#: .\calc\templates\calc\results.html:441
 msgid "blocked"
 msgstr "bloqué"
 
-#: .\calc\templates\calc\privacy.html:5 .\calc\templates\calc\privacy.html:11
 msgid "Privacy Policy for Mawareeth"
 msgstr "Politique de confidentialité de Mawareeth"
 
-#: .\calc\templates\calc\privacy.html:13
 msgid ""
 "At Mawareeth.com, accessible from https://www.mawareeth.com/, one of our "
-"main priorities is the privacy of our visitors. This Privacy Policy document "
-"contains types of information that is collected and recorded by Mawareeth."
-"com and how we use it."
+"main priorities is the privacy of our visitors. This Privacy Policy document"
+" contains types of information that is collected and recorded by "
+"Mawareeth.com and how we use it."
 msgstr ""
 "Chez Mawareeth.com, accessible depuis https://www.mawareeth.com/, l'une de "
 "nos principales priorités est la confidentialité de nos visiteurs. Ce "
 "document de politique de confidentialité contient les types d'informations "
 "collectées et enregistrées par Mawareeth.com et comment nous les utilisons."
 
-#: .\calc\templates\calc\privacy.html:15
 msgid ""
 "If you have additional questions or require more information about our "
 "Privacy Policy, do not hesitate to contact us."
@@ -1167,24 +912,21 @@ msgstr ""
 "d'informations sur notre politique de confidentialité, n'hésitez pas à nous "
 "contacter."
 
-#: .\calc\templates\calc\privacy.html:17
 msgid ""
 "This Privacy Policy applies only to our online activities and is valid for "
-"visitors to our website with regards to the information that they shared and/"
-"or collect in Mawareeth.com. This policy is not applicable to any "
+"visitors to our website with regards to the information that they shared "
+"and/or collect in Mawareeth.com. This policy is not applicable to any "
 "information collected offline or via channels other than this website."
 msgstr ""
 "Cette politique de confidentialité s'applique uniquement à nos activités en "
-"ligne et est valable pour les visiteurs de notre site Web en ce qui concerne "
-"les informations qu'ils ont partagées et / ou collectées sur Mawareeth.com. "
-"Cette politique ne s'applique pas aux informations collectées hors ligne ou "
-"via des canaux autres que ce site Web."
+"ligne et est valable pour les visiteurs de notre site Web en ce qui concerne"
+" les informations qu'ils ont partagées et / ou collectées sur Mawareeth.com."
+" Cette politique ne s'applique pas aux informations collectées hors ligne ou"
+" via des canaux autres que ce site Web."
 
-#: .\calc\templates\calc\privacy.html:19
 msgid "Consent"
 msgstr "Consentement"
 
-#: .\calc\templates\calc\privacy.html:21
 msgid ""
 "By using our website, you hereby consent to our Privacy Policy and agree to "
 "its terms."
@@ -1192,80 +934,69 @@ msgstr ""
 "En utilisant notre site Web, vous acceptez par la présente notre politique "
 "de confidentialité et acceptez ses conditions."
 
-#: .\calc\templates\calc\privacy.html:23
 msgid "Information we collect"
 msgstr "Informations que nous collectons"
 
-#: .\calc\templates\calc\privacy.html:25
 msgid ""
 "The personal information that you are asked to provide, and the reasons why "
 "you are asked to provide it, will be made clear to you at the point we ask "
 "you to provide your personal information."
 msgstr ""
-"Les informations personnelles que vous êtes invité à fournir, et les raisons "
-"pour lesquelles vous êtes invité à les fournir, vous seront précisées au "
+"Les informations personnelles que vous êtes invité à fournir, et les raisons"
+" pour lesquelles vous êtes invité à les fournir, vous seront précisées au "
 "moment où nous vous demanderons de fournir vos informations personnelles."
 
-#: .\calc\templates\calc\privacy.html:26
 msgid ""
 "If you contact us directly, we may receive additional information about you "
 "such as your name, email address, phone number, the contents of the message "
-"and/or attachments you may send us, and any other information you may choose "
-"to provide."
+"and/or attachments you may send us, and any other information you may choose"
+" to provide."
 msgstr ""
 "Si vous nous contactez directement, nous pouvons recevoir des informations "
-"supplémentaires vous concernant, telles que votre nom, votre adresse e-mail, "
-"votre numéro de téléphone, le contenu du message et / ou des pièces jointes "
-"que vous pouvez nous envoyer, ainsi que toute autre information que vous "
+"supplémentaires vous concernant, telles que votre nom, votre adresse e-mail,"
+" votre numéro de téléphone, le contenu du message et / ou des pièces jointes"
+" que vous pouvez nous envoyer, ainsi que toute autre information que vous "
 "pourriez choisir de fournir."
 
-#: .\calc\templates\calc\privacy.html:27
 msgid ""
 "When you register for an Account, we may ask for your contact information, "
 "including items such as name, company name, address, email address, and "
 "telephone number."
 msgstr ""
 "Lorsque vous vous inscrivez pour un compte, nous pouvons vous demander vos "
-"coordonnées, y compris des éléments tels que le nom, le nom de l'entreprise, "
-"l'adresse, l'adresse e-mail et le numéro de téléphone."
+"coordonnées, y compris des éléments tels que le nom, le nom de l'entreprise,"
+" l'adresse, l'adresse e-mail et le numéro de téléphone."
 
-#: .\calc\templates\calc\privacy.html:29
 msgid "How we use your information"
 msgstr "Comment nous utilisons vos informations"
 
-#: .\calc\templates\calc\privacy.html:31
 msgid "We use the information we collect in various ways, including to:"
 msgstr ""
-"Nous utilisons les informations que nous collectons de différentes manières, "
-"notamment pour:"
+"Nous utilisons les informations que nous collectons de différentes manières,"
+" notamment pour:"
 
-#: .\calc\templates\calc\privacy.html:37
 msgid "Develop new products, services, features, and functionality"
 msgstr ""
 "Développer de nouveaux produits, services, caractéristiques et "
 "fonctionnalités"
 
-#: .\calc\templates\calc\privacy.html:39
 msgid "Send you emails"
 msgstr "Vous envoyer des courriels"
 
-#: .\calc\templates\calc\privacy.html:40
 msgid "Find and prevent fraud"
 msgstr "Trouver et prévenir la fraude"
 
-#: .\calc\templates\calc\privacy.html:43
 msgid "Log Files"
 msgstr "Fichiers journaux"
 
-#: .\calc\templates\calc\privacy.html:45
 msgid ""
 "Mawareeth.com follows a standard procedure of using log files. These files "
 "log visitors when they visit websites. All hosting companies do this and a "
 "part of hosting services' analytics. The information collected by log files "
 "include internet protocol (IP) addresses, browser type, Internet Service "
 "Provider (ISP), date and time stamp, referring/exit pages, and possibly the "
-"number of clicks. These are not linked to any information that is personally "
-"identifiable. The purpose of the information is for analyzing trends, "
+"number of clicks. These are not linked to any information that is personally"
+" identifiable. The purpose of the information is for analyzing trends, "
 "administering the site, tracking users' movement on the website, and "
 "gathering demographic information."
 msgstr ""
@@ -1277,18 +1008,16 @@ msgstr ""
 "de navigateur, le fournisseur d'accès Internet (FAI), la date et l'heure, "
 "les pages de renvoi / sortie et éventuellement le nombre de clics. Ceux-ci "
 "ne sont liés à aucune information personnellement identifiable. Le but de "
-"l'information est d'analyser les tendances, d'administrer le site, de suivre "
-"les mouvements des utilisateurs sur le site Web et de recueillir des "
+"l'information est d'analyser les tendances, d'administrer le site, de suivre"
+" les mouvements des utilisateurs sur le site Web et de recueillir des "
 "informations démographiques."
 
-#: .\calc\templates\calc\privacy.html:47
 msgid "Cookies and Web Beacons"
 msgstr "Cookies et balises Web"
 
-#: .\calc\templates\calc\privacy.html:49
 msgid ""
-"Like any other website, Mawareeth.com uses 'cookies'. These cookies are used "
-"to store information including visitors' preferences, and the pages on the "
+"Like any other website, Mawareeth.com uses 'cookies'. These cookies are used"
+" to store information including visitors' preferences, and the pages on the "
 "website that the visitor accessed or visited. The information is used to "
 "optimize the users' experience by customizing our web page content based on "
 "visitors' browser type and/or other information."
@@ -1300,19 +1029,15 @@ msgstr ""
 "utilisateurs en personnalisant le contenu de notre page Web en fonction du "
 "type de navigateur des visiteurs et / ou d'autres informations."
 
-#: .\calc\templates\calc\privacy.html:51
 msgid "For more general information on cookies, please read"
 msgstr "Pour plus d'informations générales sur les cookies, veuillez lire"
 
-#: .\calc\templates\calc\privacy.html:53
 msgid "What Are Cookies"
 msgstr "Que sont les cookies"
 
-#: .\calc\templates\calc\privacy.html:57
 msgid "Google DoubleClick DART Cookie"
 msgstr "Cookie Google DoubleClick DART"
 
-#: .\calc\templates\calc\privacy.html:59
 msgid ""
 "Google is one of a third-party vendor on our site. It also uses cookies, "
 "known as DART cookies, to serve ads to our site visitors based upon their "
@@ -1327,33 +1052,28 @@ msgstr ""
 "l'utilisation des cookies DART en visitant la politique de confidentialité "
 "du réseau de publicité et de contenu Google à l'URL suivante -"
 
-#: .\calc\templates\calc\privacy.html:63
 msgid "Our Advertising Partners"
 msgstr "Nos partenaires publicitaires"
 
-#: .\calc\templates\calc\privacy.html:65
 msgid ""
 "Some of advertisers on our site may use cookies and web beacons. Our "
 "advertising partners are listed below. Each of our advertising partners has "
-"their own Privacy Policy for their policies on user data. For easier access, "
-"we hyperlinked to their Privacy Policies below."
+"their own Privacy Policy for their policies on user data. For easier access,"
+" we hyperlinked to their Privacy Policies below."
 msgstr ""
 "Certains annonceurs de notre site peuvent utiliser des cookies et des "
-"balises Web. Nos partenaires publicitaires sont listés ci-dessous. Chacun de "
-"nos partenaires publicitaires a sa propre politique de confidentialité pour "
-"ses politiques sur les données des utilisateurs. Pour un accès plus facile, "
-"nous avons créé un lien hypertexte vers leurs politiques de confidentialité "
-"ci-dessous."
+"balises Web. Nos partenaires publicitaires sont listés ci-dessous. Chacun de"
+" nos partenaires publicitaires a sa propre politique de confidentialité pour"
+" ses politiques sur les données des utilisateurs. Pour un accès plus facile,"
+" nous avons créé un lien hypertexte vers leurs politiques de confidentialité"
+" ci-dessous."
 
-#: .\calc\templates\calc\privacy.html:69
 msgid "Google"
 msgstr "Google"
 
-#: .\calc\templates\calc\privacy.html:74
 msgid "Advertising Partners Privacy Policies"
 msgstr "Partenaires publicitaires Politiques de confidentialité"
 
-#: .\calc\templates\calc\privacy.html:76
 msgid ""
 "You may consult this list to find the Privacy Policy for each of the "
 "advertising partners of Mawareeth.com."
@@ -1361,7 +1081,6 @@ msgstr ""
 "Vous pouvez consulter cette liste pour trouver la politique de "
 "confidentialité de chacun des partenaires publicitaires de Mawareeth.com."
 
-#: .\calc\templates\calc\privacy.html:78
 msgid ""
 "Third-party ad servers or ad networks uses technologies like cookies, "
 "JavaScript, or Web Beacons that are used in their respective advertisements "
@@ -1380,36 +1099,32 @@ msgstr ""
 "publicitaires et / ou pour personnaliser le contenu publicitaire que vous "
 "voyez sur les sites Web que vous visitez."
 
-#: .\calc\templates\calc\privacy.html:80
 msgid ""
 "Note that Mawareeth.com has no access to or control over these cookies that "
 "are used by third-party advertisers."
 msgstr ""
-"Notez que Mawareeth.com n'a aucun accès ni contrôle sur ces cookies qui sont "
-"utilisés par des annonceurs tiers."
+"Notez que Mawareeth.com n'a aucun accès ni contrôle sur ces cookies qui sont"
+" utilisés par des annonceurs tiers."
 
-#: .\calc\templates\calc\privacy.html:82
 msgid "Third Party Privacy Policies"
 msgstr "Politiques de confidentialité des tiers"
 
-#: .\calc\templates\calc\privacy.html:84
 msgid ""
 "Mawareeth.com's Privacy Policy does not apply to other advertisers or "
 "websites. Thus, we are advising you to consult the respective Privacy "
 "Policies of these third-party ad servers for more detailed information. It "
-"may include their practices and instructions about how to opt-out of certain "
-"options. You may find a complete list of these Privacy Policies and their "
+"may include their practices and instructions about how to opt-out of certain"
+" options. You may find a complete list of these Privacy Policies and their "
 "links here: Privacy Policy Links."
 msgstr ""
 "La politique de confidentialité de Mawareeth.com ne s'applique pas aux "
 "autres annonceurs ou sites Web. Ainsi, nous vous conseillons de consulter "
 "les politiques de confidentialité respectives de ces serveurs publicitaires "
-"tiers pour des informations plus détaillées. Il peut inclure leurs pratiques "
-"et instructions sur la façon de désactiver certaines options. Vous pouvez "
+"tiers pour des informations plus détaillées. Il peut inclure leurs pratiques"
+" et instructions sur la façon de désactiver certaines options. Vous pouvez "
 "trouver une liste complète de ces politiques de confidentialité et leurs "
 "liens ici: Liens de politique de confidentialité."
 
-#: .\calc\templates\calc\privacy.html:86
 msgid ""
 "You can choose to disable cookies through your individual browser options. "
 "To know more detailed information about cookie management with specific web "
@@ -1421,20 +1136,17 @@ msgstr ""
 "gestion des cookies avec des navigateurs Web spécifiques, vous pouvez les "
 "trouver sur les sites Web respectifs des navigateurs. Que sont les cookies?"
 
-#: .\calc\templates\calc\privacy.html:88
 msgid "CCPA Privacy Rights (Do Not Sell My Personal Information)"
 msgstr ""
 "Droits de confidentialité de l'ACCP (ne vendez pas mes renseignements "
 "personnels)"
 
-#: .\calc\templates\calc\privacy.html:90
 msgid ""
 "Under the CCPA, among other rights, California consumers have the right to:"
 msgstr ""
-"En vertu de la CCPA, entre autres droits, les consommateurs californiens ont "
-"le droit de:"
+"En vertu de la CCPA, entre autres droits, les consommateurs californiens ont"
+" le droit de:"
 
-#: .\calc\templates\calc\privacy.html:91
 msgid ""
 "Request that a business that collects a consumer's personal data disclose "
 "the categories and specific pieces of personal data that a business has "
@@ -1444,7 +1156,6 @@ msgstr ""
 "consommateur de divulguer les catégories et éléments spécifiques de données "
 "personnelles qu'une entreprise a collectés sur les consommateurs."
 
-#: .\calc\templates\calc\privacy.html:92
 msgid ""
 "Request that a business delete any personal data about the consumer that a "
 "business has collected."
@@ -1452,7 +1163,6 @@ msgstr ""
 "Demander qu'une entreprise supprime toutes les données personnelles sur le "
 "consommateur qu'une entreprise a collectées."
 
-#: .\calc\templates\calc\privacy.html:93
 msgid ""
 "Request that a business that sells a consumer's personal data, not sell the "
 "consumer's personal data."
@@ -1460,7 +1170,6 @@ msgstr ""
 "Demander à une entreprise qui vend les données personnelles d'un "
 "consommateur de ne pas vendre les données personnelles du consommateur."
 
-#: .\calc\templates\calc\privacy.html:94 .\calc\templates\calc\privacy.html:105
 msgid ""
 "If you make a request, we have one month to respond to you. If you would "
 "like to exercise any of these rights, please contact us."
@@ -1468,20 +1177,17 @@ msgstr ""
 "Si vous faites une demande, nous avons un mois pour vous répondre. Si vous "
 "souhaitez exercer l'un de ces droits, veuillez nous contacter."
 
-#: .\calc\templates\calc\privacy.html:96
 msgid "GDPR Data Protection Rights"
 msgstr "Droits de protection des données GDPR"
 
-#: .\calc\templates\calc\privacy.html:98
 msgid ""
 "We would like to make sure you are fully aware of all of your data "
 "protection rights. Every user is entitled to the following:"
 msgstr ""
 "Nous souhaitons nous assurer que vous êtes pleinement conscient de tous vos "
-"droits en matière de protection des données. Chaque utilisateur a droit à ce "
-"qui suit:"
+"droits en matière de protection des données. Chaque utilisateur a droit à ce"
+" qui suit:"
 
-#: .\calc\templates\calc\privacy.html:99
 msgid ""
 "The right to access – You have the right to request copies of your personal "
 "data. We may charge you a small fee for this service."
@@ -1489,18 +1195,16 @@ msgstr ""
 "Le droit d'accès - Vous avez le droit de demander des copies de vos données "
 "personnelles. Nous pouvons vous facturer une somme modique pour ce service."
 
-#: .\calc\templates\calc\privacy.html:100
 msgid ""
 "The right to rectification – You have the right to request that we correct "
 "any information you believe is inaccurate. You also have the right to "
 "request that we complete the information you believe is incomplete."
 msgstr ""
 "Le droit de rectification - Vous avez le droit de demander que nous "
-"corrigions toute information que vous jugez inexacte. Vous avez également le "
-"droit de demander que nous complétions les informations que vous jugez "
+"corrigions toute information que vous jugez inexacte. Vous avez également le"
+" droit de demander que nous complétions les informations que vous jugez "
 "incomplètes."
 
-#: .\calc\templates\calc\privacy.html:101
 msgid ""
 "The right to erasure – You have the right to request that we erase your "
 "personal data, under certain conditions."
@@ -1508,7 +1212,6 @@ msgstr ""
 "Le droit à l'effacement - Vous avez le droit de demander que nous effacions "
 "vos données personnelles, sous certaines conditions."
 
-#: .\calc\templates\calc\privacy.html:102
 msgid ""
 "The right to restrict processing – You have the right to request that we "
 "restrict the processing of your personal data, under certain conditions."
@@ -1517,7 +1220,6 @@ msgstr ""
 "de restreindre le traitement de vos données personnelles, sous certaines "
 "conditions."
 
-#: .\calc\templates\calc\privacy.html:103
 msgid ""
 "The right to object to processing – You have the right to object to our "
 "processing of your personal data, under certain conditions."
@@ -1525,7 +1227,6 @@ msgstr ""
 "Le droit de vous opposer au traitement - Vous avez le droit de vous opposer "
 "à notre traitement de vos données personnelles, sous certaines conditions."
 
-#: .\calc\templates\calc\privacy.html:104
 msgid ""
 "The right to data portability – You have the right to request that we "
 "transfer the data that we have collected to another organization, or "
@@ -1535,81 +1236,73 @@ msgstr ""
 "nous transférions les données que nous avons collectées à une autre "
 "organisation, ou directement à vous, sous certaines conditions."
 
-#: .\calc\templates\calc\privacy.html:107
 msgid "Children's Information"
 msgstr "Information pour les enfants"
 
-#: .\calc\templates\calc\privacy.html:109
 msgid ""
 "Another part of our priority is adding protection for children while using "
-"the internet. We encourage parents and guardians to observe, participate in, "
-"and/or monitor and guide their online activity."
+"the internet. We encourage parents and guardians to observe, participate in,"
+" and/or monitor and guide their online activity."
 msgstr ""
 "Une autre partie de notre priorité consiste à ajouter une protection pour "
 "les enfants lors de l'utilisation d'Internet. Nous encourageons les parents "
 "et les tuteurs à observer, participer et / ou surveiller et guider leur "
 "activité en ligne."
 
-#: .\calc\templates\calc\privacy.html:111
 msgid ""
 "Mawareeth.com does not knowingly collect any Personal Identifiable "
 "Information from children under the age of 13. If you think that your child "
 "provided this kind of information on our website, we strongly encourage you "
-"to contact us immediately and we will do our best efforts to promptly remove "
-"such information from our records."
+"to contact us immediately and we will do our best efforts to promptly remove"
+" such information from our records."
 msgstr ""
 "Mawareeth.com ne collecte sciemment aucune information personnelle "
-"identifiable d'enfants de moins de 13 ans. Si vous pensez que votre enfant a "
-"fourni ce type d'informations sur notre site Web, nous vous encourageons "
+"identifiable d'enfants de moins de 13 ans. Si vous pensez que votre enfant a"
+" fourni ce type d'informations sur notre site Web, nous vous encourageons "
 "fortement à nous contacter immédiatement et nous ferons de notre mieux pour "
 "supprimer rapidement ces informations de nos dossiers."
 
-#: .\calc\templates\calc\terms.html:13
 msgid "Welcome to Mawareeth.com!"
 msgstr "Bienvenue sur Mawareeth.com!"
 
-#: .\calc\templates\calc\terms.html:15
 msgid ""
 "These terms and conditions outline the rules and regulations for the use of "
 "Mawareeth's Website, located at https://www.mawareeth.com/."
 msgstr ""
 "Ces termes et conditions décrivent les règles et réglementations pour "
-"l'utilisation du site Web de Mawareeth, situé à https://www.mawareeth."
-"com/."
+"l'utilisation du site Web de Mawareeth, situé à https://www.mawareeth.com/."
 
-#: .\calc\templates\calc\terms.html:17
 msgid ""
 "By accessing this website we assume you accept these terms and conditions. "
 "Do not continue to use Mawareeth.com if you do not agree to take all of the "
 "terms and conditions stated on this page."
 msgstr ""
 "En accédant à ce site Web, nous supposons que vous acceptez ces termes et "
-"conditions. Ne continuez pas à utiliser Mawareeth.com si vous n'acceptez pas "
-"de respecter toutes les conditions générales énoncées sur cette page."
+"conditions. Ne continuez pas à utiliser Mawareeth.com si vous n'acceptez pas"
+" de respecter toutes les conditions générales énoncées sur cette page."
 
-#: .\calc\templates\calc\terms.html:19
 msgid ""
 "The following terminology applies to these Terms and Conditions, Privacy "
 "Statement and Disclaimer Notice and all Agreements: \"Client\", \"You\" and "
 "\"Your\" refers to you, the person log on this website and compliant to the "
-"Company’s terms and conditions. \"The Company\", \"Ourselves\", \"We\", \"Our"
-"\" and \"Us\", refers to our Company. \"Party\", \"Parties\", or \"Us\", "
-"refers to both the Client and ourselves. All terms refer to the offer, "
-"acceptance and consideration of payment necessary to undertake the process "
-"of our assistance to the Client in the most appropriate manner for the "
-"express purpose of meeting the Client’s needs in respect of provision of the "
-"Company’s stated services, in accordance with and subject to, prevailing law "
-"of Netherlands. Any use of the above terminology or other words in the "
-"singular, plural, capitalization and/or he/she or they, are taken as "
-"interchangeable and therefore as referring to same."
+"Company’s terms and conditions. \"The Company\", \"Ourselves\", \"We\", "
+"\"Our\" and \"Us\", refers to our Company. \"Party\", \"Parties\", or "
+"\"Us\", refers to both the Client and ourselves. All terms refer to the "
+"offer, acceptance and consideration of payment necessary to undertake the "
+"process of our assistance to the Client in the most appropriate manner for "
+"the express purpose of meeting the Client’s needs in respect of provision of"
+" the Company’s stated services, in accordance with and subject to, "
+"prevailing law of Netherlands. Any use of the above terminology or other "
+"words in the singular, plural, capitalization and/or he/she or they, are "
+"taken as interchangeable and therefore as referring to same."
 msgstr ""
-"La terminologie suivante s'applique aux présentes conditions générales, à la "
-"déclaration de confidentialité et à la clause de non-responsabilité et à "
+"La terminologie suivante s'applique aux présentes conditions générales, à la"
+" déclaration de confidentialité et à la clause de non-responsabilité et à "
 "tous les accords: «client», «vous» et «votre» font référence à vous, la "
 "personne connectée sur ce site Web et conforme aux conditions générales de "
 "la société. «La société», «nous-mêmes», «nous», «notre» et «nous» fait "
-"référence à notre société. «Partie», «Parties» ou «Nous» fait référence à la "
-"fois au Client et à nous-mêmes. Tous les termes se réfèrent à l'offre, "
+"référence à notre société. «Partie», «Parties» ou «Nous» fait référence à la"
+" fois au Client et à nous-mêmes. Tous les termes se réfèrent à l'offre, "
 "l'acceptation et la considération du paiement nécessaires pour entreprendre "
 "le processus de notre assistance au Client de la manière la plus appropriée "
 "dans le but exprès de répondre aux besoins du Client en ce qui concerne la "
@@ -1619,11 +1312,9 @@ msgstr ""
 "ou elles, sont considérés comme interchangeables et donc comme faisant "
 "référence à ceux-ci."
 
-#: .\calc\templates\calc\terms.html:21
 msgid "Cookies"
 msgstr "Cookies"
 
-#: .\calc\templates\calc\terms.html:23
 msgid ""
 "We employ the use of cookies. By accessing Mawareeth.com, you agreed to use "
 "cookies in agreement with the Mawareeth's Privacy Policy."
@@ -1632,7 +1323,6 @@ msgstr ""
 "d'utiliser des cookies en accord avec la politique de confidentialité de "
 "Mawareeth."
 
-#: .\calc\templates\calc\terms.html:25
 msgid ""
 "Most interactive websites use cookies to let us retrieve the user’s details "
 "for each visit. Cookies are used by our website to enable the functionality "
@@ -1641,22 +1331,20 @@ msgid ""
 msgstr ""
 "La plupart des sites Web interactifs utilisent des cookies pour nous "
 "permettre de récupérer les détails de l'utilisateur pour chaque visite. Les "
-"cookies sont utilisés par notre site Web pour permettre la fonctionnalité de "
-"certaines zones afin de faciliter la navigation des personnes sur notre site "
-"Web. Certains de nos partenaires affiliés / publicitaires peuvent également "
-"utiliser des cookies."
+"cookies sont utilisés par notre site Web pour permettre la fonctionnalité de"
+" certaines zones afin de faciliter la navigation des personnes sur notre "
+"site Web. Certains de nos partenaires affiliés / publicitaires peuvent "
+"également utiliser des cookies."
 
-#: .\calc\templates\calc\terms.html:27
 msgid "License"
 msgstr "Licence"
 
-#: .\calc\templates\calc\terms.html:29
 msgid ""
-"Unless otherwise stated, Mawareeth and/or its licensors own the "
-"intellectual property rights for all material on Mawareeth.com. All "
-"intellectual property rights are reserved. You may access this from "
-"Mawareeth.com for your own personal use subjected to restrictions set in "
-"these terms and conditions."
+"Unless otherwise stated, Mawareeth and/or its licensors own the intellectual"
+" property rights for all material on Mawareeth.com. All intellectual "
+"property rights are reserved. You may access this from Mawareeth.com for "
+"your own personal use subjected to restrictions set in these terms and "
+"conditions."
 msgstr ""
 "Sauf indication contraire, Mawareeth et / ou ses concédants de licence "
 "détiennent les droits de propriété intellectuelle pour tout le matériel sur "
@@ -1664,55 +1352,47 @@ msgstr ""
 "Vous pouvez y accéder à partir de Mawareeth.com pour votre usage personnel "
 "soumis aux restrictions définies dans ces termes et conditions."
 
-#: .\calc\templates\calc\terms.html:31
 msgid "You must not:"
 msgstr "Vous ne devez pas:"
 
-#: .\calc\templates\calc\terms.html:33
 msgid "Republish material from Mawareeth.com"
 msgstr "Republier le matériel de Mawareeth.com"
 
-#: .\calc\templates\calc\terms.html:34
 msgid "Sell, rent or sub-license material from Mawareeth.com"
 msgstr "Vendre, louer ou sous-licencier du matériel de Mawareeth.com"
 
-#: .\calc\templates\calc\terms.html:35
 msgid "Reproduce, duplicate or copy material from Mawareeth.com"
 msgstr "Reproduire, dupliquer ou copier du matériel à partir de Mawareeth.com"
 
-#: .\calc\templates\calc\terms.html:36
 msgid "Redistribute content from Mawareeth.com"
 msgstr "Redistribuer le contenu de Mawareeth.com"
 
-#: .\calc\templates\calc\terms.html:39
 msgid "This Agreement shall begin on the date hereof."
 msgstr "Le présent accord prend effet à la date des présentes."
 
-#: .\calc\templates\calc\terms.html:41
 msgid ""
 "Parts of this website offer an opportunity for users to post and exchange "
-"opinions and information in certain areas of the website. Mawareeth does "
-"not filter, edit, publish or review Comments prior to their presence on the "
+"opinions and information in certain areas of the website. Mawareeth does not"
+" filter, edit, publish or review Comments prior to their presence on the "
 "website. Comments do not reflect the views and opinions of Mawareeth,its "
 "agents and/or affiliates. Comments reflect the views and opinions of the "
 "person who post their views and opinions. To the extent permitted by "
-"applicable laws, Mawareeth shall not be liable for the Comments or for "
-"any liability, damages or expenses caused and/or suffered as a result of any "
-"use of and/or posting of and/or appearance of the Comments on this website."
+"applicable laws, Mawareeth shall not be liable for the Comments or for any "
+"liability, damages or expenses caused and/or suffered as a result of any use"
+" of and/or posting of and/or appearance of the Comments on this website."
 msgstr ""
 "Certaines parties de ce site Web offrent aux utilisateurs la possibilité de "
 "publier et d'échanger des opinions et des informations dans certaines zones "
-"du site Web. Mawareeth ne filtre pas, ne modifie pas, ne publie pas et "
-"ne révise pas les commentaires avant leur présence sur le site Web. Les "
+"du site Web. Mawareeth ne filtre pas, ne modifie pas, ne publie pas et ne "
+"révise pas les commentaires avant leur présence sur le site Web. Les "
 "commentaires ne reflètent pas les vues et opinions de Mawareeth, de ses "
 "agents et / ou affiliés. Les commentaires reflètent les points de vue et "
 "opinions de la personne qui publie leurs points de vue et opinions. Dans la "
-"mesure permise par les lois applicables, Mawareeth ne sera pas "
-"responsable des Commentaires ou de toute responsabilité, dommages ou "
-"dépenses causés et / ou subis du fait de toute utilisation et / ou "
-"publication et / ou apparition des Commentaires sur ce site."
+"mesure permise par les lois applicables, Mawareeth ne sera pas responsable "
+"des Commentaires ou de toute responsabilité, dommages ou dépenses causés et "
+"/ ou subis du fait de toute utilisation et / ou publication et / ou "
+"apparition des Commentaires sur ce site."
 
-#: .\calc\templates\calc\terms.html:43
 msgid ""
 "Mawareeth reserves the right to monitor all Comments and to remove any "
 "Comments which can be considered inappropriate, offensive or causes breach "
@@ -1722,11 +1402,9 @@ msgstr ""
 "supprimer tout commentaire pouvant être considéré comme inapproprié, "
 "offensant ou entraînant une violation des présentes conditions générales."
 
-#: .\calc\templates\calc\terms.html:45
 msgid "You warrant and represent that:"
 msgstr "Vous garantissez et déclarez que:"
 
-#: .\calc\templates\calc\terms.html:48
 msgid ""
 "You are entitled to post the Comments on our website and have all necessary "
 "licenses and consents to do so;"
@@ -1734,7 +1412,6 @@ msgstr ""
 "Vous êtes autorisé à publier les commentaires sur notre site Web et à "
 "disposer de toutes les licences et autorisations nécessaires pour le faire;"
 
-#: .\calc\templates\calc\terms.html:49
 msgid ""
 "The Comments do not invade any intellectual property right, including "
 "without limitation copyright, patent or trademark of any third party;"
@@ -1743,16 +1420,14 @@ msgstr ""
 "compris, sans limitation, le droit d'auteur, le brevet ou la marque d'un "
 "tiers;"
 
-#: .\calc\templates\calc\terms.html:50
 msgid ""
-"The Comments do not contain any defamatory, libelous, offensive, indecent or "
-"otherwise unlawful material which is an invasion of privacy"
+"The Comments do not contain any defamatory, libelous, offensive, indecent or"
+" otherwise unlawful material which is an invasion of privacy"
 msgstr ""
 "Les commentaires ne contiennent aucun élément diffamatoire, calomnieux, "
 "offensant, indécent ou autrement illégal constituant une atteinte à la vie "
 "privée"
 
-#: .\calc\templates\calc\terms.html:51
 msgid ""
 "The Comments will not be used to solicit or promote business or custom or "
 "present commercial activities or unlawful activity."
@@ -1761,22 +1436,19 @@ msgstr ""
 "activités commerciales ou personnalisées ou présenter des activités "
 "commerciales ou des activités illégales."
 
-#: .\calc\templates\calc\terms.html:54
 msgid ""
-"You hereby grant Mawareeth a non-exclusive license to use, reproduce, "
-"edit and authorize others to use, reproduce and edit any of your Comments in "
-"any and all forms, formats or media."
+"You hereby grant Mawareeth a non-exclusive license to use, reproduce, edit "
+"and authorize others to use, reproduce and edit any of your Comments in any "
+"and all forms, formats or media."
 msgstr ""
-"Par la présente, vous accordez à Mawareeth une licence non exclusive "
-"pour utiliser, reproduire, modifier et autoriser d'autres personnes à "
-"utiliser, reproduire et modifier n'importe lequel de vos commentaires sous "
-"toutes formes, formats ou supports."
+"Par la présente, vous accordez à Mawareeth une licence non exclusive pour "
+"utiliser, reproduire, modifier et autoriser d'autres personnes à utiliser, "
+"reproduire et modifier n'importe lequel de vos commentaires sous toutes "
+"formes, formats ou supports."
 
-#: .\calc\templates\calc\terms.html:56
 msgid "Hyperlinking to our Content"
 msgstr "Hyperlien vers notre contenu"
 
-#: .\calc\templates\calc\terms.html:58
 msgid ""
 "The following organizations may link to our Website without prior written "
 "approval:"
@@ -1784,28 +1456,23 @@ msgstr ""
 "Les organisations suivantes peuvent créer un lien vers notre site Web sans "
 "autorisation écrite préalable:"
 
-#: .\calc\templates\calc\terms.html:61
 msgid "Government agencies;"
 msgstr "Organismes gouvernementaux;"
 
-#: .\calc\templates\calc\terms.html:62
 msgid "Search engines;"
 msgstr "Moteurs de recherche;"
 
-#: .\calc\templates\calc\terms.html:63
 msgid "News organizations;"
 msgstr "Organismes de presse;"
 
-#: .\calc\templates\calc\terms.html:64
 msgid ""
 "Online directory distributors may link to our Website in the same manner as "
 "they hyperlink to the Websites of other listed businesses; and"
 msgstr ""
-"Les distributeurs d'annuaires en ligne peuvent créer un lien vers notre site "
-"Web de la même manière qu'ils établissent un lien hypertexte vers les sites "
-"Web d'autres entreprises répertoriées; et"
+"Les distributeurs d'annuaires en ligne peuvent créer un lien vers notre site"
+" Web de la même manière qu'ils établissent un lien hypertexte vers les sites"
+" Web d'autres entreprises répertoriées; et"
 
-#: .\calc\templates\calc\terms.html:65
 msgid ""
 "System wide Accredited Businesses except soliciting non-profit "
 "organizations, charity shopping malls, and charity fundraising groups which "
@@ -1816,7 +1483,6 @@ msgstr ""
 "bienfaisance et de groupes de collecte de fonds caritatifs qui ne peuvent "
 "pas créer de lien hypertexte vers notre site Web."
 
-#: .\calc\templates\calc\terms.html:68
 msgid ""
 "These organizations may link to our home page, to publications or to other "
 "Website information so long as the link: (a) is not in any way deceptive; "
@@ -1827,11 +1493,10 @@ msgstr ""
 "Ces organisations peuvent créer un lien vers notre page d'accueil, des "
 "publications ou d'autres informations du site Web tant que le lien: (a) "
 "n'est en aucun cas trompeur; (b) n'implique pas faussement le parrainage, "
-"l'approbation ou l'approbation de la partie de liaison et de ses produits "
-"et / ou services; et (c) s'inscrit dans le contexte du site de la partie de "
+"l'approbation ou l'approbation de la partie de liaison et de ses produits et"
+" / ou services; et (c) s'inscrit dans le contexte du site de la partie de "
 "liaison."
 
-#: .\calc\templates\calc\terms.html:70
 msgid ""
 "We may consider and approve other link requests from the following types of "
 "organizations:"
@@ -1839,54 +1504,45 @@ msgstr ""
 "Nous pouvons considérer et approuver d'autres demandes de liens des types "
 "d'organisations suivants:"
 
-#: .\calc\templates\calc\terms.html:73
 msgid "commonly-known consumer and/or business information sources;"
 msgstr ""
 "les sources d'information sur les consommateurs et / ou les entreprises "
 "connues;"
 
-#: .\calc\templates\calc\terms.html:74
 msgid "dot.com community sites;"
 msgstr "sites communautaires dot.com;"
 
-#: .\calc\templates\calc\terms.html:75
 msgid "associations or other groups representing charities;"
 msgstr ""
 "les associations ou autres groupes représentant des œuvres de bienfaisance;"
 
-#: .\calc\templates\calc\terms.html:76
 msgid "online directory distributors;"
 msgstr "distributeurs d'annuaires en ligne;"
 
-#: .\calc\templates\calc\terms.html:77
 msgid "internet portals;"
 msgstr "portails Internet;"
 
-#: .\calc\templates\calc\terms.html:78
 msgid "accounting, law and consulting firms; and"
 msgstr "cabinets comptables, juridiques et de conseil; et"
 
-#: .\calc\templates\calc\terms.html:79
 msgid "educational institutions and trade associations."
 msgstr "établissements d'enseignement et associations professionnelles."
 
-#: .\calc\templates\calc\terms.html:82
 msgid ""
 "We will approve link requests from these organizations if we decide that: "
 "(a) the link would not make us look unfavorably to ourselves or to our "
 "accredited businesses; (b) the organization does not have any negative "
 "records with us; (c) the benefit to us from the visibility of the hyperlink "
-"compensates the absence of Mawareeth; and (d) the link is in the context "
-"of general resource information."
+"compensates the absence of Mawareeth; and (d) the link is in the context of "
+"general resource information."
 msgstr ""
-"Nous approuverons les demandes de lien de ces organisations si nous décidons "
-"que: (a) le lien ne nous ferait pas nuire à nous-mêmes ou à nos entreprises "
-"accréditées; (b) l'organisation n'a aucun dossier négatif avec nous; (c) "
+"Nous approuverons les demandes de lien de ces organisations si nous décidons"
+" que: (a) le lien ne nous ferait pas nuire à nous-mêmes ou à nos entreprises"
+" accréditées; (b) l'organisation n'a aucun dossier négatif avec nous; (c) "
 "l'avantage pour nous de la visibilité de l'hyperlien compense l'absence de "
 "Mawareeth; et (d) le lien se situe dans le contexte des informations "
 "générales sur les ressources."
 
-#: .\calc\templates\calc\terms.html:84
 msgid ""
 "These organizations may link to our home page so long as the link: (a) is "
 "not in any way deceptive; (b) does not falsely imply sponsorship, "
@@ -1895,76 +1551,67 @@ msgid ""
 msgstr ""
 "Ces organisations peuvent créer un lien vers notre page d'accueil tant que "
 "le lien: (a) n'est en aucun cas trompeur; (b) n'implique pas faussement le "
-"parrainage, l'approbation ou l'approbation de la partie de liaison et de ses "
-"produits ou services; et (c) s'inscrit dans le contexte du site de la partie "
-"de liaison."
+"parrainage, l'approbation ou l'approbation de la partie de liaison et de ses"
+" produits ou services; et (c) s'inscrit dans le contexte du site de la "
+"partie de liaison."
 
-#: .\calc\templates\calc\terms.html:86
 msgid ""
 "If you are one of the organizations listed in paragraph 2 above and are "
-"interested in linking to our website, you must inform us by sending an e-"
-"mail to Mawareeth. Please include your name, your organization name, "
-"contact information as well as the URL of your site, a list of any URLs from "
-"which you intend to link to our Website, and a list of the URLs on our site "
-"to which you would like to link. Wait 2-3 weeks for a response."
+"interested in linking to our website, you must inform us by sending an "
+"e-mail to Mawareeth. Please include your name, your organization name, "
+"contact information as well as the URL of your site, a list of any URLs from"
+" which you intend to link to our Website, and a list of the URLs on our site"
+" to which you would like to link. Wait 2-3 weeks for a response."
 msgstr ""
 "Si vous êtes l'une des organisations énumérées au paragraphe 2 ci-dessus et "
 "que vous souhaitez créer un lien vers notre site Web, vous devez nous en "
-"informer en envoyant un e-mail à Mawareeth. Veuillez inclure votre nom, "
-"le nom de votre organisation, vos coordonnées ainsi que l'URL de votre site, "
+"informer en envoyant un e-mail à Mawareeth. Veuillez inclure votre nom, le "
+"nom de votre organisation, vos coordonnées ainsi que l'URL de votre site, "
 "une liste de toutes les URL à partir desquelles vous avez l'intention de "
 "créer un lien vers notre site Web, et une liste des URL sur notre site vers "
 "lesquelles vous souhaitez lien. Attendez 2-3 semaines pour une réponse."
 
-#: .\calc\templates\calc\terms.html:88
 msgid "Approved organizations may hyperlink to our Website as follows:"
 msgstr ""
 "Les organisations approuvées peuvent créer un lien hypertexte vers notre "
 "site Web comme suit:"
 
-#: .\calc\templates\calc\terms.html:91
 msgid "By use of our corporate name; or"
 msgstr "En utilisant notre raison sociale; ou"
 
-#: .\calc\templates\calc\terms.html:92
 msgid "By use of the uniform resource locator being linked to; or"
 msgstr "En utilisant le localisateur de ressources uniforme lié à; ou"
 
-#: .\calc\templates\calc\terms.html:93
 msgid ""
 "By use of any other description of our Website being linked to that makes "
 "sense within the context and format of content on the linking party’s site."
 msgstr ""
 "En utilisant toute autre description de notre site Web liée à qui a du sens "
-"dans le contexte et le format du contenu sur le site de la partie de liaison."
+"dans le contexte et le format du contenu sur le site de la partie de "
+"liaison."
 
-#: .\calc\templates\calc\terms.html:96
 msgid ""
 "No use of Mawareeth's logo or other artwork will be allowed for linking "
 "absent a trademark license agreement."
 msgstr ""
-"Aucune utilisation du logo de Mawareeth ou d'autres illustrations ne "
-"sera autorisée pour le lien en l'absence d'un accord de licence de marque."
+"Aucune utilisation du logo de Mawareeth ou d'autres illustrations ne sera "
+"autorisée pour le lien en l'absence d'un accord de licence de marque."
 
-#: .\calc\templates\calc\terms.html:98
 msgid "iFrames"
 msgstr "iFrames"
 
-#: .\calc\templates\calc\terms.html:100
 msgid ""
 "Without prior approval and written permission, you may not create frames "
 "around our Webpages that alter in any way the visual presentation or "
 "appearance of our Website."
 msgstr ""
-"Sans autorisation préalable et autorisation écrite, vous ne pouvez pas créer "
-"de cadres autour de nos pages Web qui altèrent de quelque manière que ce "
+"Sans autorisation préalable et autorisation écrite, vous ne pouvez pas créer"
+" de cadres autour de nos pages Web qui altèrent de quelque manière que ce "
 "soit la présentation visuelle ou l'apparence de notre site Web."
 
-#: .\calc\templates\calc\terms.html:102
 msgid "Content Liability"
 msgstr "Responsabilité du contenu"
 
-#: .\calc\templates\calc\terms.html:104
 msgid ""
 "We shall not be hold responsible for any content that appears on your "
 "Website. You agree to protect and defend us against all claims that is "
@@ -1973,26 +1620,22 @@ msgid ""
 "violates, or advocates the infringement or other violation of, any third "
 "party rights."
 msgstr ""
-"Nous ne serons pas tenus responsables de tout contenu qui apparaît sur votre "
-"site Web. Vous acceptez de nous protéger et de nous défendre contre toutes "
+"Nous ne serons pas tenus responsables de tout contenu qui apparaît sur votre"
+" site Web. Vous acceptez de nous protéger et de nous défendre contre toutes "
 "les réclamations qui augmentent sur votre site Web. Aucun lien ne doit "
 "apparaître sur un site Web qui peut être interprété comme diffamatoire, "
 "obscène ou criminel, ou qui viole, viole ou préconise la violation ou toute "
 "autre violation des droits de tiers."
 
-#: .\calc\templates\calc\terms.html:106
 msgid "Your Privacy"
 msgstr "Votre vie privée"
 
-#: .\calc\templates\calc\terms.html:108
 msgid "Please read Privacy Policy"
 msgstr "Veuillez lire la politique de confidentialité"
 
-#: .\calc\templates\calc\terms.html:110
 msgid "Reservation of Rights"
 msgstr "Réserve de droits"
 
-#: .\calc\templates\calc\terms.html:112
 msgid ""
 "We reserve the right to request that you remove all links or any particular "
 "link to our Website. You approve to immediately remove all links to our "
@@ -2001,30 +1644,29 @@ msgid ""
 "our Website, you agree to be bound to and follow these linking terms and "
 "conditions."
 msgstr ""
-"Nous nous réservons le droit de vous demander de supprimer tous les liens ou "
-"tout lien particulier vers notre site Web. Vous acceptez de supprimer "
+"Nous nous réservons le droit de vous demander de supprimer tous les liens ou"
+" tout lien particulier vers notre site Web. Vous acceptez de supprimer "
 "immédiatement tous les liens vers notre site Web sur demande. Nous nous "
 "réservons également le droit de modifier ces termes et conditions et sa "
-"politique de liens à tout moment. En vous connectant en continu à notre site "
-"Web, vous acceptez d'être lié et de suivre ces conditions générales de "
+"politique de liens à tout moment. En vous connectant en continu à notre site"
+" Web, vous acceptez d'être lié et de suivre ces conditions générales de "
 "liaison."
 
-#: .\calc\templates\calc\terms.html:114
 msgid "Removal of links from our website"
 msgstr "Suppression de liens de notre site Web"
 
-#: .\calc\templates\calc\terms.html:116
 msgid ""
 "If you find any link on our Website that is offensive for any reason, you "
 "are free to contact and inform us any moment. We will consider requests to "
-"remove links but we are not obligated to or so or to respond to you directly."
+"remove links but we are not obligated to or so or to respond to you "
+"directly."
 msgstr ""
-"Si vous trouvez un lien sur notre site Web offensant pour quelque raison que "
-"ce soit, vous êtes libre de nous contacter et de nous informer à tout "
-"moment. Nous prendrons en considération les demandes de suppression de liens "
-"mais nous ne sommes pas obligés de le faire ou de vous répondre directement."
+"Si vous trouvez un lien sur notre site Web offensant pour quelque raison que"
+" ce soit, vous êtes libre de nous contacter et de nous informer à tout "
+"moment. Nous prendrons en considération les demandes de suppression de liens"
+" mais nous ne sommes pas obligés de le faire ou de vous répondre "
+"directement."
 
-#: .\calc\templates\calc\terms.html:118
 msgid ""
 "We do not ensure that the information on this website is correct, we do not "
 "warrant its completeness or accuracy; nor do we promise to ensure that the "
@@ -2036,28 +1678,24 @@ msgstr ""
 "promettons pas non plus de veiller à ce que le site Web reste disponible ou "
 "à ce que le contenu du site Web soit mis à jour."
 
-#: .\calc\templates\calc\terms.html:120
 msgid "Disclaimer"
 msgstr "Avertissement"
 
-#: .\calc\templates\calc\terms.html:122
 msgid ""
 "To the maximum extent permitted by applicable law, we exclude all "
 "representations, warranties and conditions relating to our website and the "
 "use of this website. Nothing in this disclaimer will:"
 msgstr ""
 "Dans la mesure maximale permise par la loi applicable, nous excluons toutes "
-"les représentations, garanties et conditions relatives à notre site Web et à "
-"l'utilisation de ce site Web. Rien dans cette clause de non-responsabilité "
+"les représentations, garanties et conditions relatives à notre site Web et à"
+" l'utilisation de ce site Web. Rien dans cette clause de non-responsabilité "
 "ne:"
 
-#: .\calc\templates\calc\terms.html:125
 msgid "limit or exclude our or your liability for death or personal injury;"
 msgstr ""
 "limiter ou exclure notre ou votre responsabilité en cas de décès ou de "
 "blessure corporelle;"
 
-#: .\calc\templates\calc\terms.html:126
 msgid ""
 "limit or exclude our or your liability for fraud or fraudulent "
 "misrepresentation;"
@@ -2065,7 +1703,6 @@ msgstr ""
 "limiter ou exclure notre ou votre responsabilité pour fraude ou fausse "
 "déclaration frauduleuse;"
 
-#: .\calc\templates\calc\terms.html:127
 msgid ""
 "limit any of our or your liabilities in any way that is not permitted under "
 "applicable law; or"
@@ -2073,15 +1710,13 @@ msgstr ""
 "limiter nos ou vos responsabilités d'une manière non autorisée par la loi "
 "applicable; ou"
 
-#: .\calc\templates\calc\terms.html:128
 msgid ""
 "exclude any of our or your liabilities that may not be excluded under "
 "applicable law."
 msgstr ""
-"exclure tout ou partie de nos responsabilités qui ne peuvent être exclues en "
-"vertu de la loi applicable."
+"exclure tout ou partie de nos responsabilités qui ne peuvent être exclues en"
+" vertu de la loi applicable."
 
-#: .\calc\templates\calc\terms.html:131
 msgid ""
 "The limitations and prohibitions of liability set in this Section and "
 "elsewhere in this disclaimer: (a) are subject to the preceding paragraph; "
@@ -2095,77 +1730,57 @@ msgstr ""
 "contrat, en responsabilité délictuelle et pour manquement à une obligation "
 "légale."
 
-#: .\calc\templates\calc\terms.html:133
 msgid ""
 "As long as the website and the information and services on the website are "
-"provided free of charge, we will not be liable for any loss or damage of any "
-"nature."
+"provided free of charge, we will not be liable for any loss or damage of any"
+" nature."
 msgstr ""
 "Tant que le site Web et les informations et services sur le site Web sont "
 "fournis gratuitement, nous ne serons pas responsables de toute perte ou "
 "dommage de quelque nature que ce soit."
 
-#: .\calc\templates\registration\login.html:7
 msgid "Login"
 msgstr "S'identifier"
 
-#: .\calc\templates\registration\login.html:37
 msgid "Please login to see this page."
 msgstr "Veuillez vous connecter pour voir cette page."
 
-#: .\calc\templates\registration\login.html:45
 msgid "Sign In"
 msgstr "Se connecter"
 
-#: .\calc\templates\registration\login.html:50
 msgid "Enter your username"
 msgstr "Entrez votre nom d'utilisateur"
 
-#: .\calc\templates\registration\login.html:52
 msgid "Username"
 msgstr "Nom d'utilisateur"
 
-#: .\calc\templates\registration\login.html:56
-#: .\calc\templates\registration\login.html:57
 msgid "Password"
 msgstr "Mot de passe"
 
-#: .\calc\templates\registration\login.html:62
 msgid "Sign in"
 msgstr "Se connecter"
 
-#: .\calc\templates\registration\login.html:70
-#: .\calc\templates\registration\signup.html:76
 msgid "Login with Facebook"
 msgstr "Se connecter avec Facebook"
 
-#: .\calc\templates\registration\login.html:75
-#: .\calc\templates\registration\signup.html:81
 msgid "Login with LinkedIn"
 msgstr "Se connecter avec LinkedIn"
 
-#: .\calc\templates\registration\login.html:82
 msgid "Lost password?"
 msgstr "Mot de passe perdu?"
 
-#: .\calc\templates\registration\password_reset_complete.html:11
 msgid "Your password has been set. You may go ahead and "
 msgstr "Votre mot de passe a été défini. Vous pouvez continuer et "
 
-#: .\calc\templates\registration\password_reset_complete.html:13
 msgid "sign in"
 msgstr "se connecter"
 
-#: .\calc\templates\registration\password_reset_complete.html:15
 msgid "now."
 msgstr "maintenant."
 
-#: .\calc\templates\registration\password_reset_confirm.html:13
-#: .\calc\templates\registration\password_reset_confirm.html:20
 msgid "Change password"
 msgstr "Changer le mot de passe"
 
-#: .\calc\templates\registration\password_reset_confirm.html:26
 msgid ""
 "The password reset link was invalid, possibly because it has already been "
 "used. Please request a new password reset."
@@ -2174,16 +1789,14 @@ msgstr ""
 "parce qu'il a déjà été utilisé. Veuillez demander une nouvelle "
 "réinitialisation du mot de passe."
 
-#: .\calc\templates\registration\password_reset_done.html:11
 msgid ""
 "We've emailed you instructions for setting your password, if an account "
 "exists with the email you entered. You should receive them shortly."
 msgstr ""
-"Nous vous avons envoyé par e-mail des instructions pour définir votre mot de "
-"passe, si un compte existe avec l'e-mail que vous avez entré. Vous devriez "
+"Nous vous avons envoyé par e-mail des instructions pour définir votre mot de"
+" passe, si un compte existe avec l'e-mail que vous avez entré. Vous devriez "
 "les recevoir sous peu."
 
-#: .\calc\templates\registration\password_reset_done.html:14
 msgid ""
 "If you don't receive an email, please make sure you've entered the address "
 "you registered with, and check your spam folder."
@@ -2191,98 +1804,63 @@ msgstr ""
 "Si vous ne recevez pas d'e-mail, assurez-vous d'avoir entré l'adresse avec "
 "laquelle vous vous êtes enregistré et vérifiez votre dossier spam."
 
-#: .\calc\templates\registration\password_reset_email.html:4
 msgid "To initiate the password reset process for your"
 msgstr "Pour lancer le processus de réinitialisation du mot de passe de votre"
 
-#: .\calc\templates\registration\password_reset_email.html:6
 msgid "Mawareeth account,"
 msgstr "Compte Mawareeth,"
 
-#: .\calc\templates\registration\password_reset_email.html:7
 msgid "click the link below:"
 msgstr "cliquez sur le lien ci-dessous:"
 
-#: .\calc\templates\registration\password_reset_email.html:11
 msgid ""
 "If clicking the link above doesn't work, please copy and paste the URL in a "
 "new browser window instead."
 msgstr ""
-"Si le lien ci-dessus ne fonctionne pas, veuillez copier et coller l'URL dans "
-"une nouvelle fenêtre de navigateur à la place."
+"Si le lien ci-dessus ne fonctionne pas, veuillez copier et coller l'URL dans"
+" une nouvelle fenêtre de navigateur à la place."
 
-#: .\calc\templates\registration\password_reset_email.html:13
 msgid "Sincerely,"
 msgstr "Cordialement,"
 
-#: .\calc\templates\registration\password_reset_email.html:14
 msgid "The Mawareeth team,"
 msgstr "L'équipe Mawareeth,"
 
-#: .\calc\templates\registration\password_reset_form.html:12
 msgid "Forgot password"
 msgstr "Mot de passe oublié"
 
-#: .\calc\templates\registration\password_reset_form.html:22
 msgid "submit"
 msgstr "soumettre"
 
-#: .\calc\templates\registration\signup.html:37
-#: .\calc\templates\registration\signup.html:70
 msgid "Sign up"
 msgstr "S'inscrire"
 
-#: .\calc\templates\registration\signup.html:44
 msgid "Letters, digits and @/./+/-/_ only."
 msgstr "Lettres, chiffres et @ /. / + / - / _ uniquement."
 
-#: .\calc\templates\registration\signup.html:45
 msgid "Username:"
 msgstr "Nom d'utilisateur:"
 
-#: .\calc\templates\registration\signup.html:51
 msgid "min 8 characters. Strong password required"
 msgstr "min 8 caractères. Mot de passe fort requis"
 
-#: .\calc\templates\registration\signup.html:52
 msgid "Password:"
 msgstr "Mot de passe:"
 
-#: .\calc\templates\registration\signup.html:57
 msgid "Enter the same password"
 msgstr "Entrez le même mot de passe"
 
-#: .\calc\templates\registration\signup.html:58
 msgid "Password confirmation:"
 msgstr "Confirmation mot de passe:"
 
-#: .\calc\templates\registration\signup.html:65
 msgid "Enter email"
 msgstr "Entrez votre e-mail"
 
-#: .\calc\templates\registration\signup.html:66
 msgid "Email:"
 msgstr "Email:"
 
-#: .\calc\templates\registration\signup.html:85
 msgid "Already registered"
 msgstr "Déjà enregistré"
-
-#: .\calc\views.py:48
-msgid "Decease already exist"
-msgstr "Le décès existe déjà"
-
-#: .\calc\views.py:117 .\calc\views.py:325
-msgid "Father already exist"
-msgstr "Père existe déjà"
-
-#: .\calc\views.py:171
-msgid "Cann't have more than 4 wifes"
-msgstr "Ne peut pas avoir plus de 4 femmes"
-
-#: .\calc\views.py:791
-msgid "Must enter a name for your calcualtion"
-msgstr "Doit entrer un nom pour votre calcul"
 
 #: .\calc\views.py:815
 msgid "user not allowed"
@@ -2308,27 +1886,18 @@ msgstr "Adresse électronique"
 msgid "Required."
 msgstr "Obligatoire."
 
-#: .\user_auth\templates\user_auth\profile.html:19
-msgid "Profile Info"
-msgstr "Informations sur le profil"
-
-#: .\user_auth\templates\user_auth\profile.html:24
 msgid "Update"
 msgstr "Mise à jour"
 
-#: .\user_auth\views.py:17
-msgid "Your account has been updated!"
-msgstr "Votre compte a été mis à jour!"
-
+#: .\calc\templates\404.html:7 .\calc\templates\404.html:15
 msgid "Page not found"
 msgstr "Page introuvable"
 
+#: .\calc\templates\404.html:16
 msgid "This page doesn't exist, or you don't have access to it."
 msgstr "Cette page n'existe pas, ou vous n'y avez pas accès."
 
-msgid "Go to my calculations"
-msgstr "Aller à mes calculs"
-
+#: .\calc\templates\404.html:18
 msgid "Go to the home page"
 msgstr "Aller à la page d'accueil"
 
@@ -2336,46 +1905,83 @@ msgid "Something went wrong"
 msgstr "Une erreur est survenue"
 
 msgid "We couldn't complete your request. Please try again in a moment."
-msgstr "Nous n'avons pas pu traiter votre demande. Veuillez réessayer dans un instant."
+msgstr ""
+"Nous n'avons pas pu traiter votre demande. Veuillez réessayer dans un "
+"instant."
 
-msgid "Your account doesn't have access to this page. To proceed, please login with an account that has access."
-msgstr "Votre compte n'a pas accès à cette page. Pour continuer, veuillez vous connecter avec un compte qui y a accès."
+msgid ""
+"Your account doesn't have access to this page. To proceed, please login with"
+" an account that has access."
+msgstr ""
+"Votre compte n'a pas accès à cette page. Pour continuer, veuillez vous "
+"connecter avec un compte qui y a accès."
 
-#: calc/templates/calc/home.html
 msgid "Start a case without an account"
 msgstr "Commencer un dossier sans compte"
 
 #: calc/models.py
-msgid "Grandfather shares the estate with the full and paternal siblings and takes the best of his options"
-msgstr "Le grand-père partage la succession avec les frères et sœurs germains et consanguins et prend la meilleure de ses options"
+msgid ""
+"Grandfather shares the estate with the full and paternal siblings and takes "
+"the best of his options"
+msgstr ""
+"Le grand-père partage la succession avec les frères et sœurs germains et "
+"consanguins et prend la meilleure de ses options"
 
 #: calc/models.py
-msgid "Grandfather shares the remainder with the siblings as one more brother, which is the best of his options"
-msgstr "Le grand-père partage le reste avec les frères et sœurs comme un frère de plus, ce qui est la meilleure de ses options"
+msgid ""
+"Grandfather shares the remainder with the siblings as one more brother, "
+"which is the best of his options"
+msgstr ""
+"Le grand-père partage le reste avec les frères et sœurs comme un frère de "
+"plus, ce qui est la meilleure de ses options"
 
 #: calc/models.py
-msgid "Grandfather gets 1/3 of the remainder, which is the best of his options with siblings"
-msgstr "Le grand-père reçoit 1/3 du reste, ce qui est la meilleure de ses options avec les frères et sœurs"
+msgid ""
+"Grandfather gets 1/3 of the remainder, which is the best of his options with"
+" siblings"
+msgstr ""
+"Le grand-père reçoit 1/3 du reste, ce qui est la meilleure de ses options "
+"avec les frères et sœurs"
 
 #: calc/models.py
-msgid "Grandfather gets 1/6 of the estate, which is the best of his options with siblings"
-msgstr "Le grand-père reçoit 1/6 de la succession, ce qui est la meilleure de ses options avec les frères et sœurs"
+msgid ""
+"Grandfather gets 1/6 of the estate, which is the best of his options with "
+"siblings"
+msgstr ""
+"Le grand-père reçoit 1/6 de la succession, ce qui est la meilleure de ses "
+"options avec les frères et sœurs"
 
 #: calc/models.py
-msgid "Akdariyya: the grandfather and the sister pool their shares and split them two to one"
-msgstr "Akdariyya : le grand-père et la sœur mettent leurs parts en commun et les partagent à raison de deux contre un"
+msgid ""
+"Akdariyya: the grandfather and the sister pool their shares and split them "
+"two to one"
+msgstr ""
+"Akdariyya : le grand-père et la sœur mettent leurs parts en commun et les "
+"partagent à raison de deux contre un"
 
 #: calc/models.py
-msgid "Paternal siblings count against the grandfather but get nothing because of the full siblings"
-msgstr "Les frères et sœurs consanguins comptent contre le grand-père mais ne reçoivent rien à cause des germains"
+msgid ""
+"Paternal siblings count against the grandfather but get nothing because of "
+"the full siblings"
+msgstr ""
+"Les frères et sœurs consanguins comptent contre le grand-père mais ne "
+"reçoivent rien à cause des germains"
 
 #: calc/models.py
-msgid "The shares of the grandfather and the others use up the whole estate, so nothing is left for the siblings"
-msgstr "Les parts du grand-père et des autres épuisent toute la succession, il ne reste donc rien pour les frères et sœurs"
+msgid ""
+"The shares of the grandfather and the others use up the whole estate, so "
+"nothing is left for the siblings"
+msgstr ""
+"Les parts du grand-père et des autres épuisent toute la succession, il ne "
+"reste donc rien pour les frères et sœurs"
 
 #: calc/models.py
-msgid "The fixed shares use up the whole estate, so nothing is left for the residuary heirs"
-msgstr "Les parts fixes épuisent toute la succession, il ne reste donc rien pour les héritiers résiduaires"
+msgid ""
+"The fixed shares use up the whole estate, so nothing is left for the "
+"residuary heirs"
+msgstr ""
+"Les parts fixes épuisent toute la succession, il ne reste donc rien pour les"
+" héritiers résiduaires"
 
 #: calc/models.py
 msgid "Brother/s share the estate with the grandfather"
@@ -2387,19 +1993,24 @@ msgstr "La ou les sœurs partagent la succession avec le grand-père"
 
 #: calc/models.py
 msgid "Paternal brother/s share the estate with the grandfather"
-msgstr "Le ou les frères consanguins partagent la succession avec le grand-père"
+msgstr ""
+"Le ou les frères consanguins partagent la succession avec le grand-père"
 
 #: calc/models.py
 msgid "Paternal sister/s share the estate with the grandfather"
-msgstr "La ou les sœurs consanguines partagent la succession avec le grand-père"
+msgstr ""
+"La ou les sœurs consanguines partagent la succession avec le grand-père"
 
 #: calc/models.py
 msgid "Paternal sister/s are blocked by sisters"
 msgstr "La ou les sœurs consanguines sont bloquées par les sœurs"
 
 #: calc/schools.py
-msgid "Mushtaraka: the full siblings share the maternal siblings' third equally"
-msgstr "Mushtaraka : les frères et sœurs germains partagent à parts égales le tiers des utérins"
+msgid ""
+"Mushtaraka: the full siblings share the maternal siblings' third equally"
+msgstr ""
+"Mushtaraka : les frères et sœurs germains partagent à parts égales le tiers "
+"des utérins"
 
 #: calc/models.py
 msgid "Paternal grandmother is blocked by father"
@@ -2412,9 +2023,6 @@ msgstr "La grand-mère maternelle est bloquée par la mère"
 #: calc/models.py
 msgid "Maternal grandmother gets 1/6 if no mother"
 msgstr "La grand-mère maternelle reçoit 1/6 s'il n'y a pas de mère"
-
-#~ msgid "Son of paternal brother"
-#~ msgstr "Fils de frère paternel"
 
 #: api/preview.py
 msgid "Remainder"
@@ -2540,24 +2148,25 @@ msgstr "Nouvelle jami’a"
 msgid "Starting jami'a"
 msgstr "Jami’a initiale"
 
-#: calc/templates/calc/results.html calc/templates/calc/new_results.html
 msgid "These shares follow the Hanbali school of law"
 msgstr "Ces parts sont calculées selon l'école hanbalite"
-
 
 msgid "You have been invited to view a draft case"
 msgstr "Invitation à consulter un brouillon de cas"
 
-
 #, python-format
-msgid "Sign in or register to accept this invitation. The invitation expires in 30 days.\n\n%(link)s"
-msgstr "Connectez-vous ou inscrivez-vous pour accepter cette invitation. Elle expire dans 30 jours.\n\n%(link)s"
-
+msgid ""
+"Sign in or register to accept this invitation. The invitation expires in 30 days.\n"
+"\n"
+"%(link)s"
+msgstr ""
+"Connectez-vous ou inscrivez-vous pour accepter cette invitation. Elle expire dans 30 jours.\n"
+"\n"
+"%(link)s"
 
 #, python-format
 msgid "Estate of %(deceased)s, %(date)s"
 msgstr "Succession de %(deceased)s, %(date)s"
-
 
 msgid "the deceased"
 msgstr "la personne décédée"
@@ -2572,10 +2181,10 @@ msgstr "Cette page a déménagé"
 
 #: calc/templates/calc/moved.html
 msgid "Your saved cases and their results are now in My cases."
-msgstr "Vos cas enregistrés et leurs résultats se trouvent désormais dans Mes cas."
+msgstr ""
+"Vos cas enregistrés et leurs résultats se trouvent désormais dans Mes cas."
 
-#: calc/templates/calc/moved.html
-#: calc/templates/calc/detail.html
+#: calc/templates/calc/moved.html .\calc\templates\404.html:17
 msgid "My cases"
 msgstr "Mes cas"
 
@@ -2608,12 +2217,16 @@ msgstr "Assistance Mawareeth : votre demande, ticket n° %(number)s"
 #: support/views.py
 #, python-format
 msgid ""
-"Thank you for contacting Mawareeth.\n\n"
-"Your Ticket number is %(number)s.\n\n"
+"Thank you for contacting Mawareeth.\n"
+"\n"
+"Your Ticket number is %(number)s.\n"
+"\n"
 "You can reply to this email to add to your request."
 msgstr ""
-"Merci d'avoir contacté Mawareeth.\n\n"
-"Le numéro de votre ticket est %(number)s.\n\n"
+"Merci d'avoir contacté Mawareeth.\n"
+"\n"
+"Le numéro de votre ticket est %(number)s.\n"
+"\n"
 "Vous pouvez répondre à cet e-mail pour compléter votre demande."
 
 #: support/admin.py
@@ -2635,17 +2248,21 @@ msgstr "Envoyé le"
 #: support/replies.py
 #, python-format
 msgid ""
-"We received your email about Ticket %(number)s. Attachments are not accepted, so any files "
-"you attached were not kept. Please write the details in the text of your email."
+"We received your email about Ticket %(number)s. Attachments are not "
+"accepted, so any files you attached were not kept. Please write the details "
+"in the text of your email."
 msgstr ""
-"Nous avons bien reçu votre e-mail concernant le ticket %(num"
-"ber)s. Les pièces jointes ne sont pas acceptées ; les fichiers joints n'ont donc pas été conservés. Veuillez écrire les détails dans le texte de votre e-mail."
+"Nous avons bien reçu votre e-mail concernant le ticket %(number)s. Les "
+"pièces jointes ne sont pas acceptées ; les fichiers joints n'ont donc pas "
+"été conservés. Veuillez écrire les détails dans le texte de votre e-mail."
 
 #: support/replies.py
 #, python-format
 msgid ""
-"We received a request to delete Ticket %(number)s and all its messages. To confirm, open this link and press the button: %(link)s\n\n"
+"We received a request to delete Ticket %(number)s and all its messages. To confirm, open this link and press the button: %(link)s\n"
+"\n"
 "The link works for 7 days. If you did not ask for this, ignore this email and nothing will be deleted."
 msgstr ""
-"Nous avons reçu une demande de suppression du ticket %(number)s et de tous ses messages. Pour confirmer, ouvrez ce lien et appuyez sur le bouton : %(link)s\n\n"
+"Nous avons reçu une demande de suppression du ticket %(number)s et de tous ses messages. Pour confirmer, ouvrez ce lien et appuyez sur le bouton : %(link)s\n"
+"\n"
 "Le lien est valable 7 jours. Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail : rien ne sera supprimé."

@@ -206,9 +206,6 @@ INSTALLED_APPS = [
     'django.contrib.humanize',
     'mawareeth',
     'polymorphic',
-    'crispy_forms',
-    'crispy_bootstrap4',
-    'django_icons',
     'active_link',
     'social_django',
     'waffle',
@@ -222,14 +219,6 @@ INSTALLED_APPS = [
 # Default primary key field type for models
 # See: https://docs.djangoproject.com/en/stable/ref/settings/#default-auto-field
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-
-# Templates use {% icon 'name' %} against the Font Awesome 4.7.0 CSS loaded in
-# calc/base.html, which needs the "fa fa-<name>" class pair, not a bare name.
-DJANGO_ICONS = {
-    'DEFAULTS': {
-        'renderer': 'fontawesome4',
-    },
-}
 
 MIDDLEWARE = [
     # Must stay first: private health probes bypass host validation and the
@@ -252,7 +241,6 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.LoginRequiredMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'mawareeth.middleware.LegacyPageCSPMiddleware',
     'social_django.middleware.SocialAuthExceptionMiddleware',
     'waffle.middleware.WaffleMiddleware',
 ]
@@ -384,8 +372,6 @@ LOCALE_PATHS = [
 prefix_default_language = False
 
 LANGUAGES = i18n.django_languages()
-LOGIN_REDIRECT_URL = 'calc:index'
-LOGOUT_REDIRECT_URL = 'calc:index'
 # Production sends through Brevo's SMTP relay; anywhere else prints to the console.
 EMAIL_BACKEND = (
     "django.core.mail.backends.smtp.EmailBackend" if IS_PRODUCTION
@@ -432,9 +418,6 @@ SUPPORT_CONTACT_WINDOW_HOURS = 2
 SUPPORT_DELETION_LEDGER_DAYS = 400
 SUPPORT_DELETION_LINK_DAYS = 7
 
-CRISPY_TEMPLATE_PACK = 'bootstrap4'
-CRISPY_ALLOWED_TEMPLATE_PACKS = ("bootstrap4",)
-
 SECURE_SSL_REDIRECT = IS_PRODUCTION or config("SSL_REDIRECT", default=False, cast=bool)
 SESSION_COOKIE_SECURE = IS_PRODUCTION or config("SESSION_COOKIE", default=False, cast=bool)
 CSRF_COOKIE_SECURE = IS_PRODUCTION or config("CSRF_COOKIE", default=False, cast=bool)
@@ -455,9 +438,10 @@ AUTHENTICATION_BACKENDS = [
 LOGIN_URL = 'login'
 # Without this, social-auth middleware returns None on errors, causing 500s.
 SOCIAL_AUTH_LOGIN_ERROR_URL = '/accounts/login/?error=social'
-LOGIN_REDIRECT_URL = 'calc:index'
+# A literal path: social-auth accepts only values that start with '/'.
+LOGIN_REDIRECT_URL = '/accounts/cases/'
 LOGOUT_URL = 'logout'
-LOGOUT_REDIRECT_URL = 'login'
+LOGOUT_REDIRECT_URL = '/'
 
 SOCIAL_AUTH_FACEBOOK_KEY = config("FACEBOOK_KEY",default=0,cast=int)
 SOCIAL_AUTH_FACEBOOK_SECRET = config("FACEBOOK_SECRET",default=" ")
