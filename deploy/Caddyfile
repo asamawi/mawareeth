@@ -3,6 +3,14 @@
 	# container loopback so `caddy reload` can apply route switches. Port 2019
 	# is never published; only TCP 80/443 leave the container.
 	admin localhost:2019
+	# Story 13.4: the Brevo inbound webhook carries its secret in the URL path, so the
+	# access log never records it.
+	log default {
+		format filter {
+			wrap json
+			request>uri regexp "/support/inbound/[^/?#\s]*" "/support/inbound/[redacted]"
+		}
+	}
 	# Edge mode (EDGE_MODE in runtime.env, validated by deploy/runtime.sh):
 	# acme (default) adds nothing; cloudflare disables certificate automation
 	# and trusts forwarded headers only from Cloudflare's ranges.

@@ -793,3 +793,350 @@ class BoundaryTests(SimpleTestCase):
                 for name in names:
                     for bad in forbidden:
                         self.assertFalse(name == bad or name.startswith(bad + '.'), f'{path.name} imports {name}')
+
+
+INBOUND_SECRET = 'Ab3_-' * 8
+OLD_INBOUND_SECRET = 'Zz9-_' * 8
+
+
+def inbound_url(secret=INBOUND_SECRET):
+    return f'/api/v1/support/inbound/{secret}/'
+
+
+@override_settings(SUPPORT_INBOUND_SECRETS=(INBOUND_SECRET,), SUPPORT_CONTACT_MIN_SECONDS=0)
+class InboundTests(SupportCase):
+    def setUp(self):
+        super().setUp()
+        self.ticket = self.make_ticket()
+
+    def make_ticket(self, locale='en', **changes):
+        fields = {'topic': 'something_else', 'email': EMAIL, 'locale': locale, 'idempotency_key': uuid.uuid4()}
+        fields.update(changes)
+        ticket = Ticket.objects.create(**fields)
+        TicketMessage.objects.create(ticket=ticket, kind='visitor', body=MESSAGE)
+        ack = TicketMessage.objects.create(ticket=ticket, kind='acknowledgement', body='Ack')
+        Outbox.objects.create(ticket_message=ack, to=EMAIL, reply_to='t-x@reply.localhost',
+                              subject=f'Ack subject {ticket.number}', body='Ack', status='sent',
+                              sent_at=timezone.now(), message_id=f'<ack{uuid.uuid4().hex}@reply.localhost>')
+        return ticket
+
+    def address(self, ticket=None):
+        return f't-{(ticket or self.ticket).reply_token}@{settings.SUPPORT_REPLY_DOMAIN}'
+
+    def item(self, ticket=None, **changes):
+        data = {'MessageId': f'<{uuid.uuid4().hex}@mail.example.org>',
+                'Recipients': [self.address(ticket)], 'ExtractedMarkdownMessage': 'Thanks, this helps.',
+                'RawTextBody': 'raw text', 'Subject': 'Re: something',
+                'From': {'Address': 'someone@example.net'}, 'Attachments': []}
+        data.update(changes)
+        return {key: value for key, value in data.items() if value is not None}
+
+    def send(self, *items, secret=INBOUND_SECRET, raw=None, method='post'):
+        if raw is not None:
+            return getattr(self.client, method)(inbound_url(secret), raw, content_type='application/json')
+        return getattr(self.client, method)(inbound_url(secret), {'items': list(items)}, format='json')
+
+    def stored(self):
+        return TicketMessage.objects.filter(kind='visitor_email')
+
+    def test_reply_is_stored_with_the_extracted_body(self):
+        response = self.send(self.item())
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {})
+        message = self.stored().get()
+        self.assertEqual((message.ticket_id, message.body), (self.ticket.pk, 'Thanks, this helps.'))
+        self.assertEqual(len(message.inbound_key), 64)
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_body_falls_back_to_text_then_html_and_is_truncated(self):
+        self.send(self.item(ExtractedMarkdownMessage='  ', RawTextBody='plain words'))
+        self.send(self.item(ExtractedMarkdownMessage=None, RawTextBody=None, RawHtmlBody='<p>html <b>words</b></p>'))
+        self.send(self.item(ExtractedMarkdownMessage='x' * 25000))
+        self.send(self.item(ExtractedMarkdownMessage='a\x00b'))
+        self.send(self.item(ExtractedMarkdownMessage=None, RawTextBody=None))
+        bodies = sorted(self.stored().values_list('body', flat=True))
+        self.assertEqual(bodies, sorted(['plain words', 'html words', 'x' * 20000, 'ab', '']))
+
+    def test_duplicate_message_id_is_stored_once_and_acknowledged(self):
+        item = self.item(MessageId='<same@mail.example.org>')
+        self.assertEqual(self.send(item).status_code, 200)
+        self.assertEqual(self.send(dict(item, MessageId='  same@mail.example.org ')).status_code, 200)
+        self.assertEqual(self.stored().count(), 1)
+
+    def test_concurrent_duplicates_store_one_message(self):
+        item = self.item(MessageId='<race@mail.example.org>')
+        results = []
+
+        def run():
+            try:
+                client = APIClient()
+                results.append(client.post(inbound_url(), {'items': [item]}, format='json').status_code)
+            finally:
+                connection.close()
+
+        threads = [threading.Thread(target=run) for _ in range(2)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        self.assertEqual(results, [200, 200])
+        self.assertEqual(self.stored().count(), 1)
+
+    def test_closed_ticket_reopens(self):
+        Ticket.objects.filter(pk=self.ticket.pk).update(state='closed', closed_at=timezone.now())
+        self.send(self.item())
+        self.ticket.refresh_from_db()
+        self.assertEqual((self.ticket.state, self.ticket.closed_at), ('open', None))
+
+    def test_attachments_queue_one_localized_threaded_notice_that_never_sets_first_reply(self):
+        ticket = self.make_ticket(locale='fr')
+        ack = Outbox.objects.get(ticket_message__ticket=ticket)
+        self.send(self.item(ticket, Attachments=[{'Name': 'a.pdf', 'DownloadToken': 'tok'}]))
+        row = Outbox.objects.get(ticket_message__kind='notice')
+        self.assertEqual(row.ticket_message.ticket_id, ticket.pk)
+        self.assertEqual(row.subject, f'Re: {ack.subject}')
+        self.assertIn('pièces jointes', row.body)
+        self.assertIn(str(ticket.number), row.body)
+        self.assertEqual((row.in_reply_to, row.references), (ack.message_id, ack.message_id))
+        self.assertEqual(len(mail.outbox), 1)
+        row.refresh_from_db()
+        ticket.refresh_from_db()
+        self.assertEqual(row.status, 'sent')
+        self.assertIsNone(ticket.first_reply_at)
+        self.assertEqual(self.stored().count(), 1)
+
+    def test_no_attachments_means_no_notice(self):
+        self.send(self.item(Attachments=[]))
+        self.assertEqual(TicketMessage.objects.filter(kind='notice').count(), 0)
+
+    def test_wrong_absent_or_disabled_secret_is_404_for_every_method_without_touching_the_database(self):
+        for secret in ('x' * 40, 'short', INBOUND_SECRET + 'x'):
+            for method in ('post', 'get', 'put', 'delete', 'options'):
+                with self.assertNoLogs('django.request'), self.assertNumQueries(0):
+                    response = self.send(self.item(), secret=secret, method=method)
+                self.assertEqual((response.status_code, response.json()), (404, {'error': 'not_found'}))
+        with override_settings(SUPPORT_INBOUND_SECRETS=()):
+            self.assertEqual(self.send(self.item()).status_code, 404)
+        self.assertEqual(self.stored().count(), 0)
+
+    def test_other_methods_with_a_valid_secret_are_405(self):
+        for method in ('get', 'put', 'delete', 'options'):
+            response = self.send(self.item(), method=method)
+            self.assertEqual(response.status_code, 405)
+            self.assertEqual(response['Allow'], 'POST')
+
+    def test_rotation_accepts_either_secret(self):
+        with override_settings(SUPPORT_INBOUND_SECRETS=(INBOUND_SECRET, OLD_INBOUND_SECRET)):
+            self.assertEqual(self.send(self.item(), secret=OLD_INBOUND_SECRET).status_code, 200)
+            self.assertEqual(self.send(self.item(), secret=INBOUND_SECRET).status_code, 200)
+        self.assertEqual(self.stored().count(), 2)
+
+    def test_unknown_deleted_and_ambiguous_recipients_are_dropped_with_200(self):
+        other = self.make_ticket()
+        gone = self.make_ticket()
+        gone_address = self.address(gone)
+        gone.delete()
+        domain = settings.SUPPORT_REPLY_DOMAIN
+        with self.assertLogs('mawareeth.support', 'INFO') as logs:
+            response = self.send(
+                self.item(Recipients=[f't-{"0" * 32}@{domain}']),
+                self.item(Recipients=[gone_address]),
+                self.item(Recipients=[self.address(), f'Other <{self.address(other).upper()}>']),
+                self.item(Recipients=['someone@example.com', f't-{self.ticket.reply_token}@elsewhere.test']),
+                self.item(Recipients='nope'), self.item(Recipients=[self.address()] * 51))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.stored().count(), 0)
+        text = '\n'.join(logs.output)
+        for reason in ('unknown_recipient', 'ambiguous_recipient', 'invalid_recipients'):
+            self.assertIn(f'reason={reason}', text)
+
+    def test_the_same_token_in_two_spellings_is_not_ambiguous(self):
+        self.send(self.item(Recipients=[self.address(), f'Support <{self.address().upper()}>']))
+        self.assertEqual(self.stored().count(), 1)
+
+    def test_the_ticket_comes_from_the_token_never_from_subject_or_headers(self):
+        other = self.make_ticket()
+        self.send(self.item(Subject=f'Ticket {other.number}', InReplyTo=f'<ack-{other.number}@x>',
+                            References=f'<{other.number}@x>', Headers={'X-Ticket': str(other.number)}))
+        message = self.stored().get()
+        self.assertEqual(message.ticket_id, self.ticket.pk)
+        self.assertEqual(other.messages.filter(kind='visitor_email').count(), 0)
+
+    def test_a_missing_or_blank_message_id_is_dropped_in_a_batch_that_still_stores_the_rest(self):
+        with self.assertLogs('mawareeth.support', 'INFO') as logs:
+            response = self.send(self.item(MessageId=None), self.item(MessageId=' <> '), self.item(MessageId=7),
+                                 self.item(MessageId='m' * 999), self.item())
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.stored().count(), 1)
+        self.assertEqual(sum('reason=missing_message_id' in line for line in logs.output), 4)
+
+    def test_malformed_bodies_are_400_and_store_nothing(self):
+        for raw in ('not json', '{}', '{"items": []}', '{"items": "x"}', '[]', '{"items": {"a": 1}}',
+                    '{"items": [null]}', '{"items": ["x", {}]}', '[' * 100000 + ']' * 100000,
+                    '{"items": ' + '[' * 100000 + ']' * 100000 + '}'):
+            with self.assertNoLogs('django.request'):
+                response = self.send(raw=raw)
+            self.assertEqual((response.status_code, response.json()), (400, {'error': 'invalid'}), raw)
+        response = self.client.post(inbound_url(), b'\xff\xfe', content_type='application/json')
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(self.stored().count(), 0)
+
+    def test_an_oversized_body_is_413(self):
+        padding = 'x' * (2 * 1024 * 1024 + 10)
+        with self.assertNoLogs('django.request'):
+            response = self.send(raw=json.dumps({'items': [self.item(ExtractedMarkdownMessage=padding)]}))
+        self.assertEqual((response.status_code, response.json()), (413, {'error': 'too_large'}))
+        self.assertEqual(self.stored().count(), 0)
+
+    def test_a_database_failure_is_503_with_retry_after_and_a_retry_stores_it_once(self):
+        item = self.item(MessageId='<retry@mail.example.org>')
+        with mock.patch('support.inbound.TicketMessage.objects') as manager, self.assertNoLogs('django.request'):
+            manager.create.side_effect = OperationalError('boom')
+            response = self.send(item)
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json(), {'error': 'unavailable'})
+        self.assertEqual(response['Retry-After'], '30')
+        self.assertEqual(self.stored().count(), 0)
+        self.assertEqual(self.send(item).status_code, 200)
+        self.assertEqual(self.stored().count(), 1)
+
+    def test_an_unexpected_error_is_503_not_an_acknowledgement(self):
+        with mock.patch('support.inbound.store_item', side_effect=RuntimeError('boom')):
+            response = self.send(self.item())
+        self.assertEqual(response.status_code, 503)
+
+    def test_responses_set_no_cookie_and_touch_no_session(self):
+        for secret in (INBOUND_SECRET, 'x' * 40):
+            for method in ('post', 'get'):
+                response = self.send(self.item(), secret=secret, method=method)
+                self.assertNotIn('Set-Cookie', response)
+                self.assertEqual(len(response.cookies), 0)
+        self.assertNotIn('sessionid', self.client.cookies)
+
+    def test_logs_carry_only_fixed_codes(self):
+        body = 'private-body-zebra'
+        item = self.item(MessageId='<private-id-quartz@mail.example.org>', ExtractedMarkdownMessage=body)
+        with self.assertLogs('mawareeth.support', 'INFO') as logs:
+            self.send(item)
+            self.send(item)
+            self.send(self.item(Recipients=[f't-{"1" * 32}@{settings.SUPPORT_REPLY_DOMAIN}']))
+        text = '\n'.join(logs.output)
+        self.assertIn(f'support inbound outcome=stored reason=ok ticket={self.ticket.number}', text)
+        self.assertIn('outcome=duplicate reason=duplicate', text)
+        self.assertIn('outcome=rejected reason=unknown_recipient ticket=-', text)
+        for private in (body, 'private-id-quartz', self.ticket.reply_token, INBOUND_SECRET, EMAIL, 'example.org'):
+            self.assertNotIn(private, text)
+
+    def test_stale_admin_form_does_not_close_an_inbound_reopened_ticket(self):
+        import re as _re
+        from django.contrib.auth import get_user_model
+        from django.urls import reverse
+        from django.utils import translation
+        Ticket.objects.filter(pk=self.ticket.pk).update(state='closed', closed_at=timezone.now())
+        owner = get_user_model().objects.create_superuser('owner', 'o@example.com', 'pw')
+        http = self.client_class()
+        http.force_login(owner)
+        with translation.override('en'):
+            url = reverse('admin:support_ticket_change', args=[self.ticket.pk])
+        page = http.get(url, secure=True).content.decode()
+        self.assertIn('name="opened_state"', page)
+        self.assertEqual(_re.search(r'name="opened_state"[^>]*value="(\w+)"', page).group(1), 'closed')
+        self.send(self.item())
+        response = http.post(url, {
+            'state': 'closed', 'opened_state': 'closed', 'reply': 'Following up.',
+            'messages-TOTAL_FORMS': '0', 'messages-INITIAL_FORMS': '0',
+            'messages-MIN_NUM_FORMS': '0', 'messages-MAX_NUM_FORMS': '1000'}, secure=True)
+        self.assertEqual(response.status_code, 302)
+        fresh = Ticket.objects.get(pk=self.ticket.pk)
+        self.assertEqual((fresh.state, fresh.closed_at), ('open', None))
+        self.assertEqual(TicketMessage.objects.filter(kind='reply').count(), 1)
+
+    def test_nested_json_is_400_not_a_retry(self):
+        response = self.send(raw='{"items": [' * 5000)
+        self.assertEqual(response.status_code, 400)
+
+    def test_a_nul_only_markdown_falls_back_to_the_text_body(self):
+        self.send(self.item(ExtractedMarkdownMessage='\x00\x00', RawTextBody='usable text'))
+        self.assertEqual(self.stored().get().body, 'usable text')
+
+    def test_deeply_nested_html_is_an_empty_candidate_not_a_503(self):
+        html = '<' * 3000
+        response = self.send(self.item(ExtractedMarkdownMessage=None, RawTextBody=None, RawHtmlBody=html * 2))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.stored().count(), 1)
+
+    def test_message_ids_differing_only_in_lone_surrogates_are_distinct(self):
+        from support.inbound import inbound_key
+        self.assertNotEqual(inbound_key('id-\ud800'), inbound_key('id-\udc00'))
+
+    def test_a_later_item_failing_is_503_and_the_replay_stores_each_once(self):
+        from support.replies import queue_attachment_notice as real
+        batch = [self.item(MessageId=f'<batch{n}@mail.example.org>', Attachments=[{'Name': 'a'}]) for n in (1, 2)]
+        calls = []
+
+        def flaky(ticket):
+            calls.append(1)
+            if len(calls) == 2:
+                raise OperationalError('boom')
+            return real(ticket)
+
+        with mock.patch('support.inbound.queue_attachment_notice', side_effect=flaky):
+            response = self.send(*batch)
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(self.stored().count(), 1)
+        self.assertEqual(TicketMessage.objects.filter(kind='notice').count(), 1)
+        self.assertEqual(self.send(*batch).status_code, 200)
+        self.assertEqual(self.stored().count(), 2)
+        self.assertEqual(TicketMessage.objects.filter(kind='notice').count(), 2)
+
+    def test_the_bounded_read_rejects_an_understated_content_length(self):
+        raw = json.dumps({'items': [self.item(ExtractedMarkdownMessage='x' * 200)]})
+        with mock.patch('support.inbound.MAX_BODY_BYTES', 100):
+            from django.test import RequestFactory
+            from support.inbound import InboundEmailView
+            request = RequestFactory().post(inbound_url(), raw, content_type='application/json')
+            request.META['CONTENT_LENGTH'] = '5'
+            response = InboundEmailView.as_view()(request, secret=INBOUND_SECRET)
+        self.assertEqual(response.status_code, 413)
+        self.assertEqual(self.stored().count(), 0)
+
+
+@override_settings(SUPPORT_INBOUND_SECRETS=(INBOUND_SECRET,), SUPPORT_CONTACT_MIN_SECONDS=0)
+class InboundThreadTests(SupportCase):
+    def test_contact_reply_visitor_email_and_second_reply_share_one_thread(self):
+        from django.contrib.auth import get_user_model
+        owner = get_user_model().objects.create_superuser('owner', 'o@example.com', 'pw')
+        self.assertEqual(self.post().status_code, 201)
+        ticket = Ticket.objects.get()
+        ack = Outbox.objects.get()
+        http = self.client_class()
+        http.force_login(owner)
+        from django.urls import reverse
+        from django.utils import translation
+        with translation.override('en'):
+            change_url = reverse('admin:support_ticket_change', args=[ticket.pk])
+
+        def reply(text):
+            return http.post(change_url, {
+                'state': 'open', 'reply': text, 'messages-TOTAL_FORMS': '0', 'messages-INITIAL_FORMS': '0',
+                'messages-MIN_NUM_FORMS': '0', 'messages-MAX_NUM_FORMS': '1000'}, secure=True)
+
+        self.assertEqual(reply('First answer.').status_code, 302)
+        first = Outbox.objects.get(ticket_message__body='First answer.')
+        item = {'MessageId': '<visitor-1@mail.example.org>', 'ExtractedMarkdownMessage': 'My follow-up.',
+                'Recipients': [f't-{ticket.reply_token}@{settings.SUPPORT_REPLY_DOMAIN}']}
+        for _ in range(2):
+            response = self.client.post(inbound_url(), {'items': [item]}, format='json')
+            self.assertEqual(response.status_code, 200)
+        page = http.get(change_url, secure=True).content.decode()
+        self.assertIn('My follow-up.', page)
+        self.assertIn('visitor_email', page)
+        self.assertEqual(reply('Second answer.').status_code, 302)
+        self.assertEqual(list(ticket.messages.order_by('pk').values_list('kind', flat=True)),
+                         ['visitor', 'acknowledgement', 'reply', 'visitor_email', 'reply'])
+        self.assertEqual(ticket.messages.filter(kind='visitor_email').get().body, 'My follow-up.')
+        self.assertEqual(len(mail.outbox), 3)
+        second = mail.outbox[2]
+        self.assertTrue(second.subject.startswith('Re: '))
+        self.assertEqual(second.extra_headers['In-Reply-To'], first.message_id)
+        self.assertEqual(second.extra_headers['References'], f'{ack.message_id} {first.message_id}')

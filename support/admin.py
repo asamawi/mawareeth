@@ -16,9 +16,20 @@ class TicketAdminForm(forms.ModelForm):
         label=_('Reply to the visitor'), help_text=_('Sent by email when you save.'), required=False,
         strip=True, max_length=REPLY_MAX_CHARS, widget=forms.Textarea(attrs={'rows': 8}))
 
+    # The state this form was rendered with: a stale form must not undo a reopen made meanwhile.
+    opened_state = forms.CharField(required=False, widget=forms.HiddenInput)
+
     class Meta:
         model = Ticket
         fields = ('state',)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['opened_state'].initial = self.instance.state
+
+    def state_changed(self):
+        opened = self.cleaned_data.get('opened_state')
+        return self.cleaned_data.get('state') != opened if opened else 'state' in self.changed_data
 
 
 class TicketMessageInline(admin.TabularInline):
@@ -76,7 +87,7 @@ class TicketAdmin(admin.ModelAdmin):
 
     def get_fields(self, request, obj=None):
         return ['number', 'topic', 'email', 'locale', 'case_link', 'created_at', 'first_reply_at', 'closed_at',
-                'state', 'reply']
+                'state', 'opened_state', 'reply']
 
     def has_module_permission(self, request):
         return is_owner(request)
@@ -99,11 +110,14 @@ class TicketAdmin(admin.ModelAdmin):
         return super().history_view(request, object_id, extra_context)
 
     def save_model(self, request, obj, form, change):
-        if 'state' in form.changed_data:
+        changed = form.state_changed()
+        if changed:
             obj.closed_at = timezone.now() if obj.state == Ticket.CLOSED else None
         if change:
             # Never rewrite first_reply_at: the sender may have stamped it since this Ticket was loaded.
-            obj.save(update_fields=['state', 'closed_at'])
+            # State is written only when the owner changed it, so a stale form cannot undo an inbound reopen.
+            if changed:
+                obj.save(update_fields=['state', 'closed_at'])
         else:
             super().save_model(request, obj, form, change)
         text = (form.cleaned_data.get('reply') or '').strip()

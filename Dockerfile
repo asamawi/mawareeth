@@ -112,4 +112,4 @@ USER app
 
 EXPOSE 8000
 
-CMD ["gunicorn", "mawareeth.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--timeout", "60", "--graceful-timeout", "30", "--access-logfile", "-", "--log-file", "-"]
+CMD ["gunicorn", "mawareeth.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--timeout", "60", "--graceful-timeout", "30", "--access-logfile", "-", "--logger-class", "mawareeth.gunicorn_logging.RedactingLogger", "--log-file", "-"]

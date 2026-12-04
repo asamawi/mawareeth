@@ -407,6 +407,20 @@ SUPPORT_REPLY_DOMAIN = _required_production_setting('SUPPORT_REPLY_DOMAIN', defa
 # At most 200 characters, so t-<32 hex>@<domain> and the Message-ID fit their database columns.
 if len(SUPPORT_REPLY_DOMAIN) > 200 or not _HOSTNAME_RE.fullmatch(SUPPORT_REPLY_DOMAIN):
     raise ImproperlyConfigured('SUPPORT_REPLY_DOMAIN must be a hostname of at most 200 characters.')
+# Brevo inbound-parsing webhook path secrets: the current one and, while rotating, the previous one. Empty disables it.
+_INBOUND_SECRET_RE = re.compile(r'^[A-Za-z0-9_-]{32,128}$')
+def _inbound_secrets(raw):
+    raw = raw.strip()
+    if not raw:
+        return ()
+    entries = tuple(raw.split(','))
+    if len(entries) > 2 or not all(_INBOUND_SECRET_RE.fullmatch(e.strip()) for e in entries):
+        raise ImproperlyConfigured(
+            'SUPPORT_INBOUND_SECRETS must be at most 2 comma-separated secrets of 32-128 characters [A-Za-z0-9_-].')
+    return tuple(e.strip() for e in entries)
+
+
+SUPPORT_INBOUND_SECRETS = _inbound_secrets(config('SUPPORT_INBOUND_SECRETS', default=''))
 SUPPORT_CONTACT_PER_IP_PER_HOUR = 5
 SUPPORT_CONTACT_MIN_SECONDS = 3
 SUPPORT_MESSAGE_MAX_CHARS = 5000
@@ -481,6 +495,9 @@ WAFFLE_CREATE_MISSING_SAMPLES = True
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
+    "filters": {
+        "redact_inbound_secret": {"()": "mawareeth.log_redaction.RedactInboundSecret"},
+    },
     "formatters": {
         "verbose": {
             "format": "[{levelname}] {asctime} {name}: {message}",
@@ -491,6 +508,7 @@ LOGGING = {
         "console": {
             "class": "logging.StreamHandler",
             "formatter": "verbose",
+            "filters": ["redact_inbound_secret"],
         },
     },
     "loggers": {

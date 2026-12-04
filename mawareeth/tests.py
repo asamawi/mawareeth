@@ -1319,3 +1319,52 @@ class LegacyPageCSPTests(TestCase):
             with self.subTest(template=str(template.relative_to(root))):
                 self.assertIsNone(remote.search(text))
                 self.assertIsNone(inline.search(text))
+
+
+class InboundLogRedactionTests(SimpleTestCase):
+    def test_redact_replaces_only_the_secret_segment(self):
+        from mawareeth.log_redaction import redact
+        self.assertEqual(redact('POST /api/v1/support/inbound/Sec_ret-123/ HTTP/1.1 200'),
+                         'POST /api/v1/support/inbound/[redacted]/ HTTP/1.1 200')
+        self.assertEqual(redact('/api/v1/support/inbound/abc?x=1'), '/api/v1/support/inbound/[redacted]?x=1')
+        self.assertEqual(redact('/api/v1/support/contact/'), '/api/v1/support/contact/')
+
+    def test_the_console_filter_redacts_the_formatted_message(self):
+        import logging
+        from mawareeth.log_redaction import RedactInboundSecret
+        record = logging.LogRecord('x', logging.ERROR, __file__, 1, 'Not Found: %s',
+                                   ('/api/v1/support/inbound/TOPSECRET/',), None)
+        self.assertTrue(RedactInboundSecret().filter(record))
+        self.assertNotIn('TOPSECRET', record.getMessage())
+        self.assertIn('/support/inbound/[redacted]/', record.getMessage())
+        self.assertIn('redact_inbound_secret', settings.LOGGING['filters'])
+        self.assertEqual(settings.LOGGING['handlers']['console']['filters'], ['redact_inbound_secret'])
+
+    @unittest.skipUnless(importlib.util.find_spec('fcntl'), 'gunicorn needs fcntl')
+    def test_gunicorn_access_log_atoms_are_redacted(self):
+        from gunicorn.config import Config
+        from mawareeth.gunicorn_logging import RedactingLogger
+        logger = RedactingLogger(Config())
+        request = Mock(headers=[('REFERER', 'https://x/support/inbound/SECRET/')], method='POST',
+                       path='/api/v1/support/inbound/SECRET/', query='', version=(1, 1))
+        environ = {'REQUEST_METHOD': 'POST', 'RAW_URI': '/api/v1/support/inbound/SECRET/',
+                   'SERVER_PROTOCOL': 'HTTP/1.1', 'PATH_INFO': '/api/v1/support/inbound/SECRET/',
+                   'HTTP_REFERER': 'https://x/support/inbound/SECRET/'}
+        response = Mock(status='200 OK', status_code=200, sent=2, headers=[], response_length=2)
+        atoms = logger.atoms(response, request, environ, timedelta(milliseconds=10))
+        for key in ('r', 'U', 'f'):
+            self.assertNotIn('SECRET', atoms[key])
+        self.assertIn('/support/inbound/[redacted]', atoms['r'])
+
+
+class InboundSecretSettingTests(SimpleTestCase):
+    def test_parsing_and_validation(self):
+        from mawareeth.settings import _inbound_secrets
+        one, two = 'a' * 32, 'B-_' * 20
+        self.assertEqual(_inbound_secrets(''), ())
+        self.assertEqual(_inbound_secrets('  '), ())
+        self.assertEqual(_inbound_secrets(one), (one,))
+        self.assertEqual(_inbound_secrets(f'{one},{two}'), (one, two))
+        for bad in (f'{one},{two},{one}', f'{one},,{two}', f'{one},', f',{one}', f'{one}/x', 'short', 'a' * 129):
+            with self.assertRaises(ImproperlyConfigured, msg=bad):
+                _inbound_secrets(bad)

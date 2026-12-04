@@ -827,3 +827,9 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-13-3-answer-and-manage-tickets-in-one-admin-queue.md`
   summary: Native review is needed for the new AI-drafted Arabic and French `django.po` msgstrs on the Ticket admin: "Reply to the visitor", "Sent by email when you save.", "Delivery" and "Sent at". Arabic: "الرد على الزائر", "يُرسل بالبريد الإلكتروني عند الحفظ.", "التسليم", "وقت الإرسال". French: "Répondre au visiteur", "Envoyé par e-mail à l'enregistrement.", "Livraison", "Envoyé le".
   evidence: `locale/ar/LC_MESSAGES/django.po` and `locale/fr/LC_MESSAGES/django.po` (entries referencing `support/admin.py`); nothing is marked reviewed.
+
+## Story 13.4
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-13-4-attach-visitor-email-replies-to-the-correct-ticket.md`
+  summary: Native review is needed for the new AI-drafted Arabic and French `django.po` msgstrs for the attachment notice sent to a visitor whose email carried files. Arabic: "استلمنا بريدك الإلكتروني بشأن التذكرة %(number)s. لا نقبل المرفقات، لذلك لم نحتفظ بأي ملفات أرفقتها. يرجى كتابة التفاصيل في نص رسالتك." French: "Nous avons bien reçu votre e-mail concernant le ticket %(number)s. Les pièces jointes ne sont pas acceptées ; les fichiers joints n'ont donc pas été conservés. Veuillez écrire les détails dans le texte de votre e-mail."
+  evidence: `locale/ar/LC_MESSAGES/django.po` and `locale/fr/LC_MESSAGES/django.po` (entry referencing `support/replies.py`); nothing is marked reviewed.

@@ -2561,3 +2561,12 @@ msgstr "Delivery"
 #: support/admin.py
 msgid "Sent at"
 msgstr "Sent at"
+
+#: support/replies.py
+#, python-format
+msgid ""
+"We received your email about Ticket %(number)s. Attachments are not accepted, so any files "
+"you attached were not kept. Please write the details in the text of your email."
+msgstr ""
+"We received your email about Ticket %(number)s. Attachments "
+"are not accepted, so any files you attached were not kept. Please write the details in the text of your email."

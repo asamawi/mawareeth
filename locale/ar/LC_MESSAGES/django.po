@@ -2544,3 +2544,12 @@ msgstr "التسليم"
 #: support/admin.py
 msgid "Sent at"
 msgstr "وقت الإرسال"
+
+#: support/replies.py
+#, python-format
+msgid ""
+"We received your email about Ticket %(number)s. Attachments are not accepted, so any files "
+"you attached were not kept. Please write the details in the text of your email."
+msgstr ""
+"استلمنا بريدك الإلكتروني بشأن التذكرة %(number)s. لا نقبل ال"
+"مرفقات، لذلك لم نحتفظ بأي ملفات أرفقتها. يرجى كتابة التفاصيل في نص رسالتك."

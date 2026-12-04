@@ -16,6 +16,7 @@ Six optional keys carry the sites-framework ID, social-login credentials and the
 - `LINKEDIN_KEY`: the LinkedIn OpenID Connect **Client ID**.
 - `LINKEDIN_SECRET`: the LinkedIn OpenID Connect **Client Secret**.
 - `SNAPSHOT_WRITE_VERSION`: `1` or `2`, the SavedCase snapshot schema new saves are written in. Absent, settings use `1`. Set `2` only with a `--rotate-config` deploy whose rollback slot reads schema 2; `release_check` refuses otherwise (see [Capacity evidence](#capacity-evidence)). Then run `backfill_saved_cases`.
+- `SUPPORT_INBOUND_SECRETS`: the Brevo inbound-parsing webhook path secrets, comma-separated, at most 2 (current, then previous during rotation), each 32-128 characters from `A-Z a-z 0-9 _ -`. Absent or empty, the webhook answers 404 and visitor email replies are not received. See [Inbound email replies](#inbound-email-replies).
 
 `FACEBOOK_SECRET`, `LINKEDIN_KEY` and `LINKEDIN_SECRET` must each be at most 256 characters with no whitespace (an empty value is refused for every key). `FACEBOOK_KEY` and `FACEBOOK_SECRET` must both be set or both be absent, and so must `LINKEDIN_KEY` and `LINKEDIN_SECRET`. Errors name only the key, never the value. `settings.py` reads them as `SITE_ID`, `SOCIAL_AUTH_FACEBOOK_KEY`/`SOCIAL_AUTH_FACEBOOK_SECRET` and `SOCIAL_AUTH_LINKEDIN_OPENIDCONNECT_KEY`/`SOCIAL_AUTH_LINKEDIN_OPENIDCONNECT_SECRET`, and without them falls back to placeholder credentials that break social login.
 
@@ -646,6 +647,19 @@ A missing, mis-owned, or malformed record, or one with a non-decimal epoch, publ
 
 **Upgrade note: `SUPPORT_REPLY_DOMAIN`.** This key is new and required. On an existing host, add `SUPPORT_REPLY_DOMAIN=<lowercase hostname for Ticket reply addresses>` to `/etc/mawareeth/runtime.env` before the next deploy. Adding it changes the runtime snapshot hash, so deploy with `--rotate-config` (see [Rotating runtime configuration](#rotating-runtime-configuration)); a plain deploy refuses.
 
+<a id="inbound-email-replies"></a>
+**Inbound email replies (Story 13.4).** Every support email carries Reply-To `t-<token>@<SUPPORT_REPLY_DOMAIN>`. To receive the visitor's answer:
+
+1. Point the MX records of `SUPPORT_REPLY_DOMAIN` at Brevo inbound parsing and add that domain in Brevo (Inbound parsing).
+2. Generate a secret of 32-128 characters from `A-Z a-z 0-9 _ -` (for example `openssl rand -hex 32`) and set `SUPPORT_INBOUND_SECRETS=<secret>` in `/etc/mawareeth/runtime.env`. Adding the key changes the runtime snapshot hash, so deploy with `--rotate-config`.
+3. Set the Brevo inbound webhook URL to `https://<DOMAIN>/api/v1/support/inbound/<secret>/`.
+
+With no secret configured, or a wrong one, the endpoint answers 404 for every method. The Ticket is chosen only from the reply token in the recipient address; replies are stored once per `MessageId`, a closed Ticket reopens, attachments are dropped and the visitor is told so in the thread.
+
+*Rotating the secret.* (1) Add the new secret as a second entry (`SUPPORT_INBOUND_SECRETS=<current>,<new>`) and deploy with `--rotate-config`; both are accepted. (2) Switch the Brevo webhook URL to the new secret. (3) Remove the old entry and deploy with `--rotate-config` again.
+
+*Log redaction.* The secret is part of the URL path, so it is redacted everywhere: the Django console log, the gunicorn access log (`mawareeth.gunicorn_logging.RedactingLogger`) and the Caddy access log (a `log default` filter in `deploy/Caddyfile`) show `/support/inbound/[redacted]`. Application logs for the webhook carry only fixed outcome codes, never bodies, addresses, tokens or MessageIds.
+
 <a id="github-read-token-check"></a>
 **GitHub read token check.** `monitor.sh token-check` runs once a day from its own timer, and on demand. It reads `/etc/mawareeth/github-read.token` and calls `https://api.github.com/rate_limit`, which spends no API quota, with up to two retries. The call runs without the monitor lock, so it never blocks `collect` or a drill. GitHub reports a fine-grained token's expiry only in the `github-authentication-token-expiration` response header. The token reaches curl through a config on a pipe; it is never printed or logged, and never appears on a command line, in the environment, or in the record. The check writes `<state dir>/monitor/github-token` (root, `0600`) and the next collect publishes it:
 
@@ -1094,7 +1108,7 @@ The baseline creates `/etc/mawareeth/runtime.env`, owned by root with mode 0600.
 
 ## Application runtime contract
 
-With `DJANGO_ENV=production` the application refuses to start unless these are set: `DJANGO_KEY`, `DJANGO_ALLOWED_HOSTS` (explicit hostnames, no wildcards), `DJANGO_CSRF_TRUSTED_ORIGINS` (explicit `https://` origins), `DATABASE_URL`, `DATABASE_SSL_MODE`, `BREVO_SMTP_KEY`, `BREVO_SMTP_LOGIN`, and `SUPPORT_REPLY_DOMAIN` (the hostname of Ticket reply addresses, `t-<token>@<domain>`). Use `DATABASE_SSL_MODE=disable` for the private Compose PostgreSQL and `verify-ca`/`verify-full` for any new managed database; `prefer` is rejected because it silently falls back to plaintext. `require` is rejected too, because it never checks the server certificate. The verified modes also need `DATABASE_SSL_ROOT_CERT`: the in-container path of a readable CA file (e.g. a mounted Compose secret), not the certificate contents. Optional: `DATABASE_CONNECT_TIMEOUT` (default 5 seconds), `APP_VERSION`, `RELEASE_VERSION`, and `RELEASE_COMMIT_SHA` (baked into the image by CI).
+With `DJANGO_ENV=production` the application refuses to start unless these are set: `DJANGO_KEY`, `DJANGO_ALLOWED_HOSTS` (explicit hostnames, no wildcards), `DJANGO_CSRF_TRUSTED_ORIGINS` (explicit `https://` origins), `DATABASE_URL`, `DATABASE_SSL_MODE`, `BREVO_SMTP_KEY`, `BREVO_SMTP_LOGIN`, and `SUPPORT_REPLY_DOMAIN` (the hostname of Ticket reply addresses, `t-<token>@<domain>`). Use `DATABASE_SSL_MODE=disable` for the private Compose PostgreSQL and `verify-ca`/`verify-full` for any new managed database; `prefer` is rejected because it silently falls back to plaintext. `require` is rejected too, because it never checks the server certificate. The verified modes also need `DATABASE_SSL_ROOT_CERT`: the in-container path of a readable CA file (e.g. a mounted Compose secret), not the certificate contents. Optional: `DATABASE_CONNECT_TIMEOUT` (default 5 seconds), `APP_VERSION`, `RELEASE_VERSION`, and `RELEASE_COMMIT_SHA` (baked into the image by CI), and `SUPPORT_INBOUND_SECRETS` (the inbound webhook secrets, see [Inbound email replies](#inbound-email-replies); empty disables the webhook).
 
 Django trusts `X-Forwarded-Proto` from its upstream (`SECURE_PROXY_SSL_HEADER`), so it must stay reachable only through Caddy. Two invariants make that safe, and the offline tests (`deploy/tests/test_compose_runtime.sh`) pin both (case-insensitively for the header check, and also against `network_mode:` on the slots):
 

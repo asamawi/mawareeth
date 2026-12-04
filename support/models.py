@@ -32,11 +32,16 @@ class TicketMessage(models.Model):
     VISITOR = 'visitor'
     ACKNOWLEDGEMENT = 'acknowledgement'
     REPLY = 'reply'
-    KINDS = [(VISITOR, 'visitor'), (ACKNOWLEDGEMENT, 'acknowledgement'), (REPLY, 'reply')]
+    VISITOR_EMAIL = 'visitor_email'
+    NOTICE = 'notice'
+    KINDS = [(VISITOR, 'visitor'), (ACKNOWLEDGEMENT, 'acknowledgement'), (REPLY, 'reply'),
+             (VISITOR_EMAIL, 'visitor_email'), (NOTICE, 'notice')]
 
     ticket = models.ForeignKey(Ticket, on_delete=models.CASCADE, related_name='messages')
     kind = models.CharField(max_length=16, choices=KINDS)
     body = models.TextField()
+    # sha256 of the inbound MessageId; unique, so one email is stored once whatever retries.
+    inbound_key = models.CharField(max_length=64, null=True, blank=True, unique=True, editable=False)
     created_at = models.DateTimeField(default=timezone.now)
 
 

@@ -10,6 +10,7 @@ from reports.views import DraftReportView, SharedReportView
 from api.views import SavedCaseInvitesView, InviteView, AcceptInviteView, ReceivedListView, ReceivedViewView
 from reports.views import ReceivedReportView
 from support.views import ContactFormView, TicketCreateView
+from support.inbound import InboundEmailView
 
 app_name = 'api'
 
@@ -50,6 +51,7 @@ urlpatterns = [
     path('received/<int:id>/report/', ReceivedReportView.as_view(), name='received-report'),
     path('support/contact/', ContactFormView.as_view(), name='support-contact'),
     path('support/tickets/', TicketCreateView.as_view(), name='support-tickets'),
+    path('support/inbound/<str:secret>/', InboundEmailView.as_view(), name='support-inbound'),
     # Must stay last: it matches everything the routes above did not.
     re_path(r'^.*$', NotFoundView.as_view(), name='not-found'),
 ]
