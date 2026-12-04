@@ -1246,6 +1246,8 @@ class InboundLogRedactionTests(SimpleTestCase):
 
     @unittest.skipUnless(importlib.util.find_spec('fcntl'), 'gunicorn needs fcntl')
     def test_gunicorn_access_log_atoms_are_redacted(self):
+        from datetime import timedelta
+
         from gunicorn.config import Config
         from mawareeth.gunicorn_logging import RedactingLogger
         logger = RedactingLogger(Config())
