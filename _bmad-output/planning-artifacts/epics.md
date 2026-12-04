@@ -247,6 +247,11 @@ FR-44: The system counts product events on the server without cookies or persona
 FR-45: The owner can run a repeatable usability test for SM-1. _(§4.10 Measurement; wave 1)_
   - A written five-Heir test family and task script exist in Arabic and English, with a way to record the number of actions and time per participant.
 
+FR-46: A signed-in user manages their username and email in the web app; the old calculation and profile pages are retired. _(§4.2 Saved cases; wave 1)_
+  - An Account page shows the username and email, lets the user change the username, shows the email read-only with a way to ask for a change through Contact, and links to password change, in every published Locale.
+  - Every old calculation page URL returns a "This page has moved" page linking to My cases, never redirecting into a migrated Saved case; the old profile URL goes to the Account page.
+  - Signing in without a destination lands on My cases; no sign-in, sign-out or error page links to an old page.
+
 FR-X1: Support exactly seven Country presets: Saudi Arabia Personal Status Law 2022; UAE Federal Decree-Law 41/2024; Egypt Laws 77/1943 and 71/1946; Jordan Personal Status Law 15/2019; Morocco Family Code 70-03, 2004; Algeria Family Code; Lebanon Sunni courts/Hanafi rules. Use one shared Obligatory-bequest step and rule switches, with versioned preset data rather than separate engines. _(§4.4 Country law; wave 2: Saudi Arabia, Egypt, Morocco, Lebanon; wave 3: Jordan, UAE, Algeria)_
 
 ### NonFunctional Requirements
@@ -687,6 +692,7 @@ FR-42: Epic 20 - Keyless free-limit access
 FR-43: Epic 20 - Billable API keys via Ticket
 FR-44: Epic 12 - Cookie-free server event counts
 FR-45: Epic 12 - Repeatable SM-1 usability test
+FR-46: Epic 13 - Account page and retirement of the old Django pages
 FR-X1: Epics 14, 15, 17 - Seven Country presets (SA, LB / EG, MA / JO, AE, DZ)
 
 ## Epic List
@@ -718,8 +724,8 @@ Terms and privacy pages match the product; the owner's Arabic/French, proof, ref
 **FRs covered:** FR-31, FR-32, FR-33, FR-44, FR-45
 
 ### Epic 13: Ask for help and get an answer
-Any visitor sends a question through the Contact form, gets a Ticket number by email, and continues the exchange in one email thread; a WhatsApp link reaches support; Ticket data is minimised and deletable.
-**FRs covered:** FR-34, FR-35, FR-36, FR-37
+Any visitor sends a question through the Contact form, gets a Ticket number by email, and continues the exchange in one email thread; a WhatsApp link reaches support; Ticket data is minimised and deletable. Signed-in users manage their account details in the web app, and the last server-rendered legacy pages are retired.
+**FRs covered:** FR-34, FR-35, FR-36, FR-37, FR-46
 
 ### Wave 2 — Country law, first presets
 
@@ -2373,7 +2379,7 @@ So that I can rerun SM-1 consistently after product changes.
 
 ## Epic 13: Ask for help and get an answer
 
-Any visitor sends a question through the Contact form, gets a Ticket number by email, and continues the exchange in one email thread; a WhatsApp link reaches support; Ticket data is minimised and deletable.
+Any visitor sends a question through the Contact form, gets a Ticket number by email, and continues the exchange in one email thread; a WhatsApp link reaches support; Ticket data is minimised and deletable. Signed-in users manage their account details in the web app, and the last server-rendered legacy pages are retired.
 
 ### Story 13.1: Accept a question and email its Ticket number reliably
 
@@ -2597,6 +2603,60 @@ So that questions do not disappear while the rest of the application appears hea
 **When** recovery is rehearsed before resuming mail delivery
 **Then** new support tables are checked, Story 13.5's deletion replay is applied, duplicate inbound delivery stays harmless and pending retained mail resumes through the existing outbox (FR-37, AD-27)
 **And** release evidence records remaining SMTP ambiguity and source policy questions; no support release is described as complete while mail routing, deletion replay or required operator alerts are unverified.
+
+### Story 13.7: Manage account details in the web app
+
+As a signed-in user,
+I want one Account page where I can see my username and email, change my username and reach password change,
+So that I don't need the old Django profile page.
+
+**Acceptance Criteria:**
+
+**Given** a signed-in user opens `/<locale>/account/` (ar/en/fr)
+**When** the page loads
+**Then** it shows the current username and email, with a link to the existing password-change page when the account has a password (FR-46)
+**And** a guest is sent to sign-in with `next` set to the Account page.
+
+**Given** the user changes their username and submits
+**When** the new value is valid
+**Then** a new `api/v1/account/` endpoint, CSRF-protected and throttled like `auth`, saves it, and the page confirms the change (FR-46)
+**And** a username already taken or invalid returns a localized field error, never a 500.
+
+**Given** the email shown on the Account page
+**When** the user wants to change it
+**Then** it is read-only, with a note and link to Contact, and the endpoint never changes the email (owner decision 2026-12-04: social sign-in uses `associate_by_email`, so an unverified email change would allow account takeover; a verified email change is deferred).
+
+**Given** the signed-in nav
+**When** it renders
+**Then** "Change password" is replaced by "Account" (FR-46, AD-21)
+**And** keyboard access, visible focus and RTL are kept, and every new string goes through the message catalog in all three Locales.
+
+### Story 13.8: Retire the remaining legacy Django pages
+
+As the owner,
+I want every remaining server-rendered calculation page and the old profile page retired,
+So that nobody lands on the old app and only the Next.js product is served.
+
+**Acceptance Criteria:**
+
+**Given** any URL from the legacy calculation routes (list, new, detail, deceased and per-heir create/update/delete, calc update and delete, error), in any Locale, by any user or a guest, GET or POST
+**When** it is requested
+**Then** it returns Story 12.1's localized 410 "This page has moved" page linking to My cases (FR-46)
+**And** it never looks up a Calculation or reveals whether one exists, and never redirects into a migrated Saved case (owner decision 2026-11-13).
+
+**Given** `/<locale>/profile/`
+**When** it is requested
+**Then** it redirects (302) to `/<locale>/account/` from Story 13.7.
+
+**Given** a sign-in, sign-up or social sign-in with no safe `next`, or a sign-out
+**When** Django resolves where to go
+**Then** `LOGIN_REDIRECT_URL` points to My cases and `LOGOUT_REDIRECT_URL` to the site root, replacing `calc:index` (FR-46)
+**And** the site-wide 404 page links to My cases, not "my calculations".
+
+**Given** the retired views, forms, templates, the `calc/static` assets only they use, and their tests
+**When** this story ships
+**Then** they are deleted, and `LegacyPageCSPMiddleware` and `calc/static/calc/vendor/` are removed when nothing that remains uses them (`moved.html` is standalone; `/admin/` uses its own static files)
+**And** `Calculation` data, its models and migrations, `legacy_compute`, `manasikhat.py`, `/admin/` and the `moved` view stay; gettext entries used only by deleted templates are removed from the `.po` files; a test proves every retired route name now returns 410.
 
 ## Epic 14: Calculate under a country's law — Saudi Arabia and Lebanon
 

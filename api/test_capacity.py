@@ -1,5 +1,6 @@
 import io
 import json
+import os
 import tempfile
 from pathlib import Path
 from unittest import skipUnless
@@ -30,6 +31,36 @@ class CapacityTests(TransactionTestCase):
                 self.assertEqual(phase["n"], 2)
                 self.assertIn("conflicts", phase)
                 self.assertIn("busy", phase)
+
+    def test_harness_cases_never_count_in_metrics(self):
+        from metrics import record as metrics_record
+        from metrics.models import CaseMarker, DailyCount
+        with patch("api.capacity.TOTAL_BUDGET_MS", 100000):
+            result = Harness().run(1, False, True)
+        # The run started Cases, chose a School and previewed shares: none of it counts.
+        self.assertIn("interview", result)
+        self.assertFalse(DailyCount.objects.exists())
+        self.assertFalse(CaseMarker.objects.exists())
+        # The patch is gone afterwards, and a real visitor's Case counts again.
+        self.assertTrue(metrics_record.counted(None))
+        response = self.client.post("/api/v1/case/", "{}", content_type="application/json", secure=True)
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(list(DailyCount.objects.values_list("event", "count")), [("case_started", 1)])
+
+    def test_a_failing_contention_writer_fails_the_run_and_leaves_no_sessions(self):
+        before = set(Session.objects.values_list("pk", flat=True))
+        original = Harness.sample
+
+        def sample(harness, client, case, value, *args, **kwargs):
+            if value == 120002:  # only the contention writer writes this amount
+                raise RuntimeError("writer sentinel")
+            return original(harness, client, case, value, *args, **kwargs)
+
+        with patch.object(Harness, "sample", sample), patch("api.capacity.WORKLOADS", ("standard_school",)), \
+                patch("api.capacity.TOTAL_BUDGET_MS", 100000), patch("sys.stderr", io.StringIO()):
+            with self.assertRaisesRegex(SetupError, "the contention writer failed"):
+                Harness().run(2, True)
+        self.assertEqual(set(Session.objects.values_list("pk", flat=True)), before)
 
     def test_unusable_preview_fails(self):
         faults = (
@@ -182,6 +213,9 @@ class CapacityTests(TransactionTestCase):
             result = harness.run(2, True, True, device="phone", network="4g")
         self.assertTrue(result["passed"])
         self.assertTrue(result["interview_passed"])
+        # Where the release image runs (Linux), the other slot's writer is its own process, as a slot is.
+        self.assertEqual(result["contention_writer"], "process" if hasattr(os, "fork") else "thread")
+        self.assertEqual(set(Session.objects.values_list("pk", flat=True)), before)
         self.assertEqual((result["device"], result["network"]["label"]), ("phone", "4g"))
         self.assertEqual(set(result["interview"]), set(self.REQUIRED))
         self.assertEqual(set(result["workload"]), set(self.REQUIRED))

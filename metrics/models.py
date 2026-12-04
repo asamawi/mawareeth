@@ -31,3 +31,17 @@ class CaseMarker(models.Model):
             models.UniqueConstraint(fields=['case_id', 'marker'], name='metrics_casemarker_unique'),
         ]
         indexes = [models.Index(fields=['created_on'], name='metrics_marker_created_idx')]
+
+
+class RateWindow(models.Model):
+    """One fixed-window admission counter. `subject` is an HMAC of the caller's identifier, never the raw value."""
+
+    scope = models.CharField(max_length=40)
+    subject = models.CharField(max_length=64)
+    window_start = models.DateTimeField()
+    count = models.PositiveBigIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['scope', 'subject', 'window_start'], name='metrics_ratewindow_unique'),
+        ]

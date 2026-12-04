@@ -229,6 +229,14 @@ Saved cases from before phase 2, including migrated legacy cases, keep working.
 - Each gets the Basis it was saved with: its School, or "compare all four Schools". None gets a Country law.
 - Guest Cases in progress at release keep working until they expire.
 
+#### FR-46: Account details in the web app; old pages retired
+A signed-in user manages their account in the web app, and the old server-rendered calculation and profile pages are no longer served.
+
+**Consequences (testable):**
+- An Account page shows the username and email, lets the user change the username, and links to password change. The email is read-only there; a change is requested through Contact, because social sign-in matches accounts by email. It is available in every published Locale.
+- Every old calculation page URL returns a "This page has moved" page linking to My cases. None redirects into a migrated Saved case. The old profile URL goes to the Account page.
+- Signing in without a destination lands on My cases. No sign-in, sign-out or error page links to an old page.
+
 ### 4.3 Clearer results
 
 **Description:** results should be easy to reach, should not mention a School when the School makes no difference, and should state what the user supplied. Realises UJ-1 and UJ-4.
@@ -562,7 +570,7 @@ Phase 2 ships in four waves. Each wave is releasable on its own.
 
 | Wave | Contents | FRs |
 |---|---|---|
-| 1. Easier and correct | Faster entry, editable tree, undo, named cases, existing-case defaults, results clarity, rounding, legal pages, copy and fiqh passes, contact and support, measurement | FR-1 to FR-5, FR-7 to FR-13, FR-31 to FR-37, FR-44, FR-45 |
+| 1. Easier and correct | Faster entry, editable tree, undo, named cases, existing-case defaults, results clarity, rounding, legal pages, copy and fiqh passes, contact and support, measurement, account page and retirement of the old pages | FR-1 to FR-5, FR-7 to FR-13, FR-31 to FR-37, FR-44, FR-45, FR-46 |
 | 2. Country law, first presets | New relationships, School warning, Basis change, Obligatory bequest, rule switches, citations, versioning, Beta labels, refusals, go-live gate; Saudi Arabia, Egypt, Morocco, Lebanon; currency, number formats, notices | FR-6, FR-14 to FR-26 |
 | 3. More countries and first languages | Jordan, UAE, Algeria presets (each after FR-22); Urdu, Hindi, Indonesian, Malay, Turkish | FR-27 to FR-30 (first five Locales) |
 | 4. More languages and AI access | German, Spanish, Italian, Chinese; public API, MCP server, prefilled links, fair use, API keys | FR-27 to FR-30 (remaining Locales), FR-38 to FR-43 |

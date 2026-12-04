@@ -58,6 +58,7 @@ RUN DJANGO_ENV=production \
     DATABASE_SSL_MODE=disable \
     BREVO_SMTP_KEY=build-only \
     BREVO_SMTP_LOGIN=build@example.invalid \
+    SUPPORT_REPLY_DOMAIN=reply.build.example.invalid \
     APP_VERSION="$APP_VERSION" \
     RELEASE_VERSION="$RELEASE_VERSION" \
     RELEASE_COMMIT_SHA="$RELEASE_COMMIT_SHA" \
@@ -70,6 +71,7 @@ RUN DJANGO_ENV=production \
     DATABASE_SSL_MODE=disable \
     BREVO_SMTP_KEY=build-only \
     BREVO_SMTP_LOGIN=build@example.invalid \
+    SUPPORT_REPLY_DOMAIN=reply.build.example.invalid \
     APP_VERSION="$APP_VERSION" \
     RELEASE_VERSION="$RELEASE_VERSION" \
     RELEASE_COMMIT_SHA="$RELEASE_COMMIT_SHA" \
@@ -110,4 +112,4 @@ USER app
 
 EXPOSE 8000
 
-CMD ["gunicorn", "mawareeth.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--timeout", "60", "--graceful-timeout", "30", "--access-logfile", "-", "--log-file", "-"]
+CMD ["gunicorn", "mawareeth.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--timeout", "60", "--graceful-timeout", "30", "--access-logfile", "-", "--logger-class", "mawareeth.gunicorn_logging.RedactingLogger", "--log-file", "-"]

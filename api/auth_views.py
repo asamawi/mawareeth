@@ -4,8 +4,9 @@ import logging
 from collections.abc import Mapping
 
 from django.conf import settings
+from django import forms
 from django.contrib.auth import get_user_model, login, logout, update_session_auth_hash
-from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm, PasswordResetForm, SetPasswordForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm, PasswordResetForm, SetPasswordForm, UsernameField
 from django.contrib.auth.tokens import default_token_generator
 from django.db import IntegrityError, transaction
 from django.shortcuts import resolve_url
@@ -30,7 +31,7 @@ def safe_next(request, value=None):
     if (isinstance(value, str) and value.startswith('/') and not value.startswith('//')
             and url_has_allowed_host_and_scheme(value, {request.get_host()}, require_https=request.is_secure())):
         return value
-    return resolve_url(settings.LOGIN_REDIRECT_URL)
+    return f'/{locale()}/cases/'
 
 
 def locale():
@@ -143,3 +144,38 @@ class PasswordChangeView(AuthView):
         user = form.save()
         update_session_auth_hash(request._request, user)
         return Response({'complete': True})
+
+
+class AccountForm(forms.ModelForm):
+    """Edits the username only. The email is read-only: social sign-in links accounts by email."""
+
+    class Meta:
+        model = get_user_model()
+        fields = ['username']
+        field_classes = {'username': UsernameField}
+
+
+class AccountView(AuthView):
+    permission_classes = [CsrfProtectedWrites, IsAuthenticated]
+
+    @staticmethod
+    def payload(user):
+        return {'username': user.username, 'email': user.email, 'has_password': user.has_usable_password()}
+
+    def get(self, request):
+        return Response(self.payload(request.user))
+
+    def post(self, request):
+        username = request.data.get('username')
+        form = AccountForm({'username': username if isinstance(username, str) else ''}, instance=request.user)
+        if not form.is_valid():
+            return Response({'errors': dict(form.errors)}, status=400)
+        try:
+            with transaction.atomic():
+                user = form.save(commit=False)
+                user.save(update_fields=['username'])
+        except IntegrityError:
+            message = form.instance.unique_error_message(get_user_model(), ('username',))
+            return Response({'errors': {'username': message.messages}}, status=400)
+        user.refresh_from_db(fields=['email', 'password'])
+        return Response(self.payload(user))

@@ -54,3 +54,9 @@ class ShareInviteThrottle(UserRateThrottle):
 
 class AuthThrottle(CaseWriteThrottle):
     scope = 'auth'
+
+
+class SupportDeletionThrottle(ClientThrottle):
+    """Limit deletion-link confirmations per client IP."""
+
+    scope = 'support_deletion'

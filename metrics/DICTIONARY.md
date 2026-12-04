@@ -26,6 +26,7 @@ Rules:
 - `case_saved` excludes autosave. Only a save by the person counts.
 - `basis_chosen` counts each successful command, so one Case can count more than once.
 - A planned event has no producer yet, so its count is absent, not zero.
+- The deploy capacity check (`capacity_check`, run before every route switch) never counts: its requests are excluded in `metrics.record.counted`. Before that fix, the deploy test of 2026-12-01 and its re-run on 2026-12-02 each added 8 `case_started`, 7 `first_preview_with_shares`, 7 `locale_used`, 3 `case_saved` and 2 `basis_chosen` (hanbali), all `ar`/`unknown`. Those rows were deleted from production on 2026-12-02, after a backup of both metrics tables.
 
 ## 2. SM-2 (completion)
 

@@ -31,7 +31,7 @@ async function mount(action: Exclude<AuthAction, "logout">, locale: Locale = "en
       if (probe === "failed") throw new Error("offline");
       return new Response(JSON.stringify({ authenticated }));
     }
-    if (url.includes("/auth/login/")) return new Response(JSON.stringify({ redirect: "/en/calc/" }));
+    if (url.includes("/auth/login/")) return new Response(JSON.stringify({ redirect: "/en/cases/" }));
     if (check === "slow") return new Promise<Response>((resolve) => { resolveCheck = resolve; });
     if (check === "failed") throw new Error("offline");
     if (url.includes("/password-change/")) return new Response(JSON.stringify({ has_password: valid }), { status: changeStatus });
@@ -105,7 +105,7 @@ test("used reset token offers another request", async () => {
 for (const action of ["login", "signup"] as const) {
   test(`${action} redirects signed-in visitors using the server destination`, async () => {
     const ui = await mount(action, "en", true, "next=https://evil.example/");
-    try { assert.deepEqual(ui.redirects, ["/en/calc/"]); } finally { await ui.close(); }
+    try { assert.deepEqual(ui.redirects, ["/en/cases/"]); } finally { await ui.close(); }
   });
 }
 
@@ -323,16 +323,17 @@ for (const check of ["slow", "failed"] as const) {
 
 
 for (const authenticated of [false, true]) {
-  test(`password change nav link authenticated=${authenticated}`, async () => {
+  test(`account nav link authenticated=${authenticated}`, async () => {
     const dom = installDom("https://localhost/en/");
     globalThis.fetch = async () => new Response(JSON.stringify({ authenticated }));
     const node = document.createElement("div"); document.body.append(node);
     const root = createRoot(node);
     try {
       await act(async () => { root.render(<SiteNav locale="en" nav={messages.en.nav} />); });
-      const link = node.querySelector('a[href="/en/password-change/"]');
+      const link = node.querySelector('a[href="/en/account/"]');
+      assert.equal(node.querySelector('a[href="/en/password-change/"]'), null);
       assert.equal(!!link, authenticated);
-      if (link) assert.equal(link.textContent, messages.en.auth.change);
+      if (link) assert.equal(link.textContent, messages.en.nav.account);
     } finally {
       await act(async () => root.unmount()); await teardownDom(dom); globalThis.fetch = nativeFetch;
     }

@@ -61,6 +61,8 @@ export type Stubs = {
   postReceivedView?: Answer;
   postInviteAccept?: Answer;
   getDraftReport?: Answer;
+  getContactMeta?: Answer;
+  postTicket?: Answer;
 };
 
 export const sessionAnonymous = json(200, { authenticated: false });
@@ -102,6 +104,7 @@ export class Api {
   renamePosts: { url: string; body: string; csrf: string | undefined }[] = [];
   shareViewPosts: string[] = [];
   inviteAcceptPosts: string[] = [];
+  ticketPosts: { body: string; csrf: string | undefined }[] = [];
 
   set(stubs: Stubs): void {
     Object.assign(this.stubs, stubs);
@@ -213,6 +216,13 @@ export class Api {
       }
       if (pathname === "/api/v1/reports/draft/" && method === "GET") {
         return this.answer(route, this.stubs.getDraftReport, "get draft report");
+      }
+      if (pathname === "/api/v1/support/contact/" && method === "GET") {
+        return this.answer(route, this.stubs.getContactMeta, "get contact meta");
+      }
+      if (pathname === "/api/v1/support/tickets/" && method === "POST") {
+        this.ticketPosts.push({ body: request.postData() ?? "", csrf: request.headers()["x-csrftoken"] });
+        return this.answer(route, this.stubs.postTicket, "post ticket");
       }
       this.unstubbed.push(`${method} ${pathname}`);
       await route.abort("failed");

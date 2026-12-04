@@ -33,17 +33,26 @@ class Evaluation:
     table: Optional[object]
 
 
+# Leaf types the evidence holds. They are returned as they are without the container checks, which
+# every preview pays on each of the tens of thousands of values in a layered proof and table.
+_LEAVES = frozenset({str, int, bool, Fraction, type(None)})
+
+
 def freeze(value):
     """Deep-freeze plain evidence: dicts become read-only mappings, lists become tuples."""
+    if type(value) in _LEAVES:
+        return value
     if isinstance(value, dict):
         return MappingProxyType({key: freeze(item) for key, item in value.items()})
     if isinstance(value, (list, tuple)):
-        return tuple(freeze(item) for item in value)
+        return tuple([freeze(item) for item in value])
     return value
 
 
 def thaw(value):
     """The reverse of `freeze`: plain dicts and lists again."""
+    if type(value) in _LEAVES:
+        return value
     if isinstance(value, (dict, MappingProxyType)):
         return {key: thaw(item) for key, item in value.items()}
     if isinstance(value, (list, tuple)):

@@ -20,9 +20,29 @@
 #                                    collect publishes it
 #   sudo deploy/monitor.sh clear-sessions
 #                                    delete expired Django sessions (manage.py
-#                                    clearsessions) in the container of the
-#                                    active slot; the only command here that
+#                                    clearsessions, purge_metric_markers and
+#                                    purge_support_data) in the container of the
+#                                    active slot, then copy the support deletion
+#                                    ledger (export_support_deletions) to
+#                                    $state_dir/support-deletions.tsv (mode 0600,
+#                                    written atomically, left unchanged on any
+#                                    failure); the only command here that
 #                                    touches a container or the database
+#   sudo deploy/monitor.sh support-outbox
+#                                    send due support emails (manage.py
+#                                    send_support_outbox) in the active slot's
+#                                    container and publish mawareeth-support.prom
+#                                    then run support_metrics in the same container
+#                                    (outbox backlog and last-hour outcomes) and
+#                                    publish all of it in one write
+#   sudo deploy/monitor.sh support-drill start backlog|rejections|unavailable|cleanup
+#   sudo deploy/monitor.sh support-drill stop
+#                                    write, then remove, mawareeth-support-drill.prom:
+#                                    series labelled drill="<condition>" that make the
+#                                    matching support alert fire through the real
+#                                    operator route; each start and stop appends a line
+#                                    to $drill_dir/support-drill-history; touches no
+#                                    container or database
 #   sudo deploy/monitor.sh status    print the metrics a collect would publish,
 #                                    the drill record and the token check record
 #   sudo deploy/monitor.sh drill start
@@ -47,7 +67,7 @@
 # and waits for it instead of giving up the day's check). The token value is never
 # printed, logged, or put on argv or in the environment. Staleness and expiry
 # are judged by the Prometheus rules (time() - metric); this script never
-# compares clocks. Apart from `clear-sessions` (which reads the persisted route and
+# compares clocks. Apart from `clear-sessions` and `support-outbox` (which read the persisted route and
 # runs one command in the active slot's container), it never takes the deploy or
 # backup locks and never touches slots, routes, the deploy journal, snapshots,
 # containers, or the database. `clear-sessions` exits 0 on success, 1 when it cannot
@@ -81,6 +101,14 @@ drill_code_re='^[1-9][0-9]{5}$'
 drill_dir="$state_dir/monitor"
 drill_file="$drill_dir/drill"
 drill_history_file="$drill_dir/drill-history"
+support_drill_file="$textfile_dir/mawareeth-support-drill.prom"
+support_drill_history="$drill_dir/support-drill-history"
+support_drill_usage='usage: monitor.sh support-drill {start backlog|rejections|unavailable|cleanup|stop}'
+support_cleanup_file="$textfile_dir/mawareeth-support-cleanup.prom"
+# One text per metric: the drill file repeats it, because node_exporter rejects one metric family with two helps.
+help_pending='Support emails waiting to be sent.'
+help_events='Support outcomes in the last hour.'
+help_cleanup='When the support cleanup last ran to completion.'
 drill_usage='usage: monitor.sh drill {start|confirm CODE --better-stack-received|abort}'
 origin_certificate_files=(cert.pem aop-ca.pem aop-client.pem)
 token_file="${MAWAREETH_GITHUB_TOKEN_FILE:-/etc/mawareeth/github-read.token}"
@@ -389,11 +417,12 @@ cmd_token_check() {
   say "token check recorded result=$probe_result in $token_record; the next collect publishes it"
 }
 
-# --- clear-sessions begin: the only part of this script that touches a container ---
+# --- container-commands begin: the only part of this script that touches a container ---
 # Anonymous interview cases live in database-backed Django sessions, and nothing
 # else deletes them once they expire. The command runs in the container of the slot
 # the persisted route serves, found by its Compose labels (the same way backup.sh
 # finds PostgreSQL), so it needs no release manifest or runtime snapshot.
+support_ledger_file="$state_dir/support-deletions.tsv"
 check_sessions_timeout() {
   [[ "$sessions_timeout" =~ ^[1-9][0-9]{0,3}$ ]] || die 'MAWAREETH_CLEAR_SESSIONS_TIMEOUT must be 1-9999 seconds'
 }
@@ -402,7 +431,9 @@ cmd_clear_sessions() {
   require_root
   require_command docker; require_command timeout
   clean_path "$state_dir" MAWAREETH_RUNTIME_DIR
+  clean_path "$textfile_dir" MAWAREETH_TEXTFILE_DIR
   check_sessions_timeout
+  check_textfile_dir
   read_active_slot || die 'no persisted route exists; run deploy/runtime.sh prepare, then bootstrap with deploy/release.sh deploy'
   local ids
   ids="$(timeout 60 docker ps --filter "label=com.docker.compose.project=$project" \
@@ -413,7 +444,32 @@ cmd_clear_sessions() {
   timeout --kill-after=5 "$((sessions_timeout + 30))" docker exec "$ids" timeout "$sessions_timeout" python manage.py clearsessions 9>&- \
     || install_fail "clearsessions failed in app-$ACTIVE_SLOT"
   timeout --kill-after=5 "$((sessions_timeout + 30))" docker exec "$ids" timeout "$sessions_timeout" python manage.py purge_metric_markers 9>&-     || install_fail "purge_metric_markers failed in app-$ACTIVE_SLOT"
-  say "cleared expired sessions and old metric markers in app-$ACTIVE_SLOT"
+  timeout --kill-after=5 "$((sessions_timeout + 30))" docker exec "$ids" timeout "$sessions_timeout" python manage.py purge_support_data 9>&-     || install_fail "purge_support_data failed in app-$ACTIVE_SLOT"
+  # The deletion ledger is copied to the host: a restore from backup brings back Tickets deleted since, and the
+  # restore runbook replays this file. It holds only opaque hashes, Ticket numbers, reasons and times.
+  local ledger ledger_line tab=$'	' temporary
+  local ledger_re="^[0-9a-f]{64}${tab}[1-9][0-9]{0,18}${tab}(retention|request)${tab}[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z\$"
+  ledger="$(timeout --kill-after=5 "$((sessions_timeout + 30))" docker exec "$ids" timeout "$sessions_timeout" python manage.py export_support_deletions 9>&-)"     || install_fail "export_support_deletions failed in app-$ACTIVE_SLOT"
+  while IFS= read -r ledger_line; do
+    [[ -z "$ledger" || "$ledger_line" =~ $ledger_re ]] || install_fail 'export_support_deletions printed a malformed line; the ledger file is unchanged'
+  done <<< "$ledger"
+  if [[ -z "$ledger" ]]; then
+    temporary="$(mktemp "$state_dir/.tmp.XXXXXX")" || install_fail 'cannot write the support deletion ledger'
+    if ! { chmod 0600 "$temporary" && sync -- "$temporary" && mv -f -- "$temporary" "$support_ledger_file" && sync -- "$state_dir"; }; then
+      rm -f -- "$temporary"; install_fail 'cannot write the support deletion ledger'
+    fi
+  else
+    atomic_write "$support_ledger_file" 0600 "$ledger" || install_fail 'cannot write the support deletion ledger'
+  fi
+  # Only a run that got this far publishes freshness: a stopped timer leaves the series to age until
+  # MawareethSupportCleanupStale fires.
+  local cleaned_at
+  cleaned_at="$(date +%s)"
+  [[ "$cleaned_at" =~ $epoch_re ]] || install_fail 'cannot read the clock'
+  atomic_write "$support_cleanup_file" 0644 "# HELP mawareeth_support_cleanup_last_success_timestamp_seconds $help_cleanup
+# TYPE mawareeth_support_cleanup_last_success_timestamp_seconds gauge
+mawareeth_support_cleanup_last_success_timestamp_seconds $cleaned_at" || install_fail "could not write $support_cleanup_file"
+  say "cleared expired sessions, old metric markers and expired support data in app-$ACTIVE_SLOT"
 }
 
 # unit_service in backup.sh runs backup.sh; this runs monitor.sh and needs Docker. A deploy
@@ -422,11 +478,76 @@ cmd_clear_sessions() {
 sessions_service_content() {
   printf '[Unit]\nDescription=Mawareeth expired session cleanup\nWants=network-online.target\nAfter=network-online.target docker.service\nRequires=docker.service\n'
   printf 'StartLimitIntervalSec=7200\nStartLimitBurst=3\n'
-  printf '[Service]\nType=oneshot\nEnvironment=HOME=/root\nEnvironment=MAWAREETH_RUNTIME_DIR=%s\nEnvironment=MAWAREETH_CLEAR_SESSIONS_TIMEOUT=%s\n' "$state_dir" "$sessions_timeout"
+  printf '[Service]\nType=oneshot\nEnvironment=HOME=/root\nEnvironment=MAWAREETH_RUNTIME_DIR=%s\nEnvironment=MAWAREETH_TEXTFILE_DIR=%s\nEnvironment=MAWAREETH_CLEAR_SESSIONS_TIMEOUT=%s\n' "$state_dir" "$textfile_dir" "$sessions_timeout"
   printf 'ExecStart=/bin/bash %s/monitor.sh clear-sessions\nTimeoutStartSec=%s\nNice=10\n' "$deploy_dir" "$((sessions_timeout + 120))"
   printf 'Restart=on-failure\nRestartSec=900\n'
 }
-# --- clear-sessions end ---
+
+# The support email outbox: its timer runs send_support_outbox in the active slot's container every
+# 5 minutes, then publishes two series from the command's one output line. A failed run publishes
+# nothing new, so the last-success timestamp goes stale and MawareethSupportOutboxStale fires.
+support_unit=mawareeth-support-outbox
+support_timeout="${MAWAREETH_SUPPORT_OUTBOX_TIMEOUT:-300}"
+support_prom_file="$textfile_dir/mawareeth-support.prom"
+check_support_timeout() {
+  [[ "$support_timeout" =~ ^[1-9][0-9]{0,3}$ ]] || die 'MAWAREETH_SUPPORT_OUTBOX_TIMEOUT must be 1-9999 seconds'
+}
+
+# Every line support_metrics printed must be one of the known series with fixed-vocabulary labels and numeric
+# values, and the two backlog gauges must be there. Anything else leaves the published file unchanged.
+support_metrics_valid() {
+  local names='mawareeth_support_(outbox_pending|outbox_oldest_pending_age_seconds|events_last_hour|duration_seconds_last_hour_(sum|count|max))'
+  local label='[a-z_]{1,16}' line
+  local re="^(# HELP $names [A-Za-z0-9 ,.()_-]{1,200}|# TYPE $names gauge"
+  re+="|mawareeth_support_(outbox_pending|outbox_oldest_pending_age_seconds) [0-9]{1,9}"
+  re+="|mawareeth_support_events_last_hour\\{source=\"$label\",outcome=\"$label\"\\} [0-9]{1,9}"
+  re+="|mawareeth_support_duration_seconds_last_hour_(sum|count|max)\\{source=\"$label\"\\} [0-9]{1,9}(\\.[0-9]{1,3})?)\$"
+  while IFS= read -r line; do
+    [[ -z "$line" ]] && continue
+    [[ "$line" =~ $re ]] || return 1
+  done <<< "$1"
+  [[ "$1" =~ (^|$'\n')mawareeth_support_outbox_pending\ [0-9]+($'\n'|$) ]] || return 1
+  [[ "$1" =~ (^|$'\n')mawareeth_support_outbox_oldest_pending_age_seconds\ [0-9]+($'\n'|$) ]] || return 1
+}
+
+cmd_support_outbox() {
+  require_root
+  require_command docker; require_command timeout; require_command date
+  clean_path "$state_dir" MAWAREETH_RUNTIME_DIR
+  clean_path "$textfile_dir" MAWAREETH_TEXTFILE_DIR
+  check_support_timeout
+  check_textfile_dir
+  read_active_slot || die 'no persisted route exists; run deploy/runtime.sh prepare, then bootstrap with deploy/release.sh deploy'
+  local ids output failed_total now metrics
+  ids="$(timeout 60 docker ps --filter "label=com.docker.compose.project=$project" \
+    --filter "label=com.docker.compose.service=app-$ACTIVE_SLOT" --format '{{.ID}}' 9>&-)" \
+    || install_fail 'cannot list running containers'
+  [[ "$ids" =~ ^[0-9a-f]{12,64}$ ]] || install_fail "expected exactly one running app-$ACTIVE_SLOT container, found: ${ids:-none}"
+  output="$(timeout --kill-after=5 "$((support_timeout + 30))" docker exec "$ids" timeout "$support_timeout" python manage.py send_support_outbox 9>&-)" \
+    || install_fail "send_support_outbox failed in app-$ACTIVE_SLOT"
+  metrics="$(timeout --kill-after=5 "$((support_timeout + 30))" docker exec "$ids" timeout "$support_timeout" python manage.py support_metrics 9>&-)" \
+    || install_fail "support_metrics failed in app-$ACTIVE_SLOT"
+  support_metrics_valid "$metrics" || install_fail 'support_metrics printed a line outside the allowed series; the support metrics file is unchanged'
+  failed_total="$(printf '%s\n' "$output" | sed -n 's/^support_outbox .*failed_total=\([0-9][0-9]*\)$/\1/p' | tail -n 1)"
+  [[ "$failed_total" =~ ^[0-9]{1,9}$ ]] || install_fail 'send_support_outbox printed no failed_total'
+  now="$(date +%s)"
+  [[ "$now" =~ $epoch_re ]] || install_fail 'cannot read the clock'
+  atomic_write "$support_prom_file" 0644 "# HELP mawareeth_support_outbox_failed Support emails given up on after 24 hours.
+# TYPE mawareeth_support_outbox_failed gauge
+mawareeth_support_outbox_failed $failed_total
+# HELP mawareeth_support_outbox_last_success_timestamp_seconds When the support outbox last ran to completion.
+# TYPE mawareeth_support_outbox_last_success_timestamp_seconds gauge
+mawareeth_support_outbox_last_success_timestamp_seconds $now
+$metrics" || die "could not write $support_prom_file"
+  say "support outbox ran in app-$ACTIVE_SLOT failed_total=$failed_total"
+}
+
+support_service_content() {
+  printf '[Unit]\nDescription=Mawareeth support email outbox\nWants=network-online.target\nAfter=network-online.target docker.service\nRequires=docker.service\n'
+  printf '[Service]\nType=oneshot\nEnvironment=HOME=/root\nEnvironment=MAWAREETH_RUNTIME_DIR=%s\nEnvironment=MAWAREETH_TEXTFILE_DIR=%s\nEnvironment=MAWAREETH_SUPPORT_OUTBOX_TIMEOUT=%s\n' "$state_dir" "$textfile_dir" "$support_timeout"
+  printf 'ExecStart=/bin/bash %s/monitor.sh support-outbox\nTimeoutStartSec=%s\nNice=10\n' "$deploy_dir" "$((support_timeout + 120))"
+}
+# --- container-commands end ---
 
 # --- Alert-path drill -------------------------------------------------------------
 # Refusals (exit 2) happen before anything is written. Only a start creates the
@@ -581,6 +702,79 @@ cmd_drill() {
   esac
 }
 
+# The support drill: a drill-labelled series for one alert condition, in its own textfile. It is active while
+# the file exists. It touches no container and no database, so the alert, Alertmanager and the operator route
+# are what it exercises.
+support_drill_content() {
+  case "$1" in
+    backlog)
+      printf '# HELP mawareeth_support_outbox_pending %s\n# TYPE mawareeth_support_outbox_pending gauge\nmawareeth_support_outbox_pending{drill="backlog"} 51' "$help_pending" ;;
+    rejections)
+      printf '# HELP mawareeth_support_events_last_hour %s\n# TYPE mawareeth_support_events_last_hour gauge\nmawareeth_support_events_last_hour{source="inbound",outcome="not_found",drill="rejections"} 20' "$help_events" ;;
+    unavailable)
+      printf '# HELP mawareeth_support_events_last_hour %s\n# TYPE mawareeth_support_events_last_hour gauge\nmawareeth_support_events_last_hour{source="contact",outcome="unavailable",drill="unavailable"} 1' "$help_events" ;;
+    cleanup)
+      printf '# HELP mawareeth_support_cleanup_last_success_timestamp_seconds %s\n# TYPE mawareeth_support_cleanup_last_success_timestamp_seconds gauge\nmawareeth_support_cleanup_last_success_timestamp_seconds{drill="cleanup"} 1' "$help_cleanup" ;;
+  esac
+}
+
+support_drill_history_line() { # event condition
+  local operator="${SUDO_USER:-root}"
+  operator="${operator//[^A-Za-z0-9._-]/_}"
+  (umask 077 && printf 'at=%s event=%s condition=%s by=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" "$2" "$operator" \
+    >> "$support_drill_history" && sync -- "$support_drill_history")
+}
+
+cmd_support_drill() {
+  local action="${1:-}" condition=''
+  case "$action" in
+    start)
+      (($# == 2)) || die "$support_drill_usage"
+      condition="$2"
+      case "$condition" in backlog | rejections | unavailable | cleanup) ;; *) die "$support_drill_usage" ;; esac ;;
+    stop) (($# == 1)) || die "$support_drill_usage" ;;
+    *) die "$support_drill_usage" ;;
+  esac
+  require_root
+  require_command flock; require_command mktemp; require_command sync; require_command date
+  clean_path "$state_dir" MAWAREETH_RUNTIME_DIR
+  clean_path "$textfile_dir" MAWAREETH_TEXTFILE_DIR
+  acquire_monitor_lock
+  check_textfile_dir
+  drill_check_dir
+  if [[ -e "$support_drill_history" || -L "$support_drill_history" ]]; then
+    [[ -f "$support_drill_history" && ! -L "$support_drill_history" ]] || die "$support_drill_history must be a regular file; nothing was changed"
+  fi
+  if [[ -L "$support_drill_file" ]] || { [[ -e "$support_drill_file" ]] && [[ ! -f "$support_drill_file" ]]; }; then
+    die "$support_drill_file must be a regular file; nothing was changed"
+  fi
+  case "$action" in
+    start)
+      [[ ! -e "$support_drill_file" ]] || die 'a support drill is already active; stop it first; nothing was changed'
+      if [[ ! -e "$drill_dir" ]]; then
+        mkdir -m 0700 -- "$drill_dir" || die "could not create $drill_dir; nothing was changed"
+        drill_check_dir
+      fi
+      atomic_write "$support_drill_file" 0644 "$(support_drill_content "$condition")" || install_fail "could not write $support_drill_file"
+      if ! support_drill_history_line start "$condition"; then
+        rm -f -- "$support_drill_file"
+        install_fail "could not append to $support_drill_history; the support drill was not started"
+      fi
+      say "support drill $condition started: the matching alert fires after its for-duration (5 to 10 minutes) through the operator route; then run: monitor.sh support-drill stop"
+      ;;
+    stop)
+      [[ -e "$support_drill_file" ]] || die 'no support drill is active; nothing was changed'
+      [[ -d "$drill_dir" ]] || die "$drill_dir is missing; nothing was changed"
+      condition="$(sed -n 's/.*drill="\([a-z]*\)".*/\1/p' "$support_drill_file" | head -n 1)"
+      # Remove first: the alert must stop before the history says so.
+      rm -f -- "$support_drill_file" || install_fail "could not remove $support_drill_file; the support drill is still active"
+      support_drill_history_line stop "$condition" \
+        || install_fail "the support drill was stopped, but $support_drill_history could not be written"
+      say 'support drill stopped; the alert resolves after the series disappears'
+      ;;
+  esac
+}
+
 # The exporter is started through this wrapper so it binds only the Tailscale
 # IPv4. Without one it exits 1 and systemd retries every 15s; it never falls
 # back to another address.
@@ -636,6 +830,7 @@ cmd_install() {
   clean_path "$deploy_dir" 'the deployment checkout'
   clean_path "$state_dir" MAWAREETH_RUNTIME_DIR
   check_sessions_timeout
+  check_support_timeout
   clean_path "$textfile_dir" MAWAREETH_TEXTFILE_DIR
   clean_path "$systemd_dir" MAWAREETH_SYSTEMD_DIR
   clean_path "$journald_dir" MAWAREETH_JOURNALD_DIR
@@ -705,6 +900,8 @@ cmd_install() {
   atomic_write "$systemd_dir/$token_unit.timer" 0644 "$(unit_timer 'Mawareeth GitHub read token check every day' daily 1h "$token_unit.service")" \
     || install_fail "could not write $token_unit.timer"
   atomic_write "$systemd_dir/$sessions_unit.service" 0644 "$(sessions_service_content)" || install_fail "could not write $sessions_unit.service"
+  atomic_write "$systemd_dir/$support_unit.service" 0644 "$(support_service_content)" || install_fail "could not write $support_unit.service"
+  atomic_write "$systemd_dir/$support_unit.timer" 0644 "$(unit_timer 'Mawareeth support email outbox every 5 minutes' '*:0/5' '' "$support_unit.service")"     || install_fail "could not write $support_unit.timer"
   atomic_write "$systemd_dir/$sessions_unit.timer" 0644 "$(unit_timer 'Mawareeth expired session cleanup every day' daily 1h "$sessions_unit.service")" \
     || install_fail "could not write $sessions_unit.timer"
 
@@ -722,6 +919,7 @@ cmd_install() {
   timeout 60 systemctl enable --now "$collect_unit.timer" || install_fail "could not enable $collect_unit.timer"
   timeout 60 systemctl enable --now "$token_unit.timer" || install_fail "could not enable $token_unit.timer"
   timeout 60 systemctl enable --now "$sessions_unit.timer" || install_fail "could not enable $sessions_unit.timer"
+  timeout 60 systemctl enable --now "$support_unit.timer" || install_fail "could not enable $support_unit.timer"
   say "installed; join the tailnet with 'sudo tailscale up' if not done yet, then add the p1 snippets (deploy/README.md)"
 }
 
@@ -733,8 +931,10 @@ monitor_main() {
     status) cmd_status ;;
     token-check) cmd_token_check ;;
     clear-sessions) cmd_clear_sessions ;;
+    support-outbox) cmd_support_outbox ;;
+    support-drill) shift; cmd_support_drill "$@" ;;
     drill) shift; cmd_drill "$@" ;;
-    *) die 'usage: monitor.sh {install|collect|token-check|clear-sessions|status|drill}' ;;
+    *) die 'usage: monitor.sh {install|collect|token-check|clear-sessions|support-outbox|support-drill|status|drill}' ;;
   esac
 }
 

@@ -9,6 +9,9 @@ from reports.views import DraftReportView, SharedReportView
 
 from api.views import SavedCaseInvitesView, InviteView, AcceptInviteView, ReceivedListView, ReceivedViewView
 from reports.views import ReceivedReportView
+from support.views import ContactFormView, TicketCreateView
+from support.inbound import InboundEmailView
+from support.deletion_views import DeletionConfirmView
 
 app_name = 'api'
 
@@ -19,6 +22,7 @@ urlpatterns = [
     path('auth/password-reset/', auth_views.PasswordResetView.as_view(), name='auth-password-reset'),
     path('auth/password-reset/confirm/', auth_views.PasswordResetConfirmView.as_view(), name='auth-password-reset-confirm'),
     path('auth/password-change/', auth_views.PasswordChangeView.as_view(), name='auth-password-change'),
+    path('account/', auth_views.AccountView.as_view(), name='account'),
     path('session/', SessionView.as_view(), name='session'),
     path('case/', CaseView.as_view(), name='case'),
     path('case/preview/', PreviewView.as_view(), name='case-preview'),
@@ -46,6 +50,10 @@ urlpatterns = [
     path('received/', ReceivedListView.as_view(), name='received'),
     path('received/<int:id>/view/', ReceivedViewView.as_view(), name='received-view'),
     path('received/<int:id>/report/', ReceivedReportView.as_view(), name='received-report'),
+    path('support/contact/', ContactFormView.as_view(), name='support-contact'),
+    path('support/tickets/', TicketCreateView.as_view(), name='support-tickets'),
+    path('support/deletion/confirm/', DeletionConfirmView.as_view(), name='support-deletion-confirm'),
+    path('support/inbound/<str:secret>/', InboundEmailView.as_view(), name='support-inbound'),
     # Must stay last: it matches everything the routes above did not.
     re_path(r'^.*$', NotFoundView.as_view(), name='not-found'),
 ]

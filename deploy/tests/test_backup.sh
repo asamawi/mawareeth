@@ -59,6 +59,7 @@ POSTGRES_PASSWORD=LongUrlSafePassword_123456
 DJANGO_KEY=a-long-django-key-that-is-never-printed-1234567890
 BREVO_SMTP_KEY=brevo-secret-value
 BREVO_SMTP_LOGIN=login@smtp-brevo.example.com
+SUPPORT_REPLY_DOMAIN=reply.example.com
 EOF
 chmod 600 "$etc"/*
 

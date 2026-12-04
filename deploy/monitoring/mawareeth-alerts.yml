@@ -189,6 +189,74 @@ groups:
           description: 'GitHub rejected /etc/mawareeth/github-read.token, the token file or its check record is unusable, no check has succeeded for 2 days, the last good check is more than 5 minutes in the future (clock skew), the token expires in under 30 days, or the metric is missing from mawareeth.prom, for 5 minutes. Production deploys refuse once the token stops working; the running site is not affected.'
           runbook: 'deploy/README.md#runbook-mawareethgithubtokenunhealthy'
 
+      - alert: MawareethSupportMailUndelivered
+        expr: mawareeth_support_outbox_failed{job="mawareeth-node"} > 0
+        for: 5m
+        labels:
+          severity: warning
+          project: mawareeth
+        annotations:
+          summary: 'Mawareeth has {{ $value | printf "%.0f" }} support emails it gave up on after 24 hours'
+          description: 'The support outbox on {{ $labels.alias }} holds rows marked failed: a visitor never received their Ticket number or a reply, for 5 minutes. The Ticket itself is saved.'
+          runbook: 'deploy/README.md#runbook-mawareethsupportmailundelivered'
+
+      - alert: MawareethSupportOutboxStale
+        expr: (time() - mawareeth_support_outbox_last_success_timestamp_seconds{job="mawareeth-node"}) > 30 * 60
+        labels:
+          severity: warning
+          project: mawareeth
+        annotations:
+          summary: 'Mawareeth support outbox has not run successfully for over 30 minutes'
+          description: 'mawareeth-support-outbox.timer on {{ $labels.alias }} last ran send_support_outbox to completion more than 30 minutes ago (it runs every 5 minutes), so queued support emails are not being retried. The alert only fires while the series exists.'
+          runbook: 'deploy/README.md#runbook-mawareethsupportoutboxstale'
+
+      - alert: MawareethSupportOutboxBacklog
+        expr: |
+          mawareeth_support_outbox_oldest_pending_age_seconds{job="mawareeth-node"} > 2 * 3600
+          or mawareeth_support_outbox_pending{job="mawareeth-node"} > 50
+        for: 10m
+        labels:
+          severity: warning
+          project: mawareeth
+        annotations:
+          summary: 'Mawareeth support email is backing up'
+          description: 'The oldest unsent support email on {{ $labels.alias }} is older than 2 hours, or more than 50 are waiting, for 10 minutes. Visitors are not getting their Ticket numbers or replies. The thresholds are configuration choices (deploy/README.md), not a response promise.'
+          runbook: 'deploy/README.md#runbook-mawareethsupportoutboxbacklog'
+
+      - alert: MawareethSupportWebhookRejections
+        expr: |
+          sum by (job, instance, alias, drill) (mawareeth_support_events_last_hour{job="mawareeth-node",source="inbound",outcome=~"not_found|invalid|too_large|unavailable"}) >= 20
+        for: 5m
+        labels:
+          severity: warning
+          project: mawareeth
+        annotations:
+          summary: 'Mawareeth is rejecting support inbound email webhooks'
+          description: 'At least 20 inbound webhook calls to {{ $labels.alias }} were rejected (wrong secret, invalid, too large or unavailable) in the last hour, for 5 minutes. A rotated or mistyped Brevo secret drops visitor replies silently.'
+          runbook: 'deploy/README.md#runbook-mawareethsupportwebhookrejections'
+
+      - alert: MawareethSupportUnavailable
+        expr: |
+          sum by (job, instance, alias, drill, source) (mawareeth_support_events_last_hour{job="mawareeth-node",source=~"contact|deletion|inbound",outcome="unavailable"}) > 0
+        for: 5m
+        labels:
+          severity: warning
+          project: mawareeth
+        annotations:
+          summary: 'Mawareeth support failed closed in the last hour'
+          description: 'Contact, a deletion confirmation or the inbound webhook on {{ $labels.alias }} answered "unavailable" (its store did not answer) in the last hour, for 5 minutes.'
+          runbook: 'deploy/README.md#runbook-mawareethsupportunavailable'
+
+      - alert: MawareethSupportCleanupStale
+        expr: (time() - mawareeth_support_cleanup_last_success_timestamp_seconds{job="mawareeth-node"}) > 36 * 3600
+        labels:
+          severity: warning
+          project: mawareeth
+        annotations:
+          summary: 'Mawareeth support cleanup has not run for over 36 hours'
+          description: 'mawareeth-clear-sessions.timer on {{ $labels.alias }} last completed the support cleanup (retention, deletion ledger copy) more than 36 hours ago, so a daily run was missed. The alert only fires while the series exists.'
+          runbook: 'deploy/README.md#runbook-mawareethsupportcleanupstale'
+
       - alert: MawareethInodesLow
         expr: |
           100 * (1 - node_filesystem_files_free{job="mawareeth-node",fstype=~"ext4|xfs|btrfs"}

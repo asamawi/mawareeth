@@ -12,6 +12,7 @@ from django.conf import settings
 from django.core.cache import cache
 from django.db import connection, connections
 from django.db.models.signals import post_delete
+from django.test.utils import CaptureQueriesContext
 from django.test import TestCase, TransactionTestCase, Client, override_settings, tag
 from django.utils import translation
 from django.utils.translation import gettext as _
@@ -55,22 +56,6 @@ class CalculationTestCase(TestCase):
         calc1.add_father(father)
         mother = Mother.objects.create(first_name="Mother", last_name="test", sex="F", calc=calc1)
         calc1.add_mother(mother)
-
-    def test_index(self):
-        c = Client()
-        logged_in = c.login(username='john', password='johnpassword')
-        response = c.get('/en/calc',follow=True, secure=True)
-        self.assertTrue(logged_in)
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.context["calculation_list"].count(), 1)
-
-    def test_calc_page(self):
-        c = Client()
-        calc = Calculation.objects.get(name="calc1")
-        logged_in = c.login(username='john', password='johnpassword')
-        response = c.get(f"/en/{calc.id}/",follow=True, secure=True)
-        self.assertTrue(logged_in)
-        self.assertEqual(response.status_code, 200)
 
     def test_delete_calc(self):
         calc = Calculation.objects.get(name="calc1")
@@ -923,248 +908,169 @@ class CalculationSonOfUncleTestCase(TestCase):
         self.assertEqual(calc1.heir_set.filter(asaba=True).count(), 1)
 
 
-CALC_ROUTES = {
-    'detail', 'delete', 'calc_update',
-    'deceased', 'mother', 'father', 'husband', 'wife', 'daughter', 'son',
-    'brother', 'sister', 'grandFather', 'grandMother', 'sonOfSon',
-    'daughterOfSon', 'paternalSister', 'paternalBrother', 'maternalSister',
-    'maternalBrother', 'sonOfBrother', 'sonOfPaternalBrother', 'uncle',
-    'paternalUncle', 'sonOfUncle', 'sonOfPaternalUncle',
+# Pinned on purpose: dropping or renaming a retired route must fail a test, not shrink it.
+RETIRED_ROUTES = {
+    'index': 'calc/',
+    'new': 'new/',
+    'detail': '<int:pk>/',
+    'delete': '<int:pk>/delete/',
+    'deceased': '<int:calc_id>/deceased',
+    'deceased_delete': '<int:pk>/deceased_delete',
+    'deceased_update': '<int:pk>/deceased_update',
+    'calc_update': '<int:pk>/calc_update',
+    'mother': '<int:calc_id>/mother',
+    'heir_delete': '<int:pk>/heir_delete',
+    'heir_update': '<int:pk>/heir_update',
+    'father': '<int:calc_id>/father',
+    'husband': '<int:calc_id>/husband',
+    'wife': '<int:calc_id>/wife',
+    'daughter': '<int:calc_id>/daughter',
+    'son': '<int:calc_id>/son',
+    'brother': '<int:calc_id>/bother',
+    'sister': '<int:calc_id>/sister',
+    'grandFather': '<int:calc_id>/grandFather',
+    'grandMother': '<int:calc_id>/grandMother',
+    'sonOfSon': '<int:calc_id>/sonOfSon',
+    'daughterOfSon': '<int:calc_id>/daughterOfSon',
+    'paternalSister': '<int:calc_id>/paternalSister',
+    'paternalBrother': '<int:calc_id>/paternalBrother',
+    'maternalSister': '<int:calc_id>/maternalSister',
+    'maternalBrother': '<int:calc_id>/maternalBrother',
+    'sonOfBrother': '<int:calc_id>/sonOfBrother',
+    'sonOfPaternalBrother': '<int:calc_id>/sonOfPaternalBrother',
+    'uncle': '<int:calc_id>/uncle',
+    'paternalUncle': '<int:calc_id>/paternalUncle',
+    'sonOfUncle': '<int:calc_id>/sonOfUncle',
+    'sonOfPaternalUncle': '<int:calc_id>/sonOfPaternalUncle',
+    'results': '<int:pk>/results/',
+    'new_results': '<int:pk>/new-results/',
+    'error': 'error/',
 }
-DECEASED_ROUTES = {'deceased_update', 'deceased_delete'}
-HEIR_ROUTES = {'heir_update', 'heir_delete'}
-PUBLIC_ROUTES = {'error'}
-MOVED_ROUTES = {'results', 'new_results'}
-LOGIN_ONLY_ROUTES = {'index', 'new'}
-TAMPER = {'name': 'HACKED', 'first_name': 'HACKED', 'last_name': 'HACKED', 'sex': 'M', 'estate': '1'}
 
 
-class CalculationAccessControlTests(TestCase):
+def calc_route_names():
+    """Every name in the `calc` URL namespace, with the kwargs its path takes."""
+    names = {}
+    for pattern in calc_patterns[0]:
+        names[pattern.name] = {key: 1 for key in pattern.pattern.converters}
+    return names
 
-    def test_new_missing_or_empty_name_redirects_without_creating(self):
-        for data in ({}, {'name': ''}):
-            with self.subTest(data=data):
-                client = Client()
-                client.force_login(self.owner)
-                response = client.post(reverse('calc:new'), data, secure=True)
-                self.assertRedirects(response, reverse('calc:error'), fetch_redirect_response=False)
-                queued = list(get_messages(response.wsgi_request))
-                self.assertEqual(len(queued), 1)
-                self.assertEqual(queued[0].level, ERROR)
-                self.assertEqual(str(queued[0]), str(_("Must enter a name for your calcualtion")))
-                self.assertEqual(Calculation.objects.count(), 0)
 
-    def moved_urls(self, pk):
-        return [f'/{lang}/{pk}/{page}/' for lang in ('en', 'ar', 'fr') for page in ('results', 'new-results')]
+class RetiredLegacyRouteTests(TestCase):
+    """Every legacy calculation page answers one 410 moved page and never reads the Calculation table."""
 
-    def test_retired_results_routes_answer_410_for_everyone_without_computing(self):
-        calc, _, _ = self.make_case()
-        owner = Client()
-        owner.force_login(self.owner)
-        other = Client()
-        other.force_login(self.other)
-        anonymous = Client()
-        texts = {'en': 'This page has moved', 'ar': 'انتقلت هذه الصفحة', 'fr': 'Cette page a déménagé'}
-        for who, client in (('owner', owner), ('other', other), ('anonymous', anonymous)):
-            for pk in (calc.pk, calc.pk + 99999):
-                for url in self.moved_urls(pk):
-                    for method in ('get', 'post'):
-                        with self.subTest(who=who, url=url, method=method), \
-                                mock.patch.object(Calculation, 'compute') as compute, \
-                                mock.patch.object(Calculation, 'legacy_compute') as legacy:
-                            response = getattr(client, method)(url, {'x': '1'}, secure=True)
-                            lang = url.split('/')[1]
-                            self.assertEqual(response.status_code, 410)
-                            self.assertNotIn('Location', response)
-                            self.assertContains(response, texts[lang], status_code=410)
-                            self.assertContains(response, f'href="/{lang}/cases/"', status_code=410)
-                            self.assertContains(response, f'lang="{lang}"', status_code=410)
-                            if lang == 'ar':
-                                self.assertContains(response, 'dir="rtl"', status_code=410)
-                            compute.assert_not_called()
-                            legacy.assert_not_called()
-
-    def test_retired_results_post_with_csrf_checks_is_not_a_403(self):
-        calc, _, _ = self.make_case()
-        client = Client(enforce_csrf_checks=True)
-        response = client.post(f'/en/{calc.pk}/results/', secure=True)
-        self.assertEqual(response.status_code, 410)
-
-    def test_retired_results_page_is_standalone(self):
-        response = self.client.get('/en/1/results/', secure=True)
-        self.assertTemplateUsed(response, 'calc/moved.html')
-        self.assertTemplateNotUsed(response, 'calc/base.html')
-        self.assertNotContains(response, '<script', status_code=410)
-        self.assertNotContains(response, 'http', status_code=410)
-
-    def test_retired_results_do_not_change_the_case(self):
-        calc, _, _ = self.make_case()
-        self.client.force_login(self.owner)
-        before = self.snapshot()
-        for url in self.moved_urls(calc.pk):
-            self.client.get(url, secure=True)
-        self.assertEqual(self.snapshot(), before)
-
-    def test_no_surviving_template_loads_google_analytics(self):
-        roots = [Path(settings.BASE_DIR) / name for name in ('calc/templates', 'reports/templates', 'templates')]
-        files = [f for root in roots if root.is_dir() for f in root.rglob('*') if f.is_file()]
-        self.assertTrue(files)
-        for f in files:
-            text = f.read_text(encoding='utf-8', errors='ignore')
-            with self.subTest(template=str(f)):
-                self.assertNotIn('googletagmanager', text)
-                self.assertNotIn('gtag(', text)
-
-    def test_legacy_index_and_detail_carry_no_google_analytics_or_retired_links(self):
-        calc, _, _ = self.make_case()
-        self.client.force_login(self.owner)
-        for name, args in (('index', []), ('detail', [calc.pk])):
-            with self.subTest(route=name), translation.override('en'):
-                html = self.client.get(reverse(f'calc:{name}', args=args), secure=True).content.decode()
-                self.assertNotIn('googletagmanager', html)
-                self.assertNotIn('gtag', html)
-                self.assertNotIn('/results/', html)
-                self.assertNotIn('/new-results/', html)
-        with translation.override('en'):
-            index = self.client.get(reverse('calc:index'), secure=True)
-            self.assertContains(index, f'href="{reverse("calc:detail", args=[calc.pk])}"')
-            detail = self.client.get(reverse('calc:detail', args=[calc.pk]), secure=True)
-            self.assertContains(detail, 'href="/en/cases/"')
+    TEXTS = {'en': 'This page has moved', 'ar': 'انتقلت هذه الصفحة', 'fr': 'Cette page a déménagé'}
 
     def setUp(self):
-        cache.clear()  # waffle caches flag state across tests
+        cache.clear()
         self.owner = User.objects.create_user('owner', password='x')
         self.other = User.objects.create_user('other', password='x')
-
-    def make_case(self, user=None):
-        calc = Calculation.objects.create(name='case', user=user or self.owner)
-        deceased = Deceased.objects.create(first_name='D', last_name='L', sex='M', estate=1000, calc=calc)
-        father = Father.objects.create(first_name='F', last_name='L', sex='M', calc=calc)
-        calc.add_father(father)
-        return calc, deceased, father
-
-    def case_url(self, name, calc, deceased, heir):
-        if name in DECEASED_ROUTES:
-            return reverse(f'calc:{name}', args=[deceased.pk])
-        if name in HEIR_ROUTES:
-            return reverse(f'calc:{name}', args=[heir.pk])
-        return reverse(f'calc:{name}', args=[calc.pk])
+        self.calc = Calculation.objects.create(name='secret case name', user=self.owner)
+        Deceased.objects.create(first_name='D', last_name='L', sex='M', estate=1000, calc=self.calc)
 
     def snapshot(self):
         return (
             sorted(Calculation.objects.values_list('pk', 'name', 'user_id')),
             sorted(Person.objects.non_polymorphic().values_list('pk', 'first_name', 'last_name')),
-            sorted(Deceased.objects.non_polymorphic().values_list('pk', 'estate')),
         )
 
-    def assert_redirects_to_login(self, response):
-        self.assertEqual(response.status_code, 302)
-        self.assertTrue(response['Location'].startswith(reverse('login')), response['Location'])
+    def clients(self):
+        owner = Client(enforce_csrf_checks=True)
+        owner.force_login(self.owner)
+        other = Client(enforce_csrf_checks=True)
+        other.force_login(self.other)
+        return (('guest', Client(enforce_csrf_checks=True)), ('owner', owner), ('other', other))
 
-    def test_every_route_is_classified(self):
-        names = {pattern.name for pattern in calc_patterns[0]}
-        case_routes = {p.name for p in calc_patterns[0] if p.pattern.converters}
-        self.assertEqual(case_routes, CALC_ROUTES | DECEASED_ROUTES | HEIR_ROUTES | MOVED_ROUTES)
-        self.assertEqual(names - case_routes, PUBLIC_ROUTES | LOGIN_ONLY_ROUTES)
+    def test_every_calc_route_name_is_covered_by_this_test(self):
+        self.assertEqual({p.name: str(p.pattern) for p in calc_patterns[0]}, RETIRED_ROUTES)
+        self.assertEqual(len(calc_patterns[0]), len(RETIRED_ROUTES))
+        for pattern in calc_patterns[0]:
+            self.assertIs(pattern.callback, views.moved, pattern.name)
 
-    @override_settings(WAFFLE_FLAG_DEFAULT=True)
-    def test_owner_reaches_every_case_route(self):
-        # The control for the denials below: a route that 404s for its owner
-        # would make those assertions pass without testing ownership.
-        self.client.force_login(self.owner)
-        for name in sorted(CALC_ROUTES | DECEASED_ROUTES | HEIR_ROUTES):
-            for method in ('get', 'post'):
-                with self.subTest(route=name, method=method):
-                    url = self.case_url(name, *self.make_case())
-                    response = getattr(self.client, method)(url, TAMPER, secure=True)
-                    self.assertNotEqual(response.status_code, 404)
+    def test_every_route_answers_410_for_everyone_without_touching_calculations(self):
+        before = self.snapshot()
+        for name, kwargs in calc_route_names().items():
+            for language in ('en', 'ar', 'fr'):
+                bodies = {}
+                for pk in (self.calc.pk, self.calc.pk + 99999):
+                    with translation.override(language):
+                        url = reverse(f'calc:{name}', kwargs={key: pk for key in kwargs})
+                    for who, client in self.clients():
+                        for method in ('get', 'post', 'head'):
+                            with self.subTest(route=name, language=language, who=who, method=method, pk=pk):
+                                with CaptureQueriesContext(connection) as queries:
+                                    response = getattr(client, method)(url, secure=True)
+                                self.assertEqual(response.status_code, 410)
+                                self.assertNotIn('Location', response)
+                                self.assertTemplateUsed(response, 'calc/moved.html')
+                                self.assertFalse([q for q in queries.captured_queries if 'calc_calculation' in q['sql']])
+                                if method == 'head':
+                                    continue
+                                text = response.content.decode()
+                                self.assertIn(self.TEXTS[language], text)
+                                self.assertIn(f'href="/{language}/cases/"', text)
+                                self.assertIn(f'lang="{language}"', text)
+                                self.assertNotIn('secret case name', text)
+                                bodies.setdefault((who, method), set()).add(text)
+                for (who, method), texts in bodies.items():
+                    with self.subTest(route=name, language=language, who=who, method=method):
+                        self.assertEqual(len(texts), 1, 'existing and missing ids must look the same')
+        self.assertEqual(self.snapshot(), before)
 
-    @override_settings(WAFFLE_FLAG_DEFAULT=True)
-    def test_other_user_gets_404_on_every_case_route(self):
-        self.client.force_login(self.other)
-        for name in sorted(CALC_ROUTES | DECEASED_ROUTES | HEIR_ROUTES):
-            for method in ('get', 'post'):
-                with self.subTest(route=name, method=method):
-                    url = self.case_url(name, *self.make_case())
-                    before = self.snapshot()
-                    with mock.patch.object(Calculation, 'compute') as compute:
-                        response = getattr(self.client, method)(url, TAMPER, secure=True)
-                    self.assertEqual(response.status_code, 404)
-                    compute.assert_not_called()
-                    self.assertEqual(self.snapshot(), before)
-
-    @override_settings(WAFFLE_FLAG_DEFAULT=True)
-    def test_anonymous_goes_to_login_on_every_case_route(self):
-        for name in sorted(CALC_ROUTES | DECEASED_ROUTES | HEIR_ROUTES):
-            for method in ('get', 'post'):
-                with self.subTest(route=name, method=method):
-                    url = self.case_url(name, *self.make_case())
-                    before = self.snapshot()
-                    with mock.patch.object(Calculation, 'compute') as compute:
-                        response = getattr(self.client, method)(url, TAMPER, secure=True)
-                    self.assert_redirects_to_login(response)
-                    compute.assert_not_called()
-                    self.assertEqual(self.snapshot(), before)
-
-    def test_missing_id_matches_another_users_case(self):
-        calc, _, _ = self.make_case()
-        self.client.force_login(self.other)
-        for name in ('detail',):
-            with self.subTest(route=name):
-                missing = self.client.get(reverse(f'calc:{name}', args=[calc.pk + 1000]), secure=True)
-                denied = self.client.get(reverse(f'calc:{name}', args=[calc.pk]), secure=True)
-                self.assertEqual(missing.status_code, 404)
-                self.assertEqual(denied.status_code, 404)
-
-    def test_null_owner_case_is_404_in_the_app_and_open_in_admin(self):
-        calc = Calculation.objects.create(name='legacy', user=None)
-        self.client.force_login(self.owner)
-        response = self.client.get(reverse('calc:detail', args=[calc.pk]), secure=True)
-        self.assertEqual(response.status_code, 404)
-        self.client.force_login(User.objects.create_superuser('root', password='x'))
-        response = self.client.get(reverse('admin:calc_calculation_change', args=[calc.pk]), secure=True)
-        self.assertEqual(response.status_code, 200)
-
-    def test_anonymous_new_redirects_without_creating(self):
-        response = self.client.post(reverse('calc:new'), {'name': 'x'}, secure=True)
-        self.assert_redirects_to_login(response)
-        self.assertEqual(Calculation.objects.count(), 0)
-
-    def test_new_get_after_login_redirects_to_index(self):
-        self.client.force_login(self.owner)
-        response = self.client.get(reverse('calc:new'), secure=True)
-        self.assertRedirects(response, reverse('calc:index'), fetch_redirect_response=False)
+    def test_page_is_standalone_and_rtl_for_arabic(self):
+        response = self.client.get('/ar/1/results/', secure=True)
+        self.assertTemplateUsed(response, 'calc/moved.html')
+        self.assertContains(response, 'dir="rtl"', status_code=410)
+        self.assertNotContains(response, '<script', status_code=410)
+        self.assertNotContains(response, 'http', status_code=410)
         self.assertNotIn('Content-Security-Policy', response)
 
-    def test_owner_can_still_create_a_case(self):
-        self.client.force_login(self.owner)
-        response = self.client.post(reverse('calc:new'), {'name': 'mine'}, secure=True)
-        self.assertEqual(response.status_code, 302)
-        self.assertEqual(Calculation.objects.get().user, self.owner)
 
-    def test_owner_deletes_heir(self):
-        calc, _, father = self.make_case()
-        self.client.force_login(self.owner)
-        response = self.client.post(reverse('calc:heir_delete', args=[father.pk]), secure=True)
-        self.assertRedirects(response, reverse('calc:detail', args=[calc.pk]), fetch_redirect_response=False)
-        self.assertFalse(Father.objects.filter(pk=father.pk).exists())
+class LegacyAccountRoutesTests(TestCase):
 
-    def test_owner_deleting_deceased_removes_the_heirs(self):
-        calc, deceased, _ = self.make_case()
-        self.client.force_login(self.owner)
-        response = self.client.post(reverse('calc:deceased_delete', args=[deceased.pk]), secure=True)
-        self.assertRedirects(response, reverse('calc:detail', args=[calc.pk]), fetch_redirect_response=False)
-        self.assertFalse(Deceased.objects.filter(pk=deceased.pk).exists())
-        self.assertEqual(calc.heir_set.count(), 0)
+    def setUp(self):
+        cache.clear()
+        self.owner = User.objects.create_user('owner', password='x')
 
-    def test_public_pages_stay_reachable_when_logged_out(self):
-        for name in sorted(PUBLIC_ROUTES):
-            with self.subTest(route=name):
-                response = self.client.get(reverse(f'calc:{name}'), secure=True)
-                self.assertEqual(response.status_code, 200)
-        for url in (reverse('login'), reverse('password_reset'), reverse('admin:login')):
-            with self.subTest(url=url):
-                self.assertEqual(self.client.get(url, secure=True).status_code, 200 if url == reverse('admin:login') else 302)
+    def test_profile_redirects_to_account_with_query_for_guest_and_user(self):
+        for signed_in in (False, True):
+            for language in ('ar', 'en', 'fr'):
+                client = Client()
+                if signed_in:
+                    client.force_login(self.owner)
+                with self.subTest(language=language, signed_in=signed_in):
+                    response = client.get(f'/{language}/profile/?x=1', secure=True)
+                    self.assertRedirects(response, f'/{language}/account/?x=1', fetch_redirect_response=False)
+
+    def test_profile_does_not_accept_writes(self):
+        self.client.force_login(self.owner)
+        response = self.client.post('/en/profile/', {'username': 'hacked'}, secure=True)
+        self.assertIn(response.status_code, (403, 405))
+        self.owner.refresh_from_db()
+        self.assertEqual(self.owner.username, 'owner')
+
+    def test_login_redirect_settings_are_literal_paths_to_existing_routes(self):
+        self.assertTrue(settings.LOGIN_REDIRECT_URL.startswith('/'))
+        self.assertTrue(settings.LOGOUT_REDIRECT_URL.startswith('/'))
+        self.assertEqual(settings.LOGIN_REDIRECT_URL, reverse('my_cases'))
+
+    def test_default_sign_in_target_uses_cookie_language(self):
+        for language in ('ar', 'en', 'fr', 'unknown'):
+            self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
+            with self.subTest(language=language):
+                response = self.client.get(settings.LOGIN_REDIRECT_URL, secure=True)
+                expected = language if language != 'unknown' else settings.LANGUAGE_CODE
+                self.assertRedirects(response, f'/{expected}/cases/', fetch_redirect_response=False)
+
+    def test_logout_lands_on_the_site_root(self):
+        for signed_in in (False, True):
+            client = Client()
+            if signed_in:
+                client.force_login(self.owner)
+            with self.subTest(signed_in=signed_in):
+                response = client.post(reverse('logout'), secure=True)
+                self.assertRedirects(response, '/', fetch_redirect_response=False)
+                self.assertNotIn('_auth_user_id', client.session)
 
     def test_language_switch_works_when_logged_out(self):
         response = self.client.post(reverse('set_language'), {'language': 'en', 'next': '/en/'}, secure=True)
@@ -1173,28 +1079,11 @@ class CalculationAccessControlTests(TestCase):
         self.assertEqual(response.cookies[settings.LANGUAGE_COOKIE_NAME].value, 'en')
 
     def test_language_switch_redirects_to_translated_path(self):
-        # Regression: when next= carries a language-prefixed path, the redirect must land
-        # on the same path under the new language prefix (not the old-language URL).
-        # The app uses Arabic as the default prefix (/ar/), so switching from /ar/ to fr
-        # should produce /fr/calc/.
-        response = self.client.post(
-            reverse('set_language'),
-            {'language': 'fr', 'next': '/ar/calc/'},
-            secure=True,
-        )
+        # next= carries a language-prefixed path: the redirect lands on the same path under the new prefix.
+        response = self.client.post(reverse('set_language'), {'language': 'fr', 'next': '/ar/calc/'}, secure=True)
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response['Location'], '/fr/calc/')
         self.assertEqual(response.cookies[settings.LANGUAGE_COOKIE_NAME].value, 'fr')
-
-    def test_language_switch_form_next_field_contains_current_path(self):
-        # Regression: base.html must use {{ request.get_full_path }} (not a stale
-        # context variable like {{ redirect_to }}) so that the hidden next field
-        # always reflects the page the user is actually on.
-        path = reverse('calc:index')  # resolves to /ar/calc/ — renders base.html
-        self.client.force_login(self.owner)
-        response = self.client.get(path, secure=True)
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, f'name="next" type="hidden" value="{path}"')
 
     def test_health_and_social_login_are_exempt_from_login(self):
         urls = [reverse(name) for name in ('ops-live', 'ops-ready', 'ops-release')]
@@ -1209,147 +1098,48 @@ class CalculationAccessControlTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertTrue(response['Location'].startswith(reverse('admin:login')), response['Location'])
 
-    def test_owner_deletes_whole_case(self):
-        calc, _, _ = self.make_case()
-        self.client.force_login(self.owner)
-        response = self.client.post(reverse('calc:delete', args=[calc.pk]), secure=True)
-        self.assertRedirects(response, reverse('calc:index'), fetch_redirect_response=False)
-        self.assertFalse(Calculation.objects.filter(pk=calc.pk).exists())
+    def test_null_owner_case_is_open_in_admin(self):
+        calc = Calculation.objects.create(name='legacy', user=None)
+        self.client.force_login(User.objects.create_superuser('root', password='x'))
+        response = self.client.get(reverse('admin:calc_calculation_change', args=[calc.pk]), secure=True)
+        self.assertEqual(response.status_code, 200)
 
-    def test_get_and_head_never_delete_a_case(self):
-        calc, _, _ = self.make_case()
-        self.client.force_login(self.owner)
-        url = reverse('calc:delete', args=[calc.pk])
-        for method in ('get', 'head'):
-            with self.subTest(method=method):
-                response = getattr(self.client, method)(url, secure=True)
-                self.assertEqual(response.status_code, 200)
-                self.assertTrue(Calculation.objects.filter(pk=calc.pk).exists())
-
-    def test_post_without_csrf_token_does_not_delete(self):
-        from mawareeth.web_headers import LEGACY_CSP
-        calc, _, _ = self.make_case()
-        client = Client(enforce_csrf_checks=True)
-        client.force_login(self.owner)
-        response = client.post(
-            reverse('calc:delete', args=[calc.pk]), secure=True, headers={'referer': 'https://testserver/'},
-        )
-        self.assertEqual(response.status_code, 403)
-        self.assertEqual(response['Content-Security-Policy'], LEGACY_CSP)
-        self.assertTrue(Calculation.objects.filter(pk=calc.pk).exists())
-
-    def test_delete_button_on_the_list_works_with_csrf_checks_on(self):
-        calc, _, _ = self.make_case()
-        client = Client(enforce_csrf_checks=True)
-        client.force_login(self.owner)
-        url = reverse('calc:delete', args=[calc.pk])
-        page = client.get(reverse('calc:index'), secure=True)
-        html = page.content.decode()
-        self.assertNotIn(f'<form action="{url}" method="post"', html)
-        self.assertIn(f'href="{url}"', html)
-        confirm_page = client.get(url, secure=True)
-        self.assertEqual(confirm_page.status_code, 200)
-        confirm_html = confirm_page.content.decode()
-        token = re.search(r'name="csrfmiddlewaretoken" value="([^"]+)"', confirm_html)
-        response = client.post(
-            url, {'csrfmiddlewaretoken': token.group(1)}, secure=True, headers={'referer': 'https://testserver/'},
-        )
-        self.assertRedirects(response, reverse('calc:index'), fetch_redirect_response=False)
-        self.assertFalse(Calculation.objects.filter(pk=calc.pk).exists())
-
-    def test_delete_link_cannot_replay_through_login(self):
-        calc, _, _ = self.make_case()
-        response = self.client.get(reverse('calc:delete', args=[calc.pk]), secure=True)
-        self.assert_redirects_to_login(response)
-        self.assertTrue(Calculation.objects.filter(pk=calc.pk).exists())
-
-    def test_delete_verb_is_rejected_without_deleting(self):
-        calc, deceased, father = self.make_case()
-        self.client.force_login(self.owner)
-        for name, obj in (('heir_delete', father), ('deceased_delete', deceased)):
-            with self.subTest(route=name):
-                response = self.client.delete(reverse(f'calc:{name}', args=[obj.pk]), secure=True)
-                self.assertEqual(response.status_code, 405)
-        self.assertTrue(Father.objects.filter(pk=father.pk).exists())
-        self.assertTrue(Deceased.objects.filter(pk=deceased.pk).exists())
-
-    def test_owner_updates_are_saved(self):
-        calc, deceased, father = self.make_case()
-        self.client.force_login(self.owner)
-        self.client.post(reverse('calc:calc_update', args=[calc.pk]), {'name': 'renamed'}, secure=True)
-        self.client.post(reverse('calc:heir_update', args=[father.pk]), {'first_name': 'New', 'last_name': 'L'}, secure=True)
-        self.client.post(reverse('calc:deceased_update', args=[deceased.pk]), {'first_name': 'D', 'last_name': 'L', 'estate': '2000'}, secure=True)
-        calc.refresh_from_db()
-        father.refresh_from_db()
-        deceased.refresh_from_db()
-        self.assertEqual(calc.name, 'renamed')
-        self.assertEqual(father.first_name, 'New')
-        self.assertEqual(deceased.estate, 2000)
-
-    def test_owner_creates_deceased_and_flagged_heir(self):
-        calc = Calculation.objects.create(name='empty', user=self.owner)
-        self.client.force_login(self.owner)
-        response = self.client.post(reverse('calc:deceased', args=[calc.pk]), {'first_name': 'D', 'last_name': 'L', 'sex': 'M', 'estate': '1000'}, secure=True)
-        self.assertEqual(response.status_code, 302)
-        self.assertEqual(calc.deceased_set.count(), 1)
-        with override_settings(WAFFLE_FLAG_DEFAULT=True):
-            response = self.client.post(reverse('calc:brother', args=[calc.pk]), {'first_name': 'B', 'last_name': 'L'}, secure=True)
-        self.assertEqual(response.status_code, 302)
-        self.assertEqual(calc.heir_set.instance_of(Brother).count(), 1)
-
-    def test_anonymous_index_goes_to_login(self):
-        self.assert_redirects_to_login(self.client.get(reverse('calc:index'), secure=True))
-
-    def test_logout_does_not_get_stuck_behind_login(self):
-        response = self.client.post(reverse('logout'), secure=True)
-        self.assertFalse(response.get('Location', '').startswith(reverse('login') + '?next='))
-        self.client.force_login(self.owner)
-        self.client.post(reverse('logout'), secure=True)
-        self.assertNotIn('_auth_user_id', self.client.session)
+    def test_no_surviving_template_loads_google_analytics(self):
+        roots = [Path(settings.BASE_DIR) / name for name in ('calc/templates', 'reports/templates', 'templates')]
+        files = [f for root in roots if root.is_dir() for f in root.rglob('*') if f.is_file()]
+        self.assertTrue(files)
+        for f in files:
+            text = f.read_text(encoding='utf-8', errors='ignore')
+            with self.subTest(template=str(f)):
+                self.assertNotIn('googletagmanager', text)
+                self.assertNotIn('gtag(', text)
 
 
 class ErrorPageTests(TestCase):
 
     def setUp(self):
-        cache.clear()  # waffle caches flag state across tests
+        cache.clear()
         self.owner = User.objects.create_user('owner', password='x')
-        self.other = User.objects.create_user('other', password='x')
-        self.calc = Calculation.objects.create(name='secret case name', user=self.owner)
 
-    def strip_csrf(self, response):
-        return re.sub(r'name="csrfmiddlewaretoken" value="[^"]+"', '', response.content.decode())
-
-    def test_logged_out_404_uses_site_page(self):
+    def test_guest_404_has_home_link_only(self):
         response = self.client.get('/en/no-such-page/', secure=True)
         self.assertEqual(response.status_code, 404)
         self.assertTemplateUsed(response, '404.html')
+        self.assertTemplateNotUsed(response, 'calc/base.html')
         self.assertContains(response, 'Page not found', status_code=404)
         self.assertContains(response, 'href="/en/"', status_code=404)
-        self.assertNotContains(response, 'Go to my calculations', status_code=404)
+        self.assertNotContains(response, 'href="/en/cases/"', status_code=404)
+        self.assertNotContains(response, 'my calculations', status_code=404)
 
-    def test_logged_in_404_links_to_calculations(self):
-        self.client.force_login(self.other)
-        response = self.client.get('/en/no-such-page/', secure=True)
-        self.assertContains(response, 'Go to my calculations', status_code=404)
-        self.assertContains(response, self.other.username, status_code=404)
-
-    def test_other_accounts_case_looks_the_same_as_a_missing_one(self):
-        self.client.force_login(self.other)
-        missing_pk = Calculation.objects.order_by('-pk').first().pk + 1
-        for name in ('detail',):
-            with self.subTest(route=name):
-                theirs = self.client.get(reverse(f'calc:{name}', args=[self.calc.pk]), secure=True)
-                missing = self.client.get(reverse(f'calc:{name}', args=[missing_pk]), secure=True)
-                self.assertEqual(theirs.status_code, 404)
-                self.assertEqual(missing.status_code, 404)
-                self.assertTemplateUsed(theirs, '404.html')
-                # The language switcher echoes the requested path back, so the
-                # two pages may differ only in the requested id.
-                self.assertEqual(
-                    self.strip_csrf(theirs).replace(f'/{self.calc.pk}/', '/<pk>/'),
-                    self.strip_csrf(missing).replace(f'/{missing_pk}/', '/<pk>/'),
-                )
-                self.assertNotContains(theirs, 'secret case name', status_code=404)
+    def test_signed_in_404_links_to_my_cases(self):
+        self.client.force_login(self.owner)
+        for language in ('ar', 'en', 'fr'):
+            with self.subTest(language=language):
+                response = self.client.get(f'/{language}/no-such-page/', secure=True)
+                self.assertContains(response, f'href="/{language}/cases/"', status_code=404)
+                self.assertContains(response, f'href="/{language}/"', status_code=404)
+                self.assertNotContains(response, 'my calculations', status_code=404)
+                self.assertContains(response, f'lang="{language}"', status_code=404)
 
     def test_404_is_translated(self):
         expected = {'ar': 'الصفحة غير موجودة', 'fr': 'Page introuvable'}
@@ -1357,14 +1147,12 @@ class ErrorPageTests(TestCase):
             with self.subTest(language=language):
                 response = self.client.get(f'/{language}/no-such-page/', secure=True)
                 self.assertContains(response, text, status_code=404)
+        self.assertContains(self.client.get('/ar/no-such-page/', secure=True), 'dir="rtl"', status_code=404)
 
     def get_500(self, language):
-        self.client.force_login(self.owner)
         self.client.raise_request_exception = False
-        with translation.override(language):
-            url = reverse('calc:detail', args=[self.calc.pk])
-        with mock.patch('calc.views.get_owned_calculation', side_effect=RuntimeError('secret detail')):
-            return self.client.get(url, secure=True)
+        with mock.patch('calc.views.render', side_effect=RuntimeError('secret detail')):
+            return self.client.get(f'/{language}/1/results/', secure=True)
 
     def test_500_uses_standalone_page(self):
         response = self.get_500('en')
@@ -1423,7 +1211,7 @@ class TemplateTagTests(TestCase):
         # literal text on the page.
         split_tag = re.compile(r'\{%((?!%\}).)*\n|\{\{((?!\}\}).)*\n|\{#((?!#\}).)*\n', re.S)
         templates = [p for p in Path(settings.BASE_DIR).glob('*/templates/**/*') if p.is_file()]
-        self.assertGreater(len(templates), 10)
+        self.assertGreater(len(templates), 2)
         for path in templates:
             with self.subTest(template=str(path)):
                 self.assertIsNone(split_tag.search(path.read_text(encoding='utf-8')))
@@ -1433,16 +1221,6 @@ class TemplateTagTests(TestCase):
         for path in ('/en/', '/en/about/', '/en/terms/', '/en/privacy/', '/en/signup/', '/fr/signup/'):
             with self.subTest(path=path):
                 self.assertEqual(self.client.get(path, secure=True).status_code, 404)
-
-    def test_legacy_pages_link_to_the_site_root_pages_in_each_language(self):
-        self.client.force_login(User.objects.create_user('linker', password='x'))
-        for language in ('en', 'ar', 'fr'):
-            with self.subTest(language=language):
-                response = self.client.get(f'/{language}/calc/', secure=True)
-                self.assertEqual(response.status_code, 200)
-                for page in ('', 'about/', 'terms/', 'privacy/'):
-                    self.assertContains(response, f'href="/{language}/{page}"')
-                self.assertNotContains(response, '{%')
 
     def test_login_redirect_uses_cookie_language_for_signed_in_visitors(self):
         self.client.force_login(User.objects.create_user('someone', password='x'))
@@ -1455,120 +1233,6 @@ class TemplateTagTests(TestCase):
 
 # Engine-heavy tests are TransactionTestCase: inside TestCase's per-test transaction every
 # compute() is a savepoint, and past 64 subtransactions PostgreSQL slows every query sharply.
-class ChildMotherTests(TransactionTestCase):
-    """The mother of a son or daughter is optional, and a refused request adds no heir."""
-
-    def setUp(self):
-        cache.clear()
-        self.owner = User.objects.create_user('owner', password='x')
-        self.client.force_login(self.owner)
-
-    def make_case(self, wives=2, sex='M'):
-        calc = Calculation.objects.create(name='case', user=self.owner)
-        Deceased.objects.create(first_name='D', last_name='L', sex=sex, estate=1000, calc=calc)
-        made = []
-        for index in range(wives):
-            wife = Wife.objects.create(first_name=f'Wife{index}', last_name='L', sex='F', calc=calc)
-            calc.add_wife(wife)
-            made.append(wife)
-        return calc, made
-
-    def add(self, kind, calc, **data):
-        return self.client.post(
-            reverse(f'calc:{kind}', args=[calc.pk]), {'first_name': 'A', 'last_name': 'B', **data}, secure=True)
-
-    def count(self, kind, calc):
-        return calc.heir_set.instance_of(Son if kind == 'son' else Daughter).count()
-
-    def test_blank_or_missing_mother_adds_one_child(self):
-        for kind in ('son', 'daughter'):
-            for data in ({'mother': ''}, {}):
-                with self.subTest(kind=kind, data=data):
-                    calc, _wives = self.make_case()
-                    response = self.add(kind, calc, **data)
-                    self.assertEqual(response.status_code, 302)
-                    self.assertEqual(self.count(kind, calc), 1)
-                    child = calc.heir_set.instance_of(Son, Daughter).get()
-                    self.assertIsNone(child.parents.female)
-
-    def test_two_children_without_a_mother_share_one_link(self):
-        calc, _wives = self.make_case()
-        self.add('son', calc, mother='')
-        self.add('daughter', calc, mother='')
-        parents = {child.parents_id for child in calc.heir_set.instance_of(Son, Daughter)}
-        self.assertEqual(len(parents), 1)
-
-    def test_chosen_mother_is_stored(self):
-        for kind in ('son', 'daughter'):
-            with self.subTest(kind=kind):
-                calc, wives = self.make_case()
-                self.add(kind, calc, mother=wives[1].pk)
-                child = calc.heir_set.instance_of(Son, Daughter).get()
-                self.assertEqual(child.parents.female_id, wives[1].pk)
-
-    def test_refused_mother_adds_no_child(self):
-        other_case, other_wives = self.make_case()
-        for kind in ('son', 'daughter'):
-            for value in ('abc', '999999', other_wives[0].pk):
-                with self.subTest(kind=kind, value=value):
-                    calc, _wives = self.make_case()
-                    response = self.add(kind, calc, mother=value)
-                    self.assertEqual(response.status_code, 404)
-                    self.assertEqual(self.count(kind, calc), 0)
-
-    def test_child_added_before_and_after_a_wife(self):
-        calc, _wives = self.make_case(wives=0)
-        self.add('son', calc)
-        wife = Wife.objects.create(first_name='W', last_name='L', sex='F', calc=calc)
-        calc.add_wife(wife)
-        self.assertEqual(self.add('son', calc, mother='').status_code, 302)
-        self.assertEqual(self.add('son', calc, mother=wife.pk).status_code, 302)
-        self.assertEqual(self.count('son', calc), 3)
-
-    def test_female_deceased_ignores_the_mother_field(self):
-        calc, _wives = self.make_case(wives=0, sex='F')
-        self.assertEqual(self.add('son', calc, mother='').status_code, 302)
-        self.assertEqual(self.count('son', calc), 1)
-
-    def test_mother_offered_by_the_page_is_accepted_in_every_language(self):
-        """A large id must not be formatted as a number ("123,456") in the form."""
-        for language, base in (('en', 123456), ('fr', 123556), ('ar', 123656)):
-            for kind in ('son', 'daughter'):
-                with self.subTest(language=language, kind=kind):
-                    calc, _wives = self.make_case(wives=0)
-                    wives = []
-                    for offset in (0, 1):
-                        wife = Wife.objects.create(id=base + offset, first_name='W', last_name='L', sex='F', calc=calc)
-                        calc.add_wife(wife)
-                        wives.append(wife)
-                    base += 10
-                    with translation.override(language):
-                        page = self.client.get(reverse('calc:detail', args=[calc.pk]), secure=True)
-                        html = page.content.decode().split('id="mother"')[1].split('</select>')[0]
-                        offered = re.findall(r'<option[^>]*value="([^"]+)"', html)
-                        self.assertEqual(offered, [str(wife.pk) for wife in wives])
-                        response = self.add(kind, calc, mother=offered[0])
-                    self.assertEqual(response.status_code, 302)
-                    child = calc.heir_set.instance_of(Son, Daughter).get()
-                    self.assertEqual(child.parents.female_id, wives[0].pk)
-
-    def test_every_wife_is_named_in_the_mother_list(self):
-        calc, wives = self.make_case()
-        unnamed = Wife.objects.create(first_name='', last_name='', sex='F', calc=calc)
-        calc.add_wife(unnamed)
-        with translation.override('en'):
-            page = self.client.get(reverse('calc:detail', args=[calc.pk]), secure=True)
-        self.assertEqual(page.status_code, 200)
-        html = re.sub(r'\s+', ' ', page.content.decode())
-        self.assertRegex(html, rf'<option selected value="{wives[0].pk}"> Wife0 </option>')
-        self.assertRegex(html, rf'<option value="{wives[1].pk}"> Wife1 </option>')
-        self.assertRegex(html, rf'<option value="{unnamed.pk}"> \S+ 3 </option>')
-
-
-# ---------------------------------------------------------------------------
-# Hanbali distribution: fixture table and invariants
-# ---------------------------------------------------------------------------
-
 F = Fraction
 
 HEIR_SEX = {
@@ -3047,126 +2711,6 @@ class ComputeConcurrencyTests(TransactionTestCase):
             self.finish()
         self.assertEqual(during, self.before)
 
-    def test_heir_delete_waits_for_compute(self):
-        pk = self.heirs[0].pk
-        client = Client()
-        client.force_login(self.calc.user)
-        done = threading.Event()
-        person_loaded = threading.Event()
-        real_get_object = views.HeirDelete.get_object
-
-        def get_object(view, *args, **kwargs):
-            person_loaded.set()
-            return real_get_object(view, *args, **kwargs)
-
-        def delete_heir():
-            try:
-                with connection.cursor() as cursor:
-                    cursor.execute('SELECT pg_backend_pid()')
-                    self.pids['second'] = cursor.fetchone()[0]
-                self.results['delete'] = client.post(
-                    reverse('calc:heir_delete', args=[pk]), secure=True)
-            except BaseException:
-                self.failures.append(traceback.format_exc())
-            finally:
-                done.set()
-                connections.close_all()
-
-        with self.patched_clear(), mock.patch.object(views.HeirDelete, 'get_object', get_object):
-            self.spawn('first')
-            try:
-                self.assertTrue(self.held.wait(self.WAIT))
-                thread = threading.Thread(name='second', target=delete_heir, daemon=True)
-                self.threads.append(thread)
-                thread.start()
-                pause = threading.Event()
-                for _ in range(self.WAIT * 100):
-                    if done.is_set() or self.second_waits_on_a_lock():
-                        break
-                    pause.wait(0.01)
-                waiting = self.second_waits_on_a_lock()
-                completed = done.is_set()
-                loaded = person_loaded.is_set()
-            finally:
-                self.release.set()
-                self.finish()
-        self.assertTrue(waiting, 'The heir delete did not wait on the case lock.')
-        self.assertFalse(completed)
-        self.assertFalse(loaded, 'The person was loaded for deletion before the case lock.')
-        self.assertEqual(self.results['delete'].status_code, 302)
-        self.assertFalse(Heir.objects.filter(pk=pk).exists())
-
-    def test_delete_waits_for_compute(self):
-        pk = self.calc.pk
-        heirs_gone = threading.Event()
-
-        def hold_delete(sender, instance, **kwargs):
-            # Subclass signals fire before the base Heir rows are deleted.
-            if (isinstance(instance, Heir) and sender is Heir
-                    and threading.current_thread().name == 'delete'
-                    and not heirs_gone.is_set()):
-                heirs_gone.set()
-                if not self.release.wait(60):
-                    raise RuntimeError('The delete was never released.')
-
-        def call(name):
-            try:
-                if name == 'delete':
-                    client = Client()
-                    client.force_login(self.calc.user)
-                with connection.cursor() as cursor:
-                    cursor.execute('SELECT pg_backend_pid()')
-                    self.pids[name] = cursor.fetchone()[0]
-                if name == 'delete':
-                    # Nullable cascade FKs otherwise let Django delete the case first.
-                    # Require the heir-first order whose lock inversion we exercise.
-                    with mock.patch.object(Heir._meta.get_field('calc'), 'null', False):
-                        self.results[name] = client.post(reverse('calc:delete', args=[pk]), secure=True)
-                else:
-                    Calculation.objects.get(pk=pk).legacy_compute()
-            except Calculation.DoesNotExist as exc:
-                if name == 'compute':
-                    self.results[name] = exc
-                else:
-                    self.failures.append(f'{name}:\n{traceback.format_exc()}')
-            except BaseException:
-                self.failures.append(f'{name}:\n{traceback.format_exc()}')
-            finally:
-                connections.close_all()
-
-        def start(name):
-            thread = threading.Thread(name=name, target=call, args=(name,), daemon=True)
-            self.threads.append(thread)
-            thread.start()
-
-        post_delete.connect(hold_delete)
-        try:
-            start('delete')
-            self.assertTrue(heirs_gone.wait(self.WAIT), 'The delete never reached its heir cascade.')
-            start('compute')
-            waiting = False
-            pause = threading.Event()
-            for _ in range(self.WAIT * 100):
-                with connection.cursor() as cursor:
-                    cursor.execute(
-                        "SELECT 1 FROM pg_stat_activity WHERE pid = %s AND wait_event_type = 'Lock'",
-                        [self.pids.get('compute')])
-                    waiting = cursor.fetchone() is not None
-                if waiting:
-                    break
-                pause.wait(0.01)
-        finally:
-            self.release.set()
-            try:
-                self.finish()
-            finally:
-                post_delete.disconnect(hold_delete)
-        self.assertTrue(waiting, 'The compute was not waiting on a lock.')
-        self.assertEqual(self.results['delete'].status_code, 302)
-        self.assertFalse(Calculation.objects.filter(pk=pk).exists())
-        self.assertIsInstance(self.results.get('compute'), Calculation.DoesNotExist)
-
-
 class ComputeAdapterTests(TransactionTestCase):
     """`compute` is a thin adapter over the core: no writes, no locks, the legacy fractions."""
 
@@ -3219,115 +2763,6 @@ class ComputeAdapterTests(TransactionTestCase):
         with self.assertRaises(Calculation.DoesNotExist):
             calc.compute()
 
-
-class LegacyWriteLockTests(TransactionTestCase):
-    """A person write waits at most LOCK_WAIT_MS for the case lock, then answers a retryable 503."""
-
-    def setUp(self):
-        self.calc, self.heirs = build_case('M', [Son])
-        self.client.force_login(self.calc.user)
-        self.held, self.release = threading.Event(), threading.Event()
-        self.addCleanup(self.release.set)
-
-    def hold(self):
-        from django.db import transaction
-
-        def run():
-            try:
-                with transaction.atomic():
-                    list(Calculation.objects.select_for_update().filter(pk=self.calc.pk))
-                    self.held.set()
-                    self.release.wait(30)
-            finally:
-                connection.close()
-
-        thread = threading.Thread(target=run)
-        thread.start()
-        self.addCleanup(thread.join)
-        self.assertTrue(self.held.wait(10))
-
-    def test_the_bound_is_500_ms(self):
-        self.assertEqual(views.LOCK_WAIT_MS, 500)
-
-    def test_a_held_lock_times_out_in_lock_calculation(self):
-        import time
-        from django.db import transaction
-        self.hold()
-        started = time.monotonic()
-        with self.assertRaises(views.LockTimeout), transaction.atomic():
-            views.lock_calculation(self.calc.pk)
-        elapsed = time.monotonic() - started
-        self.assertGreaterEqual(elapsed, 0.4)
-        self.assertLess(elapsed, 5)
-
-    def test_a_person_write_gets_a_retryable_503_and_changes_nothing(self):
-        import time
-        self.hold()
-        started = time.monotonic()
-        response = self.client.post(reverse('calc:mother', args=[self.calc.pk]),
-                                    {'first_name': 'Mother', 'last_name': 'Family'}, secure=True)
-        elapsed = time.monotonic() - started
-        self.assertEqual(response.status_code, 503)
-        self.assertEqual(response['Retry-After'], '1')
-        self.assertLess(elapsed, 5)
-        self.assertFalse(Mother.objects.filter(calc=self.calc).exists())
-        self.release.set()
-        retry = self.client.post(reverse('calc:mother', args=[self.calc.pk]),
-                                 {'first_name': 'Mother', 'last_name': 'Family'}, secure=True)
-        self.assertEqual(retry.status_code, 302)
-        self.assertTrue(Mother.objects.filter(calc=self.calc).exists())
-
-
-class CalculationWriteViewTests(TestCase):
-    def setUp(self):
-        self.calc, self.heirs = build_case('M', [Son])
-        self.client.force_login(self.calc.user)
-
-    def test_heir_create_and_update_keep_existing_behavior(self):
-        with mock.patch('calc.views.lock_calculation', wraps=views.lock_calculation) as lock:
-            response = self.client.post(reverse('calc:mother', args=[self.calc.pk]),
-                                        {'first_name': 'Mother', 'last_name': 'Family'}, secure=True)
-            self.assertEqual(response.status_code, 302)
-            lock.assert_called_once_with(self.calc.pk)
-        self.assertTrue(Mother.objects.filter(calc=self.calc, first_name='Mother').exists())
-        self.calc.legacy_compute()
-        before = stored(self.heirs[0])
-        with mock.patch('calc.views.lock_calculation', wraps=views.lock_calculation) as lock:
-            response = self.client.post(reverse('calc:heir_update', args=[before.pk]),
-                                        {'first_name': 'Renamed', 'last_name': 'Family'}, secure=True)
-            self.assertEqual(response.status_code, 302)
-            lock.assert_called_once_with(self.calc.pk)
-        after = stored(before)
-        self.assertEqual(after.first_name, 'Renamed')
-        for field in before._meta.concrete_fields:
-            if field.name not in {'first_name', 'last_name'}:
-                self.assertEqual(getattr(before, field.attname), getattr(after, field.attname))
-
-    def test_every_person_write_view_posts_under_the_case_lock(self):
-        writers = [view for view in vars(views).values()
-                   if isinstance(view, type) and issubclass(view, (views.CreateView, views.UpdateView, views.DeleteView))
-                   and isinstance(view.model, type) and issubclass(view.model, (Heir, Deceased))]
-        self.assertEqual(len(writers), 27)  # 22 heir creates, HeirUpdate, HeirDelete, 3 deceased views
-        for view in writers:
-            with self.subTest(view=view.__name__):
-                self.assertIs(view.post, views.CalculationLockMixin.post)
-
-    def test_lock_on_a_deleted_case_gives_404(self):
-        pk = self.calc.pk
-        Calculation.objects.filter(pk=pk).delete()
-        with self.assertRaises(views.Http404), transaction.atomic():
-            views.lock_calculation(pk)
-
-    def test_non_owner_person_posts_never_lock(self):
-        self.client.force_login(User.objects.create(username='other-owner'))
-        deceased = self.calc.deceased_set.get()
-        for route, pk in [('heir_update', self.heirs[0].pk), ('heir_delete', self.heirs[0].pk),
-                          ('mother', self.calc.pk), ('deceased', self.calc.pk),
-                          ('deceased_update', deceased.pk), ('deceased_delete', deceased.pk)]:
-            with self.subTest(route=route), mock.patch('calc.views.lock_calculation') as lock:
-                response = self.client.post(reverse('calc:' + route, args=[pk]), {}, secure=True)
-                self.assertEqual(response.status_code, 404)
-                lock.assert_not_called()
 
 # Successive inheritance fixtures keep person identity explicit across layers.
 def build_layer(parent, earlier, sex, heir_types, links=(), order=2):
@@ -3651,12 +3086,55 @@ class SignupContinuationTests(TestCase):
         response = self.client.get('/accounts/reset/abc/token/?next=x', secure=True)
         self.assertRedirects(response, '/fr/password-reset/confirm/?next=x&uid=abc&token=token', fetch_redirect_response=False)
 
-    def test_legacy_login_required_lands_on_export(self):
-        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = 'en'
+    def test_legacy_calc_url_is_moved_not_a_login_redirect(self):
         response = self.client.get('/en/calc/', secure=True)
-        self.assertEqual(response.status_code, 302)
-        landing = self.client.get(response['Location'], secure=True)
-        self.assertTrue(landing['Location'].startswith('/en/login/?next='))
+        self.assertEqual(response.status_code, 410)
+        self.assertNotIn('Location', response)
+
+
+class ChildMotherTests(TransactionTestCase):
+    """The mother of a son or daughter is optional, and each child is linked to one marriage."""
+
+    def setUp(self):
+        cache.clear()
+        self.owner = User.objects.create_user('owner', password='x')
+
+    def make_case(self, wives=2):
+        calc = Calculation.objects.create(name='case', user=self.owner)
+        deceased = Deceased.objects.create(first_name='D', last_name='L', sex='M', estate=1000, calc=calc)
+        made = []
+        for index in range(wives):
+            wife = Wife.objects.create(first_name=f'Wife{index}', last_name='L', sex='F', calc=calc)
+            calc.add_wife(wife)
+            made.append(wife)
+        return calc, deceased, made
+
+    def add(self, kind, calc, deceased, mother):
+        cls = Son if kind == 'son' else Daughter
+        child = cls.objects.create(first_name='A', last_name='B', sex='M' if kind == 'son' else 'F', calc=calc)
+        getattr(deceased, f'add_{kind}')(child, mother=mother, father=deceased)
+        child.save()
+        return child
+
+    def test_blank_mother_adds_one_child_without_a_mother(self):
+        for kind in ('son', 'daughter'):
+            with self.subTest(kind=kind):
+                calc, deceased, _wives = self.make_case()
+                child = self.add(kind, calc, deceased, None)
+                self.assertIsNone(child.parents.female)
+
+    def test_two_children_without_a_mother_share_one_link(self):
+        calc, deceased, _wives = self.make_case()
+        first = self.add('son', calc, deceased, None)
+        second = self.add('daughter', calc, deceased, None)
+        self.assertEqual(first.parents_id, second.parents_id)
+
+    def test_chosen_mother_is_stored(self):
+        for kind in ('son', 'daughter'):
+            with self.subTest(kind=kind):
+                calc, deceased, wives = self.make_case()
+                child = self.add(kind, calc, deceased, wives[1])
+                self.assertEqual(child.parents.female_id, wives[1].pk)
 
 
 class PasswordChangeRedirectTests(TestCase):

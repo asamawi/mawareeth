@@ -227,6 +227,7 @@ POSTGRES_PASSWORD=LongUrlSafePassword_123456
 DJANGO_KEY=a-long-django-$-#-quote-'-"-key-that-is-never-printed-123456
 BREVO_SMTP_KEY=brevo-secret-value
 BREVO_SMTP_LOGIN=login@smtp-brevo.example.com
+SUPPORT_REPLY_DOMAIN=reply.example.com
 EOF
 chmod 600 "$tmp/runtime.env"
 
@@ -363,6 +364,7 @@ DATABASE_URL=postgresql://mawareeth:LongUrlSafePassword_123456@postgres:5432/maw
 DATABASE_SSL_MODE=disable
 BREVO_SMTP_KEY=brevo-secret-value
 BREVO_SMTP_LOGIN=login@smtp-brevo.example.com
+SUPPORT_REPLY_DOMAIN=reply.example.com
 EOF
 cmp -s "$tmp/expected-eight.snapshot.env" "$first_snapshot" || fail 'the eight-key snapshot is not byte-identical to the established content'
 [[ "$(basename "$first_snapshot")" == "$(sha256sum "$tmp/expected-eight.snapshot.env" | awk '{print $1}').snapshot.env" ]] \
@@ -445,6 +447,15 @@ expect_optional_snapshot optional-writer "$tmp/expected-writer.snapshot.env" SNA
 for bad in 0 3 02 x; do
   expect_optional_refused "SNAPSHOT_WRITE_VERSION=$bad" 'SNAPSHOT_WRITE_VERSION must be 1 or 2' "=$bad" "SNAPSHOT_WRITE_VERSION=$bad"
 done
+# Brevo inbound webhook secrets: one or two (rotation), 32-128 URL-safe characters each, appended last.
+inbound_one="$(printf 'a%.0s' {1..32})"
+inbound_two="$(printf 'B_-%.0s' {1..40})"
+{ cat "$tmp/expected-eight.snapshot.env"; printf '%s
+' "SUPPORT_INBOUND_SECRETS=$inbound_one,$inbound_two"; } > "$tmp/expected-inbound.snapshot.env"
+expect_optional_snapshot optional-inbound "$tmp/expected-inbound.snapshot.env" "SUPPORT_INBOUND_SECRETS=$inbound_one,$inbound_two"
+expect_optional_refused 'three inbound secrets' 'SUPPORT_INBOUND_SECRETS' "$inbound_one,$inbound_one,$inbound_one"   "SUPPORT_INBOUND_SECRETS=$inbound_one,$inbound_one,$inbound_one"
+expect_optional_refused 'short inbound secret' 'SUPPORT_INBOUND_SECRETS' "short-secret-value" "SUPPORT_INBOUND_SECRETS=short-secret-value"
+expect_optional_refused 'inbound secret with a slash' 'SUPPORT_INBOUND_SECRETS' "${inbound_one}/x" "SUPPORT_INBOUND_SECRETS=${inbound_one}/x"
 for bad in abc 12a -5 "$(printf '1%.0s' {1..33})"; do
   expect_optional_refused "FACEBOOK_KEY=$bad" 'FACEBOOK_KEY' "$bad" "FACEBOOK_KEY=$bad" "FACEBOOK_SECRET=$fb_secret"
 done

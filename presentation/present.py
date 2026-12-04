@@ -3,7 +3,6 @@ evaluations. Every number is an integer, an exact Fraction or a Decimal, and eve
 from fractions import Fraction
 
 import i18n
-from engine import thaw
 from engine.contracts.basis import ResolvedBasis
 from engine.contracts import codes
 from engine.contracts.codes import CONTRACT_VERSIONS
@@ -104,8 +103,10 @@ def _estate_evidence(fmt, order, deceased, inherited, allocations, steps, unallo
 
 
 def _estate_table(table, order):
-    """The engine table of the estate of `order`: the single table, or that layer's table."""
-    table = thaw(table)
+    """The engine table of the estate of `order`: the single table, or that layer's table.
+
+    Read in place: `_groups` only reads it, and thawing the whole layered table once per estate cost
+    a two-later-deaths preview about a tenth of its time."""
     if table is None:
         return None
     if 'layers' not in table:

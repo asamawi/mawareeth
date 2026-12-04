@@ -206,9 +206,6 @@ INSTALLED_APPS = [
     'django.contrib.humanize',
     'mawareeth',
     'polymorphic',
-    'crispy_forms',
-    'crispy_bootstrap4',
-    'django_icons',
     'active_link',
     'social_django',
     'waffle',
@@ -216,19 +213,12 @@ INSTALLED_APPS = [
     'api.apps.ApiConfig',
     'reports.apps.ReportsConfig',
     'metrics.apps.MetricsConfig',
+    'support.apps.SupportConfig',
 ]
 
 # Default primary key field type for models
 # See: https://docs.djangoproject.com/en/stable/ref/settings/#default-auto-field
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-
-# Templates use {% icon 'name' %} against the Font Awesome 4.7.0 CSS loaded in
-# calc/base.html, which needs the "fa fa-<name>" class pair, not a bare name.
-DJANGO_ICONS = {
-    'DEFAULTS': {
-        'renderer': 'fontawesome4',
-    },
-}
 
 MIDDLEWARE = [
     # Must stay first: private health probes bypass host validation and the
@@ -251,7 +241,6 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.LoginRequiredMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'mawareeth.middleware.LegacyPageCSPMiddleware',
     'social_django.middleware.SocialAuthExceptionMiddleware',
     'waffle.middleware.WaffleMiddleware',
 ]
@@ -351,7 +340,7 @@ REST_FRAMEWORK = {
     'DEFAULT_PARSER_CLASSES': ['rest_framework.parsers.JSONParser'],
     'DEFAULT_THROTTLE_RATES': {'auth': '20/hour', 'case_write': '120/hour', 'case_preview': '300/hour', 'report_draft': '30/hour',
                                 'share_invite': '30/hour',
-                                'share_view': '300/hour'},
+                                'share_view': '300/hour', 'support_deletion': '20/hour'},
     # Caddy leaves X-Forwarded-For as "client, cloudflare" behind Cloudflare and replaces it
     # with the single client address otherwise, so the client is the 2nd entry from the end
     # (or the only one). Without this DRF keys on the whole header, which a client can vary.
@@ -383,8 +372,6 @@ LOCALE_PATHS = [
 prefix_default_language = False
 
 LANGUAGES = i18n.django_languages()
-LOGIN_REDIRECT_URL = 'calc:index'
-LOGOUT_REDIRECT_URL = 'calc:index'
 # Production sends through Brevo's SMTP relay; anywhere else prints to the console.
 EMAIL_BACKEND = (
     "django.core.mail.backends.smtp.EmailBackend" if IS_PRODUCTION
@@ -400,8 +387,36 @@ EMAIL_TIMEOUT = 10
 DEFAULT_FROM_EMAIL = "noreply@mawareeth.com"
 SERVER_EMAIL = "notifications@mawareeth.com"
 
-CRISPY_TEMPLATE_PACK = 'bootstrap4'
-CRISPY_ALLOWED_TEMPLATE_PACKS = ("bootstrap4",)
+# Support: every Ticket's Reply-To is t-<token>@SUPPORT_REPLY_DOMAIN, and Message-IDs use the same domain.
+_HOSTNAME_RE = re.compile(r'^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$')
+SUPPORT_REPLY_DOMAIN = _required_production_setting('SUPPORT_REPLY_DOMAIN', default='reply.localhost').lower()
+# At most 200 characters, so t-<32 hex>@<domain> and the Message-ID fit their database columns.
+if len(SUPPORT_REPLY_DOMAIN) > 200 or not _HOSTNAME_RE.fullmatch(SUPPORT_REPLY_DOMAIN):
+    raise ImproperlyConfigured('SUPPORT_REPLY_DOMAIN must be a hostname of at most 200 characters.')
+# Brevo inbound-parsing webhook path secrets: the current one and, while rotating, the previous one. Empty disables it.
+_INBOUND_SECRET_RE = re.compile(r'^[A-Za-z0-9_-]{32,128}$')
+def _inbound_secrets(raw):
+    raw = raw.strip()
+    if not raw:
+        return ()
+    entries = tuple(raw.split(','))
+    if len(entries) > 2 or not all(_INBOUND_SECRET_RE.fullmatch(e.strip()) for e in entries):
+        raise ImproperlyConfigured(
+            'SUPPORT_INBOUND_SECRETS must be at most 2 comma-separated secrets of 32-128 characters [A-Za-z0-9_-].')
+    return tuple(e.strip() for e in entries)
+
+
+SUPPORT_INBOUND_SECRETS = _inbound_secrets(config('SUPPORT_INBOUND_SECRETS', default=''))
+SUPPORT_CONTACT_PER_IP_PER_HOUR = 5
+SUPPORT_CONTACT_MIN_SECONDS = 3
+SUPPORT_MESSAGE_MAX_CHARS = 5000
+# Retention and deletion (Story 13.5). Documented in deploy/README.md, "Support data retention and deletion".
+SUPPORT_CLOSED_TICKET_RETENTION_MONTHS = 12
+SUPPORT_SENT_PAYLOAD_DAYS = 30
+SUPPORT_CONTACT_WINDOW_HOURS = 2
+# Longer than the oldest kept backup (Restic keeps 6 monthly), so a restore can always replay a deletion.
+SUPPORT_DELETION_LEDGER_DAYS = 400
+SUPPORT_DELETION_LINK_DAYS = 7
 
 SECURE_SSL_REDIRECT = IS_PRODUCTION or config("SSL_REDIRECT", default=False, cast=bool)
 SESSION_COOKIE_SECURE = IS_PRODUCTION or config("SESSION_COOKIE", default=False, cast=bool)
@@ -423,9 +438,10 @@ AUTHENTICATION_BACKENDS = [
 LOGIN_URL = 'login'
 # Without this, social-auth middleware returns None on errors, causing 500s.
 SOCIAL_AUTH_LOGIN_ERROR_URL = '/accounts/login/?error=social'
-LOGIN_REDIRECT_URL = 'calc:index'
+# A literal path: social-auth accepts only values that start with '/'.
+LOGIN_REDIRECT_URL = '/accounts/cases/'
 LOGOUT_URL = 'logout'
-LOGOUT_REDIRECT_URL = 'login'
+LOGOUT_REDIRECT_URL = '/'
 
 SOCIAL_AUTH_FACEBOOK_KEY = config("FACEBOOK_KEY",default=0,cast=int)
 SOCIAL_AUTH_FACEBOOK_SECRET = config("FACEBOOK_SECRET",default=" ")
@@ -470,6 +486,9 @@ WAFFLE_CREATE_MISSING_SAMPLES = True
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
+    "filters": {
+        "redact_inbound_secret": {"()": "mawareeth.log_redaction.RedactInboundSecret"},
+    },
     "formatters": {
         "verbose": {
             "format": "[{levelname}] {asctime} {name}: {message}",
@@ -480,10 +499,12 @@ LOGGING = {
         "console": {
             "class": "logging.StreamHandler",
             "formatter": "verbose",
+            "filters": ["redact_inbound_secret"],
         },
     },
     "loggers": {
         "mawareeth.metrics": {"level": "INFO"},
+        "mawareeth.support": {"level": "INFO"},
         "weasyprint": {"level": "WARNING"},
         "fontTools": {"level": "WARNING"},
         "django.request": {

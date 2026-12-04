@@ -1,6 +1,8 @@
 from collections import Counter
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
+from django.db import connection
+from django.db.models import Max
 from django.utils import timezone
 from api.models import SavedCase, ShareLink, ShareInvite
 from api import snapshots
@@ -50,6 +52,36 @@ class Command(BaseCommand):
                 if model is ShareInvite and row.accepted_at and (row.accepted_by_id is None or not users.filter(pk=row.accepted_by_id).exists()):
                     failed += 1
             self.stdout.write(model.__name__ + " " + " ".join(f"{key}={value}" for key, value in counts.items()))
+        failed += self.check_support()
         self.stdout.write(f"failures={failed}")
         if failed:
             raise SystemExit(1)
+
+    def check_support(self):
+        from support.deletion import sha256_hex
+        from support.models import Outbox, Ticket, TicketDeletion
+
+        failed = 0
+        ledger = {hash_: number for hash_, number in TicketDeletion.objects.values_list("token_hash", "number")}
+        unreplayed = sum(1 for token in Ticket.objects.values_list("reply_token", flat=True).iterator()
+                         if sha256_hex(token) in ledger)
+        top = max(Ticket.objects.aggregate(m=Max("number"))["m"] or 0,
+                  TicketDeletion.objects.aggregate(m=Max("number"))["m"] or 0)
+        sequence_ok = 1
+        if connection.vendor == "postgresql":
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT pg_get_serial_sequence('support_ticket', 'number')")
+                name = cursor.fetchone()[0]
+                cursor.execute(f"SELECT last_value, is_called FROM {name}")
+                last, called = cursor.fetchone()
+            sequence_ok = int(last + (1 if called else 0) > top)
+        if unreplayed:
+            failed += 1
+        if not sequence_ok:
+            failed += 1
+        pending = Outbox.objects.filter(status__in=[Outbox.PENDING, Outbox.SENDING]).count()
+        self.stdout.write(
+            f"support tickets={Ticket.objects.count()} pending={pending} "
+            f"failed={Outbox.objects.filter(status=Outbox.FAILED).count()} ledger={len(ledger)} "
+            f"unreplayed={unreplayed} sequence_ok={sequence_ok}")
+        return failed

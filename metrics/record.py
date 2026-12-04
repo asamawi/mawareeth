@@ -28,6 +28,12 @@ def country_of(request):
     return value if isinstance(value, str) and value in ISO_COUNTRIES else UNKNOWN
 
 
+def counted(request):
+    """Whether this request's events count. Always, outside the deploy capacity check: while it runs it
+    patches this for its own requests only (api/capacity.py), so its synthetic Cases never count."""
+    return True
+
+
 def locale_of(locale):
     return locale if isinstance(locale, str) and locale in dict(settings.LANGUAGES) else UNKNOWN
 
@@ -103,6 +109,8 @@ def record(event, *, locale, request, basis_kind='', basis_id='', case_id=None):
             raise ValueError('Invalid basis dimensions.')
     elif basis_kind or basis_id:
         raise ValueError(f'{event!r} has no basis dimensions.')
+    if not counted(request):
+        return
     locale = locale_of(locale)
     country = country_of(request)
     marker = None

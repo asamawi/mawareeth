@@ -52,3 +52,15 @@ class SocialLoginTestCase(TestCase):
         )
         query = parse_qs(urlparse(response["Location"]).query)
         self.assertEqual(query["scope"][0].split(), ["openid", "profile", "email"])
+
+
+class SocialRedirectSettingsTestCase(TestCase):
+    def test_default_redirects_are_literal_paths_social_auth_accepts(self):
+        from django.conf import settings
+        from social_core.utils import setting_url
+        from social_django.utils import load_backend, load_strategy
+
+        self.assertTrue(settings.LOGIN_REDIRECT_URL.startswith('/'))
+        self.assertTrue(settings.LOGOUT_REDIRECT_URL.startswith('/'))
+        backend = load_backend(load_strategy(), 'linkedin-openidconnect', None)
+        self.assertEqual(setting_url(backend, 'LOGIN_REDIRECT_URL'), '/accounts/cases/')

@@ -280,9 +280,9 @@ Completed and obsolete items are removed; their history is in git.
   summary: Request native review of the two new add-heir picker strings in Arabic, English and French: "More relatives" (button) and "Other relationship" (select label).
   evidence: ar "أقارب آخرون" / "صلة قرابة أخرى"; en "More relatives" / "Other relationship"; fr "Autres proches" / "Autre lien de parenté". Check wording and the Arabic RTL layout of the picker.
 
-- source_spec: none
-  summary: Retire the remaining legacy Django HTML pages (calc form, detail, results, delete confirmations, profile, error) by redirecting each to its Next.js equivalent and deleting the templates and views.
-  evidence: Split on 2026-11-13 from the "move all Django HTML to Next.js" intent at the project owner's choice (order 6 of 6); must follow the legacy-calculation migration. The old Django home, about, terms and privacy pages are already gone (replaced by the Next.js pages at the site root). Owner decision 2026-11-13: old calculation URLs are not displayed any more; they are retired with the Django pages and not redirected to the migrated saved case (migrated cases are reached from My saved cases).
+- source_spec: `_bmad-output/implementation-artifacts/spec-13-8-retire-the-remaining-legacy-django-pages.md`
+  summary: Remove the `django-crispy-forms`, `crispy-bootstrap4` and `django-icons` dependencies from `pyproject.toml` and `uv.lock`.
+  evidence: Story 13.8 removed their apps and settings and deleted every template that loaded them, but kept `pyproject.toml` and `uv.lock` unchanged by spec. Nothing imports them now.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-nextjs-auth-pages.md`
   summary: Harden auth abuse controls beyond the per-IP `auth` quota: per-account login attempt limits (and current-password attempts on `auth/password-change/`), a per-recipient password-reset email cooldown, and sending reset email off the request path so response timing cannot reveal whether an account exists.
@@ -733,3 +733,119 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-deferred-12-small-cleanups.md`
   summary: The translation review tool's `checkEdit` accepts a python-format edit that changes a placeholder's conversion type (e.g. `%(total)s` to `%(total)d`), which then compiles into the `.mo` and makes the Django page raise TypeError at render.
   evidence: The 2026-12-02 review's read-only probe showed `web/src/i18n/review-edit.ts:186` accepting `%(total)d` for the Daily counts total msgid. The rule covers every python-format msgid, so it predates this spec. Settle by making `checkEdit` require the same placeholder names and conversion types as the msgid.
+
+## Story 13.1
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-13-1-accept-a-question-and-email-its-ticket-number-reliably.md`
+  summary: Native review is needed for the new AI-drafted Arabic and French `django.po` msgstrs: the topic labels "Question about my result", "API access" and "Something else", the acknowledgement subject "Mawareeth support: your request, Ticket %(number)s", and the acknowledgement body ("Thank you for contacting Mawareeth. / Your Ticket number is %(number)s. / You can reply to this email to add to your request."). Arabic: "سؤال عن نتيجتي", "الوصول إلى واجهة البرمجة (API)", "شيء آخر", "دعم مواريث: طلبك، التذكرة رقم %(number)s". French: "Question sur mon résultat", "Accès à l'API", "Autre chose", "Assistance Mawareeth : votre demande, ticket n° %(number)s".
+  evidence: `locale/ar/LC_MESSAGES/django.po` and `locale/fr/LC_MESSAGES/django.po` (entries referencing `support/topics.py` and `support/views.py`); nothing is marked reviewed.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-13-1-accept-a-question-and-email-its-ticket-number-reliably.md`
+  summary: Open configuration question, not decided: the 503 `Retry-After` is a fixed 30 seconds. Items 1 (rate-window row retention) and 2 (sent outbox payload cleanup) were resolved by `purge` in `support/deletion.py` (Story 13.5).
+  evidence: `support/deletion.py` `purge` deletes `contact` rate windows older than `SUPPORT_CONTACT_WINDOW_HOURS` and clears sent outbox bodies after `SUPPORT_SENT_PAYLOAD_DAYS`. Outbox rows (sent and failed) are deleted with their Ticket through the cascade in `support/models.py` (`Outbox.ticket_message` -> TicketMessage -> Ticket); failed bodies stay until the Ticket is deleted. The `Retry-After` value is still fixed and is the only open question.
+
+## Story 13.2
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-13-2-ask-for-help-from-contact-or-whatsapp-and-see-the-real-outcome.md`
+  summary: Native review is needed for all new Arabic and French UI strings in `web/src/i18n/messages.ts`.
+  evidence: |-
+    All Arabic and French values below are AI-drafted and ship as pending; nothing is marked reviewed.
+
+    **`contact` namespace** (all three locales — ar and fr need native review):
+    | Key | English | Arabic | French |
+    | --- | --- | --- | --- |
+    | `heading` | Contact support | تواصل مع الدعم | Contacter le support |
+    | `topicLabel` | Topic | موضوع الاستفسار | Sujet |
+    | `messageLab` | Message | رسالتك | Message |
+    | `messageHint` | Describe your question or issue | صِف استفسارك أو مشكلتك | Décrivez votre question ou problème |
+    | `emailLabel` | Email address | البريد الإلكتروني | Adresse e-mail |
+    | `caseLinkLabel` | Case link (optional) | رابط الحالة (اختياري) | Lien du dossier (facultatif) |
+    | `caseLinkHint` | If your question relates to a specific case, paste its link here | إذا كان استفسارك يتعلق بحالة محددة، الصق رابطها هنا | Si votre question concerne un dossier particulier, collez son lien ici |
+    | `submit` | Send | إرسال | Envoyer |
+    | `submitting` | Sending… | جارٍ الإرسال… | Envoi en cours… |
+    | `successSent` | Request received. Ticket #{number}, a confirmation was sent to your email. | تم استلام طلبك. رقم التذكرة: #{number}. تم إرسال تأكيد إلى بريدك الإلكتروني. | Demande reçue. Ticket n° {number}, une confirmation a été envoyée à votre adresse e-mail. |
+    | `successPending` | Request received. Ticket #{number}. You will receive a confirmation email shortly. | تم استلام طلبك. رقم التذكرة: #{number}. ستصلك رسالة التأكيد قريبًا. | Demande reçue. Ticket n° {number}. Vous recevrez un e-mail de confirmation bientôt. |
+    | `whatsappLabel` | Contact us on WhatsApp | تواصل عبر واتساب | Nous contacter sur WhatsApp |
+    | `whatsappGreeting` | Hello, I need help with Mawareeth. | مرحبًا، أحتاج مساعدة في مواريث. | Bonjour, j'ai besoin d'aide avec Mawareeth. |
+    | `retryAt` | Too many requests. Try again after {time}. | طلبات كثيرة. حاول مرة أخرى بعد {time}. | Trop de demandes. Réessayez après {time}. |
+    | `errorNetwork` | Could not reach the server. Your message was not sent. | تعذّر الاتصال بالخادم. لم يُرسَل طلبك. | Impossible de joindre le serveur. Votre message n'a pas été envoyé. |
+    | `errorRejected` | Your request could not be processed. Check your details and try again. | لم نتمكن من معالجة طلبك. تأكد من التفاصيل وحاول مرة أخرى. | Votre demande n'a pas pu être traitée. Vérifiez vos informations et réessayez. |
+    | `errorUnknown` | An unexpected error occurred. Please try again. | حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى. | Une erreur inattendue s'est produite. Veuillez réessayer. |
+    | `loadError` | Could not load the form. | تعذّر تحميل النموذج. | Impossible de charger le formulaire. |
+    | `characterCount` | {count} / {limit} | {count} / {limit} | {count} / {limit} |
+
+    **`footer` additions** (ar and fr need native review):
+    | Key | English | Arabic | French |
+    | --- | --- | --- | --- |
+    | `contact` | Contact | تواصل معنا | Contact |
+    | `whatsapp` | WhatsApp | واتساب | WhatsApp |
+    | `whatsappGreeting` | Hello, I need help with Mawareeth. | مرحبًا، أحتاج مساعدة في مواريث. | Bonjour, j'ai besoin d'aide avec Mawareeth. |
+
+    **`results.contactHelp`** (ar and fr need native review):
+    | Locale | Value |
+    | --- | --- |
+    | ar | هل تحتاج مساعدة؟ تواصل مع الدعم |
+    | en | Need help? Contact support |
+    | fr | Besoin d'aide ? Contacter le support |
+
+    **`interview.contactHelp`** (ar and fr need native review):
+    | Locale | Value |
+    | --- | --- |
+    | ar | هل تحتاج مساعدة؟ تواصل مع الدعم |
+    | en | Need help? Contact support |
+    | fr | Besoin d'aide ? Contacter le support |
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-deferred-13-contact-honeypot-and-field-errors.md`
+  summary: Native review is needed for the seven new AI-drafted Arabic and French Contact error strings in `web/src/i18n/messages.ts` (`contact` namespace). Nothing is marked reviewed.
+  evidence: |-
+    | Key | ar | en | fr |
+    | --- | --- | --- | --- |
+    | `fieldRequired` | هذا الحقل مطلوب. | This field is required. | Ce champ est obligatoire. |
+    | `fieldInvalid` | لا يمكن قبول هذه القيمة. تحقّق منها وحاول مرة أخرى. | This value cannot be accepted. Check it and try again. | Cette valeur ne peut pas être acceptée. Vérifiez-la et réessayez. |
+    | `topicInvalid` | اختر موضوعًا من القائمة. | Choose a topic from the list. | Choisissez un sujet dans la liste. |
+    | `messageTooLong` | رسالتك طويلة جدًا. اختصرها إلى {limit} حرف أو أقل. | Your message is too long. Shorten it to {limit} characters or fewer. | Votre message est trop long. Réduisez-le à {limit} caractères maximum. |
+    | `emailInvalid` | أدخل بريدًا إلكترونيًا صالحًا، مثل name@example.com. | Enter a valid email address, for example name@example.com. | Saisissez une adresse e-mail valide, par exemple nom@example.com. |
+    | `caseLinkInvalid` | أدخل رابطًا كاملًا يبدأ بـ https://. | Enter a full link that starts with https://. | Saisissez un lien complet commençant par https://. |
+    | `caseLinkTooLong` | هذا الرابط طويل جدًا. | This link is too long. | Ce lien est trop long. |
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-13-7-manage-account-details-in-the-web-app.md`
+  summary: Native review needed for the new Account strings in ar and fr (`nav.account` and the `account` namespace).
+  evidence: `web/src/i18n/messages.ts`.
+
+    | Key | ar | en | fr |
+    | --- | --- | --- | --- |
+    | `nav.account` | حسابي | Account | Compte |
+    | `account.heading` | حسابي | Account | Compte |
+    | `account.save` | حفظ التغييرات | Save changes | Enregistrer les modifications |
+    | `account.saved` | تم حفظ التغييرات. | Your changes have been saved. | Vos modifications ont été enregistrées. |
+    | `account.passwordLink` | تغيير كلمة المرور | Change password | Modifier le mot de passe |
+    | `account.emailNote` | لا يمكن تغيير البريد الإلكتروني هنا. | Your email address cannot be changed here. | Votre adresse e-mail ne peut pas être modifiée ici. |
+    | `account.contactLink` | تواصل معنا لتغييره | Contact us to change it | Contactez-nous pour la modifier |
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-13-7-manage-account-details-in-the-web-app.md`
+  summary: The Account page cannot change the email. A verified email change is deferred: send a confirmation link to the new address, apply the change only after it is followed, and reject an address already on another account. An unverified change would let an account holder capture a victim's later Facebook/LinkedIn sign-in and saved cases because the social pipeline uses `associate_by_email` (`mawareeth/settings.py:465`).
+  evidence: `api/auth_views.py` `AccountView` ignores any `email` key.
+
+## Story 13.3
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-13-3-answer-and-manage-tickets-in-one-admin-queue.md`
+  summary: Native review is needed for the new AI-drafted Arabic and French `django.po` msgstrs on the Ticket admin: "Reply to the visitor", "Sent by email when you save.", "Delivery" and "Sent at". Arabic: "الرد على الزائر", "يُرسل بالبريد الإلكتروني عند الحفظ.", "التسليم", "وقت الإرسال". French: "Répondre au visiteur", "Envoyé par e-mail à l'enregistrement.", "Livraison", "Envoyé le".
+  evidence: `locale/ar/LC_MESSAGES/django.po` and `locale/fr/LC_MESSAGES/django.po` (entries referencing `support/admin.py`); nothing is marked reviewed.
+
+## Story 13.4
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-13-4-attach-visitor-email-replies-to-the-correct-ticket.md`
+  summary: Native review is needed for the new AI-drafted Arabic and French `django.po` msgstrs for the attachment notice sent to a visitor whose email carried files. Arabic: "استلمنا بريدك الإلكتروني بشأن التذكرة %(number)s. لا نقبل المرفقات، لذلك لم نحتفظ بأي ملفات أرفقتها. يرجى كتابة التفاصيل في نص رسالتك." French: "Nous avons bien reçu votre e-mail concernant le ticket %(number)s. Les pièces jointes ne sont pas acceptées ; les fichiers joints n'ont donc pas été conservés. Veuillez écrire les détails dans le texte de votre e-mail."
+  evidence: `locale/ar/LC_MESSAGES/django.po` and `locale/fr/LC_MESSAGES/django.po` (entry referencing `support/replies.py`); nothing is marked reviewed.
+
+## Story 13.5
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-13-5-delete-support-data-on-schedule-and-on-request.md`
+  summary: Native review is needed for the AI-drafted Arabic and French text of the deletion-link email (`locale/ar` and `locale/fr` `django.po`, entry referencing `support/replies.py`: "We received a request to delete Ticket %(number)s ...") and of the confirmation page strings under `supportDeletion` in `web/src/i18n/messages.ts` (heading, explanation, confirm, working, deleted, invalid, contactLink, error, retry). Nothing is marked reviewed.
+  evidence: `locale/ar/LC_MESSAGES/django.po`, `locale/fr/LC_MESSAGES/django.po`, `web/src/i18n/messages.ts` (`supportDeletion`, ar and fr blocks).
+- source_spec: `_bmad-output/implementation-artifacts/spec-13-5-delete-support-data-on-schedule-and-on-request.md`
+  summary: Hand-off to the Epic 12 legal-page owner. The published privacy text states the support-Ticket retention in the future tense and does not name the channel. It should now say, as present fact: closed Tickets are kept 12 months after closing; deletion on request is done within 30 days; requests go through Contact or by replying to the Ticket email; a request is honoured only from the Ticket's own email or after confirming a link sent to it; email goes through Brevo; WhatsApp chats stay in WhatsApp. This story did not edit the privacy text. Whether Brevo keeps copies of delivered mail, and for how long, is an open retention question.
+  evidence: `web/src/i18n/public-pages.ts` (support-Ticket bullet in each locale); `web/src/i18n/privacy-support-facts.test.ts` guards the 12 and 30 figures; `deploy/README.md` "Support data retention and deletion".
+- source_spec: `_bmad-output/implementation-artifacts/spec-13-5-delete-support-data-on-schedule-and-on-request.md`
+  summary: For Story 13.6. After a restore, the Ticket number sequence is rewound, so a number deleted after the backup can be issued again to a new visitor. Replay matches by reply-token hash, so it is safe, but any alert or runbook that talks about Ticket numbers across a restore must account for reuse. On a rebuilt host the host ledger file is lost, so deletions after the chosen backup cannot be replayed (a documented residual risk).
+  evidence: `support/deletion.py` `replay`; `deploy/README.md` restore runbook steps 0 and 9.

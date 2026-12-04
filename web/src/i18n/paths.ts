@@ -36,6 +36,12 @@ export function whatsappHref(message: string): string {
   return `https://wa.me/?text=${encodeURIComponent(message)}`;
 }
 
+/** The wa.me click-to-chat link with a specific support number and locale-specific greeting.
+ * wa.me takes digits only, so a "+966 55..." style number is reduced to its digits. */
+export function contactWhatsappHref(number: string, greeting: string): string {
+  return `https://wa.me/${number.replace(/\D/g, "")}?text=${encodeURIComponent(greeting)}`;
+}
+
 export function casesPath(locale: string): string { return `/${locale}/cases/`; }
 
 export function sharedPath(locale: string): string { return `/${locale}/shared/`; }

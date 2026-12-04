@@ -554,3 +554,59 @@ class UsabilitySummaryTests(SimpleTestCase):
         out = self.run_summary([self.row('P01') for _ in range(5)])
         self.assertIn('  completed: 5', out)
         self.assertIn('Fewer than 5 participants completed: SM-1 cannot be assessed.', out)
+
+
+class AdmissionTests(TransactionTestCase):
+    NOW = datetime(2026, 12, 2, 10, 20, 0, tzinfo=dt_timezone.utc)
+
+    def admit(self, ident='203.0.113.9', limit=3, now=None, scope='contact'):
+        from metrics.admission import admit
+        return admit(scope, ident, limit, 3600, now=now or self.NOW)
+
+    def test_admits_up_to_the_limit_then_refuses_with_the_time_left_in_the_window(self):
+        results = [self.admit() for _ in range(4)]
+        self.assertEqual([r.allowed for r in results], [True, True, True, False])
+        self.assertEqual(results[3].retry_after_seconds, 40 * 60)
+
+    def test_counts_are_per_identifier_scope_and_window(self):
+        for _ in range(3):
+            self.admit()
+        self.assertTrue(self.admit(ident='203.0.113.10').allowed)
+        self.assertTrue(self.admit(scope='other').allowed)
+        self.assertTrue(self.admit(now=self.NOW + timedelta(minutes=41)).allowed)
+        self.assertFalse(self.admit(now=self.NOW + timedelta(minutes=39)).allowed)
+
+    def test_stores_only_a_keyed_hash_of_the_identifier(self):
+        from metrics.admission import subject_hash
+        from metrics.models import RateWindow
+        self.admit(ident='203.0.113.9')
+        row = RateWindow.objects.get()
+        self.assertEqual(row.subject, subject_hash('203.0.113.9'))
+        self.assertEqual(len(row.subject), 64)
+        self.assertNotIn('203.0.113', row.subject)
+        self.assertEqual(row.window_start, datetime(2026, 12, 2, 10, 0, 0, tzinfo=dt_timezone.utc))
+
+    def test_a_store_error_raises_unavailable(self):
+        from metrics.admission import AdmissionUnavailable
+        with mock.patch('metrics.admission.connection') as patched:
+            patched.cursor.side_effect = OperationalError('down')
+            with self.assertRaises(AdmissionUnavailable):
+                self.admit()
+
+    def test_concurrent_callers_never_exceed_the_limit(self):
+        from django.db import connection as thread_connection
+        outcomes = []
+
+        def run():
+            try:
+                outcomes.append(self.admit(limit=3).allowed)
+            finally:
+                thread_connection.close()
+
+        threads = [threading.Thread(target=run) for _ in range(8)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        self.assertEqual(outcomes.count(True), 3)
+        self.assertEqual(len(outcomes), 8)

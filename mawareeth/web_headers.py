@@ -35,15 +35,6 @@ CSP_TEMPLATE = (
 )
 
 
-# The Django-rendered legacy pages load every script, style and font from /static/.
-LEGACY_CSP = (
-    "default-src 'self'; script-src 'self' " + CLOUDFLARE_ANALYTICS_SCRIPT + "; "
-    "style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; "
-    "connect-src 'self' " + CLOUDFLARE_ANALYTICS_REPORT + "; object-src 'none'; "
-    "base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
-)
-
-
 class _InlineScriptCollector(HTMLParser):
     """Collects the raw text of inline executable scripts, in document order."""
 

@@ -313,6 +313,11 @@ export function SharePreviewBody({
         {content.refusals
           ? content.refusals.map((line) => <p key={line}>{line}</p>)
           : content.reason && <p>{content.reason}</p>}
+        <p>
+          <Link href={`/${locale}/contact/`} prefetch={false} className="underline underline-offset-4">
+            {messages.contactHelp}
+          </Link>
+        </p>
       </>
     );
   } else if (content.kind === "error") {

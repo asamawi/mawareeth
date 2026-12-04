@@ -41,6 +41,8 @@ function refusalTerms(locale: Locale): Record<PreviewReason, string> {
 
 export type Messages = {
   auth: { change: string; old_password: string; noPassword: string; passwordRequirements: string; login: string; signup: string; reset: string; confirm: string; username: string; email: string; password: string; password2: string; new_password1: string; new_password2: string; pending: string; throttled: string; error: string; invalid: string; sent: string; complete: string; facebook: string; linkedin: string; socialError: string; logout: string };
+  supportDeletion: { heading: string; explanation: string; confirm: string; working: string; deleted: string; invalid: string; contactLink: string; error: string; retry: string };
+  account: { heading: string; save: string; saved: string; passwordLink: string; emailNote: string; contactLink: string };
   invites: { heading: string; email: string; send: string; sent: string; error: string; list: string; pending: string; accepted: string; expired: string; expires: string; revoke: string; received: string; owner: string; empty: string; open: string; accept: string };
   title: string;
   cases: { heading: string; empty: string; error: string; signIn: string; open: string; updated: string; heirs: string; draft: string; discardTitle: string; discardBody: string; discardYes: string; discardNo: string; sortLabel: string; sortRecent: string; sortName: string; rename: string; renameSave: string; renameCancel: string; renameSaving: string; renameFailed: string; renameConflict: string; retry: string; loading: string; untitled: string; newCase: string; newCaseFailed: string; discardConfirmNew: string };
@@ -56,6 +58,7 @@ export type Messages = {
     login: string;
     signup: string;
     cases: string;
+    account: string;
     language: string;
     discardAndSignOut: string;
   };
@@ -257,6 +260,8 @@ export type Messages = {
     startOverUnsaved: string;
     autosaveNeedsHeirs: string;
     autosaveUnavailable: string;
+    /** Link shown in the refused preview state. */
+    contactHelp: string;
   };
   results: {
     save: string;
@@ -353,14 +358,46 @@ export type Messages = {
       noteTitle: string;
       noteHint: string;
     };
+    /** Link shown in the unavailable refusal state. */
+    contactHelp: string;
   };
-  footer: { label: string; about: string; terms: string; privacy: string; note: string };
+  contact: {
+    heading: string;
+    topicLabel: string;
+    messageLab: string;
+    messageHint: string;
+    emailLabel: string;
+    caseLinkLabel: string;
+    caseLinkHint: string;
+    submit: string;
+    submitting: string;
+    successSent: string;
+    successPending: string;
+    whatsappLabel: string;
+    whatsappGreeting: string;
+    retryAt: string;
+    errorNetwork: string;
+    errorRejected: string;
+    errorUnknown: string;
+    fieldRequired: string;
+    fieldInvalid: string;
+    topicInvalid: string;
+    messageTooLong: string;
+    emailInvalid: string;
+    caseLinkInvalid: string;
+    caseLinkTooLong: string;
+    loadError: string;
+    characterCount: string;
+  };
+  footer: { label: string; about: string; terms: string; privacy: string; note: string; contact: string; whatsapp: string; whatsappGreeting: string };
   cta: string;
   pageError: { title: string; body: string; reload: string; interview: string };
 };
 
 export const messages: Record<Locale, Messages> = {
   ar: {
+    supportDeletion: { heading: "حذف تذكرة الدعم", explanation: "بالضغط على الزر أدناه سيتم حذف تذكرة الدعم الخاصة بك وجميع رسائلها نهائيًا. لا يمكن التراجع عن ذلك.", confirm: "احذف التذكرة نهائيًا", working: "جارٍ الحذف…", deleted: "تم حذف التذكرة وجميع رسائلها.", invalid: "هذا الرابط غير صالح أو انتهت صلاحيته أو سبق استخدامه.", contactLink: "تواصل معنا", error: "تعذر إتمام الحذف الآن. يرجى المحاولة مرة أخرى.", retry: "إعادة المحاولة" },
+    account: { heading: "حسابي", save: "حفظ التغييرات", saved: "تم حفظ التغييرات.", passwordLink: "تغيير كلمة المرور", emailNote: "لا يمكن تغيير البريد الإلكتروني هنا.", contactLink: "تواصل معنا لتغييره" },
     auth: {"change": "تغيير كلمة المرور", "old_password": "كلمة المرور الحالية", "noPassword": "هذا الحساب يسجّل الدخول عبر فيسبوك أو لينكد إن وليست له كلمة مرور لتغييرها.", "passwordRequirements": "يجب أن تحتوي كلمة المرور على 8 أحرف على الأقل، وألا تكون مشابهة جدًا لاسم المستخدم، أو شائعة، أو مكونة بالكامل من أرقام.", "login": "تسجيل الدخول", "signup": "إنشاء حساب", "reset": "إعادة تعيين كلمة المرور", "confirm": "اختيار كلمة مرور جديدة", "username": "اسم المستخدم", "email": "البريد الإلكتروني", "password": "كلمة المرور", "password2": "تأكيد كلمة المرور", "new_password1": "كلمة المرور الجديدة", "new_password2": "تأكيد كلمة المرور الجديدة", "pending": "يرجى الانتظار…", "throttled": "يرجى المحاولة لاحقًا.", "error": "تعذر الاتصال. يرجى المحاولة مرة أخرى.", "invalid": "رابط إعادة التعيين غير صالح أو انتهت صلاحيته.", "sent": "إذا كان الحساب موجودًا، فقد أرسلنا تعليمات إعادة تعيين كلمة المرور.", "complete": "تم تغيير كلمة المرور.", "facebook": "فيسبوك", "linkedin": "لينكد إن", "socialError": "فشل تسجيل الدخول الاجتماعي. يرجى المحاولة مرة أخرى.", "logout": "تسجيل الخروج"},
     invites: {"heading": "دعوة لعرض مسودة", "email": "البريد الإلكتروني", "send": "إرسال الدعوة", "sent": "تم إرسال الدعوة.", "error": "تعذّر تنفيذ ذلك. يُرجى المحاولة مرة أخرى.", "list": "الدعوات", "pending": "قيد الانتظار", "accepted": "مقبولة", "expired": "منتهية الصلاحية", "expires": "تنتهي في", "revoke": "إلغاء الدعوة", "received": "حالات مُشاركة معي", "owner": "صاحب الحالة", "empty": "لا توجد حالات مُشاركة.", "open": "عرض المسودة", "accept": "قبول الدعوة"},
     title: "مواريث",
@@ -372,6 +409,7 @@ export const messages: Record<Locale, Messages> = {
     shared: {"heading": "حالة مشاركة", "loading": "جارٍ تحميل الحالة المشاركة…", "signInTitle": "سجّل الدخول لعرض هذه الحالة المشاركة.", "signIn": "تسجيل الدخول", "createAccount": "إنشاء حساب", "unavailable": "هذا الرابط غير متاح.", "error": "تعذر تحميل الحالة المشاركة.", "retry": "إعادة المحاولة", "banner": "مسودة أولية غير معتمدة، للعرض فقط وليست فتوى ولا حكمًا.", "readOnly": "عرض للقراءة فقط لآخر نسخة محفوظة من حالة المالك. لا يمكنك تعديلها أو إعادة تسميتها هنا.", "throttled": "طلبات كثيرة. حاول لاحقًا.", "privateBadge": "خاص", "publicBadge": "عام"},
     nav: {
       cases: "حالاتي المحفوظة",
+      account: "حسابي",
       label: "التنقل الرئيسي",
       home: "مواريث",
       interview: "ابدأ حالة",
@@ -614,6 +652,7 @@ export const messages: Record<Locale, Messages> = {
       startOverUnsaved: "وسيُفقد ما لم يُحفظ من تغييرات في حالتك المحفوظة.",
       autosaveNeedsHeirs: "أضف وارثًا واحدًا على الأقل ليتم الحفظ في حالاتي.",
       autosaveUnavailable: "لم تعد هذه الحالة المحفوظة متاحة، فلن تُحفظ التغييرات تلقائيًا.",
+      contactHelp: "هل تحتاج مساعدة؟ تواصل مع الدعم",
     },
     results: {
       save: "حفظ",
@@ -701,6 +740,7 @@ export const messages: Record<Locale, Messages> = {
         noteTitle: "تفسير نصيب {heir}",
         noteHint: "مرّر المؤشر أو ركّز أو انقر على وريث لعرض تفسير نصيبه. اضغط Esc للإغلاق.",
       },
+      contactHelp: "هل تحتاج مساعدة؟ تواصل مع الدعم",
     },
     cta: "ابدأ حالة الآن",
     pageError: { title: "لم يتم تحميل هذه الصفحة بشكل صحيح", body: "أعد تحميل الصفحة للمتابعة. إجاباتك المحفوظة باقية.", reload: "إعادة تحميل الصفحة", interview: "العودة إلى المقابلة" },
@@ -709,10 +749,43 @@ export const messages: Record<Locale, Messages> = {
       "about": "من نحن",
       "terms": "الأحكام و الشروط",
       "privacy": "سياسة الخصوصية",
-      "note": "مواريث أداة مساعدة على الحساب وليست فتوى ولا استشارة قانونية."
+      "note": "مواريث أداة مساعدة على الحساب وليست فتوى ولا استشارة قانونية.",
+      "contact": "تواصل معنا",
+      "whatsapp": "واتساب",
+      "whatsappGreeting": "مرحبًا، أحتاج مساعدة في مواريث.",
+    },
+    contact: {
+      heading: "تواصل مع الدعم",
+      topicLabel: "موضوع الاستفسار",
+      messageLab: "رسالتك",
+      messageHint: "صِف استفسارك أو مشكلتك",
+      emailLabel: "البريد الإلكتروني",
+      caseLinkLabel: "رابط الحالة (اختياري)",
+      caseLinkHint: "إذا كان استفسارك يتعلق بحالة محددة، الصق رابطها هنا",
+      submit: "إرسال",
+      submitting: "جارٍ الإرسال…",
+      successSent: "تم استلام طلبك. رقم التذكرة: #{number}. تم إرسال تأكيد إلى بريدك الإلكتروني.",
+      successPending: "تم استلام طلبك. رقم التذكرة: #{number}. ستصلك رسالة التأكيد قريبًا.",
+      whatsappLabel: "تواصل عبر واتساب",
+      whatsappGreeting: "مرحبًا، أحتاج مساعدة في مواريث.",
+      retryAt: "طلبات كثيرة. حاول مرة أخرى بعد {time}.",
+      errorNetwork: "تعذّر الاتصال بالخادم. لم يُرسَل طلبك.",
+      errorRejected: "لم نتمكن من معالجة طلبك. تأكد من التفاصيل وحاول مرة أخرى.",
+      errorUnknown: "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.",
+      fieldRequired: "هذا الحقل مطلوب.",
+      fieldInvalid: "لا يمكن قبول هذه القيمة. تحقّق منها وحاول مرة أخرى.",
+      topicInvalid: "اختر موضوعًا من القائمة.",
+      messageTooLong: "رسالتك طويلة جدًا. اختصرها إلى {limit} حرف أو أقل.",
+      emailInvalid: "أدخل بريدًا إلكترونيًا صالحًا، مثل name@example.com.",
+      caseLinkInvalid: "أدخل رابطًا كاملًا يبدأ بـ https://.",
+      caseLinkTooLong: "هذا الرابط طويل جدًا.",
+      loadError: "تعذّر تحميل النموذج.",
+      characterCount: "{count} / {limit}",
     },
   },
   en: {
+    supportDeletion: { heading: "Delete your support Ticket", explanation: "Pressing the button below permanently deletes your support Ticket and all its messages. This cannot be undone.", confirm: "Delete the Ticket permanently", working: "Deleting...", deleted: "The Ticket and all its messages have been deleted.", invalid: "This link is invalid, has expired or was already used.", contactLink: "Contact us", error: "We could not delete the Ticket right now. Please try again.", retry: "Try again" },
+    account: { heading: "Account", save: "Save changes", saved: "Your changes have been saved.", passwordLink: "Change password", emailNote: "Your email address cannot be changed here.", contactLink: "Contact us to change it" },
     auth: {"change": "Change password", "old_password": "Current password", "noPassword": "This account signs in with Facebook or LinkedIn and has no password to change.", "passwordRequirements": "Use at least 8 characters, avoid similarity to your username and common passwords, and do not use only numbers.", "login": "Sign in", "signup": "Create account", "reset": "Reset password", "confirm": "Choose a new password", "username": "Username", "email": "Email address", "password": "Password", "password2": "Confirm password", "new_password1": "New password", "new_password2": "Confirm new password", "pending": "Please wait...", "throttled": "Please try again later.", "error": "Unable to connect. Please try again.", "invalid": "This reset link is invalid or has expired.", "sent": "If an account exists, we have sent password reset instructions.", "complete": "Your password has been changed.", "facebook": "Facebook", "linkedin": "LinkedIn", "socialError": "Social sign in failed. Please try again.", "logout": "Sign out"},
     invites: {"heading": "Invitation to view a draft", "email": "Email address", "send": "Send invitation", "sent": "Invitation sent.", "error": "That did not work. Please try again.", "list": "Invitations", "pending": "Pending", "accepted": "Accepted", "expired": "Expired", "expires": "Expires", "revoke": "Revoke invitation", "received": "Shared with me", "owner": "Case owner", "empty": "No shared cases.", "open": "View draft", "accept": "Accept invitation"},
     title: "Mawareeth",
@@ -724,6 +797,7 @@ export const messages: Record<Locale, Messages> = {
     shared: {"heading": "Shared case", "loading": "Loading the shared case…", "signInTitle": "Sign in to view this shared case.", "signIn": "Sign in", "createAccount": "Create account", "unavailable": "This link is unavailable.", "error": "Could not load the shared case.", "retry": "Try again", "banner": "Draft, not certified. Preliminary results for information only; not a fatwa or legal ruling.", "readOnly": "Read-only view of the owner's latest saved case. You cannot edit or rename it here.", "throttled": "Too many requests. Try again later.", "privateBadge": "Private", "publicBadge": "Public"},
     nav: {
       cases: "My saved cases",
+      account: "Account",
       label: "Main navigation",
       home: "Mawareeth",
       interview: "Start a case",
@@ -967,6 +1041,7 @@ export const messages: Record<Locale, Messages> = {
       startOverUnsaved: "Changes not saved to My cases will be lost.",
       autosaveNeedsHeirs: "Add at least one heir to save to My cases.",
       autosaveUnavailable: "This saved case is no longer available, so changes are not saved automatically.",
+      contactHelp: "Need help? Contact support",
     },
     results: {
       save: "Save",
@@ -1054,6 +1129,7 @@ export const messages: Record<Locale, Messages> = {
         noteTitle: "Explanation of the share of {heir}",
         noteHint: "Hover, focus or click a heir to see how their share was reached. Press Escape to close.",
       },
+      contactHelp: "Need help? Contact support",
     },
     cta: "Start a case now",
     pageError: { title: "This page did not load correctly", body: "Reload the page to continue. Your saved answers are kept.", reload: "Reload page", interview: "Back to the interview" },
@@ -1062,10 +1138,43 @@ export const messages: Record<Locale, Messages> = {
       "about": "About",
       "terms": "Terms and Conditions",
       "privacy": "Privacy Policy",
-      "note": "Mawareeth is a calculation aid, not a fatwa or legal advice."
+      "note": "Mawareeth is a calculation aid, not a fatwa or legal advice.",
+      "contact": "Contact",
+      "whatsapp": "WhatsApp",
+      "whatsappGreeting": "Hello, I need help with Mawareeth.",
+    },
+    contact: {
+      heading: "Contact support",
+      topicLabel: "Topic",
+      messageLab: "Message",
+      messageHint: "Describe your question or issue",
+      emailLabel: "Email address",
+      caseLinkLabel: "Case link (optional)",
+      caseLinkHint: "If your question relates to a specific case, paste its link here",
+      submit: "Send",
+      submitting: "Sending…",
+      successSent: "Request received. Ticket #{number}, a confirmation was sent to your email.",
+      successPending: "Request received. Ticket #{number}. You will receive a confirmation email shortly.",
+      whatsappLabel: "Contact us on WhatsApp",
+      whatsappGreeting: "Hello, I need help with Mawareeth.",
+      retryAt: "Too many requests. Try again after {time}.",
+      errorNetwork: "Could not reach the server. Your message was not sent.",
+      errorRejected: "Your request could not be processed. Check your details and try again.",
+      errorUnknown: "An unexpected error occurred. Please try again.",
+      fieldRequired: "This field is required.",
+      fieldInvalid: "This value cannot be accepted. Check it and try again.",
+      topicInvalid: "Choose a topic from the list.",
+      messageTooLong: "Your message is too long. Shorten it to {limit} characters or fewer.",
+      emailInvalid: "Enter a valid email address, for example name@example.com.",
+      caseLinkInvalid: "Enter a full link that starts with https://.",
+      caseLinkTooLong: "This link is too long.",
+      loadError: "Could not load the form.",
+      characterCount: "{count} / {limit}",
     },
   },
   fr: {
+    supportDeletion: { heading: "Supprimer votre ticket d’assistance", explanation: "En appuyant sur le bouton ci-dessous, vous supprimez définitivement votre ticket d’assistance et tous ses messages. Cette action est irréversible.", confirm: "Supprimer définitivement le ticket", working: "Suppression…", deleted: "Le ticket et tous ses messages ont été supprimés.", invalid: "Ce lien est invalide, a expiré ou a déjà été utilisé.", contactLink: "Contactez-nous", error: "Impossible de supprimer le ticket pour le moment. Veuillez réessayer.", retry: "Réessayer" },
+    account: { heading: "Compte", save: "Enregistrer les modifications", saved: "Vos modifications ont été enregistrées.", passwordLink: "Modifier le mot de passe", emailNote: "Votre adresse e-mail ne peut pas être modifiée ici.", contactLink: "Contactez-nous pour la modifier" },
     auth: {"change": "Modifier le mot de passe", "old_password": "Mot de passe actuel", "noPassword": "Ce compte se connecte avec Facebook ou LinkedIn et n’a pas de mot de passe à modifier.", "passwordRequirements": "Utilisez au moins 8 caractères, un mot de passe peu similaire au nom d’utilisateur, non courant et pas entièrement numérique.", "login": "Se connecter", "signup": "Créer un compte", "reset": "Réinitialiser le mot de passe", "confirm": "Choisir un nouveau mot de passe", "username": "Nom d’utilisateur", "email": "Adresse e-mail", "password": "Mot de passe", "password2": "Confirmer le mot de passe", "new_password1": "Nouveau mot de passe", "new_password2": "Confirmer le nouveau mot de passe", "pending": "Veuillez patienter…", "throttled": "Veuillez réessayer plus tard.", "error": "Connexion impossible. Veuillez réessayer.", "invalid": "Ce lien est invalide ou a expiré.", "sent": "Si un compte existe, les instructions de réinitialisation ont été envoyées.", "complete": "Votre mot de passe a été modifié.", "facebook": "Facebook", "linkedin": "LinkedIn", "socialError": "La connexion sociale a échoué. Veuillez réessayer.", "logout": "Se déconnecter"},
     invites: {"heading": "Invitation à consulter un brouillon", "email": "Adresse e-mail", "send": "Envoyer l'invitation", "sent": "Invitation envoyée.", "error": "L'action a échoué. Réessayez.", "list": "Invitations", "pending": "En attente", "accepted": "Acceptée", "expired": "Expirée", "expires": "Expire le", "revoke": "Révoquer l'invitation", "received": "Partagés avec moi", "owner": "Propriétaire du cas", "empty": "Aucun cas partagé.", "open": "Voir le brouillon", "accept": "Accepter l'invitation"},
     title: "Mawareeth",
@@ -1077,6 +1186,7 @@ export const messages: Record<Locale, Messages> = {
     shared: {"heading": "Cas partagé", "loading": "Chargement du cas partagé…", "signInTitle": "Connectez-vous pour voir ce cas partagé.", "signIn": "Se connecter", "createAccount": "Créer un compte", "unavailable": "Ce lien est indisponible.", "error": "Impossible de charger le cas partagé.", "retry": "Réessayer", "banner": "Brouillon non certifié. Résultats préliminaires, à titre informatif uniquement ; ne constitue ni une fatwa ni une décision juridique.", "readOnly": "Vue en lecture seule de la dernière version enregistrée du dossier du propriétaire. Vous ne pouvez pas le modifier ni le renommer ici.", "throttled": "Trop de requêtes. Réessayez plus tard.", "privateBadge": "Privé", "publicBadge": "Public"},
     nav: {
       cases: "Mes cas enregistrés",
+      account: "Compte",
       label: "Navigation principale",
       home: "Mawareeth",
       interview: "Commencer un dossier",
@@ -1322,6 +1432,7 @@ export const messages: Record<Locale, Messages> = {
       startOverUnsaved: "Les modifications non enregistrées dans Mes cas seront perdues.",
       autosaveNeedsHeirs: "Ajoutez au moins un héritier pour enregistrer dans Mes cas.",
       autosaveUnavailable: "Ce cas enregistré n’est plus disponible ; les modifications ne sont donc pas enregistrées automatiquement.",
+      contactHelp: "Besoin d’aide ? Contacter le support",
     },
     results: {
       save: "Enregistrer",
@@ -1409,6 +1520,7 @@ export const messages: Record<Locale, Messages> = {
         noteTitle: "Explication de la part de {heir}",
         noteHint: "Survolez, mettez le focus ou cliquez sur un héritier pour voir comment sa part a été établie. Échap pour fermer.",
       },
+      contactHelp: "Besoin d'aide ? Contacter le support",
     },
     cta: "Commencer un dossier maintenant",
     pageError: { title: "Cette page ne s'est pas chargée correctement", body: "Rechargez la page pour continuer. Vos réponses enregistrées sont conservées.", reload: "Recharger la page", interview: "Retour à l'entretien" },
@@ -1417,7 +1529,38 @@ export const messages: Record<Locale, Messages> = {
       "about": "À propos",
       "terms": "Termes et conditions",
       "privacy": "Politique de confidentialité",
-      "note": "Mawareeth est une aide au calcul, pas une fatwa ni un conseil juridique."
+      "note": "Mawareeth est une aide au calcul, pas une fatwa ni un conseil juridique.",
+      "contact": "Contact",
+      "whatsapp": "WhatsApp",
+      "whatsappGreeting": "Bonjour, j'ai besoin d'aide avec Mawareeth.",
+    },
+    contact: {
+      heading: "Contacter le support",
+      topicLabel: "Sujet",
+      messageLab: "Message",
+      messageHint: "Décrivez votre question ou problème",
+      emailLabel: "Adresse e-mail",
+      caseLinkLabel: "Lien du dossier (facultatif)",
+      caseLinkHint: "Si votre question concerne un dossier particulier, collez son lien ici",
+      submit: "Envoyer",
+      submitting: "Envoi en cours…",
+      successSent: "Demande reçue. Ticket n° {number}, une confirmation a été envoyée à votre adresse e-mail.",
+      successPending: "Demande reçue. Ticket n° {number}. Vous recevrez un e-mail de confirmation bientôt.",
+      whatsappLabel: "Nous contacter sur WhatsApp",
+      whatsappGreeting: "Bonjour, j'ai besoin d'aide avec Mawareeth.",
+      retryAt: "Trop de demandes. Réessayez après {time}.",
+      errorNetwork: "Impossible de joindre le serveur. Votre message n'a pas été envoyé.",
+      errorRejected: "Votre demande n'a pas pu être traitée. Vérifiez vos informations et réessayez.",
+      errorUnknown: "Une erreur inattendue s'est produite. Veuillez réessayer.",
+      fieldRequired: "Ce champ est obligatoire.",
+      fieldInvalid: "Cette valeur ne peut pas être acceptée. Vérifiez-la et réessayez.",
+      topicInvalid: "Choisissez un sujet dans la liste.",
+      messageTooLong: "Votre message est trop long. Réduisez-le à {limit} caractères maximum.",
+      emailInvalid: "Saisissez une adresse e-mail valide, par exemple nom@example.com.",
+      caseLinkInvalid: "Saisissez un lien complet commençant par https://.",
+      caseLinkTooLong: "Ce lien est trop long.",
+      loadError: "Impossible de charger le formulaire.",
+      characterCount: "{count} / {limit}",
     },
   },
 };
