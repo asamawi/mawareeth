@@ -2570,3 +2570,12 @@ msgid ""
 msgstr ""
 "We received your email about Ticket %(number)s. Attachments "
 "are not accepted, so any files you attached were not kept. Please write the details in the text of your email."
+
+#: support/replies.py
+#, python-format
+msgid ""
+"We received a request to delete Ticket %(number)s and all its messages. To confirm, open this link and press the button: %(link)s\n\n"
+"The link works for 7 days. If you did not ask for this, ignore this email and nothing will be deleted."
+msgstr ""
+"We received a request to delete Ticket %(number)s and all its messages. To confirm, open this link and press the button: %(link)s\n\n"
+"The link works for 7 days. If you did not ask for this, ignore this email and nothing will be deleted."

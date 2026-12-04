@@ -140,3 +140,37 @@ export async function submitTicket(
     },
   );
 }
+
+// ---------------------------------------------------------------------------
+// confirmDeletion
+// ---------------------------------------------------------------------------
+
+const DELETION_URL = "/api/v1/support/deletion/confirm/";
+
+export type DeletionResult = { kind: "deleted" } | { kind: "invalid" } | { kind: "retry" };
+
+/**
+ * POSTs the emailed token to delete the Ticket. 404 means invalid, expired or already used; anything else
+ * that is not a 200 (or a failed write) is retryable. Never throws.
+ */
+export async function confirmDeletion(
+  signal: AbortSignal,
+  options: WriteOptions,
+  token: string,
+): Promise<DeletionResult> {
+  const result = await write<DeletionResult>(
+    signal,
+    { ...options, timeoutMs: TIMEOUT_MS },
+    { method: "POST", url: DELETION_URL, body: JSON.stringify({ token }) },
+    async (response): Promise<DeletionResult> => {
+      if (response.status === 200) {
+        // Only the endpoint's own JSON counts: an HTML fallback page also answers 200.
+        const data = (await response.json().catch(() => null)) as { deleted?: unknown } | null;
+        return data?.deleted === true ? { kind: "deleted" } : { kind: "retry" };
+      }
+      if (response.status === 404) return { kind: "invalid" };
+      return { kind: "retry" };
+    },
+  );
+  return result ?? { kind: "retry" };
+}

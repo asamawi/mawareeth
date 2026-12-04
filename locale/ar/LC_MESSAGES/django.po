@@ -2553,3 +2553,12 @@ msgid ""
 msgstr ""
 "استلمنا بريدك الإلكتروني بشأن التذكرة %(number)s. لا نقبل ال"
 "مرفقات، لذلك لم نحتفظ بأي ملفات أرفقتها. يرجى كتابة التفاصيل في نص رسالتك."
+
+#: support/replies.py
+#, python-format
+msgid ""
+"We received a request to delete Ticket %(number)s and all its messages. To confirm, open this link and press the button: %(link)s\n\n"
+"The link works for 7 days. If you did not ask for this, ignore this email and nothing will be deleted."
+msgstr ""
+"استلمنا طلبًا لحذف التذكرة %(number)s وجميع رسائلها. للتأكيد، افتح هذا الرابط واضغط على الزر: %(link)s\n\n"
+"يعمل الرابط لمدة 7 أيام. إذا لم تطلب ذلك، تجاهل هذه الرسالة ولن يُحذف شيء."

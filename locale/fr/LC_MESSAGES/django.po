@@ -2640,3 +2640,12 @@ msgid ""
 msgstr ""
 "Nous avons bien reçu votre e-mail concernant le ticket %(num"
 "ber)s. Les pièces jointes ne sont pas acceptées ; les fichiers joints n'ont donc pas été conservés. Veuillez écrire les détails dans le texte de votre e-mail."
+
+#: support/replies.py
+#, python-format
+msgid ""
+"We received a request to delete Ticket %(number)s and all its messages. To confirm, open this link and press the button: %(link)s\n\n"
+"The link works for 7 days. If you did not ask for this, ignore this email and nothing will be deleted."
+msgstr ""
+"Nous avons reçu une demande de suppression du ticket %(number)s et de tous ses messages. Pour confirmer, ouvrez ce lien et appuyez sur le bouton : %(link)s\n\n"
+"Le lien est valable 7 jours. Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail : rien ne sera supprimé."

@@ -1741,6 +1741,28 @@ run "$monitor" clear-sessions; expect_rc 1 'clear-sessions with two containers'
 lacks "$S/calls.log" 'docker exec'
 printf '%s\n' "$container" > "$S/docker-ids"
 run "$monitor" MAWAREETH_CLEAR_SESSIONS_TIMEOUT=0 clear-sessions; expect_rc 2 'clear-sessions with a bad timeout'
+# The support purge runs, and its deletion ledger export is copied to the host state directory.
+ledger_file="$state/support-deletions.tsv"
+rm -f "$ledger_file" "$S/docker-exec-output"
+run "$monitor" clear-sessions; expect_rc 0 'clear-sessions with an empty ledger export'
+need "$S/calls.log" "docker exec $container timeout 300 python manage.py purge_support_data"
+need "$S/calls.log" "docker exec $container timeout 300 python manage.py export_support_deletions"
+[[ -f "$ledger_file" && ! -s "$ledger_file" ]] || fail 'an empty export must write an empty ledger file'
+if (( modes_work )); then [[ "$("$real_stat" -c %a "$ledger_file")" == 600 ]] || fail 'the ledger file must be mode 0600'; fi
+hash_a="$(printf 'a%.0s' {1..64})"; hash_b="$(printf 'b%.0s' {1..64})"
+printf '%s\t7\trequest\t2026-12-04T10:20:30Z\n%s\t12\tretention\t2026-12-05T00:00:01Z\n' "$hash_a" "$hash_b" > "$S/docker-exec-output"
+run "$monitor" clear-sessions; expect_rc 0 'clear-sessions with a valid ledger export'
+if (( modes_work )); then [[ "$("$real_stat" -c %a "$ledger_file")" == 600 ]] || fail 'the ledger file must be mode 0600'; fi
+[[ "$(wc -l < "$ledger_file")" == 2 ]] || fail 'the ledger file must hold the two exported lines'
+need "$ledger_file" "$hash_a"$'\t7\trequest\t2026-12-04T10:20:30Z'
+cp "$ledger_file" "$S/ledger-before"
+for bad in 'garbage' "$hash_a"$'\t0\trequest\t2026-12-04T10:20:30Z' "$hash_a"$'\t7\tother\t2026-12-04T10:20:30Z' \
+           "${hash_a^^}"$'\t7\trequest\t2026-12-04T10:20:30Z' "$hash_a"$'\t7\trequest\t2026-12-04 10:20:30'; do
+  printf '%s\t8\trequest\t2026-12-06T00:00:00Z\n%s\n' "$hash_b" "$bad" > "$S/docker-exec-output"
+  run "$monitor" clear-sessions; expect_rc 1 "clear-sessions with a malformed export line: $bad"
+  cmp -s "$ledger_file" "$S/ledger-before" || fail 'a malformed export must leave the ledger file unchanged'
+done
+rm -f "$S/docker-exec-output"
 # install refuses a bad timeout before writing any unit.
 rm -f "$units"/mawareeth-*
 run "$monitor" MAWAREETH_CLEAR_SESSIONS_TIMEOUT=0 install; expect_rc 2 'install with a bad clear-sessions timeout'

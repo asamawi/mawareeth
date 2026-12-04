@@ -10,7 +10,7 @@ from support import outbox
 from support.models import Outbox, Ticket, TicketMessage
 
 
-def queue_message(ticket, text, kind):
+def queue_message(ticket, text, kind, stored_text=None):
     from support.views import _compose  # late import: views is a heavier module
 
     # Serialise concurrent outbound queuing for this Ticket so each message threads onto the previous one.
@@ -20,7 +20,7 @@ def queue_message(ticket, text, kind):
     acknowledgement = next((r for r in earlier if r.ticket_message.kind == TicketMessage.ACKNOWLEDGEMENT), None)
     subject = acknowledgement.subject if acknowledgement is not None else _compose(ticket, ticket.locale)[0]
     ids = [r.message_id for r in earlier]
-    message = TicketMessage.objects.create(ticket=ticket, kind=kind, body=text)
+    message = TicketMessage.objects.create(ticket=ticket, kind=kind, body=text if stored_text is None else stored_text)
     row = Outbox.objects.create(
         ticket_message=message, to=ticket.email,
         reply_to=f't-{ticket.reply_token}@{settings.SUPPORT_REPLY_DOMAIN}',
@@ -40,3 +40,14 @@ def queue_attachment_notice(ticket):
                  'attached were not kept. Please write the details in the text of your email.') % {
                      'number': ticket.number}
     return queue_message(ticket, text, TicketMessage.NOTICE)
+
+
+def queue_deletion_link(ticket, link):
+    """The confirmation email. The stored message never holds the link: only the outbox body does."""
+    with translation.override(ticket.locale):
+        template = _('We received a request to delete Ticket %(number)s and all its messages. To confirm, open this '
+                     'link and press the button: %(link)s\n\nThe link works for 7 days. If you did not ask for this, '
+                     'ignore this email and nothing will be deleted.')
+        text = template % {'number': ticket.number, 'link': link}
+        stored = template % {'number': ticket.number, 'link': '[link]'}
+    return queue_message(ticket, text, TicketMessage.NOTICE, stored_text=stored)

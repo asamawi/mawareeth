@@ -92,6 +92,10 @@ def _finish(row, error=None):
 
 
 def send_claimed(row):
+    # The Ticket may have been deleted since the claim: never send from a stale in-memory row.
+    if not Outbox.objects.filter(pk=row.pk, claim_token=row.claim_token, status=Outbox.SENDING).exists():
+        logger.info('support outbox outcome=%s outbox=%s error=-', SKIPPED, row.pk)
+        return SKIPPED
     error = None
     try:
         _send(row)

@@ -1,11 +1,15 @@
 from django import forms
 from django.contrib import admin
+from django.contrib import messages
 from django.core.exceptions import ObjectDoesNotExist, PermissionDenied
+from django.http import HttpResponseRedirect
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from metrics.admin import is_owner
-from support.models import Ticket, TicketMessage
+from support import deletion
+from support.models import Ticket, TicketDeletion, TicketMessage
 from support.replies import queue_reply
 
 REPLY_MAX_CHARS = 20000
@@ -15,6 +19,13 @@ class TicketAdminForm(forms.ModelForm):
     reply = forms.CharField(
         label=_('Reply to the visitor'), help_text=_('Sent by email when you save.'), required=False,
         strip=True, max_length=REPLY_MAX_CHARS, widget=forms.Textarea(attrs={'rows': 8}))
+
+    deletion = forms.ChoiceField(
+        label=_('Deletion request'), required=False,
+        choices=[('', _('No deletion action')),
+                 ('record_unverified', _('Record a request that is not verified (nothing is deleted)')),
+                 ('send_link', _('Email a confirmation link to the Ticket address')),
+                 ('delete_verified', _('Delete now: the request came from the email address on this Ticket'))])
 
     # The state this form was rendered with: a stale form must not undo a reopen made meanwhile.
     opened_state = forms.CharField(required=False, widget=forms.HiddenInput)
@@ -26,6 +37,12 @@ class TicketAdminForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['opened_state'].initial = self.instance.state
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get('deletion') and (cleaned.get('reply') or '').strip():
+            raise forms.ValidationError(_('Choose either a reply or a deletion action, not both.'))
+        return cleaned
 
     def state_changed(self):
         opened = self.cleaned_data.get('opened_state')
@@ -77,17 +94,19 @@ class TicketMessageInline(admin.TabularInline):
 class TicketAdmin(admin.ModelAdmin):
     form = TicketAdminForm
     inlines = [TicketMessageInline]
-    list_display = ('number', 'topic', 'locale', 'state', 'created_at', 'first_reply_at', 'closed_at')
-    list_filter = ('state', 'topic', 'locale')
+    list_display = ('number', 'topic', 'locale', 'state', 'created_at', 'first_reply_at', 'closed_at',
+                    'deletion_request', 'deletion_requested_at')
+    list_filter = ('state', 'topic', 'locale', 'deletion_request', 'deletion_requested_at')
     search_fields = ('=number',)
     ordering = ('-created_at', '-number')
     actions = None
     readonly_fields = ('number', 'topic', 'email', 'locale', 'case_link', 'closed_at', 'first_reply_at',
-                       'created_at')
+                       'created_at', 'deletion_request', 'deletion_requested_at', 'deletion_link_expires_at')
 
     def get_fields(self, request, obj=None):
         return ['number', 'topic', 'email', 'locale', 'case_link', 'created_at', 'first_reply_at', 'closed_at',
-                'state', 'opened_state', 'reply']
+                'state', 'opened_state', 'deletion_request', 'deletion_requested_at', 'deletion_link_expires_at',
+                'reply', 'deletion']
 
     def has_module_permission(self, request):
         return is_owner(request)
@@ -123,3 +142,47 @@ class TicketAdmin(admin.ModelAdmin):
         text = (form.cleaned_data.get('reply') or '').strip()
         if text:
             queue_reply(obj, text)
+        action = form.cleaned_data.get('deletion')
+        if action == 'record_unverified':
+            deletion.record_unverified(obj.pk)
+        elif action == 'send_link':
+            base = request.build_absolute_uri(f'/{obj.locale}/support/delete/')
+            deletion.issue_link(obj.pk, base)
+
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+        if form.cleaned_data.get('deletion') == 'delete_verified':
+            deletion.delete_ticket(form.instance.pk, TicketDeletion.REQUEST,
+                                   form.instance.deletion_requested_at or timezone.now())
+            form.instance._support_deleted = True
+
+    def response_change(self, request, obj):
+        if getattr(obj, '_support_deleted', False):
+            self.message_user(request, _('The Ticket and all its messages were deleted.'), messages.SUCCESS)
+            return HttpResponseRedirect(reverse('admin:support_ticket_changelist'))
+        return super().response_change(request, obj)
+
+
+@admin.register(TicketDeletion)
+class TicketDeletionAdmin(admin.ModelAdmin):
+    list_display = ('number', 'reason', 'requested_at', 'deleted_at')
+    list_filter = ('reason',)
+    ordering = ('-deleted_at', '-number')
+    fields = ('number', 'reason', 'requested_at', 'deleted_at')
+    readonly_fields = fields
+    actions = None
+
+    def has_module_permission(self, request):
+        return is_owner(request)
+
+    def has_view_permission(self, request, obj=None):
+        return is_owner(request)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

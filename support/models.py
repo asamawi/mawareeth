@@ -26,6 +26,14 @@ class Ticket(models.Model):
     reply_token = models.CharField(max_length=32, unique=True, default=new_reply_token)
     idempotency_key = models.UUIDField(unique=True)
     created_at = models.DateTimeField(default=timezone.now)
+    # Deletion request workflow (Story 13.5). Only the hash of the confirmation token is stored.
+    UNVERIFIED = 'unverified'
+    LINK_SENT = 'link_sent'
+    DELETION_REQUESTS = [('', 'none'), (UNVERIFIED, 'unverified'), (LINK_SENT, 'link sent')]
+    deletion_request = models.CharField(max_length=10, choices=DELETION_REQUESTS, blank=True, default='')
+    deletion_requested_at = models.DateTimeField(null=True, blank=True)
+    deletion_token_hash = models.CharField(max_length=64, null=True, blank=True, unique=True, editable=False)
+    deletion_link_expires_at = models.DateTimeField(null=True, blank=True)
 
 
 class TicketMessage(models.Model):
@@ -74,3 +82,17 @@ class Outbox(models.Model):
             models.Index(fields=['status', 'next_attempt_at'], name='support_outbox_due_idx'),
             models.Index(fields=['status', 'claimed_until'], name='support_outbox_lease_idx'),
         ]
+
+
+class TicketDeletion(models.Model):
+    """An opaque record that a Ticket was deleted, so a backup restore can delete it again. No content is kept."""
+
+    RETENTION = 'retention'
+    REQUEST = 'request'
+    REASONS = [(RETENTION, 'retention'), (REQUEST, 'request')]
+
+    token_hash = models.CharField(max_length=64, unique=True)
+    number = models.BigIntegerField()
+    reason = models.CharField(max_length=9, choices=REASONS)
+    requested_at = models.DateTimeField(null=True, blank=True)
+    deleted_at = models.DateTimeField()

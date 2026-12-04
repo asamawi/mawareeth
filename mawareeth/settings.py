@@ -352,7 +352,7 @@ REST_FRAMEWORK = {
     'DEFAULT_PARSER_CLASSES': ['rest_framework.parsers.JSONParser'],
     'DEFAULT_THROTTLE_RATES': {'auth': '20/hour', 'case_write': '120/hour', 'case_preview': '300/hour', 'report_draft': '30/hour',
                                 'share_invite': '30/hour',
-                                'share_view': '300/hour'},
+                                'share_view': '300/hour', 'support_deletion': '20/hour'},
     # Caddy leaves X-Forwarded-For as "client, cloudflare" behind Cloudflare and replaces it
     # with the single client address otherwise, so the client is the 2nd entry from the end
     # (or the only one). Without this DRF keys on the whole header, which a client can vary.
@@ -424,6 +424,13 @@ SUPPORT_INBOUND_SECRETS = _inbound_secrets(config('SUPPORT_INBOUND_SECRETS', def
 SUPPORT_CONTACT_PER_IP_PER_HOUR = 5
 SUPPORT_CONTACT_MIN_SECONDS = 3
 SUPPORT_MESSAGE_MAX_CHARS = 5000
+# Retention and deletion (Story 13.5). Documented in deploy/README.md, "Support data retention and deletion".
+SUPPORT_CLOSED_TICKET_RETENTION_MONTHS = 12
+SUPPORT_SENT_PAYLOAD_DAYS = 30
+SUPPORT_CONTACT_WINDOW_HOURS = 2
+# Longer than the oldest kept backup (Restic keeps 6 monthly), so a restore can always replay a deletion.
+SUPPORT_DELETION_LEDGER_DAYS = 400
+SUPPORT_DELETION_LINK_DAYS = 7
 
 CRISPY_TEMPLATE_PACK = 'bootstrap4'
 CRISPY_ALLOWED_TEMPLATE_PACKS = ("bootstrap4",)

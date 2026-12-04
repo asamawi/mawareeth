@@ -520,7 +520,17 @@ sudo deploy/release.sh recover
 
 For a real recovery (a rebuilt host, or a deliberate data rollback), run as root from the deployment checkout on a host with the runtime images loaded and the four secrets under `/etc/mawareeth` restored from escrow. Set `STATE` to the absolute state directory (default `<checkout>/deploy/runtime`).
 
-1. Stop the timers and the writers:
+0. **Data rollback while the app still runs:** stop new traffic and the writers first, so no deletion can be confirmed after the export, then refresh the deletion ledger from the still-running app container (routed slot, here `blue`), and only then stop the app:
+
+   ```console
+   docker compose -p mawareeth stop caddy
+   systemctl stop mawareeth-support-outbox.timer mawareeth-support-outbox.service mawareeth-clear-sessions.timer mawareeth-clear-sessions.service
+   docker compose -p mawareeth exec -T app-blue python manage.py export_support_deletions > "$STATE/support-deletions.tsv.new" && chmod 0600 "$STATE/support-deletions.tsv.new" && mv -f "$STATE/support-deletions.tsv.new" "$STATE/support-deletions.tsv"
+   ```
+
+   A failed export must stop the rollback until the cause is fixed; the previous file stays in place. On a rebuilt host there is nothing to refresh; see the residual risk in step 9.
+
+1. Stop the remaining timers and the writers:
 
    ```console
    systemctl stop mawareeth-backup.timer mawareeth-restore-check.timer mawareeth-backup.service mawareeth-restore-check.service
@@ -590,7 +600,45 @@ For a real recovery (a rebuilt host, or a deliberate data rollback), run as root
    ```
 
    Require exit 0. Compare snapshot-version and share/invite state counts with the source database. The check is read-only: it checks migrations, snapshot decoding, names, revisions, owners, references and the image's locale catalogs. Failed Saved cases are identified only by primary key.
-10. Re-enable the timers (`systemctl start mawareeth-backup.timer mawareeth-restore-check.timer`), then run `backup.sh backup` and `backup.sh verify-restore` and confirm `backup.sh gate` before reopening writes. Keep the retained volume until the restored data has been accepted, then remove it in a separately approved step.
+
+   Then replay the support deletions, so Tickets deleted after the chosen backup are deleted again (and their pending outbox emails cannot be sent):
+
+   ```console
+   [ -f "$STATE/support-deletions.tsv" ] && docker compose -p mawareeth exec -T app-blue python manage.py replay_support_deletions < "$STATE/support-deletions.tsv"
+   ```
+
+   If the file exists, run the replay and require exit 0 and a `support_replay entries=N deleted=N` line. If it does not exist (a rebuilt host), skip the replay and record the residual risk below. Any malformed line aborts with an error and changes nothing; fix the file and run it again (it is safe to repeat). **Residual risk:** on a rebuilt host the ledger file is lost with the host, so deletions made after the chosen backup cannot be replayed; the 400-day ledger inside older backups still covers deletions made before them.
+10. Re-enable the timers only after the replay (`systemctl start mawareeth-backup.timer mawareeth-restore-check.timer mawareeth-support-outbox.timer mawareeth-clear-sessions.timer`), then run `backup.sh backup` and `backup.sh verify-restore` and confirm `backup.sh gate` before reopening writes. Keep the retained volume until the restored data has been accepted, then remove it in a separately approved step.
+
+### Support data retention and deletion
+
+Support Tickets hold what a visitor typed (topic, message, email, Locale, optional Case link). They are kept only as long as needed, and all deletion goes through one code path (`support/deletion.py`): it locks the Ticket, writes an opaque ledger row (`support.TicketDeletion`: SHA-256 of the reply token, the Ticket number, the reason and times; no email, body, topic, locale or Case link) and deletes the Ticket with its messages, outbox rows and reply token.
+
+| What | Period | Setting in `mawareeth/settings.py` |
+|------|--------|------------------------------------|
+| Closed Tickets | deleted 12 months after closing (calendar months, UTC; reopening clears the closing time) | `SUPPORT_CLOSED_TICKET_RETENTION_MONTHS` |
+| Body of sent outbox emails | cleared 30 days after sending (the `message_id` stays for threading; pending, sending and failed rows are never cleared) | `SUPPORT_SENT_PAYLOAD_DAYS` |
+| Contact admission windows | deleted after 2 hours | `SUPPORT_CONTACT_WINDOW_HOURS` |
+| Deletion ledger rows | pruned after 400 days (longer than the oldest kept backup: Restic keeps 6 monthly) | `SUPPORT_DELETION_LEDGER_DAYS` |
+| Deletion confirmation link | valid 7 days | `SUPPORT_DELETION_LINK_DAYS` |
+
+**Commands** (all run in the active slot's container):
+
+- `python manage.py purge_support_data [--limit 500] [--max-seconds 240]` runs daily from `mawareeth-clear-sessions.timer`. It purges due Tickets (one transaction each, re-checked under the row lock), clears sent payloads, deletes old Contact windows, prunes the ledger and turns expired `link_sent` requests into `unverified`. It prints `support_purge tickets=N payloads=N windows=N ledger=N links=N`; a database failure exits non-zero with `database unreachable: <class>`. Running it twice is a no-op.
+- `python manage.py export_support_deletions` prints the ledger, one tab-separated line per row: `<token_hash> <number> <reason> <deleted_at as YYYY-MM-DDTHH:MM:SSZ>`. `monitor.sh clear-sessions` validates every line and writes `$STATE/support-deletions.tsv` atomically with mode 0600; on any failure the old file is left untouched and the unit fails.
+- `python manage.py replay_support_deletions < file` reads that format from stdin, validates every line first (a malformed line aborts and changes nothing), reinserts missing ledger rows and deletes every Ticket whose reply-token hash is listed. It prints `support_replay entries=N deleted=N`. The runbook step 9 above uses it. Tickets are matched by the token hash, never by number: a restore rewinds the Ticket number sequence, so a number can be reissued to a new visitor.
+
+**Deletion on request (owner, `/admin/` Tickets).** A request is honoured only if it came from the Ticket's own email address or the address confirmed a link. On the Ticket page, choose one of:
+
+- *Record a request that is not verified*: sets the Ticket to `unverified`; nothing is deleted.
+- *Email a confirmation link*: sends the Ticket address a link `/<locale>/support/delete/#<token>` in the Ticket's Locale, valid 7 days. Only the token's SHA-256 is stored on the Ticket, and the stored message shows `[link]`; the raw token exists only in the outbox email body, cleared 30 days after delivery. The visitor opens the page and presses one button (opening the page never deletes, so link scanners cannot confirm); the page calls `POST /api/v1/support/deletion/confirm/` (CSRF-protected, throttled 20 per hour per client).
+- *Delete now*: use only when the request came from the Ticket's own email address (for example, the visitor replied to the Ticket email). Deletes immediately with reason `request`.
+
+A reply and a deletion action cannot be sent together. Do the deletion within 30 days of the request. The ledger is visible, read-only and owner-only, under *Ticket deletions*.
+
+**What deletion cannot retract:** mail already handed to SMTP, copies in the visitor's mailbox, WhatsApp chats (they stay in WhatsApp), and Brevo's own copies of delivered mail. Brevo's retention is a recorded open question for the owner.
+
+**Privacy facts for the legal page owner (Epic 12):** closed Tickets are kept 12 months after closing; deletion on request is done within 30 days; requests go through Contact or by replying to the Ticket email; a request is honoured only from the Ticket's own email or after confirming a link sent to it; email goes through Brevo; WhatsApp chats stay in WhatsApp. The published privacy text is not edited by this story (see `deferred-work.md`, Story 13.5).
 
 ### Known limits (deferred)
 
@@ -617,7 +665,7 @@ Mawareeth reuses SCDF's monitoring stack instead of running its own. This host r
    - Writes `/etc/systemd/journald.conf.d/50-mawareeth.conf` (`SystemMaxUse=500M`, `SystemKeepFree=1G`, `MaxRetentionSec=30day`) and restarts journald.
    - Writes and enables `mawareeth-monitor-collect.{service,timer}` (`OnCalendar=*:0/5`, `Persistent=true`).
    - Writes and enables `mawareeth-github-token-check.{service,timer}` (`OnCalendar=daily`, `RandomizedDelaySec=1h`, `Persistent=true`), runs one [token check](#github-read-token-check), and publishes the first metrics, so `mawareeth.prom` already holds the certificate and token series. A host without `/etc/mawareeth/github-read.token` yet records `result=missing` and `MawareethGithubTokenUnhealthy` fires until the token is installed.
-   - Writes and enables `mawareeth-clear-sessions.{service,timer}` (`OnCalendar=daily`, `RandomizedDelaySec=1h`, `Persistent=true`). The service runs `monitor.sh clear-sessions`, which finds the active slot from the persisted route and runs `python manage.py clearsessions` and then `python manage.py purge_metric_markers` (deletes once-per-Case metric dedup markers older than 30 days) in that slot's container. Without it, expired anonymous interview cases (24 hours idle) and logged-in sessions stay in the database forever. A failed run leaves the unit failed, so `MawareethSystemdUnitFailed` fires; fix the cause (usually no running `app-<slot>` container during a deploy) and run `sudo deploy/monitor.sh clear-sessions` again. Exit codes: 0 cleaned, 1 could not clean, 2 refused.
+   - Writes and enables `mawareeth-clear-sessions.{service,timer}` (`OnCalendar=daily`, `RandomizedDelaySec=1h`, `Persistent=true`). The service runs `monitor.sh clear-sessions`, which finds the active slot from the persisted route and runs `python manage.py clearsessions` and then `python manage.py purge_metric_markers` (deletes once-per-Case metric dedup markers older than 30 days) and then `python manage.py purge_support_data` in that slot's container, and finally copies the support deletion ledger (`export_support_deletions`) to `$STATE/support-deletions.tsv` (see [Support data retention and deletion](#support-data-retention-and-deletion)). Without it, expired anonymous interview cases (24 hours idle) and logged-in sessions stay in the database forever. A failed run leaves the unit failed, so `MawareethSystemdUnitFailed` fires; fix the cause (usually no running `app-<slot>` container during a deploy) and run `sudo deploy/monitor.sh clear-sessions` again. Exit codes: 0 cleaned, 1 could not clean, 2 refused.
    - Writes and enables `mawareeth-support-outbox.{service,timer}` (`OnCalendar=*:0/5`, `Persistent=true`). The service runs `monitor.sh support-outbox`, which finds the active slot from the persisted route, runs `python manage.py send_support_outbox` in that slot's container (it sends due support emails, retries failed ones with backoff, and marks rows older than 24 hours failed), and atomically writes `mawareeth-support.prom` in the textfile directory with `mawareeth_support_outbox_failed` and `mawareeth_support_outbox_last_success_timestamp_seconds`. A failed run publishes nothing new, so the timestamp goes stale. Exit codes: 0 ran, 1 could not run, 2 refused. Delivery is at-least-once: if SMTP accepts a message and the process dies before the row is marked sent, the row is sent again with the same Message-ID.
 
    Re-run `install` after moving the checkout, and once on an existing host after the release that adds the cleanup timer. Re-running it also upgrades a host whose wrapper predates a flag (such as `--collector.systemd`): it rewrites the wrapper and restarts the exporter.
@@ -873,7 +921,7 @@ A missing metric fires only after 5 minutes, so a single failed scrape does not 
 **MawareethSupportMailUndelivered.** A visitor's Ticket number or reply email could not be delivered for 24 hours. The Ticket is saved in the database, so nothing is lost; the visitor just has not been told the number.
 1. List the failed rows in the Django shell on the active slot: `Outbox.objects.filter(status='failed').values('id', 'attempts', 'last_error', 'created_at')`. `last_error` is only an exception class name. Do not print the recipient or body into a shared channel.
 2. `SMTPAuthenticationError` or `SMTPSenderRefused`: check the Brevo credentials and sender in `runtime.env`. `SMTPRecipientsRefused`: the visitor's address is bad; nothing to fix. `TimeoutError` or `OSError`: the relay or network was down; check Brevo status.
-3. To send a row again once the cause is fixed, set `status='pending'`, `attempts=0`, `next_attempt_at` and `created_at` to now on that row, then run `sudo deploy/monitor.sh support-outbox`. `created_at` must be reset too: the 24-hour retry window is measured from `created_at`, so a row left with its old `created_at` is marked failed again at the next run. A row still failed keeps the alert firing; Story 13.5 adds cleanup of delivered rows.
+3. To send a row again once the cause is fixed, set `status='pending'`, `attempts=0`, `next_attempt_at` and `created_at` to now on that row, then run `sudo deploy/monitor.sh support-outbox`. `created_at` must be reset too: the 24-hour retry window is measured from `created_at`, so a row left with its old `created_at` is marked failed again at the next run. A row still failed keeps the alert firing. Sent rows keep their metadata but their `body` is cleared after 30 days (see [Support data retention and deletion](#support-data-retention-and-deletion)); pending, sending and failed rows are never cleared.
 
 <a id="runbook-mawareethsupportoutboxstale"></a>
 **MawareethSupportOutboxStale.** `mawareeth-support-outbox.timer` has not completed a run for 30 minutes (it runs every 5). Queued support emails are not being retried.

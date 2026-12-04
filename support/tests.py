@@ -23,7 +23,7 @@ from rest_framework.test import APIClient
 from metrics.admission import subject_hash
 from metrics.models import RateWindow
 from support import forms, outbox, topics
-from support.models import Outbox, Ticket, TicketMessage
+from support.models import Outbox, Ticket, TicketDeletion, TicketMessage
 
 CONTACT_URL = '/api/v1/support/contact/'
 TICKETS_URL = '/api/v1/support/tickets/'
@@ -104,7 +104,8 @@ class SubmissionTests(SupportCase):
         names = {field.name for field in Ticket._meta.get_fields()}
         self.assertEqual(names, {
             'number', 'topic', 'email', 'locale', 'case_link', 'state', 'closed_at', 'first_reply_at',
-            'reply_token', 'idempotency_key', 'created_at', 'messages'})
+            'reply_token', 'idempotency_key', 'created_at', 'messages', 'deletion_request',
+            'deletion_requested_at', 'deletion_token_hash', 'deletion_link_expires_at'})
         ticket = Ticket.objects.get()
         self.assertEqual((ticket.email, ticket.case_link, ticket.locale), (EMAIL, CASE_LINK, 'en'))
 
@@ -1140,3 +1141,415 @@ class InboundThreadTests(SupportCase):
         self.assertTrue(second.subject.startswith('Re: '))
         self.assertEqual(second.extra_headers['In-Reply-To'], first.message_id)
         self.assertEqual(second.extra_headers['References'], f'{ack.message_id} {first.message_id}')
+
+
+DELETION_CONFIRM_URL = '/api/v1/support/deletion/confirm/'
+
+
+class DeletionBase(SupportCase):
+    def make_ticket(self, locale='en', closed_ago=None, state=None, **changes):
+        fields = {'topic': 'something_else', 'email': EMAIL, 'locale': locale, 'idempotency_key': uuid.uuid4()}
+        if closed_ago is not None:
+            fields.update(state='closed', closed_at=timezone.now() - closed_ago)
+        fields.update(changes)
+        ticket = Ticket.objects.create(**fields)
+        TicketMessage.objects.create(ticket=ticket, kind='visitor', body=MESSAGE)
+        ack = TicketMessage.objects.create(ticket=ticket, kind='acknowledgement', body='Ack')
+        Outbox.objects.create(ticket_message=ack, to=EMAIL, reply_to='t-x@reply.localhost',
+                              subject=f'Ack {ticket.number}', body='Ack', status='sent',
+                              sent_at=timezone.now(), message_id=f'<ack{uuid.uuid4().hex}@reply.localhost>')
+        return ticket
+
+    def add_pending(self, ticket):
+        message = TicketMessage.objects.create(ticket=ticket, kind='reply', body='Pending reply')
+        return Outbox.objects.create(ticket_message=message, to=EMAIL, reply_to='t-x@reply.localhost', subject='S',
+                                     body='Pending reply', message_id=f'<p{uuid.uuid4().hex}@reply.localhost>')
+
+    def assert_no_leak(self, logs, *secrets_):
+        text = '\n'.join(logs.output)
+        for secret in (EMAIL, MESSAGE, 'Pending reply', *secrets_):
+            self.assertNotIn(secret, text)
+
+
+class DeletionTests(DeletionBase):
+    def test_delete_ticket_removes_everything_and_writes_an_opaque_ledger_row(self):
+        from support import deletion
+        ticket = self.make_ticket()
+        self.add_pending(ticket)
+        with self.assertLogs('mawareeth.support', 'INFO') as logs:
+            self.assertTrue(deletion.delete_ticket(ticket.pk, 'request', timezone.now()))
+        self.assertEqual(logs.output, [f'INFO:mawareeth.support:support deletion outcome=deleted reason=request '
+                                       f'ticket={ticket.number}'])
+        self.assertEqual((Ticket.objects.count(), TicketMessage.objects.count(), Outbox.objects.count()), (0, 0, 0))
+        row = TicketDeletion.objects.get()
+        self.assertEqual((row.token_hash, row.number, row.reason),
+                         (deletion.sha256_hex(ticket.reply_token), ticket.number, 'request'))
+        self.assertIsNotNone(row.requested_at)
+        self.assertFalse(deletion.delete_ticket(ticket.pk, 'request'))
+        self.assertEqual(TicketDeletion.objects.count(), 1)
+
+    def test_months_before_clamps_the_day(self):
+        from datetime import datetime, timezone as tz
+        from support.deletion import months_before
+        self.assertEqual(months_before(datetime(2025, 2, 28, 5, tzinfo=tz.utc), 12), datetime(2024, 2, 28, 5, tzinfo=tz.utc))
+        self.assertEqual(months_before(datetime(2025, 3, 29, tzinfo=tz.utc), 1), datetime(2025, 2, 28, tzinfo=tz.utc))
+        self.assertEqual(months_before(datetime(2024, 2, 29, tzinfo=tz.utc), 12), datetime(2023, 2, 28, tzinfo=tz.utc))
+        self.assertEqual(months_before(datetime(2026, 1, 15, tzinfo=tz.utc), 12), datetime(2025, 1, 15, tzinfo=tz.utc))
+
+    def test_inbound_after_deletion_is_unknown_and_recreates_nothing(self):
+        from support import deletion
+        ticket = self.make_ticket()
+        token = ticket.reply_token
+        deletion.delete_ticket(ticket.pk, 'request')
+        from support.inbound import store_item
+        self.assertEqual(store_item(token, 'k' * 64, 'hello', False), ('rejected', 'unknown_recipient', None))
+        self.assertEqual(Ticket.objects.count(), 0)
+
+    def test_in_flight_send_of_a_deleted_ticket_is_skipped(self):
+        from support import deletion
+        ticket = self.make_ticket(first_reply_at=None)
+        row = self.add_pending(ticket)
+        message = row.ticket_message
+        claimed = outbox.claim(row.pk)
+        self.assertIsNotNone(claimed)
+        deletion.delete_ticket(ticket.pk, 'request')
+        self.assertEqual(outbox.send_claimed(claimed), outbox.SKIPPED)
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertEqual(outbox._finish(claimed), outbox.SKIPPED)
+        self.assertEqual(Outbox.objects.count(), 0)
+        self.assertEqual(TicketMessage.objects.filter(pk=message.pk).count(), 0)
+
+    def test_pending_delivery_after_commit_of_a_deleted_ticket_claims_nothing(self):
+        from support import deletion
+        ticket = self.make_ticket()
+        row = self.add_pending(ticket)
+        deletion.delete_ticket(ticket.pk, 'request')
+        self.assertEqual(outbox.deliver(row.pk), outbox.SKIPPED)
+        self.assertEqual(len(mail.outbox), 0)
+
+
+class PurgeTests(DeletionBase):
+    def run_purge(self, *args):
+        out = StringIO()
+        call_command('purge_support_data', *args, stdout=out)
+        return out.getvalue().strip()
+
+    def test_fixed_clock_cutoff(self):
+        from datetime import datetime, timezone as tz
+        from support import deletion
+        due = self.make_ticket()
+        kept = self.make_ticket()
+        Ticket.objects.filter(pk=due.pk).update(
+            state='closed', closed_at=datetime(2025, 6, 15, 11, 59, 59, tzinfo=tz.utc))
+        Ticket.objects.filter(pk=kept.pk).update(
+            state='closed', closed_at=datetime(2025, 6, 15, 12, 0, 1, tzinfo=tz.utc))
+        counts = deletion.purge(now=datetime(2026, 6, 15, 12, 0, tzinfo=tz.utc))
+        self.assertEqual(counts['tickets'], 1)
+        self.assertEqual(list(Ticket.objects.values_list('pk', flat=True)), [kept.pk])
+
+    def test_only_due_closed_tickets_are_purged(self):
+        from support.deletion import months_before
+        now = timezone.now()
+        edge = (now - months_before(now, 12)) + timedelta(seconds=1)
+        due = self.make_ticket(closed_ago=edge)
+        pending = self.add_pending(due)
+        young = self.make_ticket(closed_ago=timedelta(days=330))
+        opened = self.make_ticket()
+        reopened = self.make_ticket(closed_ago=timedelta(days=400))
+        Ticket.objects.filter(pk=reopened.pk).update(state='open', closed_at=None)
+        line = self.run_purge()
+        self.assertTrue(line.startswith('support_purge tickets=1 payloads=0 '), line)
+        self.assertEqual(set(Ticket.objects.values_list('pk', flat=True)), {young.pk, opened.pk, reopened.pk})
+        self.assertFalse(Outbox.objects.filter(pk=pending.pk).exists())
+        self.assertEqual(TicketDeletion.objects.get().reason, 'retention')
+        self.assertTrue(self.run_purge().startswith('support_purge tickets=0 '))
+
+    def test_reopened_ticket_is_kept_by_the_recheck_under_lock(self):
+        from support import deletion
+        ticket = self.make_ticket(closed_ago=timedelta(days=400))
+        stale = Ticket.objects.get(pk=ticket.pk)
+        Ticket.objects.filter(pk=ticket.pk).update(state='open', closed_at=None)
+        cutoff = timezone.now()
+        self.assertFalse(deletion.delete_ticket(stale.pk, 'retention', recheck=lambda t: deletion._due(t, cutoff)))
+        self.assertTrue(Ticket.objects.filter(pk=ticket.pk).exists())
+
+    def test_limit_bounds_tickets_per_run(self):
+        for _ in range(3):
+            self.make_ticket(closed_ago=timedelta(days=500))
+        self.assertTrue(self.run_purge('--limit', '2').startswith('support_purge tickets=2 '))
+        self.assertEqual(Ticket.objects.count(), 1)
+
+    def test_payloads_windows_ledger_and_links(self):
+        now = timezone.now()
+        ticket = self.make_ticket()
+
+        def row(status, sent_ago):
+            message = TicketMessage.objects.create(ticket=ticket, kind='reply', body='x')
+            return Outbox.objects.create(
+                ticket_message=message, to=EMAIL, reply_to='r', subject='S', body='Secret payload', status=status,
+                sent_at=now - sent_ago if sent_ago else None, message_id=f'<{uuid.uuid4().hex}@reply.localhost>')
+        old, recent, failed, pending = (row('sent', timedelta(days=31)), row('sent', timedelta(days=29)),
+                                        row('failed', None), row('pending', None))
+        Outbox.objects.filter(pk=failed.pk).update(sent_at=now - timedelta(days=40))
+        RateWindow.objects.create(scope='contact', subject='a' * 64, window_start=now - timedelta(hours=3), count=1)
+        RateWindow.objects.create(scope='contact', subject='b' * 64, window_start=now - timedelta(minutes=30), count=1)
+        RateWindow.objects.create(scope='other', subject='c' * 64, window_start=now - timedelta(hours=3), count=1)
+        TicketDeletion.objects.create(token_hash='1' * 64, number=1, reason='request',
+                                      deleted_at=now - timedelta(days=401))
+        TicketDeletion.objects.create(token_hash='2' * 64, number=2, reason='request',
+                                      deleted_at=now - timedelta(days=399))
+        Ticket.objects.filter(pk=ticket.pk).update(
+            deletion_request='link_sent', deletion_requested_at=now, deletion_token_hash='f' * 64,
+            deletion_link_expires_at=now - timedelta(seconds=1))
+        line = self.run_purge()
+        self.assertEqual(line, 'support_purge tickets=0 payloads=1 windows=1 ledger=1 links=1')
+        old.refresh_from_db()
+        self.assertEqual((old.body, old.status, bool(old.message_id)), ('', 'sent', True))
+        for kept in (recent, failed, pending):
+            kept.refresh_from_db()
+            self.assertEqual(kept.body, 'Secret payload')
+        self.assertEqual(RateWindow.objects.count(), 2)
+        self.assertEqual(TicketDeletion.objects.get().number, 2)
+        ticket.refresh_from_db()
+        self.assertEqual((ticket.deletion_request, ticket.deletion_token_hash), ('unverified', None))
+
+    def test_database_failure_names_only_the_class(self):
+        with mock.patch('support.deletion.purge', side_effect=OperationalError('password=hunter2 host')):
+            with self.assertRaises(CommandError) as raised:
+                self.run_purge()
+        self.assertEqual(str(raised.exception), 'database unreachable: OperationalError')
+
+
+@override_settings(SUPPORT_INBOUND_SECRETS=(INBOUND_SECRET,))
+class DeletionAdminTests(DeletionBase):
+    def setUp(self):
+        super().setUp()
+        from django.contrib.auth import get_user_model
+        from django.urls import reverse
+        from django.utils import translation
+        self.owner = get_user_model().objects.create_superuser('owner', 'o@example.com', 'pw')
+        self.http = self.client_class(enforce_csrf_checks=False)
+        self.http.force_login(self.owner)
+        self.ticket = self.make_ticket(locale='fr')
+        with translation.override('en'):
+            self.change_url = reverse('admin:support_ticket_change', args=[self.ticket.pk])
+            self.list_url = reverse('admin:support_ticket_changelist')
+            self.ledger_url = reverse('admin:support_ticketdeletion_changelist')
+            self.ledger_add_url = reverse('admin:support_ticketdeletion_add')
+
+    def save(self, deletion='', reply='', state='open'):
+        return self.http.post(self.change_url, {
+            'state': state, 'reply': reply, 'deletion': deletion,
+            'messages-TOTAL_FORMS': '0', 'messages-INITIAL_FORMS': '0',
+            'messages-MIN_NUM_FORMS': '0', 'messages-MAX_NUM_FORMS': '1000'}, secure=True)
+
+    def test_verified_delete_redirects_to_the_list_and_writes_the_ledger(self):
+        response = self.save('delete_verified')
+        self.assertRedirects(response, self.list_url, fetch_redirect_response=False)
+        self.assertFalse(Ticket.objects.exists())
+        row = TicketDeletion.objects.get()
+        self.assertEqual(row.reason, 'request')
+        self.assertIsNotNone(row.requested_at)
+        self.assertNotContains(self.http.get(self.list_url, secure=True), f'>{self.ticket.number}<')
+
+    def test_unverified_records_and_keeps_the_first_time(self):
+        self.assertEqual(self.save('record_unverified').status_code, 302)
+        self.ticket.refresh_from_db()
+        first = self.ticket.deletion_requested_at
+        self.assertEqual(self.ticket.deletion_request, 'unverified')
+        self.assertIsNotNone(first)
+        self.save('record_unverified')
+        self.ticket.refresh_from_db()
+        self.assertEqual(self.ticket.deletion_requested_at, first)
+        self.assertEqual(TicketDeletion.objects.count(), 0)
+
+    def test_send_link_queues_the_email_and_stores_only_the_hash(self):
+        from support import deletion
+        self.assertEqual(self.save('send_link').status_code, 302)
+        self.ticket.refresh_from_db()
+        self.assertEqual(self.ticket.deletion_request, 'link_sent')
+        sent = mail.outbox[-1]
+        match = re.search(r'https?://testserver/fr/support/delete/#([A-Za-z0-9_-]+)', sent.body)
+        self.assertIsNotNone(match, sent.body)
+        self.assertIn('/fr/support/delete/#', sent.body)
+        token = match.group(1)
+        self.assertEqual(self.ticket.deletion_token_hash, deletion.sha256_hex(token))
+        stored = self.ticket.messages.get(kind='notice')
+        self.assertIn('[link]', stored.body)
+        self.assertNotIn(token, stored.body)
+        self.assertIn(f'ticket {self.ticket.number}'.lower(), sent.body.lower())
+        self.assertAlmostEqual((self.ticket.deletion_link_expires_at - timezone.now()).days, 6, delta=1)
+        # the token is nowhere in the database except the outbox body
+        self.assertNotIn(token, ''.join(TicketMessage.objects.values_list('body', flat=True)))
+        # the emailed token confirms through the public endpoint and deletes the Ticket
+        visitor = APIClient(enforce_csrf_checks=True)
+        visitor.get(CONTACT_URL, REMOTE_ADDR=IP)
+        confirmed = visitor.post(DELETION_CONFIRM_URL, {'token': token}, format='json', REMOTE_ADDR=IP,
+                                 HTTP_X_CSRFTOKEN=visitor.cookies['csrftoken'].value)
+        self.assertEqual(confirmed.status_code, 200)
+        self.assertFalse(Ticket.objects.filter(pk=self.ticket.pk).exists())
+
+    def test_reply_with_a_deletion_action_is_a_form_error(self):
+        response = self.save('delete_verified', reply='Hi')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'either a reply or a deletion action')
+        self.assertTrue(Ticket.objects.exists())
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertEqual(Outbox.objects.filter(ticket_message__kind='reply').count(), 0)
+
+    def test_list_shows_the_request_columns_and_ledger_is_read_only(self):
+        self.save('record_unverified')
+        response = self.http.get(self.list_url, secure=True)
+        self.assertContains(response, 'column-deletion_request')
+        self.assertContains(response, 'column-deletion_requested_at')
+        self.assertEqual(self.http.get(self.list_url, {'deletion_request': 'unverified'}, secure=True).status_code, 200)
+        TicketDeletion.objects.create(token_hash='a' * 64, number=9, reason='retention', deleted_at=timezone.now())
+        response = self.http.get(self.ledger_url, secure=True)
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, 'a' * 64)
+        self.assertEqual(self.http.get(self.ledger_add_url, secure=True).status_code, 403)
+
+    def test_ledger_admin_is_owner_only(self):
+        from django.contrib.auth import get_user_model
+        staff = get_user_model().objects.create_user('staff', 's@example.com', 'pw', is_staff=True)
+        http = self.client_class()
+        http.force_login(staff)
+        self.assertEqual(http.get(self.ledger_url, secure=True).status_code, 403)
+
+
+class DeletionConfirmTests(DeletionBase):
+    def setUp(self):
+        super().setUp()
+        from django.core.cache import cache
+        cache.clear()
+
+    def link(self, ticket, **changes):
+        from support import deletion
+        token = 'tok-' + uuid.uuid4().hex
+        fields = {'deletion_request': 'link_sent', 'deletion_requested_at': timezone.now(),
+                  'deletion_token_hash': deletion.sha256_hex(token),
+                  'deletion_link_expires_at': timezone.now() + timedelta(days=7)}
+        fields.update(changes)
+        Ticket.objects.filter(pk=ticket.pk).update(**fields)
+        return token
+
+    def confirm(self, token, csrf=True, **extra):
+        headers = {'HTTP_X_CSRFTOKEN': self.csrf()} if csrf else {}
+        return self.client.post(DELETION_CONFIRM_URL, {'token': token}, format='json', REMOTE_ADDR=IP,
+                                **headers, **extra)
+
+    def test_valid_token_deletes_once_and_leaks_nothing(self):
+        ticket = self.make_ticket()
+        self.add_pending(ticket)
+        token = self.link(ticket)
+        with self.assertLogs('mawareeth.support', 'INFO') as logs:
+            response = self.confirm(token)
+        self.assertEqual((response.status_code, response.json()), (200, {'deleted': True}))
+        self.assert_no_leak(logs, token)
+        cookies = [name for name in response.cookies if name != 'csrftoken']
+        self.assertEqual(cookies, [])
+        self.assertFalse(Ticket.objects.exists())
+        self.assertEqual(Outbox.objects.count(), 0)
+        row = TicketDeletion.objects.get()
+        self.assertEqual((row.reason, row.number), ('request', ticket.number))
+        again = self.confirm(token)
+        self.assertEqual((again.status_code, again.json()), (404, {'error': 'invalid'}))
+
+    def test_every_invalid_case_is_the_same_404(self):
+        ticket = self.make_ticket()
+        expired = self.link(ticket, deletion_link_expires_at=timezone.now() - timedelta(seconds=1))
+        other = self.make_ticket()
+        unverified = self.link(other, deletion_request='unverified')
+        for value in (expired, unverified, 'nope', '', 'x' * 201, None, 5, ['a'], 'a b', 'tok/../x'):
+            response = self.confirm(value)
+            self.assertEqual((response.status_code, response.json()), (404, {'error': 'invalid'}), value)
+        # a JSON token holding a lone surrogate must not reach the hash (it cannot be encoded)
+        response = self.client.post(DELETION_CONFIRM_URL, b'{"token": "\\ud800"}', content_type='application/json',
+                                    REMOTE_ADDR=IP, HTTP_X_CSRFTOKEN=self.csrf())
+        self.assertEqual((response.status_code, response.json()), (404, {'error': 'invalid'}))
+        for raw in (b'not json', b'[]', b'{"token":"' + b'a' * 2000 + b'"}'):
+            response = self.client.post(DELETION_CONFIRM_URL, raw, content_type='application/json', REMOTE_ADDR=IP,
+                                        HTTP_X_CSRFTOKEN=self.csrf())
+            self.assertEqual(response.status_code, 404)
+        self.assertEqual(Ticket.objects.count(), 2)
+
+    def test_csrf_is_required(self):
+        ticket = self.make_ticket()
+        token = self.link(ticket)
+        self.assertEqual(self.confirm(token, csrf=False).status_code, 403)
+        self.assertTrue(Ticket.objects.exists())
+
+    def test_get_never_deletes(self):
+        ticket = self.make_ticket()
+        self.link(ticket)
+        self.assertEqual(self.client.get(DELETION_CONFIRM_URL, REMOTE_ADDR=IP).status_code, 405)
+        self.assertTrue(Ticket.objects.exists())
+
+    def test_database_error_is_503_with_retry_after(self):
+        with mock.patch('support.deletion.confirm_link', side_effect=OperationalError('boom')):
+            response = self.confirm('abc')
+        self.assertEqual((response.status_code, response.json(), response['Retry-After']),
+                         (503, {'error': 'unavailable'}, '30'))
+
+    def test_throttled_per_client(self):
+        for _ in range(20):
+            self.assertEqual(self.confirm('nope').status_code, 404)
+        self.assertEqual(self.confirm('nope').status_code, 429)
+
+
+class ReplayTests(DeletionBase):
+    def export(self):
+        out = StringIO()
+        call_command('export_support_deletions', stdout=out)
+        return out.getvalue()
+
+    def replay(self, text):
+        out = StringIO()
+        with mock.patch('sys.stdin', StringIO(text)):
+            call_command('replay_support_deletions', stdout=out)
+        return out.getvalue().strip()
+
+    def test_export_format_and_replay_after_restore(self):
+        from support import deletion
+        ticket = self.make_ticket()
+        survivor = self.make_ticket()
+        deletion.delete_ticket(ticket.pk, 'request')
+        exported = self.export()
+        row = TicketDeletion.objects.get()
+        self.assertEqual(exported.strip(), '\t'.join([row.token_hash, str(ticket.number), 'request',
+                                                      row.deleted_at.strftime('%Y-%m-%dT%H:%M:%SZ')]))
+        # a restore: the ledger row and the Ticket (with a pending outbox) are back as at backup time
+        TicketDeletion.objects.all().delete()
+        restored = Ticket.objects.create(
+            number=ticket.number, topic='x', email=EMAIL, locale='en', idempotency_key=uuid.uuid4(),
+            reply_token=ticket.reply_token)
+        pending = self.add_pending(restored)
+        self.assertEqual(self.replay(exported), 'support_replay entries=1 deleted=1')
+        self.assertFalse(Ticket.objects.filter(pk=restored.pk).exists())
+        self.assertFalse(Outbox.objects.filter(pk=pending.pk).exists())
+        self.assertTrue(Ticket.objects.filter(pk=survivor.pk).exists())
+        self.assertEqual(TicketDeletion.objects.get().token_hash, row.token_hash)
+        self.assertEqual(self.replay(exported), 'support_replay entries=1 deleted=0')
+
+    def test_replay_matches_the_token_not_a_reused_number(self):
+        from support import deletion
+        ticket = self.make_ticket()
+        deletion.delete_ticket(ticket.pk, 'retention')
+        exported = self.export()
+        newcomer = Ticket.objects.create(number=ticket.number, topic='x', email=EMAIL, locale='en',
+                                         idempotency_key=uuid.uuid4())
+        self.assertEqual(self.replay(exported), 'support_replay entries=1 deleted=0')
+        self.assertTrue(Ticket.objects.filter(pk=newcomer.pk).exists())
+
+    def test_a_malformed_line_changes_nothing(self):
+        ticket = self.make_ticket()
+        from support import deletion
+        good = f'{deletion.sha256_hex(ticket.reply_token)}\t5\trequest\t2026-01-02T03:04:05Z'
+        for bad in ('garbage', f'{"A" * 64}\t5\trequest\t2026-01-02T03:04:05Z', good.replace('request', 'other'),
+                    good.replace('\t5\t', '\t0\t'), good.replace('05Z', '05'), good.replace('2026-01-02', '2026-13-02'),
+                    good.replace('\t5\t', '\t99999999999999999999\t'), ''):
+            with self.assertRaises(CommandError, msg=bad):
+                self.replay(good + '\n' + bad + '\n')
+        self.assertTrue(Ticket.objects.filter(pk=ticket.pk).exists())
+        self.assertEqual(TicketDeletion.objects.count(), 0)
+        self.assertEqual(self.replay(''), 'support_replay entries=0 deleted=0')

@@ -20,8 +20,13 @@
 #                                    collect publishes it
 #   sudo deploy/monitor.sh clear-sessions
 #                                    delete expired Django sessions (manage.py
-#                                    clearsessions) in the container of the
-#                                    active slot; the only command here that
+#                                    clearsessions, purge_metric_markers and
+#                                    purge_support_data) in the container of the
+#                                    active slot, then copy the support deletion
+#                                    ledger (export_support_deletions) to
+#                                    $state_dir/support-deletions.tsv (mode 0600,
+#                                    written atomically, left unchanged on any
+#                                    failure); the only command here that
 #                                    touches a container or the database
 #   sudo deploy/monitor.sh support-outbox
 #                                    send due support emails (manage.py
@@ -398,6 +403,7 @@ cmd_token_check() {
 # else deletes them once they expire. The command runs in the container of the slot
 # the persisted route serves, found by its Compose labels (the same way backup.sh
 # finds PostgreSQL), so it needs no release manifest or runtime snapshot.
+support_ledger_file="$state_dir/support-deletions.tsv"
 check_sessions_timeout() {
   [[ "$sessions_timeout" =~ ^[1-9][0-9]{0,3}$ ]] || die 'MAWAREETH_CLEAR_SESSIONS_TIMEOUT must be 1-9999 seconds'
 }
@@ -417,7 +423,24 @@ cmd_clear_sessions() {
   timeout --kill-after=5 "$((sessions_timeout + 30))" docker exec "$ids" timeout "$sessions_timeout" python manage.py clearsessions 9>&- \
     || install_fail "clearsessions failed in app-$ACTIVE_SLOT"
   timeout --kill-after=5 "$((sessions_timeout + 30))" docker exec "$ids" timeout "$sessions_timeout" python manage.py purge_metric_markers 9>&-     || install_fail "purge_metric_markers failed in app-$ACTIVE_SLOT"
-  say "cleared expired sessions and old metric markers in app-$ACTIVE_SLOT"
+  timeout --kill-after=5 "$((sessions_timeout + 30))" docker exec "$ids" timeout "$sessions_timeout" python manage.py purge_support_data 9>&-     || install_fail "purge_support_data failed in app-$ACTIVE_SLOT"
+  # The deletion ledger is copied to the host: a restore from backup brings back Tickets deleted since, and the
+  # restore runbook replays this file. It holds only opaque hashes, Ticket numbers, reasons and times.
+  local ledger ledger_line tab=$'	' temporary
+  local ledger_re="^[0-9a-f]{64}${tab}[1-9][0-9]{0,18}${tab}(retention|request)${tab}[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z\$"
+  ledger="$(timeout --kill-after=5 "$((sessions_timeout + 30))" docker exec "$ids" timeout "$sessions_timeout" python manage.py export_support_deletions 9>&-)"     || install_fail "export_support_deletions failed in app-$ACTIVE_SLOT"
+  while IFS= read -r ledger_line; do
+    [[ -z "$ledger" || "$ledger_line" =~ $ledger_re ]] || install_fail 'export_support_deletions printed a malformed line; the ledger file is unchanged'
+  done <<< "$ledger"
+  if [[ -z "$ledger" ]]; then
+    temporary="$(mktemp "$state_dir/.tmp.XXXXXX")" || install_fail 'cannot write the support deletion ledger'
+    if ! { chmod 0600 "$temporary" && sync -- "$temporary" && mv -f -- "$temporary" "$support_ledger_file" && sync -- "$state_dir"; }; then
+      rm -f -- "$temporary"; install_fail 'cannot write the support deletion ledger'
+    fi
+  else
+    atomic_write "$support_ledger_file" 0600 "$ledger" || install_fail 'cannot write the support deletion ledger'
+  fi
+  say "cleared expired sessions, old metric markers and expired support data in app-$ACTIVE_SLOT"
 }
 
 # unit_service in backup.sh runs backup.sh; this runs monitor.sh and needs Docker. A deploy

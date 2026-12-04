@@ -9,7 +9,7 @@ export const dynamic = "force-static";
 // with X-Robots-Tag: noindex, which crawlers only see for pages they may fetch.
 const privatePages = [
   "interview", "results", "cases", "login", "signup", "password-reset", "password-change", "account",
-  "invite", "received", "shared", "calc", "new", "profile", "admin",
+  "invite", "received", "shared", "calc", "new", "profile", "admin", "support",
 ];
 
 export default function robots(): MetadataRoute.Robots {
