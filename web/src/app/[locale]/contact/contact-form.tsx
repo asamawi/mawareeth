@@ -17,6 +17,29 @@ function fmt(template: string, values: Record<string, string | number>): string 
   return template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? `{${key}}`));
 }
 
+const SHOWN_FIELDS = ["topic", "message", "email", "case_link"] as const;
+
+/** Map a server error code on a shown field to that field's localized message. */
+export function fieldErrorMessage(
+  messages: Messages["contact"],
+  field: string,
+  code: string,
+  limit: number,
+): string {
+  if (code === "required") return messages.fieldRequired;
+  if (code === "invalid") {
+    if (field === "topic") return messages.topicInvalid;
+    if (field === "email") return messages.emailInvalid;
+    if (field === "case_link") return messages.caseLinkInvalid;
+    return messages.fieldInvalid;
+  }
+  if (code === "too_long") {
+    if (field === "message") return fmt(messages.messageTooLong, { limit });
+    if (field === "case_link") return messages.caseLinkTooLong;
+  }
+  return messages.fieldInvalid;
+}
+
 // ---------------------------------------------------------------------------
 // Component
 // ---------------------------------------------------------------------------
@@ -42,6 +65,7 @@ export function ContactForm({
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
   const [caseLink, setCaseLink] = useState("");
+  const websiteRef = useRef<HTMLInputElement>(null); // honeypot, read at submit
 
   // Error / result state
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -105,7 +129,7 @@ export function ContactForm({
           message,
           email,
           case_link: caseLink,
-          website: "",
+          website: websiteRef.current?.value ?? "",
           locale,
           idempotency_key: idempotencyKey,
         },
@@ -130,11 +154,20 @@ export function ContactForm({
       if (error.kind === "invalid") {
         // Story 13.6 (UJ-5): invalid input keeps the typed text and still offers the second route.
         setShowWhatsApp(true);
-        if (Object.keys(error.fields).length === 0) {
+        const shown: FieldErrors = {};
+        for (const f of SHOWN_FIELDS) {
+          if (error.fields[f]) shown[f] = error.fields[f];
+        }
+        if (Object.keys(shown).length === 0) {
           setGlobalError(messages.errorRejected);
         } else {
-          setFieldErrors(error.fields);
+          setFieldErrors(shown);
         }
+        return;
+      }
+      if (error.kind === "too_large") {
+        setFieldErrors({ message: "too_long" });
+        setShowWhatsApp(true);
         return;
       }
       if (error.kind === "rejected") {
@@ -239,6 +272,7 @@ export function ContactForm({
         tabIndex={-1}
         className="sr-only"
         autoComplete="off"
+        ref={websiteRef}
         defaultValue=""
       />
 
@@ -260,7 +294,7 @@ export function ContactForm({
             <option key={t.code} value={t.code}>{t.label}</option>
           ))}
         </select>
-        <FieldError id={topicErrorId} text={fieldErrors["topic"] ? messages.errorUnknown : null} />
+        <FieldError id={topicErrorId} text={fieldErrors["topic"] ? fieldErrorMessage(messages, "topic", fieldErrors["topic"], messageMax) : null} />
       </div>
 
       {/* Message */}
@@ -281,7 +315,7 @@ export function ContactForm({
         <p id={`${messageId}-count`} className="text-xs text-muted" aria-live="polite">
           {charCount}
         </p>
-        <FieldError id={messageErrorId} text={fieldErrors["message"] ? messages.errorUnknown : (isOverLimit ? messages.errorUnknown : null)} />
+        <FieldError id={messageErrorId} text={fieldErrors["message"] ? fieldErrorMessage(messages, "message", fieldErrors["message"], messageMax) : (isOverLimit ? fmt(messages.messageTooLong, { limit: messageMax }) : null)} />
       </div>
 
       {/* Email */}
@@ -300,7 +334,7 @@ export function ContactForm({
           aria-invalid={fieldErrors["email"] ? "true" : undefined}
           disabled={isDisabled}
         />
-        <FieldError id={emailErrorId} text={fieldErrors["email"] ? messages.errorUnknown : null} />
+        <FieldError id={emailErrorId} text={fieldErrors["email"] ? fieldErrorMessage(messages, "email", fieldErrors["email"], messageMax) : null} />
       </div>
 
       {/* Case link (optional) */}
@@ -320,7 +354,7 @@ export function ContactForm({
           aria-invalid={fieldErrors["case_link"] ? "true" : undefined}
           disabled={isDisabled}
         />
-        <FieldError id={caseLinkErrorId} text={fieldErrors["case_link"] ? messages.errorUnknown : null} />
+        <FieldError id={caseLinkErrorId} text={fieldErrors["case_link"] ? fieldErrorMessage(messages, "case_link", fieldErrors["case_link"], messageMax) : null} />
       </div>
 
       {/* WhatsApp fallback (shown on error/rate-limit states) */}

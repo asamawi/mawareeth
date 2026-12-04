@@ -37,6 +37,7 @@ export type FieldErrors = Record<string, string>;
 export type TicketErrorPayload =
   | { kind: "invalid"; fields: FieldErrors }
   | { kind: "rejected" }
+  | { kind: "too_large" }
   | { kind: "rate_limited"; retry_after: number; retry_at: string }
   | { kind: "network" };
 
@@ -129,6 +130,7 @@ export async function submitTicket(
         }
         return { ok: false, error: { kind: "rejected" } };
       }
+      if (response.status === 413) return { ok: false, error: { kind: "too_large" } };
       if (response.status === 429) {
         const data = (await response.json()) as { retry_after: number; retry_at: string };
         return {

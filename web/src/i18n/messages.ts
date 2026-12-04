@@ -379,6 +379,13 @@ export type Messages = {
     errorNetwork: string;
     errorRejected: string;
     errorUnknown: string;
+    fieldRequired: string;
+    fieldInvalid: string;
+    topicInvalid: string;
+    messageTooLong: string;
+    emailInvalid: string;
+    caseLinkInvalid: string;
+    caseLinkTooLong: string;
     loadError: string;
     characterCount: string;
   };
@@ -765,6 +772,13 @@ export const messages: Record<Locale, Messages> = {
       errorNetwork: "تعذّر الاتصال بالخادم. لم يُرسَل طلبك.",
       errorRejected: "لم نتمكن من معالجة طلبك. تأكد من التفاصيل وحاول مرة أخرى.",
       errorUnknown: "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.",
+      fieldRequired: "هذا الحقل مطلوب.",
+      fieldInvalid: "لا يمكن قبول هذه القيمة. تحقّق منها وحاول مرة أخرى.",
+      topicInvalid: "اختر موضوعًا من القائمة.",
+      messageTooLong: "رسالتك طويلة جدًا. اختصرها إلى {limit} حرف أو أقل.",
+      emailInvalid: "أدخل بريدًا إلكترونيًا صالحًا، مثل name@example.com.",
+      caseLinkInvalid: "أدخل رابطًا كاملًا يبدأ بـ https://.",
+      caseLinkTooLong: "هذا الرابط طويل جدًا.",
       loadError: "تعذّر تحميل النموذج.",
       characterCount: "{count} / {limit}",
     },
@@ -1147,6 +1161,13 @@ export const messages: Record<Locale, Messages> = {
       errorNetwork: "Could not reach the server. Your message was not sent.",
       errorRejected: "Your request could not be processed. Check your details and try again.",
       errorUnknown: "An unexpected error occurred. Please try again.",
+      fieldRequired: "This field is required.",
+      fieldInvalid: "This value cannot be accepted. Check it and try again.",
+      topicInvalid: "Choose a topic from the list.",
+      messageTooLong: "Your message is too long. Shorten it to {limit} characters or fewer.",
+      emailInvalid: "Enter a valid email address, for example name@example.com.",
+      caseLinkInvalid: "Enter a full link that starts with https://.",
+      caseLinkTooLong: "This link is too long.",
       loadError: "Could not load the form.",
       characterCount: "{count} / {limit}",
     },
@@ -1531,6 +1552,13 @@ export const messages: Record<Locale, Messages> = {
       errorNetwork: "Impossible de joindre le serveur. Votre message n'a pas été envoyé.",
       errorRejected: "Votre demande n'a pas pu être traitée. Vérifiez vos informations et réessayez.",
       errorUnknown: "Une erreur inattendue s'est produite. Veuillez réessayer.",
+      fieldRequired: "Ce champ est obligatoire.",
+      fieldInvalid: "Cette valeur ne peut pas être acceptée. Vérifiez-la et réessayez.",
+      topicInvalid: "Choisissez un sujet dans la liste.",
+      messageTooLong: "Votre message est trop long. Réduisez-le à {limit} caractères maximum.",
+      emailInvalid: "Saisissez une adresse e-mail valide, par exemple nom@example.com.",
+      caseLinkInvalid: "Saisissez un lien complet commençant par https://.",
+      caseLinkTooLong: "Ce lien est trop long.",
       loadError: "Impossible de charger le formulaire.",
       characterCount: "{count} / {limit}",
     },

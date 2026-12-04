@@ -65,15 +65,38 @@ for (const locale of LOCALES) {
     });
 
     test("a 400 field error keeps the typed message and email, marks the field and shows the WhatsApp link", async ({ page, api }) => {
-      api.set({ postTicket: json(400, { error: "invalid", fields: { email: "Enter a valid email address." } }) });
+      api.set({ postTicket: json(400, { error: "invalid", fields: { email: "invalid" } }) });
       await open(page, locale);
       await page.getByLabel(text.messageLab).fill(TYPED);
       await page.getByLabel(text.emailLabel).fill("not-an-email");
       await page.getByRole("button", { name: text.submit }).click();
-      await expect(page.getByText(text.errorUnknown).first()).toBeVisible();
+      await expect(page.getByText(text.emailInvalid).first()).toBeVisible();
       await expect(page.getByLabel(text.messageLab)).toHaveValue(TYPED);
       await expect(page.getByLabel(text.emailLabel)).toHaveValue("not-an-email");
       await expect(page.getByLabel(text.emailLabel)).toHaveAttribute("aria-invalid", "true");
+      await expect(page.getByRole("link", { name: text.whatsappLabel })).toHaveAttribute("href", whatsapp);
+    });
+
+    test("a filled honeypot is sent as website and the rejection shows", async ({ page, api }) => {
+      api.set({ postTicket: json(400, { error: "rejected" }) });
+      await open(page, locale);
+      await page.locator("input[name=website]").fill("spam", { force: true });
+      await page.getByLabel(text.messageLab).fill(TYPED);
+      await page.getByLabel(text.emailLabel).fill(EMAIL);
+      await page.getByRole("button", { name: text.submit }).click();
+      await expect(page.getByRole("alert").filter({ hasText: text.errorRejected })).toBeVisible();
+      expect(JSON.parse(api.ticketPosts[0].body)).toMatchObject({ website: "spam" });
+    });
+
+    test("a 413 shows the message-too-long text on the message field and offers WhatsApp", async ({ page, api }) => {
+      api.set({ postTicket: json(413, { error: "too_large" }) });
+      await open(page, locale);
+      await page.getByLabel(text.messageLab).fill(TYPED);
+      await page.getByLabel(text.emailLabel).fill(EMAIL);
+      await page.getByRole("button", { name: text.submit }).click();
+      await expect(page.getByText(fmt(text.messageTooLong, { limit: 5000 })).first()).toBeVisible();
+      await expect(page.getByLabel(text.messageLab)).toHaveAttribute("aria-invalid", "true");
+      await expect(page.getByLabel(text.messageLab)).toHaveValue(TYPED);
       await expect(page.getByRole("link", { name: text.whatsappLabel })).toHaveAttribute("href", whatsapp);
     });
 

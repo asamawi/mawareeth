@@ -741,8 +741,8 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
   evidence: `locale/ar/LC_MESSAGES/django.po` and `locale/fr/LC_MESSAGES/django.po` (entries referencing `support/topics.py` and `support/views.py`); nothing is marked reviewed.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-13-1-accept-a-question-and-email-its-ticket-number-reliably.md`
-  summary: Open configuration questions, not decided: (1) how long `metrics_ratewindow` rows are kept (nothing deletes them yet, one row per IP and hour); (2) when delivered (`sent`) and `failed` outbox rows are cleaned up (Story 13.5); (3) the 503 `Retry-After` is a fixed 30 seconds.
-  evidence: `metrics/admission.py` writes one row per hashed IP per hour window and never deletes; `support/outbox.py` never deletes rows.
+  summary: Open configuration question, not decided: the 503 `Retry-After` is a fixed 30 seconds. Items 1 (rate-window row retention) and 2 (sent outbox payload cleanup) were resolved by `purge` in `support/deletion.py` (Story 13.5).
+  evidence: `support/deletion.py` `purge` deletes `contact` rate windows older than `SUPPORT_CONTACT_WINDOW_HOURS` and clears sent outbox bodies after `SUPPORT_SENT_PAYLOAD_DAYS`. Outbox rows (sent and failed) are deleted with their Ticket through the cascade in `support/models.py` (`Outbox.ticket_message` -> TicketMessage -> Ticket); failed bodies stay until the Ticket is deleted. The `Retry-After` value is still fixed and is the only open question.
 
 ## Story 13.2
 
@@ -795,13 +795,18 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
     | en | Need help? Contact support |
     | fr | Besoin d'aide ? Contacter le support |
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-13-2-ask-for-help-from-contact-or-whatsapp-and-see-the-real-outcome.md`
-  summary: The Contact honeypot does nothing today. The hidden `website` input is uncontrolled and the submit body always sends `website: ""`, so a bot that fills it is never caught by the honeypot (form-token timing still applies). Reading it with `new FormData(form)` breaks the happy-dom tests, so it needs a controlled input or a ref.
-  evidence: `web/src/app/[locale]/contact/contact-form.tsx` (honeypot `<input name="website">` and `website: ""` in `handleSubmit`).
-
-- source_spec: `_bmad-output/implementation-artifacts/spec-13-2-ask-for-help-from-contact-or-whatsapp-and-see-the-real-outcome.md`
-  summary: Per-field errors and the over-limit message all show the generic `contact.errorUnknown` text ("An unexpected error occurred"), not a field-specific reason such as "Enter a valid email" or "Message is too long". Needs new copy in ar/en/fr with native review. A 413 `too_large` reply is also shown as the generic error with WhatsApp.
-  evidence: `FieldError` calls in `contact-form.tsx`; `support/views.py:112` returns 413 `too_large`; `web/src/api/support.ts` maps any other status to `network`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-deferred-13-contact-honeypot-and-field-errors.md`
+  summary: Native review is needed for the seven new AI-drafted Arabic and French Contact error strings in `web/src/i18n/messages.ts` (`contact` namespace). Nothing is marked reviewed.
+  evidence: |-
+    | Key | ar | en | fr |
+    | --- | --- | --- | --- |
+    | `fieldRequired` | هذا الحقل مطلوب. | This field is required. | Ce champ est obligatoire. |
+    | `fieldInvalid` | لا يمكن قبول هذه القيمة. تحقّق منها وحاول مرة أخرى. | This value cannot be accepted. Check it and try again. | Cette valeur ne peut pas être acceptée. Vérifiez-la et réessayez. |
+    | `topicInvalid` | اختر موضوعًا من القائمة. | Choose a topic from the list. | Choisissez un sujet dans la liste. |
+    | `messageTooLong` | رسالتك طويلة جدًا. اختصرها إلى {limit} حرف أو أقل. | Your message is too long. Shorten it to {limit} characters or fewer. | Votre message est trop long. Réduisez-le à {limit} caractères maximum. |
+    | `emailInvalid` | أدخل بريدًا إلكترونيًا صالحًا، مثل name@example.com. | Enter a valid email address, for example name@example.com. | Saisissez une adresse e-mail valide, par exemple nom@example.com. |
+    | `caseLinkInvalid` | أدخل رابطًا كاملًا يبدأ بـ https://. | Enter a full link that starts with https://. | Saisissez un lien complet commençant par https://. |
+    | `caseLinkTooLong` | هذا الرابط طويل جدًا. | This link is too long. | Ce lien est trop long. |
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-13-7-manage-account-details-in-the-web-app.md`
   summary: Native review needed for the new Account strings in ar and fr (`nav.account` and the `account` namespace).

@@ -171,11 +171,117 @@ test("400 field errors — per-field errors shown; text preserved", async () => 
   // Email field should still contain the entered value (React preserved controlled state)
   assert.equal(emailInput.value, "bademail", "email text should be preserved");
   // Field error text should be visible
-  assert.ok(container.textContent!.includes(contact.errorUnknown), "field error message should appear after validation failure");
+  assert.ok(container.textContent!.includes(contact.emailInvalid), "email field error should be field-specific");
+  assert.ok(container.textContent!.includes(contact.fieldRequired), "message field error should be field-specific");
+  assert.ok(!container.textContent!.includes(contact.errorUnknown), "generic error must not appear");
   assert.equal(emailInput.getAttribute("aria-invalid"), "true", "email field should be marked aria-invalid");
   // The second route stays on offer with the typed text kept (UJ-5)
   const wa = container.querySelector("a[href*='wa.me']");
   assert.ok(wa, "WhatsApp should show for field validation errors");
+});
+
+// ---------------------------------------------------------------------------
+// Field-specific mapping, honeypot, 413
+// ---------------------------------------------------------------------------
+
+async function submitWithReply(status: number, payload: unknown, capture?: { body: Record<string, unknown> | null }) {
+  (globalThis as Record<string, unknown>).fetch = (_input: RequestInfo | URL, init?: RequestInit) => {
+    if (!init?.method || init.method === "GET") return Promise.resolve(json(metaOk()));
+    if (capture) capture.body = JSON.parse(init.body as string) as Record<string, unknown>;
+    return Promise.resolve(json(JSON.stringify(payload), status));
+  };
+  await act(() => { root.render(<ContactForm messages={contact} locale="en" waNumber="1234567890" />); });
+  await settle();
+  await fillAndSubmit();
+}
+
+const limitText = (key: "messageTooLong") => contact[key].replace("{limit}", "5000");
+const hasWa = () => container.querySelector("a[href*='wa.me']") !== null;
+
+test("honeypot value is sent as website", async () => {
+  const cap: { body: Record<string, unknown> | null } = { body: null };
+  (globalThis as Record<string, unknown>).fetch = (_i: RequestInfo | URL, init?: RequestInit) => {
+    if (!init?.method || init.method === "GET") return Promise.resolve(json(metaOk()));
+    cap.body = JSON.parse(init.body as string) as Record<string, unknown>;
+    return Promise.resolve(json(JSON.stringify({ error: "rejected" }), 400));
+  };
+  await act(() => { root.render(<ContactForm messages={contact} locale="en" waNumber="1234567890" />); });
+  await settle();
+  const hp = container.querySelector<HTMLInputElement>("input[name=website]")!;
+  await act(() => { reactSet(hp, "spam"); });
+  await fillAndSubmit();
+  assert.equal(cap.body?.website, "spam");
+  assert.ok(container.textContent!.includes(contact.errorRejected));
+  assert.ok(hasWa());
+});
+
+test("honeypot value set without any event is still sent", async () => {
+  const cap: { body: Record<string, unknown> | null } = { body: null };
+  (globalThis as Record<string, unknown>).fetch = (_i: RequestInfo | URL, init?: RequestInit) => {
+    if (!init?.method || init.method === "GET") return Promise.resolve(json(metaOk()));
+    cap.body = JSON.parse(init.body as string) as Record<string, unknown>;
+    return Promise.resolve(json(JSON.stringify({ error: "rejected" }), 400));
+  };
+  await act(() => { root.render(<ContactForm messages={contact} locale="en" waNumber="1234567890" />); });
+  await settle();
+  container.querySelector<HTMLInputElement>("input[name=website]")!.value = "spam";
+  await fillAndSubmit();
+  assert.equal(cap.body?.website, "spam");
+});
+
+test("honeypot untouched is sent as empty string", async () => {
+  const cap: { body: Record<string, unknown> | null } = { body: null };
+  await submitWithReply(201, { ticket: { number: 1 }, email: "sent" }, cap);
+  assert.equal(cap.body?.website, "");
+});
+
+const CONTROL = { topic: "select", message: "textarea", email: "input[type=email]", case_link: "input[type=url]" } as const;
+
+for (const [name, fields, expected, field] of [
+  ["message required", { message: "required" }, contact.fieldRequired, "message"],
+  ["topic invalid", { topic: "invalid" }, contact.topicInvalid, "topic"],
+  ["email invalid", { email: "invalid" }, contact.emailInvalid, "email"],
+  ["message too_long", { message: "too_long" }, limitText("messageTooLong"), "message"],
+  ["message invalid", { message: "invalid" }, contact.fieldInvalid, "message"],
+  ["case_link invalid", { case_link: "invalid" }, contact.caseLinkInvalid, "case_link"],
+  ["case_link too_long", { case_link: "too_long" }, contact.caseLinkTooLong, "case_link"],
+  ["unknown code", { email: "Enter a valid email address." }, contact.fieldInvalid, "email"],
+] as const) {
+  test(`400 ${name} shows specific text and WhatsApp`, async () => {
+    await submitWithReply(400, { error: "invalid", fields });
+    assert.ok(container.textContent!.includes(expected), `expected "${expected}"`);
+    const control = container.querySelector(CONTROL[field])!;
+    const described = (control.getAttribute("aria-describedby") ?? "").split(" ")
+      .map((id) => document.getElementById(id)?.textContent ?? "");
+    assert.ok(described.some((t) => t === expected), `"${expected}" should be in an aria-describedby element of ${field}`);
+    assert.ok(!container.textContent!.includes(contact.errorUnknown));
+    assert.ok(container.querySelector("[aria-invalid=true]"), "a field is aria-invalid");
+    assert.ok(hasWa());
+  });
+}
+
+test("400 with only hidden fields shows the global rejected alert", async () => {
+  await submitWithReply(400, { error: "invalid", fields: { locale: "invalid", idempotency_key: "invalid" } });
+  const alert = container.querySelector("[role=alert]");
+  assert.equal(alert?.textContent, contact.errorRejected);
+  assert.ok(hasWa());
+});
+
+test("413 too_large shows messageTooLong on the message field", async () => {
+  await submitWithReply(413, { error: "too_large" });
+  assert.ok(container.textContent!.includes(limitText("messageTooLong")));
+  assert.ok(!container.textContent!.includes(contact.errorUnknown));
+  assert.equal(container.querySelector("textarea")!.getAttribute("aria-invalid"), "true");
+  assert.ok(hasWa());
+});
+
+test("live over-limit shows messageTooLong", async () => {
+  (globalThis as Record<string, unknown>).fetch = () => Promise.resolve(json(metaOk()));
+  await act(() => { root.render(<ContactForm messages={contact} locale="en" waNumber="" />); });
+  await settle();
+  await act(() => { reactSet(container.querySelector<HTMLTextAreaElement>("textarea")!, "x".repeat(5001)); });
+  assert.ok(container.textContent!.includes(limitText("messageTooLong")));
+  assert.ok(!container.textContent!.includes(contact.errorUnknown));
 });
 
 // ---------------------------------------------------------------------------
@@ -324,6 +430,7 @@ test("char counter follows message limit returned by meta response", async () =>
 
   const textarea = container.querySelector<HTMLTextAreaElement>("textarea")!;
   await act(() => { reactSet(textarea, "x".repeat(101)); });
+  assert.ok(container.textContent!.includes(contact.messageTooLong.replace("{limit}", "100")), "over-limit text uses the meta limit");
 
   const submitBtn = container.querySelector<HTMLButtonElement>("button[type=submit]")!;
   assert.equal(submitBtn.getAttribute("aria-disabled"), "true", "submit should be disabled when over server-sourced limit of 100");
