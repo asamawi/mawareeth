@@ -2,6 +2,7 @@
 import io
 import json
 import logging
+import time
 from datetime import datetime, timedelta, timezone as dt_timezone
 
 from django.conf import settings
@@ -21,7 +22,7 @@ from api.throttling import ClientThrottle
 from api.views import ApiView
 from i18n import resolve_locale
 from metrics.admission import AdmissionUnavailable, admit
-from support import forms, outbox, topics
+from support import forms, outbox, signals, topics
 from support.models import Outbox, Ticket, TicketMessage
 
 logger = logging.getLogger('mawareeth.support')
@@ -109,42 +110,53 @@ class TicketCreateView(ApiView):
 
     def handle_exception(self, exc):
         if isinstance(exc, _TooLarge):
+            signals.record('contact', 'too_large')
             return Response({'error': 'too_large'}, status=413)
         return super().handle_exception(exc)
 
     def post(self, request):
+        started = time.monotonic()
+        try:
+            response, outcome = self._submit(request)
+        except Exception:
+            signals.record('contact', 'unavailable', time.monotonic() - started)
+            raise
+        signals.record('contact', outcome, time.monotonic() - started)
+        return response
+
+    def _submit(self, request):
         try:
             data = json.loads(request._request._body.decode('utf-8'))
         except (ValueError, UnicodeDecodeError):
             data = None
         if not isinstance(data, dict):
-            return Response({'error': 'invalid', 'fields': {}}, status=400)
+            return Response({'error': 'invalid', 'fields': {}}, status=400), 'invalid'
         cleaned, errors = forms.validate(data)
         if errors:
-            return Response({'error': 'invalid', 'fields': errors}, status=400)
+            return Response({'error': 'invalid', 'fields': errors}, status=400), 'invalid'
         honeypot = data.get('website')
         if (honeypot not in (None, '')) or not forms.form_token_ok(data.get('form_token')):
             logger.info('support submission outcome=rejected')
-            return Response({'error': 'rejected'}, status=400)
+            return Response({'error': 'rejected'}, status=400), 'rejected'
         try:
             existing = Ticket.objects.filter(idempotency_key=cleaned['idempotency_key']).first()
         except DatabaseError as error:
             logger.warning('support submission outcome=unavailable error=%s', type(error).__name__)
-            return _unavailable()
+            return _unavailable(), 'unavailable'
         if existing is not None:
-            return _answer(existing, 200)
+            return _answer(existing, 200), 'replayed'
         limit = settings.SUPPORT_CONTACT_PER_IP_PER_HOUR
         try:
             admission = admit('contact', _ClientIdent().get_ident(request), limit, WINDOW_SECONDS)
         except AdmissionUnavailable:
-            return _unavailable()
+            return _unavailable(), 'unavailable'
         if not admission.allowed:
             retry_at = datetime.now(dt_timezone.utc) + timedelta(seconds=admission.retry_after_seconds)
             response = Response({'error': 'rate_limited', 'retry_after': admission.retry_after_seconds,
                                  'retry_at': retry_at.strftime('%Y-%m-%dT%H:%M:%SZ')}, status=429)
             response['Retry-After'] = str(admission.retry_after_seconds)
             logger.info('support submission outcome=rate_limited')
-            return response
+            return response, 'rate_limited'
         try:
             with transaction.atomic():
                 ticket = Ticket.objects.create(
@@ -164,6 +176,6 @@ class TicketCreateView(ApiView):
             winner = Ticket.objects.filter(idempotency_key=cleaned['idempotency_key']).first()
             if winner is None:
                 raise
-            return _answer(winner, 200)
+            return _answer(winner, 200), 'replayed'
         logger.info('support submission outcome=created ticket=%s outbox=%s', ticket.number, row.pk)
-        return _answer(ticket, 201)
+        return _answer(ticket, 201), 'created'

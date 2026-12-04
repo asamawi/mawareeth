@@ -173,9 +173,9 @@ test("400 field errors — per-field errors shown; text preserved", async () => 
   // Field error text should be visible
   assert.ok(container.textContent!.includes(contact.errorUnknown), "field error message should appear after validation failure");
   assert.equal(emailInput.getAttribute("aria-invalid"), "true", "email field should be marked aria-invalid");
-  // No WhatsApp for field errors
+  // The second route stays on offer with the typed text kept (UJ-5)
   const wa = container.querySelector("a[href*='wa.me']");
-  assert.equal(wa, null, "WhatsApp should not show for field validation errors");
+  assert.ok(wa, "WhatsApp should show for field validation errors");
 });
 
 // ---------------------------------------------------------------------------
@@ -198,6 +198,10 @@ test("400 rejected — shows generic rejection message", async () => {
   assert.ok(alert!.textContent!.length > 0, "rejection message should not be empty");
   // Form still present
   assert.ok(container.querySelector("form"), "form should still be visible");
+  // The typed text is kept and the second route is offered
+  assert.equal(container.querySelector<HTMLTextAreaElement>("textarea")!.value, "Test message");
+  assert.equal(container.querySelector<HTMLInputElement>("input[type=email]")!.value, "test@example.com");
+  assert.ok(container.querySelector("a[href*='wa.me']"), "WhatsApp link should render after a rejection");
 });
 
 // ---------------------------------------------------------------------------

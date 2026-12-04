@@ -21,4 +21,4 @@ class Command(BaseCommand):
         except DatabaseError as error:
             raise CommandError(f'database unreachable: {type(error).__name__}') from None
         self.stdout.write('support_purge tickets={tickets} payloads={payloads} windows={windows} '
-                          'ledger={ledger} links={links}'.format(**counts))
+                          'ledger={ledger} links={links} signals={signals}'.format(**counts))

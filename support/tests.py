@@ -22,8 +22,8 @@ from rest_framework.test import APIClient
 
 from metrics.admission import subject_hash
 from metrics.models import RateWindow
-from support import forms, outbox, topics
-from support.models import Outbox, Ticket, TicketDeletion, TicketMessage
+from support import forms, outbox, signals, topics
+from support.models import Outbox, SupportSignal, Ticket, TicketDeletion, TicketMessage
 
 CONTACT_URL = '/api/v1/support/contact/'
 TICKETS_URL = '/api/v1/support/tickets/'
@@ -910,14 +910,23 @@ class InboundTests(SupportCase):
         self.send(self.item(Attachments=[]))
         self.assertEqual(TicketMessage.objects.filter(kind='notice').count(), 0)
 
-    def test_wrong_absent_or_disabled_secret_is_404_for_every_method_without_touching_the_database(self):
+    def test_wrong_absent_or_disabled_secret_is_404_for_every_method_touching_only_the_signal_table(self):
+        from django.test.utils import CaptureQueriesContext
+        sent = 0
         for secret in ('x' * 40, 'short', INBOUND_SECRET + 'x'):
             for method in ('post', 'get', 'put', 'delete', 'options'):
-                with self.assertNoLogs('django.request'), self.assertNumQueries(0):
+                with self.assertNoLogs('django.request'), CaptureQueriesContext(connection) as queries:
                     response = self.send(self.item(), secret=secret, method=method)
+                sent += 1
+                self.assertEqual(signal_counts().get(('inbound', 'not_found'), 0), sent)
                 self.assertEqual((response.status_code, response.json()), (404, {'error': 'not_found'}))
+                for query in queries.captured_queries:
+                    self.assertTrue(
+                        query['sql'] in ('BEGIN', 'COMMIT') or 'support_supportsignal' in query['sql']
+                        or 'set_config' in query['sql'] or 'current_setting' in query['sql'], query['sql'])
         with override_settings(SUPPORT_INBOUND_SECRETS=()):
             self.assertEqual(self.send(self.item()).status_code, 404)
+        self.assertEqual(signal_counts()[('inbound', 'not_found')], sent + 1)
         self.assertEqual(self.stored().count(), 0)
 
     def test_other_methods_with_a_valid_secret_are_405(self):
@@ -1302,7 +1311,7 @@ class PurgeTests(DeletionBase):
             deletion_request='link_sent', deletion_requested_at=now, deletion_token_hash='f' * 64,
             deletion_link_expires_at=now - timedelta(seconds=1))
         line = self.run_purge()
-        self.assertEqual(line, 'support_purge tickets=0 payloads=1 windows=1 ledger=1 links=1')
+        self.assertEqual(line, 'support_purge tickets=0 payloads=1 windows=1 ledger=1 links=1 signals=0')
         old.refresh_from_db()
         self.assertEqual((old.body, old.status, bool(old.message_id)), ('', 'sent', True))
         for kept in (recent, failed, pending):
@@ -1553,3 +1562,437 @@ class ReplayTests(DeletionBase):
         self.assertTrue(Ticket.objects.filter(pk=ticket.pk).exists())
         self.assertEqual(TicketDeletion.objects.count(), 0)
         self.assertEqual(self.replay(''), 'support_replay entries=0 deleted=0')
+
+
+def restart_ticket_numbers():
+    """Flushing tables keeps the sequence: put it back so later tests see small Ticket numbers."""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT setval(pg_get_serial_sequence('support_ticket', 'number'), 1, false)")
+
+
+def signal_counts():
+    counts = {}
+    for row in SupportSignal.objects.all():
+        counts[(row.source, row.outcome)] = counts.get((row.source, row.outcome), 0) + row.count
+    return counts
+
+
+@override_settings(SUPPORT_CONTACT_MIN_SECONDS=0, SUPPORT_INBOUND_SECRETS=(INBOUND_SECRET,))
+class SignalTests(SupportCase):
+    """Story 13.6: redacted operational signals, the metrics command and their retention."""
+
+    def make_row(self, **changes):
+        ticket = Ticket.objects.create(topic='something_else', email=EMAIL, locale='en', idempotency_key=uuid.uuid4())
+        message = TicketMessage.objects.create(ticket=ticket, kind='acknowledgement', body='Body')
+        fields = {'ticket_message': message, 'to': EMAIL, 'reply_to': 't-x@reply.localhost', 'subject': 'S',
+                  'body': 'Body', 'message_id': f'<{uuid.uuid4().hex}@reply.localhost>',
+                  'next_attempt_at': timezone.now() - timedelta(seconds=5)}
+        fields.update(changes)
+        return Outbox.objects.create(**fields)
+
+    def inbound_item(self, ticket, **changes):
+        data = {'MessageId': f'<{uuid.uuid4().hex}@mail.example.org>',
+                'Recipients': [f't-{ticket.reply_token}@{settings.SUPPORT_REPLY_DOMAIN}'],
+                'ExtractedMarkdownMessage': 'Thanks, this helps.', 'Attachments': []}
+        data.update(changes)
+        return data
+
+    def deliver(self, *items, secret=INBOUND_SECRET, raw=None):
+        if raw is not None:
+            return self.client.post(inbound_url(secret), raw, content_type='application/json')
+        return self.client.post(inbound_url(secret), {'items': list(items)}, format='json')
+
+    def test_vocabulary_is_fixed(self):
+        for source, outcome in (('nope', 'created'), ('contact', 'a@b.c'), ('contact', 'x' * 17)):
+            with self.assertRaises(ValueError):
+                signals.record(source, outcome)
+        self.assertTrue(all(len(code) <= 16 for code in signals.SOURCES + signals.OUTCOMES))
+
+    def test_every_contact_outcome_is_counted_once_with_a_duration(self):
+        self.assertEqual(self.post().status_code, 201)
+        key = str(uuid.uuid4())
+        self.post(idempotency_key=key)
+        self.assertEqual(self.post(idempotency_key=key).status_code, 200)
+        self.assertEqual(self.post(email='not-an-email').status_code, 400)
+        self.assertEqual(self.post(website='bot').status_code, 400)
+        with override_settings(SUPPORT_CONTACT_PER_IP_PER_HOUR=0):
+            self.assertEqual(self.post(ip='198.51.100.9').status_code, 429)
+        with mock.patch('metrics.admission.connection') as broken:
+            broken.cursor.side_effect = OperationalError('down')
+            self.assertEqual(self.post().status_code, 503)
+        big = self.client.post(TICKETS_URL, b'{"message": "' + b'x' * 70000 + b'"}', content_type='application/json',
+                               HTTP_X_CSRFTOKEN=self.csrf(), REMOTE_ADDR=IP)
+        self.assertEqual(big.status_code, 413)
+        counts = signal_counts()
+        self.assertEqual({key_: value for key_, value in counts.items() if key_[0] == 'contact'}, {
+            ('contact', 'created'): 2, ('contact', 'replayed'): 1, ('contact', 'invalid'): 1,
+            ('contact', 'rejected'): 1, ('contact', 'rate_limited'): 1, ('contact', 'unavailable'): 1,
+            ('contact', 'too_large'): 1})
+        created = SupportSignal.objects.get(source='contact', outcome='created')
+        self.assertGreaterEqual(created.duration_ms_total, created.duration_ms_max)
+
+    def test_inbound_outcomes(self):
+        ticket = self.make_ticket_row()
+        self.assertEqual(self.deliver(self.inbound_item(ticket), secret='x' * 40).status_code, 404)
+        item = self.inbound_item(ticket)
+        self.assertEqual(self.deliver(item, self.inbound_item(ticket, Recipients=['nobody@example.org'])).status_code, 200)
+        self.assertEqual(self.deliver(item).status_code, 200)
+        self.assertEqual(self.deliver(raw=b'garbage').status_code, 400)
+        self.assertEqual(self.deliver(raw=b'x' * (2 * 1024 * 1024 + 1)).status_code, 413)
+        with mock.patch('support.inbound.store_item', side_effect=OperationalError('down')):
+            self.assertEqual(self.deliver(self.inbound_item(ticket)).status_code, 503)
+        self.assertEqual(signal_counts(), {
+            ('inbound', 'not_found'): 1, ('inbound', 'accepted'): 2, ('inbound', 'invalid'): 1,
+            ('inbound', 'too_large'): 1, ('inbound', 'unavailable'): 1, ('inbound_item', 'stored'): 1,
+            ('inbound_item', 'dropped'): 1, ('inbound_item', 'duplicate'): 1})
+
+    def make_ticket_row(self, **changes):
+        fields = {'topic': 'something_else', 'email': EMAIL, 'locale': 'en', 'idempotency_key': uuid.uuid4()}
+        fields.update(changes)
+        ticket = Ticket.objects.create(**fields)
+        TicketMessage.objects.create(ticket=ticket, kind='visitor', body=MESSAGE)
+        return ticket
+
+    def test_outbox_outcomes_carry_the_smtp_duration(self):
+        self.make_row()
+        self.assertEqual(outbox.process()['sent'], 1)
+        self.make_row()
+        with mock.patch.object(mail.EmailMessage, 'send', side_effect=SMTPException):
+            self.assertEqual(outbox.process()['retry'], 1)
+        self.make_row(created_at=timezone.now() - timedelta(hours=23, minutes=59, seconds=59))
+        claimed = outbox.claim()
+        Outbox.objects.filter(pk=claimed.pk).update(created_at=timezone.now() - timedelta(hours=25))
+        claimed.created_at = timezone.now() - timedelta(hours=25)
+        with mock.patch.object(mail.EmailMessage, 'send', side_effect=SMTPException):
+            self.assertEqual(outbox.send_claimed(claimed), outbox.FAILED)
+        self.make_row()
+        held = outbox.claim()
+        Outbox.objects.filter(pk=held.pk).update(claim_token='other')
+        self.assertEqual(outbox.send_claimed(held), outbox.SKIPPED)
+        counts = signal_counts()
+        for outcome in ('sent', 'retry', 'failed', 'skipped'):
+            self.assertEqual(counts[('outbox', outcome)], 1, outcome)
+
+    def test_admin_reply_and_deletion_outcomes(self):
+        from django.contrib.auth import get_user_model
+        from django.core.cache import cache
+        from django.urls import reverse
+        from support import deletion
+        cache.clear()
+        owner = get_user_model().objects.create_superuser('owner', 'o@example.com', 'pw')
+        ticket = self.make_ticket_row()
+        http = self.client_class()
+        http.force_login(owner)
+        url = reverse('admin:support_ticket_change', args=[ticket.pk])
+        response = http.post(url, {'state': 'open', 'reply': 'We can help.', 'messages-TOTAL_FORMS': '0',
+                                   'messages-INITIAL_FORMS': '0', 'messages-MIN_NUM_FORMS': '0',
+                                   'messages-MAX_NUM_FORMS': '1000'}, secure=True)
+        self.assertEqual(response.status_code, 302)
+        token = 'tok-' + uuid.uuid4().hex
+        Ticket.objects.filter(pk=ticket.pk).update(
+            deletion_request='link_sent', deletion_requested_at=timezone.now(),
+            deletion_token_hash=deletion.sha256_hex(token), deletion_link_expires_at=timezone.now() + timedelta(days=7))
+
+        def confirm(value):
+            return self.client.post(DELETION_CONFIRM_URL, {'token': value}, format='json', REMOTE_ADDR=IP,
+                                    HTTP_X_CSRFTOKEN=self.csrf())
+
+        self.assertEqual(confirm('nope').status_code, 404)
+        with mock.patch('support.deletion.confirm_link', side_effect=OperationalError('down')):
+            self.assertEqual(confirm(token).status_code, 503)
+        self.assertEqual(confirm(token).status_code, 200)
+        counts = signal_counts()
+        self.assertEqual(counts[('admin_reply', 'queued')], 1)
+        self.assertEqual([counts[('deletion', outcome)] for outcome in ('invalid', 'unavailable', 'deleted')], [1, 1, 1])
+
+    def test_signals_and_metrics_hold_no_content(self):
+        secret_token = 'f' * 32
+        ticket = self.make_ticket_row(number=987654321, reply_token=secret_token)
+        self.post(email='someone.else@example.org')
+        self.deliver(self.inbound_item(ticket, MessageId='<unique-message-id-77@mail.example.org>'))
+        self.deliver(self.inbound_item(ticket), secret='wrong-secret-value')
+        out = StringIO()
+        call_command('support_metrics', stdout=out)
+        dump = out.getvalue() + json.dumps(list(SupportSignal.objects.values()), default=str)
+        for text in (EMAIL, 'someone.else', MESSAGE, 'zebra-quartz', CASE_LINK, str(ticket.number), secret_token,
+                     INBOUND_SECRET, 'wrong-secret-value', 'unique-message-id-77', IP):
+            self.assertNotIn(text, dump)
+        with self.assertNoLogs('mawareeth.support', 'INFO'):
+            self.deliver(self.inbound_item(ticket), secret='wrong-secret-value')
+
+    def test_a_signal_error_never_changes_the_answer_and_is_logged_by_class(self):
+        with mock.patch('support.signals.connection') as broken, self.assertLogs('mawareeth.support', 'WARNING') as logs:
+            broken.cursor.side_effect = OperationalError('relation secret_table does not exist')
+            response = self.post()
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()['ticket']['number'], Ticket.objects.get().number)
+        text = '\n'.join(logs.output)
+        self.assertIn('support signal outcome=unrecorded error=OperationalError', text)
+        self.assertNotIn('secret_table', text)
+        self.assertEqual(SupportSignal.objects.count(), 0)
+
+    def test_a_locked_signal_row_gives_up_after_the_lock_timeout(self):
+        pinned = timezone.now()
+        signals.record('contact', 'created', now=pinned)
+        row = SupportSignal.objects.get()
+        locked, release = threading.Event(), threading.Event()
+
+        def hold():
+            from django.db import transaction
+            try:
+                with transaction.atomic():
+                    SupportSignal.objects.select_for_update().get(pk=row.pk)
+                    locked.set()
+                    release.wait(10)
+            finally:
+                connection.close()
+
+        thread = threading.Thread(target=hold)
+        thread.start()
+        try:
+            self.assertTrue(locked.wait(10))
+            started = time.monotonic()
+            with self.assertLogs('mawareeth.support', 'WARNING'):
+                signals.record('contact', 'created', now=pinned)
+            self.assertLess(time.monotonic() - started, 5)
+        finally:
+            release.set()
+            thread.join()
+        self.assertEqual(SupportSignal.objects.get().count, 1)
+
+    def test_record_restores_the_callers_lock_timeout_inside_an_outer_transaction(self):
+        from django.db import transaction
+
+        def show():
+            with connection.cursor() as cursor:
+                cursor.execute('SHOW lock_timeout')
+                return cursor.fetchone()[0]
+
+        with transaction.atomic():
+            with connection.cursor() as cursor:
+                cursor.execute("SET LOCAL lock_timeout = '7s'")
+            signals.record('contact', 'created')
+            self.assertEqual(show(), '7s')
+        self.assertEqual(SupportSignal.objects.get().count, 1)
+
+    def test_an_exception_in_the_contact_submission_is_counted_as_unavailable_and_re_raised(self):
+        self.client.raise_request_exception = False
+        with mock.patch('support.views.TicketCreateView._submit', side_effect=OperationalError('down')):
+            response = self.post()
+        self.assertEqual(response.status_code, 500)
+        self.assertEqual(signal_counts(), {('contact', 'unavailable'): 1})
+
+    def metrics(self):
+        out = StringIO()
+        call_command('support_metrics', stdout=out)
+        return out.getvalue().splitlines()
+
+    def test_metrics_with_no_signals_and_an_empty_outbox(self):
+        lines = self.metrics()
+        self.assertIn('mawareeth_support_outbox_pending 0', lines)
+        self.assertIn('mawareeth_support_outbox_oldest_pending_age_seconds 0', lines)
+        self.assertIn('# TYPE mawareeth_support_events_last_hour gauge', lines)
+        self.assertEqual([line for line in lines if line.startswith('mawareeth_') and '{' in line], [])
+
+    def test_metrics_series_backlog_and_the_one_hour_window(self):
+        signals.record('contact', 'created', 0.25)
+        signals.record('contact', 'rate_limited', 0.75)
+        signals.record('inbound', 'not_found')
+        signals.record('inbound', 'not_found')
+        signals.record('contact', 'created', 5, now=timezone.now() - timedelta(minutes=90))
+        self.make_row(created_at=timezone.now() - timedelta(hours=3))
+        self.make_row(status='sending', claimed_until=timezone.now())
+        self.make_row(status='sent', sent_at=timezone.now())
+        lines = self.metrics()
+        self.assertIn('mawareeth_support_outbox_pending 2', lines)
+        age = [line for line in lines if line.startswith('mawareeth_support_outbox_oldest_pending_age_seconds ')][0]
+        self.assertTrue(10800 <= int(age.split()[1]) < 10900, age)
+        self.assertIn('mawareeth_support_events_last_hour{source="contact",outcome="created"} 1', lines)
+        self.assertIn('mawareeth_support_events_last_hour{source="inbound",outcome="not_found"} 2', lines)
+        self.assertIn('mawareeth_support_duration_seconds_last_hour_sum{source="contact"} 1.000', lines)
+        self.assertIn('mawareeth_support_duration_seconds_last_hour_count{source="contact"} 2', lines)
+        self.assertIn('mawareeth_support_duration_seconds_last_hour_max{source="contact"} 0.750', lines)
+        self.assertFalse([line for line in lines if 'source="inbound"' in line and 'duration' in line])
+
+    def test_metrics_command_fails_cleanly_when_the_database_is_unreachable(self):
+        with mock.patch('support.signals.snapshot', side_effect=OperationalError('password=hunter2')):
+            with self.assertRaises(CommandError) as raised:
+                call_command('support_metrics', stdout=StringIO())
+        self.assertEqual(str(raised.exception), 'database unreachable: OperationalError')
+
+    def test_purge_deletes_signals_older_than_two_days(self):
+        signals.record('contact', 'created')
+        signals.record('contact', 'created', now=timezone.now() - timedelta(days=3))
+        out = StringIO()
+        call_command('purge_support_data', stdout=out)
+        self.assertTrue(out.getvalue().strip().endswith('signals=1'), out.getvalue())
+        self.assertEqual(SupportSignal.objects.count(), 1)
+
+
+@override_settings(SUPPORT_CONTACT_MIN_SECONDS=0, SUPPORT_INBOUND_SECRETS=(INBOUND_SECRET,))
+class SupportAcceptanceTests(SupportCase):
+    """Story 13.6: delivery, failure and recovery behaviours checked together."""
+
+    def pending_rows(self, count):
+        rows = []
+        for _ in range(count):
+            ticket = Ticket.objects.create(topic='x', email=EMAIL, locale='en', idempotency_key=uuid.uuid4())
+            message = TicketMessage.objects.create(ticket=ticket, kind='acknowledgement', body='Body')
+            rows.append(Outbox.objects.create(
+                ticket_message=message, to=EMAIL, reply_to='t-x@reply.localhost', subject='S', body='Body',
+                message_id=f'<{uuid.uuid4().hex}@reply.localhost>',
+                next_attempt_at=timezone.now() - timedelta(seconds=5)))
+        return rows
+
+    def test_concurrent_runners_and_a_contact_commit_send_each_row_exactly_once(self):
+        rows = self.pending_rows(6)
+        start = threading.Barrier(3)
+        errors = []
+
+        def run():
+            try:
+                start.wait(10)
+                outbox.process()
+            except Exception as error:  # surfaced below
+                errors.append(error)
+            finally:
+                connection.close()
+
+        threads = [threading.Thread(target=run) for _ in range(2)]
+        for thread in threads:
+            thread.start()
+        start.wait(10)
+        response = self.post()
+        for thread in threads:
+            thread.join(30)
+        self.assertEqual(errors, [])
+        self.assertEqual(response.status_code, 201)
+        ids = [message.extra_headers['Message-ID'] for message in mail.outbox]
+        self.assertEqual(len(ids), 7)
+        self.assertEqual(len(set(ids)), 7)
+        self.assertEqual(Outbox.objects.filter(status='sent', attempts=1).count(), 7)
+        self.assertEqual({row.message_id for row in rows} | {Outbox.objects.exclude(pk__in=[r.pk for r in rows]).get().message_id},
+                         set(ids))
+
+    def test_an_admission_store_failure_is_a_503_and_creates_nothing(self):
+        with mock.patch('metrics.admission.connection') as broken:
+            broken.cursor.side_effect = OperationalError('down')
+            response = self.post()
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response['Retry-After'], '30')
+        self.assertNothingCreated()
+        self.assertEqual(mail.outbox, [])
+
+    def test_the_smtp_timeout_is_ten_seconds_on_the_real_backend(self):
+        self.assertEqual(settings.EMAIL_TIMEOUT, 10)
+        from django.core.mail import get_connection
+        with override_settings(EMAIL_BACKEND='django.core.mail.backends.smtp.EmailBackend'):
+            self.assertEqual(get_connection().timeout, 10)
+
+    def test_smtp_down_then_up_retries_one_message_id_and_first_reply_is_set_once_by_the_reply(self):
+        from django.db import transaction
+        from support.replies import queue_reply
+        self.assertEqual(self.post().status_code, 201)
+        ticket = Ticket.objects.get()
+        self.assertIsNone(ticket.first_reply_at)
+        with mock.patch.object(mail.EmailMessage, 'send', side_effect=SMTPException):
+            with transaction.atomic():
+                row = queue_reply(ticket, 'We can help.')
+        row = Outbox.objects.get(pk=row.pk)
+        self.assertEqual((row.status, row.attempts), ('pending', 1))
+        self.assertIsNone(Ticket.objects.get(pk=ticket.pk).first_reply_at)
+        Outbox.objects.filter(pk=row.pk).update(next_attempt_at=timezone.now() - timedelta(seconds=1))
+        before = len(mail.outbox)
+        self.assertEqual(outbox.process()['sent'], 1)
+        self.assertEqual(len(mail.outbox), before + 1)
+        self.assertEqual(mail.outbox[-1].extra_headers['Message-ID'], row.message_id)
+        first = Ticket.objects.get(pk=ticket.pk).first_reply_at
+        self.assertIsNotNone(first)
+        self.assertEqual(outbox.process()['sent'], 0)
+        self.assertEqual(Ticket.objects.get(pk=ticket.pk).first_reply_at, first)
+        self.assertEqual(len(mail.outbox), before + 1)
+
+    def test_a_duplicate_inbound_delivery_after_replay_stores_nothing_new(self):
+        from support import deletion
+        ticket = Ticket.objects.create(topic='x', email=EMAIL, locale='en', idempotency_key=uuid.uuid4())
+        item = {'MessageId': '<dup-1@mail.example.org>', 'Recipients': [f't-{ticket.reply_token}@{settings.SUPPORT_REPLY_DOMAIN}'],
+                'ExtractedMarkdownMessage': 'Hello again.'}
+        post = lambda: self.client.post(inbound_url(), {'items': [item]}, format='json')  # noqa: E731
+        self.assertEqual(post().status_code, 200)
+        deletion.replay([f'{"a" * 64}\t5\trequest\t2026-01-02T03:04:05Z'])
+        self.assertEqual(post().status_code, 200)
+        self.assertEqual(TicketMessage.objects.filter(kind='visitor_email').count(), 1)
+        self.assertEqual(signal_counts()[('inbound_item', 'duplicate')], 1)
+
+    def test_replay_moves_the_ticket_number_sequence_past_the_ledger(self):
+        from support import deletion
+        self.addCleanup(restart_ticket_numbers)
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT setval(pg_get_serial_sequence('support_ticket', 'number'), 3, false)")
+        TicketDeletion.objects.create(token_hash='c' * 64, number=5000, reason='request', deleted_at=timezone.now())
+        deletion.replay([f'{"d" * 64}\t7000\tretention\t2026-01-02T03:04:05Z'])
+        fresh = Ticket.objects.create(topic='x', email=EMAIL, locale='en', idempotency_key=uuid.uuid4())
+        self.assertGreater(fresh.number, 7000)
+
+    def test_replay_never_lowers_a_sequence_already_past_every_row(self):
+        from support import deletion
+        self.addCleanup(restart_ticket_numbers)
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT setval(pg_get_serial_sequence('support_ticket', 'number'), 9000)")
+        Ticket.objects.create(number=7000, topic='x', email=EMAIL, locale='en', idempotency_key=uuid.uuid4())
+        TicketDeletion.objects.create(token_hash='b' * 64, number=6000, reason='request', deleted_at=timezone.now())
+        deletion.replay([])
+        fresh = Ticket.objects.create(topic='x', email=EMAIL, locale='en', idempotency_key=uuid.uuid4())
+        self.assertGreater(fresh.number, 9000)
+
+    def test_replay_with_no_ledger_never_moves_the_sequence_backwards(self):
+        from support import deletion
+        first = Ticket.objects.create(topic='x', email=EMAIL, locale='en', idempotency_key=uuid.uuid4())
+        deletion.replay([])
+        second = Ticket.objects.create(topic='x', email=EMAIL, locale='en', idempotency_key=uuid.uuid4())
+        self.assertGreater(second.number, first.number)
+
+
+class RestoreCheckSupportTests(DeletionBase):
+    def run_check(self):
+        out = StringIO()
+        try:
+            call_command('restore_check', stdout=out)
+            code = 0
+        except SystemExit as stop:
+            code = stop.code
+        return code, out.getvalue()
+
+    def test_support_line_after_a_clean_restore(self):
+        ticket = self.make_ticket()
+        self.add_pending(ticket)
+        self.make_ticket(state='open')
+        Outbox.objects.filter(status='pending').update(status='failed')
+        self.add_pending(ticket)
+        code, text = self.run_check()
+        self.assertEqual(code, 0, text)
+        self.assertIn('support tickets=2 pending=1 failed=1 ledger=0 unreplayed=0 sequence_ok=1', text)
+        self.assertIn('failures=0', text)
+
+    def test_a_restored_ticket_whose_deletion_was_not_replayed_fails(self):
+        from support import deletion
+        ticket = self.make_ticket()
+        TicketDeletion.objects.create(token_hash=deletion.sha256_hex(ticket.reply_token), number=ticket.number,
+                                      reason='request', deleted_at=timezone.now())
+        code, text = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertIn('unreplayed=1', text)
+        self.assertIn('failures=1', text)
+
+    def test_a_sequence_behind_the_ledger_fails_until_replay(self):
+        from support import deletion
+        self.addCleanup(restart_ticket_numbers)
+        self.make_ticket()
+        TicketDeletion.objects.create(token_hash='e' * 64, number=10 ** 9, reason='retention', deleted_at=timezone.now())
+        code, text = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertIn('sequence_ok=0', text)
+        deletion.replay([])
+        code, text = self.run_check()
+        self.assertEqual(code, 0, text)
+        self.assertIn('ledger=1 unreplayed=0 sequence_ok=1', text)

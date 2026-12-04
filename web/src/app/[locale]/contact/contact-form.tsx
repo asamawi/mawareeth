@@ -128,6 +128,8 @@ export function ContactForm({
       setStatus("ready");
 
       if (error.kind === "invalid") {
+        // Story 13.6 (UJ-5): invalid input keeps the typed text and still offers the second route.
+        setShowWhatsApp(true);
         if (Object.keys(error.fields).length === 0) {
           setGlobalError(messages.errorRejected);
         } else {
@@ -137,6 +139,7 @@ export function ContactForm({
       }
       if (error.kind === "rejected") {
         setGlobalError(messages.errorRejected);
+        setShowWhatsApp(true);
         return;
       }
       if (error.kind === "rate_limited") {

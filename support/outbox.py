@@ -14,6 +14,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
+from support import signals
 from support.models import Outbox, Ticket, TicketMessage
 
 logger = logging.getLogger('mawareeth.support')
@@ -95,13 +96,17 @@ def send_claimed(row):
     # The Ticket may have been deleted since the claim: never send from a stale in-memory row.
     if not Outbox.objects.filter(pk=row.pk, claim_token=row.claim_token, status=Outbox.SENDING).exists():
         logger.info('support outbox outcome=%s outbox=%s error=-', SKIPPED, row.pk)
+        signals.record('outbox', SKIPPED)
         return SKIPPED
     error = None
+    started = time.monotonic()
     try:
         _send(row)
     except Exception as exc:
         error = type(exc).__name__
+    elapsed = time.monotonic() - started
     outcome = _finish(row, error)
+    signals.record('outbox', outcome, elapsed)
     logger.info('support outbox outcome=%s outbox=%s error=%s', outcome, row.pk, error or '-')
     return outcome
 

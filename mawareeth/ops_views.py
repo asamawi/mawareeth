@@ -34,6 +34,16 @@ def _schema_ready():
     return not executor.migration_plan(targets)
 
 
+def _support_ready():
+    # Cheap existence probes: the support tables are part of this release's schema, and SMTP is deliberately
+    # not a dependency (an outside outage must not take a slot out of rotation; the outbox retries).
+    from support.models import Outbox, SupportSignal, Ticket, TicketDeletion, TicketMessage
+
+    for model in (Ticket, TicketMessage, Outbox, TicketDeletion, SupportSignal):
+        model.objects.exists()
+    return True
+
+
 def _checks_pass():
     if not _database_ready():
         logger.warning("Readiness check failed: database did not answer SELECT 1.")
@@ -41,6 +51,7 @@ def _checks_pass():
     if not _schema_ready():
         logger.warning("Readiness check failed: unapplied migrations for this release.")
         return False
+    _support_ready()
     foundation_ready()
     return True
 
@@ -76,7 +87,8 @@ def live(request):
 def ready(request):
     try:
         if _readiness_checks():
-            return JsonResponse({"status": "ok", "database": "ok", "schema": "ok", "foundation": "ok"})
+            return JsonResponse({"status": "ok", "database": "ok", "schema": "ok", "foundation": "ok",
+                                 "support": "ok"})
     except Exception:
         # Readiness must remain safe for public probes: do not expose driver,
         # database, or configuration details when its dependency is unavailable.

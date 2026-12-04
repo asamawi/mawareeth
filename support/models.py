@@ -96,3 +96,19 @@ class TicketDeletion(models.Model):
     reason = models.CharField(max_length=9, choices=REASONS)
     requested_at = models.DateTimeField(null=True, blank=True)
     deleted_at = models.DateTimeField()
+
+
+class SupportSignal(models.Model):
+    """An operational counter: one row per minute, source and outcome. Fixed code vocabulary only, never content."""
+
+    window_start = models.DateTimeField()
+    source = models.CharField(max_length=16)
+    outcome = models.CharField(max_length=16)
+    count = models.PositiveIntegerField(default=0)
+    duration_ms_total = models.BigIntegerField(default=0)
+    duration_ms_max = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['window_start', 'source', 'outcome'], name='support_signal_unique'),
+        ]

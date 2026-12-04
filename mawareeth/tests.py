@@ -272,7 +272,7 @@ class OpsEndpointTests(TestCase):
     def test_readiness_endpoint_returns_ok(self):
         response = self.client.get(reverse("ops-ready"), secure=True)
         self.assertEqual(response.status_code, 200)
-        self.assertJSONEqual(response.content, {"status": "ok", "database": "ok", "schema": "ok", "foundation": "ok"})
+        self.assertJSONEqual(response.content, {"status": "ok", "database": "ok", "schema": "ok", "foundation": "ok", "support": "ok"})
 
     def test_readiness_endpoint_returns_503_without_diagnostics(self):
         with patch("mawareeth.ops_views._database_ready", return_value=False):
@@ -303,13 +303,35 @@ class OpsEndpointTests(TestCase):
         self.assertJSONEqual(response.content, {"status": "error"})
         self.assertIn("unapplied migrations", "\n".join(logs.output))
 
+    def test_readiness_reports_support_ok_without_an_smtp_dependency(self):
+        with patch("django.core.mail.EmailMessage.send", side_effect=AssertionError("SMTP must not be touched")):
+            response = self.client.get(reverse("ops-ready"), secure=True)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["support"], "ok")
+
+    def test_readiness_returns_503_without_detail_when_a_support_table_query_fails(self):
+        from django.db import OperationalError
+
+        for model in ("Ticket", "TicketMessage", "Outbox", "TicketDeletion", "SupportSignal"):
+            with self.subTest(model=model):
+                broken = Mock()
+                broken.exists.side_effect = OperationalError("relation support_secret_name does not exist")
+                with (
+                    patch(f"support.models.{model}.objects", broken),
+                    self.assertLogs("mawareeth.ops_views", level="ERROR"),
+                ):
+                    response = self.client.get(reverse("ops-ready"), secure=True)
+                self.assertEqual(response.status_code, 503)
+                self.assertJSONEqual(response.content, {"status": "error"})
+                self.assertNotIn(b"support_secret_name", response.content)
+
     def test_readiness_ignores_migrations_applied_by_a_newer_release(self):
         # During expand/migrate the new release records migrations this
         # release's graph does not contain; the old slot must stay ready.
         MigrationRecorder(connection).record_applied("calc", "9999_applied_by_newer_release")
         response = self.client.get(reverse("ops-ready"), secure=True)
         self.assertEqual(response.status_code, 200)
-        self.assertJSONEqual(response.content, {"status": "ok", "database": "ok", "schema": "ok", "foundation": "ok"})
+        self.assertJSONEqual(response.content, {"status": "ok", "database": "ok", "schema": "ok", "foundation": "ok", "support": "ok"})
 
     @override_settings(APP_VERSION="3.0.7", RELEASE_VERSION="build-2026-09-02", RELEASE_COMMIT_SHA="abc1234")
     def test_release_identity_endpoint_returns_expected_markers(self):

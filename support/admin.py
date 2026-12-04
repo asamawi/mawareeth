@@ -8,7 +8,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from metrics.admin import is_owner
-from support import deletion
+from support import deletion, signals
 from support.models import Ticket, TicketDeletion, TicketMessage
 from support.replies import queue_reply
 
@@ -142,6 +142,7 @@ class TicketAdmin(admin.ModelAdmin):
         text = (form.cleaned_data.get('reply') or '').strip()
         if text:
             queue_reply(obj, text)
+            signals.record('admin_reply', 'queued')
         action = form.cleaned_data.get('deletion')
         if action == 'record_unverified':
             deletion.record_unverified(obj.pk)

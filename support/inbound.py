@@ -22,6 +22,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from api.views import ApiView
+from support import signals
 from support.models import Ticket, TicketMessage
 from support.replies import queue_attachment_notice
 from support.views import UNAVAILABLE_RETRY_SECONDS, _TooLarge, _UnparsedBody
@@ -138,6 +139,7 @@ def store_item(token, key, body, has_attachments):
 
 
 def _log(outcome, reason, number):
+    signals.record('inbound_item', 'dropped' if outcome == REJECTED else outcome)
     logger.info('support inbound outcome=%s reason=%s ticket=%s', outcome, reason, number if number else '-')
 
 
@@ -183,13 +185,17 @@ class InboundEmailView(ApiView):
 
     def handle_exception(self, exc):
         if isinstance(exc, _NotFound):
+            signals.record('inbound', 'not_found')
             return Response({'error': 'not_found'}, status=404)
         if isinstance(exc, _TooLarge):
+            signals.record('inbound', 'too_large')
             return Response({'error': 'too_large'}, status=413)
         if isinstance(exc, _Invalid):
+            signals.record('inbound', 'invalid')
             return Response({'error': 'invalid'}, status=400)
         if isinstance(exc, MethodNotAllowed):
             return super().handle_exception(exc)
+        signals.record('inbound', 'unavailable')
         logger.warning('support inbound outcome=unavailable error=%s', type(exc).__name__)
         response = Response({'error': 'unavailable'}, status=503)
         response['Retry-After'] = str(UNAVAILABLE_RETRY_SECONDS)
@@ -217,4 +223,5 @@ class InboundEmailView(ApiView):
                 continue
             outcome, reason, number = store_item(*parsed)
             _log(outcome, reason, number)
+        signals.record('inbound', 'accepted')
         return Response({})

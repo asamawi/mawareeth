@@ -13,11 +13,11 @@ import time
 from datetime import datetime, timedelta, timezone as dt_timezone
 
 from django.conf import settings
-from django.db import transaction
+from django.db import connection, transaction
 from django.utils import timezone
 
 from metrics.models import RateWindow
-from support.models import Outbox, Ticket, TicketDeletion
+from support.models import Outbox, SupportSignal, Ticket, TicketDeletion
 
 logger = logging.getLogger('mawareeth.support')
 
@@ -27,6 +27,7 @@ LINE_RE = re.compile(
 TOKEN_RE = re.compile(r'[A-Za-z0-9_-]{1,200}')
 MAX_NUMBER = 2 ** 63 - 1
 TIME_FORMAT = '%Y-%m-%dT%H:%M:%SZ'
+SIGNAL_DAYS = 2
 
 
 class MalformedLine(ValueError):
@@ -91,7 +92,9 @@ def purge(limit=500, deadline=None, now=None):
     links = Ticket.objects.filter(
         deletion_request=Ticket.LINK_SENT, deletion_link_expires_at__lte=now
     ).update(deletion_request=Ticket.UNVERIFIED, deletion_token_hash=None)
-    return {'tickets': tickets, 'payloads': payloads, 'windows': windows, 'ledger': ledger, 'links': links}
+    stale = SupportSignal.objects.filter(window_start__lt=now - timedelta(days=SIGNAL_DAYS)).delete()[0]
+    return {'tickets': tickets, 'payloads': payloads, 'windows': windows, 'ledger': ledger, 'links': links,
+            'signals': stale}
 
 
 # ---- deletion requests -------------------------------------------------------------------------------------------
@@ -185,4 +188,23 @@ def replay(lines):
         for pk in matches:
             if delete_ticket(pk, TicketDeletion.REQUEST):
                 deleted += 1
+    advance_sequence()
     return len(entries), deleted
+
+
+def advance_sequence():
+    """Move the Ticket number sequence past every Ticket and ledger number (never backwards), so a restore never
+    reissues a number."""
+    if connection.vendor != 'postgresql':
+        return
+    quote = connection.ops.quote_name
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT pg_get_serial_sequence(%s, 'number')", [Ticket._meta.db_table])
+        sequence = cursor.fetchone()[0]
+        # One statement, so the target is never lower than the sequence itself and a Ticket allocated
+        # concurrently is not overwritten.
+        cursor.execute(
+            'SELECT setval(%s::regclass, GREATEST('
+            f'(SELECT COALESCE(MAX(number), 0) FROM {quote(Ticket._meta.db_table)}), '
+            f'(SELECT COALESCE(MAX(number), 0) FROM {quote(TicketDeletion._meta.db_table)}), '
+            f'(SELECT last_value FROM {sequence}), 1))', [sequence])
