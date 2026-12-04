@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-16-2026 21:00
-last_updated: "12-05-2026 01:18"
+last_updated: "12-05-2026 02:43"
 project: mawareeth
 project_key: NOKEY
 tracking_system: file-system
@@ -420,7 +420,7 @@ action_items:
     action: "Open the Epic 12 PR so Django CI on PostgreSQL and the Caddy adapt check
       run before release (F-4)."
     owner: "Ahmad"
-    status: in-progress
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-12-retro-2026-12-02.md"
   - id: "epic-12-retro-item-34-run-the-outstanding-follow-up-reviews-12"
     epic: 12
