@@ -124,6 +124,23 @@ Compose mounts the Origin certificate directory at `/etc/caddy/origin-tls` in `c
 
    Errors name the path or key, never the contents. The path can be overridden with `MAWAREETH_ORIGIN_TLS_DIR` (tests only).
 6. Create DNS records for `mawareeth.com` and `www` as **proxied** (orange cloud), as **A records only**, pointing at the host's IPv4 address. Do not add AAAA records to the host. Docker IPv6 is off, so docker-proxy presents IPv6 connections as the bridge gateway, and Caddy could not recognise Cloudflare's address on them. Cloudflare still serves visitors over IPv6 at its edge.
+7. Block vulnerability-scanner paths at the edge with a WAF custom rule (Security → WAF → Custom rules → Create rule, then **Edit expression**). Name it `Block scanner paths` and set the action to **Block**:
+
+   ```text
+   (starts_with(http.request.uri.path, "/wp-")) or
+   (http.request.uri.path contains "/.env") or
+   (http.request.uri.path contains "/.git") or
+   (ends_with(http.request.uri.path, ".php")) or
+   (http.request.uri.path eq "/xmlrpc.php")
+   ```
+
+   - **Why.** Scanners probe for WordPress (`/wp-admin/`, `/wp-includes/`, `xmlrpc.php`) and leaked secrets (`/.env`, `/.git/config`), including under the locale prefixes (`/ar/.env`).
+   - **What blocking changes.** The origin already answers all of these with a 404, so the rule changes no response a real visitor sees. It stops the probes before they reach the origin and keeps them out of the Caddy and Django logs.
+   - **What the rule may not match.** No Mawareeth route starts with `/wp-` or ends in `.php`, and none serves a `.env` or `.git` path. If a future route does, change the rule first.
+   - **Why not fail2ban on the host.** Every connection to the origin arrives from a Cloudflare address, so a host firewall ban would block a Cloudflare edge and every real visitor behind it, not the scanner.
+   - **Bypassing Cloudflare.** The rule applies only to proxied traffic. A scanner can still reach the origin directly unless `PUBLIC_WEB_SOURCES=cloudflare` is set (see [Locking the origin to Cloudflare](#locking-the-origin-to-cloudflare)).
+   - **Checking it works.** Blocked requests appear under Security → Events. Confirm with `curl -s -o /dev/null -w '%{http_code}\n' https://www.mawareeth.com/.env`, which returns `403` once the rule is live.
+   - **Plan limits.** The rule uses one of the free plan's five custom rules.
 
 **Pinned Origin CA roots.** `deploy/cloudflare-origin-ca.pem` holds Cloudflare's public Origin CA roots from <https://developers.cloudflare.com/ssl/origin-configuration/origin-ca/>. In `cloudflare` mode, `release.sh` passes it to `curl --cacert` for every edge probe. Both roots expire on 2029-08-15.
 
