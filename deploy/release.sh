@@ -403,7 +403,8 @@ require_volumes() {
 host_timers=(mawareeth-monitor-collect.timer mawareeth-github-token-check.timer mawareeth-clear-sessions.timer mawareeth-support-outbox.timer)
 
 require_host_timers() {
-  local timer inactive=()
+  # runtime.sh sets IFS to newline and tab; join the names with spaces.
+  local timer inactive=() IFS=' '
   require_command systemctl
   for timer in "${host_timers[@]}"; do
     timeout "$command_timeout" systemctl is-active --quiet "$timer" 9>&- || inactive+=("$timer")
