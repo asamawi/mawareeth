@@ -197,7 +197,7 @@ groups:
           project: mawareeth
         annotations:
           summary: 'Mawareeth has {{ $value | printf "%.0f" }} support emails it gave up on after 24 hours'
-          description: 'The support outbox on {{ $labels.alias }} holds rows marked failed: a visitor never received their Ticket number or a reply, for 5 minutes. The Ticket itself is saved.'
+          description: 'The support outbox on {{ $labels.alias }} holds rows marked failed: a visitor never received their Ticket number or a reply, or the staff inbox never received a new-Ticket or visitor-reply notice, for 5 minutes. The Ticket itself is saved.'
           runbook: 'deploy/README.md#runbook-mawareethsupportmailundelivered'
 
       - alert: MawareethSupportOutboxStale

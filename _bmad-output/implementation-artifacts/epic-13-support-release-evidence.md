@@ -25,7 +25,7 @@ names are configuration choices documented in `deploy/README.md` (Support metric
 | UJ-5 Contact journey in ar, en and fr (acknowledgement, 400/429/503/network keep the text and show WhatsApp, keyboard only, RTL, axe light and dark, 320px) | `cd web && npx playwright test e2e/support-contact.spec.ts --project=chromium` | verified locally |
 | Both slots running Contact and the timers during a `capacity_check` run, preview and lock budgets kept | `python manage.py capacity_check` on the host with both slots up | host: unverified |
 | Each `support-drill` condition (backlog, rejections, unavailable, cleanup) received through the operator route | `monitor.sh support-drill start <condition>` on the host, firing and resolved emails kept | host: unverified |
-| Inbound MX and Brevo webhook routing for `SUPPORT_REPLY_DOMAIN` | A real reply to a real acknowledgement appears on its Ticket | host: unverified |
+| Inbound MX and Brevo webhook routing for `SUPPORT_REPLY_DOMAIN` | A real reply to a real acknowledgement appears on its Ticket. 2026-12-05 on production (`22454729`, slot blue): a reply to Ticket 1's acknowledgement, sent to `t-…@reply.mawareeth.com` (MX `inbound1/2.sendinblue.com`), was received by Brevo at 02:23:30Z (inbound event `58846c2c`). Brevo then called webhook `2722664` (type `inbound`, `inboundEmailProcessed`) and got a 200 at 02:23:56Z, and the app logged `support inbound outcome=stored reason=ok ticket=1`. The owner saw the reply on the Ticket in `/admin/` | verified on host |
 | Restore rehearsal with replay and `restore_check` (`unreplayed=0 sequence_ok=1`) | Manual restore runbook steps 9 and 10 on a rehearsal volume | host: unverified |
 | Pending mail resumes through the outbox after SMTP recovers | Break and restore the Brevo key on the host, watch `mawareeth-support-outbox.timer` | host: unverified |
 
@@ -44,6 +44,11 @@ names are configuration choices documented in `deploy/README.md` (Support metric
 - **UJ-5 behaviour change.** Contact now offers the WhatsApp link after a 400 (invalid or rejected) answer too, as the
   Story 13.6 acceptance criteria require; before, it showed the link only for rate limits, network and server failures.
   No text changed.
+- **Inbound setup pitfalls (2026-12-05).** Brevo's web UI creates only transactional/marketing webhooks; an inbound
+  parsing webhook is created through the API (`POST /v3/webhooks` with `type: inbound`, `events: [inboundEmailProcessed]`,
+  `domain`) and is not listed in the UI. A transactional webhook pointed at the inbound URL sends flat event payloads,
+  which the app rejects with 400. The URL must keep its trailing slash, or the app answers 404. Until an inbound webhook
+  existed, Brevo bounced replies as "Address not found".
 - **Local tooling.** `promtool` is not installed on the development machine; the rule tests were run through the
   `prom/prometheus` Docker image. CI installs `promtool` and `amtool` (see `deploy/README.md`).
 

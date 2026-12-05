@@ -14,7 +14,8 @@ const TOPIC_LABELS = {
   fr: ["Question sur mon résultat", "Accès à l'API", "Autre chose"],
 } as const;
 const CODES = ["question_about_result", "api_access", "something_else"] as const;
-const NUMBER = "966553829334";
+// The build has no default number; CI and the README build the export with WHATSAPP_NUMBER=+15555550100.
+const NUMBER = "15555550100";
 const EMAIL = "visitor@example.org";
 const TYPED = "My sister inherits less than I expected.";
 

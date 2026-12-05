@@ -42,8 +42,10 @@ class TicketMessage(models.Model):
     REPLY = 'reply'
     VISITOR_EMAIL = 'visitor_email'
     NOTICE = 'notice'
+    STAFF_NOTICE = 'staff_notice'
     KINDS = [(VISITOR, 'visitor'), (ACKNOWLEDGEMENT, 'acknowledgement'), (REPLY, 'reply'),
-             (VISITOR_EMAIL, 'visitor_email'), (NOTICE, 'notice')]
+             (VISITOR_EMAIL, 'visitor_email'), (NOTICE, 'notice'),
+             (STAFF_NOTICE, 'staff_notice')]
 
     ticket = models.ForeignKey(Ticket, on_delete=models.CASCADE, related_name='messages')
     kind = models.CharField(max_length=16, choices=KINDS)

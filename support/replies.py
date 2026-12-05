@@ -16,7 +16,7 @@ def queue_message(ticket, text, kind, stored_text=None):
     # Serialise concurrent outbound queuing for this Ticket so each message threads onto the previous one.
     Ticket.objects.select_for_update().filter(pk=ticket.pk).exists()
     earlier = list(Outbox.objects.filter(ticket_message__ticket=ticket).select_related('ticket_message')
-                   .order_by('created_at', 'pk'))
+                   .exclude(ticket_message__kind=TicketMessage.STAFF_NOTICE).order_by('created_at', 'pk'))
     acknowledgement = next((r for r in earlier if r.ticket_message.kind == TicketMessage.ACKNOWLEDGEMENT), None)
     subject = acknowledgement.subject if acknowledgement is not None else _compose(ticket, ticket.locale)[0]
     ids = [r.message_id for r in earlier]
@@ -27,6 +27,26 @@ def queue_message(ticket, text, kind, stored_text=None):
         subject=('Re: ' + subject)[:200], body=text, message_id=make_msgid(domain=settings.SUPPORT_REPLY_DOMAIN),
         in_reply_to=ids[-1] if ids else '', references=' '.join(ids))
     transaction.on_commit(lambda: outbox.deliver(row.pk))
+    return row
+
+
+STAFF_EVENTS = {'new': 'New Ticket', 'reply': 'Visitor reply', 'reply_reopened': 'Visitor reply (Ticket reopened)'}
+
+
+def queue_staff_notice(ticket, event, admin_url):
+    """A content-free, English-only email to staff. Never threaded, never sent to the visitor's reply address."""
+    Ticket.objects.select_for_update().filter(pk=ticket.pk).exists()
+    subject = 'Mawareeth support: ' + (
+        f'new Ticket {ticket.number}' if event == 'new' else f'visitor reply on Ticket {ticket.number}')
+    body = (f'{STAFF_EVENTS[event]}: Ticket {ticket.number}\n'
+            f'Topic: {ticket.topic}\n'
+            f'Admin: {admin_url}\n\n'
+            'Do not reply; answer in the admin.')
+    message = TicketMessage.objects.create(ticket=ticket, kind=TicketMessage.STAFF_NOTICE, body=body)
+    row = Outbox.objects.create(
+        ticket_message=message, to=settings.SUPPORT_STAFF_EMAIL, reply_to=settings.DEFAULT_FROM_EMAIL,
+        subject=subject, body=body, message_id=make_msgid(domain=settings.SUPPORT_REPLY_DOMAIN))
+    # No on_commit deliver: the outbox timer sends it, so no request pays for a second SMTP send.
     return row
 
 

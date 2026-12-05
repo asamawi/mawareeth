@@ -47,6 +47,19 @@ jobs:
           bash deploy/version.sh check-tag "$version" "$COMMIT_SHA"
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
+      # The support WhatsApp number is baked into the web export, and the code has no default. Refuse to
+      # publish a release whose Contact page and footer would silently lose the WhatsApp links.
+      - name: Check the WhatsApp number
+        shell: bash
+        env:
+          WHATSAPP_NUMBER: ${{ vars.WHATSAPP_NUMBER }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$WHATSAPP_NUMBER" =~ ^\+?[0-9]{8,15}$ ]]; then
+            echo "::error::set the WHATSAPP_NUMBER repository variable (Settings > Secrets and variables > Actions > Variables) to the support number, e.g. +966500000000"
+            exit 1
+          fi
+
       - name: Derive immutable image identity
         id: image
         shell: bash
@@ -77,6 +90,7 @@ jobs:
             org.opencontainers.image.revision=${{ github.event.workflow_run.head_sha }}
           build-args: |
             APP_VERSION=${{ steps.version.outputs.version }}
+            WHATSAPP_NUMBER=${{ vars.WHATSAPP_NUMBER }}
             RELEASE_VERSION=${{ github.event.workflow_run.head_sha }}
             RELEASE_COMMIT_SHA=${{ github.event.workflow_run.head_sha }}
 
