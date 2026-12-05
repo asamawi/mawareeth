@@ -511,7 +511,7 @@ action_items:
     action: "Remove the built-in default WhatsApp number from web/next.config so only
       deployment configuration sets WHATSAPP_NUMBER, as 13.2 AC6 requires (F-6)"
     owner: "dev, then Ahmad sets the deployment value"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-13-retro-2026-12-04.md"
   - id: "epic-13-retro-item-46-keep-one-contact-idempotency-key-per-for"
     epic: 13
