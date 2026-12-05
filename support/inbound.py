@@ -16,6 +16,7 @@ from email.utils import parseaddr
 from django.conf import settings
 from django.core.exceptions import SuspiciousOperation
 from django.db import IntegrityError, transaction
+from django.urls import reverse
 from django.utils.html import strip_tags
 from rest_framework.exceptions import MethodNotAllowed
 from rest_framework.permissions import AllowAny
@@ -24,7 +25,7 @@ from rest_framework.response import Response
 from api.views import ApiView
 from support import signals
 from support.models import Ticket, TicketMessage
-from support.replies import queue_attachment_notice
+from support.replies import queue_attachment_notice, queue_staff_notice
 from support.views import UNAVAILABLE_RETRY_SECONDS, _TooLarge, _UnparsedBody
 
 logger = logging.getLogger('mawareeth.support')
@@ -119,7 +120,7 @@ def parse_item(item, domain):
     return token, key, extract_body(item), isinstance(attachments, list) and bool(attachments)
 
 
-def store_item(token, key, body, has_attachments):
+def store_item(token, key, body, has_attachments, admin_url):
     """Store one parsed item atomically. Returns (outcome, reason, ticket number or None)."""
     with transaction.atomic():
         ticket = Ticket.objects.select_for_update().filter(reply_token=token).first()
@@ -131,10 +132,13 @@ def store_item(token, key, body, has_attachments):
                     ticket=ticket, kind=TicketMessage.VISITOR_EMAIL, body=body, inbound_key=key)
         except IntegrityError:
             return DUPLICATE, 'duplicate', ticket.number
-        if ticket.state == Ticket.CLOSED:
+        reopened = ticket.state == Ticket.CLOSED
+        if reopened:
             Ticket.objects.filter(pk=ticket.pk).update(state=Ticket.OPEN, closed_at=None)
         if has_attachments:
             queue_attachment_notice(ticket)
+        queue_staff_notice(ticket, 'reply_reopened' if reopened else 'reply',
+                           admin_url(ticket.number))
         return STORED, 'ok', ticket.number
 
 
@@ -221,7 +225,8 @@ class InboundEmailView(ApiView):
             except Rejected as dropped:
                 _log(REJECTED, dropped.reason, None)
                 continue
-            outcome, reason, number = store_item(*parsed)
+            outcome, reason, number = store_item(*parsed, admin_url=lambda number: request.build_absolute_uri(
+                reverse('admin:support_ticket_change', args=[number])))
             _log(outcome, reason, number)
         signals.record('inbound', 'accepted')
         return Response({})

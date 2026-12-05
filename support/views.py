@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone as dt_timezone
 from django.conf import settings
 from django.db import DatabaseError, IntegrityError, transaction
 from django.core.mail import make_msgid
+from django.urls import reverse
 from django.utils import translation
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext as _
@@ -171,6 +172,9 @@ class TicketCreateView(ApiView):
                     reply_to=f't-{ticket.reply_token}@{settings.SUPPORT_REPLY_DOMAIN}',
                     subject=subject, body=body, message_id=make_msgid(domain=settings.SUPPORT_REPLY_DOMAIN))
                 transaction.on_commit(lambda: outbox.deliver(row.pk))
+                from support.replies import queue_staff_notice  # late import: replies imports views
+                queue_staff_notice(ticket, 'new', request.build_absolute_uri(
+                    reverse('admin:support_ticket_change', args=[ticket.number])))
         except IntegrityError:
             # A concurrent request with the same key committed first: answer with its Ticket.
             winner = Ticket.objects.filter(idempotency_key=cleaned['idempotency_key']).first()

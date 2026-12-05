@@ -408,6 +408,8 @@ def _inbound_secrets(raw):
 
 SUPPORT_INBOUND_SECRETS = _inbound_secrets(config('SUPPORT_INBOUND_SECRETS', default=''))
 SUPPORT_CONTACT_PER_IP_PER_HOUR = 5
+# Content-free email to staff for each new Ticket and stored visitor reply (a plain constant, no env lookup).
+SUPPORT_STAFF_EMAIL = 'support@mawareeth.com'
 SUPPORT_CONTACT_MIN_SECONDS = 3
 SUPPORT_MESSAGE_MAX_CHARS = 5000
 # Retention and deletion (Story 13.5). Documented in deploy/README.md, "Support data retention and deletion".

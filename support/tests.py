@@ -10,11 +10,12 @@ from io import StringIO
 from pathlib import Path
 from smtplib import SMTPException
 from unittest import mock
+from urllib.parse import urlparse
 
 from django.conf import settings
 from django.core import mail
 from django.core.management import CommandError, call_command
-from django.db import OperationalError, connection
+from django.db import OperationalError, connection, transaction
 from django.test import SimpleTestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 from rest_framework.parsers import JSONParser
@@ -94,13 +95,13 @@ class SubmissionTests(SupportCase):
         self.assertEqual(response.status_code, 201)
         ticket = Ticket.objects.get()
         self.assertEqual(response.json(), {'ticket': {'number': ticket.number}, 'email': 'sent'})
-        self.assertEqual(sent_in_transaction, [False])
+        self.assertEqual(sent_in_transaction, [False])  # the staff notice waits for the timer
         self.assertEqual(Ticket.objects.get().state, 'open')
         self.assertEqual(re.fullmatch(r'[0-9a-f]{32}', ticket.reply_token) is not None, True)
         kinds = list(TicketMessage.objects.order_by('pk').values_list('kind', flat=True))
-        self.assertEqual(kinds, ['visitor', 'acknowledgement'])
+        self.assertEqual(kinds, ['visitor', 'acknowledgement', 'staff_notice'])
         self.assertEqual(TicketMessage.objects.get(kind='visitor').body, MESSAGE)
-        row = Outbox.objects.get()
+        row = Outbox.objects.get(ticket_message__kind='acknowledgement')
         self.assertEqual((row.status, row.attempts), ('sent', 1))
         self.assertIsNotNone(row.sent_at)
         self.assertIsNone(ticket.first_reply_at)
@@ -140,16 +141,19 @@ class SubmissionTests(SupportCase):
         ticket = Ticket.objects.get()
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.json(), {'ticket': {'number': ticket.number}, 'email': 'pending'})
-        row = Outbox.objects.get()
+        self.assertEqual(Outbox.objects.count(), 2)
+        staff = Outbox.objects.get(ticket_message__kind='staff_notice')
+        self.assertEqual((staff.status, staff.attempts), ('pending', 0))
+        row = Outbox.objects.exclude(ticket_message__kind='staff_notice').get()
         self.assertEqual((row.status, row.attempts, row.last_error), ('pending', 1, 'SMTPException'))
         self.assertGreater(row.next_attempt_at, timezone.now() + timedelta(seconds=30))
         self.assertLess(row.next_attempt_at, timezone.now() + timedelta(seconds=90))
-        self.assertEqual(outbox.process(), {'sent': 0, 'retry': 0, 'failed': 0, 'skipped': 0})
+        self.assertEqual(outbox.process(), {'sent': 1, 'retry': 0, 'failed': 0, 'skipped': 0})  # the staff notice
         Outbox.objects.update(next_attempt_at=timezone.now() - timedelta(seconds=1))
         self.assertEqual(outbox.process()['sent'], 1)
         row.refresh_from_db()
         self.assertEqual((row.status, row.attempts), ('sent', 2))
-        self.assertEqual(mail.outbox[0].extra_headers['Message-ID'], seen[0])
+        self.assertEqual(mail.outbox[-1].extra_headers['Message-ID'], seen[0])
         self.assertIsNone(Ticket.objects.get().first_reply_at)
 
     def test_a_rollback_sends_nothing(self):
@@ -166,7 +170,7 @@ class SubmissionTests(SupportCase):
         self.assertEqual((first.status_code, second.status_code), (201, 200))
         self.assertEqual(first.json()['ticket'], second.json()['ticket'])
         self.assertEqual(Ticket.objects.count(), 1)
-        self.assertEqual(Outbox.objects.count(), 1)
+        self.assertEqual(Outbox.objects.count(), 2)  # acknowledgement and one staff notice, none for the replay
         self.assertEqual(RateWindow.objects.get().count, 1)
 
     def test_the_replay_envelope_matches_the_first_answer(self):
@@ -211,7 +215,7 @@ class SubmissionTests(SupportCase):
             response = self.post(data)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(Ticket.objects.count(), 1)
-        self.assertEqual(Outbox.objects.count(), 1)
+        self.assertEqual(Outbox.objects.count(), 2)
 
     def test_a_failing_replay_lookup_fails_closed(self):
         data = self.payload()
@@ -861,7 +865,7 @@ class InboundTests(SupportCase):
         message = self.stored().get()
         self.assertEqual((message.ticket_id, message.body), (self.ticket.pk, 'Thanks, this helps.'))
         self.assertEqual(len(message.inbound_key), 64)
-        self.assertEqual(len(mail.outbox), 0)
+        self.assertEqual(len(mail.outbox), 0)  # the staff notice waits for the timer
 
     def test_body_falls_back_to_text_then_html_and_is_truncated(self):
         self.send(self.item(ExtractedMarkdownMessage='  ', RawTextBody='plain words'))
@@ -1132,7 +1136,7 @@ class InboundThreadTests(SupportCase):
         owner = get_user_model().objects.create_superuser('owner', 'o@example.com', 'pw')
         self.assertEqual(self.post().status_code, 201)
         ticket = Ticket.objects.get()
-        ack = Outbox.objects.get()
+        ack = Outbox.objects.get(ticket_message__kind='acknowledgement')
         http = self.client_class()
         http.force_login(owner)
         from django.urls import reverse
@@ -1157,13 +1161,232 @@ class InboundThreadTests(SupportCase):
         self.assertIn('visitor_email', page)
         self.assertEqual(reply('Second answer.').status_code, 302)
         self.assertEqual(list(ticket.messages.order_by('pk').values_list('kind', flat=True)),
-                         ['visitor', 'acknowledgement', 'reply', 'visitor_email', 'reply'])
+                         ['visitor', 'acknowledgement', 'staff_notice', 'reply', 'visitor_email', 'staff_notice', 'reply'])
         self.assertEqual(ticket.messages.filter(kind='visitor_email').get().body, 'My follow-up.')
         self.assertEqual(len(mail.outbox), 3)
         second = mail.outbox[2]
         self.assertTrue(second.subject.startswith('Re: '))
         self.assertEqual(second.extra_headers['In-Reply-To'], first.message_id)
         self.assertEqual(second.extra_headers['References'], f'{ack.message_id} {first.message_id}')
+
+
+@override_settings(SUPPORT_INBOUND_SECRETS=(INBOUND_SECRET,), SUPPORT_CONTACT_MIN_SECONDS=0)
+class StaffNoticeTests(SupportCase):
+    """Epic 13 follow-up: one content-free staff email per new Ticket and stored visitor reply."""
+
+    def setUp(self):
+        super().setUp()
+        self.ticket = self.make_ticket()
+
+    make_ticket = InboundTests.make_ticket
+    address = InboundTests.address
+    item = InboundTests.item
+    send = InboundTests.send
+
+    def staff_rows(self):
+        return Outbox.objects.filter(ticket_message__kind='staff_notice')
+
+    def admin_url(self, row):
+        match = re.search(r'^Admin: (\S+)$', row.body, re.M)
+        self.assertIsNotNone(match)
+        return match.group(1)
+
+    def assertContentFree(self, row, ticket):
+        text = row.subject + row.body
+        for secret in (MESSAGE, EMAIL, CASE_LINK, ticket.reply_token, 'Thanks, this helps.', 'zebra'):
+            self.assertNotIn(secret, text)
+        self.assertEqual(row.ticket_message.body, row.body)
+        self.assertEqual((row.to, row.reply_to), (settings.SUPPORT_STAFF_EMAIL, settings.DEFAULT_FROM_EMAIL))
+        self.assertEqual((row.in_reply_to, row.references), ('', ''))
+        self.assertRegex(self.admin_url(row), rf'^https://testserver/([a-z-]+/)?admin/support/ticket/{ticket.number}/change/$')
+
+    def assertStaffMail(self, message, ticket, subject, first_line):
+        """The delivered staff email, exactly."""
+        url = re.search(r'^Admin: (\S+)$', message.body, re.M).group(1)
+        self.assertEqual(message.to, [settings.SUPPORT_STAFF_EMAIL])
+        self.assertEqual(message.reply_to, [settings.DEFAULT_FROM_EMAIL])
+        self.assertEqual(message.subject, subject)
+        self.assertEqual(message.body, f'{first_line}\nTopic: {ticket.topic}\nAdmin: {url}\n\n'
+                                       'Do not reply; answer in the admin.')
+        self.assertEqual(message.from_email, settings.DEFAULT_FROM_EMAIL)
+        self.assertNotIn('In-Reply-To', message.extra_headers)
+        self.assertNotIn('References', message.extra_headers)
+        self.assertIn('Message-ID', message.extra_headers)
+
+    def contact(self, data=None):
+        return self.post(data)
+
+    def test_new_ticket_queues_one_pending_content_free_staff_row_and_sends_nothing_itself(self):
+        Ticket.objects.all().delete()
+        response = self.contact()
+        self.assertEqual(response.status_code, 201)
+        ticket = Ticket.objects.get()
+        self.assertEqual(response.json(), {'ticket': {'number': ticket.number}, 'email': 'sent'})
+        row = self.staff_rows().get()
+        self.assertContentFree(row, ticket)
+        self.assertEqual((row.status, row.attempts), ('pending', 0))
+        self.assertEqual([m.to for m in mail.outbox], [[EMAIL]])  # the request sent only the acknowledgement
+        self.assertEqual(outbox.process()['sent'], 1)
+        self.assertEqual(len(mail.outbox), 2)
+        self.assertStaffMail(mail.outbox[1], ticket, f'Mawareeth support: new Ticket {ticket.number}',
+                             f'New Ticket: Ticket {ticket.number}')
+        self.assertNotIn('t-', mail.outbox[1].reply_to[0])
+
+    def test_contact_replay_queues_no_staff_row(self):
+        Ticket.objects.all().delete()
+        data = self.payload()
+        self.post(data)
+        self.assertEqual(self.post(data).status_code, 200)
+        self.assertEqual(self.staff_rows().count(), 1)
+
+    def test_smtp_down_leaves_both_rows_pending_and_the_answer_unchanged(self):
+        Ticket.objects.all().delete()
+        with mock.patch.object(mail.EmailMessage, 'send', side_effect=SMTPException):
+            response = self.contact()
+        ticket = Ticket.objects.get()
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json(), {'ticket': {'number': ticket.number}, 'email': 'pending'})
+        self.assertEqual(list(Outbox.objects.values_list('status', flat=True)), ['pending', 'pending'])
+        self.assertEqual(self.staff_rows().count(), 1)
+        self.assertEqual(self.staff_rows().get().attempts, 0)
+
+    def test_stored_visitor_reply_queues_one_pending_staff_row_and_sends_nothing_itself(self):
+        self.assertEqual(self.send(self.item()).status_code, 200)
+        self.assertEqual(len(mail.outbox), 0)
+        row = self.staff_rows().get()
+        self.assertEqual((row.status, row.attempts), ('pending', 0))
+        self.assertContentFree(row, self.ticket)
+        self.assertEqual(outbox.process()['sent'], 1)
+        self.assertStaffMail(mail.outbox[0], self.ticket, f'Mawareeth support: visitor reply on Ticket {self.ticket.number}',
+                             f'Visitor reply: Ticket {self.ticket.number}')
+
+    def test_reply_that_reopens_says_so(self):
+        Ticket.objects.filter(pk=self.ticket.pk).update(state='closed', closed_at=timezone.now())
+        self.send(self.item())
+        self.assertEqual(Ticket.objects.get(pk=self.ticket.pk).state, 'open')
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertEqual(outbox.process()['sent'], 1)
+        self.assertStaffMail(mail.outbox[0], self.ticket, f'Mawareeth support: visitor reply on Ticket {self.ticket.number}',
+                             f'Visitor reply (Ticket reopened): Ticket {self.ticket.number}')
+        from urllib.parse import urlsplit
+        from django.urls import resolve
+        url = self.admin_url(self.staff_rows().get())
+        path = urlsplit(url).path
+        match = resolve(path)
+        self.assertEqual(match.url_name, 'support_ticket_change')
+        self.assertEqual(match.kwargs['object_id'], str(self.ticket.number))
+
+    def test_duplicate_and_rejected_items_queue_nothing(self):
+        item = self.item()
+        self.send(item)
+        self.send(item, self.item(Recipients=['nobody@example.org']))
+        self.assertEqual(self.staff_rows().count(), 1)
+
+    def test_attachments_queue_the_visitor_notice_and_one_staff_row(self):
+        self.send(self.item(Attachments=[{'Name': 'a.pdf', 'DownloadToken': 'tok'}]))
+        self.assertEqual(TicketMessage.objects.filter(kind='notice').count(), 1)
+        self.assertEqual(self.staff_rows().count(), 1)
+        self.assertEqual([m.to for m in mail.outbox], [[EMAIL]])
+
+    def test_owner_reply_after_a_staff_row_threads_only_onto_the_visitor_conversation(self):
+        from support.replies import queue_reply
+        ack = Outbox.objects.get(ticket_message__kind='acknowledgement')
+        self.send(self.item())
+        staff = self.staff_rows().get()
+        self.assertEqual(outbox.process()['sent'], 1)
+        self.assertIsNone(Ticket.objects.get(pk=self.ticket.pk).first_reply_at)
+        with transaction.atomic():
+            row = queue_reply(self.ticket, 'Our answer.')
+        self.assertEqual((row.in_reply_to, row.references), (ack.message_id, ack.message_id))
+        self.assertNotIn(staff.message_id, row.references)
+        self.assertEqual(row.subject, f'Re: {ack.subject}')
+        row.refresh_from_db()
+        self.assertEqual(row.status, 'sent')
+        self.assertIsNotNone(Ticket.objects.get(pk=self.ticket.pk).first_reply_at)
+
+    def test_staff_rows_go_with_the_ticket(self):
+        self.send(self.item())
+        self.ticket.delete()
+        self.assertEqual(self.staff_rows().count(), 0)
+
+    def failing_staff_insert(self):
+        real = Outbox.objects.create
+
+        def create(**fields):
+            if fields.get('to') == settings.SUPPORT_STAFF_EMAIL:
+                raise RuntimeError('staff insert failed')
+            return real(**fields)
+
+        return mock.patch.object(Outbox.objects, 'create', create)
+
+    def test_a_failing_staff_insert_rolls_contact_back_and_a_retry_stores_one_row(self):
+        Ticket.objects.all().delete()
+        data = self.payload()
+        with self.failing_staff_insert():
+            with self.assertRaises(RuntimeError):
+                self.post(data)
+        self.assertNothingCreated()
+        self.assertEqual(mail.outbox, [])
+        self.assertEqual(self.post(data).status_code, 201)
+        self.assertEqual(self.staff_rows().count(), 1)
+        self.assertEqual(Ticket.objects.count(), 1)
+
+    def test_a_failing_staff_insert_rolls_the_inbound_item_back_and_a_retry_stores_one_row(self):
+        Ticket.objects.filter(pk=self.ticket.pk).update(state='closed', closed_at=timezone.now())
+        item = self.item()
+        with self.failing_staff_insert():
+            self.assertEqual(self.send(item).status_code, 503)
+        self.assertEqual(TicketMessage.objects.filter(kind='visitor_email').count(), 0)
+        self.assertEqual(self.staff_rows().count(), 0)
+        self.assertEqual(Ticket.objects.get(pk=self.ticket.pk).state, 'closed')
+        self.assertEqual(self.send(item).status_code, 200)
+        self.assertEqual(TicketMessage.objects.filter(kind='visitor_email').count(), 1)
+        self.assertEqual(self.staff_rows().count(), 1)
+        self.assertEqual(Ticket.objects.get(pk=self.ticket.pk).state, 'open')
+
+    def test_a_failing_staff_send_does_not_change_the_contact_email_status(self):
+        Ticket.objects.all().delete()
+        data = self.payload()
+        first = self.post(data)
+        real_send = mail.EmailMessage.send
+
+        def staff_down(message, *args, **kwargs):
+            if message.to == [settings.SUPPORT_STAFF_EMAIL]:
+                raise SMTPException('staff mailbox down')
+            return real_send(message, *args, **kwargs)
+
+        with mock.patch.object(mail.EmailMessage, 'send', staff_down):
+            self.assertEqual(outbox.process()['retry'], 1)
+        self.assertEqual(self.staff_rows().get().status, 'pending')
+        replay = self.post(data)
+        self.assertEqual((first.status_code, replay.status_code), (201, 200))
+        self.assertEqual((first.json()['email'], replay.json()['email']), ('sent', 'sent'))
+
+    def test_the_emailed_admin_link_opens_that_tickets_change_page(self):
+        from django.contrib.auth import get_user_model
+        from urllib.parse import urlparse
+        owner = get_user_model().objects.create_superuser('owner', 'o@example.com', 'pw')
+        self.send(self.item())
+        url = self.admin_url(self.staff_rows().get())
+        self.assertTrue(url.startswith('https://testserver/'))
+        http = self.client_class()
+        http.force_login(owner)
+        response = http.get(urlparse(url).path, secure=True, follow=True)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['original'].pk, self.ticket.pk)
+
+    def test_the_timer_command_sends_the_staff_notice(self):
+        import io
+        from django.core.management import call_command
+        Ticket.objects.all().delete()
+        self.contact()
+        ticket = Ticket.objects.get()
+        self.assertEqual(len(mail.outbox), 1)  # only the visitor acknowledgement sent in-request
+        call_command('send_support_outbox', stdout=io.StringIO())
+        staff_emails = [m for m in mail.outbox if m.to == [settings.SUPPORT_STAFF_EMAIL]]
+        self.assertEqual(len(staff_emails), 1)
+        row = Outbox.objects.get(ticket_message__kind=TicketMessage.STAFF_NOTICE)
+        self.assertEqual(row.status, Outbox.SENT)
 
 
 DELETION_CONFIRM_URL = '/api/v1/support/deletion/confirm/'
@@ -1225,7 +1448,7 @@ class DeletionTests(DeletionBase):
         token = ticket.reply_token
         deletion.delete_ticket(ticket.pk, 'request')
         from support.inbound import store_item
-        self.assertEqual(store_item(token, 'k' * 64, 'hello', False), ('rejected', 'unknown_recipient', None))
+        self.assertEqual(store_item(token, 'k' * 64, 'hello', False, lambda number: ''), ('rejected', 'unknown_recipient', None))
         self.assertEqual(Ticket.objects.count(), 0)
 
     def test_in_flight_send_of_a_deleted_ticket_is_skipped(self):
@@ -1881,12 +2104,16 @@ class SupportAcceptanceTests(SupportCase):
             thread.join(30)
         self.assertEqual(errors, [])
         self.assertEqual(response.status_code, 201)
-        ids = [message.extra_headers['Message-ID'] for message in mail.outbox]
+        # A runner may or may not have picked up the Contact's staff notice by now: count visitor mail only.
+        ids = [m.extra_headers['Message-ID'] for m in mail.outbox if m.to == [EMAIL]]
         self.assertEqual(len(ids), 7)
         self.assertEqual(len(set(ids)), 7)
-        self.assertEqual(Outbox.objects.filter(status='sent', attempts=1).count(), 7)
-        self.assertEqual({row.message_id for row in rows} | {Outbox.objects.exclude(pk__in=[r.pk for r in rows]).get().message_id},
+        visitor_rows = Outbox.objects.exclude(ticket_message__kind='staff_notice')
+        self.assertEqual(visitor_rows.filter(status='sent', attempts=1).count(), 7)
+        self.assertEqual({row.message_id for row in rows} | {r.message_id for r in visitor_rows.exclude(pk__in=[r.pk for r in rows])},
                          set(ids))
+        all_ids = [m.extra_headers['Message-ID'] for m in mail.outbox]
+        self.assertEqual(len(all_ids), len(set(all_ids)))
 
     def test_an_admission_store_failure_is_a_503_and_creates_nothing(self):
         with mock.patch('metrics.admission.connection') as broken:
@@ -1907,6 +2134,7 @@ class SupportAcceptanceTests(SupportCase):
         from django.db import transaction
         from support.replies import queue_reply
         self.assertEqual(self.post().status_code, 201)
+        self.assertEqual(outbox.process()['sent'], 1)  # the staff notice, sent by the timer
         ticket = Ticket.objects.get()
         self.assertIsNone(ticket.first_reply_at)
         with mock.patch.object(mail.EmailMessage, 'send', side_effect=SMTPException):
