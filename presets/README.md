@@ -1,0 +1,25 @@
+# Country presets
+
+Layout: `presets/<iso2>/<YYYY-MM-DD>.toml` is one immutable version (path id and date must match the file's `id` and
+`version`). Beside it, `<YYYY-MM-DD>.checklist.toml` is the owner's go-live checklist, which is editable.
+`presets/testing/<iso2>/` holds unchecked fixtures that only load when `PRESETS_ALLOW_UNCHECKED=true` (never in production).
+
+Version files hold rule data only, with no display text. An absent `reviewed_by` / `reviewed_on` means null, which is Beta.
+
+## Going live
+
+A version is listed and runnable only when its checklist has `registered = true` and every gate check passes:
+
+- every rule and setting key is cited, by statute or by `gap_school` equal to `default_school`;
+- each such key, and each required topic (`unborn_child`, `simultaneous_deaths`, `killer_bar`, `apostate_bar`,
+  `difference_of_religion`, `no_heir_outcome`), has a `[[checks]]` entry with `evidence = "official"`,
+  `checked_by = "owner"`, a `checked_on` date, and outcome `approved` (or `gap_fallback` for gap citations);
+- every `[[blockers]]` entry is `closed` with `source`, `resolved_on` and a `citation` key that has a statute citation.
+
+A registered version that fails a check shows up in `registry.problems` and fails the repo test. Owner checks never
+remove Beta; a qualified reviewer's `reviewed_by` and `reviewed_on` (set together) do.
+
+## Immutability
+
+A merged version file is never edited or deleted, except for the paired `reviewed_by` / `reviewed_on` change. A number or
+citation fix is a new version. CI runs `scripts/check_preset_immutability.py <base-ref>`.

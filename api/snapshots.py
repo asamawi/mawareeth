@@ -3,6 +3,8 @@ from decimal import Decimal
 
 from engine.contracts import (ContractError, basis_for_snapshot, dump_basis, dump_family,
                               parse_family, resolve_basis)
+from engine.contracts.basis import CountryBasis
+from presets.registry import basis_presets
 
 READ_VERSIONS = (1, 2)
 WRITE_VERSION = 2
@@ -53,7 +55,7 @@ def lossless_v1(snapshot):
     from api import anonymous_case
     from presentation.money import PresentationError
     try:
-        resolved = basis_for_snapshot(snapshot, {})
+        resolved = basis_for_snapshot(snapshot, basis_presets())
         original = {**snapshot, 'madhab': resolved.school}
         exported = anonymous_case.export_snapshot(decode(1, snapshot, 'snapshot', '', backfill=False))
         canonical = lambda value: json.dumps(value, sort_keys=True, separators=(',', ':'))
@@ -86,11 +88,18 @@ def session_version(stored):
     return stored.get('schema_version', 1)
 
 
+def _refuse_country(resolved):
+    """Sessions cannot hold a Country Basis yet (story 14.6): never reduce a pin to its School."""
+    if isinstance(resolved.basis, CountryBasis):
+        raise SnapshotError('unsupported_content', 'A Country basis cannot be represented in this snapshot yet.')
+
+
 def encode_v2(snapshot_v1):
     from api import anonymous_case
     from calc.adapters import family_from_session
 
-    resolved = basis_for_snapshot(snapshot_v1, {})
+    resolved = basis_for_snapshot(snapshot_v1, basis_presets())
+    _refuse_country(resolved)
     case = anonymous_case.read_snapshot(snapshot_v1, 'snapshot', '', decorate=False, backfill=False)
     family_case = {**case, 'deceased': case['deceased'] or {'estate': None}}
     family, _ = family_from_session(family_case)
@@ -108,9 +117,10 @@ def decode(version, snapshot, case_id, started_at, decorate=True, backfill=True)
         raise SnapshotError('invalid_snapshot', 'Expected a snapshot object.')
     if version == 1:
         try:
-            resolved = basis_for_snapshot(snapshot, {})
+            resolved = basis_for_snapshot(snapshot, basis_presets())
         except ContractError as error:
             raise SnapshotError(error.code, str(error)) from error
+        _refuse_country(resolved)
         return anonymous_case.read_snapshot({**snapshot, 'madhab': resolved.school}, case_id, started_at,
                                             decorate=decorate, backfill=backfill)
     if set(snapshot) != {'deceased', 'family', 'basis'}:
@@ -124,9 +134,10 @@ def decode(version, snapshot, case_id, started_at, decorate=True, backfill=True)
     except ContractError as error:
         raise SnapshotError('invalid_snapshot', str(error)) from error
     try:
-        resolved = resolve_basis(snapshot['basis'], {})
+        resolved = resolve_basis(snapshot['basis'], basis_presets())
     except ContractError as error:
         raise SnapshotError(error.code, str(error)) from error
+    _refuse_country(resolved)
 
     def unsupported():
         raise SnapshotError('unsupported_content', 'Snapshot cannot be represented losslessly.')

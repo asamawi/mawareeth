@@ -222,6 +222,20 @@ class SnapshotTests(InterviewHelpers, TestCase):
     def lineage(self, name):
         return fixture(f'lineage-{name}', 2)
 
+    def test_an_eligible_country_pin_is_refused_never_reduced_to_a_school(self):
+        pin = {'kind': 'country', 'preset_id': 'xa', 'preset_version': '2026-01-01'}
+        with patch('api.snapshots.basis_presets', return_value={('xa', '2026-01-01'): 'hanbali'}):
+            v1 = {**fixture('estate', 1), 'basis': pin}
+            v2 = {**deepcopy(fixture('estate', 2)), 'basis': pin}
+            for call in (lambda: decode(1, v1, 'id', 'time'), lambda: decode(2, v2, 'id', 'time'),
+                         lambda: encode_v2(v1)):
+                with self.assertRaises(SnapshotError) as raised:
+                    call()
+                self.assertEqual(raised.exception.code, 'unsupported_content')
+        with self.assertRaises(SnapshotError) as raised:
+            decode(2, v2, 'id', 'time')
+        self.assertEqual(raised.exception.code, 'preset_unavailable')
+
     def test_a_read_numbers_every_group_from_one_in_stored_order(self):
         names = ('died-before', 'later-deaths')
         cases = [decode(2, self.lineage(name), 'id', 'time') for name in names]

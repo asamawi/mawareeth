@@ -6,13 +6,14 @@ from engine.contracts import parse_family, resolve_basis
 from engine.contracts.family import Currency
 from engine.kinship import RELATIONSHIP_GENDERS
 from presentation import minor_units
+from presets.registry import basis_presets
 
 from . import schools
 
 
 def basis_from_madhab(madhab):
     return resolve_basis({'kind': 'compare'} if madhab is None else
-                         {'kind': 'school', 'school': madhab}, {})
+                         {'kind': 'school', 'school': madhab}, basis_presets())
 
 
 def family_from_session(case, names=True):
