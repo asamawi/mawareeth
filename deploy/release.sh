@@ -10,6 +10,10 @@
 # Pass --allow-contract only for a deliberate contract release whose prior slot
 # no longer depends on what is changed.
 #
+# A normal (non-bootstrap) deploy refuses (exit 2) unless every timer that
+# `monitor.sh install` writes is active, so a release that adds a host timer
+# cannot ship while the host still lacks it.
+#
 # Pass --rotate-config only to move to a changed runtime configuration, after
 # runtime.sh prepare has published its snapshot. The candidate starts on the new
 # snapshot; the prior slot keeps running on its own until traffic moves.
@@ -393,6 +397,21 @@ require_volumes() {
   done
 }
 
+# The timers `monitor.sh install` writes. A release that adds one needs install
+# re-run on the host; refusing here turns a missed install into a loud failure
+# instead of mail that silently never sends (Epic 13 support outbox, 2026-12-05).
+host_timers=(mawareeth-monitor-collect.timer mawareeth-github-token-check.timer mawareeth-clear-sessions.timer mawareeth-support-outbox.timer)
+
+require_host_timers() {
+  local timer inactive=()
+  require_command systemctl
+  for timer in "${host_timers[@]}"; do
+    timeout "$command_timeout" systemctl is-active --quiet "$timer" 9>&- || inactive+=("$timer")
+  done
+  ((${#inactive[@]} == 0)) \
+    || fail_with 2 "host timers are not active: ${inactive[*]}; run sudo deploy/monitor.sh install from this checkout (deploy/README.md), then deploy again"
+}
+
 # select_slots chooses the idle candidate from the persisted route, or bootstrap
 # mode when no release has ever been recorded.
 select_slots() {
@@ -471,6 +490,7 @@ deploy() {
   validate_compose_model
   ensure_state_subdirs existing
   select_slots
+  [[ "$mode" != normal ]] || require_host_timers
   hash="$(snapshot_hash)" || die 'cannot hash the runtime configuration'
   if [[ "$mode" == normal && "$hash.snapshot.env" != "$prior_snapshot" ]]; then
     ((rotate_config == 1)) || fail_with 2 'runtime configuration differs from the active slot snapshot; rotate configuration separately'

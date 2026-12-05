@@ -207,7 +207,18 @@ groups:
           project: mawareeth
         annotations:
           summary: 'Mawareeth support outbox has not run successfully for over 30 minutes'
-          description: 'mawareeth-support-outbox.timer on {{ $labels.alias }} last ran send_support_outbox to completion more than 30 minutes ago (it runs every 5 minutes), so queued support emails are not being retried. The alert only fires while the series exists.'
+          description: 'mawareeth-support-outbox.timer on {{ $labels.alias }} last ran send_support_outbox to completion more than 30 minutes ago (it runs every 5 minutes), so queued support emails are not being retried.'
+          runbook: 'deploy/README.md#runbook-mawareethsupportoutboxstale'
+
+      - alert: MawareethSupportOutboxStale
+        expr: absent(mawareeth_support_outbox_last_success_timestamp_seconds{job="mawareeth-node"})
+        for: 30m
+        labels:
+          severity: warning
+          project: mawareeth
+        annotations:
+          summary: 'Mawareeth support outbox has never reported a successful run'
+          description: 'The support outbox last-success metric has been missing for 30 minutes: mawareeth-support-outbox.timer is not installed (monitor.sh install was not re-run) or has never completed a run, so staff notices and email retries are not being sent.'
           runbook: 'deploy/README.md#runbook-mawareethsupportoutboxstale'
 
       - alert: MawareethSupportOutboxBacklog

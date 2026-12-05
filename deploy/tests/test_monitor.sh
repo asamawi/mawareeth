@@ -1105,10 +1105,10 @@ for name in $all_rules; do
   [[ -n "$anchor" ]] || fail "$name has no runbook annotation"
   need "$root/deploy/README.md" "<a id=\"$anchor\"></a>"
 done
-[[ "$(grep -c '^ *- alert:' "$alerts")" == 28 ]] || fail 'expected exactly twenty-eight alert rules'
-[[ "$(grep -c '^ *project: mawareeth$' "$alerts")" == 28 ]] || fail 'every rule needs a project: mawareeth label'
-[[ "$(grep -c '^ *severity: ' "$alerts")" == 28 ]] || fail 'every rule needs a severity label'
-[[ "$(grep -c '^ *runbook: ' "$alerts")" == 28 ]] || fail 'every rule needs a runbook annotation'
+[[ "$(grep -c '^ *- alert:' "$alerts")" == 29 ]] || fail 'expected exactly twenty-nine alert rules'
+[[ "$(grep -c '^ *project: mawareeth$' "$alerts")" == 29 ]] || fail 'every rule needs a project: mawareeth label'
+[[ "$(grep -c '^ *severity: ' "$alerts")" == 29 ]] || fail 'every rule needs a severity label'
+[[ "$(grep -c '^ *runbook: ' "$alerts")" == 29 ]] || fail 'every rule needs a runbook annotation'
 [[ "$(grep -c '^ *- alert: MawareethOriginCertificateExpiring$' "$alerts")" == 2 ]] || fail 'the certificate alert needs a warning and a critical rule'
 # shellcheck disable=SC2013 # anchors are single words without spaces.
 for anchor in $(grep -o 'README.md#runbook-[a-z]*' "$alerts" | sort -u | cut -d# -f2); do
@@ -1154,7 +1154,7 @@ for text in 'up{job="mawareeth-node"} == 0 or absent(up{job="mawareeth-node"})' 
 # GitHub token, and collector/drill absent-only branches 5m (missing metrics
 # must wait for HostDown to inhibit them); memory and clock 10m. Backup,
 # restore, collector/drill thresholds, certificates, OOM, and Watchdog fire at once.
-[[ "$(grep -c '^ *for: ' "$alerts")" == 16 ]] || fail 'expected exactly sixteen for: delays'
+[[ "$(grep -c '^ *for: ' "$alerts")" == 17 ]] || fail 'expected exactly seventeen for: delays'
 [[ "$(grep -c '^ *for: 2m$' "$alerts")" == 2 ]] || fail 'HostDown and the read-only alert need for: 2m'
 [[ "$(grep -c '^ *for: 5m$' "$alerts")" == 11 ]] || fail 'expected eleven for: 5m delays'
 for name in MawareethCollectorStale MawareethDrillOverdue; do
@@ -1184,7 +1184,22 @@ sed -n '/alert: MawareethSupportOutboxBacklog$/,/labels:/p' "$alerts" | grep -q 
 for name in MawareethSupportWebhookRejections MawareethSupportUnavailable; do
   sed -n "/alert: $name\$/,/labels:/p" "$alerts" | grep -q 'for: 5m' || fail "$name needs for: 5m"
 done
-! grep -q 'absent(mawareeth_support' "$alerts" || fail 'the support stale alert must fire only while its series exists'
+# The outbox stale alert also fires when its series never appeared (the timer was
+# never installed), after 30 minutes; no other support series is checked for absence.
+awk '
+  /^ *- alert: / { selected = ($3 == "MawareethSupportOutboxStale"); absent = 0; delay = "" }
+  selected && /^ *expr: absent\(mawareeth_support_outbox_last_success_timestamp_seconds\{job="mawareeth-node"\}\)$/ { absent = 1 }
+  selected && /^ *for: / { delay = $2 }
+  selected && /^ *labels:/ {
+    count++
+    if (absent) { missing++; if (delay != "30m") bad = 1 }
+    else { threshold++; if (delay != "") bad = 1 }
+    selected = 0
+  }
+  END { exit (bad || count != 2 || missing != 1 || threshold != 1) }
+' "$alerts" || fail 'MawareethSupportOutboxStale needs an immediate threshold rule and an absent-only rule with for: 30m'
+[[ "$(grep -c 'absent(mawareeth_support' "$alerts")" == 1 ]] || fail 'only the outbox last-success series may be checked for absence'
+[[ "$(grep -c '^ *for: 30m$' "$alerts")" == 1 ]] || fail 'only the outbox absent rule needs for: 30m'
 [[ "$(grep -c '^ *for: 10m$' "$alerts")" == 3 ]] || fail 'the memory, clock and support backlog alerts need for: 10m'
 for name in MawareethOOMKill MawareethOriginCertificateExpiring MawareethWatchdog; do
   ! sed -n "/alert: $name\$/,/labels:/p" "$alerts" | grep -q 'for: ' || fail "$name must fire at once"
@@ -1260,6 +1275,7 @@ elif command -v promtool >/dev/null 2>&1; then
     printf "      - {series: 'node_systemd_unit_state{%s,%s}', values: '1x40'}\n" "$labels" "${unit/failed/active}"
     printf "      - {series: 'node_timex_sync_status{%s}', values: '1x40'}\n" "$labels"
     printf "      - {series: 'node_timex_offset_seconds{%s}', values: '0.002x40'}\n" "$labels"
+    printf "      - {series: 'mawareeth_support_outbox_last_success_timestamp_seconds{%s}', values: '0+60x40'}\n" "$labels"
     for collector in filesystem meminfo vmstat timex; do
       printf "      - {series: 'node_scrape_collector_success{%s,collector=\"%s\"}', values: '1x40'}\n" "$labels" "$collector"
     done
@@ -1482,7 +1498,7 @@ elif command -v promtool >/dev/null 2>&1; then
     printf '      - {eval_time: 4m, alertname: MawareethGithubTokenUnhealthy, exp_alerts: []}\n'
     printf '      - eval_time: 6m\n        alertname: MawareethGithubTokenUnhealthy\n        exp_alerts:\n          - exp_labels: {severity: warning, project: mawareeth, alertname: MawareethGithubTokenUnhealthy, job: mawareeth-node}\n'
     # Support outbox: failed rows fire after for: 5m (pending from 3m, firing at 8m); a last success
-    # older than 30 minutes fires at once, and nothing fires while the series is absent.
+    # older than 30 minutes fires at once.
     printf '  - interval: 1m\n    input_series:\n'
     printf "      - {series: 'mawareeth_support_outbox_failed{%s}', values: '0x2 2x14'}\n" "$labels"
     printf "      - {series: 'mawareeth_support_outbox_last_success_timestamp_seconds{%s}', values: '0x40'}\n" "$labels"
@@ -1492,6 +1508,13 @@ elif command -v promtool >/dev/null 2>&1; then
     printf '      - eval_time: 9m\n        alertname: MawareethSupportMailUndelivered\n        exp_alerts:\n'; alert_labels warning MawareethSupportMailUndelivered
     printf '      - {eval_time: 29m, alertname: MawareethSupportOutboxStale, exp_alerts: []}\n'
     printf '      - eval_time: 32m\n        alertname: MawareethSupportOutboxStale\n        exp_alerts:\n'; alert_labels warning MawareethSupportOutboxStale
+    # The outbox timer was never installed: the host is scraped but the series never appears,
+    # so the absent-only rule fires after 30 minutes.
+    printf '  - interval: 1m\n    input_series:\n'
+    printf "      - {series: 'up{%s}', values: '1x40'}\n" "$labels"
+    printf '    alert_rule_test:\n'
+    printf '      - {eval_time: 29m, alertname: MawareethSupportOutboxStale, exp_alerts: []}\n'
+    printf '      - eval_time: 31m\n        alertname: MawareethSupportOutboxStale\n        exp_alerts:\n          - exp_labels: {severity: warning, project: mawareeth, alertname: MawareethSupportOutboxStale, job: mawareeth-node}\n'
     # Support backlog (for: 10m, active from the first sample so it fires at 10m): an oldest pending row at exactly
     # 2h, or exactly 50 pending, stays silent; one more fires. A drill-labelled series fires it too.
     printf '  - interval: 1m\n    input_series:\n'
