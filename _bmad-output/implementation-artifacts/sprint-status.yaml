@@ -556,3 +556,11 @@ action_items:
     owner: "Ahmad"
     status: open
     ref: "_bmad-output/implementation-artifacts/epic-13-retro-2026-12-04.md"
+  - id: "epic-13-retro-item-52-make-a-missing-host-timer-loud-deploy-re"
+    epic: 13
+    action: "Make a missing host timer loud (F-12): release.sh deploy refuses while
+      a monitor.sh install timer is inactive, and MawareethSupportOutboxStale fires
+      when its metric never appeared"
+    owner: "dev, then Ahmad deploys"
+    status: in-progress
+    ref: "_bmad-output/implementation-artifacts/epic-13-retro-2026-12-04.md"

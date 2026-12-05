@@ -313,6 +313,16 @@ grep -Fq "$S" "$stub/docker" || fail 'stub placeholders were not substituted'
 ! grep -Fq '__S__' "$stub/docker" "$stub/curl" "$stub/mv" || fail 'stub placeholders were not substituted'
 chmod +x "$stub/docker" "$stub/curl" "$stub/mv"
 
+# systemctl stub: every host timer is active unless "$S/inactive-<timer>" exists;
+# each query is logged to "$S/systemctl.log".
+cat > "$stub/systemctl" <<'EOF'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "__S__/systemctl.log"
+[[ "$1 $2" == 'is-active --quiet' && ! -e "__S__/inactive-$3" ]]
+EOF
+sed -i "s|__S__|$S|g" "$stub/systemctl"
+! grep -Fq '__S__' "$stub/systemctl" || fail 'stub placeholders were not substituted'
+chmod +x "$stub/systemctl"
 if [[ -z "$real_flock" ]]; then
   printf '#!/usr/bin/env bash\n[[ ! -e %q ]]\n' "$S/lock-held" > "$stub/flock"
   chmod +x "$stub/flock"
@@ -476,10 +486,13 @@ for service in app-blue caddy; do
 done
 
 # Bootstrap whose candidate never becomes ready: nothing is routed, and a
-# stale .prev of the never-recorded slot survives the failure.
+# stale .prev of the never-recorded slot survives the failure. A bootstrap does
+# not check host timers (monitor.sh install may come after the first release).
 plant_prev blue
-touch "$S/fail-ready-app-blue"; run_release manifest-a; rm -f "$S/fail-ready-app-blue"
+touch "$S/fail-ready-app-blue" "$S/inactive-mawareeth-support-outbox.timer"; run_release manifest-a
+rm -f "$S/fail-ready-app-blue" "$S/inactive-mawareeth-support-outbox.timer"
 expect_rc 5 'bootstrap with unready candidate'
+[[ ! -e "$S/systemctl.log" ]] || fail 'a bootstrap deploy checked host timers'
 [[ ! -e "$S/running-caddy" ]] || fail 'bootstrap failure started Caddy'
 ! running blue || fail 'bootstrap failure left the candidate running'
 [[ ! -e "$state/slots/blue.env" ]] || fail 'bootstrap failure recorded an unverified release'
@@ -789,6 +802,19 @@ printf 'hash-of-a-newer-model\n' > "$S/expected-caddy-hash"; run_release manifes
 expect_rc 2 'stale Caddy container'
 need "$tmp/out" 'run deploy/runtime.sh up first'
 assert_untouched 'stale Caddy container'
+
+# A host timer that monitor.sh install never wrote (or that was stopped) refuses
+# a normal deploy before anything changes, naming every inactive timer.
+touch "$S/inactive-mawareeth-support-outbox.timer" "$S/inactive-mawareeth-clear-sessions.timer"
+run_release manifest-a
+rm -f "$S/inactive-mawareeth-support-outbox.timer" "$S/inactive-mawareeth-clear-sessions.timer"
+expect_rc 2 'inactive host timers'
+need "$tmp/out" 'host timers are not active: mawareeth-clear-sessions.timer mawareeth-support-outbox.timer'
+need "$tmp/out" 'run sudo deploy/monitor.sh install'
+assert_untouched 'inactive host timers'
+for timer in mawareeth-monitor-collect mawareeth-github-token-check mawareeth-clear-sessions mawareeth-support-outbox; do
+  grep -Fxq "is-active --quiet $timer.timer" "$S/systemctl.log" || fail "the deploy did not check $timer.timer"
+done
 
 printf 'candidate-starting\n' > "$S/fail-journal-phase"; run_release manifest-a; rm -f "$S/fail-journal-phase"
 expect_rc 2 'journal write failure'
