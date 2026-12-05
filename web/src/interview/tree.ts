@@ -9,8 +9,8 @@ import type { Messages } from "../i18n/messages.ts";
  * Order within a line follows the order of these lists, then the order added.
  */
 const LINES: readonly (readonly RelationshipId[])[] = [
-  ["grandfather", "paternal_grandmother", "maternal_grandmother"],
-  ["father", "mother", "uncle", "paternal_uncle"],
+  ["grandfather", "paternal_grandmother", "maternal_grandmother", "maternal_grandfather"],
+  ["father", "mother", "uncle", "paternal_uncle", "paternal_aunt", "maternal_uncle", "maternal_aunt"],
   [
     "husband",
     "wife",
@@ -24,10 +24,11 @@ const LINES: readonly (readonly RelationshipId[])[] = [
     "son_of_paternal_uncle",
   ],
   ["son", "daughter", "son_of_brother", "son_of_paternal_brother"],
-  ["son_of_son", "daughter_of_son"],
+  ["son_of_son", "daughter_of_son", "son_of_daughter", "daughter_of_daughter"],
+  ["son_of_son_of_son", "daughter_of_son_of_son"],
 ];
 
-/** The line (from 1) above which the deceased sits: lines 1 and 2 are above, 3 to 5 below. */
+/** The line (from 1) above which the deceased sits: lines 1 and 2 are above, 3 to 6 below. */
 export const LINES_ABOVE = 2;
 
 export function generationLines(): { line: number; relationships: RelationshipId[] }[] {

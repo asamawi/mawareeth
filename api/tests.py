@@ -716,7 +716,7 @@ class InterviewAnswerTests(InterviewBase):
         self.assertEqual(self.live()['heirs'], heirs)
 
     def test_every_relationship_is_accepted_with_the_gender_in_the_contract(self):
-        self.assertEqual(len(CONTRACT['relationships']), 23)
+        self.assertEqual(len(CONTRACT['relationships']), 31)
         for expected in CONTRACT['relationships']:
             with self.subTest(relationship=expected['id']):
                 # One case each: a family holds only relatives it can have together.
@@ -1679,6 +1679,18 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
             self.assertEqual(response['status'], 'unavailable')
             self.assertNotIn('proof', response)
 
+    def test_a_served_preview_carries_a_new_relationship_and_condition(self):
+        live = self.build('hanbali', 'male', None, ['daughter', 'daughter_of_son_of_son', 'father'])
+        response = self.preview(live['id'], headers={'Accept-Language': 'en'})
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body['status'], 'available')
+        great = live['heirs'][1]['id']
+        row = next(r for r in body['presented']['rows'] if r['person'] == great)
+        self.assertEqual(row['share']['fraction'], {'numerator': 1, 'denominator': 6})
+        entry = next(h for h in body['presented']['evidence'][0]['heirs'] if h['person'] == great)
+        self.assertEqual(entry['condition']['code'], 'with_daughter')
+
     def test_the_matrix_answers(self):
         by_title = {fixture['title']: fixture['response'] for fixture in PREVIEW_FIXTURES}
         self.assertEqual(by_title['Hanbali wife and son with an estate']['shares'][0]['amount'], '1000.00')
@@ -1692,7 +1704,7 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
 
     def test_the_contract_lists_every_reason_the_engine_can_give(self):
         from calc import schools
-        self.assertEqual(set(CONTRACT['previewReasons']), {*schools.REASONS, *schools.LAYERED_REASONS, 'invalid_family'})
+        self.assertEqual(set(CONTRACT['previewReasons']), {*schools.REASONS, *schools.LAYERED_REASONS, *schools.ENGINE_REASONS, 'invalid_family'})
 
     def test_a_response_says_what_family_it_is_for_without_names(self):
         live = self.build('hanbali', 'male', '8000', ['wife', 'son'], names=['Secret Wife', 'Secret Son'])
@@ -1847,7 +1859,8 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
     def test_every_relationship_maps_to_an_engine_class_of_the_same_sex(self):
         from api.preview import HEIR_CLASSES, SEX
         from calc.tests import HEIR_SEX
-        self.assertEqual(set(HEIR_CLASSES), set(anonymous_case.RELATIONSHIPS))
+        # The legacy calculation knows the original 23 relationships; the shared engine adds the rest (story 14.3).
+        self.assertEqual(set(HEIR_CLASSES), set(tuple(anonymous_case.RELATIONSHIPS)[:23]))
         # A literal table, so a wrong mapping in the code cannot also be wrong here.
         literal = {
             'father': 'Father', 'mother': 'Mother', 'husband': 'Husband', 'wife': 'Wife', 'son': 'Son',
@@ -2069,7 +2082,7 @@ class HeirRulesSingleHeirSweepTests(HeirRulesEngine, TransactionTestCase):
     """The rules equal the engine for every single-heir family."""
 
     def test_rules_equal_the_engine_for_every_single_heir_family_under_every_sunni_school(self):
-        relationships = list(anonymous_case.RELATIONSHIPS)
+        relationships = list(anonymous_case.RELATIONSHIPS)[:23]  # the ones the legacy calculation has a class for
         for madhab in schools.SUNNI:
             self.assert_agrees(madhab, [], relationships)
             for existing in relationships:
@@ -2082,7 +2095,7 @@ class HeirRulesSeededSweepTests(HeirRulesEngine, TransactionTestCase):
 
     def test_rules_equal_the_engine_for_a_seeded_sample_of_larger_families(self):
         rng = random.Random(16_2026)
-        relationships = list(anonymous_case.RELATIONSHIPS)
+        relationships = list(anonymous_case.RELATIONSHIPS)[:23]  # the ones the legacy calculation has a class for
         for madhab in schools.SUNNI:
             for _ in range(300):
                 family = [rng.choice(relationships) for _ in range(rng.randint(2, 7))]
@@ -2095,7 +2108,7 @@ class HeirRulesDirectedSweepTests(HeirRulesEngine, TransactionTestCase):
     """The rules equal the engine for directed families."""
 
     def test_rules_equal_the_engine_for_directed_families(self):
-        relationships = list(anonymous_case.RELATIONSHIPS)
+        relationships = list(anonymous_case.RELATIONSHIPS)[:23]  # the ones the legacy calculation has a class for
         families = [
             ['sister', 'sister'],
             ['sister', 'sister', 'paternal_brother'],
@@ -2237,7 +2250,7 @@ class HeirRulesApiTests(InterviewHelpers, TransactionTestCase):
         self.assertEqual(self.live()['heir_options'], {
             'blocked': [], 'invalid': {'husband': 'husband_of_male'},
             'room': {'father': 1, 'mother': 1, 'wife': 4, 'grandfather': 1,
-                     'paternal_grandmother': 1, 'maternal_grandmother': 1}})
+                     'paternal_grandmother': 1, 'maternal_grandmother': 1, 'maternal_grandfather': 1}})
         self.add('father')
         options = self.live()['heir_options']
         self.assertEqual(options['invalid']['father'], 'second_father')
@@ -2867,6 +2880,7 @@ class InterviewDeathsTests(InterviewDeathsHelpers, InterviewHelpers, Transaction
         self.assertEqual({r for r, c in options['invalid'].items() if c == 'gender_locked'}, opposite)
         self.assertFalse(opposite & set(options['blocked']))
         self.assertFalse(set(options['blocked']) & set(options['invalid']))
+        cache.clear()  # one write per relationship would pass the hourly write limit now there are 31
         for relationship in RELATIONSHIPS:
             response = self.put_relationship(row['id'], relationship)
             self.assertIn(response.status_code, (200, 400), relationship)
@@ -3481,6 +3495,17 @@ class AutomaticRelativesTests(InterviewDeathsHelpers, InterviewHelpers, Transact
         _, questions = derive(case, rows[2])
         suggested = {q['id']: q['suggested'] for q in questions}
         self.assertEqual(suggested, {'w1': 'mother', 'w2': 'mother', 'd': 'sister'})
+
+    def test_a_daughters_child_gets_siblings_and_a_maternal_grandparent(self):
+        from api.kinship import derive
+        rows = [{'id': i, 'relationship': r, 'gender': anonymous_case.RELATIONSHIPS[r], 'name': None}
+                for i, r in (('w', 'wife'), ('x', 'son_of_daughter'), ('y', 'daughter_of_daughter'))]
+        case = {'deceased': {'gender': 'male'}, 'heirs': rows,
+                'deaths': [{'heir_id': 'x', 'order': 2, 'gender': 'male', 'heirs': []}]}
+        found, questions = derive(case, rows[1])
+        self.assertEqual(found, [{'relationship': 'maternal_grandmother', 'same_as': 'w', 'name': None}])
+        self.assertEqual([(q['id'], q['options']) for q in questions],
+                         [('y', ['maternal_sister', 'sister', 'none'])])
 
     def test_layer_without_heirs_is_not_ready(self):
         s1, = self.family('male', ['son'])
@@ -5145,7 +5170,9 @@ class InterviewLineageTests(InterviewDeathsHelpers, InterviewHelpers, TestCase):
         self.assertEqual(case['placement']['omar'], [
             {'relationship': 'son_of_son', 'link': 'child', 'blocked': False, 'gender': 'male'},
             {'relationship': 'daughter_of_son', 'link': 'child', 'blocked': False, 'gender': 'female'}])
-        self.assertEqual(case['placement'][grandson], [])
+        self.assertEqual(case['placement'][grandson], [
+            {'relationship': 'son_of_son_of_son', 'link': 'child', 'blocked': True, 'gender': 'male'},
+            {'relationship': 'daughter_of_son_of_son', 'link': 'child', 'blocked': True, 'gender': 'female'}])
         self.assertNotIn('omar', [h['id'] for h in case['heirs']])
         self.assertEqual(self.preview(case['id']).status_code, 200)
 

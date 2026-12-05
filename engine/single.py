@@ -14,6 +14,7 @@ from fractions import Fraction
 from typing import Dict, List, Optional, Tuple
 
 from . import proof
+from .kinship import DISTANT_KIN, DISTANT_PLACES
 
 ZERO = Fraction(0)
 ONE = Fraction(1)
@@ -21,14 +22,17 @@ ONE = Fraction(1)
 MALE = frozenset({
     'father', 'grandfather', 'husband', 'son', 'son_of_son', 'brother', 'paternal_brother', 'maternal_brother',
     'son_of_brother', 'son_of_paternal_brother', 'uncle', 'paternal_uncle', 'son_of_uncle', 'son_of_paternal_uncle',
+    'son_of_son_of_son', 'maternal_grandfather', 'son_of_daughter', 'maternal_uncle',
 })
 # The order heirs are classified in: descendants, ascendants and spouses, siblings, then nephews and
 # uncles. A heir only depends on those before it; ties keep the order of entry.
 FIQH_ORDER = (
-    'son', 'daughter', 'son_of_son', 'daughter_of_son',
+    'son', 'daughter', 'son_of_son', 'daughter_of_son', 'son_of_son_of_son', 'daughter_of_son_of_son',
     'father', 'grandfather', 'mother', 'paternal_grandmother', 'maternal_grandmother', 'husband', 'wife',
     'brother', 'sister', 'paternal_brother', 'paternal_sister', 'maternal_brother', 'maternal_sister',
     'son_of_brother', 'son_of_paternal_brother', 'uncle', 'paternal_uncle', 'son_of_uncle', 'son_of_paternal_uncle',
+    'son_of_daughter', 'daughter_of_daughter', 'maternal_grandfather', 'paternal_aunt', 'maternal_uncle',
+    'maternal_aunt',
 )
 SIBLINGS = ('brother', 'sister', 'paternal_brother', 'paternal_sister', 'maternal_brother', 'maternal_sister')
 GRANDMOTHERS = ('paternal_grandmother', 'maternal_grandmother')
@@ -118,10 +122,12 @@ def lcm_list(numbers):
 class Case:
     """The heirs of one estate, the positions to follow, and the queries the fiqh asks of them."""
 
-    def __init__(self, heirs, rules):
+    def __init__(self, heirs, rules, places=None):
         self.heirs = heirs
         self.rules = rules
         self.maternal_quote = False
+        # the daughter each distant descendant stands in the place of: person id -> daughter id or None
+        self.places = {} if places is None else dict(places)
 
     # -- School positions, from the rule values -------------------------------------------------
     def grandfather_blocks_siblings(self):
@@ -138,10 +144,10 @@ class Case:
         return self.count(*rels) > 0
 
     def has_male_descendent(self):
-        return self.has('son', 'son_of_son')
+        return self.has('son', 'son_of_son', 'son_of_son_of_son')
 
     def has_female_descendent(self):
-        return self.has('daughter', 'daughter_of_son')
+        return self.has('daughter', 'daughter_of_son', 'daughter_of_son_of_son')
 
     def has_descendent(self):
         return self.has_male_descendent() or self.has_female_descendent()
@@ -370,6 +376,10 @@ class Case:
             if self.count('daughter') == 1:
                 h.quote = Fraction(1, 6)
                 h.set_basis('fixed', 'with_daughter')
+            elif self.has('son_of_son_of_son'):
+                # the blessed relative: a lower male makes the daughters of the son residuary with him
+                h.asaba = True
+                h.set_basis('residuary', 'with_son_of_son_of_son')
             else:
                 self.block(h, 'daughters')
         elif self.count('daughter_of_son') == 1:
@@ -378,6 +388,91 @@ class Case:
         else:
             h.quote = Fraction(2, 3)
             h.set_basis('fixed', 'several')
+
+    def quote_son_of_son_of_son(self, h):
+        if self.has('son'):
+            self.block(h, 'son')
+        elif self.has('son_of_son'):
+            self.block(h, 'son_of_son')
+        else:
+            h.asaba = True
+            h.set_basis('residuary')
+
+    def quote_daughter_of_son_of_son(self, h):
+        higher = self.count('daughter', 'daughter_of_son')
+        if self.has('son'):
+            self.block(h, 'son')
+        elif self.has('son_of_son'):
+            self.block(h, 'son_of_son')
+        elif self.has('son_of_son_of_son'):
+            h.asaba = True
+            h.set_basis('residuary', 'with_son_of_son_of_son')
+        elif higher == 0:
+            if self.count('daughter_of_son_of_son') == 1:
+                h.quote = Fraction(1, 2)
+                h.set_basis('fixed', 'single')
+            else:
+                h.quote = Fraction(2, 3)
+                h.set_basis('fixed', 'several')
+        elif higher == 1:
+            h.quote = Fraction(1, 6)
+            h.set_basis('fixed', 'with_daughter' if self.has('daughter') else 'with_daughter_of_son')
+        else:
+            self.block(h, 'daughters')
+
+    # -- distant kin (dhawu al-arham) --------------------------------------------------------------
+    def distant_relative(self, h):
+        """Block a distant relative while any ordinary heir other than a spouse is unblocked, and under
+        the equal-treatment rule while a nearer relative of the same class is present."""
+        if any(not o.blocked and o.rel not in SPOUSES and o.rel not in DISTANT_KIN for o in self.heirs):
+            self.block(h, 'heirs')
+            return
+        if self.rules['distant_kin'] == 'tanzil_equal':
+            place, degree = DISTANT_KIN[h.rel]
+            if any(o.rel in DISTANT_KIN and DISTANT_KIN[o.rel][0] == place and DISTANT_KIN[o.rel][1] < degree
+                   for o in self.heirs):
+                self.block(h, 'nearer_distant_kin')
+                return
+        h.set_basis('distant_kin')
+
+    quote_son_of_daughter = quote_daughter_of_daughter = quote_maternal_grandfather = distant_relative
+    quote_paternal_aunt = quote_maternal_uncle = quote_maternal_aunt = distant_relative
+
+    def distribute_distant_kin(self):
+        """Share an estate that only spouses and distant kin remain for, by the equal-treatment rule.
+
+        A spouse takes its share as if there were no descendant. What is left goes to a virtual family:
+        one daughter for each place a distant descendant stands in, and the father and mother when
+        their classes have members. The virtual family is solved with the same rules and no spouse, and
+        each place's members split its fraction equally."""
+        heirs = self.heirs
+        zero = ZERO
+        final = {heir.id: zero for heir in heirs}
+        spouses = {}
+        for heir in heirs:
+            if heir.rel in SPOUSES:
+                spouses.setdefault(heir.rel, []).append(heir)
+        spouse_total = zero
+        for members in spouses.values():
+            for heir in members:
+                final[heir.id] = heir.quote / len(members)
+            spouse_total += members[0].quote
+        members_by_place = {}
+        for heir in heirs:
+            if heir.rel in DISTANT_KIN and not heir.blocked:
+                kind = DISTANT_PLACES[DISTANT_KIN[heir.rel][0]]
+                place = ('daughter', self.places.get(heir.id)) if kind == 'daughter' else (kind, None)
+                members_by_place.setdefault(place, []).append(heir)
+        order = sorted(members_by_place, key=lambda place: (place[0] != 'daughter', place[0] != 'father'))
+        virtual = [(place, place[0]) for place in order]
+        solved = solve(virtual, self.rules)
+        for place, members in members_by_place.items():
+            part = (ONE - spouse_total) * solved.final[place] / len(members)
+            for heir in members:
+                final[heir.id] = part
+                heir.set_basis('distant_kin', 'in_place_of_' + place[0])
+        base = lcm_list([f.denominator for f in final.values() if f > 0] or [1])
+        return final, None, {'base': base, 'awl': None, 'radd': None, 'correction': None, 'unallocated': None}
 
     def quote_paternal_sister(self, h):
         if self.has_male_descendent():
@@ -802,11 +897,18 @@ class Solved:
     steps: Dict[str, object]
 
 
-def solve(entries, rules):
+def solve(entries, rules, places=None):
     """Classify and share one estate. `entries` is a list of (person id, relationship) in order of
-    entry. Raises Refused('malikiyya_disputed') for the family the Maliki school disputes."""
-    case = Case([Heir(id, rel) for id, rel in entries], rules)
+    entry; `places` maps the id of a distant descendant to the daughter it descends from. Raises
+    Refused('malikiyya_disputed') for the family the Maliki school disputes, and
+    Refused('distant_kin_unsupported') when distant kin would inherit and the rules do not reach them."""
+    case = Case([Heir(id, rel) for id, rel in entries], rules, places)
     heirs = case.classify()
+    if any(h.rel in DISTANT_KIN and not h.blocked for h in heirs):
+        if rules['distant_kin'] != 'tanzil_equal':
+            raise Refused('distant_kin_unsupported')
+        final, table, steps = case.distribute_distant_kin()
+        return Solved(tuple(heirs), final, table, steps)
     live = case.live_counts()
     maternal = sum(1 for h in heirs if h.rel in ('maternal_brother', 'maternal_sister'))
     if case.has_descendent() or case.has('father'):

@@ -95,14 +95,14 @@ async function mount(
 
 const ids = (ui: Awaited<ReturnType<typeof mount>>) => ui.radios().map((radio) => radio.value);
 
-test("male deceased: common heirs in order, wife among them, 18 others in More relatives", async () => {
+test("male deceased: common heirs in order, wife among them, 26 others in More relatives", async () => {
   const ui = await mount();
   try {
     assert.deepEqual(ids(ui), ["wife", "son", "daughter", "father", "mother"]);
     assert.equal(ui.select(), null);
     await ui.click(ui.moreButton()!);
     const options = [...ui.select()!.options].map((o) => o.value).filter(Boolean);
-    assert.equal(options.length, 18);
+    assert.equal(options.length, 26);
     assert.ok(options.includes("husband"));
     assert.deepEqual(options, RELATIONSHIP_IDS.filter((id) => !ids(ui).includes(id)));
   } finally { await ui.close(); }

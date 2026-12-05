@@ -97,110 +97,150 @@
       "review": "pending",
       "text": "Exclu par un oncle paternel germain"
     },
+    "proof.blocked_by.son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Exclu par un fils de fils"
+    },
+    "proof.blocked_by.heirs": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Exclu par un héritier ordinaire"
+    },
+    "proof.blocked_by.nearer_distant_kin": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Exclu par un parent éloigné plus proche de la même classe"
+    },
     "proof.condition.descendant": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Il y a un descendant"
     },
     "proof.condition.estate_exhausted": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Les parts fixes épuisent toute la succession"
     },
     "proof.condition.excluded_by_full_siblings": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Les frères et sœurs germains reçoivent tout ce qui reste"
     },
     "proof.condition.female_descendant": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Il y a une descendante et aucun descendant masculin"
     },
     "proof.condition.male_descendant": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Il y a un descendant masculin"
     },
     "proof.condition.no_descendant": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Il n'y a aucun descendant"
     },
     "proof.condition.no_descendant_or_siblings": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Il n'y a ni descendant ni deux frères et sœurs"
     },
     "proof.condition.no_mother": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Il n'y a pas de mère"
     },
     "proof.condition.several": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Plusieurs héritiers de ce type se partagent une même part fixe"
     },
     "proof.condition.siblings": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Il y a au moins deux frères et sœurs"
     },
     "proof.condition.single": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Un seul héritier de ce type"
     },
     "proof.condition.spouse_and_father": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Un conjoint et le père sont présents, donc elle reçoit le tiers du reste"
     },
     "proof.condition.with_brother": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Avec un frère germain"
     },
     "proof.condition.with_daughter": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Avec une seule fille"
     },
     "proof.condition.with_grandfather": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Avec le grand-père"
     },
     "proof.condition.with_maternal_siblings": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Les frères et sœurs utérins se partagent un tiers"
     },
     "proof.condition.with_paternal_brother": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Avec un frère consanguin"
     },
     "proof.condition.with_siblings": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Avec des frères et sœurs germains ou consanguins"
     },
     "proof.condition.with_sister": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Avec une seule sœur germaine"
     },
     "proof.condition.with_son": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Avec un fils"
     },
     "proof.condition.with_son_of_son": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Avec un fils de fils"
+    },
+    "proof.condition.with_daughter_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Avec une seule fille de fils"
+    },
+    "proof.condition.with_son_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Avec un fils du fils du fils"
+    },
+    "proof.condition.in_place_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "À la place de la fille dont il descend"
+    },
+    "proof.condition.in_place_of_father": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "À la place du père"
+    },
+    "proof.condition.in_place_of_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "À la place de la mère"
     },
     "proof.group.shared": {
       "placeholders": {
@@ -228,38 +268,43 @@
     },
     "proof.rule.akdariyya": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Le grand-père et la sœur mettent leurs parts en commun et les partagent à raison de deux pour un"
     },
     "proof.rule.blocked": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Exclu de la succession"
     },
     "proof.rule.fixed": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Part fixe"
     },
     "proof.rule.fixed_and_residuary": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Part fixe plus le reste"
     },
     "proof.rule.grandfather_best_option": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Le grand-père prend la meilleure de ses options avec les frères et sœurs"
     },
     "proof.rule.mushtaraka": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Partage à parts égales le tiers des utérins"
     },
     "proof.rule.residuary": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Héritier résiduaire, qui reçoit ce qui reste"
+    },
+    "proof.rule.distant_kin": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Parent éloigné, qui prend la place de l'héritier par lequel il se rattache"
     },
     "proof.school_rule.father_blocks_his_mother": {
       "placeholders": {},
@@ -360,6 +405,11 @@
       "placeholders": {},
       "review": "pending",
       "text": "L'école jafarite n'est pas encore prise en charge, aucune part n'est donc affichée."
+    },
+    "refusal.distant_kin_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Cette famille compte des parents éloignés (dhawou al-arham) qui hériteraient, et cette base ne prévoit aucune règle pour eux ; aucune part n'est donc affichée. Vérifiez les informations et demandez un avis qualifié en matière de succession."
     },
     "relationship.brother": {
       "placeholders": {},
@@ -475,6 +525,46 @@
       "placeholders": {},
       "review": "pending",
       "text": "Épouse"
+    },
+    "relationship.maternal_grandfather": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Grand-père maternel"
+    },
+    "relationship.son_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Fils de la fille"
+    },
+    "relationship.daughter_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Fille de la fille"
+    },
+    "relationship.son_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Fils du fils du fils"
+    },
+    "relationship.daughter_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Fille du fils du fils"
+    },
+    "relationship.paternal_aunt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Tante paternelle (sœur germaine du père)"
+    },
+    "relationship.maternal_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Oncle maternel (frère germain de la mère)"
+    },
+    "relationship.maternal_aunt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Tante maternelle (sœur germaine de la mère)"
     },
     "school.hanafi": {
       "placeholders": {},

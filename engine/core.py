@@ -15,12 +15,14 @@ from .contracts.result import Allocation, Layer, Param, Result, Stage, Step
 from .rule_set import RuleSet
 from .single import Refused, solve
 
-from .kinship import SECOND_OF, MAX_WIVES, RELATIONSHIP_GENDERS, is_impossible as impossible_counts
+from .kinship import (SECOND_OF, MAX_WIVES, RELATIONSHIP_GENDERS, DISTANT_KIN, DISTANT_PLACES,
+                      is_impossible as impossible_counts)
 
 # What an allocation's `kind` is, by the proof rule it rests on.
 KINDS = {
     'fixed': 'fixed', 'mushtaraka': 'fixed', 'akdariyya': 'fixed',
     'residuary': 'residue', 'fixed_and_residuary': 'residue', 'grandfather_best_option': 'residue',
+    'distant_kin': 'residue',
     'blocked': 'blocked',
 }
 
@@ -87,10 +89,30 @@ def _steps(facts):
     return tuple(steps)
 
 
-def _solve_estate(estate, rule_set):
+def _places(estate, people, edges):
+    """The daughter each distant descendant of an estate descends from, by a `parent_of` edge: person id
+    to daughter id. A distant descendant with no such edge is left out and shares one virtual daughter."""
+    daughters = {heir.person for heir in estate.heirs if heir.relationship == 'daughter'}
+    if estate.order == 1:
+        daughters.update(p.id for p in people.values() if p.relationship == 'daughter')
+    else:
+        # in a later estate a daughter is a woman the deceased is the parent of, whatever her root relationship
+        daughters.update(e.to for e in edges if e.kind == 'parent_of' and e.from_ == estate.deceased
+                         and e.to in people and people[e.to].gender == 'female')
+    places = {}
+    for heir in estate.heirs:
+        if heir.relationship in DISTANT_KIN and DISTANT_PLACES[DISTANT_KIN[heir.relationship][0]] == 'daughter':
+            for edge in edges:
+                if edge.kind == 'parent_of' and edge.to == heir.person and edge.from_ in daughters:
+                    places[heir.person] = edge.from_
+                    break
+    return places
+
+
+def _solve_estate(estate, rule_set, places=None):
     """Map one unchanged single-estate solution into Result values and plain (unfrozen) evidence."""
     heirs = estate.heirs
-    solved = solve([(heir.person, heir.relationship) for heir in heirs], rule_set.rules)
+    solved = solve([(heir.person, heir.relationship) for heir in heirs], rule_set.rules, places)
     final = solved.final
     evidence = proof_module.build(
         rule_set.school, [(h.id, h.rel, h.basis, final[h.id]) for h in solved.heirs], solved.steps)
@@ -153,7 +175,7 @@ def evaluate(family, rule_set):
     root = None
     for estate in family.estates:
         try:
-            evaluation = _solve_estate(estate, rule_set)
+            evaluation = _solve_estate(estate, rule_set, _places(estate, people, family.edges))
         except Refused as refusal:
             return _refused(rule_set, refusal.reason)
         if root is None:

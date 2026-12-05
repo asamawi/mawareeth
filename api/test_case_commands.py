@@ -943,6 +943,63 @@ class PositionedAddTests(CommandBase):
             self.assertEqual(self.raw_session(), before_raw)
         self.assertEqual(self.stored(), before)
 
+    @override_settings(SNAPSHOT_WRITE_VERSION=2)
+    def test_a_daughters_child_hangs_from_a_died_before_daughter(self):
+        case = self.build('hanbali', 'male', None, ['daughter'], ['D'])
+        daughter = case['heirs'][0]['id']
+        edit = self.send('put', f'{HEIRS_URL}{daughter}/', {
+            'case_id': case['id'], 'relationship': 'daughter', 'status': 'died_before_or_with'})
+        self.assertEqual(edit.status_code, 200, edit.content)
+        before = self.live()
+        offered = {e['relationship'] for e in before['placement'][daughter]}
+        self.assertEqual(offered, {'son_of_daughter', 'daughter_of_daughter'})
+        response = self.heir(before, 'son_of_daughter', anchor=daughter)
+        self.assertEqual(response.status_code, 201, response.content)
+        body = response.json()['case']
+        new = next(h['id'] for h in body['heirs'] if h['relationship'] == 'son_of_daughter')
+        self.assertEqual(body['edges'], [{'kind': 'parent_of', 'from': daughter, 'to': new}])
+        self.assertIn('placement', body)
+        self.assertEqual(self.stored()['edges'], body['edges'])
+
+    @override_settings(SNAPSHOT_WRITE_VERSION=2)
+    def test_a_maternal_grandfather_hangs_from_the_mother_and_a_second_changes_nothing(self):
+        case = self.build('hanbali', 'male', None, ['mother'], ['M'])
+        mother = case['heirs'][0]['id']
+        self.assertIn('maternal_grandfather', [e['relationship'] for e in case['placement'][mother]])
+        response = self.heir(case, 'maternal_grandfather', anchor=mother)
+        self.assertEqual(response.status_code, 201, response.content)
+        body = response.json()['case']
+        new = next(h['id'] for h in body['heirs'] if h['relationship'] == 'maternal_grandfather')
+        self.assertEqual(body['edges'], [{'kind': 'parent_of', 'from': new, 'to': mother}])
+        before_raw, before = self.raw_session(), self.stored()
+        again = self.heir(self.live(), 'maternal_grandfather', anchor=mother)
+        self.assertEqual(again.status_code, 400)
+        self.assertEqual(again.json()['errors']['relationship'], 'second_maternal_grandfather')
+        self.assertEqual(self.raw_session(), before_raw)
+        self.assertEqual(self.stored(), before)
+        self.assertEqual(self.live()['revision'], body['revision'])
+
+    @override_settings(SNAPSHOT_WRITE_VERSION=2)
+    def test_a_great_grandson_hangs_from_a_son_of_son(self):
+        case = self.build('hanbali', 'male', None, ['son_of_son'], ['G'])
+        grandson = case['heirs'][0]['id']
+        response = self.heir(case, 'son_of_son_of_son', anchor=grandson)
+        self.assertEqual(response.status_code, 201, response.content)
+        body = response.json()['case']
+        new = next(h['id'] for h in body['heirs'] if h['relationship'] == 'son_of_son_of_son')
+        self.assertEqual(body['edges'], [{'kind': 'parent_of', 'from': grandson, 'to': new}])
+
+    @override_settings(SNAPSHOT_WRITE_VERSION=2)
+    def test_a_wrong_gender_anchor_is_refused_and_changes_nothing(self):
+        case = self.build('hanbali', 'male', None, ['son'], ['S'])
+        son = case['heirs'][0]['id']
+        before_raw, before = self.raw_session(), self.stored()
+        response = self.heir(case, 'son_of_daughter', anchor=son)
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json()['errors']['anchor'], 'not_allowed')
+        self.assertEqual(self.raw_session(), before_raw)
+        self.assertEqual(self.stored(), before)
+
     def test_a_slot_the_engine_no_longer_offers_is_refused(self):
         case = self.ready()
         self.assertEqual(self.heir(case, 'father', anchor='root').status_code, 201)

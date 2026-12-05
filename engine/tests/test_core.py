@@ -11,7 +11,8 @@ from engine import contracts as c
 F = Fraction
 ROOT = Path(__file__).resolve().parent.parent.parent
 FEMALE = {'mother', 'wife', 'daughter', 'daughter_of_son', 'paternal_grandmother', 'maternal_grandmother', 'sister',
-          'paternal_sister', 'maternal_sister'}
+          'paternal_sister', 'maternal_sister', 'daughter_of_daughter', 'daughter_of_son_of_son', 'paternal_aunt',
+          'maternal_aunt'}
 SCHOOLS = ('hanafi', 'maliki', 'shafii', 'hanbali', 'jafari')
 MALIKIYYA = ['husband', 'mother', 'grandfather', 'maternal_brother', 'maternal_brother', 'paternal_brother']
 

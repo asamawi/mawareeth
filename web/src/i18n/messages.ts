@@ -19,9 +19,9 @@ export function directionFrom(registry: { locales: readonly { code: string; dire
 }
 
 // The ids in the order the screens list them. The catalog owns the text of every one.
-const RELATIONSHIPS = ["father", "mother", "husband", "wife", "son", "daughter", "son_of_son", "daughter_of_son", "grandfather", "paternal_grandmother", "maternal_grandmother", "brother", "sister", "paternal_brother", "paternal_sister", "maternal_brother", "maternal_sister", "son_of_brother", "son_of_paternal_brother", "uncle", "paternal_uncle", "son_of_uncle", "son_of_paternal_uncle"] as const satisfies readonly RelationshipId[];
+const RELATIONSHIPS = ["father", "mother", "husband", "wife", "son", "daughter", "son_of_son", "daughter_of_son", "grandfather", "paternal_grandmother", "maternal_grandmother", "brother", "sister", "paternal_brother", "paternal_sister", "maternal_brother", "maternal_sister", "son_of_brother", "son_of_paternal_brother", "uncle", "paternal_uncle", "son_of_uncle", "son_of_paternal_uncle", "maternal_grandfather", "son_of_daughter", "daughter_of_daughter", "son_of_son_of_son", "daughter_of_son_of_son", "paternal_aunt", "maternal_uncle", "maternal_aunt"] as const satisfies readonly RelationshipId[];
 const MADHABS = ["hanafi", "maliki", "shafii", "hanbali", "jafari"] as const satisfies readonly MadhabId[];
-const REASONS = ["manasikhat_unsupported", "school_not_supported", "malikiyya_disputed", "invalid_family"] as const satisfies readonly PreviewReason[];
+const REASONS = ["manasikhat_unsupported", "school_not_supported", "malikiyya_disputed", "invalid_family", "distant_kin_unsupported"] as const satisfies readonly PreviewReason[];
 
 const term = (locale: Locale, key: string): string => terms[locale][key as TermKey];
 
@@ -577,6 +577,7 @@ export const messages: Record<Locale, Messages> = {
           second_grandfather: "يمكن تسجيل جد واحد فقط. عدّل الجد المسجّل، أو اختر صلة قرابة أخرى لهذا القريب.",
           second_paternal_grandmother: "يمكن تسجيل جدة لأب واحدة فقط. عدّل الجدة لأب المسجّلة، أو اختر صلة قرابة أخرى لهذا القريب.",
           second_maternal_grandmother: "يمكن تسجيل جدة لأم واحدة فقط. عدّل الجدة لأم المسجّلة، أو اختر صلة قرابة أخرى لهذا القريب.",
+          second_maternal_grandfather: "يمكن تسجيل جد لأم واحد فقط. عدّل الجد لأم المسجّل، أو اختر صلة قرابة أخرى لهذا القريب.",
           fifth_wife: "لا يزيد عدد الزوجات على أربع. عدّل إحدى الزوجات المسجّلات أو احذفها، أو اختر صلة قرابة أخرى لهذا القريب.",
           husband_of_male: "المتوفى مسجّل ذكرًا، ولا يكون للذكر زوج. اختر «زوجة» إن كنت تقصد القرينة، أو صحّح جنس المتوفى.",
           wife_of_female: "المتوفى مسجّل أنثى، ولا تكون للأنثى زوجة. اختر «زوج» إن كنت تقصد القرين، أو صحّح جنس المتوفى.",
@@ -964,6 +965,7 @@ export const messages: Record<Locale, Messages> = {
           second_grandfather: "Only one grandfather can be recorded. Edit the saved grandfather, or choose another relationship for this relative.",
           second_paternal_grandmother: "Only one paternal grandmother can be recorded. Edit the saved paternal grandmother, or choose another relationship for this relative.",
           second_maternal_grandmother: "Only one maternal grandmother can be recorded. Edit the saved maternal grandmother, or choose another relationship for this relative.",
+          second_maternal_grandfather: "Only one maternal grandfather can be recorded. Edit the saved maternal grandfather, or choose another relationship for this relative.",
           fifth_wife: "At most four wives can be recorded. Edit or remove one of the saved wives, or choose another relationship for this relative.",
           husband_of_male: "The deceased is recorded as male, and a male has no husband. Choose wife if you meant the spouse, or correct the gender of the deceased.",
           wife_of_female: "The deceased is recorded as female, and a female has no wife. Choose husband if you meant the spouse, or correct the gender of the deceased.",
@@ -1354,6 +1356,7 @@ export const messages: Record<Locale, Messages> = {
           second_grandfather: "Un seul grand-père peut être enregistré. Modifiez le grand-père enregistré, ou choisissez un autre lien pour ce parent.",
           second_paternal_grandmother: "Une seule grand-mère paternelle peut être enregistrée. Modifiez la grand-mère paternelle enregistrée, ou choisissez un autre lien pour ce parent.",
           second_maternal_grandmother: "Une seule grand-mère maternelle peut être enregistrée. Modifiez la grand-mère maternelle enregistrée, ou choisissez un autre lien pour ce parent.",
+          second_maternal_grandfather: "Un seul grand-père maternel peut être enregistré. Modifiez le grand-père maternel enregistré, ou choisissez un autre lien pour ce parent.",
           fifth_wife: "Au plus quatre épouses peuvent être enregistrées. Modifiez ou retirez l'une des épouses enregistrées, ou choisissez un autre lien pour ce parent.",
           husband_of_male: "Le défunt est enregistré comme un homme, et un homme n'a pas de mari. Choisissez épouse si vous parliez du conjoint, ou corrigez le sexe du défunt.",
           wife_of_female: "Le défunt est enregistré comme une femme, et une femme n'a pas d'épouse. Choisissez mari si vous parliez du conjoint, ou corrigez le sexe du défunt.",

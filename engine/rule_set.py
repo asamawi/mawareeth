@@ -21,6 +21,7 @@ RULE_SCHEMA = {
     'radd_position': ('radd', 'radd_later_scholars'),
     'akdariyya': bool,
     'spouse_radd': ('excluded', 'last'),
+    'distant_kin': ('refused', 'tanzil_equal'),
 }
 SETTING_SCHEMA = {}
 
@@ -76,6 +77,7 @@ def _school_rules(school):
         'radd_position': 'radd_later_scholars' if school in ('maliki', 'shafii') else 'radd',
         'akdariyya': school != 'hanafi',
         'spouse_radd': 'excluded',
+        'distant_kin': 'refused',
     }
 
 

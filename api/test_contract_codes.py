@@ -22,7 +22,7 @@ class ContractCodesTests(SimpleTestCase):
         self.check('sunni_schools', schools.SUNNI)
 
     def test_refusal_reasons(self):
-        reasons = [*schools.REASONS, *schools.LAYERED_REASONS, preview.INVALID_FAMILY]
+        reasons = [*schools.REASONS, *schools.LAYERED_REASONS, preview.INVALID_FAMILY, *schools.ENGINE_REASONS]
         self.check('refusal_reasons', reasons)
 
     def test_proof_vocabularies(self):

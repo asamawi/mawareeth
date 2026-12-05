@@ -24,6 +24,7 @@ SCHOOL_NOT_SUPPORTED = 'school_not_supported'
 MANASIKHAT_UNSUPPORTED = 'manasikhat_unsupported'
 
 MALIKIYYA_DISPUTED = 'malikiyya_disputed'
+DISTANT_KIN_UNSUPPORTED = 'distant_kin_unsupported'
 
 # The school rules a proof can name where the schools diverge. Stable codes, never translated here.
 GRANDFATHER_BLOCKS_SIBLINGS = 'grandfather_blocks_siblings'
@@ -50,6 +51,12 @@ REASONS = {
 
 LAYERED_REASONS = {
     MANASIKHAT_UNSUPPORTED: _refusal(MANASIKHAT_UNSUPPORTED),
+}
+
+
+# What the shared engine refuses that the legacy calculation never reached: distant kin under a School.
+ENGINE_REASONS = {
+    DISTANT_KIN_UNSUPPORTED: _refusal(DISTANT_KIN_UNSUPPORTED),
 }
 
 

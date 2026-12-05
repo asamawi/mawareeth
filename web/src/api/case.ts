@@ -35,6 +35,14 @@ export const RELATIONSHIP_IDS = [
   "paternal_uncle",
   "son_of_uncle",
   "son_of_paternal_uncle",
+  "maternal_grandfather",
+  "son_of_daughter",
+  "daughter_of_daughter",
+  "son_of_son_of_son",
+  "daughter_of_son_of_son",
+  "paternal_aunt",
+  "maternal_uncle",
+  "maternal_aunt",
 ] as const;
 
 export type RelationshipId = (typeof RELATIONSHIP_IDS)[number];
@@ -114,6 +122,7 @@ export const KINSHIP_CODES: readonly string[] = [
   "second_grandfather",
   "second_paternal_grandmother",
   "second_maternal_grandmother",
+  "second_maternal_grandfather",
   "fifth_wife",
   "husband_of_male",
   "wife_of_female",
@@ -941,6 +950,7 @@ export const PREVIEW_REASONS = [
   "malikiyya_disputed",
   "invalid_family",
   "manasikhat_unsupported",
+  "distant_kin_unsupported",
 ] as const;
 
 export type PreviewReason = (typeof PREVIEW_REASONS)[number];

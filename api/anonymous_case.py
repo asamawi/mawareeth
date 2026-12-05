@@ -52,6 +52,14 @@ RELATIONSHIPS = {
     'paternal_uncle': 'male',
     'son_of_uncle': 'male',
     'son_of_paternal_uncle': 'male',
+    'maternal_grandfather': 'male',
+    'son_of_daughter': 'male',
+    'daughter_of_daughter': 'female',
+    'son_of_son_of_son': 'male',
+    'daughter_of_son_of_son': 'female',
+    'paternal_aunt': 'female',
+    'maternal_uncle': 'male',
+    'maternal_aunt': 'female',
 }
 # Ids that older sessions and clients still use, and the relationship they now mean.
 ALIASES = {'grandmother': 'paternal_grandmother'}

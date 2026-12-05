@@ -14418,6 +14418,53 @@
         ],
         "unallocated": null
       }
+    },
+    {
+      "title": "Distant kin: a daughter's son is refused under a School",
+      "case": {
+        "id": "c1",
+        "started_at": "2026-11-07T10:00:00Z",
+        "madhab": "hanbali",
+        "deceased": {
+          "gender": "male",
+          "estate": "1000"
+        },
+        "heirs": [
+          {
+            "id": "h1",
+            "relationship": "wife",
+            "gender": "female",
+            "name": null
+          },
+          {
+            "id": "h2",
+            "relationship": "son_of_daughter",
+            "gender": "male",
+            "name": null
+          }
+        ]
+      },
+      "response": {
+        "status": "unavailable",
+        "madhab": "hanbali",
+        "reason": "distant_kin_unsupported",
+        "basis": {
+          "madhab": "hanbali",
+          "gender": "male",
+          "estate": "1000",
+          "heirs": [
+            {
+              "id": "h1",
+              "relationship": "wife"
+            },
+            {
+              "id": "h2",
+              "relationship": "son_of_daughter"
+            }
+          ]
+        }
+      },
+      "display": null
     }
   ]
 }

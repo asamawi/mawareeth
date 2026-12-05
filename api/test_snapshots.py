@@ -268,6 +268,43 @@ class SnapshotTests(InterviewHelpers, TestCase):
             decode(2, broken, 'id', 'time')
         self.assertEqual(error.exception.code, 'invalid_snapshot')
 
+    def test_every_new_relationship_round_trips_through_schema_2(self):
+        """Story 14.3: the eight added codes, with the lineage that places them, survive decode and re-encode."""
+        def person(pid, relationship, status='alive'):
+            from api.anonymous_case import RELATIONSHIPS
+            return {'id': pid, 'gender': RELATIONSHIPS[relationship], 'name': None, 'relationship': relationship,
+                    'status': status, 'death_order': None}
+        alive = ('mother', 'maternal_grandfather', 'son_of_daughter', 'daughter_of_daughter', 'son_of_son_of_son',
+                 'daughter_of_son_of_son', 'paternal_aunt', 'maternal_uncle', 'maternal_aunt')
+        persons = [person(r, r) for r in alive]
+        persons += [person('lost_daughter', 'daughter', 'died_before_or_with'),
+                    person('lost_son', 'son', 'died_before_or_with'),
+                    person('lost_grandson', 'son_of_son', 'died_before_or_with')]
+        edges = [{'kind': 'parent_of', 'from': 'root', 'to': 'lost_daughter'},
+                 {'kind': 'parent_of', 'from': 'lost_daughter', 'to': 'son_of_daughter'},
+                 {'kind': 'parent_of', 'from': 'lost_daughter', 'to': 'daughter_of_daughter'},
+                 {'kind': 'parent_of', 'from': 'root', 'to': 'lost_son'},
+                 {'kind': 'parent_of', 'from': 'lost_son', 'to': 'lost_grandson'},
+                 {'kind': 'parent_of', 'from': 'lost_grandson', 'to': 'son_of_son_of_son'},
+                 {'kind': 'parent_of', 'from': 'lost_grandson', 'to': 'daughter_of_son_of_son'},
+                 {'kind': 'parent_of', 'from': 'maternal_grandfather', 'to': 'mother'},
+                 {'kind': 'parent_of', 'from': 'maternal_grandfather', 'to': 'maternal_uncle'},
+                 {'kind': 'parent_of', 'from': 'maternal_grandfather', 'to': 'maternal_aunt'}]
+        v2 = {'deceased': {'gender': 'male'},
+              'family': {'version': 1, 'root': 'root', 'persons': persons, 'edges': edges,
+                         'estates': [{'order': 1, 'deceased': 'root',
+                                      'heirs': [{'person': r, 'relationship': r} for r in alive]}],
+                         'answers': [], 'gifts': [], 'bequests': [],
+                         'estate': {'amount_minor': None, 'currency': None}},
+              'basis': {'kind': 'school', 'school': 'hanbali'}}
+        case = decode(2, v2, 'id', 'time')
+        exported = anonymous_case.export_snapshot(case)
+        self.assertEqual(unnumbered(encode_v2(exported)), v2)
+        self.assertEqual(case['edges'], edges)
+        self.assertEqual(sorted(r['relationship'] for r in case['heirs']), sorted(alive))
+        self.assertEqual({p['id'] for p in case['persons'] if p['status'] == 'died_before_or_with'},
+                         {'lost_daughter', 'lost_son', 'lost_grandson'})
+
     def test_matrix_has_the_lineage_image(self):
         matrix = json.loads((FIXTURES / 'matrix.json').read_text())
         self.assertIn('9.1b', matrix[-1]['image'])
