@@ -319,6 +319,10 @@ class RuleSetTests(unittest.TestCase):
             self.preset(rules={'grandfather_with_siblings': 'maybe'}, citations={'grandfather_with_siblings': cite}),
             self.preset(rules={'radd_position': True}, citations={'radd_position': cite}),
             self.preset(settings={'no_such_setting': True}),
+            self.preset(rules={'spouse_radd': 'always'}, citations={'spouse_radd': cite}),
+            self.preset(rules={'akdariyya': 'no'}, citations={'akdariyya': cite}),
+            self.preset(default_school='hanbali', rules={'grandfather_with_siblings': 'shares', 'akdariyya': False},
+                        citations={'grandfather_with_siblings': cite, 'akdariyya': cite}),
         ]
         for data in cases:
             with self.subTest(data=data):

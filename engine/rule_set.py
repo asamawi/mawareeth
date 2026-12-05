@@ -19,6 +19,8 @@ RULE_SCHEMA = {
     'father_blocks_his_mother': bool,
     'malikiyya_disputed': bool,
     'radd_position': ('radd', 'radd_later_scholars'),
+    'akdariyya': bool,
+    'spouse_radd': ('excluded', 'last'),
 }
 SETTING_SCHEMA = {}
 
@@ -58,6 +60,8 @@ class RuleSet:
         missing = [key for key in RULE_SCHEMA if key not in rules]
         if missing:
             raise _invalid(f'rules.{missing[0]}: is required')
+        if rules['grandfather_with_siblings'] == 'shares' and not rules['akdariyya']:
+            raise _invalid('rules.akdariyya: a grandfather who shares with siblings needs akdariyya')
         object.__setattr__(self, 'rules', MappingProxyType(rules))
         object.__setattr__(self, 'settings', MappingProxyType(settings))
 
@@ -70,6 +74,8 @@ def _school_rules(school):
         'father_blocks_his_mother': school in ('hanafi', 'maliki', 'shafii'),
         'malikiyya_disputed': school == 'maliki',
         'radd_position': 'radd_later_scholars' if school in ('maliki', 'shafii') else 'radd',
+        'akdariyya': school != 'hanafi',
+        'spouse_radd': 'excluded',
     }
 
 

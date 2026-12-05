@@ -207,7 +207,7 @@ class Case:
 
     def is_akdariyya(self, live):
         """Husband, mother, grandfather and one full or paternal sister, and no other heir."""
-        if len(live) != 4:
+        if len(live) != 4 or not self.rules['akdariyya']:
             return False
         husband = [h for h in live if h.rel == 'husband']
         mother = [h for h in live if h.rel == 'mother']
@@ -627,6 +627,8 @@ class Case:
                     extra_remainder = residual
                 elif residual > 0:
                     radd_groups = [g for g in groups if not g.is_spouse()]
+                    if not radd_groups and self.rules['spouse_radd'] == 'last':
+                        radd_groups = [g for g in groups if g.is_spouse() and g.amount > 0]
 
         total = sum((g.amount for g in groups), zero)
         for group in groups:
@@ -637,7 +639,7 @@ class Case:
             extra.final = extra.amount + extra_remainder
         radd = bool(radd_groups) and total < 1
         if radd:
-            spouse_total = sum((g.amount for g in groups if g.is_spouse()), zero)
+            spouse_total = sum((g.amount for g in groups if g.is_spouse() and g not in radd_groups), zero)
             radd_total = sum((g.amount for g in radd_groups), zero)
             for group in radd_groups:
                 group.final = group.amount * (one - spouse_total) / radd_total
@@ -692,7 +694,7 @@ class Case:
                 put(group, 'shorted_share', *group.column(base, group.final))
         elif radd:
             shortage = True
-            spouse = [g for g in groups if g.is_spouse()]
+            spouse = [g for g in groups if g.is_spouse() and g not in radd_groups]
             if not spouse:
                 shares_shorted = sum(round(g.stage * base) for g in radd_groups)
                 final_base = shares_shorted
@@ -786,6 +788,7 @@ class Case:
                 'father_blocks_his_mother' if self.father_blocks_his_mother()
                 else 'grandmother_inherits_with_her_son')
         if radd_members:
+            tag([h for h in radd_members if h.rel in SPOUSES], 'radd')
             tag(radd_members, 'radd_later_scholars' if self.rules['radd_position'] == 'radd_later_scholars' else 'radd')
 
 

@@ -11,11 +11,12 @@ from django.test import SimpleTestCase, override_settings
 
 from engine.contracts import ContractError, resolve_basis
 from mawareeth.tests import load_settings_module
+from engine import rule_set as engine_rules
 from presets import registry as reg
 from presets.registry import Registry
 
 TODAY = datetime.date(2026, 7, 1)
-RULES = ('grandfather_with_siblings', 'mushtaraka', 'father_blocks_his_mother', 'malikiyya_disputed', 'radd_position')
+RULES = tuple(engine_rules.RULE_SCHEMA)
 TOPICS = reg.REQUIRED_TOPICS
 SCRIPT = Path(settings.BASE_DIR) / 'scripts' / 'check_preset_immutability.py'
 
@@ -178,6 +179,17 @@ class RegistryCase(SimpleTestCase):
         self.root = Path(self._tmp.name)
         other = version_text().replace('radd_position = { gap_school = "hanbali" }', 'radd_position = { gap_school = "hanafi" }')
         self.assertRegisteredFails(other, checklist_text())
+
+    def test_new_rule_keys_need_a_citation_and_an_owner_check(self):
+        for key in ('akdariyya', 'spouse_radd'):
+            for name, (text, checklist) in {
+                    'uncited': (version_text().replace(f'{key} = {{ gap_school = "hanbali" }}\n', ''), checklist_text()),
+                    'unchecked': (version_text(), checklist_text(skip=(key,)))}.items():
+                with self.subTest(key=key, case=name):
+                    self._tmp.cleanup()
+                    self._tmp = tempfile.TemporaryDirectory()
+                    self.root = Path(self._tmp.name)
+                    self.assertRegisteredFails(text, checklist)
 
     def test_closed_blocker_with_statute_citation_passes(self):
         text = version_text(gap=False)
