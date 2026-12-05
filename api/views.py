@@ -686,6 +686,25 @@ class SavedCaseRenameView(ApiView):
 
 
 @method_decorator(never_cache, name='dispatch')
+class SavedCaseView(ApiView):
+    """One Saved case. DELETE is permanent and owner-only; shares, invites and create-requests cascade."""
+
+    def delete(self, request, id):
+        try:
+            with transaction.atomic():
+                row = get_object_or_404(SavedCase.objects.select_for_update(), owner=request.user, pk=id)
+                row.delete()
+        except OperationalError as error:
+            if is_lock_timeout(error):
+                return busy_response()
+            raise
+        link = request.session.get(anonymous_case.SAVED_LINK_KEY)
+        if isinstance(link, dict) and link.get('saved_id') == id:
+            anonymous_case.clear_saved_link(request)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@method_decorator(never_cache, name='dispatch')
 class SavedCaseNameSuggestionView(ApiView):
     """The suggested name for a first save, in the visitor's Locale. Reads nothing of the case."""
 

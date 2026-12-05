@@ -238,6 +238,61 @@ for (const locale of ["en", "ar"] as const) {
   const names = (page: Page) => page.locator("li > div > span.font-semibold");
   const renameButton = (page: Page, name: string) => page.getByRole("button", { name: text.rename.replace("{name}", name), exact: true });
 
+  const dialog = (page: Page) => page.locator("dialog[open]");
+  const deleteButton = (page: Page, name: string) => page.getByRole("button", { name: text.delete.replace("{name}", name), exact: true });
+
+  test.describe(`Delete in ${locale}`, () => {
+    function stubDelete(api: Api, remaining: Record<string, unknown>[]) {
+      api.set({
+        session: sessionAuthenticated, getCase: json(200, { case: null }), getReceived: json(200, { received: [] }),
+        getSavedCases: (route) => json(200, { cases: remaining })(route),
+        deleteSaved: (route) => {
+          const id = Number(new URL(route.request().url()).pathname.split("/")[4]);
+          const at = remaining.findIndex((item) => item.id === id);
+          if (at >= 0) remaining.splice(at, 1);
+          return route.fulfill({ status: 204 });
+        },
+      });
+    }
+
+    test("Cancel keeps the case, Confirm deletes it, and a reload shows it gone", async ({ page, api }) => {
+      const remaining: Record<string, unknown>[] = [{ ...ROW, id: 1, name: "Keep" }, { ...ROW, id: 2, name: "Drop" }];
+      stubDelete(api, remaining);
+      await page.goto(`/${locale}/cases/`);
+      await deleteButton(page, "Drop").click();
+      const cancel = dialog(page).getByRole("button", { name: text.deleteCancel });
+      await expect(dialog(page).getByRole("heading", { name: text.deleteTitle.replace("{name}", "Drop") })).toBeVisible();
+      await expect(dialog(page).getByText(text.deleteBody)).toBeVisible();
+      await expect(cancel).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(dialog(page)).toHaveCount(0);
+      await expect(deleteButton(page, "Drop")).toBeFocused();
+      expect(api.deleteSaves).toHaveLength(0);
+      await deleteButton(page, "Drop").click();
+      await dialog(page).getByRole("button", { name: text.deleteConfirm }).click();
+      await expect(page.getByText(text.deleted)).toBeVisible();
+      await expect(page.getByText("Drop", { exact: true })).toHaveCount(0);
+      await expect(page.getByText("Keep", { exact: true })).toBeVisible();
+      await expect(page.getByRole("button", { name: text.open, exact: true })).toBeFocused();
+      expect(api.deleteSaves).toHaveLength(1);
+      expect(api.deleteSaves[0].url).toBe("/api/v1/saved-cases/2/");
+      expect(api.deleteSaves[0].csrf).toBeTruthy();
+      await page.reload();
+      await expect(page.getByText("Keep", { exact: true })).toBeVisible();
+      await expect(page.getByText("Drop", { exact: true })).toHaveCount(0);
+    });
+
+    test("a failed delete keeps the row and shows the alert", async ({ page, api }) => {
+      stubDelete(api, [{ ...ROW, id: 1, name: "Stays" }]);
+      api.set({ deleteSaved: json(500, {}) });
+      await page.goto(`/${locale}/cases/`);
+      await deleteButton(page, "Stays").click();
+      await dialog(page).getByRole("button", { name: text.deleteConfirm }).click();
+      await expect(page.getByRole("alert").filter({ hasText: text.deleteFailed })).toBeVisible();
+      await expect(deleteButton(page, "Stays")).toBeFocused();
+    });
+  });
+
   test.describe(`Find and rename in ${locale}`, () => {
     test("sorts by last change by default and by name on request", async ({ page, api }) => {
       api.set({ session: sessionAuthenticated, getCase: json(200, { case: null }), getSavedCases: json(200, { cases: rows }), getReceived: json(200, { received: [] }) });

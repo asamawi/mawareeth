@@ -55,6 +55,7 @@ export type Stubs = {
   getNameSuggestion?: Answer;
   getInvites?: Answer;
   postRename?: Answer;
+  deleteSaved?: Answer;
   postShareView?: Answer;
   postShareCreate?: Answer;
   getShares?: Answer;
@@ -102,6 +103,7 @@ export class Api {
   createPosts: { body: string; csrf: string | undefined }[] = [];
   autosavePosts: { body: string; csrf: string | undefined }[] = [];
   renamePosts: { url: string; body: string; csrf: string | undefined }[] = [];
+  deleteSaves: { url: string; csrf: string | undefined }[] = [];
   shareViewPosts: string[] = [];
   inviteAcceptPosts: string[] = [];
   ticketPosts: { body: string; csrf: string | undefined }[] = [];
@@ -185,6 +187,10 @@ export class Api {
       if (/^\/api\/v1\/saved-cases\/\d+\/rename\/$/.test(pathname) && method === "POST") {
         this.renamePosts.push({ url: pathname, body: request.postData() ?? "", csrf: request.headers()["x-csrftoken"] });
         return this.answer(route, this.stubs.postRename, "post rename");
+      }
+      if (/^\/api\/v1\/saved-cases\/\d+\/$/.test(pathname) && method === "DELETE") {
+        this.deleteSaves.push({ url: pathname, csrf: request.headers()["x-csrftoken"] });
+        return this.answer(route, this.stubs.deleteSaved, "delete saved case");
       }
       if (pathname === "/api/v1/saved-cases/name-suggestion/" && method === "GET") {
         return this.answer(route, this.stubs.getNameSuggestion, "get name suggestion");

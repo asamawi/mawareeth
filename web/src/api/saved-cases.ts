@@ -157,6 +157,11 @@ export async function renameSavedCase(signal: AbortSignal, id: number, args: { n
     return saved && Number.isInteger(saved.id) && saved.id > 0 && Number.isInteger(saved.revision) && saved.revision >= 1 && typeof saved.updated_at === "string" && typeof saved.name === "string" ? { id: saved.id, name: saved.name, updated_at: saved.updated_at, revision: saved.revision } : null;
   });
 }
+/** Deletes a Saved case permanently. A 404 counts as deleted (it is gone either way); anything else, including a network error, is null. */
+export async function deleteSavedCase(signal: AbortSignal, id: number, options: WriteOptions = {}): Promise<"deleted" | null> {
+  if (!Number.isInteger(id) || id < 1) return null;
+  return write<"deleted">(signal, options, { method: "DELETE", url: `${url}${id}/` }, async (response) => (response.status === 204 || response.status === 404 ? "deleted" : null));
+}
 /** `conflict`: the working copy changed since the prompt, so nothing was replaced. */
 export const OPEN_CONFLICT = "conflict";
 /** `auth`: the server refused with 401 or 403, which may mean the sign-in has expired. */

@@ -2805,6 +2805,150 @@
       }
     },
     {
+      "key": "messages:cases.delete",
+      "consumer": "My cases delete",
+      "backlog": [
+        "deferred-work.md: Delete a saved case — Native review needed for the new My cases delete strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:cases.deleteTitle",
+      "consumer": "My cases delete",
+      "backlog": [
+        "deferred-work.md: Delete a saved case — Native review needed for the new My cases delete strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:cases.deleteBody",
+      "consumer": "My cases delete",
+      "backlog": [
+        "deferred-work.md: Delete a saved case — Native review needed for the new My cases delete strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:cases.deleteConfirm",
+      "consumer": "My cases delete",
+      "backlog": [
+        "deferred-work.md: Delete a saved case — Native review needed for the new My cases delete strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:cases.deleteCancel",
+      "consumer": "My cases delete",
+      "backlog": [
+        "deferred-work.md: Delete a saved case — Native review needed for the new My cases delete strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:cases.deleting",
+      "consumer": "My cases delete",
+      "backlog": [
+        "deferred-work.md: Delete a saved case — Native review needed for the new My cases delete strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:cases.deleted",
+      "consumer": "My cases delete",
+      "backlog": [
+        "deferred-work.md: Delete a saved case — Native review needed for the new My cases delete strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:cases.deleteFailed",
+      "consumer": "My cases delete",
+      "backlog": [
+        "deferred-work.md: Delete a saved case — Native review needed for the new My cases delete strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
       "key": "messages:cases.retry",
       "consumer": "My cases sorting and renaming",
       "backlog": [

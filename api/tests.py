@@ -3891,6 +3891,73 @@ class SavedCaseTests(InterviewBase):
             # Only the change time may move; family, estate and Basis stay as they were.
             self.assertEqual(without_times(new), without_times(old))
 
+    def delete_row(self, row_id, client=None):
+        client = client or self.client
+        return client.delete(f'{self.url}{row_id}/', secure=True, headers=self.csrf(client))
+
+    def test_delete_removes_the_row_with_its_dependents_and_keeps_audit_rows(self):
+        from api.models import SavedCaseCreateRequest, ShareInvite
+        row = self.saved_row()
+        keep = SavedCase.objects.create(owner=self.owner, snapshot=row.snapshot, name='Keep')
+        share = self.send('post', f'{self.url}{row.pk}/shares/', {}).json()
+        ShareInvite.objects.create(saved_case=row, email='x@example.com', token_hash='h' * 64,
+                                   expires_at=timezone.now() + timedelta(days=1))
+        SavedCaseCreateRequest.objects.create(owner=self.owner, request_key=uuid.uuid4(), saved_case=row,
+                                              case_id='c', case_revision=1, saved_revision=1)
+        audits = ShareAuditEvent.objects.filter(saved_case_id=row.pk).count()
+        self.assertGreater(audits, 0)
+        response = self.delete_row(row.pk)
+        self.assertEqual(response.status_code, 204)
+        self.assertFalse(SavedCase.objects.filter(pk=row.pk).exists())
+        self.assertFalse(ShareLink.objects.filter(pk=share['id']).exists())
+        self.assertFalse(ShareInvite.objects.filter(saved_case_id=row.pk).exists())
+        self.assertFalse(SavedCaseCreateRequest.objects.filter(saved_case_id=row.pk).exists())
+        self.assertEqual(ShareAuditEvent.objects.filter(saved_case_id=row.pk).count(), audits)
+        self.assertTrue(SavedCase.objects.filter(pk=keep.pk).exists())
+        listed = [item['id'] for item in self.client.get(self.url, secure=True).json()['cases']]
+        self.assertIn(keep.pk, listed)
+        self.assertNotIn(row.pk, listed)
+        viewed = self.send('post', '/api/v1/shares/view/', {'token': share['token']})
+        self.assertEqual(viewed.status_code, 404)
+        self.assertEqual(self.delete_row(row.pk).status_code, 404)
+
+    def test_delete_is_owner_only_and_needs_login_and_csrf(self):
+        row = self.saved_row()
+        foreign = SavedCase.objects.create(owner=self.other, snapshot=row.snapshot, name='Theirs')
+        self.assertEqual(self.delete_row(foreign.pk).status_code, 404)
+        self.assertEqual(self.delete_row(999999).status_code, 404)
+        self.assertTrue(SavedCase.objects.filter(pk=foreign.pk).exists())
+        self.assertEqual(self.client.delete(f'{self.url}{row.pk}/', secure=True).status_code, 403)
+        self.client.logout()
+        self.assertEqual(self.delete_row(row.pk).status_code, 403)
+        self.assertTrue(SavedCase.objects.filter(pk=row.pk).exists())
+
+    def test_delete_clears_this_sessions_link_and_keeps_the_working_copy(self):
+        row = self.saved_row()
+        self.assertEqual(self.client.session[anonymous_case.SAVED_LINK_KEY]['saved_id'], row.pk)
+        before = self.client.get('/api/v1/case/', secure=True).json()['case']
+        self.assertIsNotNone(before)
+        self.assertEqual(self.delete_row(row.pk).status_code, 204)
+        self.assertNotIn(anonymous_case.SAVED_LINK_KEY, self.client.session)
+        after = self.client.get('/api/v1/case/', secure=True).json()['case']
+        self.assertIsNotNone(after)
+        self.assertEqual((after['id'], after['revision'], after['heirs']), (before['id'], before['revision'], before['heirs']))
+
+    def test_delete_of_another_row_keeps_this_sessions_link(self):
+        row = self.saved_row()
+        other = SavedCase.objects.create(owner=self.owner, snapshot=row.snapshot, name='Other')
+        self.assertEqual(self.delete_row(other.pk).status_code, 204)
+        self.assertEqual(self.client.session[anonymous_case.SAVED_LINK_KEY]['saved_id'], row.pk)
+
+    def test_delete_answers_busy_when_the_row_lock_times_out_and_keeps_the_row(self):
+        from django.db import OperationalError
+        row = self.saved_row()
+        with mock.patch.object(SavedCase.objects, 'select_for_update', side_effect=OperationalError('lock')), \
+                mock.patch('api.views.is_lock_timeout', return_value=True):
+            self.assertEqual(self.delete_row(row.pk).status_code, 503)
+        self.assertTrue(SavedCase.objects.filter(pk=row.pk).exists())
+        self.assertEqual(self.client.session[anonymous_case.SAVED_LINK_KEY]['saved_id'], row.pk)
+
     def test_name_suggestion_follows_the_asked_language(self):
         self.assertEqual(self.client.get(self.url + 'name-suggestion/', secure=True).status_code, 403)
         self.client.force_login(self.owner)

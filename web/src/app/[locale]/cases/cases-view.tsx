@@ -5,7 +5,7 @@ import { fetchCase, hasUnsavedChanges, startCase, type Case } from "@/api/case";
 import { fetchSession, PROBE_TIMEOUT_MS } from "@/api/session";
 import { writeOpenHandoff } from "@/interview/open-handoff";
 import { autosave } from "@/interview/autosave";
-import { listSavedCases, openSavedCase, renameSavedCase, NAME_INVALID, NAME_LIMIT, NAME_TOO_LONG, OPEN_AUTH, OPEN_CONFLICT, graphemeCount, type SavedCase } from "@/api/saved-cases";
+import { deleteSavedCase, listSavedCases, openSavedCase, renameSavedCase, NAME_INVALID, NAME_LIMIT, NAME_TOO_LONG, OPEN_AUTH, OPEN_CONFLICT, graphemeCount, type SavedCase } from "@/api/saved-cases";
 import type { Messages } from "@/i18n/messages";
 import { listReceived, type Received } from "@/api/invites";
 import { casesPath, loginHref, receivedPath } from "@/i18n/paths";
@@ -44,6 +44,14 @@ export function CasesView({ locale, text }: { locale: string; text: Messages }) 
   const [prompt, setPrompt] = useState<{ action: Pending; current: Case | null | undefined } | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const safe = useRef<HTMLButtonElement>(null);
+  // The row waiting for the delete answer, the row being deleted, and what the status line and alert say about it.
+  const [removal, setRemoval] = useState<number | null>(null);
+  const [deleting, setDeleting] = useState<number | null>(null);
+  const [deleteStatus, setDeleteStatus] = useState("");
+  const [deleteFailed, setDeleteFailed] = useState(false);
+  const removeDialog = useRef<HTMLDialogElement>(null);
+  const removeSafe = useRef<HTMLButtonElement>(null);
+  const focusAfter = useRef<string | null>(null);
   const pressed = useRef<HTMLElement | null>(null);
   const mounted = useRef(true);
   const refocus = useRef(false);
@@ -63,6 +71,17 @@ export function CasesView({ locale, text }: { locale: string; text: Messages }) 
     dialog.current.showModal?.();
     safe.current?.focus();
   }, [prompt]);
+  useEffect(() => {
+    if (removal === null || !removeDialog.current || removeDialog.current.open) return;
+    removeDialog.current.showModal?.();
+    removeSafe.current?.focus();
+  }, [removal]);
+  // After a delete the focus moves on once the row is gone.
+  useEffect(() => {
+    if (focusAfter.current === null) return;
+    document.getElementById(focusAfter.current)?.focus();
+    focusAfter.current = null;
+  }, [rows, deleting]);
   useEffect(() => {
     if (auth !== "authenticated") return;
     const controller = new AbortController();
@@ -91,6 +110,9 @@ export function CasesView({ locale, text }: { locale: string; text: Messages }) 
   editingId.current = editing?.id ?? null;
   const saving = editing?.saving === true;
   const label = (row: SavedCase) => row.name || text.cases.untitled;
+  const removing = rows?.find((item) => item.id === removal);
+  const removalName = removing ? label(removing) : "";
+  const removalTitle = text.cases.deleteTitle.split("{name}");
   const shown = useMemo(() => {
     if (!rows) return null;
     if (sort === "recent") return [...rows].sort(byRecent);
@@ -132,6 +154,39 @@ export function CasesView({ locale, text }: { locale: string; text: Messages }) 
     }
     const why = result === NAME_TOO_LONG ? text.results.nameTooLong : result === NAME_INVALID ? text.results.nameInvalid : text.cases.renameFailed;
     setEditing((now) => (now && now.id === row.id ? { ...now, saving: false, error: why } : now));
+  }
+  function cancelRemoval() {
+    const id = removal;
+    if (removeDialog.current?.open) removeDialog.current.close();
+    setRemoval(null);
+    if (id !== null) document.getElementById(`delete-${id}`)?.focus();
+  }
+  async function confirmRemoval() {
+    const id = removal;
+    if (id === null || deleting !== null) return;
+    if (removeDialog.current?.open) removeDialog.current.close();
+    setRemoval(null);
+    setDeleting(id);
+    setDeleteFailed(false);
+    setDeleteStatus(text.cases.deleting);
+    const result = await deleteSavedCase(new AbortController().signal, id);
+    if (!mounted.current) return;
+    if (result !== "deleted") {
+      // The focus waits for the render that enables the button again.
+      focusAfter.current = `delete-${id}`;
+      setDeleteStatus("");
+      setDeleteFailed(true);
+      setDeleting(null);
+      return;
+    }
+    const order = shown ?? [];
+    const at = order.findIndex((item) => item.id === id);
+    const next = at >= 0 ? order[at + 1] : undefined;
+    focusAfter.current = next ? `open-${next.id}` : "new-case";
+    if (editingId.current === id) setEditing(null);
+    setDeleteStatus(text.cases.deleted);
+    setRows((all) => all && all.filter((item) => item.id !== id));
+    setDeleting(null);
   }
   function closePrompt() {
     if (dialog.current?.open) dialog.current.close();
@@ -228,8 +283,9 @@ export function CasesView({ locale, text }: { locale: string; text: Messages }) 
   );
   return (
     <>
-      <p role="alert">{newFailed ? text.cases.newCaseFailed : error || listError ? text.cases.error : ""}</p>
-      <p><button type="button" className={buttonClass} disabled={opening !== null} onClick={(event) => startNew(event.currentTarget)}>{text.cases.newCase}</button></p>
+      <p role="alert">{deleteFailed ? text.cases.deleteFailed : newFailed ? text.cases.newCaseFailed : error || listError ? text.cases.error : ""}</p>
+      <p role="status">{deleteStatus}</p>
+      <p><button type="button" id="new-case" className={buttonClass} disabled={opening !== null || deleting !== null} onClick={(event) => startNew(event.currentTarget)}>{text.cases.newCase}</button></p>
       {listError && <p><button type="button" className={buttonClass} onClick={retry}>{text.cases.retry}</button></p>}
       {!rows && !listError && (
         <div data-skeleton aria-busy="true" className="flex flex-col gap-4">
@@ -276,14 +332,17 @@ export function CasesView({ locale, text }: { locale: string; text: Messages }) 
             <span>{text.cases.heirs}: {row.heir_count}</span>
             <span>{row.status === "draft" ? text.cases.draft : row.status}</span>
             {/* Every row has an Open button; the date tells screen-reader users which case it opens. */}
-            <button type="button" aria-describedby={`name-${row.id} saved-${row.id}`} className={buttonClass} disabled={opening !== null} onClick={(event) => open(row.id, event.currentTarget)}>
+            <button type="button" id={`open-${row.id}`} aria-describedby={`name-${row.id} saved-${row.id}`} className={buttonClass} disabled={opening !== null || deleting !== null} onClick={(event) => open(row.id, event.currentTarget)}>
               {text.cases.open}
             </button>
             {row.revision !== undefined && !edit && (
-              <button type="button" id={`rename-${row.id}`} className={`${buttonClass} max-w-full [overflow-wrap:anywhere]`} disabled={opening !== null || saving} onClick={() => setEditing({ id: row.id, value: row.name ?? "", saving: false, error: null })}>
+              <button type="button" id={`rename-${row.id}`} className={`${buttonClass} max-w-full [overflow-wrap:anywhere]`} disabled={opening !== null || saving || deleting !== null} onClick={() => setEditing({ id: row.id, value: row.name ?? "", saving: false, error: null })}>
                 {text.cases.rename.split("{name}").join(label(row))}
               </button>
             )}
+            <button type="button" id={`delete-${row.id}`} className={`${buttonClass} max-w-full [overflow-wrap:anywhere]`} disabled={opening !== null || saving || deleting !== null || prompt !== null} onClick={() => { setDeleteFailed(false); setDeleteStatus(""); setRemoval(row.id); }}>
+              {text.cases.delete.split("{name}").join(label(row))}
+            </button>
           </li>
           );
         })}
@@ -296,6 +355,18 @@ export function CasesView({ locale, text }: { locale: string; text: Messages }) 
             <div className="flex flex-wrap gap-3">
               <button type="button" ref={safe} className={buttonClass} onClick={closePrompt}>{text.cases.discardNo}</button>
               <button type="button" className={buttonClass} onClick={() => void confirm()}>{prompt.action.kind === "new" ? text.cases.discardConfirmNew : text.cases.discardYes}</button>
+            </div>
+          </>
+        )}
+      </dialog>
+      <dialog ref={removeDialog} aria-labelledby="delete-title" aria-describedby="delete-body" className="m-auto max-w-md rounded border bg-white p-6 text-black backdrop:bg-black/50" onCancel={(event) => { event.preventDefault(); cancelRemoval(); }} onClose={() => { if (removal !== null && !removeDialog.current?.open) cancelRemoval(); }}>
+        {removal !== null && (
+          <>
+            <h2 id="delete-title" className="text-xl font-semibold">{removalTitle[0]}<bdi dir="auto">{removalName}</bdi>{removalTitle[1] ?? ""}</h2>
+            <p id="delete-body" className="my-4">{text.cases.deleteBody}</p>
+            <div className="flex flex-wrap gap-3">
+              <button type="button" ref={removeSafe} className={buttonClass} onClick={cancelRemoval}>{text.cases.deleteCancel}</button>
+              <button type="button" className={buttonClass} onClick={() => void confirmRemoval()}>{text.cases.deleteConfirm}</button>
             </div>
           </>
         )}

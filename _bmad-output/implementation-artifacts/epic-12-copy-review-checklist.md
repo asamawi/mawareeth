@@ -8,7 +8,7 @@ To review and edit the text, run `npm run i18n:review-ui` in `web/`. It opens a 
 
 ## Summary
 
-- Active entries: 152. Obsolete: 5. Not built yet: 6. Owner questions: 1.
+- Active entries: 160. Obsolete: 5. Not built yet: 6. Owner questions: 1.
 - Arabic: owner-reviewed 2, native-reviewed 2, awaiting scholar 36.
 - French: owner-reviewed 3, native-reviewed 3, awaiting scholar 36.
 - The legal pages (`public:terms`, `public:privacy`) are reviewed section by section in `epic-12-legal-review-checklist.md`. The rows here record the page-level state.
@@ -163,6 +163,19 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 | `messages:interview.relativesMotherQuestion` | Kinship questions asked when someone is linked into a later death | Who is their mother? | من هي والدته؟ | Qui est sa mère ? | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 | `messages:interview.sharedFatherQuestion` | Kinship questions asked when someone is linked into a later death | Is the husband the father of all the children? | هل الزوج والد جميع الأبناء؟ | Le mari est-il le père de tous les enfants ? | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 | `messages:interview.fieldErrors.relatives` | Errors on the kinship questions | 2 strings; first: Choose one of the offered answers. | 2 strings; first: اختر إجابة من الخيارات المعروضة. | 2 strings; first: Choisissez une des réponses proposées. | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+
+### deferred-work.md: Delete a saved case — Native review needed for the new My cases delete strings
+
+| Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `messages:cases.delete` | My cases delete | Delete {name} | حذف {name} | Supprimer {name} | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
+| `messages:cases.deleteTitle` | My cases delete | Delete “{name}”? | حذف «{name}»؟ | Supprimer « {name} » ? | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
+| `messages:cases.deleteBody` | My cases delete | This cannot be undone. Anyone this case was shared with loses access, and its share links and invitations stop working at once. | الحذف نهائي ولا يمكن التراجع عنه. سيفقد كل من شاركتَ الحالة معه إمكانية الوصول إليها، وتتوقف روابط المشاركة والدعوات عن العمل فورًا. | Cette action est irréversible. Les personnes avec qui ce cas a été partagé perdent l'accès, et ses liens de partage et invitations cessent de fonctionner immédiatement. | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
+| `messages:cases.deleteConfirm` | My cases delete | Yes, delete the case | نعم، احذف الحالة | Oui, supprimer le cas | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
+| `messages:cases.deleteCancel` | My cases delete | No, keep the case | لا، أبقِ الحالة | Non, garder le cas | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
+| `messages:cases.deleting` | My cases delete | Deleting… | جارٍ الحذف… | Suppression… | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
+| `messages:cases.deleted` | My cases delete | The case was deleted. | تم حذف الحالة. | Le cas a été supprimé. | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
+| `messages:cases.deleteFailed` | My cases delete | Could not delete the case. Please try again. | تعذّر حذف الحالة. حاول مرة أخرى. | Impossible de supprimer le cas. Réessayez. | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
 
 ### deferred-work.md: Epic 11 follow-up review (retro action item 3, 2026-11-28) — Native-speaker and owner review is still needed for all new or changed
 
