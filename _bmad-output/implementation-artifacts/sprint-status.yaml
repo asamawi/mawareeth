@@ -113,7 +113,7 @@ development_status:
   epic-14: in-progress
   14-1-register-immutable-presets-behind-the-owner-go-live-gate: done
   14-2-apply-country-rule-settings-through-the-shared-engine: done
-  14-3-add-the-relationships-reached-by-descendants-and-distant-kin: backlog
+  14-3-add-the-relationships-reached-by-descendants-and-distant-kin: done
   14-4-change-the-basis-from-share-preview-and-full-results: backlog
   14-5-cite-country-rules-in-proof-and-draft-pdf: backlog
   14-6-preserve-pinned-versions-and-offer-explicit-recalculation: backlog
