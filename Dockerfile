@@ -16,8 +16,11 @@ COPY VERSION /VERSION
 # The footer shows the release number, so the export is built with it. Declared after npm ci
 # so a new number does not invalidate the dependency layer.
 ARG APP_VERSION=
+# The public support WhatsApp number, also baked into the export. Empty hides the WhatsApp links; the release
+# workflow refuses to build without it.
+ARG WHATSAPP_NUMBER=
 
-RUN APP_VERSION="$APP_VERSION" npm run build && node scripts/check-export.mjs
+RUN APP_VERSION="$APP_VERSION" WHATSAPP_NUMBER="$WHATSAPP_NUMBER" npm run build && node scripts/check-export.mjs
 
 FROM python:3.12.15-slim@sha256:a6e34c598f2467ed0e9a8d349809fcd8b5c603269512df273a0bb1784edc11b1 AS builder
 

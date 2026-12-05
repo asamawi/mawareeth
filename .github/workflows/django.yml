@@ -408,6 +408,9 @@ jobs:
         run: npm test
 
       - name: Build static export
+        # A fictional number (555-0100 is reserved for fiction); e2e/support-contact.spec.ts expects it.
+        env:
+          WHATSAPP_NUMBER: "+15555550100"
         run: npm run build
 
       - name: Check static export

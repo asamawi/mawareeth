@@ -945,7 +945,8 @@ class WorkflowContractTests(SimpleTestCase):
         # number keeps the dependency layer cached.
         web = stages["web"]
         self.assertLess(web.index("RUN npm ci"), web.index("ARG APP_VERSION="))
-        self.assertLess(web.index("ARG APP_VERSION="), web.index('RUN APP_VERSION="$APP_VERSION" npm run build'))
+        self.assertLess(web.index("ARG APP_VERSION="), web.index('RUN APP_VERSION="$APP_VERSION" WHATSAPP_NUMBER='))
+        self.assertLess(web.index("RUN npm ci"), web.index("ARG WHATSAPP_NUMBER="))
         self.assertIn("COPY VERSION /VERSION", web)
         ignored = (PROJECT_ROOT / ".dockerignore").read_text(encoding="utf-8").split()
         self.assertNotIn("VERSION", ignored)
@@ -1160,6 +1161,19 @@ class WorkflowContractTests(SimpleTestCase):
         for forbidden in ("--allow-contract", "recover", "release.sh", "runtime.sh", "docker", "manifest.json"):
             with self.subTest(forbidden=forbidden):
                 self.assertNotIn(forbidden, workflow)
+
+    def test_publish_workflow_requires_the_whatsapp_number_variable(self):
+        # The web export has no built-in support number (Epic 13 retro F-6), so the release image takes it from
+        # the repository variable, and publishing refuses before the build when the variable is unset or malformed.
+        workflow = (PROJECT_ROOT / ".github" / "workflows" / "deploy.yml").read_text(encoding="utf-8")
+        check = workflow.index("- name: Check the WhatsApp number")
+        self.assertLess(check, workflow.index("- name: Build release image once"))
+        self.assertIn("WHATSAPP_NUMBER: ${{ vars.WHATSAPP_NUMBER }}", workflow[check:])
+        self.assertIn("WHATSAPP_NUMBER=${{ vars.WHATSAPP_NUMBER }}", workflow)
+        dockerfile = (PROJECT_ROOT / "Dockerfile").read_text(encoding="utf-8")
+        self.assertIn('WHATSAPP_NUMBER="$WHATSAPP_NUMBER" npm run build', dockerfile)
+        next_config = (PROJECT_ROOT / "web" / "next.config.ts").read_text(encoding="utf-8")
+        self.assertNotRegex(next_config, r"\+?9665\d{8}")
 
     def test_workflows_pin_third_party_actions(self):
         for name in ("deploy.yml", "django.yml", "deploy-production.yml", "cloudflare-ips.yml"):
