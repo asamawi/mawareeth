@@ -114,5 +114,31 @@ for (const locale of ["en", "ar"] as const) {
       await expect(page.locator("#results-family")).toBeVisible();
       expect(JSON.parse(api.inviteAcceptPosts[0])).toEqual({ token: "invtok" });
     });
+
+    test("switching language keeps the received case open", async ({ page, api }) => {
+      const other = locale === "en" ? "ar" : "en";
+      api.set({
+        session: sessionAuthenticated,
+        postReceivedView: json(200, { status: "draft", owner: "Case Owner", case: named(), preview: schoolResponse }),
+      });
+      await page.goto(`/${locale}/received/#9`);
+      await expect(page.locator("#results-family")).toBeVisible();
+      await page.getByRole("navigation").locator(`a[hreflang=${other}]`).click();
+      await expect(page).toHaveURL(new RegExp(`/${other}/received/#9$`));
+      await expect(page.locator("#results-family")).toBeVisible();
+      await expect(page.getByRole("alert").filter({ hasText: messages[other].shared.unavailable })).toHaveCount(0);
+    });
+
+    test("switching language keeps the shared case open", async ({ page, api }) => {
+      const other = locale === "en" ? "ar" : "en";
+      api.set({ session: sessionAnonymous, postShareView: json(200, shared) });
+      await page.goto(`/${locale}/shared/#tok123`);
+      await expect(page.locator("[data-component=shared-case-banner]")).toBeVisible();
+      await page.getByRole("navigation").locator(`a[hreflang=${other}]`).click();
+      // The shared page moves its token into sessionStorage and drops the fragment itself.
+      await expect(page).toHaveURL(new RegExp(`/${other}/shared/$`));
+      await expect(page.locator("[data-component=shared-case-banner]")).toBeVisible();
+      expect(api.shareViewPosts.map((body) => JSON.parse(body))).toEqual([{ token: "tok123" }, { token: "tok123" }]);
+    });
   });
 }
