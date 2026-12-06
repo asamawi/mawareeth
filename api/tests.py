@@ -1515,7 +1515,7 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
                 presented = body['presented']
                 legacy = fixture['response']
                 parse_presented_result(presented)
-                self.assertEqual(presented['version'], 5)
+                self.assertEqual(presented['version'], 6)
                 self.assertEqual(presented['state'], states[body['status']])
                 seen.add(presented['state'])
                 if body['status'] == 'available':

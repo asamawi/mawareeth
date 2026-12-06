@@ -50,10 +50,14 @@ export const localeConfig: Record<Locale, LocaleConfig> = {
 };
 
 export type TermKey =
+  | "basis.beta"
   | "basis.compare"
   | "basis.country"
   | "basis.country_line"
   | "basis.school"
+  | "citation.gap_provision"
+  | "citation.gap_school"
+  | "citation.statute"
   | "comparison.same_in_all_schools"
   | "notice.country_beta"
   | "notice.disclaimer"
@@ -178,6 +182,7 @@ export type TermKey =
   | "school.maliki.description"
   | "school.shafii"
   | "school.shafii.description"
+  | "statute.sa_psl_m73"
   | "table.column.awl"
   | "table.column.base"
   | "table.column.correction"
@@ -188,10 +193,14 @@ export type TermKey =
 
 export const terms: Record<Locale, Record<TermKey, string>> = {
   "ar": {
+    "basis.beta": "تجريبي",
     "basis.compare": "مقارنة المذاهب السنية الأربعة",
     "basis.country": "قانون البلد",
     "basis.country_line": "قانون البلد: {country}، إصدار {date}",
     "basis.school": "مذهب واحد",
+    "citation.gap_provision": "{statute}، المادة {article} تحيل ما لم تتناوله إلى المذهب الافتراضي، ولا تحدد هي نفسها هذا النصيب.",
+    "citation.gap_school": "المذهب الافتراضي للمسائل غير المنصوص عليها: {school}",
+    "citation.statute": "{statute}، المادة {article}",
     "comparison.same_in_all_schools": "النتيجة نفسها في المذاهب السنية الأربعة",
     "notice.country_beta": "تجريبي: لم يراجع عالم مؤهل هذه القواعد بعد.",
     "notice.disclaimer": "مواريث أداة مساعدة على الحساب وليست فتوى ولا استشارة قانونية.",
@@ -316,6 +325,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "school.maliki.description": "مذهب سني ينتسب إلى الإمام مالك بن أنس",
     "school.shafii": "الشافعي",
     "school.shafii.description": "مذهب سني ينتسب إلى الإمام الشافعي",
+    "statute.sa_psl_m73": "نظام الأحوال الشخصية السعودي (المرسوم الملكي م/73)",
     "table.column.awl": "العول",
     "table.column.base": "السهام",
     "table.column.correction": "التصحيح",
@@ -325,10 +335,14 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "table.column.remainder": "الباقي تعصيبًا",
   },
   "en": {
+    "basis.beta": "Beta",
     "basis.compare": "Compare the four Sunni schools",
     "basis.country": "Country law",
     "basis.country_line": "Country law: {country}, version of {date}",
     "basis.school": "One school",
+    "citation.gap_provision": "{statute}, art. {article} refers matters it does not address to the default School. It does not itself set this share.",
+    "citation.gap_school": "Default School for gaps: {school}",
+    "citation.statute": "{statute}, art. {article}",
     "comparison.same_in_all_schools": "Same result in all four Sunni schools",
     "notice.country_beta": "Beta: this country preset has not yet been reviewed by a qualified scholar.",
     "notice.disclaimer": "Mawareeth is a calculation aid, not a fatwa or legal advice.",
@@ -453,6 +467,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "school.maliki.description": "Sunni school named after Imam Malik ibn Anas",
     "school.shafii": "Shafi'i",
     "school.shafii.description": "Sunni school named after Imam al-Shafi'i",
+    "statute.sa_psl_m73": "Saudi Personal Status Law (Royal Decree M/73)",
     "table.column.awl": "Excess",
     "table.column.base": "Shares",
     "table.column.correction": "Correction",
@@ -462,10 +477,14 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "table.column.remainder": "Remainder",
   },
   "fr": {
+    "basis.beta": "Bêta",
     "basis.compare": "Comparer les quatre écoles sunnites",
     "basis.country": "Droit du pays",
     "basis.country_line": "Droit du pays : {country}, version du {date}",
     "basis.school": "Une seule école",
+    "citation.gap_provision": "{statute}, art. {article} renvoie les questions qu'elle ne traite pas à l'école par défaut. Elle ne fixe pas elle-même cette part.",
+    "citation.gap_school": "École par défaut pour les lacunes : {school}",
+    "citation.statute": "{statute}, art. {article}",
     "comparison.same_in_all_schools": "Même résultat dans les quatre écoles sunnites",
     "notice.country_beta": "Bêta : ce paramétrage national n'a pas encore été relu par un savant qualifié.",
     "notice.disclaimer": "Mawareeth est une aide au calcul, pas une fatwa ni un conseil juridique.",
@@ -590,6 +609,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "school.maliki.description": "École sunnite nommée d'après l'imam Malik ibn Anas",
     "school.shafii": "Chaféite",
     "school.shafii.description": "École sunnite nommée d'après l'imam al-Shafi'i",
+    "statute.sa_psl_m73": "Loi saoudienne sur le statut personnel (décret royal M/73)",
     "table.column.awl": "Excès",
     "table.column.base": "Parts",
     "table.column.correction": "Correction",
@@ -601,10 +621,14 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
 };
 
 export const termPlaceholders: Record<TermKey, Record<string, string>> = {
+  "basis.beta": {},
   "basis.compare": {},
   "basis.country": {},
   "basis.country_line": { "country": "code", "date": "code" },
   "basis.school": {},
+  "citation.gap_provision": { "article": "code", "statute": "code" },
+  "citation.gap_school": { "school": "code" },
+  "citation.statute": { "article": "code", "statute": "code" },
   "comparison.same_in_all_schools": {},
   "notice.country_beta": {},
   "notice.disclaimer": {},
@@ -729,6 +753,7 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "school.maliki.description": {},
   "school.shafii": {},
   "school.shafii.description": {},
+  "statute.sa_psl_m73": {},
   "table.column.awl": {},
   "table.column.base": {},
   "table.column.correction": {},

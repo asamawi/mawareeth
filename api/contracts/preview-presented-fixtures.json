@@ -1,7 +1,7 @@
 {
  "presented": {
   "Hanbali wife and son with an estate": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -128,7 +128,8 @@
          "text": "Quran 4:12 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "h2",
@@ -150,7 +151,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -239,7 +241,7 @@
    }
   },
   "Hanbali wife and son without an estate": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -356,7 +358,8 @@
          "text": "Quran 4:12 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "h2",
@@ -378,7 +381,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -467,7 +471,7 @@
    }
   },
   "Two wives and a son, rounded half up": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -658,7 +662,8 @@
          "dir": "ltr"
         },
         "text": "2 heirs share the prescribed 1/8 together: 1/16 each before any adjustment"
-       }
+       },
+       "sources": null
       },
       {
        "person": "h2",
@@ -702,7 +707,8 @@
          "dir": "ltr"
         },
         "text": "2 heirs share the prescribed 1/8 together: 1/16 each before any adjustment"
-       }
+       },
+       "sources": null
       },
       {
        "person": "h3",
@@ -724,7 +730,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -879,7 +886,7 @@
    }
   },
   "Grandfather and brother under Hanbali": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -1007,7 +1014,8 @@
         "text": "Sharing the estate with the siblings as one more brother"
        },
        "verses": [],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "h2",
@@ -1035,7 +1043,8 @@
          "text": "Quran 4:176 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [
@@ -1122,7 +1131,7 @@
    }
   },
   "Grandfather and brother under Hanafi": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -1247,7 +1256,8 @@
        },
        "option": null,
        "verses": [],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "h2",
@@ -1267,7 +1277,8 @@
        },
        "option": null,
        "verses": [],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [
@@ -1350,7 +1361,7 @@
    }
   },
   "Father blocks the brother": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -1477,7 +1488,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "h2",
@@ -1494,7 +1506,8 @@
        "school_rule": null,
        "option": null,
        "verses": [],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -1572,7 +1585,7 @@
    }
   },
   "Wife alone leaves an unallocated remainder": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -1672,7 +1685,8 @@
          "text": "Quran 4:12 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -1758,7 +1772,7 @@
    }
   },
   "Maliki mushtaraka shares the third": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -2005,7 +2019,8 @@
          "text": "Quran 4:12 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "h2",
@@ -2030,7 +2045,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "h3",
@@ -2050,7 +2066,8 @@
        },
        "option": null,
        "verses": [],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "h4",
@@ -2070,7 +2087,8 @@
        },
        "option": null,
        "verses": [],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "h5",
@@ -2090,7 +2108,8 @@
        },
        "option": null,
        "verses": [],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [
@@ -2319,7 +2338,7 @@
    }
   },
   "Hanafi keeps the full brother residuary": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -2566,7 +2585,8 @@
          "text": "Quran 4:12 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "h2",
@@ -2591,7 +2611,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "h3",
@@ -2638,7 +2659,8 @@
          "dir": "ltr"
         },
         "text": "2 heirs share the prescribed 1/3 together: 1/6 each before any adjustment"
-       }
+       },
+       "sources": null
       },
       {
        "person": "h4",
@@ -2685,7 +2707,8 @@
          "dir": "ltr"
         },
         "text": "2 heirs share the prescribed 1/3 together: 1/6 each before any adjustment"
-       }
+       },
+       "sources": null
       },
       {
        "person": "h5",
@@ -2713,7 +2736,8 @@
          "text": "Quran 4:176 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [
@@ -2876,7 +2900,7 @@
    }
   },
   "Husband and two sisters need awl": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -3043,7 +3067,8 @@
          "text": "Quran 4:12 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "h2",
@@ -3087,7 +3112,8 @@
          "dir": "ltr"
         },
         "text": "2 heirs share the prescribed 2/3 together: 1/3 each before any adjustment"
-       }
+       },
+       "sources": null
       },
       {
        "person": "h3",
@@ -3131,7 +3157,8 @@
          "dir": "ltr"
         },
         "text": "2 heirs share the prescribed 2/3 together: 1/3 each before any adjustment"
-       }
+       },
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -3293,7 +3320,7 @@
    }
   },
   "Hanafi mother and daughter need radd": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -3423,7 +3450,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "h2",
@@ -3451,7 +3479,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [
@@ -3587,7 +3616,7 @@
    }
   },
   "Hanbali akdariyya": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -3794,7 +3823,8 @@
          "text": "Quran 4:12 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "h2",
@@ -3819,7 +3849,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "h3",
@@ -3839,7 +3870,8 @@
        },
        "option": null,
        "verses": [],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "h4",
@@ -3859,7 +3891,8 @@
        },
        "option": null,
        "verses": [],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [
@@ -4108,7 +4141,7 @@
    }
   },
   "Jafari is not supported": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -4139,7 +4172,7 @@
    "table": null
   },
   "Maliki mother and daughter take radd by the later scholars": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -4269,7 +4302,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "h2",
@@ -4297,7 +4331,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [
@@ -4433,7 +4468,7 @@
    }
   },
   "Hanafi father blocks his mother, the maternal grandmother takes the sixth": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -4600,7 +4635,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "h2",
@@ -4620,7 +4656,8 @@
        },
        "option": null,
        "verses": [],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "h3",
@@ -4643,7 +4680,8 @@
        },
        "option": null,
        "verses": [],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [
@@ -4749,7 +4787,7 @@
    }
   },
   "Hanbali father and both grandmothers": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -4916,7 +4954,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "h2",
@@ -4958,7 +4997,8 @@
          "dir": "ltr"
         },
         "text": "2 heirs share the prescribed 1/6 together: 1/12 each before any adjustment"
-       }
+       },
+       "sources": null
       },
       {
        "person": "h3",
@@ -5000,7 +5040,8 @@
          "dir": "ltr"
         },
         "text": "2 heirs share the prescribed 1/6 together: 1/12 each before any adjustment"
-       }
+       },
+       "sources": null
       }
      ],
      "school_rules": [
@@ -5160,7 +5201,7 @@
    }
   },
   "Maliki Malikiyya is refused": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -5191,7 +5232,7 @@
    "table": null
   },
   "Impossible family": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -5222,7 +5263,7 @@
    "table": null
   },
   "Layered two under hanafi": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -5339,7 +5380,8 @@
          "text": "Quran 4:12 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s1",
@@ -5361,7 +5403,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s2",
@@ -5383,7 +5426,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -5453,7 +5497,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s2",
@@ -5475,7 +5520,8 @@
          "text": "Quran 4:176 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -5826,7 +5872,7 @@
    }
   },
   "Layered three under hanafi": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -5943,7 +5989,8 @@
          "text": "Quran 4:12 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s1",
@@ -5965,7 +6012,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s2",
@@ -5987,7 +6035,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -6057,7 +6106,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s2",
@@ -6079,7 +6129,8 @@
          "text": "Quran 4:176 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -6136,7 +6187,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "m",
@@ -6161,7 +6213,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -6666,7 +6719,7 @@
    }
   },
   "Layered school under hanafi": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -6818,7 +6871,8 @@
          "text": "Quran 4:12 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s1",
@@ -6840,7 +6894,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s2",
@@ -6862,7 +6917,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -6932,7 +6988,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "pgm",
@@ -6952,7 +7009,8 @@
        },
        "option": null,
        "verses": [],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s2",
@@ -6969,7 +7027,8 @@
        "school_rule": null,
        "option": null,
        "verses": [],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [
@@ -7345,7 +7404,7 @@
    }
   },
   "Layered two under maliki": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -7462,7 +7521,8 @@
          "text": "Quran 4:12 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s1",
@@ -7484,7 +7544,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s2",
@@ -7506,7 +7567,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -7576,7 +7638,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s2",
@@ -7598,7 +7661,8 @@
          "text": "Quran 4:176 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -7949,7 +8013,7 @@
    }
   },
   "Layered three under maliki": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -8066,7 +8130,8 @@
          "text": "Quran 4:12 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s1",
@@ -8088,7 +8153,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s2",
@@ -8110,7 +8176,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -8180,7 +8247,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s2",
@@ -8202,7 +8270,8 @@
          "text": "Quran 4:176 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -8259,7 +8328,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "m",
@@ -8284,7 +8354,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -8789,7 +8860,7 @@
    }
   },
   "Layered school under maliki": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -8941,7 +9012,8 @@
          "text": "Quran 4:12 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s1",
@@ -8963,7 +9035,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s2",
@@ -8985,7 +9058,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -9055,7 +9129,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "pgm",
@@ -9075,7 +9150,8 @@
        },
        "option": null,
        "verses": [],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s2",
@@ -9092,7 +9168,8 @@
        "school_rule": null,
        "option": null,
        "verses": [],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [
@@ -9468,7 +9545,7 @@
    }
   },
   "Layered two under shafii": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -9585,7 +9662,8 @@
          "text": "Quran 4:12 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s1",
@@ -9607,7 +9685,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s2",
@@ -9629,7 +9708,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -9699,7 +9779,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s2",
@@ -9721,7 +9802,8 @@
          "text": "Quran 4:176 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -10072,7 +10154,7 @@
    }
   },
   "Layered three under shafii": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -10189,7 +10271,8 @@
          "text": "Quran 4:12 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s1",
@@ -10211,7 +10294,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s2",
@@ -10233,7 +10317,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -10303,7 +10388,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s2",
@@ -10325,7 +10411,8 @@
          "text": "Quran 4:176 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -10382,7 +10469,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "m",
@@ -10407,7 +10495,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -10912,7 +11001,7 @@
    }
   },
   "Layered school under shafii": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -11064,7 +11153,8 @@
          "text": "Quran 4:12 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s1",
@@ -11086,7 +11176,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s2",
@@ -11108,7 +11199,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -11178,7 +11270,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "pgm",
@@ -11198,7 +11291,8 @@
        },
        "option": null,
        "verses": [],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s2",
@@ -11215,7 +11309,8 @@
        "school_rule": null,
        "option": null,
        "verses": [],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [
@@ -11591,7 +11686,7 @@
    }
   },
   "Layered two under hanbali": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -11708,7 +11803,8 @@
          "text": "Quran 4:12 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s1",
@@ -11730,7 +11826,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s2",
@@ -11752,7 +11849,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -11822,7 +11920,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s2",
@@ -11844,7 +11943,8 @@
          "text": "Quran 4:176 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -12195,7 +12295,7 @@
    }
   },
   "Layered three under hanbali": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -12312,7 +12412,8 @@
          "text": "Quran 4:12 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s1",
@@ -12334,7 +12435,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s2",
@@ -12356,7 +12458,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -12426,7 +12529,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s2",
@@ -12448,7 +12552,8 @@
          "text": "Quran 4:176 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -12505,7 +12610,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "m",
@@ -12530,7 +12636,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -13035,7 +13142,7 @@
    }
   },
   "Layered school under hanbali": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -13187,7 +13294,8 @@
          "text": "Quran 4:12 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s1",
@@ -13209,7 +13317,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s2",
@@ -13231,7 +13340,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -13301,7 +13411,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "pgm",
@@ -13324,7 +13435,8 @@
        },
        "option": null,
        "verses": [],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s2",
@@ -13341,7 +13453,8 @@
        "school_rule": null,
        "option": null,
        "verses": [],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [
@@ -13728,7 +13841,7 @@
    }
   },
   "Hanbali wife and three sons need correction": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -13940,7 +14053,8 @@
          "text": "Quran 4:12 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "h2",
@@ -13962,7 +14076,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "h3",
@@ -13984,7 +14099,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "h4",
@@ -14006,7 +14122,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -14178,7 +14295,7 @@
    }
   },
   "Hanafi wife, mother and daughter need radd with a spouse": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -14345,7 +14462,8 @@
          "text": "Quran 4:12 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "h2",
@@ -14373,7 +14491,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "h3",
@@ -14401,7 +14520,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [
@@ -14634,7 +14754,7 @@
    }
   },
   "Agree: wife, son and daughter in every school": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -14800,7 +14920,8 @@
          "text": "Quran 4:12 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "h2",
@@ -14822,7 +14943,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "h3",
@@ -14847,7 +14969,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -14995,7 +15118,7 @@
    }
   },
   "Differ: grandfather and full brother": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -15154,7 +15277,7 @@
    "table": null
   },
   "Refusal: Malikiyya makes the schools differ": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -15441,7 +15564,7 @@
    "table": null
   },
   "Agree layered: wife and two sons, a son dies": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -15557,7 +15680,8 @@
          "text": "Quran 4:12 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s1",
@@ -15579,7 +15703,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s2",
@@ -15601,7 +15726,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -15671,7 +15797,8 @@
          "text": "Quran 4:11 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       },
       {
        "person": "s2",
@@ -15693,7 +15820,8 @@
          "text": "Quran 4:176 (An-Nisa)"
         }
        ],
-       "group": null
+       "group": null,
+       "sources": null
       }
      ],
      "school_rules": [],
@@ -16044,7 +16172,7 @@
    }
   },
   "Distant kin: a daughter's son is refused under a School": {
-   "version": 5,
+   "version": 6,
    "locale": "en",
    "direction": "ltr",
    "basis": {
@@ -16078,7 +16206,7 @@
  "chosen": {
   "Differ: grandfather and full brother": {
    "hanafi": {
-    "version": 5,
+    "version": 6,
     "locale": "en",
     "direction": "ltr",
     "basis": {
@@ -16193,7 +16321,8 @@
         },
         "option": null,
         "verses": [],
-        "group": null
+        "group": null,
+        "sources": null
        },
        {
         "person": "h2",
@@ -16213,7 +16342,8 @@
         },
         "option": null,
         "verses": [],
-        "group": null
+        "group": null,
+        "sources": null
        }
       ],
       "school_rules": [
@@ -16296,7 +16426,7 @@
     }
    },
    "maliki": {
-    "version": 5,
+    "version": 6,
     "locale": "en",
     "direction": "ltr",
     "basis": {
@@ -16414,7 +16544,8 @@
          "text": "Sharing the estate with the siblings as one more brother"
         },
         "verses": [],
-        "group": null
+        "group": null,
+        "sources": null
        },
        {
         "person": "h2",
@@ -16442,7 +16573,8 @@
           "text": "Quran 4:176 (An-Nisa)"
          }
         ],
-        "group": null
+        "group": null,
+        "sources": null
        }
       ],
       "school_rules": [
@@ -16529,7 +16661,7 @@
     }
    },
    "shafii": {
-    "version": 5,
+    "version": 6,
     "locale": "en",
     "direction": "ltr",
     "basis": {
@@ -16647,7 +16779,8 @@
          "text": "Sharing the estate with the siblings as one more brother"
         },
         "verses": [],
-        "group": null
+        "group": null,
+        "sources": null
        },
        {
         "person": "h2",
@@ -16675,7 +16808,8 @@
           "text": "Quran 4:176 (An-Nisa)"
          }
         ],
-        "group": null
+        "group": null,
+        "sources": null
        }
       ],
       "school_rules": [
@@ -16762,7 +16896,7 @@
     }
    },
    "hanbali": {
-    "version": 5,
+    "version": 6,
     "locale": "en",
     "direction": "ltr",
     "basis": {
@@ -16880,7 +17014,8 @@
          "text": "Sharing the estate with the siblings as one more brother"
         },
         "verses": [],
-        "group": null
+        "group": null,
+        "sources": null
        },
        {
         "person": "h2",
@@ -16908,7 +17043,8 @@
           "text": "Quran 4:176 (An-Nisa)"
          }
         ],
-        "group": null
+        "group": null,
+        "sources": null
        }
       ],
       "school_rules": [
@@ -16997,7 +17133,7 @@
   },
   "Refusal: Malikiyya makes the schools differ": {
    "hanafi": {
-    "version": 5,
+    "version": 6,
     "locale": "en",
     "direction": "ltr",
     "basis": {
@@ -17284,7 +17420,8 @@
           "text": "Quran 4:12 (An-Nisa)"
          }
         ],
-        "group": null
+        "group": null,
+        "sources": null
        },
        {
         "person": "h2",
@@ -17309,7 +17446,8 @@
           "text": "Quran 4:11 (An-Nisa)"
          }
         ],
-        "group": null
+        "group": null,
+        "sources": null
        },
        {
         "person": "h3",
@@ -17332,7 +17470,8 @@
         },
         "option": null,
         "verses": [],
-        "group": null
+        "group": null,
+        "sources": null
        },
        {
         "person": "h4",
@@ -17349,7 +17488,8 @@
         "school_rule": null,
         "option": null,
         "verses": [],
-        "group": null
+        "group": null,
+        "sources": null
        },
        {
         "person": "h5",
@@ -17366,7 +17506,8 @@
         "school_rule": null,
         "option": null,
         "verses": [],
-        "group": null
+        "group": null,
+        "sources": null
        },
        {
         "person": "h6",
@@ -17386,7 +17527,8 @@
         },
         "option": null,
         "verses": [],
-        "group": null
+        "group": null,
+        "sources": null
        }
       ],
       "school_rules": [
@@ -17539,7 +17681,7 @@
     }
    },
    "maliki": {
-    "version": 5,
+    "version": 6,
     "locale": "en",
     "direction": "ltr",
     "basis": {
@@ -17570,7 +17712,7 @@
     "table": null
    },
    "shafii": {
-    "version": 5,
+    "version": 6,
     "locale": "en",
     "direction": "ltr",
     "basis": {
@@ -17862,7 +18004,8 @@
           "text": "Quran 4:12 (An-Nisa)"
          }
         ],
-        "group": null
+        "group": null,
+        "sources": null
        },
        {
         "person": "h2",
@@ -17887,7 +18030,8 @@
           "text": "Quran 4:11 (An-Nisa)"
          }
         ],
-        "group": null
+        "group": null,
+        "sources": null
        },
        {
         "person": "h3",
@@ -17913,7 +18057,8 @@
          "text": "Sharing the estate with the siblings as one more brother"
         },
         "verses": [],
-        "group": null
+        "group": null,
+        "sources": null
        },
        {
         "person": "h4",
@@ -17930,7 +18075,8 @@
         "school_rule": null,
         "option": null,
         "verses": [],
-        "group": null
+        "group": null,
+        "sources": null
        },
        {
         "person": "h5",
@@ -17947,7 +18093,8 @@
         "school_rule": null,
         "option": null,
         "verses": [],
-        "group": null
+        "group": null,
+        "sources": null
        },
        {
         "person": "h6",
@@ -17975,7 +18122,8 @@
           "text": "Quran 4:176 (An-Nisa)"
          }
         ],
-        "group": null
+        "group": null,
+        "sources": null
        }
       ],
       "school_rules": [
@@ -18132,7 +18280,7 @@
     }
    },
    "hanbali": {
-    "version": 5,
+    "version": 6,
     "locale": "en",
     "direction": "ltr",
     "basis": {
@@ -18424,7 +18572,8 @@
           "text": "Quran 4:12 (An-Nisa)"
          }
         ],
-        "group": null
+        "group": null,
+        "sources": null
        },
        {
         "person": "h2",
@@ -18449,7 +18598,8 @@
           "text": "Quran 4:11 (An-Nisa)"
          }
         ],
-        "group": null
+        "group": null,
+        "sources": null
        },
        {
         "person": "h3",
@@ -18475,7 +18625,8 @@
          "text": "Sharing the estate with the siblings as one more brother"
         },
         "verses": [],
-        "group": null
+        "group": null,
+        "sources": null
        },
        {
         "person": "h4",
@@ -18492,7 +18643,8 @@
         "school_rule": null,
         "option": null,
         "verses": [],
-        "group": null
+        "group": null,
+        "sources": null
        },
        {
         "person": "h5",
@@ -18509,7 +18661,8 @@
         "school_rule": null,
         "option": null,
         "verses": [],
-        "group": null
+        "group": null,
+        "sources": null
        },
        {
         "person": "h6",
@@ -18537,7 +18690,8 @@
           "text": "Quran 4:176 (An-Nisa)"
          }
         ],
-        "group": null
+        "group": null,
+        "sources": null
        }
       ],
       "school_rules": [

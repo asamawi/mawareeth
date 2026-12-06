@@ -9,6 +9,7 @@ from engine.contracts.codes import CONTRACT_VERSIONS
 from engine.contracts.presented import PresentedResult
 from engine.contracts.values import dump_fraction
 
+from .citations import sources_of
 from .compare import answers, compare, row_kinds, unallocated_of
 from .formatting import formatter
 from .money import PresentationError, default_currency, precision, round_minor
@@ -74,7 +75,7 @@ def _group(fmt, a, groups):
     return {'count': count, 'fraction': _fraction(fmt, prescribed), 'share': _fraction(fmt, share), 'text': text}
 
 
-def _evidence_heir(fmt, a, groups):
+def _evidence_heir(fmt, a, groups, cite):
     locale = fmt.locale
     return {
         'person': a.person,
@@ -86,15 +87,17 @@ def _evidence_heir(fmt, a, groups):
         'option': _optional(locale, 'option', a.option),
         'verses': [_label(locale, 'verse', c) for c in a.citations],
         'group': _group(fmt, a, groups),
+        'sources': cite(a),
     }
 
 
-def _estate_evidence(fmt, order, deceased, inherited, allocations, steps, unallocated, table):
+def _estate_evidence(fmt, order, deceased, inherited, allocations, steps, unallocated, table, cite):
     groups = _groups(table)
+    estate_cite = cite(order)
     return {
         'order': order, 'deceased': deceased,
         'inherited': None if inherited is None else _fraction(fmt, inherited),
-        'heirs': [_evidence_heir(fmt, a, groups) for a in allocations],
+        'heirs': [_evidence_heir(fmt, a, groups, estate_cite) for a in allocations],
         'school_rules': [_label(fmt.locale, 'school_rule', code)
                          for code in sorted({a.school_rule for a in allocations if a.school_rule})],
         'steps': _steps(fmt.locale, steps),
@@ -114,12 +117,25 @@ def _estate_table(table, order):
     return table['layers'][order - 1]['table'] if order <= len(table['layers']) else None
 
 
-def _evidence(fmt, result, table):
+def _evidence(fmt, result, table, cite):
     entries = [_estate_evidence(fmt, 1, None, None, result.allocations, result.steps, result.unallocated,
-                                _estate_table(table, 1))]
+                                _estate_table(table, 1), cite)]
     entries += [_estate_evidence(fmt, layer.order, layer.deceased, layer.inherited, layer.allocations, layer.steps,
-                                 layer.unallocated, _estate_table(table, layer.order)) for layer in result.layers]
+                                 layer.unallocated, _estate_table(table, layer.order), cite)
+                for layer in result.layers]
     return entries
+
+
+def _citer(fmt, family, basis, country):
+    """`cite(order)(allocation)`: the sources of an evidence heir, or None under a School or compare Basis."""
+    if basis.basis.kind != 'country':
+        return lambda order: lambda a: None
+    citations, school = country['citations'], basis.school
+
+    def cite(order):
+        heirs = {h.person: h.relationship for h in family.estates[min(order, len(family.estates)) - 1].heirs}
+        return lambda a: sources_of(fmt.locale, a, heirs.get(a.person), citations, school)
+    return cite
 
 
 def _refusal(locale, reason, school=False, code=None):
@@ -190,12 +206,13 @@ def present(out, basis, locale, currency, country=None):
     """The PresentedResult of an Outcome under a resolved Basis, in a Locale and a currency.
 
     An explicit currency is used exactly; otherwise the Locale's default currency applies.
-    A Country Basis needs `country={'name', 'version_label', 'beta'}`, which the caller resolved: this layer
-    never reads the registry."""
+    A Country Basis needs `country={'name', 'version_label', 'beta', 'citations'}`, which the caller resolved
+    (`citations` is the preset's raw citations map): this layer never reads the registry. A rule the answer used
+    that the preset does not cite raises `PresentationError('citation_missing', <key>)`."""
     if not isinstance(basis, ResolvedBasis):
         raise TypeError('basis must be a ResolvedBasis')
     is_country = basis.basis.kind == 'country'
-    if is_country and not (isinstance(country, dict) and {'name', 'version_label', 'beta'} <= set(country)):
+    if is_country and not (isinstance(country, dict) and {'name', 'version_label', 'beta', 'citations'} <= set(country)):
         raise PresentationError('country_required', 'a Country answer needs its country name and version')
     fmt = formatter(locale)
     code = currency.code if currency is not None and currency.explicit else default_currency(fmt.locale)
@@ -253,7 +270,7 @@ def present(out, basis, locale, currency, country=None):
         if not rows:
             raise PresentationError('no_heirs', 'there is no one to show an answer for')
         shown['rows'] = tuple(rows)
-        shown['evidence'] = tuple(_evidence(fmt, result, table))
+        shown['evidence'] = tuple(_evidence(fmt, result, table, _citer(fmt, family, basis, country)))
         left = unallocated_of(result)
         left_minor = money.of(left) if left > 0 else 0
         if left > 0:

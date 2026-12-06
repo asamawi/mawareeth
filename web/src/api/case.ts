@@ -1108,7 +1108,7 @@ export type Preview =
   /** `reason` is any code the server sends; one with no sentence shows the generic text only. `madhab` is null when no school was chosen and every school refuses alike. */
   | { status: "unavailable"; madhab: MadhabId | null; reason: string; basis: PreviewBasis; presented: PresentedResult }
   /** The pinned Country version is no longer available: no numbers, and no other version or School is substituted. */
-  | { status: "unavailable"; madhab: null; reason: "preset_unavailable"; basis: PreviewBasis; presented: null }
+  | { status: "unavailable"; madhab: null; reason: "preset_unavailable" | "citation_missing"; basis: PreviewBasis; presented: null }
   /** No school was chosen and the schools differ: the rules or refusals behind it; the schools' numbers are in `presented.comparison`. */
   | {
       status: "choose_school";
@@ -1253,9 +1253,9 @@ export function parsePreview(body: unknown): Preview | null {
     if (!hasExactKeys(value, ["status", "madhab", "reason", "basis", "presented"])) return null;
     if (typeof value.reason !== "string" || value.reason === "") return null;
     if (value.presented === null) {
-      // Only a Country pin the server cannot resolve has no presented result.
-      return value.reason === "preset_unavailable" && madhab === null && basis.country
-        ? { status: "unavailable", madhab: null, reason: "preset_unavailable", basis, presented: null }
+      // Only a Country pin the server cannot resolve, or whose law cannot cite a rule the family needs, has no presented result.
+      return (value.reason === "preset_unavailable" || value.reason === "citation_missing") && madhab === null && basis.country
+        ? { status: "unavailable", madhab: null, reason: value.reason, basis, presented: null }
         : null;
     }
     const presented = parsePresented(value, "unavailable");

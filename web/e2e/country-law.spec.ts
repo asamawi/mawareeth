@@ -17,6 +17,8 @@ const PIN = { kind: "country", preset_id: "zz", preset_version: "2026-01-01" };
 const ZZ = { preset_id: "zz", preset_version: "2026-01-01", name: "Zedland", version_label: "January 1, 2026", beta: true };
 const LINE = "Country law: Zedland, version of January 1, 2026";
 const BETA = "Beta: this country preset has not yet been reviewed by a qualified scholar.";
+/** The producer's source of a heir that no switchable rule decided, under the zz preset (default School Hanbali). */
+const GAP = { key: null, kind: "gap", text: "Default School for gaps: Hanbali", context: null };
 
 /** The server's answer for the same family under the pinned Country version: one result, the Country line, the Beta notice. */
 function countryResponse() {
@@ -28,6 +30,7 @@ function countryResponse() {
     basis: { ...body.basis, madhab: null, country: { preset_id: "zz", preset_version: "2026-01-01" } },
     presented: {
       ...body.presented,
+      evidence: body.presented.evidence.map((estate: { heirs: object[] }) => ({ ...estate, heirs: estate.heirs.map((heir) => ({ ...heir, sources: [GAP] })) })),
       basis: PIN,
       comparison_outcome: null,
       school_line: { code: "country", text: LINE },
@@ -84,6 +87,10 @@ for (const locale of ["en", "ar"] as const) {
       await expect(page.getByText(LINE)).toBeVisible();
       await expect(page.locator("[data-notice=country_beta]")).toContainText(BETA);
       await expect(page.locator("[data-notice=country_beta] [data-badge-beta]")).toHaveText(text.countryLawBeta);
+
+      // The proof of one heir cites the default School for gaps, in the server's own words.
+      await page.getByRole("region", { name: messages[locale].results.table.caption }).locator("button[aria-controls]").first().click();
+      await expect(page.locator("[data-proof-source]").first()).toContainText(GAP.text);
 
       await page.getByRole("button", { name: text.countryLawLink, exact: true }).click();
       await expect(dialog.getByRole("button", { name: /Zedland/ })).toHaveAttribute("aria-pressed", "true");

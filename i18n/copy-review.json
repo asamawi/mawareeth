@@ -1368,6 +1368,72 @@
       }
     },
     {
+      "key": "catalog:citation",
+      "consumer": "Statute and default-School sources under each heir in the Full results proof and the draft PDF",
+      "backlog": [
+        "deferred-work.md: Story 14.5 — Native and fiqh review of the Country citation, statute and Beta badge text"
+      ],
+      "topics": [
+        "beta-law",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "catalog:statute",
+      "consumer": "Statute names cited as sources in the Full results proof and the draft PDF",
+      "backlog": [
+        "deferred-work.md: Story 14.5 — Native and fiqh review of the Country citation, statute and Beta badge text"
+      ],
+      "topics": [
+        "beta-law",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "catalog:basis.beta",
+      "consumer": "Beta badge in the draft PDF header of a Country result",
+      "backlog": [
+        "deferred-work.md: Story 14.5 — Native and fiqh review of the Country citation, statute and Beta badge text"
+      ],
+      "topics": [
+        "beta-law",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
       "key": "messages:footer.note",
       "consumer": "Disclaimer in the site footer",
       "backlog": [

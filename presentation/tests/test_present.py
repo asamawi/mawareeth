@@ -358,7 +358,7 @@ class SharedGroupTests(unittest.TestCase):
 
     def test_version_four_is_unsupported(self):
         data = c.dump_presented_result(run(family(['wife', 'son']), self.HANBALI))
-        self.assertEqual(data['version'], 5)
+        self.assertEqual(data['version'], 6)
         data['version'] = 4
         with self.assertRaises(c.ContractError) as raised:
             c.parse_presented_result(data)
@@ -485,7 +485,9 @@ class CountryAnswerTests(unittest.TestCase):
         resolved = c.resolve_basis(self.COUNTRY, self.PRESETS)
         out = p.outcome(fam, resolved, rule_set or school_rule_set('hanbali'))
         name, label = country_label('zz', '2026-01-01', locale)
-        result = p.present(out, resolved, locale, None, country={'name': name, 'version_label': label, 'beta': beta})
+        result = p.present(out, resolved, locale, None, country={
+            'name': name, 'version_label': label, 'beta': beta,
+            'citations': {key: {'gap_school': 'hanbali'} for key in c.codes.CITATION_KEYS}})
         assert c.parse_presented_result(c.dump_presented_result(result)) == result
         return result, name, label
 
@@ -653,9 +655,15 @@ class SchoolBasisComparisonTests(unittest.TestCase):
                     country = c.resolve_basis({'kind': 'country', 'preset_id': 'sa', 'preset_version': '2026-01-01'},
                                               {('sa', '2026-01-01'): school})
                     single = p.present(p.outcome(fam, country, school_rule_set(school)), country, 'en', None,
-                                       country={'name': 'Saudi Arabia', 'version_label': 'January 1, 2026', 'beta': False})
-                    self.assertEqual((full.rows, full.rounding, full.unallocated, full.table, full.evidence),
-                                     (single.rows, single.rounding, single.unallocated, single.table, single.evidence))
+                                       country={
+                                           'name': 'Saudi Arabia', 'version_label': 'January 1, 2026', 'beta': False,
+                                           'citations': {key: {'gap_school': school} for key in c.codes.CITATION_KEYS}})
+
+                    def plain(evidence):
+                        return [{**e, 'heirs': [{k: v for k, v in h.items() if k != 'sources'} for h in e['heirs']]}
+                                for e in evidence]
+                    self.assertEqual((full.rows, full.rounding, full.unallocated, full.table, plain(full.evidence)),
+                                     (single.rows, single.rounding, single.unallocated, single.table, plain(single.evidence)))
 
     def test_jafari_has_no_comparison_outcome(self):
         r = self.school(family(['wife', 'son']), 'jafari')
@@ -668,7 +676,9 @@ class SchoolBasisComparisonTests(unittest.TestCase):
         from engine import school_rule_set
         out = p.outcome(fam, resolved, school_rule_set('hanbali'))
         self.assertEqual(len(out.evaluations), 1)
-        r = p.present(out, resolved, 'en', None, country={'name': 'Saudi Arabia', 'version_label': 'January 1, 2026', 'beta': False})
+        r = p.present(out, resolved, 'en', None, country={
+            'name': 'Saudi Arabia', 'version_label': 'January 1, 2026', 'beta': False,
+            'citations': {key: {'gap_school': 'hanbali'} for key in c.codes.CITATION_KEYS}})
         self.assertEqual(c.parse_presented_result(c.dump_presented_result(r)), r)
         self.assertEqual((r.state, r.comparison_outcome, r.school_line['code']), ('answer', None, 'country'))
 

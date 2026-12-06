@@ -25,6 +25,39 @@
       "review": "pending",
       "text": "One school"
     },
+    "basis.beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Beta"
+    },
+    "citation.gap_provision": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, art. {article} refers matters it does not address to the default School. It does not itself set this share."
+    },
+    "citation.gap_school": {
+      "placeholders": {
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "Default School for gaps: {school}"
+    },
+    "citation.statute": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, art. {article}"
+    },
+    "statute.sa_psl_m73": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Saudi Personal Status Law (Royal Decree M/73)"
+    },
     "proof.blocked_by.brother": {
       "placeholders": {},
       "review": "pending",

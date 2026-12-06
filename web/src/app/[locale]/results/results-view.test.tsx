@@ -485,3 +485,16 @@ test("choosing a Country card sends one PATCH with the Basis and reloads; a refu
   await settle();
   assert.ok(calls.filter((c) => c.url.includes("/api/v1/case/preview/")).length > readsBefore, "an accepted choice reloads the results");
 });
+
+test("a pinned preview whose law cannot cite a needed rule shows the uncited message, the Country link and no table", async () => {
+  const pinned = previewFixture("Hanbali wife and son with an estate");
+  const basis = { ...(pinned.response as { basis: Record<string, unknown> }).basis, madhab: null, country: { preset_id: "zz", preset_version: "2026-01-01" } };
+  caseBody = { ...(pinned.case as object), madhab: null, basis: { kind: "country", preset_id: "zz", preset_version: "2026-01-01" }, revision: 3 };
+  previewBody = { status: "unavailable", madhab: null, reason: "citation_missing", basis, presented: null, revision: 3 };
+  await act(async () => { root.render(<ResultsView messages={en} locale="en" />); });
+  await settle();
+  assert.ok(container.textContent?.includes(en.interview.countryLawUncited));
+  assert.ok(container.textContent?.includes(en.interview.previewUnavailable));
+  assert.equal(container.querySelectorAll("[data-country-law-link]").length, 1);
+  assert.equal(container.querySelector("table"), null);
+});

@@ -431,6 +431,95 @@ class ReportContentTests(SimpleTestCase):
             self.assertTrue('DRAFT' in letters or 'TFARD' in letters, page)
 
 
+class CountryReportTests(SimpleTestCase):
+    """Story 14.5: a pinned Country PDF names the law, its Beta status and each heir's sources."""
+    PIN = {'preset_id': 'zz', 'preset_version': '2026-01-01'}
+
+    def setUp(self):
+        from presets import registry
+        override = override_settings(PRESETS_ALLOW_UNCHECKED=True)
+        override.enable()
+        registry._build.cache_clear()
+        self.addCleanup(registry._build.cache_clear)
+        self.addCleanup(override.disable)
+        self.fixture = next(f for f in AVAILABLE if f['title'] == 'Hanbali wife and son with an estate')
+
+    def country_body(self, language):
+        from api import preview
+        case = {**copy.deepcopy(self.fixture['case']), 'madhab': None, 'country': self.PIN}
+        with translation.override(language):
+            return case, {**copy.deepcopy(self.fixture['response']), 'presented': preview.preview(case)['presented']}
+
+    def test_the_header_names_the_law_with_beta_and_each_heir_lists_its_sources(self):
+        from django.utils.html import escape
+        for language in ('en', 'ar', 'fr'):
+            with self.subTest(language=language), translation.override(language):
+                case, body = self.country_body(language)
+                presented = body['presented']
+                context = build_context(case, body)
+                line = presented['school_line']['text']
+                beta = next(n['text'] for n in presented['notices'] if n['code'] == 'country_beta')
+                self.assertEqual(context['country'], {'line': line, 'beta': beta, 'beta_label': i18n.term('basis.beta', language)})
+                html = render_html(case, body)
+                self.assertIn(escape(line), html)
+                self.assertIn(escape(beta), html)
+                self.assertIn(f'<strong class="beta">{i18n.term("basis.beta", language)}</strong>', html)
+                self.assertIn(escape(i18n.term('citation.gap_school', language).format(school=i18n.term('school.hanbali', language))), html)
+                self.assertIn(escape(context['disclaimer']), html)
+                self.assertIn(escape(context['supplied_facts']), html)
+                for layer in context['evidence']:
+                    for heir in layer['heirs']:
+                        self.assertTrue(heir['sources'])
+                self.assertEqual(context['direction'], 'rtl' if language == 'ar' else 'ltr')
+
+    def test_real_country_pdf_text_has_the_header_beta_and_sources(self):
+        try:
+            import weasyprint  # noqa: F401
+        except (OSError, ImportError) as error:
+            self.skipTest(type(error).__name__ + ': WeasyPrint native libraries unavailable')
+        if not shutil.which('pdftotext'):
+            self.skipTest('pdftotext unavailable for PDF text extraction')
+        for language in ('en', 'ar'):
+            with self.subTest(language=language), translation.override(language):
+                case, body = self.country_body(language)
+                statute = {'key': 'mushtaraka', 'kind': 'statute', 'text': 'Statute ZQ, art. 227', 'context': None}
+                gap = {'key': None, 'kind': 'gap', 'text': 'Gap source QX', 'context': 'Context text QY art. 1'}
+                heirs = body['presented']['evidence'][0]['heirs']
+                heirs[0]['sources'], heirs[1]['sources'] = [statute], [gap]
+                pdf = render_pdf(case, body)
+                with tempfile.TemporaryDirectory() as directory:
+                    path = Path(directory) / 'country.pdf'
+                    path.write_bytes(pdf)
+                    text = subprocess.run(['pdftotext', str(path), '-'], capture_output=True, check=True).stdout.decode()
+                flat = ' '.join(text.split())
+                for expected in ('Statute ZQ, art. 227', 'Gap source QX', 'Context text QY art. 1',
+                                 i18n.term('basis.beta', language)):
+                    self.assertIn(expected, flat)
+                line = body['presented']['school_line']['text']
+                # The Country line holds the preset name and date; check its Latin and digit words.
+                for word in line.split():
+                    if word.isascii() and word.strip(',').isalnum():
+                        self.assertIn(word.strip(','), flat)
+
+    def test_the_country_header_replaces_the_school_label(self):
+        with translation.override('en'):
+            case, body = self.country_body('en')
+            html = render_html(case, body)
+            self.assertNotIn('School: ', html)
+            self.assertIn(body['presented']['school_line']['text'], html)
+
+    def test_a_school_pdf_has_no_country_header_and_no_sources(self):
+        with translation.override('en'):
+            body = served(self.fixture)
+            context = build_context(self.fixture['case'], body)
+            self.assertIsNone(context['country'])
+            for layer in context['evidence']:
+                self.assertTrue(all(heir['sources'] == [] for heir in layer['heirs']))
+            html = render_html(self.fixture['case'], body)
+            self.assertIn('School: ', html)
+            self.assertNotIn('class="beta"', html)
+
+
 class DraftEndpointTests(TransactionTestCase):
     def setUp(self):
         cache.clear()

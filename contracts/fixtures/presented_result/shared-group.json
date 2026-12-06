@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "locale": "en",
   "direction": "ltr",
   "basis": {
@@ -185,7 +185,8 @@
               "dir": "ltr"
             },
             "text": "2 heirs share the prescribed 1/8 together: 1/16 each before any adjustment"
-          }
+          },
+          "sources": null
         },
         {
           "person": "h1",
@@ -229,7 +230,8 @@
               "dir": "ltr"
             },
             "text": "2 heirs share the prescribed 1/8 together: 1/16 each before any adjustment"
-          }
+          },
+          "sources": null
         },
         {
           "person": "h2",
@@ -251,7 +253,8 @@
               "text": "Quran 4:11 (An-Nisa)"
             }
           ],
-          "group": null
+          "group": null,
+          "sources": null
         }
       ],
       "school_rules": [],

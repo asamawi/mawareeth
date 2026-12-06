@@ -7,6 +7,7 @@ for the agreement and refusal logic and the switch gate; the served `preview` dr
 The core gets relationships and genders; amounts are worked out from exact fractions in integer minor
 units by the presenter's own rounding.
 """
+import logging
 from decimal import Decimal
 from fractions import Fraction
 
@@ -26,7 +27,7 @@ from engine.contracts import ContractError, dump_fresh_presented_result
 from engine.contracts.basis import CountryBasis, ResolvedBasis
 from presentation import outcome as evaluate_outcome, present, refused_outcome
 from presentation.countries import country_label
-from presentation.money import round_minor
+from presentation.money import PresentationError, round_minor
 from presets import registry
 
 # Relationship id to the engine's class for it. Every id in anonymous_case.RELATIONSHIPS is here.
@@ -291,8 +292,18 @@ def _country_preview(case):
            else evaluate_outcome(family, resolved, item.rule_set))
     locale = get_language() or 'en'
     name, version_label = country_label(pin['preset_id'], pin['preset_version'], locale)
-    shown = dump_fresh_presented_result(present(
-        out, resolved, locale, currency, country={'name': name, 'version_label': version_label, 'beta': item.beta}))
+    try:
+        presented = present(out, resolved, locale, currency, country={
+            'name': name, 'version_label': version_label, 'beta': item.beta, 'citations': item.preset['citations']})
+    except PresentationError as error:
+        if error.code != 'citation_missing':
+            raise
+        # Only the preset id, its version and the uncited rule key are logged: never family data.
+        logging.getLogger(__name__).warning('citation_missing preset=%s version=%s key=%s', item.id, item.version,
+                                            str(error).partition(': ')[2])
+        return {'status': 'unavailable', 'reason': 'citation_missing', 'madhab': None, 'basis': basis(case),
+                'presented': None}
+    shown = dump_fresh_presented_result(presented)
     return {**_body(case, out.evaluations[0][1], family.estate.amount_minor), 'madhab': None, 'presented': shown}
 
 

@@ -195,6 +195,24 @@ def _group(v, p, rule):
         fail(p, 'only a fixed share can be shared in a group')
 
 
+def _sources(v, p):
+    """The cited sources of a Country heir: a statute or a default-School gap, each with its text."""
+    entries = array(v, p)
+    if not entries:
+        fail(p, 'a Country heir has at least one source')
+    for i, source in enumerate(entries):
+        q = f'{p}[{i}]'
+        obj(source, q, ('key', 'kind', 'text', 'context'))
+        kind = code(source['kind'], q + '.kind', ('statute', 'gap'))
+        nullable(code, source['key'], q + '.key', codes.CITATION_KEYS)
+        if source['key'] is None and kind != 'gap':
+            fail(q + '.key', 'only a gap source may have no rule key')
+        string(source['text'], q + '.text', True)
+        nullable(string, source['context'], q + '.context', True)
+        if source['context'] is not None and kind != 'gap':
+            fail(q + '.context', 'only a gap source has context')
+
+
 def _evidence(v, p):
     obj(v, p, ('order', 'deceased', 'inherited', 'heirs', 'school_rules', 'steps', 'unallocated'))
     integer(v['order'], p + '.order', 1, 3)
@@ -204,7 +222,7 @@ def _evidence(v, p):
     heirs = array(v['heirs'], p + '.heirs')
     for i, h in enumerate(heirs):
         q = f'{p}.heirs[{i}]'
-        obj(h, q, ('person', 'stage', 'rule', 'condition', 'blocked_by', 'school_rule', 'option', 'verses', 'group'))
+        obj(h, q, ('person', 'stage', 'rule', 'condition', 'blocked_by', 'school_rule', 'option', 'verses', 'group', 'sources'))
         ident(h['person'], q + '.person')
         if h['stage'] is not None:
             obj(h['stage'], q + '.stage', ('step', 'base'))
@@ -219,6 +237,7 @@ def _evidence(v, p):
                 nullable(_label, h[key], q + '.' + key, vocabulary)
         if h['group'] is not None:
             _group(h['group'], q + '.group', h['rule']['code'])
+        nullable(_sources, h['sources'], q + '.sources')
         for j, verse in enumerate(array(h['verses'], q + '.verses')):
             _label(verse, f'{q}.verses[{j}]', ('quran_4_11', 'quran_4_12', 'quran_4_176'))
     unique([h['person'] for h in heirs], p + '.heirs', 'person')
@@ -277,6 +296,10 @@ def parse_presented_result(data):
     evidence = array(data['evidence'], p + '.evidence')
     for i, entry in enumerate(evidence):
         _evidence(entry, f'{p}.evidence[{i}]')
+    for i, entry in enumerate(evidence):
+        for j, heir in enumerate(entry['heirs']):
+            if (heir['sources'] is not None) != (basis.kind == 'country'):
+                fail(f'{p}.evidence[{i}].heirs[{j}].sources', 'only a Country answer has sources, and it has them on every heir')
     orders = [e['order'] for e in evidence]
     if orders != list(range(1, len(orders) + 1)):
         fail(p + '.evidence', 'estates must be in death order')

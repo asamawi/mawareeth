@@ -280,6 +280,8 @@ export type Messages = {
     countryLawBetaNote: string;
     /** A pinned or chosen Country version is no longer available. */
     countryLawGone: string;
+    /** A Country version cannot cite a rule this family needs, so no shares are shown. */
+    countryLawUncited: string;
   };
   results: {
     save: string;
@@ -341,6 +343,8 @@ export type Messages = {
     proofOption: string;
     proofFraction: string;
     proofVerse: string;
+    /** The cited statute or default-School source of a Country heir. */
+    proofSource: string;
     stepsHeading: string;
     schoolRulesHeading: string;
     layeredNote: string;
@@ -681,6 +685,7 @@ export const messages: Record<Locale, Messages> = {
       countryLawBeta: "تجريبي",
       countryLawBetaNote: "تجريبي: لم يراجع عالم مؤهل هذه القواعد بعد.",
       countryLawGone: "قانون هذا البلد لم يعد متاحًا.",
+      countryLawUncited: "لا يستطيع قانون هذا البلد الاستشهاد بقاعدة تحتاجها هذه الأسرة، لذلك لا تُعرض أي أنصبة.",
     },
     results: {
       save: "حفظ",
@@ -740,6 +745,7 @@ export const messages: Record<Locale, Messages> = {
       proofOption: "الخيار",
       proofFraction: "الفرض المقدّر",
       proofVerse: "الآية",
+      proofSource: "المصدر",
       stepsHeading: "خطوات الحساب",
       schoolRulesHeading: "قواعد المذهب المطبّقة",
       layeredNote: "شرح الأنصبة في حالات الوفيات المتعاقبة غير متاح بعد.",
@@ -1080,6 +1086,7 @@ export const messages: Record<Locale, Messages> = {
       countryLawBeta: "Beta",
       countryLawBetaNote: "Beta: this country preset has not yet been reviewed by a qualified scholar.",
       countryLawGone: "This country law is no longer available.",
+      countryLawUncited: "This country law cannot cite a rule this family needs, so no shares are shown.",
     },
     results: {
       save: "Save",
@@ -1139,6 +1146,7 @@ export const messages: Record<Locale, Messages> = {
       proofOption: "Option",
       proofFraction: "Prescribed fraction",
       proofVerse: "Verse",
+      proofSource: "Source",
       stepsHeading: "Calculation steps",
       schoolRulesHeading: "School rules applied",
       layeredNote: "The explanation of shares for successive deaths is not available yet.",
@@ -1481,6 +1489,7 @@ export const messages: Record<Locale, Messages> = {
       countryLawBeta: "Bêta",
       countryLawBetaNote: "Bêta : ce paramétrage national n'a pas encore été relu par un savant qualifié.",
       countryLawGone: "Ce droit national n'est plus disponible.",
+      countryLawUncited: "Ce droit national ne peut pas citer une règle dont cette famille a besoin, donc aucune part n'est affichée.",
     },
     results: {
       save: "Enregistrer",
@@ -1540,6 +1549,7 @@ export const messages: Record<Locale, Messages> = {
       proofOption: "Option",
       proofFraction: "Fraction prescrite",
       proofVerse: "Verset",
+      proofSource: "Source",
       stepsHeading: "Étapes du calcul",
       schoolRulesHeading: "Règles de l'école appliquées",
       layeredNote: "L'explication des parts pour les décès successifs n'est pas encore disponible.",

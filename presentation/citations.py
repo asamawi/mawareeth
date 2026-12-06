@@ -1,0 +1,71 @@
+"""Which Country rule keys decided an evidence heir, and the sources that cite them.
+
+Reads only the evidence codes the engine already tags (`school_rule`, `rule`, `blocked_by`) and the preset's raw
+`citations` map the caller passes in. It never reads the registry and never calls the engine."""
+import i18n
+from engine.rule_set import RULE_SCHEMA
+
+from .money import PresentationError
+
+GAP_PROVISION = 'gap_provision'
+_SCHOOL_RULE_KEYS = {
+    'grandfather_blocks_siblings': 'grandfather_with_siblings',
+    'grandfather_shares_with_siblings': 'grandfather_with_siblings',
+    'mushtaraka': 'mushtaraka',
+    'no_mushtaraka': 'mushtaraka',
+    'father_blocks_his_mother': 'father_blocks_his_mother',
+    'grandmother_inherits_with_her_son': 'father_blocks_his_mother',
+    'radd_later_scholars': 'radd_position',
+}
+
+
+def used_keys(allocation, relationship):
+    """The rule keys an heir's evidence shows, deduplicated and in `RULE_SCHEMA` order."""
+    found = set()
+    code = allocation.school_rule
+    if code == 'radd':
+        found.add('spouse_radd' if relationship in ('husband', 'wife') else 'radd_position')
+    elif code in _SCHOOL_RULE_KEYS:
+        found.add(_SCHOOL_RULE_KEYS[code])
+    if allocation.rule in ('akdariyya', 'distant_kin'):
+        found.add(allocation.rule)
+    if allocation.blocked_by == 'nearer_distant_kin':
+        found.add('distant_kin')
+    return [key for key in RULE_SCHEMA if key in found]
+
+
+def _statute(locale, citation):
+    return i18n.term('citation.statute', locale).format(
+        statute=i18n.term(f"statute.{citation['statute_id']}", locale), article=citation['article'])
+
+
+def _context(locale, citations):
+    provision = citations.get(GAP_PROVISION)
+    if not isinstance(provision, dict) or 'statute_id' not in provision:
+        return None
+    return i18n.term('citation.gap_provision', locale).format(
+        statute=i18n.term(f"statute.{provision['statute_id']}", locale), article=provision['article'])
+
+
+def _gap(locale, key, school, context):
+    text = i18n.term('citation.gap_school', locale).format(school=i18n.term(f'school.{school}', locale))
+    return {'key': key, 'kind': 'gap', 'text': text, 'context': context}
+
+
+def sources_of(locale, allocation, relationship, citations, default_school):
+    """The sources of one evidence heir of a Country answer: a statute or gap source per used rule key,
+    or one gap source for the default School when no switchable rule decided the heir."""
+    context = _context(locale, citations)
+    keys = used_keys(allocation, relationship)
+    if not keys:
+        return [_gap(locale, None, default_school, context)]
+    found = []
+    for key in keys:
+        citation = citations.get(key)
+        if not isinstance(citation, dict):
+            raise PresentationError('citation_missing', key)
+        if 'statute_id' in citation:
+            found.append({'key': key, 'kind': 'statute', 'text': _statute(locale, citation), 'context': None})
+        else:
+            found.append(_gap(locale, key, citation['gap_school'], context))
+    return found

@@ -25,6 +25,39 @@
       "review": "pending",
       "text": "مذهب واحد"
     },
+    "basis.beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "تجريبي"
+    },
+    "citation.gap_provision": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code"
+      },
+      "review": "pending",
+      "text": "{statute}، المادة {article} تحيل ما لم تتناوله إلى المذهب الافتراضي، ولا تحدد هي نفسها هذا النصيب."
+    },
+    "citation.gap_school": {
+      "placeholders": {
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "المذهب الافتراضي للمسائل غير المنصوص عليها: {school}"
+    },
+    "citation.statute": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code"
+      },
+      "review": "pending",
+      "text": "{statute}، المادة {article}"
+    },
+    "statute.sa_psl_m73": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "نظام الأحوال الشخصية السعودي (المرسوم الملكي م/73)"
+    },
     "proof.blocked_by.brother": {
       "placeholders": {},
       "review": "pending",

@@ -8,9 +8,9 @@ To review and edit the text, run `npm run i18n:review-ui` in `web/`. It opens a 
 
 ## Summary
 
-- Active entries: 161. Obsolete: 5. Not built yet: 6. Owner questions: 1.
-- Arabic: owner-reviewed 1, native-reviewed 1, awaiting scholar 37.
-- French: owner-reviewed 1, native-reviewed 1, awaiting scholar 37.
+- Active entries: 164. Obsolete: 5. Not built yet: 6. Owner questions: 1.
+- Arabic: owner-reviewed 1, native-reviewed 1, awaiting scholar 40.
+- French: owner-reviewed 1, native-reviewed 1, awaiting scholar 40.
 - The legal pages (`public:terms`, `public:privacy`) are reviewed section by section in `epic-12-legal-review-checklist.md`. The rows here record the page-level state.
 
 ## Rows by backlog reference
@@ -356,6 +356,14 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `catalog:notice.country_beta` | Beta notice beside a Country result in Share preview and Full results | Beta: this country preset has not yet been reviewed by a qualified scholar. | تجريبي: لم يراجع عالم مؤهل هذه القواعد بعد. | Bêta : ce paramétrage national n'a pas encore été relu par un savant qualifié. | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
+### deferred-work.md: Story 14.5 — Native and fiqh review of the Country citation, statute and Beta badge text
+
+| Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `catalog:citation` | Statute and default-School sources under each heir in the Full results proof and the draft PDF | 3 strings; first: {statute}, art. {article} refers matters it does not address to the default Scho… | 3 strings; first: {statute}، المادة {article} تحيل ما لم تتناوله إلى المذهب الافتراضي، ولا تحدد هي… | 3 strings; first: {statute}, art. {article} renvoie les questions qu'elle ne traite pas à l'école … | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `catalog:statute` | Statute names cited as sources in the Full results proof and the draft PDF | 1 strings; first: Saudi Personal Status Law (Royal Decree M/73) | 1 strings; first: نظام الأحوال الشخصية السعودي (المرسوم الملكي م/73) | 1 strings; first: Loi saoudienne sur le statut personnel (décret royal M/73) | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `catalog:basis.beta` | Beta badge in the draft PDF header of a Country result | Beta | تجريبي | Bêta | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+
 ### deferred-work.md: Story 8.10 — The new name msgids need native review
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
@@ -507,7 +515,7 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `catalog:basis` | The Basis names on Full results and the PDF | 4 strings; first: Compare the four Sunni schools | 4 strings; first: مقارنة المذاهب السنية الأربعة | 4 strings; first: Comparer les quatre écoles sunnites | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `catalog:basis` | The Basis names on Full results and the PDF | 5 strings; first: Beta | 5 strings; first: تجريبي | 5 strings; first: Bêta | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: Terms and Locale settings (Story 8.5) — Native review of the two empty `Cancel` msgstrs
 

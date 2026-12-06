@@ -61,6 +61,15 @@ export function ProofList({
           <dd>{proof.labels.verse}</dd>
         </>
       )}
+      {proof.labels.sources?.map((source, index) => (
+        <div key={index} data-proof-source className="col-span-2 grid grid-cols-subgrid">
+          <dt>{text.proofSource}</dt>
+          <dd>
+            <span className="block">{source.text}</span>
+            {source.context && <span className="block">{source.context}</span>}
+          </dd>
+        </div>
+      ))}
     </dl>
     {proof.labels.group && <p data-proof-group>{proof.labels.group}</p>}
     </>

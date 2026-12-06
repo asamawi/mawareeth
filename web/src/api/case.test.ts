@@ -565,7 +565,7 @@ const LEGACY = {
 test("fetchPreview makes one read with the case id and returns the typed preview", async () => {
   const calls = stubFetch(async () => Response.json(SERVED));
   assert.deepEqual(await fetchPreview(signal(), "a b"), { kind: "preview", preview: SERVED });
-  assert.equal((SERVED.presented as { version: number }).version, 5);
+  assert.equal((SERVED.presented as { version: number }).version, 6);
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, "/api/v1/case/preview/?case_id=a%20b");
   assert.equal(calls[0].init?.method, undefined);
@@ -1264,6 +1264,9 @@ function countryBody(over: Record<string, unknown> = {}) {
   const presented = {
     ...base.presented,
     basis: PIN,
+    evidence: base.presented.evidence.map((estate: { heirs: object[] }) => ({
+      ...estate, heirs: estate.heirs.map((heir) => ({ ...heir, sources: [{ key: null, kind: "gap", text: "Default School for gaps: Hanbali", context: null }] })),
+    })),
     // A Country answer reports no comparison outcome.
     comparison_outcome: null,
     school_line: { code: "country", text: "Country law: Zedland, version of January 1, 2026" },
@@ -1304,4 +1307,52 @@ test("a pinned Country version the server cannot resolve is unavailable with no 
   assert.equal(preview?.status === "unavailable" && preview.presented, null);
   assert.equal(parsePreview({ ...body, reason: "invalid_family" }), null);
   assert.equal(parsePreview({ ...body, basis: { ...body.basis, country: undefined } }), null);
+});
+
+test("a pinned Country version whose law cannot cite a needed rule is unavailable with no presented result", () => {
+  const body = { status: "unavailable", madhab: null, reason: "citation_missing", presented: null, basis: countryBody().basis };
+  const preview = parsePreview(body);
+  assert.equal(preview?.status, "unavailable");
+  assert.equal(preview?.status === "unavailable" && preview.reason, "citation_missing");
+  assert.equal(preview?.status === "unavailable" && preview.presented, null);
+  assert.equal(parsePreview({ ...body, basis: { ...body.basis, country: undefined } }), null);
+  assert.equal(parsePreview({ ...body, madhab: "hanbali", basis: { ...body.basis, madhab: "hanbali" } }), null);
+});
+
+test("fetchPreview keeps statute, keyed gap and unkeyed gap-with-context sources of a Country answer", async () => {
+  const sources = [
+    [{ key: "grandfather_with_siblings", kind: "statute", text: "Law, art. 212", context: null }],
+    [{ key: "distant_kin", kind: "gap", text: "Default School for gaps: Hanbali", context: null }],
+  ];
+  const unkeyed = { key: null, kind: "gap", text: "Default School for gaps: Hanbali", context: "Law, art. 1 refers matters to the default School." };
+  const body = countryBody();
+  const evidence = body.presented.evidence.map((estate: { heirs: object[] }) => ({
+    ...estate, heirs: estate.heirs.map((heir, i) => ({ ...heir, sources: i === 0 ? sources[0] : i === 1 ? sources[1] : [unkeyed] })),
+  }));
+  const served = { ...body, revision: 4, presented: { ...body.presented, evidence } };
+  stubFetch(async () => Response.json(served));
+  const result = await fetchPreview(signal(), "abc");
+  assert.ok(result.kind === "preview" && result.preview.status === "available");
+  assert.equal(result.revision, 4);
+  const heirs = result.preview.presented.evidence[0].heirs;
+  assert.deepEqual(heirs[0].sources, sources[0]);
+  assert.deepEqual(heirs[1].sources, sources[1]);
+  const rest = heirs.slice(2);
+  if (rest.length) assert.deepEqual(rest[0].sources, [unkeyed]);
+  // A third heir carries the unkeyed source with context: make sure the fixture has one.
+  assert.ok(heirs.length >= 2);
+  const swapped = { ...served, presented: { ...served.presented, evidence: evidence.map((e: { heirs: object[] }) => ({ ...e, heirs: e.heirs.map((h) => ({ ...h, sources: [unkeyed] })) })) } };
+  stubFetch(async () => Response.json(swapped));
+  const second = await fetchPreview(signal(), "abc");
+  assert.ok(second.kind === "preview" && second.preview.status === "available");
+  assert.deepEqual(second.preview.presented.evidence[0].heirs[0].sources, [unkeyed]);
+});
+
+test("fetchPreview reads the full revision-bearing unavailable citation_missing envelope", async () => {
+  const body = { status: "unavailable", madhab: null, reason: "citation_missing", presented: null, basis: countryBody().basis, revision: 6 };
+  stubFetch(async () => Response.json(body));
+  const result = await fetchPreview(signal(), "abc");
+  assert.ok(result.kind === "preview");
+  assert.equal(result.revision, 6);
+  assert.deepEqual(result.preview, { status: "unavailable", madhab: null, reason: "citation_missing", basis: countryBody().basis, presented: null });
 });

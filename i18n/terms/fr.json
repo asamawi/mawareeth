@@ -25,6 +25,39 @@
       "review": "pending",
       "text": "Une seule école"
     },
+    "basis.beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bêta"
+    },
+    "citation.gap_provision": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, art. {article} renvoie les questions qu'elle ne traite pas à l'école par défaut. Elle ne fixe pas elle-même cette part."
+    },
+    "citation.gap_school": {
+      "placeholders": {
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "École par défaut pour les lacunes : {school}"
+    },
+    "citation.statute": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, art. {article}"
+    },
+    "statute.sa_psl_m73": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Loi saoudienne sur le statut personnel (décret royal M/73)"
+    },
     "proof.blocked_by.brother": {
       "placeholders": {},
       "review": "pending",

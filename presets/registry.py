@@ -57,6 +57,24 @@ def _text(value):
     return isinstance(value, str) and bool(value.strip())
 
 
+GAP_PROVISION = 'gap_provision'
+
+
+def citation_problems(preset):
+    """Messages naming each citation key that fails, for a preset dict (`engine.parse_preset` input).
+
+    Every rule and setting key needs a citation, no key may fall outside those schemas except the reserved
+    `gap_provision`, and `gap_provision` must be a statute citation (it gives context only, never a share)."""
+    citations = preset.get('citations', {})
+    known = (*engine_rules.RULE_SCHEMA, *engine_rules.SETTING_SCHEMA)
+    problems = [f'{key}: has no citation' for key in known if key not in citations]
+    problems += [f'{key}: is not a rule or setting key' for key in citations if key not in known and key != GAP_PROVISION]
+    provision = citations.get(GAP_PROVISION)
+    if provision is not None and not (isinstance(provision, dict) and 'statute_id' in provision):
+        problems.append(f'{GAP_PROVISION}: must be a statute citation')
+    return problems
+
+
 def _gate_failures(candidate, today):
     """Why a checklist-backed version fails the go-live gate on `today`: a list of reasons, empty when it passes."""
     preset, checklist = candidate.version.preset, candidate.checklist
@@ -80,10 +98,11 @@ def _gate_failures(candidate, today):
         return all(got == outcome for when, got in dated if when == latest)
 
     default_rules = engine_rules.school_rule_set(preset['default_school']).rules
+    failures.extend(citation_problems(preset))
     for key in (*engine_rules.RULE_SCHEMA, *engine_rules.SETTING_SCHEMA):
         citation = citations.get(key)
         if citation is None:
-            failures.append(f'{key}: has no citation')
+            continue
         elif 'gap_school' in citation:
             if citation['gap_school'] != preset['default_school']:
                 failures.append(f'{key}: gap_school is not the default school')
@@ -95,6 +114,12 @@ def _gate_failures(candidate, today):
             failures.append(f'{key}: citation is dated after today')
         elif not passed(key, 'approved'):
             failures.append(f'{key}: no passed owner check')
+    provision = citations.get(GAP_PROVISION)
+    if isinstance(provision, dict) and 'statute_id' in provision:
+        if (_date(provision.get('checked_on')) or datetime.date.max) > today:
+            failures.append(f'{GAP_PROVISION}: citation is dated after today')
+        elif not passed(GAP_PROVISION, 'approved'):
+            failures.append(f'{GAP_PROVISION}: no passed owner check')
     for topic in REQUIRED_TOPICS:
         if not passed(topic, 'approved'):
             failures.append(f'{topic}: no passed owner check')

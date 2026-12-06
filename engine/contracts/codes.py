@@ -1,6 +1,6 @@
 """Vocabularies of the shared contracts. Identical to contracts/codes.json; a test keeps them equal."""
 
-CONTRACT_VERSIONS = {"family": 1, "basis": 1, "result": 1, "comparison": 1, "presented_result": 5, "preset": 1, "catalog": 1}
+CONTRACT_VERSIONS = {"family": 1, "basis": 1, "result": 1, "comparison": 1, "presented_result": 6, "preset": 1, "catalog": 1}
 
 RELATIONSHIPS = ('father', 'mother', 'husband', 'wife', 'son', 'daughter', 'son_of_son', 'daughter_of_son', 'grandfather', 'paternal_grandmother', 'maternal_grandmother', 'brother', 'sister', 'paternal_brother', 'paternal_sister', 'maternal_brother', 'maternal_sister', 'son_of_brother', 'son_of_paternal_brother', 'uncle', 'paternal_uncle', 'son_of_uncle', 'son_of_paternal_uncle', 'maternal_grandfather', 'son_of_daughter', 'daughter_of_daughter', 'son_of_son_of_son', 'daughter_of_son_of_son', 'paternal_aunt', 'maternal_uncle', 'maternal_aunt')
 GENDERS = ('male', 'female')
@@ -20,3 +20,4 @@ COMPARISON_OUTCOMES = ('agreement', 'difference', 'all_refused')
 ERROR_CODES = ('invalid_contract', 'unsupported_version', 'invalid_basis', 'preset_unavailable')
 REVIEW_STATES = ('reviewed', 'pending')
 PARAM_TYPES = ('int', 'fraction', 'person', 'code', 'citation')
+CITATION_KEYS = ('grandfather_with_siblings', 'mushtaraka', 'father_blocks_his_mother', 'malikiyya_disputed', 'radd_position', 'akdariyya', 'spouse_radd', 'distant_kin')

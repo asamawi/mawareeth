@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { act, createRef } from "react";
 import type { Window } from "happy-dom";
 
-import { parsePreview, type Basis, type Preview } from "@/api/case";
+import { parseCase, parsePreview, type Basis, type Preview } from "@/api/case";
 import { messages } from "@/i18n/messages";
 import { installDom, teardownDom } from "@/test/dom";
 import { previewFixture } from "@/test/preview-fixtures";
@@ -267,6 +267,19 @@ test("an unavailable pin says the law is no longer available and keeps the link"
   } finally { await r.done(); }
 });
 
+test("an uncited law says no shares are shown and keeps the Country link", async () => {
+  stubChoices(() => Response.json({ choices: [] }));
+  const { refusedContent } = await import("./share-preview.tsx");
+  const content = refusedContent({ reason: "citation_missing", presented: null }, en.previewReasons, en.countryLawGone, en.countryLawUncited);
+  assert.equal(en.countryLawUncited, "This country law cannot cite a rule this family needs, so no shares are shown.");
+  const r = await mount(<SharePreviewBody {...view(content, { state: "refused", basis: PIN })} messages={en} locale="en" onChooseBasis={() => {}} />);
+  try {
+    assert.ok(r.node.textContent?.includes(en.countryLawUncited));
+    assert.ok(!r.node.textContent?.includes(en.countryLawGone));
+    assert.ok(r.node.querySelector("[data-country-law-link]"));
+  } finally { await r.done(); }
+});
+
 const sheet = (v: SharePreviewView, onChooseBasis: (b: Basis) => void = () => {}) => (
   <SharePreviewSummary view={v} messages={en} locale="en" showBar onChooseBasis={onChooseBasis} />
 );
@@ -323,5 +336,29 @@ test("in the sheet a choice returns to the preview only when the case holds the 
     await r.draw(sheet(view(content, { basis: PIN }), (b) => chosen.push(b)));
     assert.equal(dialog.querySelector("[data-country-law-list]"), null);
     assert.ok(dialog.querySelector("[data-preview-body]"));
+  } finally { await r.done(); }
+});
+
+test("the mounted Interview preview shows and announces the uncited message for a revision-bearing citation_missing answer", async () => {
+  const { SharePreviewController } = await import("./share-preview.tsx");
+  const fixture = previewFixture("Hanbali wife and son with an estate");
+  const pinned = { kind: "country", preset_id: "zz", preset_version: "2026-01-01" };
+  const kase = parseCase({ case: { ...(fixture.case as object), madhab: null, basis: pinned, revision: 3 } })!;
+  const basis = { ...(fixture.response as { basis: object }).basis, madhab: null, country: { preset_id: "zz", preset_version: "2026-01-01" } };
+  globalThis.fetch = ((url: unknown) => Promise.resolve(String(url).includes("/api/v1/case/preview/")
+    ? Response.json({ status: "unavailable", madhab: null, reason: "citation_missing", basis, presented: null, revision: 3 })
+    : Response.json({ choices: [ZZ] }))) as typeof fetch;
+  const posted: [string, string][] = [];
+  const r = await mount(<SharePreviewController messages={en} locale="en" kase={kase} showBar onSignal={() => {}}
+    post={(kind: string, text: string) => posted.push([kind, text])} onChooseBasis={() => {}} />);
+  try {
+    for (let i = 0; i < 20 && !posted.length; i++) await act(async () => { await new Promise((resolve) => setTimeout(resolve, 50)); });
+    assert.ok(posted.some(([kind, text]) => kind === "preview" && text === `${en.previewUnavailable} ${en.countryLawUncited}`), JSON.stringify(posted));
+    await act(async () => { r.node.querySelector<HTMLElement>("[data-summary-expand]")!.click(); });
+    await settle();
+    const sheet = r.node.querySelector("dialog")!;
+    assert.ok(sheet.textContent?.includes(en.countryLawUncited));
+    assert.equal(r.node.querySelectorAll("[data-fraction], table").length, 0);
+    assert.ok(r.node.querySelector("[data-country-law-link]"));
   } finally { await r.done(); }
 });

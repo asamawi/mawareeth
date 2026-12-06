@@ -71,9 +71,12 @@ export function refusedContent(
   preview: { reason: string; presented?: { refusals: { text: string }[] } | null },
   reasons: Messages["interview"]["previewReasons"],
   gone?: string,
+  uncited?: string,
 ): Extract<PreviewContent, { kind: "refused" }> {
   // A pinned Country version the server no longer resolves: no numbers, and the way to choose again stays.
   if (preview.reason === "preset_unavailable" && gone) return { kind: "refused", reason: gone };
+  // A Country law that cannot cite a rule the family needs: no numbers, and the Country link stays.
+  if (preview.reason === "citation_missing" && uncited) return { kind: "refused", reason: uncited };
   const refusals = [...new Set((preview.presented?.refusals ?? []).map((refusal) => refusal.text))];
   return {
     kind: "refused",
@@ -221,7 +224,7 @@ export function useSharePreview({
   } else if (outcome.kind === "preview" && preview?.status === "choose_school") {
     content = { kind: "choose", preview, labels };
   } else if (outcome.kind === "preview" && preview?.status === "unavailable") {
-    content = refusedContent(preview, messages.previewReasons, messages.countryLawGone);
+    content = refusedContent(preview, messages.previewReasons, messages.countryLawGone, messages.countryLawUncited);
   } else if (outcome.kind === "preview") {
     // Not reachable: a "not ready" answer is reconciled into "replaced" before it is stored.
     content = { kind: "prompt", layered: false };
@@ -501,7 +504,9 @@ function settledText(outcome: PreviewResult, messages: Messages["interview"], co
     if (preview.status === "available") return messages.previewReadyCount.split("{count}").join(String(count));
     if (preview.status === "choose_school") return messages.schoolsDiffer;
     if (preview.status === "unavailable") {
-      const reason = (messages.previewReasons as Record<string, string | undefined>)[preview.reason] ?? null;
+      const reason = preview.reason === "citation_missing" ? messages.countryLawUncited
+        : preview.reason === "preset_unavailable" ? messages.countryLawGone
+        : (messages.previewReasons as Record<string, string | undefined>)[preview.reason] ?? null;
       return reason ? `${messages.previewUnavailable} ${reason}` : messages.previewUnavailable;
     }
     return "";

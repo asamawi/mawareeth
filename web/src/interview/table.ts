@@ -42,6 +42,8 @@ export type ProofText = {
     school_rule: string | null;
     option: string | null;
     verse: string | null;
+    /** The server's cited sources of a Country heir (statute or default School, with optional context); null under a School. */
+    sources: { text: string; context: string | null }[] | null;
   };
   /** The prescribed fraction of a fixed share, in the table's own text; null for any other rule. */
   fraction: string | null;
@@ -81,6 +83,7 @@ export function evidenceNotes(preview: AvailablePreview): Record<string, { order
             school_rule: heir.school_rule?.text ?? null,
             option: heir.option?.text ?? null,
             verse: heir.verses.length > 0 ? heir.verses.map((verse) => verse.text).join("; ") : null,
+            sources: heir.sources?.map((source) => ({ text: source.text, context: source.context })) ?? null,
           },
           fraction: prescribed?.text ?? null,
         },

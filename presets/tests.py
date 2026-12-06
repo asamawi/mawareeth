@@ -2,6 +2,7 @@ import datetime
 import subprocess
 import sys
 import tempfile
+import tomllib
 from pathlib import Path
 from unittest.mock import patch
 
@@ -190,6 +191,61 @@ class RegistryCase(SimpleTestCase):
                     self._tmp = tempfile.TemporaryDirectory()
                     self.root = Path(self._tmp.name)
                     self.assertRegisteredFails(text, checklist)
+
+    def test_citation_problems_name_each_failing_key(self):
+        def preset(**citations):
+            return {'citations': {**{k: {'gap_school': 'hanbali'} for k in RULES}, **citations}}
+        self.assertEqual(reg.citation_problems(preset()), [])
+        self.assertEqual(reg.citation_problems(preset(foo={'gap_school': 'hanbali'})),
+                         ['foo: is not a rule or setting key'])
+        self.assertEqual(reg.citation_problems(preset(gap_provision={'gap_school': 'hanbali'})),
+                         ['gap_provision: must be a statute citation'])
+        self.assertEqual(reg.citation_problems(preset(gap_provision={'statute_id': 'law', 'article': '1',
+                                                                      'checked_on': '2026-01-01'})), [])
+        missing = preset()
+        del missing['citations']['mushtaraka']
+        self.assertEqual(reg.citation_problems(missing), ['mushtaraka: has no citation'])
+
+    def test_the_gate_rejects_unknown_keys_and_a_gap_provision_that_is_not_a_statute(self):
+        provision = 'gap_provision = { statute_id = "law", article = "1", checked_on = "2026-01-01" }' + chr(10)
+        approved = (chr(10) + '[[checks]]' + chr(10) + 'key = "gap_provision"' + chr(10) + 'evidence = "official"' + chr(10)
+                    + 'checked_by = "owner"' + chr(10) + 'outcome = "approved"' + chr(10) + 'checked_on = 2026-06-01' + chr(10))
+        for name, (text, checklist) in {
+                'unknown key': (version_text() + 'foo = { gap_school = "hanbali" }' + chr(10), checklist_text()),
+                'gap-cited provision': (version_text() + 'gap_provision = { gap_school = "hanbali" }' + chr(10), checklist_text() + approved),
+                'provision without an owner check': (version_text() + provision, checklist_text()),
+                'provision dated after today': (version_text() + provision.replace('2026-01-01', '2026-09-01'),
+                                                checklist_text() + approved)}.items():
+            with self.subTest(name):
+                self._tmp.cleanup()
+                self._tmp = tempfile.TemporaryDirectory()
+                self.root = Path(self._tmp.name)
+                self.assertRegisteredFails(text, checklist)
+        self._tmp.cleanup()
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        self.put(version_text() + provision.replace('2026-01-01', '2026-09-01'), checklist=checklist_text() + approved)
+        self.assertTrue(any('gap_provision: citation is dated after today' in str(m) for m in self.registry().problems_on(TODAY)))
+        self._tmp.cleanup()
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        self.put(version_text() + provision, checklist=checklist_text() + approved)
+        self.assertEqual(self.registry().resolve('xa', '2026-01-01', TODAY).id, 'xa')
+
+    def test_every_version_file_in_the_repo_cites_every_rule_with_a_known_statute_term(self):
+        import i18n
+        root = Path(settings.BASE_DIR) / 'presets'
+        files = [f for f in sorted(root.rglob('*.toml')) if reg.VERSION_FILE_RE.match(f.name)]
+        self.assertTrue(files)
+        for path in files:
+            with self.subTest(path=path.relative_to(root).as_posix()):
+                preset = tomllib.loads(path.read_text(encoding='utf-8'))
+                self.assertEqual(reg.citation_problems(preset), [])
+                for key, citation in preset['citations'].items():
+                    if 'statute_id' in citation:
+                        for locale in i18n.published_codes():
+                            self.assertIn(f"statute.{citation['statute_id']}", i18n.catalog(locale).terms,
+                                          f'{key} cites a statute with no term in {locale}')
 
     def test_closed_blocker_with_statute_citation_passes(self):
         text = version_text(gap=False)

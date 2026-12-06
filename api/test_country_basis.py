@@ -1,6 +1,9 @@
 """Story 14.4: a live session Case can pin a Country version, and the preview and presets endpoint follow it.
 
 The fixture is `zz@2026-01-01` (Beta, Hanbali default), loaded only with PRESETS_ALLOW_UNCHECKED."""
+from dataclasses import replace
+from unittest.mock import patch
+
 from django.test import TransactionTestCase, override_settings
 
 from api import anonymous_case
@@ -188,6 +191,53 @@ class CountryPreviewTests(CountryBase):
         self.assertEqual({k: body[k] for k in ('status', 'reason', 'madhab', 'presented')},
                          {'status': 'unavailable', 'reason': 'preset_unavailable', 'madhab': None, 'presented': None})
         self.assertEqual(body['basis']['country']['preset_version'], '2026-01-01')
+
+    def test_every_heir_of_a_pinned_answer_cites_the_default_school(self):
+        case = self.family()
+        self.basis(case, PIN)
+        presented = self.preview(case, headers={'Accept-Language': 'en'}).json()['presented']
+        heirs = [h for e in presented['evidence'] for h in e['heirs']]
+        self.assertEqual(len(heirs), 2)
+        for heir in heirs:
+            self.assertEqual(heir['sources'], [{'key': None, 'kind': 'gap', 'text': 'Default School for gaps: Hanbali',
+                                                'context': None}])
+
+    def uncited(self, key):
+        """The fixture's resolved version with `key` left out of its citations (the registry's own file is untouched)."""
+        item = registry.resolve('zz', '2026-01-01')
+        citations = {k: v for k, v in item.preset['citations'].items() if k != key}
+        return replace(item, preset={**item.preset, 'citations': citations})
+
+    def test_a_used_rule_without_a_citation_is_unavailable_and_logs_only_ids(self):
+        # A grandfather with a brother is decided by the grandfather-with-siblings rule.
+        case = self.start()
+        self.deceased(case)
+        for relationship in ('grandfather', 'brother'):
+            self.assertEqual(self.heir(case, relationship).status_code, 201)
+        self.basis(case, PIN)
+        before = self.live()
+        with patch('api.preview.registry.resolve', return_value=self.uncited('grandfather_with_siblings')) as resolved,                 self.assertLogs('api.preview', 'WARNING') as logged:
+            response = self.preview(case)
+        self.assertEqual(resolved.call_count, 1)
+        body = response.json()
+        self.assertEqual({k: body[k] for k in ('status', 'reason', 'madhab', 'presented')},
+                         {'status': 'unavailable', 'reason': 'citation_missing', 'madhab': None, 'presented': None})
+        self.assertEqual(body['basis']['country']['preset_id'], 'zz')
+        self.assertEqual(logged.records[0].getMessage(), 'citation_missing preset=zz version=2026-01-01 key=grandfather_with_siblings')
+        self.assertEqual(self.live(), before)
+
+    def test_the_draft_pdf_of_an_uncited_case_is_a_409_and_the_case_is_untouched(self):
+        case = self.start()
+        self.deceased(case)
+        for relationship in ('grandfather', 'brother'):
+            self.assertEqual(self.heir(case, relationship).status_code, 201)
+        self.basis(case, PIN)
+        before = self.live()
+        with patch('api.preview.registry.resolve', return_value=self.uncited('grandfather_with_siblings')):
+            response = self.client.get('/api/v1/reports/draft/', {'case_id': case['id']}, secure=True)
+        self.assertEqual(response.status_code, 409, response.content)
+        self.assertEqual(response.json(), {'status': 'unavailable', 'reason': 'citation_missing'})
+        self.assertEqual(self.live(), before)
 
     def test_a_pinned_case_is_not_saved_or_autosaved(self):
         from django.contrib.auth import get_user_model

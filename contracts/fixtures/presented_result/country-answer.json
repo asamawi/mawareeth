@@ -1,0 +1,259 @@
+{
+  "version": 6,
+  "locale": "en",
+  "direction": "ltr",
+  "basis": {
+    "kind": "country",
+    "preset_id": "zz",
+    "preset_version": "2026-01-01"
+  },
+  "state": "answer",
+  "comparison_outcome": null,
+  "school_line": {
+    "code": "country",
+    "text": "Country law: Unknown Region, version of January 1, 2026"
+  },
+  "rows": [
+    {
+      "person": "h1",
+      "name": null,
+      "relationship": {
+        "translated": {
+          "text": "Wife",
+          "lang": "en",
+          "dir": "ltr"
+        },
+        "original": {
+          "text": "زوجة",
+          "lang": "ar",
+          "dir": "rtl"
+        }
+      },
+      "kind": "fixed",
+      "blocked": false,
+      "share": {
+        "fraction": {
+          "numerator": 1,
+          "denominator": 8
+        },
+        "text": "1/8",
+        "dir": "ltr"
+      },
+      "percent": {
+        "text": "12.5%",
+        "dir": "ltr"
+      },
+      "kirat": {
+        "text": "3.00",
+        "dir": "ltr"
+      },
+      "amount": {
+        "amount_minor": 100000,
+        "currency": "SAR",
+        "text": "SAR1,000.00",
+        "dir": "auto"
+      }
+    },
+    {
+      "person": "h2",
+      "name": null,
+      "relationship": {
+        "translated": {
+          "text": "Son",
+          "lang": "en",
+          "dir": "ltr"
+        },
+        "original": {
+          "text": "ابن",
+          "lang": "ar",
+          "dir": "rtl"
+        }
+      },
+      "kind": "residue",
+      "blocked": false,
+      "share": {
+        "fraction": {
+          "numerator": 7,
+          "denominator": 8
+        },
+        "text": "7/8",
+        "dir": "ltr"
+      },
+      "percent": {
+        "text": "87.5%",
+        "dir": "ltr"
+      },
+      "kirat": {
+        "text": "21.00",
+        "dir": "ltr"
+      },
+      "amount": {
+        "amount_minor": 700000,
+        "currency": "SAR",
+        "text": "SAR7,000.00",
+        "dir": "auto"
+      }
+    }
+  ],
+  "rounding": null,
+  "unallocated": null,
+  "comparison": null,
+  "evidence": [
+    {
+      "order": 1,
+      "deceased": null,
+      "inherited": null,
+      "heirs": [
+        {
+          "person": "h1",
+          "stage": {
+            "step": "base",
+            "base": 8
+          },
+          "rule": {
+            "code": "fixed",
+            "text": "Fixed share"
+          },
+          "condition": {
+            "code": "descendant",
+            "text": "There is a descendant"
+          },
+          "blocked_by": null,
+          "school_rule": null,
+          "option": null,
+          "verses": [
+            {
+              "code": "quran_4_12",
+              "text": "Quran 4:12 (An-Nisa)"
+            }
+          ],
+          "group": null,
+          "sources": [
+            {
+              "key": null,
+              "kind": "gap",
+              "text": "Default School for gaps: Hanbali",
+              "context": null
+            }
+          ]
+        },
+        {
+          "person": "h2",
+          "stage": {
+            "step": "base",
+            "base": 8
+          },
+          "rule": {
+            "code": "residuary",
+            "text": "Residuary heir, who takes what is left"
+          },
+          "condition": null,
+          "blocked_by": null,
+          "school_rule": null,
+          "option": null,
+          "verses": [
+            {
+              "code": "quran_4_11",
+              "text": "Quran 4:11 (An-Nisa)"
+            }
+          ],
+          "group": null,
+          "sources": [
+            {
+              "key": null,
+              "kind": "gap",
+              "text": "Default School for gaps: Hanbali",
+              "context": null
+            }
+          ]
+        }
+      ],
+      "school_rules": [],
+      "steps": [
+        {
+          "step": "base",
+          "text": "The common base of the fixed shares",
+          "params": {
+            "base": {
+              "type": "int",
+              "value": 8
+            }
+          }
+        }
+      ],
+      "unallocated": {
+        "fraction": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "text": "0/1",
+        "dir": "ltr"
+      }
+    }
+  ],
+  "refusals": [],
+  "notices": [
+    {
+      "code": "disclaimer",
+      "text": "Mawareeth is a calculation aid, not a fatwa or legal advice."
+    },
+    {
+      "code": "country_beta",
+      "text": "Beta: this country preset has not yet been reviewed by a qualified scholar."
+    }
+  ],
+  "table": {
+    "columns": [
+      {
+        "code": "base",
+        "label": "Shares",
+        "total": {
+          "value": 8,
+          "text": "8",
+          "dir": "ltr"
+        }
+      }
+    ],
+    "rows": [
+      {
+        "heir": "h1",
+        "blocked": false,
+        "group_span": 1,
+        "prescribed": {
+          "value": {
+            "numerator": 1,
+            "denominator": 8
+          },
+          "text": "1/8",
+          "dir": "ltr"
+        },
+        "cells": [
+          {
+            "value": {
+              "value": 1,
+              "text": "1",
+              "dir": "ltr"
+            },
+            "span": 1
+          }
+        ]
+      },
+      {
+        "heir": "h2",
+        "blocked": false,
+        "group_span": 1,
+        "prescribed": null,
+        "cells": [
+          {
+            "value": {
+              "value": 7,
+              "text": "7",
+              "dir": "ltr"
+            },
+            "span": 1
+          }
+        ]
+      }
+    ]
+  }
+}

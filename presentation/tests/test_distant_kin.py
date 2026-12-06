@@ -31,7 +31,8 @@ class DistantKinPresentationTests(unittest.TestCase):
         for locale in ('ar', 'en', 'fr'):
             with self.subTest(locale=locale):
                 shown = p.present(Outcome(family, (('hanbali', evaluate(family, SA)),)), resolved, locale, None,
-                                  country={'name': 'Zedland', 'version_label': '2026-01-01', 'beta': True})
+                                  country={'name': 'Zedland', 'version_label': '2026-01-01', 'beta': True,
+                                           'citations': {k: {'gap_school': 'hanbali'} for k in c.codes.CITATION_KEYS}})
                 self.assertEqual(c.parse_presented_result(c.dump_presented_result(shown)), shown)
                 self.assertEqual(shown.state, 'answer')
                 self.assertIsNone(shown.table)
