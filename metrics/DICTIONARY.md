@@ -11,7 +11,7 @@ What each daily count means, how to read the success metrics from them, and what
 | `full_results_opened` | A preview requested by the results page (view=results) answers 200 with status available. | day, locale, country | none (every success counts) | wired | Epic 12 (Story 12.4) |
 | `pdf_downloaded` | A draft, shared or received report answers 200 with the PDF. | day, locale, country | none (every success counts) | wired | Epic 12 (Story 12.4) |
 | `case_saved` | A Case is saved by the person (200/201, or a new Saved case after a conflict). Autosave never counts. | day, locale, country | none (every success counts) | wired | Epic 12 (Story 12.4) |
-| `basis_chosen` | A set_basis command succeeds. The kind and value come from the new madhab (compare when cleared). | day, locale, country, basis_kind, basis_id | none (every success counts) | wired | Epic 12 (Story 12.4) |
+| `basis_chosen` | A set_basis command succeeds. The kind and value come from the new Basis: a school code, a preset id, or compare with no value. | day, locale, country, basis_kind, basis_id | none (every success counts) | wired | Epic 12 (Story 12.4) |
 | `locale_used` | The first available preview of a started Case in a Locale; once per Case per Locale. | day, locale, country | once per Case per Locale | wired | Epic 12 (Story 12.4) |
 | `ticket_opened` | A support Ticket is opened. | day, locale, country | none (every success counts) | planned | Epic 13 |
 | `ticket_first_reply` | The first staff reply is sent on a Ticket. | day, locale, country | none (every success counts) | planned | Epic 13 |

@@ -8,9 +8,9 @@ To review and edit the text, run `npm run i18n:review-ui` in `web/`. It opens a 
 
 ## Summary
 
-- Active entries: 160. Obsolete: 5. Not built yet: 6. Owner questions: 1.
-- Arabic: owner-reviewed 1, native-reviewed 1, awaiting scholar 36.
-- French: owner-reviewed 1, native-reviewed 1, awaiting scholar 36.
+- Active entries: 161. Obsolete: 5. Not built yet: 6. Owner questions: 1.
+- Arabic: owner-reviewed 1, native-reviewed 1, awaiting scholar 37.
+- French: owner-reviewed 1, native-reviewed 1, awaiting scholar 37.
 - The legal pages (`public:terms`, `public:privacy`) are reviewed section by section in `epic-12-legal-review-checklist.md`. The rows here record the page-level state.
 
 ## Rows by backlog reference
@@ -25,6 +25,12 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 | `messages:interview.fieldErrors.anchor` | Errors when a relative can no longer be added at a person | 2 strings; first: That relative can no longer be added there. | 2 strings; first: لم يعد من الممكن إضافة هذا القريب هناك. | 2 strings; first: Ce proche ne peut plus être ajouté à cet endroit. | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
 | `messages:interview.positionNotAllowed` | Message when a relative cannot be added at this person | {relationship} cannot be added at this person. | لا يمكن إضافة {relationship} عند هذا الشخص. | Impossible d’ajouter {relationship} à cette personne. | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
 | `messages:interview.notAllowedHere` | Message when a relative cannot be added at this person | Not allowed here: {reason} | غير مسموح هنا: {reason} | Non autorisé ici : {reason} | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
+
+### EXPERIENCE.md Voice and Tone: Beta (law)
+
+| Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `catalog:notice.country_beta` | Beta notice beside a Country result in Share preview and Full results | Beta: this country preset has not yet been reviewed by a qualified scholar. | تجريبي: لم يراجع عالم مؤهل هذه القواعد بعد. | Bêta : ce paramétrage national n'a pas encore été relu par un savant qualifié. | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### EXPERIENCE.md Voice and Tone: Blocked heir
 
@@ -344,6 +350,12 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 | `public:terms` | Terms and Conditions page; the legal rows are in epic-12-legal-review-checklist.md (moved from `messages:terms`) | 39 strings; first: p | 39 strings; first: p | 39 strings; first: p | owner: pending<br>native: pending | owner: pending<br>native: pending | note: Section-level rows: epic-12-legal-review-checklist.md |
 | `public:privacy` | Privacy Policy page; the legal rows are in epic-12-legal-review-checklist.md (moved from `messages:privacy`) | 46 strings; first: p | 46 strings; first: p | 46 strings; first: p | owner: pending<br>native: pending | owner: pending<br>native: pending | note: Section-level rows: epic-12-legal-review-checklist.md |
 
+### deferred-work.md: Story 14.4 — Native and fiqh review of the Country law link, list, line and Beta notice text
+
+| Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `catalog:notice.country_beta` | Beta notice beside a Country result in Share preview and Full results | Beta: this country preset has not yet been reviewed by a qualified scholar. | تجريبي: لم يراجع عالم مؤهل هذه القواعد بعد. | Bêta : ce paramétrage national n'a pas encore été relu par un savant qualifié. | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+
 ### deferred-work.md: Story 8.10 — The new name msgids need native review
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
@@ -495,7 +507,7 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `catalog:basis` | The Basis names on Full results and the PDF | 3 strings; first: Compare the four Sunni schools | 3 strings; first: مقارنة المذاهب السنية الأربعة | 3 strings; first: Comparer les quatre écoles sunnites | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `catalog:basis` | The Basis names on Full results and the PDF | 4 strings; first: Compare the four Sunni schools | 4 strings; first: مقارنة المذاهب السنية الأربعة | 4 strings; first: Comparer les quatre écoles sunnites | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: Terms and Locale settings (Story 8.5) — Native review of the two empty `Cancel` msgstrs
 

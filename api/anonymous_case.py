@@ -16,12 +16,14 @@ from django.utils import timezone
 
 from api import heir_rules
 from api.kinship import derive
+from engine.contracts.basis import CompareBasis, CountryBasis, SchoolBasis, dump_basis, parse_basis
 from engine.contracts.errors import ContractError
 from engine.contracts.family import EDGE_KINDS
 from engine.contracts.values import ID_RE, MAX_SAFE
 from engine.placement import ANCHORS
 from engine.queries import placement_options
 from engine.rule_set import school_rule_set
+from presets import registry
 
 SESSION_KEY = 'anonymous_case'
 SAVED_LINK_KEY = 'saved_case_link'
@@ -448,6 +450,34 @@ def get(request, decorate=True):
     return _decode(request, decorate)
 
 
+def _read_country(value):
+    """A well-formed Country pin as stored, else None. Eligibility is not checked here: the registry decides."""
+    if not isinstance(value, dict) or set(value) != {'preset_id', 'preset_version'}:
+        return None
+    try:
+        basis = parse_basis({'kind': 'country', **value})
+    except ContractError:
+        return None
+    return {'preset_id': basis.preset_id, 'preset_version': basis.preset_version}
+
+
+def case_basis(case):
+    """The Basis of a case read by `read_snapshot`, dumped: compare, school or country."""
+    if case.get('country'):
+        return dump_basis(CountryBasis(case['country']['preset_id'], case['country']['preset_version']))
+    return dump_basis(CompareBasis() if case['madhab'] is None else SchoolBasis(case['madhab']))
+
+
+def case_school(case):
+    """The School whose rules govern admissibility: the case's own, else the pinned preset's, else None."""
+    if case.get('madhab'):
+        return case['madhab']
+    pin = case.get('country')
+    if pin:
+        return registry.basis_presets().get((pin['preset_id'], pin['preset_version']))
+    return None
+
+
 def read_snapshot(snapshot, case_id, started_at, decorate=True, backfill=True):
     """Parse stored case data (a session case or a saved snapshot) into the case dict `get` returns.
 
@@ -458,6 +488,9 @@ def read_snapshot(snapshot, case_id, started_at, decorate=True, backfill=True):
     madhab = snapshot.get('madhab') if isinstance(snapshot, dict) else None
     madhab = madhab if isinstance(madhab, str) and madhab in MADHABS else None
     snapshot = snapshot if isinstance(snapshot, dict) else {}
+    country = _read_country(snapshot.get('country'))
+    if country is not None:
+        madhab = None
     deceased = _read_deceased(snapshot.get('deceased'))
     heirs = _read_heirs(snapshot.get('heirs'))
     result = {
@@ -466,9 +499,12 @@ def read_snapshot(snapshot, case_id, started_at, decorate=True, backfill=True):
         'madhab': madhab,
         'deceased': deceased,
         'heirs': heirs,
-        'heir_options': heir_options(madhab, deceased, heirs),
         'deaths': [],
     }
+    if country is not None:
+        result['country'] = country
+    result['basis'] = case_basis(result)
+    result['heir_options'] = heir_options(case_school(result), deceased, heirs)
     _read_deaths(result, snapshot.get('deaths'), backfill)
     died_before = _read_died_before(snapshot.get('died_before'), set(_rows(result)))
     if died_before:
@@ -526,6 +562,9 @@ def _save(request, _base=None, **changes):
         stored['changed_at'] = raw['changed_at']
     stored['revision'] = revision_of(raw)
     stored.pop('heir_options', None)
+    stored.pop('basis', None)
+    if not stored.get('country'):
+        stored.pop('country', None)
     stored.pop('saved', None)
     stored.pop('persons', None)
     stored.pop('placement', None)
@@ -561,7 +600,28 @@ def set_madhab(request, madhab, case_id=None):
     current = _live(request, case_id)
     if current is None:
         return None
-    return _save(request, _base=current, madhab=madhab)
+    return _save(request, _base=current, madhab=madhab, country=None)
+
+
+def set_basis(request, basis, case_id=None):
+    """Store a parsed Basis on the live case and return the case, or None when there is none.
+
+    A School clears any Country pin, a Country pin clears the School, and compare clears both. The caller
+    has already checked that a Country pin is available. Raises ValueError for a School outside MADHABS and
+    StaleCase when case_id is given and is not the live case. Nothing is written in either of those or the
+    None case."""
+    if isinstance(basis, SchoolBasis):
+        if basis.school not in MADHABS:
+            raise ValueError('Unknown madhab.')
+        changes = {'madhab': basis.school, 'country': None}
+    elif isinstance(basis, CountryBasis):
+        changes = {'madhab': None, 'country': {'preset_id': basis.preset_id, 'preset_version': basis.preset_version}}
+    else:
+        changes = {'madhab': None, 'country': None}
+    current = _live(request, case_id)
+    if current is None:
+        return None
+    return _save(request, _base=current, **changes)
 
 
 def set_deceased(request, data, case_id):
@@ -619,7 +679,7 @@ def _edit_options(case, rows, deceased, layer, i, locked=None):
     row = layer[i]
     if locked is None:
         locked = _is_locked(case, rows, row)
-    return heir_options(case['madhab'], deceased, layer[:i] + layer[i + 1:],
+    return heir_options(case_school(case), deceased, layer[:i] + layer[i + 1:],
                         row['gender'] if locked else None)
 
 
@@ -747,7 +807,7 @@ def _decorate(case):
                                             index.locked(row))
     for death in case['deaths']:
         death['gender'] = index.rows[death['heir_id']]['gender']
-        death['heir_options'] = heir_options(case['madhab'], death, death['heirs'])
+        death['heir_options'] = heir_options(case_school(case), death, death['heirs'])
         for i, row in enumerate(death['heirs']):
             row['edit_options'] = _edit_options(case, index.rows, death, death['heirs'], i, index.locked(row))
             row['link_candidates'] = index.candidates(death['heir_id'], death['heirs'], row)
@@ -775,7 +835,7 @@ def _describe(case):
                             'status': p.status, 'death_order': p.death_order,
                             **({'number': p.number} if p.number is not None else {})} for p in family.persons]
         # An undecided school has no blocked relatives, as in `heir_options`.
-        madhab = case['madhab']
+        madhab = case_school(case)
         rules = school_rule_set(madhab or 'hanbali')
 
         def serve(estate, gender):
@@ -1261,7 +1321,9 @@ def export_snapshot(case):
         'deaths': [{'heir_id': death['heir_id'], 'order': death['order'], 'gender': death['gender'],
                     'heirs': [row(value) for value in death['heirs']]} for death in case['deaths']],
     }
-    # Lineage is exported only when there is some, so a case without it exports exactly as before.
+    # A Country pin and lineage are exported only when there is some, so a case without them exports exactly as before.
+    if case.get('country'):
+        exported['country'] = {key: case['country'][key] for key in ('preset_id', 'preset_version')}
     if case.get('edges'):
         exported['edges'] = [{key: edge[key] for key in ('kind', 'from', 'to')} for edge in case['edges']]
     if case.get('died_before'):

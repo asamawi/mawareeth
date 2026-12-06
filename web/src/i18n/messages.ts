@@ -262,6 +262,24 @@ export type Messages = {
     autosaveUnavailable: string;
     /** Link shown in the refused preview state. */
     contactHelp: string;
+    /** The quiet link that opens the Country list. */
+    countryLawLink: string;
+    /** Heading of the Country list. */
+    countryLawHeading: string;
+    /** Status while the live Country choices load. */
+    countryLawLoading: string;
+    /** No Country law is available (an empty registry). */
+    countryLawNone: string;
+    /** The Country choices could not be loaded; Retry follows. */
+    countryLawLoadFailed: string;
+    /** Secondary action that returns to comparing the four Schools. */
+    countryLawBack: string;
+    /** The Beta badge on a Country choice or result. */
+    countryLawBeta: string;
+    /** Non-dismissible explanation under any Beta Country choice. */
+    countryLawBetaNote: string;
+    /** A pinned or chosen Country version is no longer available. */
+    countryLawGone: string;
   };
   results: {
     save: string;
@@ -654,6 +672,15 @@ export const messages: Record<Locale, Messages> = {
       autosaveNeedsHeirs: "أضف وارثًا واحدًا على الأقل ليتم الحفظ في حالاتي.",
       autosaveUnavailable: "لم تعد هذه الحالة المحفوظة متاحة، فلن تُحفظ التغييرات تلقائيًا.",
       contactHelp: "هل تحتاج مساعدة؟ تواصل مع الدعم",
+      countryLawLink: "احسب وفق قانون بلد",
+      countryLawHeading: "اختر قانون بلد",
+      countryLawLoading: "جارٍ تحميل قوانين البلدان…",
+      countryLawNone: "لا يتوافر قانون بلد حتى الآن.",
+      countryLawLoadFailed: "تعذّر تحميل قوانين البلدان.",
+      countryLawBack: "العودة إلى المذاهب الأربعة",
+      countryLawBeta: "تجريبي",
+      countryLawBetaNote: "تجريبي: لم يراجع عالم مؤهل هذه القواعد بعد.",
+      countryLawGone: "قانون هذا البلد لم يعد متاحًا.",
     },
     results: {
       save: "حفظ",
@@ -1044,6 +1071,15 @@ export const messages: Record<Locale, Messages> = {
       autosaveNeedsHeirs: "Add at least one heir to save to My cases.",
       autosaveUnavailable: "This saved case is no longer available, so changes are not saved automatically.",
       contactHelp: "Need help? Contact support",
+      countryLawLink: "Calculate under a country's law",
+      countryLawHeading: "Choose a country's law",
+      countryLawLoading: "Loading country laws…",
+      countryLawNone: "No country law is available yet.",
+      countryLawLoadFailed: "The country laws could not be loaded.",
+      countryLawBack: "Back to all four Schools",
+      countryLawBeta: "Beta",
+      countryLawBetaNote: "Beta: this country preset has not yet been reviewed by a qualified scholar.",
+      countryLawGone: "This country law is no longer available.",
     },
     results: {
       save: "Save",
@@ -1436,6 +1472,15 @@ export const messages: Record<Locale, Messages> = {
       autosaveNeedsHeirs: "Ajoutez au moins un héritier pour enregistrer dans Mes cas.",
       autosaveUnavailable: "Ce cas enregistré n’est plus disponible ; les modifications ne sont donc pas enregistrées automatiquement.",
       contactHelp: "Besoin d’aide ? Contacter le support",
+      countryLawLink: "Calculer selon le droit d'un pays",
+      countryLawHeading: "Choisir le droit d'un pays",
+      countryLawLoading: "Chargement des droits nationaux…",
+      countryLawNone: "Aucun droit national n'est encore disponible.",
+      countryLawLoadFailed: "Impossible de charger les droits nationaux.",
+      countryLawBack: "Retour aux quatre écoles",
+      countryLawBeta: "Bêta",
+      countryLawBetaNote: "Bêta : ce paramétrage national n'a pas encore été relu par un savant qualifié.",
+      countryLawGone: "Ce droit national n'est plus disponible.",
     },
     results: {
       save: "Enregistrer",

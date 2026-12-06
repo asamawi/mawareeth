@@ -19,10 +19,17 @@ class Outcome:
     evaluations: tuple
 
 
-def outcome(family, resolved_basis):
+def outcome(family, resolved_basis, rule_set=None):
     """Evaluate the Family: the four Sunni Schools for compare, else the School of the Basis first. A Sunni
-    School Basis also evaluates the other three Schools, after the selected one, for the agreement line."""
+    School Basis also evaluates the other three Schools, after the selected one, for the agreement line.
+
+    A Country Basis is evaluated with `rule_set`, the preset's own RuleSet, which the caller resolved from
+    the registry: this layer never reads the registry. Without one it refuses, never using the default School's rules."""
     kind = resolved_basis.basis.kind
+    if kind == 'country':
+        if rule_set is None:
+            raise PresentationError('rule_set_required', 'a Country Basis is evaluated only with its preset RuleSet')
+        return Outcome(family, ((resolved_basis.school, evaluate(family, rule_set)),))
     if kind == 'compare':
         schools = codes.SUNNI_SCHOOLS
     elif kind == 'school' and resolved_basis.school in codes.SUNNI_SCHOOLS:

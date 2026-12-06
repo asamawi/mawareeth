@@ -46,6 +46,7 @@ export type Stubs = {
   putHeir?: Answer;
   deleteHeir?: Answer;
   getPreview?: Answer;
+  getPresets?: Answer;
   getSavedCases?: Answer;
   getReceived?: Answer;
   postOpen?: Answer;
@@ -98,6 +99,7 @@ export class Api {
   writes: string[] = [];
   heirDeletes: URL[] = [];
   previewGets = 0;
+  presetsGets = 0;
   openPosts: { url: string; body: string }[] = [];
   savedPosts: { body: string; csrf: string | undefined }[] = [];
   createPosts: { body: string; csrf: string | undefined }[] = [];
@@ -168,6 +170,10 @@ export class Api {
       if (pathname === "/api/v1/case/preview/" && method === "GET") {
         this.previewGets += 1;
         return this.answer(route, this.stubs.getPreview, "get preview");
+      }
+      if (pathname === "/api/v1/presets/" && method === "GET") {
+        this.presetsGets += 1;
+        return this.answer(route, this.stubs.getPresets, "get presets");
       }
       if (pathname === "/api/v1/saved-cases/" && method === "GET") {
         return this.answer(route, this.stubs.getSavedCases, "get saved cases");

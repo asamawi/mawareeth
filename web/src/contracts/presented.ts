@@ -217,7 +217,7 @@ export function parsePresentedResult(data: unknown): PresentedResult {
   const basis = parseBasis(r.basis);
   const state = code(r.state, `${p}.state`, ["answer", "selection_required", "refused"]);
   const outcome = nullable((v, p) => code(v, p, CODES.comparison_outcomes), r.comparison_outcome, `${p}.comparison_outcome`);
-  nullable((v, p) => label(v, p, ["same_in_all_schools", "school"]), r.school_line, `${p}.school_line`);
+  nullable((v, p) => label(v, p, ["same_in_all_schools", "school", "country"]), r.school_line, `${p}.school_line`);
   const rows = array(r.rows, `${p}.rows`).map((v, i) => {
     const q = `${p}.rows[${i}]`;
     const h = obj(v, q, ["person", "name", "relationship", "kind", "blocked", "share", "percent", "kirat", "amount"]);
@@ -252,7 +252,7 @@ export function parsePresentedResult(data: unknown): PresentedResult {
   const notices = array(r.notices, `${p}.notices`).map((v, i) => {
     const q = `${p}.notices[${i}]`;
     const n = obj(v, q, ["code", "text"]);
-    code(n.code, `${q}.code`, ["disclaimer", "country_notice", "citation", "civil_law", "obligatory_bequest_prompt", "locale_beta"]);
+    code(n.code, `${q}.code`, ["disclaimer", "country_notice", "citation", "civil_law", "obligatory_bequest_prompt", "locale_beta", "country_beta"]);
     nullable((v, p) => string(v, p, true), n.text, `${q}.text`); return n;
   });
   unique(notices.map((n) => n.code as string), `${p}.notices`, "notice");
@@ -272,7 +272,7 @@ export function parsePresentedResult(data: unknown): PresentedResult {
   else if (basis.kind === "school" && CODES.sunni_schools.includes(basis.school) && state === "answer") {
     if (outcome !== "agreement" && outcome !== "difference") fail(p, "a Sunni School answer reports agreement or difference");
     if ((r.school_line as Label).code !== (outcome === "agreement" ? "same_in_all_schools" : "school")) fail(p, "the School line must match the comparison outcome");
-  } else if (outcome !== null || (state === "answer" && (r.school_line as Label).code !== "school")) fail(p, "a School or Country answer has no comparison outcome");
+  } else if (outcome !== null || (state === "answer" && (r.school_line as Label).code !== (basis.kind === "country" ? "country" : "school"))) fail(p, "a School or Country answer has no comparison outcome and its own line");
   return copy(data as PresentedResult);
 }
 

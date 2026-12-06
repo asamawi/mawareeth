@@ -186,18 +186,23 @@ def _first_relationships(family):
     return found
 
 
-def present(out, basis, locale, currency):
+def present(out, basis, locale, currency, country=None):
     """The PresentedResult of an Outcome under a resolved Basis, in a Locale and a currency.
 
-    An explicit currency is used exactly; otherwise the Locale's default currency applies."""
+    An explicit currency is used exactly; otherwise the Locale's default currency applies.
+    A Country Basis needs `country={'name', 'version_label', 'beta'}`, which the caller resolved: this layer
+    never reads the registry."""
     if not isinstance(basis, ResolvedBasis):
         raise TypeError('basis must be a ResolvedBasis')
+    is_country = basis.basis.kind == 'country'
+    if is_country and not (isinstance(country, dict) and {'name', 'version_label', 'beta'} <= set(country)):
+        raise PresentationError('country_required', 'a Country answer needs its country name and version')
     fmt = formatter(locale)
     code = currency.code if currency is not None and currency.explicit else default_currency(fmt.locale)
     precision(code)
     family = out.family
     notices = tuple({'code': c, 'text': notice_text(c, fmt.locale)}
-                    for c in select_notices(basis, fmt.locale, out))
+                    for c in select_notices(basis, fmt.locale, out, country=country))
     shown = {'rows': (), 'rounding': None, 'unallocated': None, 'comparison': None, 'evidence': (),
              'school_line': None, 'refusals': (), 'comparison_outcome': None}
     result, table = None, None
@@ -229,6 +234,9 @@ def present(out, basis, locale, currency):
         else:
             state, result, table = 'answer', evaluation.result, evaluation.table
             shown['school_line'] = {'code': 'school', 'text': i18n.term(f'school.{school}', fmt.locale)}
+            if is_country:
+                shown['school_line'] = {'code': 'country', 'text': i18n.term('basis.country_line', fmt.locale).format(
+                    country=country['name'], date=country['version_label'])}
             if basis.basis.kind == 'school' and school in codes.SUNNI_SCHOOLS:
                 if len(out.evaluations) != len(codes.SUNNI_SCHOOLS):
                     raise PresentationError('incomplete_comparison',

@@ -12,6 +12,14 @@
       "review": "pending",
       "text": "Country law"
     },
+    "basis.country_line": {
+      "placeholders": {
+        "country": "code",
+        "date": "code"
+      },
+      "review": "pending",
+      "text": "Country law: {country}, version of {date}"
+    },
     "basis.school": {
       "placeholders": {},
       "review": "pending",
@@ -620,6 +628,11 @@
       "text": "Mawareeth is a calculation aid, not a fatwa or legal advice.",
       "review": "pending",
       "placeholders": {}
+    },
+    "notice.country_beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Beta: this country preset has not yet been reviewed by a qualified scholar."
     },
     "notice.supplied_facts": {
       "text": "The family and the estate amount were entered by the user and have not been verified by Mawareeth.",

@@ -444,7 +444,7 @@ class NoticeTests(unittest.TestCase):
         return p.select_notices(resolved, locale, out) if enabled is None else p.select_notices(resolved, locale, out, enabled)
 
     def test_only_the_disclaimer_is_enabled(self):
-        self.assertEqual(p.ENABLED_NOTICES, frozenset({'disclaimer'}))
+        self.assertEqual(p.ENABLED_NOTICES, frozenset({'disclaimer', 'country_beta'}))
         for basis in (COMPARE, {'kind': 'school', 'school': 'hanafi'}, {'kind': 'country', 'preset_id': 'sa', 'preset_version': '2026-01-01'}):
             self.assertEqual(self.notices(family(['son']), basis), ('disclaimer',))
         for locale in LOCALES:
@@ -472,6 +472,63 @@ class NoticeTests(unittest.TestCase):
         self.assertEqual(self.notices(fam, COMPARE, enabled=frozenset({'obligatory_bequest_prompt'})),
                          ('obligatory_bequest_prompt',))
         self.assertEqual(self.notices(fam, school, enabled=frozenset()), ())
+
+
+class CountryAnswerTests(unittest.TestCase):
+    """Story 14.4: a Country Basis is evaluated with the preset's own RuleSet and presented with its own line."""
+    COUNTRY = {'kind': 'country', 'preset_id': 'zz', 'preset_version': '2026-01-01'}
+    PRESETS = {('zz', '2026-01-01'): 'hanbali'}
+
+    def present(self, fam, locale='en', beta=True, rule_set=None):
+        from engine import school_rule_set
+        from presentation.countries import country_label
+        resolved = c.resolve_basis(self.COUNTRY, self.PRESETS)
+        out = p.outcome(fam, resolved, rule_set or school_rule_set('hanbali'))
+        name, label = country_label('zz', '2026-01-01', locale)
+        result = p.present(out, resolved, locale, None, country={'name': name, 'version_label': label, 'beta': beta})
+        assert c.parse_presented_result(c.dump_presented_result(result)) == result
+        return result, name, label
+
+    def test_the_country_line_shows_even_when_every_school_agrees(self):
+        for locale in LOCALES:
+            result, name, label = self.present(family(['wife', 'son']), locale)
+            self.assertEqual(result.state, 'answer')
+            self.assertEqual(result.school_line['code'], 'country')
+            self.assertEqual(result.school_line['text'], i18n.term('basis.country_line', locale).format(country=name, date=label))
+            self.assertIsNone(result.comparison_outcome)
+            self.assertEqual([n['code'] for n in result.notices], ['disclaimer', 'country_beta'])
+            self.assertEqual(result.notices[1]['text'], i18n.term('notice.country_beta', locale))
+
+    def test_the_beta_notice_follows_the_version_being_unreviewed(self):
+        result, _, _ = self.present(family(['wife', 'son']), beta=False)
+        self.assertEqual([n['code'] for n in result.notices], ['disclaimer'])
+
+    def test_a_country_answer_without_its_country_is_a_typed_failure(self):
+        resolved = c.resolve_basis(self.COUNTRY, self.PRESETS)
+        with self.assertRaises(p.PresentationError):
+            p.outcome(family(['son']), resolved)  # a Country Basis needs its preset RuleSet
+        from engine import school_rule_set
+        out = p.outcome(family(['son']), resolved, school_rule_set('hanbali'))
+        with self.assertRaises(p.PresentationError):
+            p.present(out, resolved, 'en', None)
+
+    def test_the_preset_rule_set_decides_the_numbers(self):
+        from engine import school_rule_set
+        fam = family(['mother', 'daughter'])
+        resolved = c.resolve_basis(self.COUNTRY, self.PRESETS)
+        under_hanbali = p.outcome(fam, resolved, school_rule_set('hanbali'))
+        under_maliki = p.outcome(fam, resolved, school_rule_set('maliki'))
+        self.assertEqual(len(under_hanbali.evaluations), 1)
+        self.assertEqual([school for school, _ in under_maliki.evaluations], ['hanbali'], 'the label is the preset School')
+        self.assertEqual(under_hanbali.evaluations[0][1].result.school, 'hanbali')
+        self.assertEqual(under_maliki.evaluations[0][1].result.school, 'maliki', 'the rules are the ones given, not the label')
+
+    def test_a_country_contract_requires_the_country_line(self):
+        result, _, _ = self.present(family(['wife', 'son']))
+        data = c.dump_presented_result(result)
+        for line in ({'code': 'school', 'text': 'x'}, {'code': 'same_in_all_schools', 'text': 'x'}):
+            with self.assertRaises(c.ContractError):
+                c.parse_presented_result({**data, 'school_line': line})
 
 
 class TableTests(unittest.TestCase):
@@ -584,6 +641,7 @@ class SchoolBasisComparisonTests(unittest.TestCase):
         self.assertEqual([x['reason'] for x in r.refusals], ['malikiyya_disputed'])
 
     def test_selected_school_output_is_unchanged_by_the_comparison(self):
+        from engine import school_rule_set
         for fam in (family(['grandfather', 'brother'], 100000), family(['wife', 'mother', 'daughter'], 100000)):
             for school in c.codes.SUNNI_SCHOOLS:
                 with self.subTest(school):
@@ -594,7 +652,8 @@ class SchoolBasisComparisonTests(unittest.TestCase):
                     # The Country Basis evaluates the one School and never compares.
                     country = c.resolve_basis({'kind': 'country', 'preset_id': 'sa', 'preset_version': '2026-01-01'},
                                               {('sa', '2026-01-01'): school})
-                    single = p.present(p.outcome(fam, country), country, 'en', None)
+                    single = p.present(p.outcome(fam, country, school_rule_set(school)), country, 'en', None,
+                                       country={'name': 'Saudi Arabia', 'version_label': 'January 1, 2026', 'beta': False})
                     self.assertEqual((full.rows, full.rounding, full.unallocated, full.table, full.evidence),
                                      (single.rows, single.rounding, single.unallocated, single.table, single.evidence))
 
@@ -606,11 +665,12 @@ class SchoolBasisComparisonTests(unittest.TestCase):
         country = {'kind': 'country', 'preset_id': 'sa', 'preset_version': '2026-01-01'}
         resolved = c.resolve_basis(country, {('sa', '2026-01-01'): 'hanbali'})
         fam = family(['wife', 'son'], 1000)
-        out = p.outcome(fam, resolved)
+        from engine import school_rule_set
+        out = p.outcome(fam, resolved, school_rule_set('hanbali'))
         self.assertEqual(len(out.evaluations), 1)
-        r = p.present(out, resolved, 'en', None)
+        r = p.present(out, resolved, 'en', None, country={'name': 'Saudi Arabia', 'version_label': 'January 1, 2026', 'beta': False})
         self.assertEqual(c.parse_presented_result(c.dump_presented_result(r)), r)
-        self.assertEqual((r.state, r.comparison_outcome, r.school_line['code']), ('answer', None, 'school'))
+        self.assertEqual((r.state, r.comparison_outcome, r.school_line['code']), ('answer', None, 'country'))
 
 
 if __name__ == '__main__':

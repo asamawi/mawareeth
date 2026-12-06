@@ -65,7 +65,7 @@ export function isLayeredPreview(preview: AvailablePreview): boolean {
 /** Where a text comes from: the results dictionary, the interview's, or its refusal sentences by reason code. */
 export type TextRef =
   | { from: "results"; key: "emptyCase" | "incompleteCase" | "loadFailed" | "loading" }
-  | { from: "interview"; key: "previewUnavailable" | "previewThrottled" | "previewGone" | "previewExpired" | "previewFailed" }
+  | { from: "interview"; key: "previewUnavailable" | "previewThrottled" | "previewGone" | "previewExpired" | "previewFailed" | "countryLawGone" }
   | { from: "reason"; key: string }
   | { from: "text"; text: string };
 
@@ -86,6 +86,10 @@ export function presentationOf(
     case "loading":
       return { texts: [{ from: "results", key: "loading" }], alert: false, retry: false };
     case "unavailable":
+      // A pinned Country version the server no longer resolves has no refusal text of its own.
+      if (state.reason === "preset_unavailable") {
+        return { texts: [{ from: "interview", key: "previewUnavailable" }, { from: "interview", key: "countryLawGone" }], alert: false, retry: false };
+      }
       return {
         texts: [
           { from: "interview", key: "previewUnavailable" },

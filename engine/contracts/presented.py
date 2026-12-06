@@ -246,7 +246,7 @@ def parse_presented_result(data):
     state = code(data['state'], p + '.state', ('answer', 'selection_required', 'refused'))
     outcome = nullable(code, data['comparison_outcome'], p + '.comparison_outcome', codes.COMPARISON_OUTCOMES)
     if data['school_line'] is not None:
-        _label(data['school_line'], p + '.school_line', ('same_in_all_schools', 'school'))
+        _label(data['school_line'], p + '.school_line', ('same_in_all_schools', 'school', 'country'))
     rows = array(data['rows'], p + '.rows')
     for i, row in enumerate(rows):
         q = f'{p}.rows[{i}]'
@@ -289,7 +289,7 @@ def parse_presented_result(data):
         q = f'{p}.notices[{i}]'
         obj(notice, q, ('code', 'text'))
         code(notice['code'], q + '.code', ('disclaimer', 'country_notice', 'citation', 'civil_law',
-                                         'obligatory_bequest_prompt', 'locale_beta'))
+                                         'obligatory_bequest_prompt', 'locale_beta', 'country_beta'))
         nullable(string, notice['text'], q + '.text', True)
     unique([n['code'] for n in notices], p + '.notices', 'notice')
     _table(data['table'], p + '.table')
@@ -319,8 +319,9 @@ def parse_presented_result(data):
             fail(p, 'a Sunni School answer reports agreement or difference')
         if data['school_line']['code'] != ('same_in_all_schools' if outcome == 'agreement' else 'school'):
             fail(p, 'the School line must match the comparison outcome')
-    elif outcome is not None or (state == 'answer' and data['school_line']['code'] != 'school'):
-        fail(p, 'a School or Country answer has no comparison outcome')
+    elif outcome is not None or (state == 'answer' and data['school_line']['code'] != (
+            'country' if basis.kind == 'country' else 'school')):
+        fail(p, 'a School or Country answer has no comparison outcome and its own line')
     values = deepcopy(data)
     values['basis'] = basis
     for key in ('rows', 'evidence', 'refusals', 'notices'):

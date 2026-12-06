@@ -29,7 +29,10 @@ from api import anonymous_case, case_commands, invites, preview, sharing
 from api.snapshots import (NAME_LIMIT, READ_VERSIONS, SnapshotError, decode, default_name, encode_v2, ensure_writable,
                            grapheme_count, write_version)
 from engine.contracts import ContractError
+from engine.contracts.basis import CompareBasis, CountryBasis, SchoolBasis, parse_basis
+from presentation.countries import country_label
 from presentation.money import PresentationError
+from presets import registry
 from api.models import SavedCase, SavedCaseCreateRequest, ShareInvite, ShareLink
 from api.permissions import CsrfProtectedWrites
 from api.throttling import CasePreviewThrottle, CaseWriteThrottle, ShareInviteThrottle, ShareViewThrottle
@@ -125,6 +128,11 @@ class CaseView(ApiView):
         case_id = data.get('case_id')
         if case_id is not None and not isinstance(case_id, str):
             return Response({'detail': 'case_id must be a string.'}, status=status.HTTP_400_BAD_REQUEST)
+        if 'basis' in data:
+            if 'madhab' in data:
+                return Response({'detail': 'Send a madhab or a basis, not both.', 'code': 'invalid_basis'},
+                                status=status.HTTP_400_BAD_REQUEST)
+            return self._set_basis(request, data, case_id)
         madhab = data.get('madhab')
         if not isinstance(madhab, str) or madhab not in anonymous_case.MADHABS:
             return Response({'detail': 'Unknown madhab.'}, status=status.HTTP_400_BAD_REQUEST)
@@ -135,6 +143,49 @@ class CaseView(ApiView):
             record('basis_chosen', locale=_asked_language(request), request=request,
                    basis_kind='school', basis_id=madhab)
         return response
+
+    def _set_basis(self, request, data, case_id):
+        """The `set_basis` command with a Basis body: compare, a School, or a live Country version."""
+        try:
+            basis = parse_basis(data['basis'])
+        except ContractError:
+            return Response({'detail': 'Unknown basis.', 'code': 'invalid_basis'}, status=status.HTTP_400_BAD_REQUEST)
+        if isinstance(basis, SchoolBasis) and basis.school not in anonymous_case.MADHABS:
+            return Response({'detail': 'Unknown madhab.'}, status=status.HTTP_400_BAD_REQUEST)
+        if isinstance(basis, CountryBasis):
+            try:
+                registry.resolve(basis.preset_id, basis.preset_version)
+            except ContractError:
+                return Response({'detail': 'That country law is not available.', 'code': 'preset_unavailable'},
+                                status=status.HTTP_400_BAD_REQUEST)
+        response = respond_to_command(
+            request, 'set_basis', data, case_id, lambda: anonymous_case.set_basis(request, basis, case_id))
+        if response.status_code == status.HTTP_200_OK:
+            kind, ident = ((basis.kind, '') if isinstance(basis, CompareBasis) else
+                           (basis.kind, basis.school if isinstance(basis, SchoolBasis) else basis.preset_id))
+            record('basis_chosen', locale=_asked_language(request), request=request, basis_kind=kind, basis_id=ident)
+        return response
+
+
+@method_decorator(never_cache, name='dispatch')
+class PresetsView(ApiView):
+    """The live Country choices from the registry, named in the asked Locale. Reads and writes nothing else."""
+
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        locale = _asked_language(request)
+        try:
+            choices = []
+            for item in registry.choices():
+                name, version_label = country_label(item.id, item.version, locale)
+                choices.append({'preset_id': item.id, 'preset_version': item.version, 'name': name,
+                                'version_label': version_label, 'beta': item.beta})
+        except Exception as error:
+            logger.error('Country choices failed: %s\n%s', type(error).__name__,
+                         ''.join(traceback.format_tb(error.__traceback__)))
+            return Response({'detail': 'The country laws are unavailable.'}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        return Response({'choices': choices})
 
 
 @method_decorator(never_cache, name='dispatch')
@@ -477,6 +528,9 @@ def _prepare_save(case):
     The case is exported once and encoded once; never pass an encoded snapshot back to encode_v2."""
     if case is None or not case['deceased'] or not case['heirs']:
         return None, None, Response({'detail': 'Complete the case before saving.', 'code': 'case_incomplete'}, status=400)
+    if case.get('country'):
+        # Story 14.6 lifts this after the rollback round-trip tests: a pin must never be saved as its School.
+        return None, None, Response({'detail': 'The case cannot be saved.', 'code': 'unsupported_content'}, status=400)
     version = write_version()
     snapshot = anonymous_case.export_snapshot(case)
     try:

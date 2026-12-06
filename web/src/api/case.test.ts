@@ -6,7 +6,9 @@ import { mixedRefusalFixture, previewFixture } from "../test/preview-fixtures.ts
 import {
   addHeir,
   addHeirs,
+  countryPin,
   fetchCase,
+  fetchCountryChoices,
   fetchCaseOrExpired,
   EXPIRED,
   fetchPreview,
@@ -25,6 +27,7 @@ import {
   removeHeir,
   restoreCase,
   saveDeceased,
+  setBasis,
   setMadhab,
   startCase,
   updateHeir,
@@ -1197,4 +1200,108 @@ test("parseHeirOptions reads room leniently: missing or malformed is empty, bad 
   assert.deepEqual(parseHeirOptions({ ...base, room: "x" }).room, {});
   assert.deepEqual(parseHeirOptions({ ...base, room: { father: "x", son: 2, wife: 0, mother: 1.5, nobody: 1 } }).room, { son: 2 });
   assert.deepEqual(parseHeirOptions({ ...base, room: { father: 1, wife: 4 } }).room, { father: 1, wife: 4 });
+});
+
+const PIN = { kind: "country", preset_id: "zz", preset_version: "2026-01-01" } as const;
+
+test("parseCase reads the server's derived Basis, and falls back to the madhab when it is malformed", () => {
+  assert.equal(parseCase({ case: CASE })?.basis, undefined, "an older server sends none");
+  assert.deepEqual(parseCase({ case: { ...CASE, basis: { kind: "compare" } } })?.basis, { kind: "compare" });
+  const pinned = parseCase({ case: { ...CASE, basis: PIN } });
+  assert.deepEqual(pinned?.basis, PIN);
+  assert.deepEqual(countryPin(pinned), { preset_id: "zz", preset_version: "2026-01-01" });
+  assert.equal(countryPin(parseCase({ case: { ...CASE, basis: { kind: "compare" } } })), null);
+  assert.deepEqual(parseCase({ case: { ...CASE, madhab: "hanafi", basis: { kind: "school", school: "hanafi" } } })?.basis, { kind: "school", school: "hanafi" });
+  assert.deepEqual(parseCase({ case: { ...CASE, madhab: "hanafi", basis: { kind: "compare" } } })?.basis, { kind: "school", school: "hanafi" });
+  assert.deepEqual(parseCase({ case: { ...CASE, basis: { kind: "country", preset_id: "ZZ" } } })?.basis, { kind: "compare" });
+});
+
+test("setBasis patches the Basis with the CSRF token, the case id and the revision", async () => {
+  const chosen = { ...CASE, basis: PIN };
+  const calls = stubFetch(async () => Response.json({ case: chosen }));
+  const result = await setBasis(signal(), PIN, "abc123", 4, withToken);
+  assert.equal(result.kind, "updated");
+  assert.equal(calls[0].init?.method, "PATCH");
+  assert.equal(header(calls[0], "X-CSRFToken"), "tok=1");
+  assert.deepEqual(JSON.parse(String(calls[0].init?.body)), { basis: PIN, case_id: "abc123", expected_revision: 4 });
+});
+
+test("setBasis maps 404, 409, 429 and an unavailable Country version, and never applies a refusal", async () => {
+  stubFetch(async () => Response.json({ detail: "x" }, { status: 404 }));
+  assert.deepEqual(await setBasis(signal(), PIN, "abc123", 4, withToken), { kind: "gone" });
+  stubFetch(async () => Response.json({ case: CASE }, { status: 409 }));
+  assert.equal((await setBasis(signal(), PIN, "abc123", 4, withToken)).kind, "replaced");
+  stubFetch(async () => Response.json({ detail: "slow" }, { status: 429 }));
+  assert.deepEqual(await setBasis(signal(), PIN, "abc123", 4, withToken), { kind: "throttled" });
+  stubFetch(async () => Response.json({ detail: "no", code: "preset_unavailable" }, { status: 400 }));
+  assert.deepEqual(await setBasis(signal(), PIN, "abc123", 4, withToken), { kind: "unavailable" });
+  stubFetch(async () => Response.json({ detail: "no", code: "invalid_basis" }, { status: 400 }));
+  assert.deepEqual(await setBasis(signal(), PIN, "abc123", 4, withToken), { kind: "failed" });
+  stubFetch(async () => Response.json({ detail: "boom" }, { status: 500 }));
+  assert.deepEqual(await setBasis(signal(), { kind: "compare" }, "abc123", 4, withToken), { kind: "failed" });
+});
+
+test("fetchCountryChoices reads only what the server lists, in the page's Locale", async () => {
+  const choice = { preset_id: "zz", preset_version: "2026-01-01", name: "Zedland", version_label: "January 1, 2026", beta: true };
+  const calls = stubFetch(async () => Response.json({ choices: [choice] }));
+  assert.deepEqual(await fetchCountryChoices(signal(), { locale: "fr" }), { kind: "choices", choices: [choice] });
+  assert.equal(calls[0].url, "/api/v1/presets/");
+  assert.equal(header(calls[0], "Accept-Language"), "fr");
+  stubFetch(async () => Response.json({ choices: [] }));
+  assert.deepEqual(await fetchCountryChoices(signal()), { kind: "choices", choices: [] });
+  for (const body of [{}, { choices: "x" }, { choices: [{ ...choice, beta: "yes" }] }, { choices: [{ ...choice, preset_id: "ZZ" }] }, { choices: [{ ...choice, extra: 1 }] }, { choices: [{ ...choice, name: "" }] }]) {
+    stubFetch(async () => Response.json(body));
+    assert.deepEqual(await fetchCountryChoices(signal()), { kind: "failed" }, JSON.stringify(body));
+  }
+  stubFetch(async () => Response.json({}, { status: 503 }));
+  assert.deepEqual(await fetchCountryChoices(signal()), { kind: "failed" });
+  stubFetch(async () => { throw new Error("offline"); });
+  assert.deepEqual(await fetchCountryChoices(signal()), { kind: "failed" });
+});
+
+function countryBody(over: Record<string, unknown> = {}) {
+  const base = previewFixture("Hanbali wife and son with an estate").response as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  const presented = {
+    ...base.presented,
+    basis: PIN,
+    // A Country answer reports no comparison outcome.
+    comparison_outcome: null,
+    school_line: { code: "country", text: "Country law: Zedland, version of January 1, 2026" },
+    notices: [{ code: "disclaimer", text: "d" }, { code: "country_beta", text: "Beta: this country preset has not yet been reviewed by a qualified scholar." }],
+  };
+  return { ...base, madhab: null, basis: { ...base.basis, madhab: null, country: { preset_id: "zz", preset_version: "2026-01-01" } }, presented, ...over };
+}
+
+test("a Country preview is one answer with the country line, no agreement flag, and its own pin", () => {
+  const preview = parsePreview(countryBody());
+  assert.equal(preview?.status, "available");
+  assert.deepEqual(preview?.status === "available" && preview.basis.country, { preset_id: "zz", preset_version: "2026-01-01" });
+  assert.equal(parsePreview(countryBody({ agreement: "all" })), null);
+  const body = countryBody();
+  assert.equal(parsePreview({ ...body, presented: { ...body.presented, basis: { ...PIN, preset_version: "2025-01-01" } } }), null, "a result for another version");
+  assert.equal(parsePreview({ ...body, presented: { ...body.presented, school_line: { code: "school", text: "x" } } }), null);
+  assert.equal(parsePreview({ ...body, madhab: "hanbali" }), null);
+});
+
+test("a Country law that refuses the family is unavailable with its own refusal, only for the same pin", () => {
+  const answer = countryBody();
+  const presented = {
+    ...answer.presented, state: "refused", school_line: null, rows: [], rounding: null, unallocated: null, evidence: [], table: null,
+    refusals: [{ school: "hanbali", reason: "distant_kin_unsupported", text: "Distant kin are not supported." }],
+  };
+  const body = { status: "unavailable", madhab: null, reason: "distant_kin_unsupported", basis: answer.basis, presented };
+  const preview = parsePreview(body);
+  assert.equal(preview?.status, "unavailable");
+  assert.equal(preview?.status === "unavailable" && preview.presented?.refusals[0].reason, "distant_kin_unsupported");
+  assert.equal(parsePreview({ ...body, presented: { ...presented, basis: { ...PIN, preset_version: "2025-01-01" } } }), null, "a refusal for another version");
+  assert.equal(parsePreview({ ...body, basis: { ...answer.basis, country: undefined } }), null, "a Country refusal for a case with no pin");
+});
+
+test("a pinned Country version the server cannot resolve is unavailable with no presented result", () => {
+  const body = { status: "unavailable", madhab: null, reason: "preset_unavailable", presented: null, basis: countryBody().basis };
+  const preview = parsePreview(body);
+  assert.equal(preview?.status, "unavailable");
+  assert.equal(preview?.status === "unavailable" && preview.presented, null);
+  assert.equal(parsePreview({ ...body, reason: "invalid_family" }), null);
+  assert.equal(parsePreview({ ...body, basis: { ...body.basis, country: undefined } }), null);
 });

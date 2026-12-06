@@ -22,9 +22,12 @@ from calc.models import (
     PaternalUncle, Sister, Son, SonOfBrother, SonOfPaternalBrother, SonOfPaternalUncle,
     SonOfSon, SonOfUncle, Uncle, Wife,
 )
-from engine.contracts import dump_fresh_presented_result
+from engine.contracts import ContractError, dump_fresh_presented_result
+from engine.contracts.basis import CountryBasis, ResolvedBasis
 from presentation import outcome as evaluate_outcome, present, refused_outcome
+from presentation.countries import country_label
 from presentation.money import round_minor
+from presets import registry
 
 # Relationship id to the engine's class for it. Every id in anonymous_case.RELATIONSHIPS is here.
 HEIR_CLASSES = {
@@ -70,6 +73,8 @@ def basis(case):
         'estate': deceased['estate'],
         'heirs': [{'id': heir['id'], 'relationship': heir['relationship']} for heir in case['heirs']],
     }
+    if case.get('country'):
+        result['country'] = dict(case['country'])
     if case.get('deaths'):
         result['deaths'] = [
             {'heir_id': d['heir_id'], 'order': d['order'],
@@ -267,6 +272,30 @@ def preview(case):
     return {k: v for k, v in body.items() if k not in (*LEGACY_FIELDS, 'schools')}
 
 
+def _country_preview(case):
+    """The preview body of a ready case pinned to a Country version, in the single-School shape.
+
+    Only the preset's own RuleSet is evaluated. A pin the registry no longer resolves is `unavailable`,
+    never replaced by another version or a School."""
+    pin = case['country']
+    try:
+        item = registry.resolve(pin['preset_id'], pin['preset_version'])
+    except ContractError as error:
+        if error.code != 'preset_unavailable':
+            raise
+        return {'status': 'unavailable', 'reason': 'preset_unavailable', 'madhab': None, 'basis': basis(case),
+                'presented': None}
+    family, currency = family_from_session(case, names=False)
+    resolved = ResolvedBasis(CountryBasis(pin['preset_id'], pin['preset_version']), item.rule_set.school)
+    out = (refused_outcome(family, resolved, INVALID_FAMILY) if _impossible(case)
+           else evaluate_outcome(family, resolved, item.rule_set))
+    locale = get_language() or 'en'
+    name, version_label = country_label(pin['preset_id'], pin['preset_version'], locale)
+    shown = dump_fresh_presented_result(present(
+        out, resolved, locale, currency, country={'name': name, 'version_label': version_label, 'beta': item.beta}))
+    return {**_body(case, out.evaluations[0][1], family.estate.amount_minor), 'madhab': None, 'presented': shown}
+
+
 def full_preview(case):
     """The preview body with its legacy fields: available, unavailable, choose_school or not ready.
 
@@ -278,6 +307,8 @@ def full_preview(case):
     """
     if not _ready(case):
         return {'status': 'not_ready'}
+    if case.get('country'):
+        return _country_preview(case)
     family, currency = family_from_session(case, names=False)
     resolved = basis_from_madhab(case['madhab'])
     out = (refused_outcome(family, resolved, INVALID_FAMILY) if _impossible(case)

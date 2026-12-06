@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
-import { downloadDraftReport, fetchCase, fetchPreview, setMadhab, type Case, type DraftReportResult, type PreviewResult, type SunniId } from "@/api/case";
+import { caseBasis, downloadDraftReport, fetchCase, fetchPreview, setBasis, setMadhab, type Basis, type Case, type DraftReportResult, type PreviewResult, type SunniId } from "@/api/case";
 import type { Messages } from "@/i18n/messages";
 import { breadcrumb, layersOf, rowLabels } from "@/interview/layers";
 import { previewForCase, previewReady } from "@/interview/preview";
@@ -26,6 +26,7 @@ import { buttonClass } from "../interview/form-bits";
 import { primaryButton } from "../ui";
 import { RelationshipText } from "../interview/relationship-text";
 import { useOnline } from "../interview/online";
+import { CountryLawHost, type BasisFailure } from "../interview/country-law";
 import { SchoolChoice } from "../interview/school-choice";
 import { AuthGate } from "./auth-gate";
 import { nextSeq } from "./auth-gate-state";
@@ -113,6 +114,11 @@ export function ResultsView({ messages, locale }: { messages: Messages; locale: 
 
   const { kase, outcome } = current;
   const state = resultsState(kase, outcome);
+  // The link is offered in every state that has a case to change, except one with no live case behind it.
+  const countryLaw =
+    kase !== null && state.kind !== "empty" && state.kind !== "loading" && !(state.kind === "error" && state.error === "gone") ? (
+      <ResultsCountryLaw key={kase.id} messages={messages} locale={locale} kase={kase} onChanged={reload} />
+    ) : null;
 
   if (state.kind === "available" && kase !== null) {
     return (
@@ -124,6 +130,7 @@ export function ResultsView({ messages, locale }: { messages: Messages; locale: 
         back={back}
         onSchoolRequired={reload}
         onReplaced={reload}
+        onBasisChanged={reload}
       />
     );
   }
@@ -137,6 +144,7 @@ export function ResultsView({ messages, locale }: { messages: Messages; locale: 
         preview={state.preview}
         back={back}
         onChosen={reload}
+        countryLaw={countryLaw}
       />
     );
   }
@@ -151,6 +159,7 @@ export function ResultsView({ messages, locale }: { messages: Messages; locale: 
       </p>
     ) : state.kind === "unavailable" ? (
       <>
+        {countryLaw}
         {back}
         <p>
           <Link href={`/${locale}/contact/`} prefetch={false} className={linkClass}>
@@ -159,8 +168,65 @@ export function ResultsView({ messages, locale }: { messages: Messages; locale: 
         </p>
       </>
     ) : (
-      back
+      <>
+        {countryLaw}
+        {back}
+      </>
     ),
+  );
+}
+
+/**
+ * The link to the Country list on Full results, with the one Basis write it makes. A refused, offline or
+ * unavailable choice leaves the list open with its message; an accepted, replaced or expired one reloads the page.
+ */
+function ResultsCountryLaw({
+  messages,
+  locale,
+  kase,
+  onChanged,
+}: {
+  messages: Messages;
+  locale: string;
+  kase: Case;
+  onChanged: () => void;
+}) {
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState<BasisFailure>(null);
+  const request = useRef<AbortController | null>(null);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      request.current?.abort();
+    };
+  }, []);
+  async function choose(basis: Basis) {
+    if (saving) return;
+    if (!navigator.onLine) {
+      setFailed("failed");
+      return;
+    }
+    const own = new AbortController();
+    request.current = own;
+    setSaving(true);
+    setFailed(null);
+    const result = await setBasis(own.signal, basis, kase.id, kase.revision);
+    if (!mounted.current || own.signal.aborted) return;
+    if (result.kind === "updated" || result.kind === "replaced" || result.kind === "gone") onChanged();
+    else setFailed(result.kind);
+    setSaving(false);
+  }
+  return (
+    <CountryLawHost
+      messages={messages.interview}
+      locale={locale}
+      basis={caseBasis(kase)}
+      saving={saving}
+      failed={failed}
+      onChooseBasis={(basis) => void choose(basis)}
+    />
   );
 }
 
@@ -171,12 +237,14 @@ function ChooseSchool({
   preview,
   back,
   onChosen,
+  countryLaw,
 }: {
   messages: Messages;
   kase: Case;
   preview: ChoosePreview;
   back: React.ReactNode;
   onChosen: () => void;
+  countryLaw?: React.ReactNode;
 }) {
   const interview = messages.interview;
   const online = useOnline();
@@ -218,6 +286,7 @@ function ChooseSchool({
         failed={failed}
         onChoose={(madhab) => void choose(madhab)}
       />
+      {countryLaw}
       {back}
     </div>
   );
@@ -234,6 +303,7 @@ export function Available({
   download,
   onSchoolRequired,
   onReplaced,
+  onBasisChanged,
 }: {
   messages: Messages;
   locale: string;
@@ -246,6 +316,8 @@ export function Available({
   onSchoolRequired?: () => void;
   /** The working copy was replaced by the stored version: load it again. */
   onReplaced?: () => void;
+  /** A Basis change was made from the Country list: load the case and its results again. Without it the link is not offered. */
+  onBasisChanged?: () => void;
 }) {
   const text = messages.results;
   const interview = messages.interview;
@@ -264,6 +336,7 @@ export function Available({
   const layers = layersOf(kase);
   const presented = preview.presented;
   const disclaimer = noticeText(presented, "disclaimer", locale);
+  const countryBeta = presented?.notices.some((notice) => notice.code === "country_beta") ? noticeText(presented, "country_beta", locale) : null;
   const supplied = suppliedFactsText(locale, kase.deceased?.estate != null);
   const schoolLine = presented?.school_line ?? null;
   // A single estate shows the calculation steps; the evidence lists one entry per death otherwise.
@@ -284,7 +357,16 @@ export function Available({
   return (
     <div className="mx-auto flex w-full flex-col gap-6">
       <p>{schoolLine?.code === "school" ? text.school.split("{school}").join(schoolLine.text) : schoolLine?.text}</p>
+      {gate && onBasisChanged && <ResultsCountryLaw key={kase.id} messages={messages} locale={locale} kase={kase} onChanged={onBasisChanged} />}
       {gate && disclaimer && <p data-notice="disclaimer" className="rounded-[6px] border border-current/60 p-3 font-semibold">{disclaimer}</p>}
+      {countryBeta && (
+        <p data-notice="country_beta" className="flex flex-wrap items-baseline gap-2 rounded-[6px] border border-current/60 p-3">
+          <span data-badge-beta className="rounded-full border border-accent bg-accent-soft px-2 text-badge font-semibold text-accent">
+            {interview.countryLawBeta}
+          </span>
+          <span>{countryBeta}</span>
+        </p>
+      )}
       {gate && supplied && <p data-notice="supplied-facts" className="rounded-[6px] border border-current/60 p-3">{supplied}</p>}
       {gate ? <AuthGate key={`${kase.id}:${kase.madhab ?? ""}`} caseId={kase.id} linked={!!kase.saved} locale={locale} text={text} share={messages.share} onSchoolRequired={onSchoolRequired} onReplaced={onReplaced} pdf={pdf} lead={downloadButton} /> : downloadButton}
 

@@ -1,3 +1,4 @@
+import { parseBasis as parseBasisContract, type Basis } from "../contracts/basis.ts";
 import { parsePresentedResult, type PresentedResult } from "../contracts/presented.ts";
 import { fetchSession } from "./session.ts";
 
@@ -131,6 +132,11 @@ export const KINSHIP_CODES: readonly string[] = [
 /** A fresh empty value each time, so no caller can change what another reads. */
 export const noHeirOptions = (): HeirOptions => ({ blocked: [], invalid: {}, room: {} });
 
+/** A Country version a case is pinned to: what the server stores and `PATCH` sends back as the Basis. */
+export type CountryPin = { preset_id: string; preset_version: string };
+
+export type { Basis };
+
 export type Case = {
   id: string;
   /** The server's revision of the case; null for a shared or received body, which has none. */
@@ -138,6 +144,8 @@ export type Case = {
   started_at: string;
   /** Null until the visitor continues from the selector. */
   madhab: MadhabId | null;
+  /** What the numbers are for: compare, one School or a pinned Country version. Derived by the server; `madhab` is null under a Country. */
+  basis?: Basis;
   deceased: Deceased | null;
   heirs: Heir[];
   /** Nothing labelled and nothing invalid when the server sent none or sent it malformed. */
@@ -272,6 +280,17 @@ export type AnswerResult =
   | { kind: "throttled" }
   | { kind: "failed" };
 
+/** The Basis a case holds: the server's derived one, else (an older server) its School, else compare. */
+export function caseBasis(kase: { basis?: Basis; madhab: MadhabId | null }): Basis {
+  return kase.basis ?? (kase.madhab === null ? { kind: "compare" } : { kind: "school", school: kase.madhab });
+}
+
+/** The Country version a case is pinned to, or null for compare and a School. */
+export function countryPin(value: { basis?: Basis } | null | undefined): CountryPin | null {
+  const basis = value?.basis;
+  return basis?.kind === "country" ? { preset_id: basis.preset_id, preset_version: basis.preset_version } : null;
+}
+
 export type MadhabResult =
   | { kind: "updated"; case: Case }
   /** There is no live case any more. */
@@ -297,6 +316,7 @@ type CaseBody = {
   started_at: string;
   revision?: unknown;
   madhab?: unknown;
+  basis?: unknown;
   deceased?: unknown;
   heirs?: unknown;
   heir_options?: unknown;
@@ -534,6 +554,7 @@ export function parseCase(body: unknown): Case | null {
     revision: parseRevision(value.revision),
     started_at: value.started_at,
     madhab: isMadhabId(value.madhab) ? value.madhab : null,
+    ...(value.basis === undefined ? {} : { basis: parseCaseBasis(value.basis, isMadhabId(value.madhab) ? value.madhab : null) }),
     deceased: parseDeceased(value.deceased),
     heirs,
     heir_options: parseHeirOptions(value.heir_options),
@@ -544,6 +565,17 @@ export function parseCase(body: unknown): Case | null {
     ...(isPlainObject(value.snapshot) ? { snapshot: value.snapshot } : {}),
     ...(parseSaved(value.saved) === undefined ? {} : { saved: parseSaved(value.saved) }),
   };
+}
+
+/** The server's derived Basis (an older server sends none); one that is malformed or disagrees with the madhab reads as the School the case holds, else compare. */
+function parseCaseBasis(value: unknown, madhab: MadhabId | null): Basis {
+  try {
+    const basis = parseBasisContract(value);
+    if (basis.kind === "country" || (basis.kind === "school" && basis.school === madhab) || (basis.kind === "compare" && madhab === null)) return basis;
+  } catch {
+    // an older or malformed body reads from the madhab alone
+  }
+  return madhab === null ? { kind: "compare" } : { kind: "school", school: madhab };
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -707,6 +739,93 @@ export async function setMadhab(
     },
   );
   return result ?? { kind: "failed" };
+}
+
+export type BasisResult =
+  | MadhabResult
+  /** The Country version is no longer available (400 `preset_unavailable`): nothing was written. */
+  | { kind: "unavailable" };
+
+/**
+ * Changes the Basis of the case this tab is showing: compare, one School or a Country version. One attempt;
+ * never throws. It is the revision-aware `set_basis` command, so a stale tab gets `replaced` and nothing is written.
+ */
+export async function setBasis(
+  signal: AbortSignal,
+  basis: Basis,
+  caseId: string,
+  revision: number | null,
+  options: WriteOptions = {},
+): Promise<BasisResult> {
+  const result = await write<BasisResult>(
+    signal,
+    options,
+    { method: "PATCH", body: JSON.stringify({ basis, case_id: caseId, expected_revision: revision }) },
+    async (response) => {
+      if (response.status === 429) return { kind: "throttled" };
+      if (response.status === 404) return { kind: "gone" };
+      if (response.status === 409) {
+        const live = parseCase(await response.json());
+        return live ? { kind: "replaced", case: live } : null;
+      }
+      if (response.status === 400) {
+        const body: unknown = await response.json().catch(() => null);
+        return isPlainObject(body) && body.code === "preset_unavailable" ? { kind: "unavailable" } : null;
+      }
+      if (!response.ok) return null;
+      const updated = parseCase(await response.json());
+      return updated ? { kind: "updated", case: updated } : null;
+    },
+  );
+  return result ?? { kind: "failed" };
+}
+
+/** One live Country choice, as the server lists it: nothing here comes from the browser. */
+export type CountryChoice = { preset_id: string; preset_version: string; name: string; version_label: string; beta: boolean };
+
+export type CountryChoicesResult = { kind: "choices"; choices: CountryChoice[] } | { kind: "failed" };
+
+const PRESETS_URL = "/api/v1/presets/";
+
+/** The live Country choices in the page's Locale. A read: one attempt, never throws, no invented choices on failure. */
+export async function fetchCountryChoices(
+  signal: AbortSignal,
+  options: { locale?: string; timeoutMs?: number } = {},
+): Promise<CountryChoicesResult> {
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  const timeout = setTimeout(abort, options.timeoutMs ?? PREVIEW_TIMEOUT_MS);
+  signal.addEventListener("abort", abort, { once: true });
+  if (signal.aborted) controller.abort();
+  try {
+    const response = await fetch(PRESETS_URL, {
+      credentials: "same-origin",
+      headers: { Accept: "application/json", ...(options.locale ? { "Accept-Language": options.locale } : {}) },
+      signal: controller.signal,
+    });
+    if (!response.ok) return { kind: "failed" };
+    const body: unknown = await response.json();
+    const list = isPlainObject(body) ? body.choices : undefined;
+    if (!Array.isArray(list)) return { kind: "failed" };
+    const choices: CountryChoice[] = [];
+    for (const item of list as unknown[]) {
+      if (!exact(item, ["preset_id", "preset_version", "name", "version_label", "beta"])) return { kind: "failed" };
+      const { preset_id, preset_version, name, version_label, beta } = item;
+      if (typeof preset_id !== "string" || typeof preset_version !== "string" || !isCode(name) || !isCode(version_label) || typeof beta !== "boolean") return { kind: "failed" };
+      try {
+        parseBasisContract({ kind: "country", preset_id, preset_version });
+      } catch {
+        return { kind: "failed" };
+      }
+      choices.push({ preset_id, preset_version, name: name as string, version_label: version_label as string, beta });
+    }
+    return { kind: "choices", choices };
+  } catch {
+    return { kind: "failed" };
+  } finally {
+    clearTimeout(timeout);
+    signal.removeEventListener("abort", abort);
+  }
 }
 
 function parseErrors(body: unknown): FieldErrorCodes | null {
@@ -965,6 +1084,8 @@ export type FractionBody = { numerator: number; denominator: number };
 export type PreviewBasis = {
   /** Null while the case has no school: the preview then compares the four Sunni schools. */
   madhab: MadhabId | null;
+  /** The Country version the numbers are for; present only under a Country Basis, and then `madhab` is null. */
+  country?: CountryPin;
   gender: Gender;
   estate: string | null;
   heirs: { id: string; relationship: RelationshipId }[];
@@ -986,6 +1107,8 @@ export type Preview =
   | { status: "not_ready" }
   /** `reason` is any code the server sends; one with no sentence shows the generic text only. `madhab` is null when no school was chosen and every school refuses alike. */
   | { status: "unavailable"; madhab: MadhabId | null; reason: string; basis: PreviewBasis; presented: PresentedResult }
+  /** The pinned Country version is no longer available: no numbers, and no other version or School is substituted. */
+  | { status: "unavailable"; madhab: null; reason: "preset_unavailable"; basis: PreviewBasis; presented: null }
   /** No school was chosen and the schools differ: the rules or refusals behind it; the schools' numbers are in `presented.comparison`. */
   | {
       status: "choose_school";
@@ -1032,6 +1155,16 @@ function parseBasis(value: unknown): PreviewBasis | null {
     list.push({ id, relationship });
   }
   const result: PreviewBasis = { madhab: madhab as MadhabId | null, gender, estate, heirs: list };
+  if (Object.hasOwn(value, "country")) {
+    const country = (value as Record<string, unknown>).country;
+    if (madhab !== null || !exact(country, ["preset_id", "preset_version"])) return null;
+    try {
+      parseBasisContract({ kind: "country", preset_id: country.preset_id, preset_version: country.preset_version });
+    } catch {
+      return null;
+    }
+    result.country = { preset_id: country.preset_id as string, preset_version: country.preset_version as string };
+  }
   if (Object.hasOwn(value, "deaths")) {
     const deaths = (value as Record<string, unknown>).deaths;
     if (!Array.isArray(deaths) || deaths.length === 0 || deaths.length > 2) return null;
@@ -1119,10 +1252,30 @@ export function parsePreview(body: unknown): Preview | null {
   if (value.status === "unavailable") {
     if (!hasExactKeys(value, ["status", "madhab", "reason", "basis", "presented"])) return null;
     if (typeof value.reason !== "string" || value.reason === "") return null;
+    if (value.presented === null) {
+      // Only a Country pin the server cannot resolve has no presented result.
+      return value.reason === "preset_unavailable" && madhab === null && basis.country
+        ? { status: "unavailable", madhab: null, reason: "preset_unavailable", basis, presented: null }
+        : null;
+    }
     const presented = parsePresented(value, "unavailable");
-    return presented ? { status: "unavailable", madhab, reason: value.reason, basis, presented } : null;
+    if (!presented) return null;
+    // A Country refusal (the law cannot calculate this family) must be for the same pin.
+    if (basis.country) {
+      const pinned = presented.basis;
+      if (madhab !== null || pinned.kind !== "country" || pinned.preset_id !== basis.country.preset_id || pinned.preset_version !== basis.country.preset_version) return null;
+    } else if (presented.basis.kind === "country") return null;
+    return { status: "unavailable", madhab, reason: value.reason, basis, presented };
   }
   if (value.status !== "available") return null;
+  if (basis.country) {
+    // A Country answer is a single result with no agreement flag; its PresentedResult must be for the same pin.
+    if (madhab !== null || !hasExactKeys(value, ["status", "madhab", "basis", "presented"])) return null;
+    const answer = parsePresented(value, "available", basisPeople(basis));
+    const pinned = answer?.basis;
+    if (!answer || pinned?.kind !== "country" || pinned.preset_id !== basis.country.preset_id || pinned.preset_version !== basis.country.preset_version) return null;
+    return { status: "available", madhab: null, basis, presented: answer };
+  }
   // Agreement is exactly the answer to a case with no school.
   if ((madhab === null) !== (value.agreement === "all")) return null;
   if (!hasExactKeys(value, madhab === null ? ["status", "madhab", "basis", "agreement", "presented"] : ["status", "madhab", "basis", "presented"])) return null;

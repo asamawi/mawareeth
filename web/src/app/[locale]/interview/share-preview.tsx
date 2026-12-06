@@ -4,7 +4,7 @@ import type { PresentedResult } from "@/contracts/presented";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 
-import { fetchPreview, type Case, type Preview, type PreviewResult, type SunniId } from "@/api/case";
+import { caseBasis, fetchPreview, type Basis, type Case, type Preview, type PreviewResult, type SunniId } from "@/api/case";
 import type { Messages } from "@/i18n/messages";
 import type { AnnounceKind } from "@/interview/announce";
 import { noticeText } from "@/interview/notices";
@@ -24,6 +24,7 @@ import {
 import { primaryButton } from "../ui";
 import { buttonClass } from "./form-bits";
 import { useOnline } from "./online";
+import { CountryLawHost, CountryLawLink, CountryLawList, heldBasis, useSheetCountryChoice, type BasisFailure } from "./country-law";
 import { RelationshipText } from "./relationship-text";
 import { SchoolChoice } from "./school-choice";
 
@@ -54,6 +55,8 @@ export type SharePreviewView = {
   /** The heirs of the active estate, for the summary bar. */
   heirCount: number;
   content: PreviewContent;
+  /** The Basis the case holds (compare when none): it decides which Country choice is checked. */
+  basis?: Basis;
   /** Height held while an answer is awaited, so the swap does not move the page. */
   reserve: number;
   bodyRef: RefObject<HTMLDivElement | null>;
@@ -65,9 +68,12 @@ export type SharePreviewView = {
  * fallback when the answer carries none. A code with no sentence shows the generic text alone.
  */
 export function refusedContent(
-  preview: { reason: string; presented?: { refusals: { text: string }[] } },
+  preview: { reason: string; presented?: { refusals: { text: string }[] } | null },
   reasons: Messages["interview"]["previewReasons"],
+  gone?: string,
 ): Extract<PreviewContent, { kind: "refused" }> {
+  // A pinned Country version the server no longer resolves: no numbers, and the way to choose again stays.
+  if (preview.reason === "preset_unavailable" && gone) return { kind: "refused", reason: gone };
   const refusals = [...new Set((preview.presented?.refusals ?? []).map((refusal) => refusal.text))];
   return {
     kind: "refused",
@@ -215,7 +221,7 @@ export function useSharePreview({
   } else if (outcome.kind === "preview" && preview?.status === "choose_school") {
     content = { kind: "choose", preview, labels };
   } else if (outcome.kind === "preview" && preview?.status === "unavailable") {
-    content = refusedContent(preview, messages.previewReasons);
+    content = refusedContent(preview, messages.previewReasons, messages.countryLawGone);
   } else if (outcome.kind === "preview") {
     // Not reachable: a "not ready" answer is reconciled into "replaced" before it is stored.
     content = { kind: "prompt", layered: false };
@@ -251,6 +257,7 @@ export function useSharePreview({
     slowLevel,
     heirCount,
     content,
+    basis: caseBasis(kase),
     reserve,
     bodyRef,
     retry: () => setAttempt((count) => count + 1),
@@ -274,6 +281,9 @@ export function SharePreviewBody({
   failed = null,
   onRetry,
   onChooseSchool,
+  onChooseBasis,
+  onOpenCountryLaw,
+  basis,
   retry,
   state,
   hideHeading = false,
@@ -283,10 +293,14 @@ export function SharePreviewBody({
   /** The hosting sheet supplies the heading (`#preview-heading`), so the body omits its own. */
   hideHeading?: boolean;
   saving?: boolean;
-  failed?: "failed" | "throttled" | null;
+  failed?: BasisFailure;
   /** Defaults to the view's own `retry`. */
   onRetry?: () => void;
   onChooseSchool?: (madhab: SunniId) => void;
+  /** Chooses a Basis from the Country list; with no sheet around the body, the link opens its own dialog. */
+  onChooseBasis?: (basis: Basis) => void;
+  /** The hosting sheet shows the Country list in place of this body: the link only asks it to. */
+  onOpenCountryLaw?: () => void;
 }) {
   let body: React.ReactNode = null;
   if (content.kind === "prompt") {
@@ -302,7 +316,7 @@ export function SharePreviewBody({
         preview={content.preview}
         labels={content.labels}
         disabled={saving || !onChooseSchool}
-        failed={failed}
+        failed={failed === "unavailable" ? "failed" : failed}
         onChoose={(madhab) => onChooseSchool?.(madhab)}
       />
     );
@@ -355,7 +369,10 @@ export function SharePreviewBody({
   const presented = content.kind === "available" || content.kind === "choose" ? content.preview.presented : undefined;
   const disclaimer = noticeText(presented, "disclaimer", locale);
   const beta = presented?.notices.some((notice) => notice.code === "locale_beta") ? noticeText(presented, "locale_beta", locale) : null;
+  // A Country result's Beta notice and badge are shown together, and neither can be dismissed.
+  const countryBeta = presented?.notices.some((notice) => notice.code === "country_beta") ? noticeText(presented, "country_beta", locale) : null;
   const box = "rounded-[6px] border border-current/60 p-3";
+  const offerCountryLaw = content.kind !== "waiting" && content.kind !== "none";
   return (
     <section data-wide aria-labelledby="preview-heading" aria-busy={pending} className="flex w-full flex-col gap-3 bg-surface p-6">
       {!hideHeading && (
@@ -376,7 +393,18 @@ export function SharePreviewBody({
         {body}
       </div>
       {disclaimer && <p data-notice="disclaimer" className={`${box} font-semibold`}>{disclaimer}</p>}
+      {countryBeta && (
+        <p data-notice="country_beta" className={`${box} flex flex-wrap items-baseline gap-2`}>
+          <span data-badge-beta className="rounded-full border border-accent bg-accent-soft px-2 text-badge font-semibold text-accent">
+            {messages.countryLawBeta}
+          </span>
+          <span>{countryBeta}</span>
+        </p>
+      )}
       {beta && <p data-notice="locale_beta" className={box}>{beta}</p>}
+      {offerCountryLaw && (onOpenCountryLaw
+        ? <CountryLawLink messages={messages} onOpen={onOpenCountryLaw} />
+        : onChooseBasis && <CountryLawHost messages={messages} locale={locale} basis={basis} saving={saving} failed={failed} onChooseBasis={onChooseBasis} />)}
       {slowLevel > 0 && (
         <p data-slow className="rounded-md border border-line bg-surface px-3 py-2 text-sm text-muted">
           {slowText}
@@ -440,6 +468,9 @@ function AvailableShares({
         <p data-rounding>
           {messages.previewRounding}: <bdi dir="auto">{rounding}</bdi>
         </p>
+      )}
+      {presented?.school_line?.code === "country" && (
+        <p data-school-line="country" className="font-semibold text-accent">{presented.school_line.text}</p>
       )}
       {presented?.school_line?.code === "school" && (
         <p className="text-sm">{messages.previewSchool.split("{school}").join(presented.school_line.text)}</p>
@@ -613,6 +644,7 @@ export function SharePreviewSummary({
   locale,
   showBar,
   onChooseSchool,
+  onChooseBasis,
   saving = false,
   failed = null,
   focusRoot,
@@ -624,8 +656,10 @@ export function SharePreviewSummary({
   /** The root estate is open. */
   showBar: boolean;
   onChooseSchool?: (madhab: SunniId) => void;
+  /** Chooses a Basis from the Country list inside the sheet. */
+  onChooseBasis?: (basis: Basis) => void;
   saving?: boolean;
-  failed?: "failed" | "throttled" | null;
+  failed?: BasisFailure;
   /** Where focus goes when the chevron is gone at close. */
   focusRoot?: () => void;
   /** Receives the slot inside the open dialog that hosts the Interview's one status node, or null. */
@@ -711,6 +745,25 @@ export function SharePreviewSummary({
   const swapped = compact || !barFits(lastBar, viewport);
   const sheetOpen = open && showBar;
   const openSheet = useCallback(() => setOpen(true), []);
+  // The Country list replaces the sheet body: one dialog, never stacked. It always starts closed.
+  const [mode, setMode] = useState<"preview" | "countries">("preview");
+  if (!sheetOpen && mode !== "preview") setMode("preview");
+  const countriesOpen = sheetOpen && mode === "countries";
+  const listHeading = useRef<HTMLHeadingElement>(null);
+  const toPreview = useCallback(() => setMode("preview"), []);
+  const chooseBasis = useSheetCountryChoice(view.basis, failed, onChooseBasis, toPreview);
+  const wasCountries = useRef(false);
+  useEffect(() => {
+    if (countriesOpen) {
+      wasCountries.current = true;
+      listHeading.current?.focus();
+    } else if (wasCountries.current) {
+      wasCountries.current = false;
+      // Back to the preview: focus returns to the link that opened the list.
+      // The link is absent while the next preview is awaited: the sheet's heading holds focus instead.
+      (dialog.current?.querySelector<HTMLElement>("[data-country-law-link]") ?? heading.current)?.focus();
+    }
+  }, [countriesOpen]);
 
   useEffect(() => {
     onStatusSlot?.(slot);
@@ -754,6 +807,13 @@ export function SharePreviewSummary({
         data-summary-sheet
         // Escape and the native close both end here; the effect above restores focus.
         onClose={() => setOpen(false)}
+        // Escape inside the Country list returns to the preview; the sheet itself stays open.
+        onCancel={(event) => {
+          if (mode === "countries") {
+            event.preventDefault();
+            setMode("preview");
+          }
+        }}
         // A click on the dialog itself (not its content) is a click on the scrim.
         onClick={(event) => { if (event.target === event.currentTarget) setOpen(false); }}
         className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[78dvh] w-full max-w-none flex-col overflow-hidden rounded-t-sheet border-0 border-t-2 border-foreground bg-background p-0 text-foreground shadow-summary-sheet backdrop:bg-scrim open:flex summary-sheet"
@@ -765,22 +825,37 @@ export function SharePreviewSummary({
               <h2 id="preview-heading" ref={heading} tabIndex={-1} className="text-lg font-semibold outline-none">
                 {messages.previewHeading}
               </h2>
-              <button type="button" className={buttonClass} onClick={() => setOpen(false)}>
+              <button type="button" className={buttonClass} onClick={() => (countriesOpen ? setMode("preview") : setOpen(false))}>
                 {messages.editClose}
               </button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto">
               {/* The Interview's one status node is moved here while the sheet is open. */}
               <div ref={setSlot} data-status-slot />
-              <SharePreviewBody
-                {...view}
-                messages={messages}
-                locale={locale}
-                hideHeading
-                saving={saving}
-                failed={failed}
-                onChooseSchool={onChooseSchool}
-              />
+              {countriesOpen ? (
+                <section className="flex w-full flex-col gap-3 bg-surface p-6">
+                  <CountryLawList
+                    messages={messages}
+                    locale={locale}
+                    basis={heldBasis(view.basis)}
+                    saving={saving}
+                    failed={failed}
+                    onChoose={chooseBasis}
+                    headingRef={listHeading}
+                  />
+                </section>
+              ) : (
+                <SharePreviewBody
+                  {...view}
+                  messages={messages}
+                  locale={locale}
+                  hideHeading
+                  saving={saving}
+                  failed={failed}
+                  onChooseSchool={onChooseSchool}
+                  onOpenCountryLaw={() => setMode("countries")}
+                />
+              )}
             </div>
           </>
         )}
@@ -797,6 +872,7 @@ export function SharePreviewController({
   onSignal,
   showBar,
   onChooseSchool,
+  onChooseBasis,
   saving,
   failed,
   focusRoot,
@@ -806,8 +882,9 @@ export function SharePreviewController({
   onSignal: (signal: PreviewSignal) => void;
   showBar: boolean;
   onChooseSchool?: (madhab: SunniId) => void;
+  onChooseBasis?: (basis: Basis) => void;
   saving?: boolean;
-  failed?: "failed" | "throttled" | null;
+  failed?: BasisFailure;
   focusRoot?: () => void;
   onStatusSlot?: (slot: HTMLElement | null) => void;
 }) {
@@ -822,6 +899,7 @@ export function SharePreviewController({
       locale={options.locale}
       showBar={showBar}
       onChooseSchool={onChooseSchool}
+      onChooseBasis={onChooseBasis}
       saving={saving}
       failed={failed}
       focusRoot={focusRoot}

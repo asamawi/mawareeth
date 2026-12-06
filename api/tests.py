@@ -206,7 +206,7 @@ class CaseTests(TestCase):
         case = response.json()['case']
         self.assertEqual(
             set(case), {'id', 'revision', 'started_at', 'madhab', 'deceased', 'heirs', 'heir_options', 'deaths',
-                        'persons', 'edges', 'placement', 'snapshot', 'saved'})
+                        'persons', 'edges', 'placement', 'snapshot', 'saved', 'basis'})
         self.assertIsNone(case['saved'])
         self.assertIsNone(case['madhab'])
         self.assertAlmostEqual(self.remaining(), 24 * 3600, delta=60)
@@ -352,7 +352,7 @@ class CaseTests(TestCase):
                 response = self.patch({'madhab': madhab})
                 self.assertEqual(response.status_code, 200)
                 expected = case['revision'] + 1 + anonymous_case.MADHABS.index(madhab)
-                self.assertEqual(response.json()['case'], {**case, 'madhab': madhab, 'revision': expected,
+                self.assertEqual(response.json()['case'], {**case, 'madhab': madhab, 'basis': {'kind': 'school', 'school': madhab}, 'revision': expected,
                                    'snapshot': {**case['snapshot'], 'madhab': madhab}})
                 self.assertEqual(self.stored()['revision'], expected)
                 self.assertEqual(self.client.get(CASE_URL, secure=True).json()['case']['madhab'], madhab)
@@ -456,7 +456,7 @@ class CaseTests(TestCase):
         response = self.patch({'madhab': 'jafari', 'case_id': old['id']})
 
         self.assertEqual(response.status_code, 409)
-        self.assertEqual(response.json()['case'], {**live, 'madhab': 'maliki', 'revision': live['revision'] + 1,
+        self.assertEqual(response.json()['case'], {**live, 'madhab': 'maliki', 'basis': {'kind': 'school', 'school': 'maliki'}, 'revision': live['revision'] + 1,
                                                        'snapshot': {**live['snapshot'], 'madhab': 'maliki'}})
         self.assertEqual(self.stored()['madhab'], 'maliki')
 
@@ -983,7 +983,7 @@ class InterviewAnswerTests(InterviewBase):
         response = self.send('patch', CASE_URL, {'madhab': 'jafari', 'case_id': case['id']})
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()['case'], {**before, 'madhab': 'jafari', 'revision': before['revision'] + 1,
+        self.assertEqual(response.json()['case'], {**before, 'madhab': 'jafari', 'basis': {'kind': 'school', 'school': 'jafari'}, 'revision': before['revision'] + 1,
                                                        'snapshot': {**before['snapshot'], 'madhab': 'jafari'}})
 
     def test_start_over_clears_the_answers(self):

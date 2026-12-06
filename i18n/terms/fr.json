@@ -12,6 +12,14 @@
       "review": "pending",
       "text": "Droit du pays"
     },
+    "basis.country_line": {
+      "placeholders": {
+        "country": "code",
+        "date": "code"
+      },
+      "review": "pending",
+      "text": "Droit du pays : {country}, version du {date}"
+    },
     "basis.school": {
       "placeholders": {},
       "review": "pending",
@@ -620,6 +628,11 @@
       "text": "Mawareeth est une aide au calcul, pas une fatwa ni un conseil juridique.",
       "review": "pending",
       "placeholders": {}
+    },
+    "notice.country_beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bêta : ce paramétrage national n'a pas encore été relu par un savant qualifié."
     },
     "notice.supplied_facts": {
       "text": "La famille et le montant de la succession ont été saisis par l'utilisateur et n'ont pas été vérifiés par Mawareeth.",

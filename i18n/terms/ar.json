@@ -12,6 +12,14 @@
       "review": "pending",
       "text": "قانون البلد"
     },
+    "basis.country_line": {
+      "placeholders": {
+        "country": "code",
+        "date": "code"
+      },
+      "review": "pending",
+      "text": "قانون البلد: {country}، إصدار {date}"
+    },
     "basis.school": {
       "placeholders": {},
       "review": "pending",
@@ -620,6 +628,11 @@
       "text": "مواريث أداة مساعدة على الحساب وليست فتوى ولا استشارة قانونية.",
       "review": "pending",
       "placeholders": {}
+    },
+    "notice.country_beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "تجريبي: لم يراجع عالم مؤهل هذه القواعد بعد."
     },
     "notice.supplied_facts": {
       "text": "أدخل المستخدم أفراد الأسرة ومبلغ التركة، ولم تتحقق منها مواريث.",

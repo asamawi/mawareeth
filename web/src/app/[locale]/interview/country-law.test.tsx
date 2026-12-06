@@ -1,0 +1,327 @@
+import { test, before, after, afterEach } from "node:test";
+import assert from "node:assert/strict";
+import { createRoot } from "react-dom/client";
+import { act, createRef } from "react";
+import type { Window } from "happy-dom";
+
+import { parsePreview, type Basis, type Preview } from "@/api/case";
+import { messages } from "@/i18n/messages";
+import { installDom, teardownDom } from "@/test/dom";
+import { previewFixture } from "@/test/preview-fixtures";
+import type { PreviewContent, SharePreviewView } from "./share-preview";
+
+let dom: Window;
+before(() => { dom = installDom("http://localhost/en/interview/"); });
+after(() => teardownDom(dom));
+
+const realFetch = globalThis.fetch;
+afterEach(() => { globalThis.fetch = realFetch; });
+
+const { CountryLawHost, CountryLawList } = await import("./country-law.tsx");
+const { SharePreviewBody, SharePreviewSummary } = await import("./share-preview.tsx");
+const en = messages.en.interview;
+
+const ZZ = { preset_id: "zz", preset_version: "2026-01-01", name: "Zedland", version_label: "January 1, 2026", beta: true };
+const PIN = { kind: "country", preset_id: "zz", preset_version: "2026-01-01" } as const;
+const COMPARE = { kind: "compare" } as const;
+
+function stubChoices(answer: () => Response | Promise<Response>) {
+  const urls: string[] = [];
+  globalThis.fetch = ((url: unknown) => { urls.push(String(url)); return Promise.resolve(answer()); }) as typeof fetch;
+  return urls;
+}
+
+/** The dialog methods happy-dom lacks, as the summary tests fake them. */
+function dialogs() {
+  const proto = (dom.HTMLDialogElement as unknown as { prototype: object }).prototype as unknown as { showModal?: () => void; close?: () => void };
+  proto.showModal = function (this: HTMLDialogElement) { this.setAttribute("open", ""); };
+  proto.close = function (this: HTMLDialogElement) {
+    if (!this.hasAttribute("open")) return;
+    this.removeAttribute("open");
+    this.dispatchEvent(new dom.Event("close") as unknown as Event);
+  };
+}
+
+async function mount(element: React.ReactElement) {
+  dialogs();
+  const node = document.createElement("div");
+  document.body.append(node);
+  const root = createRoot(node);
+  await act(async () => root.render(element));
+  return { node, root, draw: (next: React.ReactElement) => act(async () => root.render(next)), done: async () => { await act(async () => root.unmount()); node.remove(); } };
+}
+
+const settle = () => act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+const pressed = (node: Element) => [...node.querySelectorAll("[data-country-choice]")].map((b) => b.getAttribute("aria-pressed"));
+
+test("the list shows only the server's choices, with name, date and Beta, and an explanation under any Beta card", async () => {
+  const urls = stubChoices(() => Response.json({ choices: [ZZ, { ...ZZ, preset_id: "yy", name: "Yland", beta: false }] }));
+  const r = await mount(<CountryLawList messages={en} locale="en" basis={PIN} saving={false} failed={null} onChoose={() => {}} />);
+  try {
+    await settle();
+    assert.deepEqual(urls, ["/api/v1/presets/"]);
+    const cards = [...r.node.querySelectorAll<HTMLElement>("[data-country-choice]")];
+    assert.equal(cards.length, 2);
+    assert.ok(cards[0].textContent?.includes("Zedland") && cards[0].textContent?.includes("January 1, 2026"));
+    assert.ok(cards[0].querySelector("[data-badge-beta]"), "Beta pill");
+    assert.equal(cards[1].querySelector("[data-badge-beta]"), null);
+    assert.deepEqual(pressed(r.node), ["true", "false"], "checked when the case is pinned to it");
+    assert.ok(cards.every((card) => card.className.includes("min-h-11") && card.className.includes("border-2")));
+    const note = r.node.querySelector("[data-notice=country_beta]")!;
+    assert.equal(note.textContent, en.countryLawBetaNote);
+    assert.equal(note.querySelector("button"), null, "not dismissible");
+    assert.equal(r.node.querySelector("[data-country-law-back]")?.textContent, en.countryLawBack);
+  } finally { await r.done(); }
+});
+
+test("while the choices load the list says so", async () => {
+  globalThis.fetch = (() => new Promise<Response>(() => {})) as typeof fetch;
+  const r = await mount(<CountryLawList messages={en} locale="en" basis={COMPARE} saving={false} failed={null} onChoose={() => {}} />);
+  try {
+    assert.equal(r.node.querySelector("[role=status]")?.textContent, en.countryLawLoading);
+    assert.equal(r.node.querySelectorAll("[data-country-choice]").length, 0);
+  } finally { await r.done(); }
+});
+
+test("no Beta card means no Beta explanation, and an empty registry says so without inventing a choice", async () => {
+  stubChoices(() => Response.json({ choices: [{ ...ZZ, beta: false }] }));
+  let r = await mount(<CountryLawList messages={en} locale="en" basis={COMPARE} saving={false} failed={null} onChoose={() => {}} />);
+  try {
+    await settle();
+    assert.equal(r.node.querySelector("[data-notice=country_beta]"), null);
+    assert.deepEqual(pressed(r.node), ["false"]);
+  } finally { await r.done(); }
+  stubChoices(() => Response.json({ choices: [] }));
+  r = await mount(<CountryLawList messages={en} locale="en" basis={COMPARE} saving={false} failed={null} onChoose={() => {}} />);
+  try {
+    await settle();
+    assert.ok(r.node.textContent?.includes(en.countryLawNone));
+    assert.equal(r.node.querySelectorAll("[data-country-choice]").length, 0);
+    assert.ok(r.node.querySelector("[data-country-law-back]"), "Back to the four Schools stays");
+  } finally { await r.done(); }
+});
+
+test("a failed load explains itself and Retry asks again", async () => {
+  let ok = false;
+  const urls = stubChoices(() => (ok ? Response.json({ choices: [ZZ] }) : Response.json({}, { status: 503 })));
+  const r = await mount(<CountryLawList messages={en} locale="en" basis={COMPARE} saving={false} failed={null} onChoose={() => {}} />);
+  try {
+    await settle();
+    assert.equal(r.node.querySelector("[role=alert]")?.textContent, en.countryLawLoadFailed);
+    assert.equal(r.node.querySelectorAll("[data-country-choice]").length, 0);
+    ok = true;
+    await act(async () => { [...r.node.querySelectorAll("button")].find((b) => b.textContent === en.retry)!.click(); });
+    await settle();
+    assert.equal(urls.length, 2);
+    assert.equal(r.node.querySelectorAll("[data-country-choice]").length, 1);
+  } finally { await r.done(); }
+});
+
+test("choosing a card or Back asks for exactly that Basis, and a refusal shows as an alert", async () => {
+  stubChoices(() => Response.json({ choices: [ZZ] }));
+  const chosen: Basis[] = [];
+  const r = await mount(<CountryLawList messages={en} locale="en" basis={COMPARE} saving={false} failed="unavailable" onChoose={(b) => chosen.push(b)} />);
+  try {
+    await settle();
+    assert.equal([...r.node.querySelectorAll("[role=alert]")].at(-1)?.textContent, en.countryLawGone);
+    await act(async () => { r.node.querySelector<HTMLElement>("[data-country-choice]")!.click(); });
+    await act(async () => { r.node.querySelector<HTMLElement>("[data-country-law-back]")!.click(); });
+    assert.deepEqual([...chosen], [PIN, COMPARE]);
+    await r.draw(<CountryLawList messages={en} locale="en" basis={COMPARE} saving failed={null} onChoose={(b) => chosen.push(b)} />);
+    await act(async () => { r.node.querySelector<HTMLElement>("[data-country-choice]")!.click(); });
+    assert.equal(chosen.length, 2, "nothing is sent while saving");
+    await r.draw(<CountryLawList messages={en} locale="en" basis={COMPARE} saving={false} failed="throttled" onChoose={() => {}} />);
+    assert.equal([...r.node.querySelectorAll("[role=alert]")].at(-1)?.textContent, en.throttled);
+  } finally { await r.done(); }
+});
+
+const host = (basis: Basis | undefined, over: { failed?: "failed" | null; onChooseBasis?: (b: Basis) => void } = {}) => (
+  <CountryLawHost messages={en} locale="en" basis={basis} failed={over.failed ?? null} onChooseBasis={over.onChooseBasis ?? (() => {})} />
+);
+
+test("the link is a quiet 44px text button; it opens one dialog and Escape or Close returns focus to it", async () => {
+  stubChoices(() => Response.json({ choices: [ZZ] }));
+  const r = await mount(host(COMPARE));
+  try {
+    const link = r.node.querySelector<HTMLButtonElement>("[data-country-law-link]")!;
+    assert.equal(link.textContent, en.countryLawLink);
+    assert.ok(link.className.includes("min-h-11") && link.className.includes("underline") && link.className.includes("text-accent"));
+    assert.equal(r.node.querySelector("dialog")!.hasAttribute("open"), false);
+    await act(async () => { link.click(); });
+    await settle();
+    const dialog = r.node.querySelector("dialog")!;
+    assert.ok(dialog.hasAttribute("open"));
+    assert.equal(r.node.querySelectorAll("dialog").length, 1);
+    assert.equal(document.activeElement?.tagName, "H3");
+    await act(async () => { dialog.removeAttribute("open"); dialog.dispatchEvent(new dom.Event("close") as unknown as Event); });
+    assert.equal(dialog.hasAttribute("open"), false);
+    assert.equal(document.activeElement, link, "Escape returns to the opener");
+    await act(async () => { link.click(); });
+    await settle();
+    await act(async () => { [...dialog.querySelectorAll("button")].find((b) => b.textContent === en.editClose)!.click(); });
+    assert.equal(dialog.hasAttribute("open"), false);
+    assert.equal(document.activeElement, link, "Close returns to the opener");
+  } finally { await r.done(); }
+});
+
+test("the dialog closes only once the case holds the chosen Basis, never on a refusal", async () => {
+  stubChoices(() => Response.json({ choices: [ZZ] }));
+  const chosen: Basis[] = [];
+  const onChooseBasis = (b: Basis) => chosen.push(b);
+  const r = await mount(host(COMPARE, { onChooseBasis }));
+  try {
+    await act(async () => { r.node.querySelector<HTMLElement>("[data-country-law-link]")!.click(); });
+    await settle();
+    const dialog = r.node.querySelector("dialog")!;
+    await act(async () => { dialog.querySelector<HTMLElement>("[data-country-choice]")!.click(); });
+    assert.deepEqual([...chosen], [PIN]);
+    assert.ok(dialog.hasAttribute("open"), "still open while the write is out");
+    await r.draw(host(COMPARE, { onChooseBasis, failed: "failed" }));
+    assert.ok(dialog.hasAttribute("open"), "a failure keeps the list");
+    assert.ok(dialog.textContent?.includes(en.failed));
+    await r.draw(host(COMPARE, { onChooseBasis }));
+    await act(async () => { dialog.querySelector<HTMLElement>("[data-country-choice]")!.click(); });
+    await r.draw(host(PIN, { onChooseBasis }));
+    assert.equal(dialog.hasAttribute("open"), false, "closed on the accepted Basis");
+    assert.equal(document.activeElement, r.node.querySelector("[data-country-law-link]"));
+  } finally { await r.done(); }
+});
+
+test("choosing the Basis the case already holds writes nothing and closes", async () => {
+  stubChoices(() => Response.json({ choices: [ZZ] }));
+  const chosen: Basis[] = [];
+  const r = await mount(host(PIN, { onChooseBasis: (b) => chosen.push(b) }));
+  try {
+    await act(async () => { r.node.querySelector<HTMLElement>("[data-country-law-link]")!.click(); });
+    await settle();
+    const dialog = r.node.querySelector("dialog")!;
+    assert.deepEqual(pressed(dialog), ["true"]);
+    await act(async () => { dialog.querySelector<HTMLElement>("[data-country-choice]")!.click(); });
+    assert.deepEqual([...chosen], []);
+    assert.equal(dialog.hasAttribute("open"), false);
+  } finally { await r.done(); }
+});
+
+// ---- the link inside Share preview ----
+
+type Available = Extract<Preview, { status: "available" }>;
+function available(): Available {
+  const preview = parsePreview(previewFixture("Hanbali wife and son with an estate").response);
+  assert.equal(preview?.status, "available");
+  return preview as Available;
+}
+const labelsOf = (preview: Available) => Object.fromEntries(preview.presented!.rows.map((row) => [row.person, row.name?.text ?? row.person]));
+function view(content: PreviewContent, over: Partial<SharePreviewView> = {}): SharePreviewView {
+  return { state: "ready", revision: 1, pending: false, kept: false, slowLevel: 0, heirCount: 2, content, reserve: 0, bodyRef: createRef(), retry: () => {}, basis: COMPARE, ...over };
+}
+
+test("the link is in every Share preview state except waiting and none", async () => {
+  stubChoices(() => Response.json({ choices: [ZZ] }));
+  const preview = available();
+  const choose = parsePreview(previewFixture("Differ: grandfather and full brother").response) as Extract<Preview, { status: "choose_school" }>;
+  const states: [PreviewContent, boolean][] = [
+    [{ kind: "prompt", layered: false }, true],
+    [{ kind: "available", preview, labels: labelsOf(preview) }, true],
+    [{ kind: "choose", preview: choose, labels: {} }, true],
+    [{ kind: "refused", reason: null }, true],
+    [{ kind: "error", text: en.previewFailed, retry: true }, true],
+    [{ kind: "waiting" }, false],
+    [{ kind: "none" }, false],
+  ];
+  for (const [content, shown] of states) {
+    const r = await mount(<SharePreviewBody {...view(content)} messages={en} locale="en" onChooseBasis={() => {}} />);
+    try { assert.equal(r.node.querySelectorAll("[data-country-law-link]").length, shown ? 1 : 0, content.kind); } finally { await r.done(); }
+  }
+  // A body with no way to choose a Basis offers no list it could not act on.
+  const bare = await mount(<SharePreviewBody {...view({ kind: "refused", reason: null })} messages={en} locale="en" />);
+  try { assert.equal(bare.node.querySelector("[data-country-law-link]"), null); } finally { await bare.done(); }
+});
+
+test("a Country answer shows its line and a Beta notice with the badge, neither dismissible", async () => {
+  const base = available();
+  const presented = {
+    ...base.presented!,
+    basis: PIN,
+    school_line: { code: "country", text: "Country law: Zedland, version of January 1, 2026" },
+    notices: [{ code: "disclaimer", text: "d" }, { code: "country_beta", text: null }],
+  } as unknown as Available["presented"];
+  const preview: Available = { ...base, presented };
+  const r = await mount(<SharePreviewBody {...view({ kind: "available", preview, labels: labelsOf(preview) }, { basis: PIN })} messages={en} locale="en" />);
+  try {
+    assert.equal(r.node.querySelector("[data-school-line=country]")?.textContent, "Country law: Zedland, version of January 1, 2026");
+    const beta = r.node.querySelector("[data-notice=country_beta]")!;
+    assert.ok(beta.querySelector("[data-badge-beta]"));
+    assert.ok(beta.textContent?.includes("not yet been reviewed"), "the catalog text backs a null served text");
+    assert.equal(beta.querySelector("button"), null);
+  } finally { await r.done(); }
+});
+
+test("an unavailable pin says the law is no longer available and keeps the link", async () => {
+  stubChoices(() => Response.json({ choices: [] }));
+  const { refusedContent } = await import("./share-preview.tsx");
+  const content = refusedContent({ reason: "preset_unavailable", presented: null }, en.previewReasons, en.countryLawGone);
+  const r = await mount(<SharePreviewBody {...view(content, { state: "refused", basis: PIN })} messages={en} locale="en" onChooseBasis={() => {}} />);
+  try {
+    assert.ok(r.node.textContent?.includes(en.countryLawGone));
+    assert.ok(r.node.querySelector("[data-country-law-link]"));
+  } finally { await r.done(); }
+});
+
+const sheet = (v: SharePreviewView, onChooseBasis: (b: Basis) => void = () => {}) => (
+  <SharePreviewSummary view={v} messages={en} locale="en" showBar onChooseBasis={onChooseBasis} />
+);
+
+test("in the summary sheet the list replaces the body: one dialog, Escape and Close return to the preview and the link", async () => {
+  stubChoices(() => Response.json({ choices: [ZZ] }));
+  const preview = available();
+  const v = view({ kind: "available", preview, labels: labelsOf(preview) });
+  const r = await mount(sheet(v));
+  try {
+    await act(async () => { r.node.querySelector<HTMLElement>("[data-summary-expand]")!.click(); });
+    const dialog = r.node.querySelector("dialog")!;
+    assert.ok(dialog.querySelector("[data-preview-body]"));
+    const link = dialog.querySelector<HTMLElement>("[data-country-law-link]")!;
+    await act(async () => { link.click(); });
+    await settle();
+    assert.equal(r.node.querySelectorAll("dialog").length, 1, "never stacked");
+    assert.equal(dialog.querySelector("[data-preview-body]"), null, "the list replaces the body");
+    assert.ok(dialog.querySelector("[data-country-law-list]"));
+    assert.equal(document.activeElement?.tagName, "H3");
+    // Escape: the dialog's cancel event returns to the preview and does not close the sheet.
+    const cancel = new dom.Event("cancel", { cancelable: true });
+    await act(async () => { dialog.dispatchEvent(cancel as unknown as Event); });
+    assert.equal(cancel.defaultPrevented, true);
+    assert.ok(dialog.hasAttribute("open"));
+    assert.ok(dialog.querySelector("[data-preview-body]"));
+    assert.equal(document.activeElement, dialog.querySelector("[data-country-law-link]"));
+    // Close from the list does the same; Close in the preview closes the sheet.
+    await act(async () => { dialog.querySelector<HTMLElement>("[data-country-law-link]")!.click(); });
+    await settle();
+    const close = () => [...dialog.querySelectorAll("button")].find((b) => b.textContent === en.editClose)!;
+    await act(async () => { close().click(); });
+    assert.ok(dialog.hasAttribute("open"));
+    assert.ok(dialog.querySelector("[data-preview-body]"));
+    await act(async () => { close().click(); });
+    assert.equal(dialog.hasAttribute("open"), false);
+  } finally { await r.done(); }
+});
+
+test("in the sheet a choice returns to the preview only when the case holds the Basis", async () => {
+  stubChoices(() => Response.json({ choices: [ZZ] }));
+  const preview = available();
+  const chosen: Basis[] = [];
+  const content: PreviewContent = { kind: "available", preview, labels: labelsOf(preview) };
+  const r = await mount(sheet(view(content), (b) => chosen.push(b)));
+  try {
+    await act(async () => { r.node.querySelector<HTMLElement>("[data-summary-expand]")!.click(); });
+    const dialog = r.node.querySelector("dialog")!;
+    await act(async () => { dialog.querySelector<HTMLElement>("[data-country-law-link]")!.click(); });
+    await settle();
+    await act(async () => { dialog.querySelector<HTMLElement>("[data-country-choice]")!.click(); });
+    assert.deepEqual([...chosen], [PIN]);
+    assert.ok(dialog.querySelector("[data-country-law-list]"), "not applied yet");
+    await r.draw(sheet(view(content, { basis: PIN }), (b) => chosen.push(b)));
+    assert.equal(dialog.querySelector("[data-country-law-list]"), null);
+    assert.ok(dialog.querySelector("[data-preview-body]"));
+  } finally { await r.done(); }
+});

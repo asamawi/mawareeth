@@ -420,3 +420,68 @@ test("Full results shows the unallocated line and the rounding line as two separ
   assert.ok(unallocated.compareDocumentPosition(rounding) & 4, "rounding after unallocated");
   assert.ok(!unallocated.contains(rounding) && !rounding.contains(unallocated));
 });
+
+// ---- Story 14.4: the Country law link on Full results ----
+
+const ZZ = { preset_id: "zz", preset_version: "2026-01-01", name: "Zedland", version_label: "January 1, 2026", beta: true };
+const countryLinks = () => container.querySelectorAll("[data-country-law-link]").length;
+
+function withPresets(onPatch?: () => Response) {
+  const previous = (globalThis as Record<string, unknown>).fetch as typeof fetch;
+  (globalThis as Record<string, unknown>).fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = typeof input === "string" ? input : String(input);
+    if (url.includes("/api/v1/presets/")) { calls.push({ url, method: "GET" }); return Promise.resolve(json({ choices: [ZZ] })); }
+    if (onPatch && init?.method === "PATCH") { calls.push({ url, method: "PATCH", body: typeof init.body === "string" ? init.body : undefined }); return Promise.resolve(onPatch()); }
+    return previous(input, init);
+  };
+}
+
+test("the link is offered on Full results in the choose, available, refused and incomplete states, and not on an empty one", async () => {
+  const states: [string, unknown, unknown, number][] = [
+    ["choose", fixture.case, fixture.response, 1],
+    ["available", previewFixture("Hanbali wife and son with an estate").case, previewFixture("Hanbali wife and son with an estate").response, 1],
+    ["refused", previewFixture("Impossible family").case, previewFixture("Impossible family").response, 1],
+    ["incomplete", previewFixture("No heirs yet").case, { status: "not_ready" }, 1],
+  ];
+  for (const [name, kase, response, links] of states) {
+    caseBody = kase;
+    previewBody = response;
+    await act(async () => { root.render(<ResultsView messages={en} locale="en" />); });
+    await settle();
+    assert.equal(countryLinks(), links, name);
+    const link = container.querySelector<HTMLElement>("[data-country-law-link]")!;
+    assert.ok(link.className.includes("min-h-11"), name);
+    await act(async () => { root.unmount(); });
+    root = createRoot(container);
+  }
+});
+
+test("choosing a Country card sends one PATCH with the Basis and reloads; a refusal keeps the list with an alert", async () => {
+  document.cookie = "csrftoken=test-csrf-token";
+  const pinned = previewFixture("Hanbali wife and son with an estate");
+  caseBody = pinned.case;
+  previewBody = pinned.response;
+  withPresets(() => json({ detail: "no", code: "preset_unavailable" }, 400));
+  await act(async () => { root.render(<ResultsView messages={en} locale="en" />); });
+  await settle();
+  await act(async () => { container.querySelector<HTMLElement>("[data-country-law-link]")!.click(); });
+  await settle();
+  const dialog = container.querySelector("dialog")!;
+  const card = dialog.querySelector<HTMLElement>("[data-country-choice]")!;
+  assert.ok(card.textContent?.includes("Zedland"));
+  await act(async () => { card.click(); });
+  await settle();
+  const patches = calls.filter((c) => c.method === "PATCH");
+  assert.equal(patches.length, 1);
+  const sent = JSON.parse(patches[0].body ?? "{}");
+  assert.deepEqual(sent.basis, { kind: "country", preset_id: "zz", preset_version: "2026-01-01" });
+  assert.equal(sent.madhab, undefined);
+  assert.ok(dialog.textContent?.includes(en.interview.countryLawGone));
+  assert.ok(dialog.querySelector("[role=alert]"), "an alert, and the choice is not shown as applied");
+  assert.equal(card.getAttribute("aria-pressed"), "false");
+  const readsBefore = calls.filter((c) => c.url.includes("/api/v1/case/preview/")).length;
+  withPresets(() => json({ case: { ...(pinned.case as object), basis: { kind: "country", preset_id: "zz", preset_version: "2026-01-01" } } }));
+  await act(async () => { container.querySelector<HTMLElement>("[data-country-choice]")!.click(); });
+  await settle();
+  assert.ok(calls.filter((c) => c.url.includes("/api/v1/case/preview/")).length > readsBefore, "an accepted choice reloads the results");
+});

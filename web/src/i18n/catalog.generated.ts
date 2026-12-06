@@ -52,8 +52,10 @@ export const localeConfig: Record<Locale, LocaleConfig> = {
 export type TermKey =
   | "basis.compare"
   | "basis.country"
+  | "basis.country_line"
   | "basis.school"
   | "comparison.same_in_all_schools"
+  | "notice.country_beta"
   | "notice.disclaimer"
   | "notice.supplied_facts"
   | "notice.supplied_facts_no_amount"
@@ -188,8 +190,10 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
   "ar": {
     "basis.compare": "مقارنة المذاهب السنية الأربعة",
     "basis.country": "قانون البلد",
+    "basis.country_line": "قانون البلد: {country}، إصدار {date}",
     "basis.school": "مذهب واحد",
     "comparison.same_in_all_schools": "النتيجة نفسها في المذاهب السنية الأربعة",
+    "notice.country_beta": "تجريبي: لم يراجع عالم مؤهل هذه القواعد بعد.",
     "notice.disclaimer": "مواريث أداة مساعدة على الحساب وليست فتوى ولا استشارة قانونية.",
     "notice.supplied_facts": "أدخل المستخدم أفراد الأسرة ومبلغ التركة، ولم تتحقق منها مواريث.",
     "notice.supplied_facts_no_amount": "أدخل المستخدم أفراد الأسرة، ولم تتحقق منها مواريث. لم يُدخَل مبلغ للتركة، لذا تظهر الأنصبة دون مبالغ مالية.",
@@ -323,8 +327,10 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
   "en": {
     "basis.compare": "Compare the four Sunni schools",
     "basis.country": "Country law",
+    "basis.country_line": "Country law: {country}, version of {date}",
     "basis.school": "One school",
     "comparison.same_in_all_schools": "Same result in all four Sunni schools",
+    "notice.country_beta": "Beta: this country preset has not yet been reviewed by a qualified scholar.",
     "notice.disclaimer": "Mawareeth is a calculation aid, not a fatwa or legal advice.",
     "notice.supplied_facts": "The family and the estate amount were entered by the user and have not been verified by Mawareeth.",
     "notice.supplied_facts_no_amount": "The family was entered by the user and has not been verified by Mawareeth. No estate amount was entered, so shares are shown without money amounts.",
@@ -458,8 +464,10 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
   "fr": {
     "basis.compare": "Comparer les quatre écoles sunnites",
     "basis.country": "Droit du pays",
+    "basis.country_line": "Droit du pays : {country}, version du {date}",
     "basis.school": "Une seule école",
     "comparison.same_in_all_schools": "Même résultat dans les quatre écoles sunnites",
+    "notice.country_beta": "Bêta : ce paramétrage national n'a pas encore été relu par un savant qualifié.",
     "notice.disclaimer": "Mawareeth est une aide au calcul, pas une fatwa ni un conseil juridique.",
     "notice.supplied_facts": "La famille et le montant de la succession ont été saisis par l'utilisateur et n'ont pas été vérifiés par Mawareeth.",
     "notice.supplied_facts_no_amount": "La famille a été saisie par l'utilisateur et n'a pas été vérifiée par Mawareeth. Aucun montant de succession n'a été saisi : les parts sont indiquées sans montants.",
@@ -595,8 +603,10 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
 export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "basis.compare": {},
   "basis.country": {},
+  "basis.country_line": { "country": "code", "date": "code" },
   "basis.school": {},
   "comparison.same_in_all_schools": {},
+  "notice.country_beta": {},
   "notice.disclaimer": {},
   "notice.supplied_facts": {},
   "notice.supplied_facts_no_amount": {},

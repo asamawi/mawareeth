@@ -1345,6 +1345,29 @@
       }
     },
     {
+      "key": "catalog:notice.country_beta",
+      "consumer": "Beta notice beside a Country result in Share preview and Full results",
+      "backlog": [
+        "deferred-work.md: Story 14.4 — Native and fiqh review of the Country law link, list, line and Beta notice text",
+        "EXPERIENCE.md Voice and Tone: Beta (law)"
+      ],
+      "topics": [
+        "beta-law",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
       "key": "messages:footer.note",
       "consumer": "Disclaimer in the site footer",
       "backlog": [
