@@ -89,3 +89,40 @@ test("the calculation steps show the presented table's totals: awl, radd with a 
     } finally { await act(async () => root.unmount()); await teardownDom(dom); }
   }
 });
+const UPDATE = {
+  pinned: { preset_id: "zz", preset_version: "2026-01-01", version_label: "January 1, 2026" },
+  newer: { preset_id: "zz", preset_version: "2026-06-01", version_label: "June 1, 2026" },
+};
+
+test("a received pinned case shows the newer-version note for information only", async () => {
+  const dom = installDom("http://localhost/en/received/#7");
+  document.cookie = "csrftoken=test";
+  const unavailable = { status: "unavailable", madhab: null, reason: "preset_unavailable", presented: null,
+    basis: { ...(AVAILABLE as { basis: Record<string, unknown> }).basis, madhab: null, country: { preset_id: "zz", preset_version: "2026-01-01" } }, country_update: UPDATE };
+  globalThis.fetch = async () => Response.json({ status: "available", owner: "Owner", case: { id: "invite-7", started_at: "2026-11-01", madhab: null, deceased: { gender: "male", estate: "8000" }, heirs: SERVED.case.heirs }, preview: unavailable });
+  const node = document.createElement("div"); document.body.append(node);
+  const root = createRoot(node);
+  try {
+    await act(async () => root.render(<ReceivedView messages={messages.en} locale="en" />));
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+    const shown = node.textContent ?? "";
+    assert.ok(shown.includes("A newer version of this country law exists") && shown.includes("June 1, 2026"), shown);
+    assert.ok(shown.includes(messages.en.interview.countryLawGone));
+    assert.equal(node.querySelector("button"), null);
+  } finally { await act(async () => root.unmount()); await teardownDom(dom); }
+});
+
+test("a received pinned not_ready answer still shows the newer-version note", async () => {
+  const dom = installDom("http://localhost/en/received/#7");
+  document.cookie = "csrftoken=test";
+  globalThis.fetch = async () => Response.json({ status: "available", owner: "Owner", case: { id: "invite-7", started_at: "2026-11-01", madhab: null, deceased: { gender: "male", estate: "8000" }, heirs: SERVED.case.heirs }, preview: { status: "not_ready", country_update: UPDATE } });
+  const node = document.createElement("div"); document.body.append(node);
+  const root = createRoot(node);
+  try {
+    await act(async () => root.render(<ReceivedView messages={messages.en} locale="en" />));
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+    const shown = node.textContent ?? "";
+    assert.ok(shown.includes("A newer version of this country law exists") && shown.includes("June 1, 2026"), shown);
+    assert.equal(node.querySelector("button"), null);
+  } finally { await act(async () => root.unmount()); await teardownDom(dom); }
+});

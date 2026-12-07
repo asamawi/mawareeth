@@ -8,7 +8,7 @@ To review and edit the text, run `npm run i18n:review-ui` in `web/`. It opens a 
 
 ## Summary
 
-- Active entries: 164. Obsolete: 5. Not built yet: 6. Owner questions: 1.
+- Active entries: 166. Obsolete: 5. Not built yet: 6. Owner questions: 1.
 - Arabic: owner-reviewed 1, native-reviewed 1, awaiting scholar 40.
 - French: owner-reviewed 1, native-reviewed 1, awaiting scholar 40.
 - The legal pages (`public:terms`, `public:privacy`) are reviewed section by section in `epic-12-legal-review-checklist.md`. The rows here record the page-level state.
@@ -364,6 +364,13 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 | `catalog:statute` | Statute names cited as sources in the Full results proof and the draft PDF | 1 strings; first: Saudi Personal Status Law (Royal Decree M/73) | 1 strings; first: نظام الأحوال الشخصية السعودي (المرسوم الملكي م/73) | 1 strings; first: Loi saoudienne sur le statut personnel (décret royal M/73) | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 | `catalog:basis.beta` | Beta badge in the draft PDF header of a Country result | Beta | تجريبي | Bêta | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
+### deferred-work.md: Story 14.6 — Native review of the pinned-version PDF lines and the recalculation copy
+
+| Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `catalog:basis.country_stamp` | Version stamp line in the draft PDF header of a Country result | Version: {preset_id} {preset_version} | الإصدار: {preset_id} {preset_version} | Version : {preset_id} {preset_version} | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
+| `catalog:basis.country_newer` | Newer-version line in the draft PDF header of a Country result | A newer version exists: {date}. This draft uses the version shown above. | توجد نسخة أحدث: {date}. تستخدم هذه المسودة النسخة المعروضة أعلاه. | Une version plus récente existe : {date}. Ce brouillon utilise la version indiquée ci-dessus. | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
+
 ### deferred-work.md: Story 8.10 — The new name msgids need native review
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
@@ -515,7 +522,7 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `catalog:basis` | The Basis names on Full results and the PDF | 5 strings; first: Beta | 5 strings; first: تجريبي | 5 strings; first: Bêta | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `catalog:basis` | The Basis names on Full results and the PDF | 7 strings; first: Beta | 7 strings; first: تجريبي | 7 strings; first: Bêta | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: Terms and Locale settings (Story 8.5) — Native review of the two empty `Cancel` msgstrs
 

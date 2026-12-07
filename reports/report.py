@@ -93,6 +93,13 @@ def build_context(case, body):
     if basis.get('kind') == 'country':
         beta = next((n['text'] for n in presented['notices'] if n['code'] == 'country_beta'), None)
         country = {'line': line['text'], 'beta': beta, 'beta_label': i18n.term('basis.beta', locale) if beta else None}
+        # The pin is stamped raw (id and ISO date); a newer current version is said for information only.
+        update = body.get('country_update')
+        pinned = case['country']
+        country['stamp'] = i18n.term('basis.country_stamp', locale).format(
+            preset_id=pinned['preset_id'], preset_version=pinned['preset_version'])
+        newer = (update or {}).get('newer')
+        country['newer'] = i18n.term('basis.country_newer', locale).format(date=newer['version_label']) if newer else None
     disclaimer = next((n['text'] for n in presented['notices'] if n['code'] == 'disclaimer'), None) \
         or i18n.term('notice.disclaimer', locale)
     supplied_facts = i18n.term('notice.supplied_facts' if estate is not None else 'notice.supplied_facts_no_amount', locale)

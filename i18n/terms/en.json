@@ -30,6 +30,21 @@
       "review": "pending",
       "text": "Beta"
     },
+    "basis.country_stamp": {
+      "placeholders": {
+        "preset_id": "code",
+        "preset_version": "code"
+      },
+      "review": "pending",
+      "text": "Version: {preset_id} {preset_version}"
+    },
+    "basis.country_newer": {
+      "placeholders": {
+        "date": "code"
+      },
+      "review": "pending",
+      "text": "A newer version exists: {date}. This draft uses the version shown above."
+    },
     "citation.gap_provision": {
       "placeholders": {
         "statute": "code",

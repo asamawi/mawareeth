@@ -11,6 +11,7 @@ import { listReceived, type Received } from "@/api/invites";
 import { casesPath, loginHref, receivedPath } from "@/i18n/paths";
 import { useAuthState } from "../use-session";
 import { buttonClass } from "../interview/form-bits";
+import { countryName } from "../interview/country-law";
 import { CaseNameField } from "../results/case-name-field";
 
 type Sort = "recent" | "name";
@@ -94,7 +95,7 @@ export function CasesView({ locale, text }: { locale: string; text: Messages }) 
   useEffect(() => {
     if (auth !== "authenticated") return;
     const controller = new AbortController();
-    listSavedCases(controller.signal).then(
+    listSavedCases(controller.signal, locale).then(
       (value) => { if (!controller.signal.aborted) setRows(value); },
       () => { if (!controller.signal.aborted) setListError(true); },
     );
@@ -328,7 +329,7 @@ export function CasesView({ locale, text }: { locale: string; text: Messages }) 
               )}
               <span id={`saved-${row.id}`}>{text.cases.updated}: {new Date(row.updated_at).toLocaleString(locale)}</span>
             </div>
-            <span>{row.madhab ? text.interview.madhabs[row.madhab].name : text.interview.schoolsAgree}</span>
+            <span>{row.country ? `${countryName(locale, row.country.preset_id)} ${row.country.version_label}` : row.madhab ? text.interview.madhabs[row.madhab].name : text.interview.schoolsAgree}</span>
             <span>{text.cases.heirs}: {row.heir_count}</span>
             <span>{row.status === "draft" ? text.cases.draft : row.status}</span>
             {/* Every row has an Open button; the date tells screen-reader users which case it opens. */}

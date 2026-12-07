@@ -1,7 +1,9 @@
 import { write, parseCase, isMadhabId, CASE_TIMEOUT_MS, type Case, type MadhabId, type WriteOptions } from "./case.ts";
 
 /** `madhab` is null for a case saved with no school, because all four Sunni schools agree. */
-export type SavedCase = { id: number; name?: string; updated_at: string; revision?: number; madhab: MadhabId | null; heir_count: number; status: string };
+/** The Country version a row is pinned to; null for a School or compare row. */
+export type SavedCountry = { preset_id: string; preset_version: string; version_label: string };
+export type SavedCase = { id: number; name?: string; updated_at: string; revision?: number; madhab: MadhabId | null; country?: SavedCountry | null; heir_count: number; status: string };
 const url = "/api/v1/saved-cases/";
 /** `school_required`: the schools differ for this family and none is chosen, so it cannot be saved yet. */
 export const SCHOOL_REQUIRED = "school_required";
@@ -59,6 +61,8 @@ export type AutosaveResult =
   | { kind: "saved"; caseRevision: number; revision: number }
   | { kind: "stale"; caseRevision: number | null }
   | { kind: "unavailable" }
+  /** The working Case holds another Country version than the Saved case: only an explicit Save moves it. */
+  | { kind: "pinChanged" }
   | { kind: "conflict"; conflict: SaveConflict | null }
   | { kind: "incomplete" }
   | { kind: "schoolRequired" }
@@ -78,6 +82,7 @@ export async function autosaveCase(signal: AbortSignal, caseId: string, caseRevi
       const refused = await response.json().catch(() => null);
       if (refused?.code === "case_revision_stale") return { kind: "stale", caseRevision: whole(refused.case_revision) ? refused.case_revision : null };
       if (refused?.code === SAVE_CONFLICT) return { kind: "conflict", conflict: parseConflict(refused) };
+      if (refused?.code === "pin_changed") return { kind: "pinChanged" };
       return { kind: "failed" };
     }
     if (response.status === 400) {
@@ -182,17 +187,23 @@ export async function openSavedCase(signal: AbortSignal, id: number, options: Wr
     return response.ok ? parseCase(await response.json()) : null;
   });
 }
-export async function listSavedCases(signal: AbortSignal): Promise<SavedCase[]> {
+function isSavedCountry(value: unknown): value is SavedCountry {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const keys = Object.keys(value).sort();
+  if (keys.length !== 3 || keys.join() !== "preset_id,preset_version,version_label") return false;
+  return Object.values(value).every((field) => typeof field === "string" && field !== "");
+}
+export async function listSavedCases(signal: AbortSignal, locale?: string): Promise<SavedCase[]> {
   const controller = new AbortController();
   const abort = () => controller.abort();
   signal.addEventListener("abort", abort, { once: true });
   if (signal.aborted) controller.abort();
   const timer = setTimeout(abort, CASE_TIMEOUT_MS);
   try {
-    const response = await fetch(url, { credentials: "same-origin", cache: "no-store", signal: controller.signal, headers: { Accept: "application/json" } });
+    const response = await fetch(url, { credentials: "same-origin", cache: "no-store", signal: controller.signal, headers: { Accept: "application/json", ...(locale ? { "Accept-Language": locale } : {}) } });
     if (!response.ok) throw new Error("Saved cases unavailable");
     const body = await response.json();
-    if (!Array.isArray(body.cases) || !body.cases.every((row: SavedCase) => row && Number.isInteger(row.id) && row.id > 0 && typeof row.updated_at === "string" && (row.name === undefined || typeof row.name === "string") && (row.madhab === null || isMadhabId(row.madhab)) && Number.isInteger(row.heir_count) && row.heir_count >= 0 && typeof row.status === "string")) throw new Error("Invalid saved cases");
+    if (!Array.isArray(body.cases) || !body.cases.every((row: SavedCase) => row && Number.isInteger(row.id) && row.id > 0 && typeof row.updated_at === "string" && (row.name === undefined || typeof row.name === "string") && (row.madhab === null || isMadhabId(row.madhab)) && (row.country === undefined || row.country === null || isSavedCountry(row.country)) && Number.isInteger(row.heir_count) && row.heir_count >= 0 && typeof row.status === "string")) throw new Error("Invalid saved cases");
     // A revision counts only as a positive integer; without one the row cannot be renamed (an older server).
     return body.cases.map((row: SavedCase) => {
       const { revision, ...rest } = row;

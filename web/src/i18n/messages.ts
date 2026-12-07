@@ -282,6 +282,15 @@ export type Messages = {
     countryLawGone: string;
     /** A Country version cannot cite a rule this family needs, so no shares are shown. */
     countryLawUncited: string;
+    /** The Saved case no longer follows autosave: the working Case moved to another Country version. */
+    autosavePinChanged: string;
+    /** The offer to recalculate under a newer version; {country}, {newer} and {pinned} are a name and two dates. */
+    countryRecalcNotice: string;
+    countryRecalculate: string;
+    /** The Country line of a shared or received case whose result is unavailable; {country} and {date}. */
+    countryPinnedLine: string;
+    /** Information only for a recipient; {date} is the newer version's date. */
+    countrySharedNewer: string;
   };
   results: {
     save: string;
@@ -686,6 +695,11 @@ export const messages: Record<Locale, Messages> = {
       countryLawBetaNote: "تجريبي: لم يراجع عالم مؤهل هذه القواعد بعد.",
       countryLawGone: "قانون هذا البلد لم يعد متاحًا.",
       countryLawUncited: "لا يستطيع قانون هذا البلد الاستشهاد بقاعدة تحتاجها هذه الأسرة، لذلك لا تُعرض أي أنصبة.",
+      autosavePinChanged: "احفظ للاحتفاظ بنسخة قانون البلد الجديدة في حالاتي.",
+      countryRecalcNotice: "توجد نسخة أحدث من قانون {country} ({newer}). تستخدم هذه الحالة نسخة {pinned}. هل تريد إعادة الحساب؟",
+      countryRecalculate: "إعادة الحساب",
+      countryPinnedLine: "قانون البلد: {country}، نسخة {date}",
+      countrySharedNewer: "توجد نسخة أحدث من قانون هذا البلد ({date}). لا يستطيع إعادة الحساب إلا مالك الحالة.",
     },
     results: {
       save: "حفظ",
@@ -1087,6 +1101,11 @@ export const messages: Record<Locale, Messages> = {
       countryLawBetaNote: "Beta: this country preset has not yet been reviewed by a qualified scholar.",
       countryLawGone: "This country law is no longer available.",
       countryLawUncited: "This country law cannot cite a rule this family needs, so no shares are shown.",
+      autosavePinChanged: "Save to keep the new country law version in My cases.",
+      countryRecalcNotice: "A newer version of {country} law exists ({newer}). This case uses the version of {pinned}. Recalculate?",
+      countryRecalculate: "Recalculate",
+      countryPinnedLine: "Country law: {country}, version of {date}",
+      countrySharedNewer: "A newer version of this country law exists ({date}). Only the case owner can recalculate.",
     },
     results: {
       save: "Save",
@@ -1490,6 +1509,11 @@ export const messages: Record<Locale, Messages> = {
       countryLawBetaNote: "Bêta : ce paramétrage national n'a pas encore été relu par un savant qualifié.",
       countryLawGone: "Ce droit national n'est plus disponible.",
       countryLawUncited: "Ce droit national ne peut pas citer une règle dont cette famille a besoin, donc aucune part n'est affichée.",
+      autosavePinChanged: "Enregistrez pour conserver la nouvelle version du droit national dans Mes cas.",
+      countryRecalcNotice: "Une version plus récente du droit {country} existe ({newer}). Ce cas utilise la version du {pinned}. Recalculer ?",
+      countryRecalculate: "Recalculer",
+      countryPinnedLine: "Droit national : {country}, version du {date}",
+      countrySharedNewer: "Une version plus récente de ce droit national existe ({date}). Seul le propriétaire du cas peut recalculer.",
     },
     results: {
       save: "Enregistrer",

@@ -196,7 +196,7 @@ class SnapshotTests(InterviewHelpers, TestCase):
     def invalids(self):
         valid = fixture('estate', 2)
         for basis, code in [({'kind':'school'}, 'invalid_basis'),
-                            ({'kind':'country','preset_id':'sa','preset_version':'2026-01-01'}, 'preset_unavailable')]:
+                            ({'kind':'country','preset_id':'SA','preset_version':'2026-01-01'}, 'invalid_basis')]:
             yield 2, {**deepcopy(valid), 'basis':basis}, code
         yield 3, valid, 'unsupported_version'
         yield 1, [], 'invalid_snapshot'
@@ -222,19 +222,65 @@ class SnapshotTests(InterviewHelpers, TestCase):
     def lineage(self, name):
         return fixture(f'lineage-{name}', 2)
 
-    def test_an_eligible_country_pin_is_refused_never_reduced_to_a_school(self):
+    def test_a_country_pin_is_kept_by_every_reader_and_never_reduced_to_a_school(self):
         pin = {'kind': 'country', 'preset_id': 'xa', 'preset_version': '2026-01-01'}
-        with patch('api.snapshots.basis_presets', return_value={('xa', '2026-01-01'): 'hanbali'}):
-            v1 = {**fixture('estate', 1), 'basis': pin}
-            v2 = {**deepcopy(fixture('estate', 2)), 'basis': pin}
-            for call in (lambda: decode(1, v1, 'id', 'time'), lambda: decode(2, v2, 'id', 'time'),
-                         lambda: encode_v2(v1)):
-                with self.assertRaises(SnapshotError) as raised:
-                    call()
-                self.assertEqual(raised.exception.code, 'unsupported_content')
-        with self.assertRaises(SnapshotError) as raised:
-            decode(2, v2, 'id', 'time')
-        self.assertEqual(raised.exception.code, 'preset_unavailable')
+        stored = {'preset_id': 'xa', 'preset_version': '2026-01-01'}
+        # The registry holds nothing: a pin is read as stored, never resolved.
+        v2 = {**deepcopy(fixture('estate', 2)), 'basis': pin}
+        case = decode(2, v2, 'id', 'time')
+        self.assertEqual((case['madhab'], case['country'], case['basis']), (None, stored, pin))
+        self.assertEqual(encode_v2(anonymous_case.export_snapshot(case)), unnumbered(v2) if 'number' not in json.dumps(
+            encode_v2(anonymous_case.export_snapshot(case))) else encode_v2(anonymous_case.export_snapshot(case)))
+        legacy = {**fixture('estate', 1), 'madhab': None, 'country': stored}
+        self.assertEqual(decode(1, legacy, 'id', 'time')['country'], stored)
+        self.assertEqual(encode_v2(legacy)['basis'], pin)
+        # A pin in a v1 snapshot's own basis key is still a pin, not its School.
+        self.assertEqual(decode(1, {**fixture('estate', 1), 'basis': pin}, 'id', 'time')['country'], stored)
+        for broken in ({'kind': 'country', 'preset_id': 'XA', 'preset_version': '2026-01-01'},
+                       {'kind': 'country', 'preset_id': 'xa', 'preset_version': 'x'}):
+            with self.assertRaises(SnapshotError) as raised:
+                decode(2, {**deepcopy(fixture('estate', 2)), 'basis': broken}, 'id', 'time')
+            self.assertEqual(raised.exception.code, 'invalid_basis')
+
+    def test_country_rows_across_writers_and_rollback(self):
+        from api.test_country_basis import fixture_loaded
+        fixture_loaded(self)
+        v2 = fixture('country', 2)
+        pin = {'preset_id': 'zz', 'preset_version': '2026-01-01'}
+        for writer in (2, 1):
+            with self.subTest(writer=writer), override_settings(SNAPSHOT_WRITE_VERSION=writer):
+                row, share, token, invite = self.readers(v2, 2)
+                listed = self.client.get('/api/v1/saved-cases/', secure=True).json()['cases']
+                summary = next(item for item in listed if item['id'] == row.pk)
+                self.assertEqual((summary['madhab'], summary['heir_count']), (None, 2))
+                opened = self.send('post', f'/api/v1/saved-cases/{row.pk}/open/', {})
+                self.assertEqual(opened.status_code, 200, opened.content)
+                case = opened.json()['case']
+                self.assertEqual((case['basis'], case['madhab']), ({**pin, 'kind': 'country'}, None))
+                self.assertEqual(self.client.get('/api/v1/case/', secure=True).json()['case']['country'], pin)
+                views = [self.send('post', '/api/v1/shares/view/', {'token': token}),
+                         self.send('post', f'/api/v1/received/{invite.pk}/view/', {}, self.reader)]
+                for response in views:
+                    self.assertEqual(response.status_code, 200)
+                    self.assertEqual(response.json()['case']['country'], pin)
+                    self.assertEqual(response.json()['preview']['presented']['basis']['kind'], 'country')
+                with patch('reports.views.render_pdf', return_value=b'%PDF-test') as render:
+                    for response in (self.send('post', '/api/v1/shares/report/', {'token': token}),
+                                     self.send('post', f'/api/v1/received/{invite.pk}/report/', {}, self.reader),
+                                     self.client.get(f'/api/v1/reports/draft/?case_id={case["id"]}', secure=True)):
+                        self.assertEqual(response.status_code, 200)
+                    self.assertEqual([call.args[0]['country'] for call in render.call_args_list], [pin] * 3)
+                before = (row.snapshot, row.schema_version, row.revision)
+                resaved = self.send('post', '/api/v1/saved-cases/', {'case_id': case['id']})
+                if writer == 1:
+                    self.assertEqual((resaved.status_code, resaved.json()['code']), (400, 'unsupported_content'))
+                else:
+                    self.assertEqual(resaved.status_code, 200)
+                    row.refresh_from_db()
+                    self.assertEqual(row.snapshot['basis'], {'kind': 'country', **pin})
+                    continue
+                row.refresh_from_db()
+                self.assertEqual((row.snapshot, row.schema_version, row.revision), before)
 
     def test_a_read_numbers_every_group_from_one_in_stored_order(self):
         names = ('died-before', 'later-deaths')

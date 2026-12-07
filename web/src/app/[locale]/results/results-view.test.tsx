@@ -498,3 +498,26 @@ test("a pinned preview whose law cannot cite a needed rule shows the uncited mes
   assert.equal(container.querySelectorAll("[data-country-law-link]").length, 1);
   assert.equal(container.querySelector("table"), null);
 });
+
+test("Full results offers Recalculate beside a refusal of a pinned version when a newer one exists", async () => {
+  const pinned = { kind: "country", preset_id: "zz", preset_version: "2026-01-01" };
+  const base = fixture.response as { basis: object };
+  caseBody = { ...fixture.case, madhab: null, basis: pinned };
+  previewBody = {
+    status: "unavailable", madhab: null, reason: "preset_unavailable", presented: null,
+    basis: { ...base.basis, madhab: null, country: { preset_id: "zz", preset_version: "2026-01-01" } },
+    country_update: {
+      pinned: { preset_id: "zz", preset_version: "2026-01-01", version_label: "January 1, 2026" },
+      newer: { preset_id: "zz", preset_version: "2026-06-01", version_label: "June 1, 2026" },
+    },
+  };
+  await act(async () => { root.render(<ResultsView messages={en} locale="en" />); });
+  await settle();
+  const offer = container.querySelector("[data-country-recalculate]");
+  assert.ok(offer, "the offer is shown beside the refusal");
+  assert.ok(offer.textContent!.includes("June 1, 2026") && offer.textContent!.includes("January 1, 2026"));
+  await act(async () => { container.querySelector<HTMLButtonElement>("[data-country-recalculate-button]")!.click(); });
+  await settle();
+  const patch = calls.find((c) => c.method === "PATCH");
+  assert.deepEqual(JSON.parse(patch?.body ?? "{}").basis, { kind: "country", preset_id: "zz", preset_version: "2026-06-01" });
+});

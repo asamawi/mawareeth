@@ -20,7 +20,7 @@ bdi { direction: ltr; } .proof { break-inside: avoid; }
 <h1>{% translate "Draft inheritance report" %}</h1>
 <p>{% translate "Generation date" %}: <bdi dir="ltr">{{ generated }}</bdi></p>
 <div class="notice"><p class="notice-disclaimer">{{ disclaimer }}</p><p>{{ supplied_facts }}</p></div>
-{% if country %}<p>{{ country.line }}{% if country.beta %} <strong class="beta">{{ country.beta_label }}</strong>{% endif %}</p>{% if country.beta %}<p>{{ country.beta }}</p>{% endif %}{% else %}<p>{% translate "School" %}: {{ school }}</p>{% endif %}
+{% if country %}<p>{{ country.line }}{% if country.beta %} <strong class="beta">{{ country.beta_label }}</strong>{% endif %}</p><p>{{ country.stamp }}</p>{% if country.beta %}<p>{{ country.beta }}</p>{% endif %}{% if country.newer %}<p>{{ country.newer }}</p>{% endif %}{% else %}<p>{% translate "School" %}: {{ school }}</p>{% endif %}
 {% if agreement %}<p>{{ agreement }}</p>{% endif %}
 <h2>{% translate "Deceased and estate" %}</h2>
 <p><bdi>{{ deceased }}</bdi>{% if with_amount %} · {% translate "Estate" %}: <bdi dir="ltr">{{ estate }}</bdi>{% endif %}</p>

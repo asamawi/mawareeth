@@ -21,19 +21,19 @@ const BETA = "Beta: this country preset has not yet been reviewed by a qualified
 const GAP = { key: null, kind: "gap", text: "Default School for gaps: Hanbali", context: null };
 
 /** The server's answer for the same family under the pinned Country version: one result, the Country line, the Beta notice. */
-function countryResponse() {
+function countryResponse(version = "2026-01-01", line = LINE) {
   const body = agreeResponse as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
   return {
     ...body,
     madhab: null,
     agreement: undefined,
-    basis: { ...body.basis, madhab: null, country: { preset_id: "zz", preset_version: "2026-01-01" } },
+    basis: { ...body.basis, madhab: null, country: { preset_id: "zz", preset_version: version } },
     presented: {
       ...body.presented,
       evidence: body.presented.evidence.map((estate: { heirs: object[] }) => ({ ...estate, heirs: estate.heirs.map((heir) => ({ ...heir, sources: [GAP] })) })),
-      basis: PIN,
+      basis: { ...PIN, preset_version: version },
       comparison_outcome: null,
-      school_line: { code: "country", text: LINE },
+      school_line: { code: "country", text: line },
       notices: [{ code: "disclaimer", text: "Mawareeth is a calculation aid, not a fatwa or legal advice." }, { code: "country_beta", text: BETA }],
     },
   };
@@ -116,6 +116,43 @@ for (const locale of ["en", "ar"] as const) {
       await dialog.getByRole("button", { name: /Zedland/ }).click();
       await expect(dialog.getByRole("alert").filter({ hasText: text.countryLawGone })).toBeVisible();
       await expect(dialog.getByRole("button", { name: /Zedland/ })).toHaveAttribute("aria-pressed", "false");
+    });
+
+    test("a newer version is offered and Recalculate sends the PATCH with it", async ({ page, api }) => {
+      const NEWER = "2026-06-01";
+      const NEWER_LINE = "Country law: Zedland, version of June 1, 2026";
+      const update = {
+        pinned: { preset_id: "zz", preset_version: "2026-01-01", version_label: "January 1, 2026" },
+        newer: { preset_id: "zz", preset_version: NEWER, version_label: "June 1, 2026" },
+      };
+      let pin: Record<string, string> = PIN;
+      api.set({
+        session: sessionAuthenticated,
+        getCase: (route) => json(200, { case: fullCase(agree.case, pin.preset_version === NEWER ? { revision: 2, basis: pin } : { basis: pin }) })(route),
+        getPreview: (route) => json(200, pin.preset_version === NEWER
+          ? { ...countryResponse(NEWER, NEWER_LINE), revision: 2, country_update: { pinned: update.newer, newer: null } }
+          : { ...countryResponse(), country_update: update })(route),
+        getPresets: json(200, { choices: [ZZ] }),
+        getNameSuggestion: json(200, { name: "Estate" }),
+        getInvites: json(200, { invites: [] }),
+        patchCase: (route) => {
+          const sent = JSON.parse(route.request().postData() ?? "{}") as { basis: Record<string, string>; expected_revision?: number };
+          // The case shown is at revision 1: a missing or stale revision is a conflict and changes nothing.
+          if (sent.expected_revision !== 1) return json(409, { detail: "stale", code: "case_revision_stale" })(route);
+          pin = sent.basis;
+          return json(200, { case: fullCase(agree.case, { revision: 2, basis: pin }) })(route);
+        },
+      });
+      await page.goto(`/${locale}/results/`);
+      const offer = page.locator("[data-country-recalculate]");
+      await expect(offer).toContainText("2026");
+      await offer.getByRole("button", { name: text.countryRecalculate, exact: true }).click();
+      expect(api.casePatches.map((patch) => JSON.parse(patch.body))).toEqual([{ basis: { ...PIN, preset_version: NEWER }, case_id: agree.case.id, expected_revision: 1 }]);
+      // The reloaded results are under the newer version: its Country line and the shares are on the page.
+      await expect(page.locator("[data-country-recalculate]")).toHaveCount(0);
+      await expect(page.getByText(NEWER_LINE)).toBeVisible();
+      await expect(page.getByText(LINE)).toHaveCount(0);
+      await expect(page.getByRole("region", { name: messages[locale].results.table.caption })).toBeVisible();
     });
 
     test("an empty registry says no country law is available", async ({ page, api }) => {

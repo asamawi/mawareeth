@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 
-import { fetchCountryChoices, type Basis, type CountryChoice } from "@/api/case";
+import { fetchCountryChoices, type Basis, type CountryChoice, type CountryUpdate } from "@/api/case";
 import type { Messages } from "@/i18n/messages";
 import { directionOf } from "@/i18n/messages";
 
@@ -58,6 +58,72 @@ function useChooseThenClose(held: Basis, failed: BasisFailure, onChoose: (basis:
 const textButton =
   "inline-flex min-h-11 min-w-11 items-center text-start text-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
+/** A country's name in the page's Locale (the id's region), else the id: the server sends dates only. */
+export function countryName(locale: string, presetId: string): string {
+  try {
+    return new Intl.DisplayNames([locale], { type: "region" }).of(presetId.toUpperCase()) ?? presetId.toUpperCase();
+  } catch {
+    return presetId.toUpperCase();
+  }
+}
+
+const isolate = (value: string) => `⁨${value}⁩`;
+
+/** Fills `{name}` holes with bidi-isolated values. */
+export function fill(template: string, values: Record<string, string>): string {
+  return template.replace(/\{(\w+)\}/g, (hole, name: string) => (name in values ? isolate(values[name]) : hole));
+}
+
+/** The text of a refused or failed Basis change. */
+export function basisFailureText(messages: Messages["interview"], failed: BasisFailure): string | null {
+  return failed === "throttled" ? messages.throttled : failed === "unavailable" ? messages.countryLawGone : failed ? messages.failed : null;
+}
+
+/**
+ * The owner's offer when a newer version of the pinned Country law exists. Declining is doing nothing: there is no
+ * dismiss. Accepting asks for the one Basis change to the newer version; a refusal leaves the pin and says so.
+ */
+export function CountryRecalculate({
+  messages,
+  locale,
+  update,
+  saving,
+  failed,
+  onRecalculate,
+}: {
+  messages: Messages["interview"];
+  locale: string;
+  update: CountryUpdate;
+  saving: boolean;
+  failed: BasisFailure;
+  onRecalculate: (basis: Basis) => void;
+}) {
+  const { pinned, newer } = update;
+  if (!newer) return null;
+  const failure = basisFailureText(messages, failed);
+  return (
+    <div data-country-recalculate className="flex flex-col gap-2 rounded-[6px] border border-current/60 p-3">
+      <p className="m-0">
+        {fill(messages.countryRecalcNotice, { country: countryName(locale, pinned.preset_id), newer: newer.version_label, pinned: pinned.version_label })}
+      </p>
+      <div>
+        <button
+          type="button"
+          data-country-recalculate-button
+          className={buttonClass}
+          aria-disabled={saving}
+          onClick={() => {
+            if (!saving) onRecalculate({ kind: "country", preset_id: newer.preset_id, preset_version: newer.preset_version });
+          }}
+        >
+          {messages.countryRecalculate}
+        </button>
+      </div>
+      {failure && <p role="alert" className="m-0">{failure}</p>}
+    </div>
+  );
+}
+
 /** The quiet "Calculate under a country's law" action. It opens the Country list and holds no state of its own. */
 export function CountryLawLink({
   messages,
@@ -112,8 +178,7 @@ export function CountryLawList({
   }, [attempt, locale]);
   const current: Loaded = loaded && loaded.attempt === attempt ? loaded.value : { kind: "loading" };
   const choices = current.kind === "choices" ? current.choices : [];
-  const failure =
-    failed === "throttled" ? messages.throttled : failed === "unavailable" ? messages.countryLawGone : failed ? messages.failed : null;
+  const failure = basisFailureText(messages, failed);
 
   return (
     <div data-country-law-list className="flex flex-col gap-3">

@@ -54,6 +54,8 @@ export type TermKey =
   | "basis.compare"
   | "basis.country"
   | "basis.country_line"
+  | "basis.country_newer"
+  | "basis.country_stamp"
   | "basis.school"
   | "citation.gap_provision"
   | "citation.gap_school"
@@ -197,6 +199,8 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "basis.compare": "مقارنة المذاهب السنية الأربعة",
     "basis.country": "قانون البلد",
     "basis.country_line": "قانون البلد: {country}، إصدار {date}",
+    "basis.country_newer": "توجد نسخة أحدث: {date}. تستخدم هذه المسودة النسخة المعروضة أعلاه.",
+    "basis.country_stamp": "الإصدار: {preset_id} {preset_version}",
     "basis.school": "مذهب واحد",
     "citation.gap_provision": "{statute}، المادة {article} تحيل ما لم تتناوله إلى المذهب الافتراضي، ولا تحدد هي نفسها هذا النصيب.",
     "citation.gap_school": "المذهب الافتراضي للمسائل غير المنصوص عليها: {school}",
@@ -339,6 +343,8 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "basis.compare": "Compare the four Sunni schools",
     "basis.country": "Country law",
     "basis.country_line": "Country law: {country}, version of {date}",
+    "basis.country_newer": "A newer version exists: {date}. This draft uses the version shown above.",
+    "basis.country_stamp": "Version: {preset_id} {preset_version}",
     "basis.school": "One school",
     "citation.gap_provision": "{statute}, art. {article} refers matters it does not address to the default School. It does not itself set this share.",
     "citation.gap_school": "Default School for gaps: {school}",
@@ -481,6 +487,8 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "basis.compare": "Comparer les quatre écoles sunnites",
     "basis.country": "Droit du pays",
     "basis.country_line": "Droit du pays : {country}, version du {date}",
+    "basis.country_newer": "Une version plus récente existe : {date}. Ce brouillon utilise la version indiquée ci-dessus.",
+    "basis.country_stamp": "Version : {preset_id} {preset_version}",
     "basis.school": "Une seule école",
     "citation.gap_provision": "{statute}, art. {article} renvoie les questions qu'elle ne traite pas à l'école par défaut. Elle ne fixe pas elle-même cette part.",
     "citation.gap_school": "École par défaut pour les lacunes : {school}",
@@ -625,6 +633,8 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "basis.compare": {},
   "basis.country": {},
   "basis.country_line": { "country": "code", "date": "code" },
+  "basis.country_newer": { "date": "code" },
+  "basis.country_stamp": { "preset_id": "code", "preset_version": "code" },
   "basis.school": {},
   "citation.gap_provision": { "article": "code", "statute": "code" },
   "citation.gap_school": { "school": "code" },

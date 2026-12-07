@@ -239,7 +239,8 @@ class CountryPreviewTests(CountryBase):
         self.assertEqual(response.json(), {'status': 'unavailable', 'reason': 'citation_missing'})
         self.assertEqual(self.live(), before)
 
-    def test_a_pinned_case_is_not_saved_or_autosaved(self):
+    @override_settings(SNAPSHOT_WRITE_VERSION=1)
+    def test_a_pinned_case_is_not_saved_or_autosaved_under_writer_1(self):
         from django.contrib.auth import get_user_model
         from api.models import SavedCase
         user = get_user_model().objects.create_user('owner', password='pw-for-test-only')
@@ -252,6 +253,7 @@ class CountryPreviewTests(CountryBase):
         self.assertEqual(SavedCase.objects.count(), 0)
         self.assertEqual(self.live()['country']['preset_id'], 'zz')
 
+    @override_settings(SNAPSHOT_WRITE_VERSION=2)
     def test_a_linked_case_pinned_later_is_not_autosaved(self):
         from django.contrib.auth import get_user_model
         from api.models import SavedCase
@@ -265,8 +267,8 @@ class CountryPreviewTests(CountryBase):
         self.assertEqual(self.basis(case, PIN).status_code, 200)
         live = self.live()
         response = self.send('post', SAVED_URL + 'autosave/', {'case_id': live['id'], 'case_revision': live['revision']})
-        self.assertEqual(response.status_code, 400, response.content)
-        self.assertEqual(response.json()['code'], 'unsupported_content')
+        self.assertEqual(response.status_code, 409, response.content)
+        self.assertEqual(response.json()['code'], 'pin_changed')
         row.refresh_from_db()
         self.assertEqual((row.snapshot, row.revision), before)
 
@@ -275,3 +277,183 @@ class CountryPreviewTests(CountryBase):
         self.deceased(case)
         self.basis(case, PIN)
         self.assertEqual(anonymous_case.case_school(self.live()), 'hanbali')
+
+
+def registry_with_versions(test, versions=('2026-01-01', '2026-06-01')):
+    """Make the default registry hold the fixture under each of `versions` (a temp copy; no merged file changes)."""
+    import tempfile
+    from pathlib import Path
+    from django.conf import settings
+    source = (Path(settings.BASE_DIR) / 'presets' / 'testing' / 'zz' / '2026-01-01.toml').read_text(encoding='utf-8')
+    directory = tempfile.TemporaryDirectory()
+    test.addCleanup(directory.cleanup)
+    folder = Path(directory.name) / 'testing' / 'zz'
+    folder.mkdir(parents=True)
+    for version in versions:
+        (folder / f'{version}.toml').write_text(source.replace('version = "2026-01-01"', f'version = "{version}"'),
+                                                encoding='utf-8')
+    built = registry.Registry(Path(directory.name) / 'none', testing_root=Path(directory.name) / 'testing',
+                              allow_unchecked=True)
+    patcher = patch('presets.registry.default_registry', return_value=built)
+    patcher.start()
+    test.addCleanup(patcher.stop)
+
+
+@override_settings(SNAPSHOT_WRITE_VERSION=2)
+class PinnedSavedCaseTests(CountryBase):
+    def setUp(self):
+        super().setUp()
+        from django.contrib.auth import get_user_model
+        self.owner = get_user_model().objects.create_user('pin-owner', password='pw-for-test-only')
+        self.client.force_login(self.owner)
+
+    def save(self, case, **extra):
+        return self.send('post', SAVED_URL, {'case_id': case['id'], **extra})
+
+    def pinned_row(self):
+        from api.models import SavedCase
+        case = self.family()
+        self.assertEqual(self.basis(case, PIN).status_code, 200)
+        self.assertEqual(self.save(case, name='Pinned').status_code, 201)
+        return case, SavedCase.objects.get()
+
+    def test_a_pin_is_saved_in_schema_2_as_a_country_basis(self):
+        case, row = self.pinned_row()
+        self.assertEqual(row.schema_version, 2)
+        self.assertEqual(row.snapshot['basis'], PIN)
+        self.assertEqual(set(row.snapshot), {'deceased', 'family', 'basis'})
+
+    @override_settings(SNAPSHOT_WRITE_VERSION=1)
+    def test_writer_1_refuses_and_writes_nothing(self):
+        from api.models import SavedCase
+        case = self.family()
+        self.assertEqual(self.basis(case, PIN).status_code, 200)
+        response = self.save(case)
+        self.assertEqual((response.status_code, response.json()['code']), (400, 'unsupported_content'))
+        self.assertEqual(SavedCase.objects.count(), 0)
+
+    def test_reopening_restores_the_pin(self):
+        case, row = self.pinned_row()
+        self.send('post', CASE_URL, {'replace': True, 'case_id': case['id']})
+        opened = self.send('post', f'{SAVED_URL}{row.pk}/open/', {})
+        self.assertEqual(opened.status_code, 200, opened.content)
+        self.assertEqual(opened.json()['case']['basis'], PIN)
+        self.assertEqual(self.live()['country'], {'preset_id': 'zz', 'preset_version': '2026-01-01'})
+        body = self.preview(opened.json()['case']).json()
+        self.assertEqual(body['status'], 'available')
+
+    def test_the_list_carries_the_pin_and_null_for_a_school_row(self):
+        school = self.family()
+        self.assertEqual(self.send('patch', CASE_URL, {'case_id': school['id'], 'basis': {'kind': 'school', 'school': 'hanafi'}}).status_code, 200)
+        self.assertEqual(self.save(school, name='School').status_code, 201)
+        self.assertEqual(self.send('post', CASE_URL, {'replace': True, 'case_id': school['id']}).status_code, 201)
+        pinned = self.family()
+        self.assertEqual(self.basis(pinned, PIN).status_code, 200)
+        self.assertEqual(self.save(pinned, name='Pinned').status_code, 201)
+        listed = self.client.get(SAVED_URL, secure=True, headers={'Accept-Language': 'en'}).json()['cases']
+        by_name = {item['name']: item for item in listed}
+        self.assertEqual(by_name['Pinned']['country'], {'preset_id': 'zz', 'preset_version': '2026-01-01', 'version_label': 'January 1, 2026'})
+        self.assertIsNone(by_name['School']['country'])
+        self.assertEqual(by_name['School']['madhab'], 'hanafi')
+
+    def test_no_newer_version_means_no_offer(self):
+        case = self.family()
+        self.basis(case, PIN)
+        update = self.preview(case, headers={'Accept-Language': 'en'}).json()['country_update']
+        self.assertIsNone(update['newer'])
+        self.assertEqual(update['pinned'], {'preset_id': 'zz', 'preset_version': '2026-01-01',
+                                            'version_label': 'January 1, 2026'})
+
+    def test_a_school_case_has_no_country_update(self):
+        case = self.family()
+        self.assertNotIn('country_update', self.preview(case).json())
+
+    def test_a_newer_eligible_version_is_offered_but_never_used(self):
+        registry_with_versions(self)
+        case = self.family()
+        self.basis(case, PIN)
+        body = self.preview(case, headers={'Accept-Language': 'en'}).json()
+        self.assertEqual(body['country_update']['newer']['preset_version'], '2026-06-01')
+        self.assertEqual(body['presented']['basis']['preset_version'], '2026-01-01')
+        self.assertEqual(self.live()['country']['preset_version'], '2026-01-01')
+
+    def test_a_future_dated_version_never_counts(self):
+        registry_with_versions(self, ('2026-01-01', '2099-01-01'))
+        case = self.family()
+        self.basis(case, PIN)
+        self.assertIsNone(self.preview(case).json()['country_update']['newer'])
+
+    def test_registry_newer_ignores_ineligible_and_older(self):
+        registry_with_versions(self)
+        self.assertEqual(registry.newer('zz', '2026-01-01').version, '2026-06-01')
+        self.assertIsNone(registry.newer('zz', '2026-06-01'))
+        self.assertIsNone(registry.newer('qq', '2026-01-01'))
+
+    def test_recalculate_then_autosave_waits_for_an_explicit_save(self):
+        registry_with_versions(self)
+        case, row = self.pinned_row()
+        revision = self.live()['revision']
+        newer = {**PIN, 'preset_version': '2026-06-01'}
+        response = self.basis(case, newer)
+        self.assertEqual(response.status_code, 200, response.content)
+        live = self.live()
+        self.assertEqual(live['revision'], revision + 1)
+        self.assertEqual(self.preview(case).json()['presented']['basis']['preset_version'], '2026-06-01')
+        row.refresh_from_db()
+        before = (row.snapshot, row.revision)
+        self.assertEqual(before[0]['basis'], PIN)
+        autosave = self.send('post', SAVED_URL + 'autosave/', {'case_id': live['id'], 'case_revision': live['revision']})
+        self.assertEqual((autosave.status_code, autosave.json()['code']), (409, 'pin_changed'))
+        row.refresh_from_db()
+        self.assertEqual((row.snapshot, row.revision), before)
+        saved = self.save(case)
+        self.assertEqual(saved.status_code, 200, saved.content)
+        row.refresh_from_db()
+        self.assertEqual(row.snapshot['basis'], newer)
+        self.assertEqual(row.revision, before[1] + 1)
+        live = self.live()
+        again = self.send('post', SAVED_URL + 'autosave/', {'case_id': live['id'], 'case_revision': live['revision']})
+        self.assertEqual(again.status_code, 200, again.content)
+
+    def test_autosave_without_a_pin_change_still_works(self):
+        case, row = self.pinned_row()
+        self.assertEqual(self.heir(case, 'mother').status_code, 201)
+        live = self.live()
+        response = self.send('post', SAVED_URL + 'autosave/', {'case_id': live['id'], 'case_revision': live['revision']})
+        self.assertEqual(response.status_code, 200, response.content)
+
+    def test_an_unavailable_pin_opens_and_substitutes_nothing(self):
+        case, row = self.pinned_row()
+        self.send('post', CASE_URL, {'replace': True, 'case_id': case['id']})
+        with override_settings(PRESETS_ALLOW_UNCHECKED=False):
+            registry._build.cache_clear()
+            opened = self.send('post', f'{SAVED_URL}{row.pk}/open/', {})
+            self.assertEqual(opened.status_code, 200, opened.content)
+            body = self.preview(opened.json()['case']).json()
+        self.assertEqual((body['status'], body['reason'], body['presented']), ('unavailable', 'preset_unavailable', None))
+        self.assertEqual(body['country_update']['pinned']['preset_version'], '2026-01-01')
+        self.assertIsNone(body['country_update']['newer'])
+        self.assertEqual(self.live()['country']['preset_version'], '2026-01-01')
+
+    def test_shared_view_and_pdf_carry_the_pin_and_the_newer_version(self):
+        from api import sharing
+        from api.models import ShareLink
+        from reports.report import render_html
+        registry_with_versions(self)
+        case, row = self.pinned_row()
+        share, token = sharing.issue(row, ShareLink.PUBLIC, self.owner)
+        view = self.send('post', '/api/v1/shares/view/', {'token': token})
+        self.assertEqual(view.status_code, 200, view.content)
+        body = view.json()['preview']
+        self.assertEqual(body['country_update']['newer']['preset_version'], '2026-06-01')
+        self.assertEqual(view.json()['case']['country']['preset_version'], '2026-01-01')
+        row.refresh_from_db()
+        self.assertEqual(row.snapshot['basis'], PIN)
+        with patch('reports.views.render_pdf', side_effect=lambda c, b: render_html(c, b).encode()) as render:
+            response = self.client.post('/api/v1/shares/report/', {'token': token}, format='json', secure=True,
+                                        headers={**self.csrf(self.client), 'Accept-Language': 'en'})
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        self.assertIn('Version: zz 2026-01-01', html)
+        self.assertIn('A newer version exists:', html)
+        self.assertEqual(render.call_count, 1)

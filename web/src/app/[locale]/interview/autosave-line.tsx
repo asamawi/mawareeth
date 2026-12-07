@@ -178,6 +178,7 @@ export function AutosaveLine({ locale, messages, text, caseId, getWorking, onRep
     : shown === "needs-school" || schoolNote ? text.saveNeedsSchool
     : shown === "failed" || shown === "signed-out" ? text.saveError
     : shown === "unavailable" ? messages.autosaveUnavailable
+    : shown === "pin-changed" ? messages.autosavePinChanged
     : shown === "conflict" ? text.saveConflict
     : shown === "unsaved" ? messages.unsavedNotice
     : "";
@@ -186,7 +187,7 @@ export function AutosaveLine({ locale, messages, text, caseId, getWorking, onRep
     <div className="flex flex-col gap-3" dir={directionOf(locale)} data-autosave-state={shown}>
       <div className="flex flex-wrap items-center gap-3">
         <p role="status" aria-live="polite" className="text-sm" {...(shown === "unsaved" ? { "data-unsaved-notice": "" } : {})}>{line}</p>
-        {(shown === "unsaved" || shown === "unavailable") && (
+        {(shown === "unsaved" || shown === "unavailable" || shown === "pin-changed") && (
           <Link href={results} prefetch={false} className="inline-flex min-h-11 items-center underline">{messages.unsavedLink}</Link>
         )}
         {shown === "failed" && <button type="button" className={buttonClass} onClick={() => void autosave.retry()}>{text.saveRetry}</button>}

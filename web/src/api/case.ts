@@ -1103,7 +1103,15 @@ export type SunniId = (typeof SUNNI_IDS)[number];
 /** One school's answer inside a `choose_school` body. */
 export type SchoolPreview = Extract<Preview, { status: "available" | "unavailable" }>;
 
-export type Preview =
+/** One Country version as the server names it for a reader: the id and ISO date, and the date in the page's Locale. */
+export type CountryVersion = { preset_id: string; preset_version: string; version_label: string };
+/** Beside a pinned case's preview: the pinned version and the newer current version of the same preset, if any. Registry state of the day, never stored. */
+export type CountryUpdate = { pinned: CountryVersion; newer: CountryVersion | null };
+
+/** A preview body, with the `country_update` a pinned case carries (absent for compare and a School). */
+export type Preview = PreviewBody & { country_update?: CountryUpdate };
+
+type PreviewBody =
   | { status: "not_ready" }
   /** `reason` is any code the server sends; one with no sentence shows the generic text only. `madhab` is null when no school was chosen and every school refuses alike. */
   | { status: "unavailable"; madhab: MadhabId | null; reason: string; basis: PreviewBasis; presented: PresentedResult }
@@ -1242,6 +1250,36 @@ export function parseServedPreview(body: unknown): Preview | null {
 /** Strict: anything that is not exactly the documented shape is rejected, never repaired. */
 export function parsePreview(body: unknown): Preview | null {
   if (typeof body !== "object" || body === null) return null;
+  if (!Object.hasOwn(body, "country_update")) return parsePreviewBody(body);
+  const { country_update: update, ...rest } = body as Record<string, unknown>;
+  const parsed = parseCountryUpdate(update);
+  const result = parsed ? parsePreviewBody(rest) : null;
+  return result && parsed ? { ...result, country_update: parsed } : null;
+}
+
+function parseCountryVersion(value: unknown): CountryVersion | null {
+  if (typeof value !== "object" || value === null || !hasExactKeys(value, ["preset_id", "preset_version", "version_label"])) return null;
+  const { preset_id, preset_version, version_label } = value as Record<string, unknown>;
+  if (typeof version_label !== "string" || version_label === "") return null;
+  try {
+    parseBasisContract({ kind: "country", preset_id, preset_version });
+  } catch {
+    return null;
+  }
+  return { preset_id: preset_id as string, preset_version: preset_version as string, version_label };
+}
+
+function parseCountryUpdate(value: unknown): CountryUpdate | null {
+  if (typeof value !== "object" || value === null || !hasExactKeys(value, ["pinned", "newer"])) return null;
+  const { pinned, newer } = value as Record<string, unknown>;
+  const parsedPinned = parseCountryVersion(pinned);
+  const parsedNewer = newer === null ? null : parseCountryVersion(newer);
+  if (!parsedPinned || (newer !== null && !parsedNewer)) return null;
+  return { pinned: parsedPinned, newer: parsedNewer };
+}
+
+function parsePreviewBody(body: unknown): PreviewBody | null {
+  if (typeof body !== "object" || body === null) return null;
   const value = body as Record<string, unknown>;
   if (value.status === "not_ready") return { status: "not_ready" };
   if (value.status === "choose_school") return parseChoice(value);
@@ -1287,7 +1325,7 @@ export function parsePreview(body: unknown): Preview | null {
 }
 
 /** A `choose_school` body: the rules behind the difference; each school's numbers are in `presented.comparison`. */
-function parseChoice(value: Record<string, unknown>): Preview | null {
+function parseChoice(value: Record<string, unknown>): PreviewBody | null {
   if (!hasExactKeys(value, ["status", "basis", "rules", "presented"])) return null;
   const presented = parsePresented(value, "choose_school");
   if (!presented) return null;

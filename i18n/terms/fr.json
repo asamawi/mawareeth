@@ -30,6 +30,21 @@
       "review": "pending",
       "text": "Bêta"
     },
+    "basis.country_stamp": {
+      "placeholders": {
+        "preset_id": "code",
+        "preset_version": "code"
+      },
+      "review": "pending",
+      "text": "Version : {preset_id} {preset_version}"
+    },
+    "basis.country_newer": {
+      "placeholders": {
+        "date": "code"
+      },
+      "review": "pending",
+      "text": "Une version plus récente existe : {date}. Ce brouillon utilise la version indiquée ci-dessus."
+    },
     "citation.gap_provision": {
       "placeholders": {
         "statute": "code",

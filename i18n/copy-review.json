@@ -1434,6 +1434,46 @@
       }
     },
     {
+      "key": "catalog:basis.country_stamp",
+      "consumer": "Version stamp line in the draft PDF header of a Country result",
+      "backlog": [
+        "deferred-work.md: Story 14.6 — Native review of the pinned-version PDF lines and the recalculation copy"
+      ],
+      "topics": [
+        "beta-law"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "catalog:basis.country_newer",
+      "consumer": "Newer-version line in the draft PDF header of a Country result",
+      "backlog": [
+        "deferred-work.md: Story 14.6 — Native review of the pinned-version PDF lines and the recalculation copy"
+      ],
+      "topics": [
+        "beta-law"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
       "key": "messages:footer.note",
       "consumer": "Disclaimer in the site footer",
       "backlog": [

@@ -92,6 +92,19 @@ test("list handles own summaries, empty, malformed and forbidden responses", asy
     globalThis.fetch = async () => Response.json({ cases });
     assert.deepEqual(await listSavedCases(signal()), cases);
   }
+  let sentLanguage: string | null = null;
+  globalThis.fetch = async (_input, init) => { sentLanguage = new Headers(init?.headers).get("Accept-Language"); return Response.json({ cases: [] }); };
+  await listSavedCases(signal(), "fr");
+  assert.equal(sentLanguage, "fr");
+  const pinned = { ...row, madhab: null, country: { preset_id: "zz", preset_version: "2026-01-01", version_label: "January 1, 2026" } };
+  for (const cases of [[pinned], [{ ...row, country: null }]]) {
+    globalThis.fetch = async () => Response.json({ cases });
+    assert.deepEqual(await listSavedCases(signal()), cases);
+  }
+  for (const country of [{ preset_id: "zz" }, { ...pinned.country, extra: "x" }, { ...pinned.country, version_label: 3 }, "zz"]) {
+    globalThis.fetch = async () => Response.json({ cases: [{ ...pinned, country }] });
+    await assert.rejects(listSavedCases(signal()));
+  }
   globalThis.fetch = async () => Response.json({ cases: [{}] });
   await assert.rejects(listSavedCases(signal()));
   globalThis.fetch = async () => new Response("", { status: 403 });
@@ -294,4 +307,9 @@ test("delete failures and bad ids give null without retrying", async () => {
   globalThis.fetch = async () => { throw new Error("offline"); };
   assert.equal(await deleteSavedCase(signal(), 7, options), null);
   assert.equal(await deleteSavedCase(signal(), 0, options), null);
+});
+
+test("autosave maps a pin_changed refusal to its own result", async () => {
+  globalThis.fetch = async () => Response.json({ code: "pin_changed" }, { status: 409 });
+  assert.deepEqual(await autosaveCase(signal(), "live", 8, options), { kind: "pinChanged" });
 });

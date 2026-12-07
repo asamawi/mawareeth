@@ -362,3 +362,62 @@ test("the mounted Interview preview shows and announces the uncited message for 
     assert.ok(r.node.querySelector("[data-country-law-link]"));
   } finally { await r.done(); }
 });
+
+// ---- Recalculate ----
+
+const UPDATE = {
+  pinned: { preset_id: "zz", preset_version: "2026-01-01", version_label: "January 1, 2026" },
+  newer: { preset_id: "zz", preset_version: "2026-06-01", version_label: "June 1, 2026" },
+};
+
+test("the offer names both dates and Recalculate asks for the newer version only", async () => {
+  const { CountryRecalculate } = await import("./country-law.tsx");
+  const chosen: Basis[] = [];
+  const r = await mount(<CountryRecalculate messages={en} locale="en" update={UPDATE} saving={false} failed={null} onRecalculate={(b) => chosen.push(b)} />);
+  try {
+    const text = r.node.textContent ?? "";
+    assert.ok(text.includes("June 1, 2026") && text.includes("January 1, 2026") && text.includes("Recalculate?"), text);
+    assert.equal(r.node.querySelectorAll("button").length, 1, "no dismiss");
+    await act(async () => { (r.node.querySelector("[data-country-recalculate-button]") as HTMLElement).click(); });
+    assert.deepEqual(chosen, [{ kind: "country", preset_id: "zz", preset_version: "2026-06-01" }]);
+  } finally { await r.done(); }
+});
+
+test("a failed Recalculate says so in an alert and offers nothing else; no newer version shows no offer", async () => {
+  const { CountryRecalculate } = await import("./country-law.tsx");
+  const r = await mount(<CountryRecalculate messages={en} locale="en" update={UPDATE} saving={false} failed="unavailable" onRecalculate={() => {}} />);
+  try { assert.equal(r.node.querySelector("[role=alert]")?.textContent, en.countryLawGone); } finally { await r.done(); }
+  const none = await mount(<CountryRecalculate messages={en} locale="en" update={{ ...UPDATE, newer: null }} saving={false} failed={null} onRecalculate={() => {}} />);
+  try { assert.equal(none.node.querySelector("[data-country-recalculate]"), null); } finally { await none.done(); }
+});
+
+test("Share preview offers Recalculate for an available pinned answer with a newer version", async () => {
+  stubChoices(() => Response.json({ choices: [ZZ] }));
+  const base = available();
+  const preview: Available = { ...base, country_update: UPDATE };
+  const chosen: Basis[] = [];
+  const r = await mount(<SharePreviewBody {...view({ kind: "available", preview, labels: labelsOf(preview) }, { basis: PIN })} messages={en} locale="en" onChooseBasis={(b) => chosen.push(b)} />);
+  try {
+    await act(async () => { (r.node.querySelector("[data-country-recalculate-button]") as HTMLElement).click(); });
+    assert.equal(chosen[0]?.kind === "country" && chosen[0].preset_version, "2026-06-01");
+  } finally { await r.done(); }
+  const quiet = await mount(<SharePreviewBody {...view({ kind: "available", preview: base, labels: labelsOf(base) })} messages={en} locale="en" onChooseBasis={() => {}} />);
+  try { assert.equal(quiet.node.querySelector("[data-country-recalculate]"), null); } finally { await quiet.done(); }
+});
+
+test("Share preview offers Recalculate beside a refusal of the pinned version, and not for a refusal with no newer one", async () => {
+  stubChoices(() => Response.json({ choices: [ZZ] }));
+  const { refusedContent } = await import("./share-preview.tsx");
+  const chosen: Basis[] = [];
+  for (const reason of ["preset_unavailable", "citation_missing", "distant_kin_unsupported"]) {
+    const content = refusedContent({ reason, presented: null, country_update: UPDATE }, en.previewReasons, en.countryLawGone, en.countryLawUncited);
+    const r = await mount(<SharePreviewBody {...view(content, { basis: PIN, state: "refused" })} messages={en} locale="en" onChooseBasis={(b) => chosen.push(b)} />);
+    try {
+      await act(async () => { (r.node.querySelector("[data-country-recalculate-button]") as HTMLElement).click(); });
+    } finally { await r.done(); }
+  }
+  assert.deepEqual(chosen.map((b) => b.kind === "country" && b.preset_version), ["2026-06-01", "2026-06-01", "2026-06-01"]);
+  const none = refusedContent({ reason: "preset_unavailable", presented: null, country_update: { ...UPDATE, newer: null } }, en.previewReasons, en.countryLawGone, en.countryLawUncited);
+  const r = await mount(<SharePreviewBody {...view(none, { basis: PIN })} messages={en} locale="en" onChooseBasis={() => {}} />);
+  try { assert.equal(r.node.querySelector("[data-country-recalculate]"), null); } finally { await r.done(); }
+});

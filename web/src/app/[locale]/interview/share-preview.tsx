@@ -4,7 +4,7 @@ import type { PresentedResult } from "@/contracts/presented";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 
-import { caseBasis, fetchPreview, type Basis, type Case, type Preview, type PreviewResult, type SunniId } from "@/api/case";
+import { caseBasis, fetchPreview, type Basis, type Case, type CountryUpdate, type Preview, type PreviewResult, type SunniId } from "@/api/case";
 import type { Messages } from "@/i18n/messages";
 import type { AnnounceKind } from "@/interview/announce";
 import { noticeText } from "@/interview/notices";
@@ -24,7 +24,7 @@ import {
 import { primaryButton } from "../ui";
 import { buttonClass } from "./form-bits";
 import { useOnline } from "./online";
-import { CountryLawHost, CountryLawLink, CountryLawList, heldBasis, useSheetCountryChoice, type BasisFailure } from "./country-law";
+import { CountryLawHost, CountryLawLink, CountryRecalculate, CountryLawList, heldBasis, useSheetCountryChoice, type BasisFailure } from "./country-law";
 import { RelationshipText } from "./relationship-text";
 import { SchoolChoice } from "./school-choice";
 
@@ -40,7 +40,7 @@ export type PreviewContent =
   | { kind: "none" }
   | { kind: "available"; preview: Available; labels: Record<string, string> }
   | { kind: "choose"; preview: Extract<Preview, { status: "choose_school" }>; labels: Record<string, string> }
-  | { kind: "refused"; reason: string | null; refusals?: string[] }
+  | { kind: "refused"; reason: string | null; refusals?: string[]; update?: CountryUpdate }
   | { kind: "error"; text: string; retry: boolean };
 
 /** Everything `SharePreviewBody` needs from the lifecycle; 11.3 renders `<SharePreviewBody {...view} />`. */
@@ -68,20 +68,22 @@ export type SharePreviewView = {
  * fallback when the answer carries none. A code with no sentence shows the generic text alone.
  */
 export function refusedContent(
-  preview: { reason: string; presented?: { refusals: { text: string }[] } | null },
+  preview: { reason: string; presented?: { refusals: { text: string }[] } | null; country_update?: CountryUpdate },
   reasons: Messages["interview"]["previewReasons"],
   gone?: string,
   uncited?: string,
 ): Extract<PreviewContent, { kind: "refused" }> {
   // A pinned Country version the server no longer resolves: no numbers, and the way to choose again stays.
-  if (preview.reason === "preset_unavailable" && gone) return { kind: "refused", reason: gone };
+  const update = preview.country_update ? { update: preview.country_update } : {};
+  if (preview.reason === "preset_unavailable" && gone) return { kind: "refused", reason: gone, ...update };
   // A Country law that cannot cite a rule the family needs: no numbers, and the Country link stays.
-  if (preview.reason === "citation_missing" && uncited) return { kind: "refused", reason: uncited };
+  if (preview.reason === "citation_missing" && uncited) return { kind: "refused", reason: uncited, ...update };
   const refusals = [...new Set((preview.presented?.refusals ?? []).map((refusal) => refusal.text))];
   return {
     kind: "refused",
     reason: (reasons as Record<string, string | undefined>)[preview.reason] ?? null,
     ...(refusals.length > 0 ? { refusals } : {}),
+    ...update,
   };
 }
 
@@ -374,6 +376,9 @@ export function SharePreviewBody({
   const beta = presented?.notices.some((notice) => notice.code === "locale_beta") ? noticeText(presented, "locale_beta", locale) : null;
   // A Country result's Beta notice and badge are shown together, and neither can be dismissed.
   const countryBeta = presented?.notices.some((notice) => notice.code === "country_beta") ? noticeText(presented, "country_beta", locale) : null;
+  // The offer shows beside an available result and beside any refusal of a pinned version, never otherwise.
+  const offerSource = content.kind === "available" ? content.preview.country_update : content.kind === "refused" ? content.update : undefined;
+  const offer = offerSource?.newer ? offerSource : null;
   const box = "rounded-[6px] border border-current/60 p-3";
   const offerCountryLaw = content.kind !== "waiting" && content.kind !== "none";
   return (
@@ -405,6 +410,9 @@ export function SharePreviewBody({
         </p>
       )}
       {beta && <p data-notice="locale_beta" className={box}>{beta}</p>}
+      {offer && onChooseBasis && (
+        <CountryRecalculate messages={messages} locale={locale} update={offer} saving={saving} failed={failed} onRecalculate={onChooseBasis} />
+      )}
       {offerCountryLaw && (onOpenCountryLaw
         ? <CountryLawLink messages={messages} onOpen={onOpenCountryLaw} />
         : onChooseBasis && <CountryLawHost messages={messages} locale={locale} basis={basis} saving={saving} failed={failed} onChooseBasis={onChooseBasis} />)}
@@ -858,6 +866,7 @@ export function SharePreviewSummary({
                   saving={saving}
                   failed={failed}
                   onChooseSchool={onChooseSchool}
+                  onChooseBasis={onChooseBasis}
                   onOpenCountryLaw={() => setMode("countries")}
                 />
               )}

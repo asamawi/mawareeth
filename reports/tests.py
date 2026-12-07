@@ -459,8 +459,12 @@ class CountryReportTests(SimpleTestCase):
                 context = build_context(case, body)
                 line = presented['school_line']['text']
                 beta = next(n['text'] for n in presented['notices'] if n['code'] == 'country_beta')
-                self.assertEqual(context['country'], {'line': line, 'beta': beta, 'beta_label': i18n.term('basis.beta', language)})
+                stamp = i18n.term('basis.country_stamp', language).format(**self.PIN)
+                self.assertEqual(context['country'], {'line': line, 'beta': beta, 'beta_label': i18n.term('basis.beta', language),
+                                                      'stamp': stamp, 'newer': None})
                 html = render_html(case, body)
+                self.assertIn(escape(stamp), html)
+                self.assertNotIn(escape(i18n.term('basis.country_newer', language).format(date='')[:8]), html)
                 self.assertIn(escape(line), html)
                 self.assertIn(escape(beta), html)
                 self.assertIn(f'<strong class="beta">{i18n.term("basis.beta", language)}</strong>', html)
@@ -471,6 +475,16 @@ class CountryReportTests(SimpleTestCase):
                     for heir in layer['heirs']:
                         self.assertTrue(heir['sources'])
                 self.assertEqual(context['direction'], 'rtl' if language == 'ar' else 'ltr')
+
+    def test_a_newer_version_adds_an_informational_line(self):
+        from django.utils.html import escape
+        case, body = self.country_body('en')
+        body = {**body, 'country_update': {'pinned': {**self.PIN, 'version_label': 'January 1, 2026'},
+                                           'newer': {'preset_id': 'zz', 'preset_version': '2026-06-01',
+                                                     'version_label': 'June 1, 2026'}}}
+        html = render_html(case, body)
+        self.assertIn(escape('A newer version exists: June 1, 2026. This draft uses the version shown above.'), html)
+        self.assertIn('Version: zz 2026-01-01', html)
 
     def test_real_country_pdf_text_has_the_header_beta_and_sources(self):
         try:
@@ -486,6 +500,9 @@ class CountryReportTests(SimpleTestCase):
                 gap = {'key': None, 'kind': 'gap', 'text': 'Gap source QX', 'context': 'Context text QY art. 1'}
                 heirs = body['presented']['evidence'][0]['heirs']
                 heirs[0]['sources'], heirs[1]['sources'] = [statute], [gap]
+                body = {**body, 'country_update': {'pinned': {**self.PIN, 'version_label': 'January 1, 2026'},
+                                                   'newer': {'preset_id': 'zz', 'preset_version': '2026-06-01',
+                                                             'version_label': '2026-06-01'}}}
                 pdf = render_pdf(case, body)
                 with tempfile.TemporaryDirectory() as directory:
                     path = Path(directory) / 'country.pdf'
@@ -493,7 +510,8 @@ class CountryReportTests(SimpleTestCase):
                     text = subprocess.run(['pdftotext', str(path), '-'], capture_output=True, check=True).stdout.decode()
                 flat = ' '.join(text.split())
                 for expected in ('Statute ZQ, art. 227', 'Gap source QX', 'Context text QY art. 1',
-                                 i18n.term('basis.beta', language)):
+                                 i18n.term('basis.beta', language),
+                                 'zz 2026-01-01', '2026-06-01', 'A newer version exists' if language == 'en' else i18n.term('basis.country_newer', language).split('{')[0].strip()):
                     self.assertIn(expected, flat)
                 line = body['presented']['school_line']['text']
                 # The Country line holds the preset name and date; check its Latin and digit words.

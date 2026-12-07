@@ -453,13 +453,19 @@ class SavedCasesView(ApiView):
         # Only rows this version can open are listed, so one malformed row cannot break the list.
         rows = SavedCase.objects.filter(owner=request.user, schema_version__in=READ_VERSIONS).order_by('-updated_at', '-pk')
         cases = []
+        locale = _asked_language(request)
         for row in rows:
             try:
                 case = decode(row.schema_version, row.snapshot, str(row.pk), row.updated_at.isoformat())
             except SnapshotError:
                 continue
+            pin = case.get('country')
+            country = None
+            if pin:
+                version_label = country_label(pin['preset_id'], pin['preset_version'], locale)[1]
+                country = {'preset_id': pin['preset_id'], 'preset_version': pin['preset_version'], 'version_label': version_label}
             cases.append({'id': row.pk, 'name': row.name, 'updated_at': row.updated_at, 'revision': row.revision, 'madhab': case['madhab'],
-                          'heir_count': len(case['heirs']), 'status': report_status(case)})
+                          'country': country, 'heir_count': len(case['heirs']), 'status': report_status(case)})
         return Response({'cases': cases})
 
     def post(self, request):
@@ -528,19 +534,16 @@ def _prepare_save(case):
     The case is exported once and encoded once; never pass an encoded snapshot back to encode_v2."""
     if case is None or not case['deceased'] or not case['heirs']:
         return None, None, Response({'detail': 'Complete the case before saving.', 'code': 'case_incomplete'}, status=400)
-    if case.get('country'):
-        # Story 14.6 lifts this after the rollback round-trip tests: a pin must never be saved as its School.
-        return None, None, Response({'detail': 'The case cannot be saved.', 'code': 'unsupported_content'}, status=400)
     version = write_version()
     snapshot = anonymous_case.export_snapshot(case)
     try:
-        ensure_writable(snapshot)
+        ensure_writable(snapshot, persist=True)
         if version == 2:
             snapshot = encode_v2(snapshot)
             decode(2, snapshot, 'snapshot', '')
     except (PresentationError, ContractError, SnapshotError, ValueError, KeyError):
         return None, None, Response({'detail': 'The case cannot be saved.', 'code': 'unsupported_content'}, status=400)
-    if not case['madhab']:
+    if not case['madhab'] and not case.get('country'):
         # No school is saveable only while all four Sunni schools give the same result.
         try:
             needs_school = preview.preview(case)['status'] == 'choose_school'
@@ -560,6 +563,14 @@ def _conflict_body(case, row):
             'detail': 'This saved case changed since it was opened.', 'revision': row.revision,
             'saved_id': row.pk, 'saved_name': row.name,
             'working_case_id': case['id'], 'working_revision': case['revision']}
+
+
+def _stored_pin(row):
+    """The Country pin of a stored row as the session case holds it, None for no pin or an unreadable row."""
+    try:
+        return decode(row.schema_version, row.snapshot, str(row.pk), '', decorate=False, backfill=False).get('country')
+    except SnapshotError:
+        return None
 
 
 def _autosave_unavailable():
@@ -599,6 +610,10 @@ class SavedCaseAutosaveView(ApiView):
                     return _autosave_unavailable()
                 if row.revision != anonymous_case.get_saved_base_revision(request, case['id']):
                     return Response(_conflict_body(case, row), status=409)
+                if _stored_pin(row) != case.get('country'):
+                    # Only an explicit Save moves a pin (AD-20): the whole autosave waits for it.
+                    return Response({'code': 'pin_changed', 'detail': 'The country law version changed. Save to keep it.'},
+                                    status=409)
                 row.snapshot = snapshot
                 row.schema_version = version
                 row.revision = F('revision') + 1

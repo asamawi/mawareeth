@@ -268,3 +268,21 @@ test("a different Case replaces the tracked one and a late answer for the old on
   assert.equal(coordinator.getSnapshot().caseId, "c2");
   assert.equal(coordinator.getSnapshot().state, "idle");
 });
+
+test("pin-changed waits for an explicit Save: edits are recorded, nothing is sent, and it is not a conflict", async () => {
+  const { coordinator, calls, tick } = setup();
+  coordinator.attach(linked(7));
+  coordinator.notify("c1", 8);
+  await tick(DEBOUNCE_MS);
+  calls[0].settle({ kind: "pinChanged" });
+  await flushMicrotasks();
+  assert.equal(coordinator.getSnapshot().state, "pin-changed");
+  assert.equal(coordinator.getSnapshot().conflict, null);
+  coordinator.notify("c1", 9);
+  await tick(DEBOUNCE_MS * 3);
+  assert.equal(calls.length, 1, "no retry loop");
+  assert.equal(await coordinator.flush(), "unsaved");
+  // The explicit Save moved the Saved case to revision 9: reading the Case again clears the state.
+  coordinator.attach({ ...linked(9), saved: { id: 1, revision: 9 } } as ReturnType<typeof linked>);
+  assert.equal(coordinator.getSnapshot().state, "idle");
+});

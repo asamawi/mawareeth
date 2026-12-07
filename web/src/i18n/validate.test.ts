@@ -62,7 +62,7 @@ test("a clean registry and catalogs have no errors", () => {
 
 test("required keys come from the code vocabularies", () => {
   assert.deepEqual(requiredKeys(codes), [
-    "basis.beta", "basis.compare", "basis.country_line", "citation.gap_provision", "citation.gap_school", "citation.statute", "comparison.same_in_all_schools", "notice.country_beta", "notice.disclaimer", "notice.supplied_facts", "notice.supplied_facts_no_amount", "proof.group.shared", "proof.rule.fixed", "proof.step.base", "proof.verse.quran_4_11", "proof.verse.quran_4_12",
+    "basis.beta", "basis.compare", "basis.country_line", "basis.country_newer", "basis.country_stamp", "citation.gap_provision", "citation.gap_school", "citation.statute", "comparison.same_in_all_schools", "notice.country_beta", "notice.disclaimer", "notice.supplied_facts", "notice.supplied_facts_no_amount", "proof.group.shared", "proof.rule.fixed", "proof.step.base", "proof.verse.quran_4_11", "proof.verse.quran_4_12",
     "proof.verse.quran_4_176", "refusal.invalid_family", "relationship.father", "relationship.uncle",
     "school.hanafi", "school.hanafi.description", "statute.sa_psl_m73", "table.column.awl", "table.column.base", "table.column.correction",
     "table.column.radd", "table.column.radd_calc", "table.column.radd_union", "table.column.remainder",

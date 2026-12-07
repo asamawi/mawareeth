@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
-import { caseBasis, downloadDraftReport, fetchCase, fetchPreview, setBasis, setMadhab, type Basis, type Case, type DraftReportResult, type PreviewResult, type SunniId } from "@/api/case";
+import { caseBasis, downloadDraftReport, fetchCase, fetchPreview, setBasis, setMadhab, type Basis, type Case, type CountryUpdate, type DraftReportResult, type PreviewResult, type SunniId } from "@/api/case";
 import type { Messages } from "@/i18n/messages";
 import { breadcrumb, layersOf, rowLabels } from "@/interview/layers";
 import { previewForCase, previewReady } from "@/interview/preview";
@@ -26,7 +26,7 @@ import { buttonClass } from "../interview/form-bits";
 import { primaryButton } from "../ui";
 import { RelationshipText } from "../interview/relationship-text";
 import { useOnline } from "../interview/online";
-import { CountryLawHost, type BasisFailure } from "../interview/country-law";
+import { CountryLawHost, CountryRecalculate, type BasisFailure } from "../interview/country-law";
 import { SchoolChoice } from "../interview/school-choice";
 import { AuthGate } from "./auth-gate";
 import { nextSeq } from "./auth-gate-state";
@@ -117,7 +117,7 @@ export function ResultsView({ messages, locale }: { messages: Messages; locale: 
   // The link is offered in every state that has a case to change, except one with no live case behind it.
   const countryLaw =
     kase !== null && state.kind !== "empty" && state.kind !== "loading" && !(state.kind === "error" && state.error === "gone") ? (
-      <ResultsCountryLaw key={kase.id} messages={messages} locale={locale} kase={kase} onChanged={reload} />
+      <ResultsCountryLaw key={kase.id} messages={messages} locale={locale} kase={kase} update={state.kind === "unavailable" ? state.update : undefined} onChanged={reload} />
     ) : null;
 
   if (state.kind === "available" && kase !== null) {
@@ -184,11 +184,14 @@ function ResultsCountryLaw({
   messages,
   locale,
   kase,
+  update,
   onChanged,
 }: {
   messages: Messages;
   locale: string;
   kase: Case;
+  /** The newer-version offer of a pinned case, when there is one. */
+  update?: CountryUpdate | null;
   onChanged: () => void;
 }) {
   const [saving, setSaving] = useState(false);
@@ -219,14 +222,19 @@ function ResultsCountryLaw({
     setSaving(false);
   }
   return (
-    <CountryLawHost
-      messages={messages.interview}
-      locale={locale}
-      basis={caseBasis(kase)}
-      saving={saving}
-      failed={failed}
-      onChooseBasis={(basis) => void choose(basis)}
-    />
+    <>
+      {update?.newer && (
+        <CountryRecalculate messages={messages.interview} locale={locale} update={update} saving={saving} failed={failed} onRecalculate={(basis) => void choose(basis)} />
+      )}
+      <CountryLawHost
+        messages={messages.interview}
+        locale={locale}
+        basis={caseBasis(kase)}
+        saving={saving}
+        failed={failed}
+        onChooseBasis={(basis) => void choose(basis)}
+      />
+    </>
   );
 }
 
@@ -357,7 +365,7 @@ export function Available({
   return (
     <div className="mx-auto flex w-full flex-col gap-6">
       <p>{schoolLine?.code === "school" ? text.school.split("{school}").join(schoolLine.text) : schoolLine?.text}</p>
-      {gate && onBasisChanged && <ResultsCountryLaw key={kase.id} messages={messages} locale={locale} kase={kase} onChanged={onBasisChanged} />}
+      {gate && onBasisChanged && <ResultsCountryLaw key={kase.id} messages={messages} locale={locale} kase={kase} update={preview.country_update} onChanged={onBasisChanged} />}
       {gate && disclaimer && <p data-notice="disclaimer" className="rounded-[6px] border border-current/60 p-3 font-semibold">{disclaimer}</p>}
       {countryBeta && (
         <p data-notice="country_beta" className="flex flex-wrap items-baseline gap-2 rounded-[6px] border border-current/60 p-3">

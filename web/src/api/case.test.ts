@@ -1356,3 +1356,44 @@ test("fetchPreview reads the full revision-bearing unavailable citation_missing 
   assert.equal(result.revision, 6);
   assert.deepEqual(result.preview, { status: "unavailable", madhab: null, reason: "citation_missing", basis: countryBody().basis, presented: null });
 });
+
+test("a pinned preview carries country_update, parsed strictly and absent for other bases", () => {
+  const version = (v: string, label: string) => ({ preset_id: "zz", preset_version: v, version_label: label });
+  const update = { pinned: version("2026-01-01", "January 1, 2026"), newer: version("2026-06-01", "June 1, 2026") };
+  const preview = parsePreview(countryBody({ country_update: update }));
+  assert.deepEqual(preview?.country_update, update);
+  assert.equal(parsePreview(countryBody({ country_update: { ...update, newer: null } }))?.country_update?.newer, null);
+  assert.equal(parsePreview(countryBody())?.country_update, undefined);
+  for (const bad of [null, {}, { pinned: update.pinned }, { ...update, extra: 1 }, { pinned: update.pinned, newer: { ...update.newer, preset_version: "x" } },
+    { pinned: { ...update.pinned, version_label: "" }, newer: null }]) {
+    assert.equal(parsePreview(countryBody({ country_update: bad })), null, JSON.stringify(bad));
+  }
+  const compare = previewFixture("Hanbali wife and son with an estate").response;
+  assert.equal(parsePreview(compare)?.country_update, undefined);
+});
+
+test("fetchPreview reads the full envelope of every pinned status that carries country_update", async () => {
+  const version = (v: string, label: string) => ({ preset_id: "zz", preset_version: v, version_label: label });
+  const update = { pinned: version("2026-01-01", "January 1, 2026"), newer: version("2026-06-01", "June 1, 2026") };
+  const answer = countryBody();
+  const refused = {
+    ...answer.presented, state: "refused", school_line: null, rows: [], rounding: null, unallocated: null, evidence: [], table: null,
+    refusals: [{ school: "hanbali", reason: "distant_kin_unsupported", text: "Distant kin are not supported." }],
+  };
+  const bodies: Record<string, unknown>[] = [
+    { status: "unavailable", madhab: null, reason: "preset_unavailable", presented: null, basis: answer.basis },
+    { status: "unavailable", madhab: null, reason: "citation_missing", presented: null, basis: answer.basis },
+    { status: "unavailable", madhab: null, reason: "distant_kin_unsupported", presented: refused, basis: answer.basis },
+    { ...answer },
+  ];
+  for (const body of bodies) {
+    stubFetch(async () => Response.json({ ...body, revision: 3, country_update: update }));
+    const result = await fetchPreview(signal(), "abc");
+    assert.ok(result.kind === "preview", JSON.stringify(body.reason ?? body.status));
+    assert.equal(result.revision, 3);
+    assert.deepEqual(result.preview.country_update, update);
+    assert.equal(result.preview.status, body.status);
+  }
+  // A pinned not_ready answer keeps its update for the recipient banners.
+  assert.deepEqual(parsePreview({ status: "not_ready", country_update: update })?.country_update, update);
+});

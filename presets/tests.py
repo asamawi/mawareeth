@@ -105,6 +105,18 @@ class RegistryCase(SimpleTestCase):
         self.assertEqual(r.resolve('xa', '2026-01-01', TODAY).version, '2026-01-01')
         self.assertEqual(r.basis_presets(TODAY), {('xa', '2026-01-01'): 'hanbali', ('xa', '2026-06-01'): 'hanbali'})
 
+    def test_newer_skips_later_ineligible_and_future_versions(self):
+        self.put(version_text(), checklist=checklist_text())
+        self.put(version_text(version='2026-03-01'), version='2026-03-01', checklist=checklist_text())
+        # Already effective, but the checklist does not register it: it never counts as newer.
+        self.put(version_text(version='2026-05-01'), version='2026-05-01', checklist=checklist_text(registered=False))
+        self.put(version_text(version='2027-01-01'), version='2027-01-01', checklist=checklist_text())
+        r = self.registry()
+        self.assertEqual(r.newer('xa', '2026-01-01', TODAY).version, '2026-03-01')
+        self.assertIsNone(r.newer('xa', '2026-03-01', TODAY))
+        self.assertIsNone(r.newer('xa', '2026-05-01', TODAY))
+        self.assertIsNone(r.newer('zz', '2026-01-01', TODAY))
+
     def test_future_dated_is_unavailable_and_boundary_is_today(self):
         self.put(version_text(version='2026-07-02'), version='2026-07-02', checklist=checklist_text())
         self.put(version_text(version='2026-07-01'), version='2026-07-01', checklist=checklist_text())

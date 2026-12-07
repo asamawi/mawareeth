@@ -270,7 +270,30 @@ def preview(case):
     The legacy fields are left out of a School's answer and `schools` out of a School choice.
     """
     body = full_preview(case)
-    return {k: v for k, v in body.items() if k not in (*LEGACY_FIELDS, 'schools')}
+    served = {k: v for k, v in body.items() if k not in (*LEGACY_FIELDS, 'schools')}
+    update = country_update(case)
+    if update is not None:
+        # Only a pinned case carries it: a School or compare body stays exactly as it was.
+        served['country_update'] = update
+    return served
+
+
+def country_update(case):
+    """The pinned version and the newer current version of the same preset, if any; None without a pin.
+
+    Registry state on the day of the request, computed every time and never stored."""
+    pin = case.get('country')
+    if not pin:
+        return None
+    locale = get_language() or 'en'
+
+    def described(preset_id, version):
+        name, version_label = country_label(preset_id, version, locale)
+        return {'preset_id': preset_id, 'preset_version': version, 'version_label': version_label}
+
+    newer = registry.newer(pin['preset_id'], pin['preset_version'])
+    return {'pinned': described(pin['preset_id'], pin['preset_version']),
+            'newer': described(newer.id, newer.version) if newer is not None else None}
 
 
 def _country_preview(case):

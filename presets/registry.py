@@ -235,6 +235,11 @@ class Registry:
                 current[iso2] = item
         return [current[iso2] for iso2 in sorted(current)]
 
+    def newer(self, preset_id, version, today):
+        """The current version of `preset_id` when it is later than `version`, else None."""
+        current = next((item for item in self.choices(today) if item.id == preset_id), None)
+        return current if current is not None and current.version > version else None
+
     def resolve(self, preset_id, version, today):
         item = self._resolvable(today).get((preset_id, version))
         if item is None:
@@ -262,6 +267,10 @@ def default_registry():
 
 def choices():
     return default_registry().choices(_today())
+
+
+def newer(preset_id, preset_version):
+    return default_registry().newer(preset_id, preset_version, _today())
 
 
 def resolve(preset_id, version):

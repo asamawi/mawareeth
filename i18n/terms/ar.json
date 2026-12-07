@@ -30,6 +30,21 @@
       "review": "pending",
       "text": "تجريبي"
     },
+    "basis.country_stamp": {
+      "placeholders": {
+        "preset_id": "code",
+        "preset_version": "code"
+      },
+      "review": "pending",
+      "text": "الإصدار: {preset_id} {preset_version}"
+    },
+    "basis.country_newer": {
+      "placeholders": {
+        "date": "code"
+      },
+      "review": "pending",
+      "text": "توجد نسخة أحدث: {date}. تستخدم هذه المسودة النسخة المعروضة أعلاه."
+    },
     "citation.gap_provision": {
       "placeholders": {
         "statute": "code",

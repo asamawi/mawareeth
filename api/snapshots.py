@@ -3,7 +3,7 @@ from decimal import Decimal
 
 from engine.contracts import (ContractError, basis_for_snapshot, dump_basis, dump_family,
                               parse_family, resolve_basis)
-from engine.contracts.basis import CountryBasis
+from engine.contracts.basis import CountryBasis, parse_basis
 from presets.registry import basis_presets
 
 READ_VERSIONS = (1, 2)
@@ -76,11 +76,13 @@ class SnapshotError(Exception):
         self.detail = detail
 
 
-def ensure_writable(case):
-    """Refuse lineage (edges or died-before persons) while the snapshot writer is 1, which cannot store it.
+def ensure_writable(case, persist=False):
+    """Refuse what the snapshot writer cannot store: lineage (edges or died-before persons) while it is 1, and,
+    when `persist`, a Country pin while it is 1 (AD-20: Country writes need every active and rollback image to
+    read schema 2). The live session holds a pin under either writer, so only a save passes `persist`.
 
     Takes a session case, an exported snapshot or a Case; raises `unsupported_content` and writes nothing."""
-    if write_version() == 1 and (case.get('edges') or case.get('died_before')):
+    if write_version() == 1 and (case.get('edges') or case.get('died_before') or (persist and case.get('country'))):
         raise SnapshotError('unsupported_content', 'Snapshot cannot be represented losslessly.')
 
 
@@ -88,23 +90,30 @@ def session_version(stored):
     return stored.get('schema_version', 1)
 
 
-def _refuse_country(resolved):
-    """Sessions cannot hold a Country Basis yet (story 14.6): never reduce a pin to its School."""
-    if isinstance(resolved.basis, CountryBasis):
-        raise SnapshotError('unsupported_content', 'A Country basis cannot be represented in this snapshot yet.')
+def _pin_of(basis):
+    return {'preset_id': basis.preset_id, 'preset_version': basis.preset_version}
+
+
+def _country_basis(data):
+    """The parsed Country basis in a stored Basis dict, else None. Never consults the registry: a pin is read as stored."""
+    if isinstance(data, dict) and data.get('kind') == 'country':
+        basis = parse_basis(data)
+        return basis if isinstance(basis, CountryBasis) else None
+    return None
 
 
 def encode_v2(snapshot_v1):
     from api import anonymous_case
     from calc.adapters import family_from_session
 
-    resolved = basis_for_snapshot(snapshot_v1, basis_presets())
-    _refuse_country(resolved)
+    pin = anonymous_case._read_country(snapshot_v1.get('country'))
+    basis = CountryBasis(pin['preset_id'], pin['preset_version']) if pin else (
+        basis_for_snapshot(snapshot_v1, basis_presets()).basis)
     case = anonymous_case.read_snapshot(snapshot_v1, 'snapshot', '', decorate=False, backfill=False)
     family_case = {**case, 'deceased': case['deceased'] or {'estate': None}}
     family, _ = family_from_session(family_case)
     return {'deceased': {'gender': case['deceased']['gender']} if case['deceased'] else None,
-            'family': dump_family(family), 'basis': dump_basis(resolved.basis)}
+            'family': dump_family(family), 'basis': dump_basis(basis)}
 
 
 def decode(version, snapshot, case_id, started_at, decorate=True, backfill=True):
@@ -117,10 +126,13 @@ def decode(version, snapshot, case_id, started_at, decorate=True, backfill=True)
         raise SnapshotError('invalid_snapshot', 'Expected a snapshot object.')
     if version == 1:
         try:
+            pinned = _country_basis(snapshot.get('basis'))
+            if pinned is not None:
+                return anonymous_case.read_snapshot({**snapshot, 'madhab': None, 'country': _pin_of(pinned)},
+                                                    case_id, started_at, decorate=decorate, backfill=backfill)
             resolved = basis_for_snapshot(snapshot, basis_presets())
         except ContractError as error:
             raise SnapshotError(error.code, str(error)) from error
-        _refuse_country(resolved)
         return anonymous_case.read_snapshot({**snapshot, 'madhab': resolved.school}, case_id, started_at,
                                             decorate=decorate, backfill=backfill)
     if set(snapshot) != {'deceased', 'family', 'basis'}:
@@ -134,10 +146,10 @@ def decode(version, snapshot, case_id, started_at, decorate=True, backfill=True)
     except ContractError as error:
         raise SnapshotError('invalid_snapshot', str(error)) from error
     try:
-        resolved = resolve_basis(snapshot['basis'], basis_presets())
+        pinned = _country_basis(snapshot['basis'])
+        resolved = None if pinned is not None else resolve_basis(snapshot['basis'], basis_presets())
     except ContractError as error:
         raise SnapshotError(error.code, str(error)) from error
-    _refuse_country(resolved)
 
     def unsupported():
         raise SnapshotError('unsupported_content', 'Snapshot cannot be represented losslessly.')
@@ -164,7 +176,9 @@ def decode(version, snapshot, case_id, started_at, decorate=True, backfill=True)
         seen.update(h.person for h in estate.heirs)
         return result
 
-    value = {'madhab': resolved.school, 'deceased': None, 'heirs': rows(family.estates[0]), 'deaths': []}
+    value = {'madhab': None if resolved is None else resolved.school, 'deceased': None, 'heirs': rows(family.estates[0]), 'deaths': []}
+    if pinned is not None:
+        value['country'] = _pin_of(pinned)
     died_before = [{'id': p.id, 'gender': p.gender, 'name': p.name, 'relationship': p.relationship,
                     **({'number': p.number} if p.number is not None else {})}
                    for p in family.persons if p.status == 'died_before_or_with']

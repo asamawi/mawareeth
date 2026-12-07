@@ -791,3 +791,20 @@ test("a delete failure shows its alert even after an earlier Open failure", asyn
   await settle();
   assert.equal(container.querySelector("[role=alert]")?.textContent, text.cases.deleteFailed);
 });
+
+test("a Country-pinned row shows the country and its version, never the schools-agree label", async () => {
+  const pinned = { ...savedRow, madhab: null, country: { preset_id: "zz", preset_version: "2026-01-01", version_label: "January 1, 2026" } };
+  (globalThis as Record<string, unknown>).fetch = (input: RequestInfo | URL): Promise<Response> => {
+    const url = typeof input === "string" ? input : (input as Request).url ?? String(input);
+    if (url.includes("/api/v1/session/")) return Promise.resolve(Response.json({ authenticated: true }));
+    if (url.endsWith("/api/v1/case/")) return Promise.resolve(Response.json({ case: null }));
+    if (url.includes("/api/v1/saved-cases/")) return Promise.resolve(Response.json({ cases: [pinned] }));
+    return Promise.resolve(new Response("{}", { status: 200 }));
+  };
+  await act(() => { root.render(<CasesView locale="en" text={text} />); });
+  await settle();
+  await settle();
+  const row = container.querySelector("li")!.textContent!;
+  assert.ok(row.includes("January 1, 2026"));
+  assert.ok(!row.includes(text.interview.schoolsAgree));
+});
