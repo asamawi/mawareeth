@@ -19,14 +19,17 @@ import {
   hasUnsavedChanges,
   savedBehind,
   hasEntries,
+  isPreviewReason,
   parseHeirOptions,
   parsePreview,
+  parseServedPreview,
   parseQuestions,
   MADHAB_IDS,
   readCsrfToken,
   removeHeir,
   restoreCase,
   saveDeceased,
+  setAnswer,
   setBasis,
   setMadhab,
   startCase,
@@ -1396,4 +1399,101 @@ test("fetchPreview reads the full envelope of every pinned status that carries c
   }
   // A pinned not_ready answer keeps its update for the recipient banners.
   assert.deepEqual(parsePreview({ status: "not_ready", country_update: update })?.country_update, update);
+});
+
+const FACTS = ["pregnancy", "killing", "mixed_religion", "unknown_death_order"].map((question) => ({ question, person: null, options: [true, false], value: null }));
+
+function refusedCountryBody(over: Record<string, unknown> = {}) {
+  const answer = countryBody();
+  const refused = {
+    ...answer.presented, state: "refused", school_line: null, rows: [], rounding: null, unallocated: null, evidence: [], table: null,
+    refusals: [{ school: "hanbali", reason: "facts_required", text: "This country's law needs a few answers." }],
+  };
+  return { status: "unavailable", madhab: null, reason: "facts_required", presented: refused, basis: answer.basis, ...over };
+}
+
+test("the Country refusal reasons are accepted, and mirror the server's list", () => {
+  for (const reason of ["facts_required", "sect_shia_unsupported", "sect_other_religion", "sect_unknown", "pregnancy_unsupported", "killing_unsupported", "mixed_religion_unsupported", "unknown_death_order_unsupported", "no_heirs_unsupported"]) {
+    assert.ok(isPreviewReason(reason), reason);
+  }
+});
+
+test("a pinned preview carries country_facts, parsed strictly for any status and absent for other bases", () => {
+  const preview = parsePreview(refusedCountryBody({ country_facts: FACTS }));
+  assert.equal(preview?.status, "unavailable");
+  assert.deepEqual(preview?.country_facts, FACTS);
+  assert.deepEqual(parsePreview(countryBody({ country_facts: FACTS.map((f) => ({ ...f, value: false })) }))?.country_facts?.map((f) => f.value), [false, false, false, false]);
+  const sect = { question: "sect", person: null, options: ["sunni", "shia", "other_religion", "unknown"], value: "sunni" };
+  assert.deepEqual(parsePreview(refusedCountryBody({ country_facts: [sect, ...FACTS] }))?.country_facts?.[0], sect);
+  assert.deepEqual(parsePreview(refusedCountryBody({ country_facts: [{ ...FACTS[0], person: "p1" }] }))?.country_facts?.[0].person, "p1");
+  assert.equal(parsePreview(refusedCountryBody())?.country_facts, undefined);
+  assert.equal(parsePreview(previewFixture("Hanbali wife and son with an estate").response)?.country_facts, undefined);
+  for (const bad of [null, [], {}, [{ ...FACTS[0], extra: 1 }], [{ ...FACTS[0], question: "mood" }], [{ ...FACTS[0], options: [true] }], [{ ...FACTS[0], options: [false, true] }],
+    [{ ...FACTS[0], value: "yes" }], [{ ...FACTS[0], value: 1 }], [{ ...FACTS[0], person: 3 }], [{ ...sect, value: "maybe" }], [{ ...sect, options: ["sunni"] }], [{ ...FACTS[0], options: ["sunni", "shia", "other_religion", "unknown"] }]]) {
+    assert.equal(parsePreview(refusedCountryBody({ country_facts: bad })), null, JSON.stringify(bad));
+  }
+});
+
+test("parseCase keeps valid answers and drops the rest", () => {
+  const answers = [{ question: "sect", person: null, value: "sunni" }, { question: "killing", person: "h1", value: false }];
+  assert.deepEqual(parseCase({ case: { ...CASE, answers } })?.answers, answers);
+  assert.deepEqual(parseCase({ case: { ...CASE, answers: [...answers, { question: "sect", person: null, value: "maybe" }, { question: "x", person: null, value: true }, { question: "killing", person: null, value: 1 }, { question: "killing", person: null }] } })?.answers, answers);
+  assert.equal(parseCase({ case: CASE })?.answers, undefined);
+  assert.equal(parseCase({ case: { ...CASE, answers: [] } })?.answers, undefined);
+});
+
+test("setAnswer patches the answer with the CSRF token, the case id and the revision, and maps each outcome", async () => {
+  const answer = { question: "sect", person: null, value: "shia" } as const;
+  const calls = stubFetch(async () => Response.json({ case: CASE }));
+  assert.equal((await setAnswer(signal(), answer, "abc123", 4, withToken)).kind, "updated");
+  assert.equal(calls[0].init?.method, "PATCH");
+  assert.equal(header(calls[0], "X-CSRFToken"), "tok=1");
+  assert.deepEqual(JSON.parse(String(calls[0].init?.body)), { answer, case_id: "abc123", expected_revision: 4 });
+  stubFetch(async () => Response.json({ detail: "x" }, { status: 404 }));
+  assert.deepEqual(await setAnswer(signal(), answer, "abc123", 4, withToken), { kind: "gone" });
+  stubFetch(async () => Response.json({ case: CASE }, { status: 409 }));
+  assert.equal((await setAnswer(signal(), answer, "abc123", 4, withToken)).kind, "replaced");
+  stubFetch(async () => Response.json({ detail: "slow" }, { status: 429 }));
+  assert.deepEqual(await setAnswer(signal(), answer, "abc123", 4, withToken), { kind: "throttled" });
+  stubFetch(async () => Response.json({ errors: { value: "invalid" } }, { status: 400 }));
+  assert.deepEqual(await setAnswer(signal(), answer, "abc123", 4, withToken), { kind: "invalid" });
+  stubFetch(async () => Response.json({ detail: "boom" }, { status: 500 }));
+  assert.deepEqual(await setAnswer(signal(), { ...answer, value: null }, "abc123", 4, withToken), { kind: "failed" });
+});
+
+const COUNTRY_REASONS = ["facts_required", "sect_shia_unsupported", "sect_other_religion", "sect_unknown", "pregnancy_unsupported", "killing_unsupported", "mixed_religion_unsupported", "unknown_death_order_unsupported", "no_heirs_unsupported"];
+const UPDATE_BODY = {
+  pinned: { preset_id: "zz", preset_version: "2026-01-01", version_label: "January 1, 2026" },
+  newer: { preset_id: "zz", preset_version: "2026-06-01", version_label: "June 1, 2026" },
+};
+
+test("fetchPreview reads the owner's full envelopes that carry country_facts", async () => {
+  const withFacts = (value: boolean | null) => FACTS.map((f) => ({ ...f, value }));
+  const refusal = (reason: string) => refusedCountryBody({ reason, presented: { ...refusedCountryBody().presented, refusals: [{ school: "hanbali", reason, text: "Refused." }] } });
+  const bodies: [string, Record<string, unknown>][] = [
+    ["available", { ...countryBody(), country_update: UPDATE_BODY, country_facts: withFacts(false) }],
+    ["facts_required", { ...refusedCountryBody(), country_update: UPDATE_BODY, country_facts: withFacts(null) }],
+    ["citation_missing", { status: "unavailable", madhab: null, reason: "citation_missing", presented: null, basis: countryBody().basis, country_facts: withFacts(false) }],
+    ...COUNTRY_REASONS.map((reason): [string, Record<string, unknown>] => [reason, { ...refusal(reason), country_update: UPDATE_BODY, country_facts: withFacts(true) }]),
+  ];
+  for (const [name, body] of bodies) {
+    stubFetch(async () => Response.json({ ...body, revision: 5 }));
+    const result = await fetchPreview(signal(), "abc");
+    assert.ok(result.kind === "preview", name);
+    assert.equal(result.revision, 5, name);
+    assert.deepEqual(result.preview.country_facts?.map((f) => f.question), FACTS.map((f) => f.question), name);
+    if ("country_update" in body) assert.deepEqual(result.preview.country_update, UPDATE_BODY, name);
+    else assert.equal(result.preview.country_update, undefined, name);
+    if (body.reason) assert.equal((result.preview as { reason: string }).reason, body.reason, name);
+  }
+  stubFetch(async () => Response.json({ ...countryBody(), revision: 5, country_facts: [{ ...FACTS[0], extra: 1 }] }));
+  assert.notEqual((await fetchPreview(signal(), "abc")).kind, "preview", "a malformed list is not a preview");
+});
+
+test("a recipient's served preview carries country_facts through the shared parser", () => {
+  const preview = parseServedPreview({ ...countryBody(), country_update: UPDATE_BODY, country_facts: FACTS.map((f) => ({ ...f, value: false })) });
+  assert.equal(preview?.status, "available");
+  assert.equal(preview?.country_facts?.length, 4);
+  assert.deepEqual(preview?.country_update, UPDATE_BODY);
+  assert.equal(parseServedPreview({ ...countryBody(), country_facts: [] }), null);
 });

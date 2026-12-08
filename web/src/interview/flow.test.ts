@@ -119,6 +119,7 @@ function deps(options: {
       return (options.choose ?? (() => ({ kind: "failed" }) as MadhabResult))(madhab, caseId);
     },
     setBasis: async () => ({ kind: "failed" }),
+    setAnswer: async () => ({ kind: "failed" }),
     saveDeceased: async (_signal, caseId, revision, fields) => answerWith("saveDeceased", caseId, { fields }, revision),
     addHeir: async (_signal, caseId, revision, fields) => answerWith("addHeir", caseId, { fields }, revision),
     addHeirs: async (_signal, caseId, revision, relationship, count, layer) =>

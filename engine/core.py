@@ -12,6 +12,7 @@ from . import proof as proof_module
 from .contracts.errors import ContractError
 from .contracts.codes import CONTRACT_VERSIONS
 from .contracts.result import Allocation, Layer, Param, Result, Stage, Step
+from .facts import facts_refusal
 from .rule_set import RuleSet
 from .single import Refused, solve
 
@@ -145,7 +146,8 @@ def _estate(estate, rule_set):
 def evaluate(family, rule_set):
     """Solve in death order, carrying exact running totals between estates.
 
-    Refuses (invalid_family) a Family carrying gifts, bequests or answers: content the engine cannot compute yet.
+    Refuses (invalid_family) a Family carrying gifts or bequests: content the engine cannot compute yet.
+    Answers are read only for the questions the rule set asks; a Country that is not covered refuses.
     """
     if not isinstance(rule_set, RuleSet):
         raise ContractError('invalid_contract', 'rule_set must be a RuleSet')
@@ -162,7 +164,7 @@ def evaluate(family, rule_set):
                 ('husband' in rels and people[estate.deceased].gender == 'male') or
                 ('wife' in rels and people[estate.deceased].gender == 'female')))):
             return _refused(rule_set, 'invalid_family')
-    if family.gifts or family.bequests or family.answers:
+    if family.gifts or family.bequests:
         return _refused(rule_set, 'invalid_family')
     if rule_set.school == 'jafari':
         return _refused(rule_set, 'school_not_supported')
@@ -171,6 +173,9 @@ def evaluate(family, rule_set):
         if estate.order > 1 and estate.deceased not in earlier:
             return _refused(rule_set, 'manasikhat_unsupported')
         earlier.update(heir.person for heir in estate.heirs)
+    reason = facts_refusal(family, rule_set)
+    if reason is not None:
+        return _refused(rule_set, reason)
     totals, identities, entries, tables, layers = {}, {}, [], [], []
     root = None
     for estate in family.estates:
@@ -193,6 +198,9 @@ def evaluate(family, rule_set):
         if estate.order > 1:
             layers.append(Layer(estate.order, estate.deceased, inherited, result.allocations,
                                 result.steps, result.unallocated))
+    if rule_set.settings.get('no_heirs') == 'refused' and (
+            root.result.unallocated > 0 or any(layer.unallocated > 0 and layer.inherited > 0 for layer in layers)):
+        return _refused(rule_set, 'no_heirs_unsupported')
     if not layers:
         return Evaluation(root.result, freeze(root.proof), freeze(root.table))
     result = root.result

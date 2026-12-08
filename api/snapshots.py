@@ -82,7 +82,8 @@ def ensure_writable(case, persist=False):
     read schema 2). The live session holds a pin under either writer, so only a save passes `persist`.
 
     Takes a session case, an exported snapshot or a Case; raises `unsupported_content` and writes nothing."""
-    if write_version() == 1 and (case.get('edges') or case.get('died_before') or (persist and case.get('country'))):
+    if write_version() == 1 and (case.get('edges') or case.get('died_before')
+                                 or (persist and (case.get('country') or case.get('answers')))):
         raise SnapshotError('unsupported_content', 'Snapshot cannot be represented losslessly.')
 
 
@@ -154,7 +155,7 @@ def decode(version, snapshot, case_id, started_at, decorate=True, backfill=True)
     def unsupported():
         raise SnapshotError('unsupported_content', 'Snapshot cannot be represented losslessly.')
 
-    if family.answers or family.gifts or family.bequests:
+    if family.gifts or family.bequests:
         unsupported()
     amount, currency = family.estate.amount_minor, family.estate.currency
     if currency is not None and (currency.code != 'SAR' or not currency.explicit):
@@ -184,6 +185,8 @@ def decode(version, snapshot, case_id, started_at, decorate=True, backfill=True)
                    for p in family.persons if p.status == 'died_before_or_with']
     if died_before:
         value['died_before'] = died_before
+    if family.answers:
+        value['answers'] = [{'question': a.question, 'person': a.person, 'value': a.value} for a in family.answers]
     if family.edges:
         value['edges'] = [{'kind': e.kind, 'from': e.from_, 'to': e.to} for e in family.edges]
     if deceased is not None:

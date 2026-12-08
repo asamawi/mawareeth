@@ -39,6 +39,26 @@ function countryResponse(version = "2026-01-01", line = LINE) {
   };
 }
 
+const FACT_OPTIONS = { sect: ["sunni", "shia", "other_religion", "unknown"] } as Record<string, unknown[]>;
+const factList = (answers: Record<string, unknown>) =>
+  ["sect", "pregnancy", "killing", "mixed_religion", "unknown_death_order"].map((question) => ({
+    question, person: null, options: FACT_OPTIONS[question] ?? [true, false], value: answers[question] ?? null,
+  }));
+
+/** The server's answer while the law still needs facts: a refusal with no shares, and the questions. */
+function factsRequiredResponse(answers: Record<string, unknown>, reason: string, text: string) {
+  const answer = countryResponse() as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  return {
+    status: "unavailable", madhab: null, reason, basis: answer.basis,
+    presented: {
+      ...answer.presented, state: "refused", school_line: null, rows: [], rounding: null, unallocated: null, evidence: [], table: null,
+      notices: [{ code: "disclaimer", text: "Mawareeth is a calculation aid, not a fatwa or legal advice." }],
+      refusals: [{ school: "hanbali", reason, text }],
+    },
+    country_facts: factList(answers),
+  };
+}
+
 async function serious(page: Page) {
   const { violations } = await new AxeBuilder({ page }).analyze();
   return violations
@@ -155,6 +175,42 @@ for (const locale of ["en", "ar"] as const) {
       await expect(page.getByRole("region", { name: messages[locale].results.table.caption })).toBeVisible();
     });
 
+    test("a country law that needs facts asks them, sends the answer with the revision and then shows the shares", async ({ page, api }) => {
+      const all = { pregnancy: false, killing: false, mixed_religion: false, unknown_death_order: false };
+      let answers: Record<string, unknown> = { ...all };
+      api.set({
+        session: sessionAuthenticated,
+        getCase: (route) => json(200, { case: fullCase(agree.case, { revision: answers.sect ? 2 : 1, basis: PIN }) })(route),
+        getPreview: (route) => json(200, answers.sect
+          ? { ...countryResponse(), revision: 2, country_facts: factList(answers) }
+          : { ...factsRequiredResponse(answers, "facts_required", "This country's law needs a few answers about this family before shares can be shown."), revision: 1 })(route),
+        getPresets: json(200, { choices: [ZZ] }),
+        getNameSuggestion: json(200, { name: "Estate" }),
+        getInvites: json(200, { invites: [] }),
+        patchCase: (route) => {
+          const sent = JSON.parse(route.request().postData() ?? "{}") as { answer: { question: string; value: unknown }; expected_revision?: number };
+          if (sent.expected_revision !== 1) return json(409, { detail: "stale" })(route);
+          answers = { ...answers, [sent.answer.question]: sent.answer.value };
+          return json(200, { case: fullCase(agree.case, { revision: 2, basis: PIN }) })(route);
+        },
+      });
+      await page.goto(`/${locale}/results/`);
+      const group = page.getByRole("group", { name: text.countryFacts.legends.sect });
+      await expect(group).toBeVisible();
+      await expect(page.getByRole("region", { name: messages[locale].results.table.caption })).toHaveCount(0);
+      await expect(page.getByRole("link", { name: messages[locale].results.contactHelp })).toBeVisible();
+      await expect(page.getByRole("button", { name: text.countryLawLink, exact: true })).toBeVisible();
+      const sunni = group.getByRole("radio", { name: text.countryFacts.sect.sunni });
+      expect((await group.locator("label").first().boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      expect(await serious(page)).toEqual([]);
+      await sunni.click();
+      expect(api.casePatches.map((patch) => JSON.parse(patch.body))).toEqual([
+        { answer: { question: "sect", person: null, value: "sunni" }, case_id: agree.case.id, expected_revision: 1 },
+      ]);
+      await expect(page.getByRole("region", { name: messages[locale].results.table.caption })).toBeVisible();
+      await expect(page.getByText(LINE)).toBeVisible();
+    });
+
     test("an empty registry says no country law is available", async ({ page, api }) => {
       api.set({
         session: sessionAuthenticated,
@@ -171,3 +227,42 @@ for (const locale of ["en", "ar"] as const) {
     });
   });
 }
+
+test.describe("Country facts in the mounted Interview", () => {
+  test("an answer from the open preview sheet sends the revision, and no earlier share stays after the refusal", async ({ page, api }) => {
+    const en = messages.en.interview;
+    const all = { pregnancy: false, killing: false, mixed_religion: false, unknown_death_order: false };
+    let answers: Record<string, unknown> = { ...all };
+    const answered = () => answers.pregnancy === true;
+    api.set({
+      session: sessionAuthenticated,
+      getCase: (route) => json(200, { case: fullCase(agree.case, { revision: answered() ? 2 : 1, basis: PIN }) })(route),
+      getPreview: (route) => json(200, answered()
+        ? { ...factsRequiredResponse(answers, "pregnancy_unsupported", "A pregnancy changes how the estate is divided."), revision: 2 }
+        : { ...countryResponse(), revision: 1, country_facts: factList(answers).filter((fact) => fact.question !== "sect") })(route),
+      getPresets: json(200, { choices: [ZZ] }),
+      getNameSuggestion: json(200, { name: "Estate" }),
+      getInvites: json(200, { invites: [] }),
+      patchCase: (route) => {
+        const sent = JSON.parse(route.request().postData() ?? "{}") as { answer: { question: string; value: unknown }; expected_revision?: number };
+        if (sent.expected_revision !== 1) return json(409, { detail: "stale" })(route);
+        answers = { ...answers, [sent.answer.question]: sent.answer.value };
+        return json(200, { case: fullCase(agree.case, { revision: 2, basis: PIN }) })(route);
+      },
+    });
+    await page.goto("/en/interview/");
+    await page.getByRole("button", { name: en.resume }).click();
+    await page.locator("[data-summary-expand], [data-summary-open]").first().click();
+    const sheet = page.locator("dialog[open]");
+    await expect(sheet.locator("ul li").first()).toBeVisible();
+    const group = sheet.getByRole("group", { name: en.countryFacts.legends.pregnancy });
+    await group.getByRole("radio", { name: en.countryFacts.yes }).click();
+    expect(api.casePatches.map((patch) => JSON.parse(patch.body))).toEqual([
+      { answer: { question: "pregnancy", person: null, value: true }, case_id: agree.case.id, expected_revision: 1 },
+    ]);
+    await expect(sheet.getByText("A pregnancy changes how the estate is divided.")).toBeVisible();
+    await expect(sheet.locator("ul li")).toHaveCount(0);
+    await expect(sheet.getByText(LINE)).toHaveCount(0);
+    await expect(sheet.getByRole("group", { name: en.countryFacts.legends.pregnancy })).toBeVisible();
+  });
+});

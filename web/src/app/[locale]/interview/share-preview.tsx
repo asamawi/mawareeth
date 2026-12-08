@@ -4,7 +4,7 @@ import type { PresentedResult } from "@/contracts/presented";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 
-import { caseBasis, fetchPreview, type Basis, type Case, type CountryUpdate, type Preview, type PreviewResult, type SunniId } from "@/api/case";
+import { caseBasis, fetchPreview, type Basis, type Case, type CountryFact, type CountryUpdate, type Preview, type PreviewResult, type SunniId } from "@/api/case";
 import type { Messages } from "@/i18n/messages";
 import type { AnnounceKind } from "@/interview/announce";
 import { noticeText } from "@/interview/notices";
@@ -24,6 +24,7 @@ import {
 import { primaryButton } from "../ui";
 import { buttonClass } from "./form-bits";
 import { useOnline } from "./online";
+import { CountryFacts, type FactAnswer, type FactsView } from "./country-facts";
 import { CountryLawHost, CountryLawLink, CountryRecalculate, CountryLawList, heldBasis, useSheetCountryChoice, type BasisFailure } from "./country-law";
 import { RelationshipText } from "./relationship-text";
 import { SchoolChoice } from "./school-choice";
@@ -57,6 +58,8 @@ export type SharePreviewView = {
   content: PreviewContent;
   /** The Basis the case holds (compare when none): it decides which Country choice is checked. */
   basis?: Basis;
+  /** The questions the pinned Country law asks, for any status. Kept (with the radios mounted) while the next answer is awaited. */
+  facts?: FactsView;
   /** Height held while an answer is awaited, so the swap does not move the page. */
   reserve: number;
   bodyRef: RefObject<HTMLDivElement | null>;
@@ -120,6 +123,8 @@ export function useSharePreview({
   const [settled, setSettled] = useState<Settled<PreviewResult> | null>(null);
   // The last answer with shares, kept on screen (muted) while the next one is awaited.
   const [last, setLast] = useState<Last | null>(null);
+  // The Country questions last asked, kept while the next answer is awaited so the radios (and focus) stay put.
+  const [lastFacts, setLastFacts] = useState<{ caseId: string; items: CountryFact[] } | null>(null);
   // Which request the slow status belongs to, and how far along it is.
   const [slow, setSlow] = useState<{ id: string; level: 1 | 2 } | null>(null);
   const [reserve, setReserve] = useState(0);
@@ -175,6 +180,13 @@ export function useSharePreview({
       setSettled({ key, attempt, revision, outcome: reconciled });
       if (reconciled.kind === "preview" && reconciled.preview.status === "available") {
         setLast({ caseId, preview: reconciled.preview, ...names.current });
+      } else if (reconciled.kind === "preview") {
+        // A refusal or a question is never shown over the shares of an earlier answer.
+        setLast(null);
+      }
+      if (reconciled.kind === "preview") {
+        const items = "country_facts" in reconciled.preview ? reconciled.preview.country_facts : undefined;
+        setLastFacts(items ? { caseId, items } : null);
       }
       const { messages: text, heirCount: count, post: speak } = latest.current;
       if (reconciled.kind === "failed" && !navigator.onLine) {
@@ -211,6 +223,10 @@ export function useSharePreview({
   );
 
   useEffect(() => { names.current = { labels }; });
+  const basisNow = caseBasis(kase);
+  const askedNow = preview !== null && "country_facts" in preview ? preview.country_facts : undefined;
+  const factItems = askedNow ?? (basisNow.kind === "country" && lastFacts !== null && lastFacts.caseId === caseId && outcome?.kind !== "preview" ? lastFacts.items : undefined);
+  const facts: FactsView | undefined = factItems ? { items: factItems, labels } : undefined;
   const kept = (pending || (!online && outcome?.kind === "failed")) && last !== null && last.caseId === caseId ? last : null;
 
   const slowLevel: 0 | 1 | 2 = pending && online && slow?.id === requestId ? slow.level : 0;
@@ -262,7 +278,8 @@ export function useSharePreview({
     slowLevel,
     heirCount,
     content,
-    basis: caseBasis(kase),
+    basis: basisNow,
+    facts,
     reserve,
     bodyRef,
     retry: () => setAttempt((count) => count + 1),
@@ -288,7 +305,9 @@ export function SharePreviewBody({
   onChooseSchool,
   onChooseBasis,
   onOpenCountryLaw,
+  onAnswerFact,
   basis,
+  facts,
   retry,
   state,
   hideHeading = false,
@@ -306,6 +325,8 @@ export function SharePreviewBody({
   onChooseBasis?: (basis: Basis) => void;
   /** The hosting sheet shows the Country list in place of this body: the link only asks it to. */
   onOpenCountryLaw?: () => void;
+  /** Stores an answer to a Country fact question; without it (a recipient's view) no controls are drawn. */
+  onAnswerFact?: (answer: FactAnswer) => void;
 }) {
   let body: React.ReactNode = null;
   if (content.kind === "prompt") {
@@ -410,6 +431,9 @@ export function SharePreviewBody({
         </p>
       )}
       {beta && <p data-notice="locale_beta" className={box}>{beta}</p>}
+      {facts && onAnswerFact && (
+        <CountryFacts messages={messages} facts={facts} saving={saving} failed={failed} onAnswer={onAnswerFact} />
+      )}
       {offer && onChooseBasis && (
         <CountryRecalculate messages={messages} locale={locale} update={offer} saving={saving} failed={failed} onRecalculate={onChooseBasis} />
       )}
@@ -658,6 +682,7 @@ export function SharePreviewSummary({
   showBar,
   onChooseSchool,
   onChooseBasis,
+  onAnswerFact,
   saving = false,
   failed = null,
   focusRoot,
@@ -671,6 +696,8 @@ export function SharePreviewSummary({
   onChooseSchool?: (madhab: SunniId) => void;
   /** Chooses a Basis from the Country list inside the sheet. */
   onChooseBasis?: (basis: Basis) => void;
+  /** Stores an answer to a Country fact question. */
+  onAnswerFact?: (answer: FactAnswer) => void;
   saving?: boolean;
   failed?: BasisFailure;
   /** Where focus goes when the chevron is gone at close. */
@@ -867,6 +894,7 @@ export function SharePreviewSummary({
                   failed={failed}
                   onChooseSchool={onChooseSchool}
                   onChooseBasis={onChooseBasis}
+                  onAnswerFact={onAnswerFact}
                   onOpenCountryLaw={() => setMode("countries")}
                 />
               )}
@@ -887,6 +915,7 @@ export function SharePreviewController({
   showBar,
   onChooseSchool,
   onChooseBasis,
+  onAnswerFact,
   saving,
   failed,
   focusRoot,
@@ -897,6 +926,7 @@ export function SharePreviewController({
   showBar: boolean;
   onChooseSchool?: (madhab: SunniId) => void;
   onChooseBasis?: (basis: Basis) => void;
+  onAnswerFact?: (answer: FactAnswer) => void;
   saving?: boolean;
   failed?: BasisFailure;
   focusRoot?: () => void;
@@ -914,6 +944,7 @@ export function SharePreviewController({
       showBar={showBar}
       onChooseSchool={onChooseSchool}
       onChooseBasis={onChooseBasis}
+      onAnswerFact={onAnswerFact}
       saving={saving}
       failed={failed}
       focusRoot={focusRoot}

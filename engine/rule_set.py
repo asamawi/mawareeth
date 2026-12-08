@@ -23,7 +23,24 @@ RULE_SCHEMA = {
     'spouse_radd': ('excluded', 'last'),
     'distant_kin': ('refused', 'tanzil_equal'),
 }
-SETTING_SCHEMA = {}
+# Coverage of a Country: which situations the law is known to handle. `refused` is the only mode enabled now.
+SETTING_SCHEMA = {
+    'sect': ('not_asked', 'sunni_only'),
+    'pregnancy': ('refused',),
+    'killing': ('refused',),
+    'mixed_religion': ('refused',),
+    'unknown_death_order': ('refused',),
+    'no_heirs': ('refused',),
+}
+# What a preset's settings are laid over: an undeclared situation refuses, whatever `default_school` is.
+COUNTRY_SETTING_DEFAULTS = {
+    'sect': 'not_asked',
+    'pregnancy': 'refused',
+    'killing': 'refused',
+    'mixed_religion': 'refused',
+    'unknown_death_order': 'refused',
+    'no_heirs': 'refused',
+}
 
 
 def _invalid(detail):
@@ -95,4 +112,5 @@ def parse_preset(data):
     _check(preset.rules, RULE_SCHEMA, 'rules')
     _check(preset.settings, SETTING_SCHEMA, 'settings')
     rules = {**school_rule_set(preset.default_school).rules, **preset.rules}
-    return RuleSet(preset.default_school, rules, preset.settings, preset.id, preset.version, preset.default_currency)
+    settings = {**COUNTRY_SETTING_DEFAULTS, **preset.settings}
+    return RuleSet(preset.default_school, rules, settings, preset.id, preset.version, preset.default_currency)

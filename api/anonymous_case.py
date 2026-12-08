@@ -17,6 +17,7 @@ from django.utils import timezone
 from api import heir_rules
 from api.kinship import derive
 from engine.contracts.basis import CompareBasis, CountryBasis, SchoolBasis, dump_basis, parse_basis
+from engine.contracts.codes import FACT_QUESTIONS, SECT_ANSWERS
 from engine.contracts.errors import ContractError
 from engine.contracts.family import EDGE_KINDS
 from engine.contracts.values import ID_RE, MAX_SAFE
@@ -506,6 +507,9 @@ def read_snapshot(snapshot, case_id, started_at, decorate=True, backfill=True):
     result['basis'] = case_basis(result)
     result['heir_options'] = heir_options(case_school(result), deceased, heirs)
     _read_deaths(result, snapshot.get('deaths'), backfill)
+    answers = _clean_answers(result, snapshot.get('answers'))
+    if answers:
+        result['answers'] = answers
     died_before = _read_died_before(snapshot.get('died_before'), set(_rows(result)))
     if died_before:
         result['died_before'] = died_before
@@ -517,6 +521,32 @@ def read_snapshot(snapshot, case_id, started_at, decorate=True, backfill=True):
         # After the edges: they decide which rows can be linked.
         decorate_case(result)
     return result
+
+
+def _valid_answer_value(question, value):
+    """Whether `value` is one of the engine's options for `question`. The vocabularies come from the engine."""
+    if question == 'sect':
+        return isinstance(value, str) and value in SECT_ANSWERS
+    return type(value) is bool
+
+
+def _clean_answers(case, value):
+    """The stored Country answers that still belong to this case: a known question, the first estate or a current
+    later death, and a value among the options. One per (question, person), sorted by estate and question."""
+    if not isinstance(value, list):
+        return []
+    orders = {None: 1, **{d['heir_id']: d['order'] for d in case.get('deaths', [])}}
+    kept = {}
+    for item in value:
+        if not isinstance(item, dict) or set(item) != {'question', 'person', 'value'}:
+            continue
+        question, person = item['question'], item['person']
+        if (not isinstance(question, str) or question not in FACT_QUESTIONS
+                or not (person is None or (isinstance(person, str) and person in orders))
+                or not _valid_answer_value(question, item['value'])):
+            continue
+        kept.setdefault((question, person), {'question': question, 'person': person, 'value': item['value']})
+    return sorted(kept.values(), key=lambda a: (orders[a['person']], FACT_QUESTIONS.index(a['question'])))
 
 
 def decorate_case(case):
@@ -568,7 +598,9 @@ def _save(request, _base=None, **changes):
     stored.pop('saved', None)
     stored.pop('persons', None)
     stored.pop('placement', None)
-    for key in ('edges', 'died_before'):
+    # An answer belongs to the estate it was given for: one that lost its estate goes with it.
+    stored['answers'] = _clean_answers(stored, stored.get('answers'))
+    for key in ('edges', 'died_before', 'answers'):
         if not stored.get(key):
             stored.pop(key, None)
     from api.snapshots import ensure_writable
@@ -622,6 +654,31 @@ def set_basis(request, basis, case_id=None):
     if current is None:
         return None
     return _save(request, _base=current, **changes)
+
+
+def set_answer(request, question, person, value, case_id=None):
+    """Store, replace or clear (`value` None) one Country fact answer and return the case, or None without one.
+
+    `question`, `person` and `value` are checked against the engine's vocabulary: the question is one of
+    FACT_QUESTIONS, the person is None (the first estate) or a current later death, and the value is one of the
+    question's options. Raises FieldErrors (code `invalid`) and StaleCase. Nothing is written in either of those
+    or the None case. The value is never logged."""
+    current = _live(request, case_id)
+    if current is None:
+        return None
+    errors = {}
+    if not isinstance(question, str) or question not in FACT_QUESTIONS:
+        errors['question'] = 'invalid'
+    elif value is not None and not _valid_answer_value(question, value):
+        errors['value'] = 'invalid'
+    if person is not None and not (isinstance(person, str) and any(d['heir_id'] == person for d in current['deaths'])):
+        errors['person'] = 'invalid'
+    if errors:
+        raise FieldErrors(errors)
+    kept = [a for a in current.get('answers', []) if (a['question'], a['person']) != (question, person)]
+    if value is not None:
+        kept.append({'question': question, 'person': person, 'value': value})
+    return _save(request, _base=current, answers=kept)
 
 
 def set_deceased(request, data, case_id):
@@ -1034,6 +1091,10 @@ def _remove_rows(case, removed, old=None):
                               'to': replacements.get(edge['to'], edge['to'])}
                              for edge in case['edges']
                              if all(end not in before or end in replacements for end in (edge['from'], edge['to']))]
+        if case.get('answers'):
+            # An answer follows a promoted estate identity; one whose estate is lost goes in `_save`.
+            case['answers'] = [{**a, 'person': replacements.get(a['person'], a['person'])}
+                               for a in case['answers']]
         lost = [d for d in case['deaths'] if d['heir_id'] not in replacements]
         for d in case['deaths']:
             if d not in lost:
@@ -1324,6 +1385,8 @@ def export_snapshot(case):
     # A Country pin and lineage are exported only when there is some, so a case without them exports exactly as before.
     if case.get('country'):
         exported['country'] = {key: case['country'][key] for key in ('preset_id', 'preset_version')}
+    if case.get('answers'):
+        exported['answers'] = [{key: answer[key] for key in ('question', 'person', 'value')} for answer in case['answers']]
     if case.get('edges'):
         exported['edges'] = [{key: edge[key] for key in ('kind', 'from', 'to')} for edge in case['edges']]
     if case.get('died_before'):

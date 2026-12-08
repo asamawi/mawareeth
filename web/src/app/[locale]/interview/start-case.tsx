@@ -15,6 +15,7 @@ import {
   removeHeir,
   restoreCase,
   saveDeceased,
+  setAnswer,
   setBasis,
   setMadhab,
   startCase,
@@ -106,6 +107,7 @@ const deps: Deps = {
   startCase: (signal, options) => startCase(signal, options),
   setMadhab: (signal, madhab, caseId, revision) => setMadhab(signal, madhab, caseId, revision),
   setBasis: (signal, basis, caseId, revision) => setBasis(signal, basis, caseId, revision),
+  setAnswer: (signal, answer, caseId, revision) => setAnswer(signal, answer, caseId, revision),
   saveDeceased: (signal, caseId, revision, fields) => saveDeceased(signal, caseId, revision, fields),
   addHeir: (signal, caseId, revision, fields) => addHeir(signal, caseId, revision, fields),
   addHeirs,
@@ -874,6 +876,7 @@ export function StartCase({
               failed={choiceFailed && (started.notice === "failed" || started.notice === "throttled" || started.notice === "unavailable") ? started.notice : null}
               onChooseSchool={(madhab) => void perform("choose", { madhab, from: started })}
               onChooseBasis={(basis) => void perform("choose", { basis, from: started })}
+              onAnswerFact={(answer) => void perform("choose", { answer, from: started })}
               focusRoot={focusRoot}
               onStatusSlot={setStatusSlot}
               messages={messages}

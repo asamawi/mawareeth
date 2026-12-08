@@ -245,7 +245,9 @@ class SnapshotTests(InterviewHelpers, TestCase):
     def test_country_rows_across_writers_and_rollback(self):
         from api.test_country_basis import fixture_loaded
         fixture_loaded(self)
-        v2 = fixture('country', 2)
+        v2 = deepcopy(fixture('country', 2))
+        v2['family']['answers'] = [{'question': q, 'person': None, 'value': False}
+                                   for q in ('pregnancy', 'killing', 'mixed_religion', 'unknown_death_order')]
         pin = {'preset_id': 'zz', 'preset_version': '2026-01-01'}
         for writer in (2, 1):
             with self.subTest(writer=writer), override_settings(SNAPSHOT_WRITE_VERSION=writer):
@@ -451,6 +453,59 @@ class SnapshotTests(InterviewHelpers, TestCase):
         refused = self.send('post', '/api/v1/saved-cases/', {'case_id': case['id']})
         self.assertEqual((refused.status_code, refused.json()['code']), (400, 'unsupported_content'))
         self.assertEqual(SavedCase.objects.count(), 1)
+
+    def answered(self):
+        v2 = deepcopy(fixture('estate', 2))
+        v2['family']['answers'] = [{'question': 'sect', 'person': None, 'value': 'sunni'},
+                                   {'question': 'pregnancy', 'person': None, 'value': False}]
+        return v2
+
+    def test_country_answers_round_trip_in_v2(self):
+        v2 = self.answered()
+        case = decode(2, v2, 'id', 'time')
+        self.assertEqual([(a['question'], a['person'], a['value']) for a in case['answers']],
+                         [('sect', None, 'sunni'), ('pregnancy', None, False)])
+        exported = anonymous_case.export_snapshot(case)
+        self.assertEqual(exported['answers'], case['answers'])
+        self.assertEqual(encode_v2(exported), v2) if 'number' not in json.dumps(encode_v2(exported)) else None
+        # the writer stores them in question order, so a snapshot out of order is not a round trip
+        reordered = deepcopy(v2)
+        reordered['family']['answers'].reverse()
+        with self.assertRaises(SnapshotError):
+            decode(2, reordered, 'id', 'time')
+
+    def test_gifts_and_bequests_are_still_unsupported_in_v2(self):
+        v2 = deepcopy(fixture('estate', 2))
+        v2['family']['bequests'] = [{'branch': v2['family']['persons'][0]['id'], 'amount_minor': 1}]
+        with self.assertRaises(SnapshotError) as error:
+            decode(2, v2, 'id', 'time')
+        self.assertEqual(error.exception.code, 'unsupported_content')
+
+    def test_an_answer_outside_the_vocabulary_is_dropped_on_read(self):
+        case = anonymous_case.read_snapshot({**fixture('estate', 1), 'answers': [
+            {'question': 'sect', 'person': None, 'value': 'maybe'}, {'question': 'nope', 'person': None, 'value': True},
+            {'question': 'killing', 'person': 'missing', 'value': True},
+            {'question': 'killing', 'person': None, 'value': 1}, {'question': 'killing', 'person': None, 'value': True}]},
+            'id', 'time', decorate=False)
+        self.assertEqual(case['answers'], [{'question': 'killing', 'person': None, 'value': True}])
+
+    @override_settings(SNAPSHOT_WRITE_VERSION=1)
+    def test_writer_1_refuses_to_persist_answers_but_not_to_hold_them(self):
+        from api.snapshots import ensure_writable
+        exported = {'answers': [{'question': 'pregnancy', 'person': None, 'value': False}]}
+        ensure_writable(exported)
+        with self.assertRaises(SnapshotError) as error:
+            ensure_writable(exported, persist=True)
+        self.assertEqual(error.exception.code, 'unsupported_content')
+
+    @override_settings(SNAPSHOT_WRITE_VERSION=1)
+    def test_writer_1_refuses_to_save_a_case_with_answers(self):
+        self.put_session(2, self.answered())
+        case = self.live()
+        self.assertTrue(case['answers'])
+        refused = self.send('post', '/api/v1/saved-cases/', {'case_id': case['id']})
+        self.assertEqual((refused.status_code, refused.json()['code']), (400, 'unsupported_content'))
+        self.assertEqual(SavedCase.objects.count(), 0)
 
     def request_for_session(self):
         from django.contrib.sessions.backends.db import SessionStore

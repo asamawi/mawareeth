@@ -467,6 +467,51 @@
       "review": "pending",
       "text": "This family includes distant relatives (dhawu al-arham) who would inherit, and this basis has no rule for them, so no shares are shown. Check the details and seek a qualified inheritance review."
     },
+    "refusal.facts_required": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "This country's law needs a few answers about this family before shares can be shown."
+    },
+    "refusal.sect_shia_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ja'fari courts apply rules Mawareeth does not support yet, so no shares are shown."
+    },
+    "refusal.sect_other_religion": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Inheritance for a person of another religion falls under the 1959 law for non-Muslims, which Mawareeth does not cover, so no shares are shown."
+    },
+    "refusal.sect_unknown": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Without knowing whether the deceased was Sunni, Mawareeth cannot tell which rules apply, so no shares are shown."
+    },
+    "refusal.pregnancy_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "A pregnancy changes how the estate is divided, and Mawareeth does not support that yet, so no shares are shown."
+    },
+    "refusal.killing_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "A killing by an heir can change who inherits, and Mawareeth does not support that yet, so no shares are shown."
+    },
+    "refusal.mixed_religion_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Heirs of different religions can change who inherits, and Mawareeth does not support that yet, so no shares are shown."
+    },
+    "refusal.unknown_death_order_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "When it is not known who died first, Mawareeth cannot say who inherits, so no shares are shown."
+    },
+    "refusal.no_heirs_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Part of the estate would have no heir under this law, and Mawareeth does not support that outcome yet, so no shares are shown."
+    },
     "relationship.brother": {
       "placeholders": {},
       "review": "pending",

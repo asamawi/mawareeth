@@ -1,4 +1,5 @@
 import { parseBasis as parseBasisContract, type Basis } from "../contracts/basis.ts";
+import { CODES } from "../contracts/codes.ts";
 import { parsePresentedResult, type PresentedResult } from "../contracts/presented.ts";
 import { fetchSession } from "./session.ts";
 
@@ -156,6 +157,8 @@ export type Case = {
   persons?: Person[];
   /** Lineage links between persons (and the deceased, `root`); empty for a case with none. */
   edges?: Edge[];
+  /** The answers to the Country's fact questions, sorted by estate and question; absent for a case with none. */
+  answers?: CaseAnswer[];
   /** Where each person of the first estate can have a relative added; `root` is the deceased. */
   placement?: Placement;
   /** The server's own export of this case, kept opaque: it is what a restore sends back. Absent when not sent. */
@@ -291,6 +294,11 @@ export function countryPin(value: { basis?: Basis } | null | undefined): Country
   return basis?.kind === "country" ? { preset_id: basis.preset_id, preset_version: basis.preset_version } : null;
 }
 
+/** One answer to a Country fact question. `person` is null for the first estate, else the later estate's deceased. */
+export type FactQuestion = "sect" | "pregnancy" | "killing" | "mixed_religion" | "unknown_death_order";
+export type FactValue = boolean | string;
+export type CaseAnswer = { question: FactQuestion; person: string | null; value: FactValue };
+
 export type MadhabResult =
   | { kind: "updated"; case: Case }
   /** There is no live case any more. */
@@ -324,6 +332,7 @@ type CaseBody = {
   persons?: unknown;
   edges?: unknown;
   placement?: unknown;
+  answers?: unknown;
   snapshot?: unknown;
   saved?: unknown;
 };
@@ -535,6 +544,33 @@ export function parseEdges(value: unknown, persons: readonly Person[]): Edge[] {
   return edges;
 }
 
+/** The vocabulary of a fact question's answers, mirrored from the engine's codes. No fiqh table lives here. */
+export function factOptions(question: string): readonly FactValue[] | null {
+  if (!(CODES.fact_questions as readonly string[]).includes(question)) return null;
+  return question === "sect" ? CODES.sect_answers : [true, false];
+}
+
+function isFactQuestion(value: unknown): value is FactQuestion {
+  return typeof value === "string" && (CODES.fact_questions as readonly string[]).includes(value);
+}
+
+function isFactValue(question: FactQuestion, value: unknown): value is FactValue {
+  return factOptions(question)?.some((option) => option === value) ?? false;
+}
+
+/** Lenient: an answer that is malformed, or outside the question's options, is dropped. */
+export function parseAnswers(value: unknown): CaseAnswer[] {
+  if (!Array.isArray(value)) return [];
+  const answers: CaseAnswer[] = [];
+  for (const item of value as unknown[]) {
+    if (typeof item !== "object" || item === null || Array.isArray(item) || !hasExactKeys(item, ["question", "person", "value"])) continue;
+    const { question, person, value: answer } = item as Record<string, unknown>;
+    if (!isFactQuestion(question) || !(person === null || typeof person === "string") || !isFactValue(question, answer)) continue;
+    answers.push({ question, person, value: answer });
+  }
+  return answers;
+}
+
 /** A revision is an integer of at least 1; anything else reads as none. */
 export function parseRevision(value: unknown): number | null {
   return typeof value === "number" && Number.isInteger(value) && value >= 1 ? value : null;
@@ -562,6 +598,7 @@ export function parseCase(body: unknown): Case | null {
     persons,
     edges: parseEdges(value.edges, persons),
     placement: parsePlacement(value.placement),
+    ...(parseAnswers(value.answers).length === 0 ? {} : { answers: parseAnswers(value.answers) }),
     ...(isPlainObject(value.snapshot) ? { snapshot: value.snapshot } : {}),
     ...(parseSaved(value.saved) === undefined ? {} : { saved: parseSaved(value.saved) }),
   };
@@ -772,6 +809,46 @@ export async function setBasis(
         const body: unknown = await response.json().catch(() => null);
         return isPlainObject(body) && body.code === "preset_unavailable" ? { kind: "unavailable" } : null;
       }
+      if (!response.ok) return null;
+      const updated = parseCase(await response.json());
+      return updated ? { kind: "updated", case: updated } : null;
+    },
+  );
+  return result ?? { kind: "failed" };
+}
+
+export type AnswerWriteResult = MadhabResult | { kind: "invalid" };
+
+/**
+ * Stores, replaces or (value null) clears one answer to a Country fact question. One attempt; never throws. It is the
+ * revision-aware `set_answer` command, so a stale tab gets `replaced` and nothing is written. The value is never logged.
+ */
+export async function setAnswer(
+  signal: AbortSignal,
+  answer: { question: FactQuestion; person: string | null; value: FactValue | null },
+  caseId: string,
+  revision: number | null,
+  options: WriteOptions = {},
+): Promise<AnswerWriteResult> {
+  const result = await write<AnswerWriteResult>(
+    signal,
+    options,
+    {
+      method: "PATCH",
+      body: JSON.stringify({
+        answer: { question: answer.question, person: answer.person, value: answer.value },
+        case_id: caseId,
+        expected_revision: revision,
+      }),
+    },
+    async (response) => {
+      if (response.status === 429) return { kind: "throttled" };
+      if (response.status === 404) return { kind: "gone" };
+      if (response.status === 409) {
+        const live = parseCase(await response.json());
+        return live ? { kind: "replaced", case: live } : null;
+      }
+      if (response.status === 400) return { kind: "invalid" };
       if (!response.ok) return null;
       const updated = parseCase(await response.json());
       return updated ? { kind: "updated", case: updated } : null;
@@ -1070,6 +1147,15 @@ export const PREVIEW_REASONS = [
   "invalid_family",
   "manasikhat_unsupported",
   "distant_kin_unsupported",
+  "facts_required",
+  "sect_shia_unsupported",
+  "sect_other_religion",
+  "sect_unknown",
+  "pregnancy_unsupported",
+  "killing_unsupported",
+  "mixed_religion_unsupported",
+  "unknown_death_order_unsupported",
+  "no_heirs_unsupported",
 ] as const;
 
 export type PreviewReason = (typeof PREVIEW_REASONS)[number];
@@ -1108,8 +1194,11 @@ export type CountryVersion = { preset_id: string; preset_version: string; versio
 /** Beside a pinned case's preview: the pinned version and the newer current version of the same preset, if any. Registry state of the day, never stored. */
 export type CountryUpdate = { pinned: CountryVersion; newer: CountryVersion | null };
 
-/** A preview body, with the `country_update` a pinned case carries (absent for compare and a School). */
-export type Preview = PreviewBody & { country_update?: CountryUpdate };
+/** One question the pinned Country law asks about one estate, with the stored valid answer or null. `person` is null for the first estate. */
+export type CountryFact = { question: FactQuestion; person: string | null; options: readonly FactValue[]; value: FactValue | null };
+
+/** A preview body, with the `country_update` and `country_facts` a pinned case carries (absent for compare and a School). */
+export type Preview = PreviewBody & { country_update?: CountryUpdate; country_facts?: CountryFact[] };
 
 type PreviewBody =
   | { status: "not_ready" }
@@ -1250,11 +1339,32 @@ export function parseServedPreview(body: unknown): Preview | null {
 /** Strict: anything that is not exactly the documented shape is rejected, never repaired. */
 export function parsePreview(body: unknown): Preview | null {
   if (typeof body !== "object" || body === null) return null;
-  if (!Object.hasOwn(body, "country_update")) return parsePreviewBody(body);
-  const { country_update: update, ...rest } = body as Record<string, unknown>;
-  const parsed = parseCountryUpdate(update);
-  const result = parsed ? parsePreviewBody(rest) : null;
-  return result && parsed ? { ...result, country_update: parsed } : null;
+  if (!Object.hasOwn(body, "country_update") && !Object.hasOwn(body, "country_facts")) return parsePreviewBody(body);
+  const { country_update: update, country_facts: facts, ...rest } = body as Record<string, unknown>;
+  const hasUpdate = Object.hasOwn(body, "country_update");
+  const hasFacts = Object.hasOwn(body, "country_facts");
+  const parsedUpdate = hasUpdate ? parseCountryUpdate(update) : null;
+  const parsedFacts = hasFacts ? parseCountryFacts(facts) : null;
+  if ((hasUpdate && !parsedUpdate) || (hasFacts && !parsedFacts)) return null;
+  const result = parsePreviewBody(rest);
+  if (!result) return null;
+  return { ...result, ...(parsedUpdate ? { country_update: parsedUpdate } : {}), ...(parsedFacts ? { country_facts: parsedFacts } : {}) };
+}
+
+/** Strict: each entry names a known question, a person or null, the question's own options and a value among them or null. */
+function parseCountryFacts(value: unknown): CountryFact[] | null {
+  if (!Array.isArray(value) || value.length === 0) return null;
+  const facts: CountryFact[] = [];
+  for (const item of value as unknown[]) {
+    if (typeof item !== "object" || item === null || Array.isArray(item) || !hasExactKeys(item, ["question", "person", "options", "value"])) return null;
+    const { question, person, options, value: answer } = item as Record<string, unknown>;
+    if (!isFactQuestion(question) || !(person === null || typeof person === "string")) return null;
+    const expected = factOptions(question);
+    if (!expected || !Array.isArray(options) || options.length !== expected.length || options.some((option, index) => option !== expected[index])) return null;
+    if (answer !== null && !isFactValue(question, answer)) return null;
+    facts.push({ question, person, options: expected, value: answer as FactValue | null });
+  }
+  return facts;
 }
 
 function parseCountryVersion(value: unknown): CountryVersion | null {

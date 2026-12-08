@@ -521,3 +521,39 @@ test("Full results offers Recalculate beside a refusal of a pinned version when 
   const patch = calls.find((c) => c.method === "PATCH");
   assert.deepEqual(JSON.parse(patch?.body ?? "{}").basis, { kind: "country", preset_id: "zz", preset_version: "2026-06-01" });
 });
+
+test("Full results asks the Country facts beside a facts_required refusal, with Contact us and the way back, and no shares; an answer sends one PATCH and reloads", async () => {
+  document.cookie = "csrftoken=test-csrf-token";
+  const pinned = previewFixture("Hanbali wife and son with an estate");
+  const pin = { kind: "country", preset_id: "zz", preset_version: "2026-01-01" };
+  const answer = pinned.response as { basis: object; presented: Record<string, unknown> };
+  caseBody = { ...(pinned.case as object), madhab: null, basis: pin, revision: 3 };
+  previewBody = {
+    status: "unavailable", madhab: null, reason: "facts_required", revision: 3,
+    basis: { ...answer.basis, madhab: null, country: { preset_id: "zz", preset_version: "2026-01-01" } },
+    presented: {
+      ...answer.presented, basis: pin, state: "refused", comparison_outcome: null, school_line: null, rows: [], rounding: null, unallocated: null, evidence: [], table: null,
+      notices: [{ code: "disclaimer", text: "d" }],
+      refusals: [{ school: "hanbali", reason: "facts_required", text: "This country's law needs a few answers about this family before shares can be shown." }],
+    },
+    country_facts: ["pregnancy", "killing", "mixed_religion", "unknown_death_order"].map((question) => ({ question, person: null, options: [true, false], value: null })),
+  };
+  await act(async () => { root.render(<ResultsView messages={en} locale="en" />); });
+  await settle();
+  assert.ok(container.textContent?.includes("needs a few answers"));
+  assert.equal(container.querySelectorAll("[data-country-facts] fieldset").length, 4);
+  assert.ok(container.querySelector("[data-country-law-link]"), "the way back to the Schools stays");
+  assert.ok([...container.querySelectorAll("a")].some((a) => a.getAttribute("href") === "/en/contact/"), "Contact us stays");
+  assert.equal(container.querySelectorAll("table, [data-fraction]").length, 0);
+  const readsBefore = calls.filter((c) => c.url.includes("/api/v1/case/preview/")).length;
+  await act(async () => { container.querySelector<HTMLInputElement>("[data-fact=killing] input")!.click(); });
+  await settle();
+  const patches = calls.filter((c) => c.method === "PATCH");
+  assert.equal(patches.length, 1);
+  assert.deepEqual(JSON.parse(patches[0].body ?? "{}"), { answer: { question: "killing", person: null, value: true }, case_id: (pinned.case as { id: string }).id, expected_revision: 3 });
+  assert.ok(calls.filter((c) => c.url.includes("/api/v1/case/preview/")).length > readsBefore, "an accepted answer reloads the results");
+  const active = document.activeElement as HTMLElement | null;
+  assert.equal(active?.closest("[data-fact]")?.getAttribute("data-fact"), "killing", "focus returns to the question just answered");
+  assert.equal(active?.tagName, "INPUT");
+});
+

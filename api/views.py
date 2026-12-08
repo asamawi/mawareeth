@@ -128,11 +128,18 @@ class CaseView(ApiView):
         case_id = data.get('case_id')
         if case_id is not None and not isinstance(case_id, str):
             return Response({'detail': 'case_id must be a string.'}, status=status.HTTP_400_BAD_REQUEST)
+        if 'answer' in data and 'basis' in data:
+            return Response({'detail': 'Send a basis or an answer, not both.', 'code': 'invalid_basis'},
+                            status=status.HTTP_400_BAD_REQUEST)
         if 'basis' in data:
             if 'madhab' in data:
                 return Response({'detail': 'Send a madhab or a basis, not both.', 'code': 'invalid_basis'},
                                 status=status.HTTP_400_BAD_REQUEST)
             return self._set_basis(request, data, case_id)
+        if 'answer' in data:
+            if 'madhab' in data:
+                return Response({'detail': 'Send a madhab or an answer, not both.'}, status=status.HTTP_400_BAD_REQUEST)
+            return self._set_answer(request, data, case_id)
         madhab = data.get('madhab')
         if not isinstance(madhab, str) or madhab not in anonymous_case.MADHABS:
             return Response({'detail': 'Unknown madhab.'}, status=status.HTTP_400_BAD_REQUEST)
@@ -143,6 +150,17 @@ class CaseView(ApiView):
             record('basis_chosen', locale=_asked_language(request), request=request,
                    basis_kind='school', basis_id=madhab)
         return response
+
+    def _set_answer(self, request, data, case_id):
+        """The `set_answer` command: one Country fact answer, stored or cleared. The value is never logged."""
+        body = data['answer']
+
+        def run():
+            if not isinstance(body, dict) or set(body) != {'question', 'person', 'value'}:
+                raise anonymous_case.FieldErrors({'answer': 'invalid'})
+            return anonymous_case.set_answer(request, body['question'], body['person'], body['value'], case_id)
+
+        return respond_to_command(request, 'set_answer', data, case_id, run)
 
     def _set_basis(self, request, data, case_id):
         """The `set_basis` command with a Basis body: compare, a School, or a live Country version."""

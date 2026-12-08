@@ -63,11 +63,13 @@ GAP_PROVISION = 'gap_provision'
 def citation_problems(preset):
     """Messages naming each citation key that fails, for a preset dict (`engine.parse_preset` input).
 
-    Every rule and setting key needs a citation, no key may fall outside those schemas except the reserved
-    `gap_provision`, and `gap_provision` must be a statute citation (it gives context only, never a share)."""
+    Every rule key needs a citation, no key may fall outside the rule and setting schemas except the reserved
+    `gap_provision`, and `gap_provision` must be a statute citation (it gives context only, never a share).
+    A setting declares what a Country covers (a refusal is not a legal position), so it may be cited but needs no
+    citation."""
     citations = preset.get('citations', {})
     known = (*engine_rules.RULE_SCHEMA, *engine_rules.SETTING_SCHEMA)
-    problems = [f'{key}: has no citation' for key in known if key not in citations]
+    problems = [f'{key}: has no citation' for key in engine_rules.RULE_SCHEMA if key not in citations]
     problems += [f'{key}: is not a rule or setting key' for key in citations if key not in known and key != GAP_PROVISION]
     provision = citations.get(GAP_PROVISION)
     if provision is not None and not (isinstance(provision, dict) and 'statute_id' in provision):

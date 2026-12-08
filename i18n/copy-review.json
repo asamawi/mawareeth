@@ -437,6 +437,29 @@
       }
     },
     {
+      "key": "messages:interview.countryFacts",
+      "consumer": "The Country fact questions (sect, pregnancy, killing, religion, death order) on Share preview and Full results",
+      "backlog": [
+        "deferred-work.md: Story 14.7 — Native and fiqh review of the Country fact questions and refusal sentences"
+      ],
+      "topics": [
+        "refusal",
+        "beta-law",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
       "key": "messages:interview.relativesQuestion",
       "consumer": "Kinship questions asked when someone is linked into a later death",
       "backlog": [

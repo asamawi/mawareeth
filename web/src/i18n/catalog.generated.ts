@@ -139,10 +139,19 @@ export type TermKey =
   | "proof.verse.quran_4_12"
   | "proof.verse.quran_4_176"
   | "refusal.distant_kin_unsupported"
+  | "refusal.facts_required"
   | "refusal.invalid_family"
+  | "refusal.killing_unsupported"
   | "refusal.malikiyya_disputed"
   | "refusal.manasikhat_unsupported"
+  | "refusal.mixed_religion_unsupported"
+  | "refusal.no_heirs_unsupported"
+  | "refusal.pregnancy_unsupported"
   | "refusal.school_not_supported"
+  | "refusal.sect_other_religion"
+  | "refusal.sect_shia_unsupported"
+  | "refusal.sect_unknown"
+  | "refusal.unknown_death_order_unsupported"
   | "relationship.brother"
   | "relationship.daughter"
   | "relationship.daughter_of_daughter"
@@ -284,10 +293,19 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.verse.quran_4_12": "القرآن الكريم، سورة النساء، الآية 12",
     "proof.verse.quran_4_176": "القرآن الكريم، سورة النساء، الآية 176",
     "refusal.distant_kin_unsupported": "في هذه الأسرة أقارب من ذوي الأرحام كانوا سيرثون، وليس لهذا الأساس حكم فيهم، فلا تُعرض أنصبة. راجع البيانات واطلب مراجعة من مختص في المواريث.",
+    "refusal.facts_required": "يحتاج قانون هذا البلد إلى بضع إجابات عن هذه الأسرة قبل أن تُعرض الأنصبة.",
     "refusal.invalid_family": "لا يمكن أن يجتمع هؤلاء الأقارب معًا (مثل أكثر من أب واحد، أو زوج لمتوفى ذكر)، فلا تُعرض أنصبة. عند تعديل القريب غير المناسب أو حذفه تظهر الأنصبة.",
+    "refusal.killing_unsupported": "قد يغيّر القتل من يرث، ولا تدعم «مواريث» ذلك بعد، فلا تُعرض أنصبة.",
     "refusal.malikiyya_disputed": "في هذه الأسرة بعينها (زوج، وأم أو جدة، وجد، واثنان فأكثر من الإخوة لأم، وأخ لأب) اختلفت أجوبة علماء المالكية، فلا يرجّح مواريث بينها ولا تُعرض أنصبة.",
     "refusal.manasikhat_unsupported": "معاينة الوفيات المتعاقبة غير مدعومة لهذه الحالة. يرجى مراجعة البيانات وطلب مراجعة من مختص في المواريث.",
+    "refusal.mixed_religion_unsupported": "قد يغيّر اختلاف دين الورثة من يرث، ولا تدعم «مواريث» ذلك بعد، فلا تُعرض أنصبة.",
+    "refusal.no_heirs_unsupported": "سيبقى جزء من التركة بلا وارث وفق هذا القانون، ولا تدعم «مواريث» هذه الحالة بعد، فلا تُعرض أنصبة.",
+    "refusal.pregnancy_unsupported": "يغيّر الحمل طريقة قسمة التركة، ولا تدعم «مواريث» ذلك بعد، فلا تُعرض أنصبة.",
     "refusal.school_not_supported": "المذهب الجعفري غير مدعوم بعد، فلا تُعرض أنصبة.",
+    "refusal.sect_other_religion": "تخضع تركة من ينتمي إلى دين آخر لقانون عام 1959 الخاص بغير المسلمين، وهو ما لا تغطيه «مواريث»، فلا تُعرض أنصبة.",
+    "refusal.sect_shia_unsupported": "تطبّق المحاكم الجعفرية أحكامًا لا تدعمها «مواريث» بعد، فلا تُعرض أنصبة.",
+    "refusal.sect_unknown": "دون معرفة ما إذا كان المتوفى سنيًا، لا تستطيع «مواريث» تحديد الأحكام الواجبة التطبيق، فلا تُعرض أنصبة.",
+    "refusal.unknown_death_order_unsupported": "حين لا يُعرف من مات أولًا، لا تستطيع «مواريث» تحديد من يرث، فلا تُعرض أنصبة.",
     "relationship.brother": "أخ شقيق",
     "relationship.daughter": "بنت",
     "relationship.daughter_of_daughter": "بنت البنت",
@@ -428,10 +446,19 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.verse.quran_4_12": "Quran 4:12 (An-Nisa)",
     "proof.verse.quran_4_176": "Quran 4:176 (An-Nisa)",
     "refusal.distant_kin_unsupported": "This family includes distant relatives (dhawu al-arham) who would inherit, and this basis has no rule for them, so no shares are shown. Check the details and seek a qualified inheritance review.",
+    "refusal.facts_required": "This country's law needs a few answers about this family before shares can be shown.",
     "refusal.invalid_family": "These relatives cannot all be present together (for example two fathers, or a husband for a male deceased), so no shares are shown. Changing or removing the relative that does not fit will show the shares.",
+    "refusal.killing_unsupported": "A killing by an heir can change who inherits, and Mawareeth does not support that yet, so no shares are shown.",
     "refusal.malikiyya_disputed": "For this exact family (a husband, a mother or grandmother, a grandfather, two or more maternal siblings and a paternal brother), Maliki scholars give different answers, so Mawareeth does not choose between them and shows no shares.",
     "refusal.manasikhat_unsupported": "A preview for successive deaths is not supported for this case. Check the details and seek a qualified inheritance review.",
+    "refusal.mixed_religion_unsupported": "Heirs of different religions can change who inherits, and Mawareeth does not support that yet, so no shares are shown.",
+    "refusal.no_heirs_unsupported": "Part of the estate would have no heir under this law, and Mawareeth does not support that outcome yet, so no shares are shown.",
+    "refusal.pregnancy_unsupported": "A pregnancy changes how the estate is divided, and Mawareeth does not support that yet, so no shares are shown.",
     "refusal.school_not_supported": "The Jafari school is not supported yet, so no shares are shown.",
+    "refusal.sect_other_religion": "Inheritance for a person of another religion falls under the 1959 law for non-Muslims, which Mawareeth does not cover, so no shares are shown.",
+    "refusal.sect_shia_unsupported": "Ja'fari courts apply rules Mawareeth does not support yet, so no shares are shown.",
+    "refusal.sect_unknown": "Without knowing whether the deceased was Sunni, Mawareeth cannot tell which rules apply, so no shares are shown.",
+    "refusal.unknown_death_order_unsupported": "When it is not known who died first, Mawareeth cannot say who inherits, so no shares are shown.",
     "relationship.brother": "Full brother",
     "relationship.daughter": "Daughter",
     "relationship.daughter_of_daughter": "Daughter's daughter",
@@ -572,10 +599,19 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.verse.quran_4_12": "Coran 4:12 (An-Nisa)",
     "proof.verse.quran_4_176": "Coran 4:176 (An-Nisa)",
     "refusal.distant_kin_unsupported": "Cette famille compte des parents éloignés (dhawou al-arham) qui hériteraient, et cette base ne prévoit aucune règle pour eux ; aucune part n'est donc affichée. Vérifiez les informations et demandez un avis qualifié en matière de succession.",
+    "refusal.facts_required": "La loi de ce pays a besoin de quelques réponses sur cette famille avant que les parts puissent être affichées.",
     "refusal.invalid_family": "Ces proches ne peuvent pas être tous présents ensemble (par exemple deux pères, ou un mari pour un défunt de sexe masculin) ; aucune part n'est donc affichée. Modifiez ou retirez le proche qui ne convient pas pour voir les parts.",
+    "refusal.killing_unsupported": "Un meurtre commis par un héritier peut changer qui hérite, et Mawareeth ne le prend pas encore en charge ; aucune part n'est donc affichée.",
     "refusal.malikiyya_disputed": "Pour cette famille précise (un mari, une mère ou grand-mère, un grand-père, au moins deux frères ou sœurs utérins et un frère consanguin), les savants malikites donnent des réponses différentes ; Mawareeth ne tranche pas et n'affiche aucune part.",
     "refusal.manasikhat_unsupported": "L'aperçu des décès successifs n'est pas pris en charge pour ce cas. Vérifiez les informations et demandez un examen par une personne qualifiée en successions.",
+    "refusal.mixed_religion_unsupported": "Des héritiers de religions différentes peuvent changer qui hérite, et Mawareeth ne le prend pas encore en charge ; aucune part n'est donc affichée.",
+    "refusal.no_heirs_unsupported": "Une partie de la succession n'aurait aucun héritier selon cette loi, et Mawareeth ne prend pas encore en charge ce cas ; aucune part n'est donc affichée.",
+    "refusal.pregnancy_unsupported": "Une grossesse change la manière de partager la succession, et Mawareeth ne le prend pas encore en charge ; aucune part n'est donc affichée.",
     "refusal.school_not_supported": "L'école jafarite n'est pas encore prise en charge, aucune part n'est donc affichée.",
+    "refusal.sect_other_religion": "La succession d'une personne d'une autre religion relève de la loi de 1959 pour les non-musulmans, que Mawareeth ne couvre pas ; aucune part n'est donc affichée.",
+    "refusal.sect_shia_unsupported": "Les tribunaux jaafarites appliquent des règles que Mawareeth ne prend pas encore en charge ; aucune part n'est donc affichée.",
+    "refusal.sect_unknown": "Sans savoir si le défunt était sunnite, Mawareeth ne peut pas déterminer quelles règles s'appliquent ; aucune part n'est donc affichée.",
+    "refusal.unknown_death_order_unsupported": "Quand on ne sait pas qui est décédé en premier, Mawareeth ne peut pas dire qui hérite ; aucune part n'est donc affichée.",
     "relationship.brother": "Frère germain",
     "relationship.daughter": "Fille",
     "relationship.daughter_of_daughter": "Fille de la fille",
@@ -718,10 +754,19 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "proof.verse.quran_4_12": {},
   "proof.verse.quran_4_176": {},
   "refusal.distant_kin_unsupported": {},
+  "refusal.facts_required": {},
   "refusal.invalid_family": {},
+  "refusal.killing_unsupported": {},
   "refusal.malikiyya_disputed": {},
   "refusal.manasikhat_unsupported": {},
+  "refusal.mixed_religion_unsupported": {},
+  "refusal.no_heirs_unsupported": {},
+  "refusal.pregnancy_unsupported": {},
   "refusal.school_not_supported": {},
+  "refusal.sect_other_religion": {},
+  "refusal.sect_shia_unsupported": {},
+  "refusal.sect_unknown": {},
+  "refusal.unknown_death_order_unsupported": {},
   "relationship.brother": {},
   "relationship.daughter": {},
   "relationship.daughter_of_daughter": {},

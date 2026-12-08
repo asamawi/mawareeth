@@ -9,7 +9,7 @@ export const CODES = {
   sunni_schools: ["hanafi", "maliki", "shafii", "hanbali"] as readonly string[],
   basis_kinds: ["compare", "school", "country"] as readonly string[],
   person_statuses: ["alive", "died_before_or_with", "died_later"] as readonly string[],
-  refusal_reasons: ["school_not_supported", "malikiyya_disputed", "manasikhat_unsupported", "invalid_family", "distant_kin_unsupported"] as readonly string[],
+  refusal_reasons: ["school_not_supported", "malikiyya_disputed", "manasikhat_unsupported", "invalid_family", "distant_kin_unsupported", "facts_required", "sect_shia_unsupported", "sect_other_religion", "sect_unknown", "pregnancy_unsupported", "killing_unsupported", "mixed_religion_unsupported", "unknown_death_order_unsupported", "no_heirs_unsupported"] as readonly string[],
   allocation_kinds: ["fixed", "residue", "bequest", "blocked", "refused"] as readonly string[],
   proof_rules: ["fixed", "fixed_and_residuary", "residuary", "blocked", "grandfather_best_option", "mushtaraka", "akdariyya", "distant_kin"] as readonly string[],
   proof_conditions: ["male_descendant", "female_descendant", "descendant", "no_descendant", "siblings", "no_descendant_or_siblings", "spouse_and_father", "with_son", "with_son_of_son", "with_daughter", "with_brother", "with_paternal_brother", "with_grandfather", "with_siblings", "with_sister", "with_maternal_siblings", "no_mother", "single", "several", "estate_exhausted", "excluded_by_full_siblings", "with_daughter_of_son", "with_son_of_son_of_son", "in_place_of_daughter", "in_place_of_father", "in_place_of_mother"] as readonly string[],
@@ -22,4 +22,6 @@ export const CODES = {
   review_states: ["reviewed", "pending"] as readonly string[],
   param_types: ["int", "fraction", "person", "code", "citation"] as readonly string[],
   citation_keys: ["grandfather_with_siblings", "mushtaraka", "father_blocks_his_mother", "malikiyya_disputed", "radd_position", "akdariyya", "spouse_radd", "distant_kin"] as readonly string[],
+  fact_questions: ["sect", "pregnancy", "killing", "mixed_religion", "unknown_death_order"] as readonly string[],
+  sect_answers: ["sunni", "shia", "other_religion", "unknown"] as readonly string[],
 };

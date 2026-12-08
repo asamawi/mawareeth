@@ -7,7 +7,7 @@ from unittest.mock import patch
 from django.test import TransactionTestCase, override_settings
 
 from api import anonymous_case
-from api.tests import CASE_URL, InterviewHelpers
+from api.tests import CASE_URL, DEATHS_URL, HEIRS_URL, InterviewHelpers
 from presets import registry
 
 PRESETS_URL = '/api/v1/presets/'
@@ -33,11 +33,23 @@ class CountryBase(InterviewHelpers, TransactionTestCase):
     def basis(self, case, basis, **extra):
         return self.send('patch', CASE_URL, {'case_id': case['id'], 'basis': basis, **extra})
 
-    def family(self):
+    def family(self, answered=True):
         case = self.ready()
         self.assertEqual(self.heir(case, 'wife').status_code, 201)
         self.assertEqual(self.heir(case, 'son').status_code, 201)
+        if answered:
+            self.answer_all(case)
         return case
+
+    def answer(self, case, question, value, person=None):
+        return self.send('patch', CASE_URL, {'case_id': case['id'],
+                                             'answer': {'question': question, 'person': person, 'value': value}})
+
+    def answer_all(self, case, person=None, **overrides):
+        """Answer the four yes/no questions of an estate (no by default), plus any `overrides`."""
+        for question in ('pregnancy', 'killing', 'mixed_religion', 'unknown_death_order'):
+            response = self.answer(case, question, overrides.get(question, False), person)
+            self.assertEqual(response.status_code, 200, response.content)
 
     def preview(self, case, **extra):
         return self.client.get(f'{PREVIEW_URL}?case_id={case["id"]}', secure=True, **extra)
@@ -214,6 +226,7 @@ class CountryPreviewTests(CountryBase):
         self.deceased(case)
         for relationship in ('grandfather', 'brother'):
             self.assertEqual(self.heir(case, relationship).status_code, 201)
+        self.answer_all(case)
         self.basis(case, PIN)
         before = self.live()
         with patch('api.preview.registry.resolve', return_value=self.uncited('grandfather_with_siblings')) as resolved,                 self.assertLogs('api.preview', 'WARNING') as logged:
@@ -231,6 +244,7 @@ class CountryPreviewTests(CountryBase):
         self.deceased(case)
         for relationship in ('grandfather', 'brother'):
             self.assertEqual(self.heir(case, relationship).status_code, 201)
+        self.answer_all(case)
         self.basis(case, PIN)
         before = self.live()
         with patch('api.preview.registry.resolve', return_value=self.uncited('grandfather_with_siblings')):
@@ -457,3 +471,307 @@ class PinnedSavedCaseTests(CountryBase):
         self.assertIn('Version: zz 2026-01-01', html)
         self.assertIn('A newer version exists:', html)
         self.assertEqual(render.call_count, 1)
+
+
+YES_NO = ('pregnancy', 'killing', 'mixed_religion', 'unknown_death_order')
+ZY_PIN = {'kind': 'country', 'preset_id': 'zy', 'preset_version': '2026-01-01'}
+
+
+def registry_with_sect(test):
+    """Make the default registry hold the fixture and a copy that asks the Lebanon sect question (`zy`)."""
+    import tempfile
+    from pathlib import Path
+    from django.conf import settings
+    source = (Path(settings.BASE_DIR) / 'presets' / 'testing' / 'zz' / '2026-01-01.toml').read_text(encoding='utf-8')
+    directory = tempfile.TemporaryDirectory()
+    test.addCleanup(directory.cleanup)
+    for preset_id, text in (('zz', source),
+                            ('zy', source.replace('id = "zz"', 'id = "zy"').replace('default_school = "hanbali"', 'default_school = "hanafi"')
+                                   .replace('[settings]\n', '[settings]\nsect = "sunni_only"\n'))):
+        folder = Path(directory.name) / 'testing' / preset_id
+        folder.mkdir(parents=True)
+        (folder / '2026-01-01.toml').write_text(text, encoding='utf-8')
+    built = registry.Registry(Path(directory.name) / 'none', testing_root=Path(directory.name) / 'testing',
+                              allow_unchecked=True)
+    patcher = patch('presets.registry.default_registry', return_value=built)
+    patcher.start()
+    test.addCleanup(patcher.stop)
+
+
+class CountryFactsTests(CountryBase):
+    """Story 14.7: a Country asks the facts its law needs and refuses what it does not cover."""
+
+    def pinned(self, answered=False, pin=PIN):
+        case = self.family(answered=answered)
+        self.assertEqual(self.basis(case, pin).status_code, 200)
+        return case
+
+    def body(self, case):
+        return self.preview(case, headers={'Accept-Language': 'en'}).json()
+
+    def assertNoShares(self, body):
+        self.assertEqual(body['status'], 'unavailable')
+        presented = body['presented']
+        self.assertEqual(presented['state'], 'refused')
+        self.assertEqual(presented['rows'], [])
+        self.assertIsNone(presented.get('totals'))
+        self.assertEqual([r['reason'] for r in presented['refusals']], [body['reason']])
+        self.assertTrue(presented['refusals'][0]['text'])
+
+    def test_missing_facts_refuse_and_list_the_questions(self):
+        case = self.pinned()
+        body = self.body(case)
+        self.assertEqual(body['reason'], 'facts_required')
+        self.assertNoShares(body)
+        self.assertEqual(body['country_facts'], [{'question': q, 'person': None, 'options': [True, False], 'value': None}
+                                                 for q in YES_NO])
+        self.assertNotIn('shares', body)
+
+    def test_all_false_gives_the_same_shares_as_before(self):
+        case = self.pinned(answered=True)
+        body = self.body(case)
+        self.assertEqual(body['status'], 'available')
+        self.assertEqual([row['share']['fraction'] for row in body['presented']['rows']],
+                         [{'numerator': 1, 'denominator': 8}, {'numerator': 7, 'denominator': 8}])
+        self.assertEqual([f['value'] for f in body['country_facts']], [False] * 4)
+
+    def test_each_situation_refuses_and_a_change_back_calculates_again(self):
+        case = self.pinned(answered=True)
+        for question in YES_NO:
+            with self.subTest(question=question):
+                self.assertEqual(self.answer(case, question, True).status_code, 200)
+                body = self.body(case)
+                self.assertEqual(body['reason'], f'{question}_unsupported')
+                self.assertNoShares(body)
+                self.assertEqual(self.answer(case, question, False).status_code, 200)
+                self.assertEqual(self.body(case)['status'], 'available')
+
+    def test_clearing_an_answer_asks_again(self):
+        case = self.pinned(answered=True)
+        revision = self.live()['revision']
+        response = self.answer(case, 'killing', None)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['case']['revision'], revision + 1)
+        self.assertEqual(self.body(case)['reason'], 'facts_required')
+        self.assertEqual(len(self.live()['answers']), 3)
+
+    def test_a_lone_wife_leaves_part_with_no_heir(self):
+        case = self.ready()
+        self.assertEqual(self.heir(case, 'wife').status_code, 201)
+        self.answer_all(case)
+        self.basis(case, PIN)
+        body = self.body(case)
+        self.assertEqual(body['reason'], 'no_heirs_unsupported')
+        self.assertNoShares(body)
+
+    def test_the_sect_question_comes_first_and_every_answer_is_handled(self):
+        registry_with_sect(self)
+        case = self.pinned(answered=True, pin=ZY_PIN)
+        body = self.body(case)
+        self.assertEqual(body['reason'], 'facts_required')
+        self.assertEqual([f['question'] for f in body['country_facts']], ['sect', *YES_NO])
+        self.assertEqual(body['country_facts'][0]['options'], ['sunni', 'shia', 'other_religion', 'unknown'])
+        revision = self.live()['revision']
+        for value, reason in (('shia', 'sect_shia_unsupported'), ('other_religion', 'sect_other_religion'),
+                              ('unknown', 'sect_unknown'), ('sunni', None)):
+            with self.subTest(value=value):
+                self.assertEqual(self.answer(case, 'sect', value).status_code, 200)
+                body = self.body(case)
+                if reason:
+                    self.assertEqual(body['reason'], reason)
+                    self.assertNoShares(body)
+                else:
+                    self.assertEqual(body['status'], 'available')
+        self.assertEqual(self.live()['revision'], revision + 4)
+
+    def test_a_later_estate_is_asked_its_own_questions_and_a_gap_refuses_the_whole_case(self):
+        case = self.ready()
+        for relationship in ('wife', 'son', 'son'):
+            self.assertEqual(self.heir(case, relationship).status_code, 201)
+        self.answer_all(case)
+        son = self.live()['heirs'][1]['id']
+        self.assertEqual(self.send('post', DEATHS_URL, {'case_id': case['id'], 'heir_id': son}).status_code, 201)
+        self.basis(case, PIN)
+        body = self.body(case)
+        self.assertEqual(body['reason'], 'facts_required')
+        self.assertNoShares(body)
+        later = [f for f in body['country_facts'] if f['person'] is not None]
+        self.assertEqual([(f['question'], f['person'], f['value']) for f in later], [(q, son, None) for q in YES_NO])
+        self.answer_all(case, person=son)
+        self.assertEqual(self.body(case)['status'], 'available')
+        self.assertEqual(self.answer(case, 'killing', True, son).status_code, 200)
+        self.assertEqual(self.body(case)['reason'], 'killing_unsupported')
+
+    def test_removing_a_later_estate_drops_its_answers_and_keeps_the_root_ones(self):
+        case = self.ready()
+        for relationship in ('wife', 'son', 'son'):
+            self.assertEqual(self.heir(case, relationship).status_code, 201)
+        self.answer_all(case)
+        son = self.live()['heirs'][1]['id']
+        self.assertEqual(self.send('post', DEATHS_URL, {'case_id': case['id'], 'heir_id': son}).status_code, 201)
+        self.answer_all(case, person=son)
+        self.assertEqual(len(self.live()['answers']), 8)
+        done = self.send('delete', f'{DEATHS_URL}{son}/', {'case_id': case['id'], 'confirm_cascade': 'true'})
+        self.assertEqual(done.status_code, 200, done.content)
+        self.assertEqual([a['person'] for a in self.live()['answers']], [None] * 4)
+
+    def test_removing_the_deceased_heir_drops_its_answers(self):
+        case = self.ready()
+        for relationship in ('wife', 'son', 'son'):
+            self.assertEqual(self.heir(case, relationship).status_code, 201)
+        son = self.live()['heirs'][1]['id']
+        self.assertEqual(self.send('post', DEATHS_URL, {'case_id': case['id'], 'heir_id': son}).status_code, 201)
+        self.answer_all(case, person=son)
+        removed = self.send('delete', f'{HEIRS_URL}{son}/', {'case_id': case['id'], 'confirm_cascade': 'true'})
+        self.assertEqual(removed.status_code, 200, removed.content)
+        self.assertNotIn('answers', self.live())
+
+    def test_answers_are_sorted_by_estate_then_question(self):
+        case = self.family(answered=False)
+        for question in reversed(YES_NO):
+            self.answer(case, question, False)
+        self.assertEqual([a['question'] for a in self.live()['answers']], list(YES_NO))
+
+    def test_invalid_input_is_a_400_and_writes_nothing(self):
+        case = self.family()
+        before = (self.stored(), self.live()['revision'])
+        for answer, field in (({'question': 'sect', 'person': None, 'value': 'maybe'}, 'value'),
+                              ({'question': 'pregnancy', 'person': None, 'value': 'yes'}, 'value'),
+                              ({'question': 'pregnancy', 'person': None, 'value': 1}, 'value'),
+                              ({'question': 'nope', 'person': None, 'value': True}, 'question'),
+                              ({'question': 'killing', 'person': 'nobody', 'value': True}, 'person'),
+                              ({'question': 'killing', 'person': ['x'], 'value': True}, 'person')):
+            with self.subTest(answer=answer):
+                response = self.send('patch', CASE_URL, {'case_id': case['id'], 'answer': answer})
+                self.assertEqual(response.status_code, 400, response.content)
+                self.assertEqual(response.json()['errors'], {field: 'invalid'})
+                self.assertEqual((self.stored(), self.live()['revision']), before)
+        for answer in ('x', {'question': 'killing'}, {'question': 'killing', 'person': None, 'value': True, 'x': 1}):
+            response = self.send('patch', CASE_URL, {'case_id': case['id'], 'answer': answer})
+            self.assertEqual((response.status_code, response.json()['errors']), (400, {'answer': 'invalid'}))
+            self.assertEqual((self.stored(), self.live()['revision']), before)
+
+    def test_a_basis_and_an_answer_together_are_refused_and_write_nothing(self):
+        case = self.family()
+        before = (self.stored(), self.live()['revision'])
+        response = self.send('patch', CASE_URL, {
+            'case_id': case['id'], 'basis': PIN, 'answer': {'question': 'killing', 'person': None, 'value': True}})
+        self.assertEqual((response.status_code, response.json()['code']), (400, 'invalid_basis'))
+        self.assertEqual((self.stored(), self.live()['revision']), before)
+
+    def test_a_stale_revision_conflicts_and_writes_nothing(self):
+        case = self.family()
+        before = self.stored()
+        response = self.send('patch', CASE_URL, {
+            'case_id': case['id'], 'expected_revision': 1,
+            'answer': {'question': 'killing', 'person': None, 'value': True}})
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(self.stored(), before)
+
+    def test_a_missing_case_is_a_404_and_another_case_conflicts(self):
+        response = self.send('patch', CASE_URL, {'case_id': 'x', 'expected_revision': 1,
+                                                 'answer': {'question': 'killing', 'person': None, 'value': True}})
+        self.assertEqual(response.status_code, 404)
+        case = self.family()
+        response = self.send('patch', CASE_URL, {'case_id': 'other', 'expected_revision': self.live()['revision'],
+                                                 'answer': {'question': 'killing', 'person': None, 'value': True}})
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(self.live()['id'], case['id'])
+
+    def test_a_school_or_compare_case_has_no_facts_and_ignores_stored_answers(self):
+        case = self.family(answered=False)
+        plain = self.preview(case).json()
+        self.assertNotIn('country_facts', plain)
+        self.answer_all(case, killing=True)
+        again = self.preview(case).json()
+        self.assertEqual({k: v for k, v in again.items() if k != 'revision'}, {k: v for k, v in plain.items() if k != 'revision'})
+        self.send('patch', CASE_URL, {'case_id': case['id'], 'madhab': 'hanafi'})
+        school = self.preview(case).json()
+        self.assertNotIn('country_facts', school)
+        self.assertEqual(school['status'], 'available')
+
+    def test_answers_are_kept_whatever_the_basis_is(self):
+        case = self.pinned(answered=True)
+        self.basis(case, {'kind': 'compare'})
+        self.assertEqual(len(self.live()['answers']), 4)
+        self.basis(case, PIN)
+        self.assertEqual(self.body(case)['status'], 'available')
+
+    def test_restore_replaces_the_answers_wholesale(self):
+        from api.test_case_commands import RESTORE_URL
+        case = self.family(answered=False)
+        snapshot = anonymous_case.export_snapshot(anonymous_case.read_snapshot(
+            {k: v for k, v in self.stored().items()}, 'x', 'y'))
+        self.assertNotIn('answers', snapshot)
+        self.answer_all(case)
+        self.assertEqual(len(self.live()['answers']), 4)
+        response = self.send('post', RESTORE_URL, {'case_id': case['id'], 'snapshot': snapshot})
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertNotIn('answers', response.json()['case'])
+        self.answer_all(case)
+        withs = anonymous_case.export_snapshot(self.live())
+        self.assertEqual(len(withs['answers']), 4)
+        self.send('post', RESTORE_URL, {'case_id': case['id'], 'snapshot': snapshot})
+        response = self.send('post', RESTORE_URL, {'case_id': case['id'], 'snapshot': withs})
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(len(response.json()['case']['answers']), 4)
+
+    def test_no_answer_value_is_logged(self):
+        registry_with_sect(self)
+        case = self.pinned(answered=True, pin=ZY_PIN)
+        with self.assertLogs(level='DEBUG') as logs:
+            self.assertEqual(self.answer(case, 'sect', 'other_religion').status_code, 200)
+            self.assertEqual(self.answer(case, 'killing', True).status_code, 200)
+            self.body(case)
+        text = '\n'.join(record.getMessage() for record in logs.records)
+        self.assertNotIn('other_religion', text)
+        self.assertNotIn('killing', text)
+
+    def test_the_draft_pdf_of_a_facts_required_case_is_a_409(self):
+        case = self.pinned()
+        response = self.client.get('/api/v1/reports/draft/', {'case_id': case['id']}, secure=True)
+        self.assertEqual(response.status_code, 409, response.content)
+        self.assertEqual(response.json(), {'status': 'unavailable', 'reason': 'facts_required'})
+
+
+@override_settings(SNAPSHOT_WRITE_VERSION=2)
+class SavedAnswersTests(CountryBase):
+    def setUp(self):
+        super().setUp()
+        from django.contrib.auth import get_user_model
+        self.owner = get_user_model().objects.create_user('facts-owner', password='pw-for-test-only')
+        self.client.force_login(self.owner)
+
+    def test_answers_round_trip_through_save_reopen_and_share(self):
+        from api import sharing
+        from api.models import SavedCase, ShareLink
+        case = self.family()
+        self.basis(case, PIN)
+        self.assertEqual(self.answer(case, 'pregnancy', True).status_code, 200)
+        saved = self.send('post', SAVED_URL, {'case_id': case['id'], 'name': 'Answers'})
+        self.assertEqual(saved.status_code, 201, saved.content)
+        row = SavedCase.objects.get()
+        self.assertEqual(row.snapshot['family']['answers'][0], {'question': 'pregnancy', 'person': None, 'value': True})
+        self.send('post', CASE_URL, {'replace': True, 'case_id': case['id']})
+        opened = self.send('post', f'{SAVED_URL}{row.pk}/open/', {})
+        self.assertEqual(opened.status_code, 200, opened.content)
+        self.assertEqual(len(self.live()['answers']), 4)
+        self.assertEqual(self.body_of(opened.json()['case'])['reason'], 'pregnancy_unsupported')
+        share, token = sharing.issue(row, ShareLink.PUBLIC, self.owner)
+        view = self.send('post', '/api/v1/shares/view/', {'token': token})
+        self.assertEqual(view.status_code, 200, view.content)
+        shown = view.json()['preview']
+        self.assertEqual((shown['status'], shown['reason']), ('unavailable', 'pregnancy_unsupported'))
+        self.assertEqual(shown['presented']['rows'], [])
+
+    def body_of(self, case):
+        return self.preview(case, headers={'Accept-Language': 'en'}).json()
+
+    @override_settings(SNAPSHOT_WRITE_VERSION=1)
+    def test_writer_1_refuses_to_save_answers_and_writes_nothing(self):
+        from api.models import SavedCase
+        case = self.family()
+        response = self.send('post', SAVED_URL, {'case_id': case['id'], 'name': 'Answers'})
+        self.assertEqual((response.status_code, response.json()['code']), (400, 'unsupported_content'))
+        self.assertEqual(SavedCase.objects.count(), 0)
+        self.assertEqual(len(self.live()['answers']), 4)

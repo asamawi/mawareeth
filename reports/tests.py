@@ -446,7 +446,9 @@ class CountryReportTests(SimpleTestCase):
 
     def country_body(self, language):
         from api import preview
-        case = {**copy.deepcopy(self.fixture['case']), 'madhab': None, 'country': self.PIN}
+        answers = [{'question': q, 'person': None, 'value': False}
+                   for q in ('pregnancy', 'killing', 'mixed_religion', 'unknown_death_order')]
+        case = {**copy.deepcopy(self.fixture['case']), 'madhab': None, 'country': self.PIN, 'answers': answers}
         with translation.override(language):
             return case, {**copy.deepcopy(self.fixture['response']), 'presented': preview.preview(case)['presented']}
 

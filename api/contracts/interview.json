@@ -84,5 +84,5 @@
   "saveErrors": ["school_required"],
   "previewStatuses": ["available", "unavailable", "not_ready", "choose_school"],
   "previewAgreement": ["all"],
-  "previewReasons": ["school_not_supported", "malikiyya_disputed", "invalid_family", "manasikhat_unsupported", "distant_kin_unsupported"]
+  "previewReasons": ["school_not_supported", "malikiyya_disputed", "invalid_family", "manasikhat_unsupported", "distant_kin_unsupported", "facts_required", "sect_shia_unsupported", "sect_other_religion", "sect_unknown", "pregnancy_unsupported", "killing_unsupported", "mixed_religion_unsupported", "unknown_death_order_unsupported", "no_heirs_unsupported"]
 }

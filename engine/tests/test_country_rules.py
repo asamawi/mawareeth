@@ -7,7 +7,7 @@ from fractions import Fraction as F
 
 from engine.contracts import ContractError
 from engine import RuleSet, calculate, evaluate, thaw, parse_preset, school_rule_set
-from engine.tests.test_core import SCHOOLS, family
+from engine.tests.test_core import SCHOOLS, answer_all, family
 from engine.tests.test_layered import layered_document
 
 CITE = {'statute_id': 'zz-law', 'article': '1', 'checked_on': '2026-01-01'}
@@ -26,7 +26,7 @@ SA = preset(grandfather_with_siblings='blocks', mushtaraka=False, akdariyya=Fals
 
 
 def by(rule_set, rels):
-    result = calculate(family(rels), rule_set)
+    result = calculate(answer_all(family(rels), rule_set), rule_set)
     assert result.status == 'calculated', result
     return {a.person: a.share for a in result.allocations}, result
 
@@ -103,10 +103,10 @@ class SaudiShapedTests(unittest.TestCase):
         self.assertNotIn('radd', [s.step for s in result.steps])
 
     def test_spouse_radd_table(self):
-        table = thaw(evaluate(family(['wife']), SA).table)
+        table = thaw(evaluate(answer_all(family(['wife']), SA), SA).table)
         self.assertEqual([(c['code'], c['total']) for c in table['columns']], [('base', 4), ('radd', 1)])
         self.assertEqual([[x['value'] for x in r['cells']] for r in table['rows']], [[1, 1]])
-        table = thaw(evaluate(family(['wife'] * 4), SA).table)
+        table = thaw(evaluate(answer_all(family(['wife'] * 4), SA), SA).table)
         self.assertEqual([(c['code'], c['total']) for c in table['columns']],
                          [('base', 4), ('radd', 1), ('correction', 4)])
         self.assertEqual([r['cells'][-1]['value'] for r in table['rows']], [1, 1, 1, 1])
@@ -127,13 +127,14 @@ class SaudiShapedTests(unittest.TestCase):
         self.assertEqual(values(only_radd, ['wife']), [F(1)])
         self.assertEqual(values(only_radd, ['grandfather', 'brother']), [F(1, 2), F(1, 2)])
         no_akdariyya = preset(grandfather_with_siblings='blocks', akdariyya=False)
-        self.assertEqual(values(no_akdariyya, ['wife']), [F(1, 4)])
+        # a lone wife leaves 3/4 with no heir, which a Country refuses rather than fills
+        self.assertEqual(calculate(answer_all(family(['wife']), no_akdariyya), no_akdariyya).refusal, 'no_heirs_unsupported')
         self.assertEqual(values(no_akdariyya, ['grandfather', 'brother']), [F(1), F(0)])
 
     def test_later_death(self):
         doc = layered_document([('W', 'wife'), ('S', 'son')], [('S', [('V', 'wife')])])
         from engine import contracts as c
-        result = calculate(c.parse_family(doc), SA)
+        result = calculate(answer_all(c.parse_family(doc), SA), SA)
         self.assertEqual(result.status, 'calculated')
         layer = result.layers[0]
         self.assertEqual([a.share for a in layer.allocations], [F(1)])

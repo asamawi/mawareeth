@@ -1700,7 +1700,8 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
         self.assertEqual(by_title['Two wives and a son, rounded half up']['shares'][0]['amount'], '0.63')
         self.assertEqual(by_title['Impossible family']['reason'], 'invalid_family')
         reasons = {response.get('reason') for response in by_title.values()} - {None}
-        self.assertEqual(reasons | {'manasikhat_unsupported'}, set(CONTRACT['previewReasons']))
+        from calc import schools
+        self.assertEqual(reasons | {'manasikhat_unsupported', *schools.COUNTRY_REASONS}, set(CONTRACT['previewReasons']))
 
     def test_the_contract_lists_every_reason_the_engine_can_give(self):
         from calc import schools

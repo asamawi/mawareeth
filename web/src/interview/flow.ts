@@ -1,7 +1,10 @@
 import type {
   AnswerResult,
   Basis,
+  AnswerWriteResult,
   BasisResult,
+  CaseAnswer,
+  FactValue,
   RemoveImpact,
   RelativeQuestion,
   RelativeAnswers,
@@ -194,6 +197,13 @@ export type Deps = {
   ) => Promise<StartResult>;
   setMadhab: (signal: AbortSignal, madhab: MadhabId, caseId: string, revision: number | null) => Promise<MadhabResult>;
   setBasis: (signal: AbortSignal, basis: Basis, caseId: string, revision: number | null) => Promise<BasisResult>;
+  /** Stores or clears (`value` null) one answer to a Country fact question. */
+  setAnswer: (
+    signal: AbortSignal,
+    answer: { question: CaseAnswer["question"]; person: string | null; value: FactValue | null },
+    caseId: string,
+    revision: number | null,
+  ) => Promise<AnswerWriteResult>;
   saveDeceased: (signal: AbortSignal, caseId: string, revision: number | null, fields: DeceasedFields) => Promise<AnswerResult>;
   addHeir: (signal: AbortSignal, caseId: string, revision: number | null, fields: HeirFields) => Promise<AnswerResult>;
   addHeirs: (signal: AbortSignal, caseId: string, revision: number | null, relationship: RelationshipId, count: number, layer?: string) => Promise<AnswerResult>;
@@ -801,7 +811,11 @@ export async function runAction(
 }
 
 /** A Basis choice: a School by its code (the selector and the school prompt), or any Basis (the Country list). */
-export type Choice = { madhab: MadhabId; basis?: undefined; from: StartedView } | { basis: Basis; madhab?: undefined; from: StartedView };
+export type Choice =
+  | { madhab: MadhabId; basis?: undefined; answer?: undefined; from: StartedView }
+  | { basis: Basis; madhab?: undefined; answer?: undefined; from: StartedView }
+  /** An answer to a Country fact question: it goes through the same revision-checked path as a Basis change. */
+  | { answer: { question: CaseAnswer["question"]; person: string | null; value: FactValue | null }; madhab?: undefined; basis?: undefined; from: StartedView };
 
 function sameBasis(a: Basis, b: Basis): boolean {
   if (a.kind !== b.kind) return false;
@@ -811,19 +825,21 @@ function sameBasis(a: Basis, b: Basis): boolean {
 }
 
 async function choose(
-  { madhab, basis, from }: Choice,
+  { madhab, basis, answer, from }: Choice,
   signal: AbortSignal,
   deps: Deps,
 ): Promise<View> {
   // Continuing with the stored school (or Basis) selected writes nothing.
   const held: Basis = from.case.basis ?? (from.case.madhab === null ? { kind: "compare" } : { kind: "school", school: from.case.madhab });
-  if (basis ? sameBasis(basis, held) : from.case.madhab === madhab) {
+  if (!answer && (basis ? sameBasis(basis, held) : from.case.madhab === madhab)) {
     deps.selection.set(null);
     return { ...from, changing: false, notice: null, saving: false, conflict: false };
   }
-  const result = basis
-    ? await deps.setBasis(signal, basis, from.case.id, from.case.revision)
-    : await deps.setMadhab(signal, madhab as MadhabId, from.case.id, from.case.revision);
+  const result: AnswerWriteResult | BasisResult = answer
+    ? await deps.setAnswer(signal, answer, from.case.id, from.case.revision)
+    : basis
+      ? await deps.setBasis(signal, basis, from.case.id, from.case.revision)
+      : await deps.setMadhab(signal, madhab as MadhabId, from.case.id, from.case.revision);
   switch (result.kind) {
     case "updated":
       deps.selection.set(null);
@@ -858,7 +874,8 @@ async function choose(
       deps.seen.set(true);
       return { name: "existing", case: result.case };
     default:
-      return { ...from, notice: result.kind, saving: false };
+      // A refused answer (400) is a failure to the visitor: nothing was written.
+      return { ...from, notice: result.kind === "invalid" ? "failed" : result.kind, saving: false };
   }
 }
 

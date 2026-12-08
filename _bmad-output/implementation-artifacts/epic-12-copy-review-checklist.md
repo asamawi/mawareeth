@@ -8,9 +8,9 @@ To review and edit the text, run `npm run i18n:review-ui` in `web/`. It opens a 
 
 ## Summary
 
-- Active entries: 166. Obsolete: 5. Not built yet: 6. Owner questions: 1.
-- Arabic: owner-reviewed 1, native-reviewed 1, awaiting scholar 40.
-- French: owner-reviewed 1, native-reviewed 1, awaiting scholar 40.
+- Active entries: 167. Obsolete: 5. Not built yet: 6. Owner questions: 1.
+- Arabic: owner-reviewed 1, native-reviewed 1, awaiting scholar 41.
+- French: owner-reviewed 1, native-reviewed 1, awaiting scholar 41.
 - The legal pages (`public:terms`, `public:privacy`) are reviewed section by section in `epic-12-legal-review-checklist.md`. The rows here record the page-level state.
 
 ## Rows by backlog reference
@@ -258,15 +258,15 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `catalog:refusal` | Refusal reasons on the Share preview, Full results and the draft PDF | 5 strings; first: This family includes distant relatives (dhawu al-arham) who would inherit, and t… | 5 strings; first: في هذه الأسرة أقارب من ذوي الأرحام كانوا سيرثون، وليس لهذا الأساس حكم فيهم، فلا … | 5 strings; first: Cette famille compte des parents éloignés (dhawou al-arham) qui hériteraient, et… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
-| `messages:interview.previewReasons` | Why the Share preview shows no shares (the Maliki sentence reads like a repeat of the School name in Arabic) | 5 strings; first: This family includes distant relatives (dhawu al-arham) who would inherit, and t… | 5 strings; first: في هذه الأسرة أقارب من ذوي الأرحام كانوا سيرثون، وليس لهذا الأساس حكم فيهم، فلا … | 5 strings; first: Cette famille compte des parents éloignés (dhawou al-arham) qui hériteraient, et… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `catalog:refusal` | Refusal reasons on the Share preview, Full results and the draft PDF | 14 strings; first: This family includes distant relatives (dhawu al-arham) who would inherit, and t… | 14 strings; first: في هذه الأسرة أقارب من ذوي الأرحام كانوا سيرثون، وليس لهذا الأساس حكم فيهم، فلا … | 14 strings; first: Cette famille compte des parents éloignés (dhawou al-arham) qui hériteraient, et… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `messages:interview.previewReasons` | Why the Share preview shows no shares (the Maliki sentence reads like a repeat of the School name in Arabic) | 14 strings; first: This family includes distant relatives (dhawu al-arham) who would inherit, and t… | 14 strings; first: في هذه الأسرة أقارب من ذوي الأرحام كانوا سيرثون، وليس لهذا الأساس حكم فيهم، فلا … | 14 strings; first: Cette famille compte des parents éloignés (dhawou al-arham) qui hériteraient, et… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: Interview & web UI — Have qualified reviewers check the manasikhat matrix
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `catalog:refusal` | Refusal reasons on the Share preview, Full results and the draft PDF | 5 strings; first: This family includes distant relatives (dhawu al-arham) who would inherit, and t… | 5 strings; first: في هذه الأسرة أقارب من ذوي الأرحام كانوا سيرثون، وليس لهذا الأساس حكم فيهم، فلا … | 5 strings; first: Cette famille compte des parents éloignés (dhawou al-arham) qui hériteraient, et… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
-| `messages:interview.previewReasons` | Why the Share preview shows no shares (the Maliki sentence reads like a repeat of the School name in Arabic) | 5 strings; first: This family includes distant relatives (dhawu al-arham) who would inherit, and t… | 5 strings; first: في هذه الأسرة أقارب من ذوي الأرحام كانوا سيرثون، وليس لهذا الأساس حكم فيهم، فلا … | 5 strings; first: Cette famille compte des parents éloignés (dhawou al-arham) qui hériteraient, et… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `catalog:refusal` | Refusal reasons on the Share preview, Full results and the draft PDF | 14 strings; first: This family includes distant relatives (dhawu al-arham) who would inherit, and t… | 14 strings; first: في هذه الأسرة أقارب من ذوي الأرحام كانوا سيرثون، وليس لهذا الأساس حكم فيهم، فلا … | 14 strings; first: Cette famille compte des parents éloignés (dhawou al-arham) qui hériteraient, et… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `messages:interview.previewReasons` | Why the Share preview shows no shares (the Maliki sentence reads like a repeat of the School name in Arabic) | 14 strings; first: This family includes distant relatives (dhawu al-arham) who would inherit, and t… | 14 strings; first: في هذه الأسرة أقارب من ذوي الأرحام كانوا سيرثون، وليس لهذا الأساس حكم فيهم، فلا … | 14 strings; first: Cette famille compte des parents éloignés (dhawou al-arham) qui hériteraient, et… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: One presented answer (Story 8.6) — Native and fiqh review of the two new catalog keys
 
@@ -370,6 +370,12 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `catalog:basis.country_stamp` | Version stamp line in the draft PDF header of a Country result | Version: {preset_id} {preset_version} | الإصدار: {preset_id} {preset_version} | Version : {preset_id} {preset_version} | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
 | `catalog:basis.country_newer` | Newer-version line in the draft PDF header of a Country result | A newer version exists: {date}. This draft uses the version shown above. | توجد نسخة أحدث: {date}. تستخدم هذه المسودة النسخة المعروضة أعلاه. | Une version plus récente existe : {date}. Ce brouillon utilise la version indiquée ci-dessus. | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
+
+### deferred-work.md: Story 14.7 — Native and fiqh review of the Country fact questions and refusal sentences
+
+| Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `messages:interview.countryFacts` | The Country fact questions (sect, pregnancy, killing, religion, death order) on Share preview and Full results | 13 strings; first: For {name}'s estate | 13 strings; first: لتركة {name} | 13 strings; first: Pour la succession de {name} | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: Story 8.10 — The new name msgids need native review
 
@@ -515,7 +521,7 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `catalog:refusal` | Refusal reasons on the Share preview, Full results and the draft PDF | 5 strings; first: This family includes distant relatives (dhawu al-arham) who would inherit, and t… | 5 strings; first: في هذه الأسرة أقارب من ذوي الأرحام كانوا سيرثون، وليس لهذا الأساس حكم فيهم، فلا … | 5 strings; first: Cette famille compte des parents éloignés (dhawou al-arham) qui hériteraient, et… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `catalog:refusal` | Refusal reasons on the Share preview, Full results and the draft PDF | 14 strings; first: This family includes distant relatives (dhawu al-arham) who would inherit, and t… | 14 strings; first: في هذه الأسرة أقارب من ذوي الأرحام كانوا سيرثون، وليس لهذا الأساس حكم فيهم، فلا … | 14 strings; first: Cette famille compte des parents éloignés (dhawou al-arham) qui hériteraient, et… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 | `catalog:school` | School names and descriptions in every consumer | 10 strings; first: Hanafi | 10 strings; first: الحنفي | 10 strings; first: Hanafite | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: Terms and Locale settings (Story 8.5) — Native review of the new `basis.*` terms

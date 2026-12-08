@@ -467,6 +467,51 @@
       "review": "pending",
       "text": "في هذه الأسرة أقارب من ذوي الأرحام كانوا سيرثون، وليس لهذا الأساس حكم فيهم، فلا تُعرض أنصبة. راجع البيانات واطلب مراجعة من مختص في المواريث."
     },
+    "refusal.facts_required": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "يحتاج قانون هذا البلد إلى بضع إجابات عن هذه الأسرة قبل أن تُعرض الأنصبة."
+    },
+    "refusal.sect_shia_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "تطبّق المحاكم الجعفرية أحكامًا لا تدعمها «مواريث» بعد، فلا تُعرض أنصبة."
+    },
+    "refusal.sect_other_religion": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "تخضع تركة من ينتمي إلى دين آخر لقانون عام 1959 الخاص بغير المسلمين، وهو ما لا تغطيه «مواريث»، فلا تُعرض أنصبة."
+    },
+    "refusal.sect_unknown": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "دون معرفة ما إذا كان المتوفى سنيًا، لا تستطيع «مواريث» تحديد الأحكام الواجبة التطبيق، فلا تُعرض أنصبة."
+    },
+    "refusal.pregnancy_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "يغيّر الحمل طريقة قسمة التركة، ولا تدعم «مواريث» ذلك بعد، فلا تُعرض أنصبة."
+    },
+    "refusal.killing_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "قد يغيّر القتل من يرث، ولا تدعم «مواريث» ذلك بعد، فلا تُعرض أنصبة."
+    },
+    "refusal.mixed_religion_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "قد يغيّر اختلاف دين الورثة من يرث، ولا تدعم «مواريث» ذلك بعد، فلا تُعرض أنصبة."
+    },
+    "refusal.unknown_death_order_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "حين لا يُعرف من مات أولًا، لا تستطيع «مواريث» تحديد من يرث، فلا تُعرض أنصبة."
+    },
+    "refusal.no_heirs_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "سيبقى جزء من التركة بلا وارث وفق هذا القانون، ولا تدعم «مواريث» هذه الحالة بعد، فلا تُعرض أنصبة."
+    },
     "relationship.brother": {
       "placeholders": {},
       "review": "pending",

@@ -467,6 +467,51 @@
       "review": "pending",
       "text": "Cette famille compte des parents éloignés (dhawou al-arham) qui hériteraient, et cette base ne prévoit aucune règle pour eux ; aucune part n'est donc affichée. Vérifiez les informations et demandez un avis qualifié en matière de succession."
     },
+    "refusal.facts_required": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "La loi de ce pays a besoin de quelques réponses sur cette famille avant que les parts puissent être affichées."
+    },
+    "refusal.sect_shia_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Les tribunaux jaafarites appliquent des règles que Mawareeth ne prend pas encore en charge ; aucune part n'est donc affichée."
+    },
+    "refusal.sect_other_religion": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "La succession d'une personne d'une autre religion relève de la loi de 1959 pour les non-musulmans, que Mawareeth ne couvre pas ; aucune part n'est donc affichée."
+    },
+    "refusal.sect_unknown": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Sans savoir si le défunt était sunnite, Mawareeth ne peut pas déterminer quelles règles s'appliquent ; aucune part n'est donc affichée."
+    },
+    "refusal.pregnancy_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Une grossesse change la manière de partager la succession, et Mawareeth ne le prend pas encore en charge ; aucune part n'est donc affichée."
+    },
+    "refusal.killing_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Un meurtre commis par un héritier peut changer qui hérite, et Mawareeth ne le prend pas encore en charge ; aucune part n'est donc affichée."
+    },
+    "refusal.mixed_religion_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Des héritiers de religions différentes peuvent changer qui hérite, et Mawareeth ne le prend pas encore en charge ; aucune part n'est donc affichée."
+    },
+    "refusal.unknown_death_order_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Quand on ne sait pas qui est décédé en premier, Mawareeth ne peut pas dire qui hérite ; aucune part n'est donc affichée."
+    },
+    "refusal.no_heirs_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Une partie de la succession n'aurait aucun héritier selon cette loi, et Mawareeth ne prend pas encore en charge ce cas ; aucune part n'est donc affichée."
+    },
     "relationship.brother": {
       "placeholders": {},
       "review": "pending",

@@ -10,6 +10,7 @@ import presentation as p
 from engine import calculate, contracts as c, parse_preset
 from engine.contracts import codes
 from engine.rule_set import RULE_SCHEMA
+from engine.tests.test_core import answer_all
 from presentation.citations import used_keys
 from presentation.money import PresentationError
 from presentation.tests.test_present import LOCALES, family
@@ -45,7 +46,7 @@ def country(fam, preset, locale='en', citations=None, extra=None):
     rule_set, own = preset
     resolved = c.resolve_basis({'kind': 'country', 'preset_id': 'xa', 'preset_version': '2026-01-01'},
                                {('xa', '2026-01-01'): rule_set.school})
-    out = p.outcome(fam, resolved, rule_set)
+    out = p.outcome(answer_all(fam, rule_set), resolved, rule_set)
     shown = p.present(out, resolved, locale, None, country={
         'name': 'Xaland', 'version_label': '2026-01-01', 'beta': True,
         'citations': {**(own if citations is None else citations), **(extra or {})}})

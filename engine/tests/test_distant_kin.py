@@ -7,13 +7,13 @@ import random
 import unittest
 from fractions import Fraction as F
 
-from engine import (RuleSet, calculate, evaluate, school_rule_set, parse_preset)
+from engine import (RuleSet, calculate as _calculate, evaluate as _evaluate, school_rule_set, parse_preset)
 from engine import contracts as c
 from engine import queries as q
 from engine.contracts import codes, dump_result, parse_result
 from engine.kinship import RELATIONSHIP_GENDERS, SECOND_OF
 from engine.single import Refused, solve
-from engine.tests.test_core import SCHOOLS, family, family_document, person
+from engine.tests.test_core import SCHOOLS, answering, family, family_document, person
 from engine.tests.test_country_rules import CITE, preset
 from engine.tests.test_layered import layered_document
 
@@ -24,6 +24,7 @@ DISTANT = ('son_of_daughter', 'daughter_of_daughter', 'maternal_grandfather', 'p
            'maternal_aunt')
 
 # derived from research [8] arts. 232-236; membership [TO CONFIRM] at the owner gate
+calculate, evaluate = answering(_calculate), answering(_evaluate)
 SA = preset(grandfather_with_siblings='blocks', mushtaraka=False, akdariyya=False, spouse_radd='last',
             distant_kin='tanzil_equal')
 # a Hanafi-default (Lebanon-shaped) rule set: every arithmetic override off, distant kin as the School has them

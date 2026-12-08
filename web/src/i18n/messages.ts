@@ -1,4 +1,4 @@
-import type { MadhabId, PreviewReason, RelationshipId } from "../api/case.ts";
+import type { FactQuestion, MadhabId, PreviewReason, RelationshipId } from "../api/case.ts";
 
 import { localeConfig, locales, terms, type Locale, type TermKey } from "./catalog.generated.ts";
 
@@ -21,7 +21,7 @@ export function directionFrom(registry: { locales: readonly { code: string; dire
 // The ids in the order the screens list them. The catalog owns the text of every one.
 const RELATIONSHIPS = ["father", "mother", "husband", "wife", "son", "daughter", "son_of_son", "daughter_of_son", "grandfather", "paternal_grandmother", "maternal_grandmother", "brother", "sister", "paternal_brother", "paternal_sister", "maternal_brother", "maternal_sister", "son_of_brother", "son_of_paternal_brother", "uncle", "paternal_uncle", "son_of_uncle", "son_of_paternal_uncle", "maternal_grandfather", "son_of_daughter", "daughter_of_daughter", "son_of_son_of_son", "daughter_of_son_of_son", "paternal_aunt", "maternal_uncle", "maternal_aunt"] as const satisfies readonly RelationshipId[];
 const MADHABS = ["hanafi", "maliki", "shafii", "hanbali", "jafari"] as const satisfies readonly MadhabId[];
-const REASONS = ["manasikhat_unsupported", "school_not_supported", "malikiyya_disputed", "invalid_family", "distant_kin_unsupported"] as const satisfies readonly PreviewReason[];
+const REASONS = ["manasikhat_unsupported", "school_not_supported", "malikiyya_disputed", "invalid_family", "distant_kin_unsupported", "facts_required", "sect_shia_unsupported", "sect_other_religion", "sect_unknown", "pregnancy_unsupported", "killing_unsupported", "mixed_religion_unsupported", "unknown_death_order_unsupported", "no_heirs_unsupported"] as const satisfies readonly PreviewReason[];
 
 const term = (locale: Locale, key: string): string => terms[locale][key as TermKey];
 
@@ -282,6 +282,15 @@ export type Messages = {
     countryLawGone: string;
     /** A Country version cannot cite a rule this family needs, so no shares are shown. */
     countryLawUncited: string;
+    /** The questions a Country's law needs answered; shown with the refusal. `{name}` is a person's name in the estate heading. */
+    countryFacts: {
+      heading: string;
+      estateHeading: string;
+      legends: Record<FactQuestion, string>;
+      yes: string;
+      no: string;
+      sect: { sunni: string; shia: string; other_religion: string; unknown: string };
+    };
     /** The Saved case no longer follows autosave: the working Case moved to another Country version. */
     autosavePinChanged: string;
     /** The offer to recalculate under a newer version; {country}, {newer} and {pinned} are a name and two dates. */
@@ -695,6 +704,14 @@ export const messages: Record<Locale, Messages> = {
       countryLawBetaNote: "تجريبي: لم يراجع عالم مؤهل هذه القواعد بعد.",
       countryLawGone: "قانون هذا البلد لم يعد متاحًا.",
       countryLawUncited: "لا يستطيع قانون هذا البلد الاستشهاد بقاعدة تحتاجها هذه الأسرة، لذلك لا تُعرض أي أنصبة.",
+      countryFacts: {
+        heading: "أسئلة يحتاج إليها قانون هذا البلد",
+        estateHeading: "لتركة {name}",
+        legends: { sect: "هل كان المتوفى سنيًا؟", pregnancy: "هل هناك جنين لم يولد بعد قد يرث؟", killing: "هل قتل أحد الورثة المتوفى؟", mixed_religion: "هل يختلف دين المتوفى عن دين أحد ورثته؟", unknown_death_order: "هل يُجهل من مات أولًا؟" },
+        yes: "نعم",
+        no: "لا",
+        sect: { sunni: "سني", shia: "شيعي", other_religion: "دين آخر", unknown: "غير معروف" },
+      },
       autosavePinChanged: "احفظ للاحتفاظ بنسخة قانون البلد الجديدة في حالاتي.",
       countryRecalcNotice: "توجد نسخة أحدث من قانون {country} ({newer}). تستخدم هذه الحالة نسخة {pinned}. هل تريد إعادة الحساب؟",
       countryRecalculate: "إعادة الحساب",
@@ -1101,6 +1118,14 @@ export const messages: Record<Locale, Messages> = {
       countryLawBetaNote: "Beta: this country preset has not yet been reviewed by a qualified scholar.",
       countryLawGone: "This country law is no longer available.",
       countryLawUncited: "This country law cannot cite a rule this family needs, so no shares are shown.",
+      countryFacts: {
+        heading: "Questions this country's law needs answered",
+        estateHeading: "For {name}'s estate",
+        legends: { sect: "Was the deceased Sunni?", pregnancy: "Is there an unborn child who could inherit?", killing: "Did an heir kill the deceased?", mixed_religion: "Do the deceased and any heir follow different religions?", unknown_death_order: "Is it unknown who died first?" },
+        yes: "Yes",
+        no: "No",
+        sect: { sunni: "Sunni", shia: "Shia", other_religion: "Another religion", unknown: "Not known" },
+      },
       autosavePinChanged: "Save to keep the new country law version in My cases.",
       countryRecalcNotice: "A newer version of {country} law exists ({newer}). This case uses the version of {pinned}. Recalculate?",
       countryRecalculate: "Recalculate",
@@ -1509,6 +1534,14 @@ export const messages: Record<Locale, Messages> = {
       countryLawBetaNote: "Bêta : ce paramétrage national n'a pas encore été relu par un savant qualifié.",
       countryLawGone: "Ce droit national n'est plus disponible.",
       countryLawUncited: "Ce droit national ne peut pas citer une règle dont cette famille a besoin, donc aucune part n'est affichée.",
+      countryFacts: {
+        heading: "Questions dont le droit de ce pays a besoin",
+        estateHeading: "Pour la succession de {name}",
+        legends: { sect: "Le défunt était-il sunnite ?", pregnancy: "Y a-t-il un enfant à naître qui pourrait hériter ?", killing: "Un héritier a-t-il tué le défunt ?", mixed_religion: "Le défunt et un héritier ont-ils des religions différentes ?", unknown_death_order: "Ignore-t-on qui est décédé en premier ?" },
+        yes: "Oui",
+        no: "Non",
+        sect: { sunni: "Sunnite", shia: "Chiite", other_religion: "Autre religion", unknown: "Inconnu" },
+      },
       autosavePinChanged: "Enregistrez pour conserver la nouvelle version du droit national dans Mes cas.",
       countryRecalcNotice: "Une version plus récente du droit {country} existe ({newer}). Ce cas utilise la version du {pinned}. Recalculer ?",
       countryRecalculate: "Recalculer",

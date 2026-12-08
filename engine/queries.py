@@ -8,7 +8,7 @@ from .contracts.errors import ContractError
 from .contracts.family import Family
 from .core import calculate, final_shares
 from .rule_set import RuleSet
-from . import kinship
+from . import facts, kinship
 from .placement import ANCHORS, ROOT
 
 
@@ -202,9 +202,16 @@ def refusal(family, rule_set):
     return calculate(family, rule_set).refusal
 
 
-def required_facts(family, rule_set):
+def fact_questions(family, rule_set):
+    """Every fact the rule set asks of the family, answered or not. Empty for a School."""
     _rules(family, rule_set)
-    return ()
+    return facts.asked_facts(family, rule_set)
+
+
+def required_facts(family, rule_set):
+    """The asked facts with no valid answer. Empty for a School."""
+    _rules(family, rule_set)
+    return facts.missing_facts(family, rule_set)
 
 
 def share_changing_presets(family, rule_set, presets):

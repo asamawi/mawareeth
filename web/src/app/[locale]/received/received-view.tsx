@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { downloadReceivedReport, viewReceived, type ReceivedView as View } from "@/api/invites";
@@ -8,6 +9,7 @@ import { loginHref, receivedPath, signupHref } from "@/i18n/paths";
 
 import { buttonClass } from "../interview/form-bits";
 import { countryName, fill } from "../interview/country-law";
+import { recipientRefusalLines } from "@/interview/results";
 import { Available } from "../results/results-view";
 
 type State = { kind: "loading" } | { kind: "sign_in" | "unavailable" | "throttled" | "failed" } | { kind: "view"; view: View };
@@ -84,7 +86,8 @@ export function ReceivedView({ messages, locale }: { messages: Messages; locale:
     </div>
   );
   if (view.preview.status !== "available") {
-    return <>{banner}<p role="alert" className={shell}>{view.preview.status === "unavailable" && view.preview.reason === "preset_unavailable" ? messages.interview.countryLawGone : text.error}</p></>;
+    const lines = recipientRefusalLines(view.preview, messages.interview);
+    return <>{banner}<div role="alert" className={`${shell}`}>{(lines ?? [text.error]).map((line) => <p key={line}>{line}</p>)}{lines && <p><Link href={`/${locale}/contact/`} prefetch={false} className="underline underline-offset-4">{messages.interview.contactHelp}</Link></p>}</div></>;
   }
   return (
     <>
