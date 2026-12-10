@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-16-2026 21:00
-last_updated: "12-10-2026 22:29"
+last_updated: "12-11-2026 00:17"
 project: mawareeth
 project_key: NOKEY
 tracking_system: file-system
@@ -577,7 +577,7 @@ action_items:
       Country basis, answers) or hold the 14.3 codes back; test that a #128-image
       reader rejects son_of_son_of_son. Before next deploy (F-2)"
     owner: "dev, then Ahmad deploys"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-14-retro-2026-12-10.md"
   - id: "epic-14-retro-item-55-heir_options-and-placement-description-t"
     epic: 14
@@ -672,5 +672,13 @@ action_items:
     action: "Tidy Country refusal screens: drop keep-adding-heirs lead, hide further
       questions after a sect refusal, keep the pinned Country line visible (F-17)"
     owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-14-retro-2026-12-10.md"
+  - id: "epic-14-retro-item-68-process-a-merge-to-master-deploys-to-pro"
+    epic: 14
+    action: "Process: a merge to master deploys to production automatically; a fix
+      that must precede a deploy is merged before the change it protects, or that
+      change is held back from master (P-5)"
+    owner: "Ahmad / dev workflow"
     status: open
     ref: "_bmad-output/implementation-artifacts/epic-14-retro-2026-12-10.md"
