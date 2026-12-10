@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-16-2026 21:00
-last_updated: "12-10-2026 20:02"
+last_updated: "12-10-2026 21:24"
 project: mawareeth
 project_key: NOKEY
 tracking_system: file-system
@@ -657,5 +657,20 @@ action_items:
     action: "Process: a root cause deferred by a second story becomes its own story
       instead of another deferral (P-3)"
     owner: "dev workflow / Ahmad"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-14-retro-2026-12-10.md"
+  - id: "epic-14-retro-item-66-under-a-country-basis-present-switchable"
+    epic: 14
+    action: "Under a Country basis present switchable rules without a School name
+      (Saudi proof says Hanafi school for art. 212); assert school_rule text in sa/lb
+      proof tests. Before any preset go-live (F-16)"
+    owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-14-retro-2026-12-10.md"
+  - id: "epic-14-retro-item-67-tidy-country-refusal-screens-drop-keep-a"
+    epic: 14
+    action: "Tidy Country refusal screens: drop keep-adding-heirs lead, hide further
+      questions after a sect refusal, keep the pinned Country line visible (F-17)"
+    owner: "dev"
     status: open
     ref: "_bmad-output/implementation-artifacts/epic-14-retro-2026-12-10.md"
