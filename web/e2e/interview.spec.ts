@@ -2218,7 +2218,9 @@ test.describe("Story 9.11: responsive, RTL and reduced-motion tree interactions"
       };
       const button = toast.getByRole("button", { name: en.undoAction, exact: true });
       let reached = false;
-      for (let step = 0; step < 80 && !reached; step += 1) {
+      // The toast comes after every add-panel control (three per relationship) and the tree, about 100 stops since
+      // story 14.3 added eight relationships; the bound only guards against an endless loop.
+      for (let step = 0; step < 200 && !reached; step += 1) {
         await page.keyboard.press("Tab");
         reached = await button.evaluate((el) => el === document.activeElement);
       }

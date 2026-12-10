@@ -99,7 +99,15 @@ def build_context(case, body):
         country['stamp'] = i18n.term('basis.country_stamp', locale).format(
             preset_id=pinned['preset_id'], preset_version=pinned['preset_version'])
         newer = (update or {}).get('newer')
-        country['newer'] = i18n.term('basis.country_newer', locale).format(date=newer['version_label']) if newer else None
+        if newer:
+            # The date is bidi-isolated like every other value in the header, so an ISO or Latin-digit date keeps
+            # its order inside an Arabic sentence.
+            before, _placeholder, after = i18n.term('basis.country_newer', locale).partition('{date}')
+            label = newer['version_label']
+            rtl = any('؀' <= char <= 'ۿ' for char in label)
+            country['newer'] = {'before': before, 'date': label, 'after': after, 'dir': 'rtl' if rtl else 'ltr'}
+        else:
+            country['newer'] = None
     disclaimer = next((n['text'] for n in presented['notices'] if n['code'] == 'disclaimer'), None) \
         or i18n.term('notice.disclaimer', locale)
     supplied_facts = i18n.term('notice.supplied_facts' if estate is not None else 'notice.supplied_facts_no_amount', locale)

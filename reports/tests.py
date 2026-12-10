@@ -485,8 +485,17 @@ class CountryReportTests(SimpleTestCase):
                                            'newer': {'preset_id': 'zz', 'preset_version': '2026-06-01',
                                                      'version_label': 'June 1, 2026'}}}
         html = render_html(case, body)
-        self.assertIn(escape('A newer version exists: June 1, 2026. This draft uses the version shown above.'), html)
+        self.assertIn('A newer version exists: <bdi dir="ltr">June 1, 2026</bdi>. This draft uses the version shown above.', html)
         self.assertIn('Version: zz 2026-01-01', html)
+
+    def test_the_newer_version_date_is_isolated_in_the_direction_of_its_script(self):
+        case, body = self.country_body('ar')
+        for label, direction in (('2026-06-01', 'ltr'), ('1 يونيو 2026', 'rtl')):
+            with self.subTest(label=label), translation.override('ar'):
+                update = {'pinned': {**self.PIN, 'version_label': '2026-01-01'},
+                          'newer': {'preset_id': 'zz', 'preset_version': '2026-06-01', 'version_label': label}}
+                html = render_html(case, {**body, 'country_update': update})
+                self.assertIn(f'<bdi dir="{direction}">{label}</bdi>', html)
 
     def test_real_country_pdf_text_has_the_header_beta_and_sources(self):
         try:
