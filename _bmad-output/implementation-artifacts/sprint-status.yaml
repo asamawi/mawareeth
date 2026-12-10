@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-16-2026 21:00
-last_updated: "12-10-2026 21:24"
+last_updated: "12-10-2026 22:29"
 project: mawareeth
 project_key: NOKEY
 tracking_system: file-system
@@ -569,7 +569,7 @@ action_items:
     action: "Get a green Django CI run on bd760bdf (PR development to master) before
       any deploy; fix what it finds (F-1)"
     owner: "Ahmad (PR), dev (fixes)"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-14-retro-2026-12-10.md"
   - id: "epic-14-retro-item-54-make-the-rollback-gate-vocabulary-capabi"
     epic: 14
