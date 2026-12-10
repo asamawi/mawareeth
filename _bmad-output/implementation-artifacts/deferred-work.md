@@ -912,3 +912,14 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - Open checklist blockers in `presets/sa/2022-06-18.checklist.toml`: official text and article numbers, apostasy, obligatory-bequest absence, 2025 executive regulations, distant-kin membership and cross-class fractions [TO CONFIRM], the Hanbali gap default (art. 251 names no School), accidental killing (art. 200), unborn reserve (art. 240), simultaneous deaths (art. 203), religion bar (art. 202), property of unknown owner (art. 237).
 - The shared-rule citation hand-off (see the earlier entry on shared-rule citations) still stands.
 - `capacity_check` has no Country workload. The 50-Heir preview budget for `sa` is covered only by `presets.test_saudi`.
+
+## Deferred from: story 14.9 (Lebanon Sunni preset)
+
+- The version date 2011-08-29 is the date of Law 177/2011 (owner choice). It was published in Official Gazette no. 41 on 2011-09-03. Confirm against the Gazette (checklist blocker `effective-date-official-source`).
+- Every `checked_on` (2026-11-16) is the access date of the Lebanon research, not an owner check. The preset has no `[[checks]]`, so it stays unregistered and off in production.
+- Open checklist blockers in `presets/lb/2011-08-29.checklist.toml`: Council decision 46/2011, later Council decisions, arts. 382-492, the 1917 Ottoman Family Rights Law, obligatory-bequest absence [ASSUMPTION, TO CONFIRM], lone-spouse radd, distant kin, mixed religion, sect conversion, miri land, foreign property, the Hanafi fallbacks (unborn child, simultaneous deaths, killer bar, difference of religion, no-heir outcome), apostasy, the 2007 practice source and qualified review.
+- Native and legal review is needed for the new statute term `statute.lb_sharia_courts_1962` in ar/en/fr (`review: pending`): en "Lebanese Law on the Organisation of Sunni and Ja'fari Sharia Courts (1962, as amended by Law 177/2011)"; ar "قانون تنظيم القضاء الشرعي السني والجعفري (1962، المعدّل بالقانون 177/2011)"; fr "Loi libanaise portant organisation de la justice charaïque sunnite et jaafarite (1962, modifiée par la loi 177/2011)".
+- Lone-spouse radd for Lebanon is [TO CONFIRM]. A lone spouse refuses with `no_heirs_unsupported` for now.
+- Sect conversion, miri land, foreign property and apostasy need engine fact questions before go-live. They are blockers, not refusals.
+- Re-check the Lebanon findings by 2027-05, or on any new Supreme Sunni Islamic Council decision.
+- `capacity_check` has no Country workload. The 50-Heir preview budget for `lb` is covered only by `presets.test_lebanon`.

@@ -193,6 +193,7 @@ export type TermKey =
   | "school.maliki.description"
   | "school.shafii"
   | "school.shafii.description"
+  | "statute.lb_sharia_courts_1962"
   | "statute.sa_psl_m73"
   | "table.column.awl"
   | "table.column.base"
@@ -347,6 +348,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "school.maliki.description": "مذهب سني ينتسب إلى الإمام مالك بن أنس",
     "school.shafii": "الشافعي",
     "school.shafii.description": "مذهب سني ينتسب إلى الإمام الشافعي",
+    "statute.lb_sharia_courts_1962": "قانون تنظيم القضاء الشرعي السني والجعفري (1962، المعدّل بالقانون 177/2011)",
     "statute.sa_psl_m73": "نظام الأحوال الشخصية السعودي (المرسوم الملكي م/73)",
     "table.column.awl": "العول",
     "table.column.base": "السهام",
@@ -500,6 +502,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "school.maliki.description": "Sunni school named after Imam Malik ibn Anas",
     "school.shafii": "Shafi'i",
     "school.shafii.description": "Sunni school named after Imam al-Shafi'i",
+    "statute.lb_sharia_courts_1962": "Lebanese Law on the Organisation of Sunni and Ja'fari Sharia Courts (1962, as amended by Law 177/2011)",
     "statute.sa_psl_m73": "Saudi Personal Status Law (Royal Decree M/73)",
     "table.column.awl": "Excess",
     "table.column.base": "Shares",
@@ -653,6 +656,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "school.maliki.description": "École sunnite nommée d'après l'imam Malik ibn Anas",
     "school.shafii": "Chaféite",
     "school.shafii.description": "École sunnite nommée d'après l'imam al-Shafi'i",
+    "statute.lb_sharia_courts_1962": "Loi libanaise portant organisation de la justice charaïque sunnite et jaafarite (1962, modifiée par la loi 177/2011)",
     "statute.sa_psl_m73": "Loi saoudienne sur le statut personnel (décret royal M/73)",
     "table.column.awl": "Excès",
     "table.column.base": "Parts",
@@ -808,6 +812,7 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "school.maliki.description": {},
   "school.shafii": {},
   "school.shafii.description": {},
+  "statute.lb_sharia_courts_1962": {},
   "statute.sa_psl_m73": {},
   "table.column.awl": {},
   "table.column.base": {},

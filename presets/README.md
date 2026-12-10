@@ -29,3 +29,12 @@ citation fix is a new version. CI runs `scripts/check_preset_immutability.py <ba
 `presets/sa/2022-06-18.toml` is the Saudi Arabia version (Royal Decree M/73). Its checklist,
 `presets/sa/2022-06-18.checklist.toml`, lists every open blocker and has `registered = false`. The version stays off in
 production until the owner's checks pass and every blocker is closed.
+
+## Lebanon (Sunni)
+
+`presets/lb/2011-08-29.toml` is the Lebanon Sunni version (1962 Sharia courts law as amended by Law 177/2011, art. 242).
+Every rule is the Hanafi value, cited as a Hanafi gap with art. 242 as the context. Its checklist,
+`presets/lb/2011-08-29.checklist.toml`, lists every open blocker and has `registered = false`. The version asks the sect
+question first (`sect = "sunni_only"`): Shia, another religion and unknown refuse with no numbers. It stays off in
+production until the owner's checks pass and every blocker is closed. Re-check by 2027-05, or on any new Supreme Sunni
+Islamic Council decision.
