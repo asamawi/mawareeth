@@ -1,0 +1,34 @@
+# Lebanon (Sunni), Law on the Organisation of Sunni and Ja'fari Sharia Courts (1962), as amended by Law 177/2011.
+# Under art. 242, a Sunni judge applies, in order: decisions of the Supreme Sunni Islamic Council, then the 1917
+# Ottoman Family Rights Law, then the preferred Hanafi opinion. Every rule here is therefore the Hanafi value, cited
+# as a Hanafi gap with art. 242 as the context (`gap_provision`). Art. 242 refers to the Hanafi opinion. It does not
+# itself set any share.
+# Version date: 2011-08-29, the date of Law 177/2011 (owner decision, 2026-12-10). It was published in Official
+# Gazette no. 41 of 2011-09-03.
+# Source: research/domain-lebanon-sunni-inheritance-law-2026-11-16 [1] (legallaw.ul.edu.lb LawID=244292).
+# [ASSUMPTION: negative research finding, TO CONFIRM] No Council decision, Ottoman provision or bequest overlay was
+# found that changes these rules, and no obligatory bequest was found.
+# Every `checked_on` below is 2026-11-16, the access date of that research.
+# It records the research check, not an owner check.
+# Shia and non-Muslim deceased fall under other laws, so `sect = "sunni_only"` asks the sect question first.
+schema_version = 1
+id = "lb"
+version = "2011-08-29"
+default_school = "hanafi"
+default_currency = "LBP"
+
+[settings]
+sect = "sunni_only"
+
+[rules]
+
+[citations]
+grandfather_with_siblings = { gap_school = "hanafi" }
+mushtaraka = { gap_school = "hanafi" }
+father_blocks_his_mother = { gap_school = "hanafi" }
+malikiyya_disputed = { gap_school = "hanafi" }
+radd_position = { gap_school = "hanafi" }
+akdariyya = { gap_school = "hanafi" }
+spouse_radd = { gap_school = "hanafi" }
+distant_kin = { gap_school = "hanafi" }
+gap_provision = { statute_id = "lb_sharia_courts_1962", article = "242", checked_on = "2026-11-16" }

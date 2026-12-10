@@ -17,6 +17,11 @@ PATHS = {
     'uncle': ('ffs', 'fms'), 'paternal_uncle': ('ffs',),
     'son_of_uncle': ('ffss', 'fmss'), 'son_of_paternal_uncle': ('ffss',),
     'husband': ('p',), 'wife': ('p',),
+    'maternal_grandfather': ('mf',),
+    'son_of_daughter': ('ds',), 'daughter_of_daughter': ('dd',),
+    'son_of_son_of_son': ('sss',), 'daughter_of_son_of_son': ('ssd',),
+    'paternal_aunt': ('ffd', 'fmd'),
+    'maternal_uncle': ('mfs', 'mms'), 'maternal_aunt': ('mfd', 'mmd'),
 }
 
 
@@ -119,7 +124,9 @@ def derive(case, x_row, shared_father=None, unordered=False):
     dead = set() if unordered else {d['heir_id'] for d in case['deaths'] if d['order'] < order}
     spouses = [r for r in heirs if r['relationship'] in ('wife', 'husband')]
     children = [r for r in heirs if r['relationship'] in ('son', 'daughter')]
-    descendants = [r for r in heirs if r['relationship'] in ('son', 'daughter', 'son_of_son', 'daughter_of_son')]
+    descendants = [r for r in heirs if r['relationship'] in (
+        'son', 'daughter', 'son_of_son', 'daughter_of_son', 'son_of_daughter', 'daughter_of_daughter',
+        'son_of_son_of_son', 'daughter_of_son_of_son')]
     female_children = deceased['gender'] == 'female' and bool(descendants) and (x in descendants or x in spouses)
     questions, rows = [], []
     if female_children and shared_father is None:
@@ -157,6 +164,10 @@ def derive(case, x_row, shared_father=None, unordered=False):
             grandparent = 'paternal_grandmother' if r['gender'] == 'female' else 'grandfather'
             known_spouse = deceased['gender'] == 'male' and len(spouses) == 1 or shared_father == 'yes'
             options = {grandparent} if known_spouse else {grandparent, 'none'}
+        if x['relationship'] in ('son_of_daughter', 'daughter_of_daughter') and r in spouses:
+            grandparent = 'maternal_grandmother' if r['gender'] == 'female' else 'maternal_grandfather'
+            known_spouse = deceased['gender'] == 'male' and len(spouses) == 1 or shared_father == 'yes'
+            options = {grandparent} if known_spouse else {grandparent, 'none'}
         if x in spouses and r in descendants:
 
             if deceased['gender'] == 'male':
@@ -167,6 +178,9 @@ def derive(case, x_row, shared_father=None, unordered=False):
             options = {'brother' if r['gender'] == 'male' else 'sister', 'none'}
             if r['gender'] == 'male':
                 options.add('son_of_uncle')
+        if xr in ('son_of_daughter', 'daughter_of_daughter') and rr in ('son_of_daughter', 'daughter_of_daughter'):
+            side = 'brother' if r['gender'] == 'male' else 'sister'
+            options = {side, 'maternal_' + side, 'none'}
         # Recorded parents are treated as spouses, as required by the parent-death matrix.
         if {xr, rr} == {'father', 'mother'}:
             options = {'wife' if xr == 'father' else 'husband'}

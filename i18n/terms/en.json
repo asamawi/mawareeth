@@ -12,10 +12,71 @@
       "review": "pending",
       "text": "Country law"
     },
+    "basis.country_line": {
+      "placeholders": {
+        "country": "code",
+        "date": "code"
+      },
+      "review": "pending",
+      "text": "Country law: {country}, version of {date}"
+    },
     "basis.school": {
       "placeholders": {},
       "review": "pending",
       "text": "One school"
+    },
+    "basis.beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Beta"
+    },
+    "basis.country_stamp": {
+      "placeholders": {
+        "preset_id": "code",
+        "preset_version": "code"
+      },
+      "review": "pending",
+      "text": "Version: {preset_id} {preset_version}"
+    },
+    "basis.country_newer": {
+      "placeholders": {
+        "date": "code"
+      },
+      "review": "pending",
+      "text": "A newer version exists: {date}. This draft uses the version shown above."
+    },
+    "citation.gap_provision": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, art. {article} refers matters it does not address to the default School. It does not itself set this share."
+    },
+    "citation.gap_school": {
+      "placeholders": {
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "Default School for gaps: {school}"
+    },
+    "citation.statute": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, art. {article}"
+    },
+    "statute.sa_psl_m73": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Saudi Personal Status Law (Royal Decree M/73)"
+    },
+    "statute.lb_sharia_courts_1962": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Lebanese Law on the Organisation of Sunni and Ja'fari Sharia Courts (1962, as amended by Law 177/2011)"
     },
     "proof.blocked_by.brother": {
       "placeholders": {},
@@ -96,6 +157,21 @@
       "placeholders": {},
       "review": "pending",
       "text": "Blocked by a full uncle"
+    },
+    "proof.blocked_by.son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Blocked by a son of a son"
+    },
+    "proof.blocked_by.heirs": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Blocked by an ordinary heir"
+    },
+    "proof.blocked_by.nearer_distant_kin": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Blocked by a nearer distant relative of the same class"
     },
     "proof.condition.descendant": {
       "placeholders": {},
@@ -202,6 +278,31 @@
       "review": "pending",
       "text": "Together with a son of a son"
     },
+    "proof.condition.with_daughter_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Together with one son's daughter"
+    },
+    "proof.condition.with_son_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Together with a son's son's son"
+    },
+    "proof.condition.in_place_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "In the place of the daughter they descend from"
+    },
+    "proof.condition.in_place_of_father": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "In the place of the father"
+    },
+    "proof.condition.in_place_of_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "In the place of the mother"
+    },
     "proof.group.shared": {
       "placeholders": {
         "count": "int",
@@ -260,6 +361,11 @@
       "placeholders": {},
       "review": "pending",
       "text": "Residuary heir, who takes what is left"
+    },
+    "proof.rule.distant_kin": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Distant relative, who takes the place of the heir through whom they are related"
     },
     "proof.school_rule.father_blocks_his_mother": {
       "placeholders": {},
@@ -360,6 +466,56 @@
       "placeholders": {},
       "review": "pending",
       "text": "The Jafari school is not supported yet, so no shares are shown."
+    },
+    "refusal.distant_kin_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "This family includes distant relatives (dhawu al-arham) who would inherit, and this basis has no rule for them, so no shares are shown. Check the details and seek a qualified inheritance review."
+    },
+    "refusal.facts_required": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "This country's law needs a few answers about this family before shares can be shown."
+    },
+    "refusal.sect_shia_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ja'fari courts apply rules Mawareeth does not support yet, so no shares are shown."
+    },
+    "refusal.sect_other_religion": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Inheritance for a person of another religion falls under the 1959 law for non-Muslims, which Mawareeth does not cover, so no shares are shown."
+    },
+    "refusal.sect_unknown": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Without knowing whether the deceased was Sunni, Mawareeth cannot tell which rules apply, so no shares are shown."
+    },
+    "refusal.pregnancy_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "A pregnancy changes how the estate is divided, and Mawareeth does not support that yet, so no shares are shown."
+    },
+    "refusal.killing_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "A killing by an heir can change who inherits, and Mawareeth does not support that yet, so no shares are shown."
+    },
+    "refusal.mixed_religion_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Heirs of different religions can change who inherits, and Mawareeth does not support that yet, so no shares are shown."
+    },
+    "refusal.unknown_death_order_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "When it is not known who died first, Mawareeth cannot say who inherits, so no shares are shown."
+    },
+    "refusal.no_heirs_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Part of the estate would have no heir under this law, and Mawareeth does not support that outcome yet, so no shares are shown."
     },
     "relationship.brother": {
       "placeholders": {},
@@ -476,6 +632,46 @@
       "review": "pending",
       "text": "Wife"
     },
+    "relationship.maternal_grandfather": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Maternal grandfather (mother's father)"
+    },
+    "relationship.son_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Daughter's son"
+    },
+    "relationship.daughter_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Daughter's daughter"
+    },
+    "relationship.son_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Son's son's son"
+    },
+    "relationship.daughter_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Son's son's daughter"
+    },
+    "relationship.paternal_aunt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Paternal aunt (father's full sister)"
+    },
+    "relationship.maternal_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Maternal uncle (mother's full brother)"
+    },
+    "relationship.maternal_aunt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Maternal aunt (mother's full sister)"
+    },
     "school.hanafi": {
       "placeholders": {},
       "review": "pending",
@@ -530,6 +726,11 @@
       "text": "Mawareeth is a calculation aid, not a fatwa or legal advice.",
       "review": "pending",
       "placeholders": {}
+    },
+    "notice.country_beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Beta: this country preset has not yet been reviewed by a qualified scholar."
     },
     "notice.supplied_facts": {
       "text": "The family and the estate amount were entered by the user and have not been verified by Mawareeth.",

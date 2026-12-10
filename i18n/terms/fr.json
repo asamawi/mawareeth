@@ -12,10 +12,71 @@
       "review": "pending",
       "text": "Droit du pays"
     },
+    "basis.country_line": {
+      "placeholders": {
+        "country": "code",
+        "date": "code"
+      },
+      "review": "pending",
+      "text": "Droit du pays : {country}, version du {date}"
+    },
     "basis.school": {
       "placeholders": {},
       "review": "pending",
       "text": "Une seule école"
+    },
+    "basis.beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bêta"
+    },
+    "basis.country_stamp": {
+      "placeholders": {
+        "preset_id": "code",
+        "preset_version": "code"
+      },
+      "review": "pending",
+      "text": "Version : {preset_id} {preset_version}"
+    },
+    "basis.country_newer": {
+      "placeholders": {
+        "date": "code"
+      },
+      "review": "pending",
+      "text": "Une version plus récente existe : {date}. Ce brouillon utilise la version indiquée ci-dessus."
+    },
+    "citation.gap_provision": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, art. {article} renvoie les questions qu'elle ne traite pas à l'école par défaut. Elle ne fixe pas elle-même cette part."
+    },
+    "citation.gap_school": {
+      "placeholders": {
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "École par défaut pour les lacunes : {school}"
+    },
+    "citation.statute": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, art. {article}"
+    },
+    "statute.sa_psl_m73": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Loi saoudienne sur le statut personnel (décret royal M/73)"
+    },
+    "statute.lb_sharia_courts_1962": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Loi libanaise portant organisation de la justice charaïque sunnite et jaafarite (1962, modifiée par la loi 177/2011)"
     },
     "proof.blocked_by.brother": {
       "placeholders": {},
@@ -97,110 +158,150 @@
       "review": "pending",
       "text": "Exclu par un oncle paternel germain"
     },
+    "proof.blocked_by.son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Exclu par un fils de fils"
+    },
+    "proof.blocked_by.heirs": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Exclu par un héritier ordinaire"
+    },
+    "proof.blocked_by.nearer_distant_kin": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Exclu par un parent éloigné plus proche de la même classe"
+    },
     "proof.condition.descendant": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Il y a un descendant"
     },
     "proof.condition.estate_exhausted": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Les parts fixes épuisent toute la succession"
     },
     "proof.condition.excluded_by_full_siblings": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Les frères et sœurs germains reçoivent tout ce qui reste"
     },
     "proof.condition.female_descendant": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Il y a une descendante et aucun descendant masculin"
     },
     "proof.condition.male_descendant": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Il y a un descendant masculin"
     },
     "proof.condition.no_descendant": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Il n'y a aucun descendant"
     },
     "proof.condition.no_descendant_or_siblings": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Il n'y a ni descendant ni deux frères et sœurs"
     },
     "proof.condition.no_mother": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Il n'y a pas de mère"
     },
     "proof.condition.several": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Plusieurs héritiers de ce type se partagent une même part fixe"
     },
     "proof.condition.siblings": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Il y a au moins deux frères et sœurs"
     },
     "proof.condition.single": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Un seul héritier de ce type"
     },
     "proof.condition.spouse_and_father": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Un conjoint et le père sont présents, donc elle reçoit le tiers du reste"
     },
     "proof.condition.with_brother": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Avec un frère germain"
     },
     "proof.condition.with_daughter": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Avec une seule fille"
     },
     "proof.condition.with_grandfather": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Avec le grand-père"
     },
     "proof.condition.with_maternal_siblings": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Les frères et sœurs utérins se partagent un tiers"
     },
     "proof.condition.with_paternal_brother": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Avec un frère consanguin"
     },
     "proof.condition.with_siblings": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Avec des frères et sœurs germains ou consanguins"
     },
     "proof.condition.with_sister": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Avec une seule sœur germaine"
     },
     "proof.condition.with_son": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Avec un fils"
     },
     "proof.condition.with_son_of_son": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Avec un fils de fils"
+    },
+    "proof.condition.with_daughter_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Avec une seule fille de fils"
+    },
+    "proof.condition.with_son_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Avec un fils du fils du fils"
+    },
+    "proof.condition.in_place_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "À la place de la fille dont il descend"
+    },
+    "proof.condition.in_place_of_father": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "À la place du père"
+    },
+    "proof.condition.in_place_of_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "À la place de la mère"
     },
     "proof.group.shared": {
       "placeholders": {
@@ -228,38 +329,43 @@
     },
     "proof.rule.akdariyya": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Le grand-père et la sœur mettent leurs parts en commun et les partagent à raison de deux pour un"
     },
     "proof.rule.blocked": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Exclu de la succession"
     },
     "proof.rule.fixed": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Part fixe"
     },
     "proof.rule.fixed_and_residuary": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Part fixe plus le reste"
     },
     "proof.rule.grandfather_best_option": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Le grand-père prend la meilleure de ses options avec les frères et sœurs"
     },
     "proof.rule.mushtaraka": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Partage à parts égales le tiers des utérins"
     },
     "proof.rule.residuary": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Héritier résiduaire, qui reçoit ce qui reste"
+    },
+    "proof.rule.distant_kin": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Parent éloigné, qui prend la place de l'héritier par lequel il se rattache"
     },
     "proof.school_rule.father_blocks_his_mother": {
       "placeholders": {},
@@ -360,6 +466,56 @@
       "placeholders": {},
       "review": "pending",
       "text": "L'école jafarite n'est pas encore prise en charge, aucune part n'est donc affichée."
+    },
+    "refusal.distant_kin_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Cette famille compte des parents éloignés (dhawou al-arham) qui hériteraient, et cette base ne prévoit aucune règle pour eux ; aucune part n'est donc affichée. Vérifiez les informations et demandez un avis qualifié en matière de succession."
+    },
+    "refusal.facts_required": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "La loi de ce pays a besoin de quelques réponses sur cette famille avant que les parts puissent être affichées."
+    },
+    "refusal.sect_shia_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Les tribunaux jaafarites appliquent des règles que Mawareeth ne prend pas encore en charge ; aucune part n'est donc affichée."
+    },
+    "refusal.sect_other_religion": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "La succession d'une personne d'une autre religion relève de la loi de 1959 pour les non-musulmans, que Mawareeth ne couvre pas ; aucune part n'est donc affichée."
+    },
+    "refusal.sect_unknown": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Sans savoir si le défunt était sunnite, Mawareeth ne peut pas déterminer quelles règles s'appliquent ; aucune part n'est donc affichée."
+    },
+    "refusal.pregnancy_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Une grossesse change la manière de partager la succession, et Mawareeth ne le prend pas encore en charge ; aucune part n'est donc affichée."
+    },
+    "refusal.killing_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Un meurtre commis par un héritier peut changer qui hérite, et Mawareeth ne le prend pas encore en charge ; aucune part n'est donc affichée."
+    },
+    "refusal.mixed_religion_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Des héritiers de religions différentes peuvent changer qui hérite, et Mawareeth ne le prend pas encore en charge ; aucune part n'est donc affichée."
+    },
+    "refusal.unknown_death_order_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Quand on ne sait pas qui est décédé en premier, Mawareeth ne peut pas dire qui hérite ; aucune part n'est donc affichée."
+    },
+    "refusal.no_heirs_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Une partie de la succession n'aurait aucun héritier selon cette loi, et Mawareeth ne prend pas encore en charge ce cas ; aucune part n'est donc affichée."
     },
     "relationship.brother": {
       "placeholders": {},
@@ -476,6 +632,46 @@
       "review": "pending",
       "text": "Épouse"
     },
+    "relationship.maternal_grandfather": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Grand-père maternel"
+    },
+    "relationship.son_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Fils de la fille"
+    },
+    "relationship.daughter_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Fille de la fille"
+    },
+    "relationship.son_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Fils du fils du fils"
+    },
+    "relationship.daughter_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Fille du fils du fils"
+    },
+    "relationship.paternal_aunt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Tante paternelle (sœur germaine du père)"
+    },
+    "relationship.maternal_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Oncle maternel (frère germain de la mère)"
+    },
+    "relationship.maternal_aunt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Tante maternelle (sœur germaine de la mère)"
+    },
     "school.hanafi": {
       "placeholders": {},
       "review": "pending",
@@ -530,6 +726,11 @@
       "text": "Mawareeth est une aide au calcul, pas une fatwa ni un conseil juridique.",
       "review": "pending",
       "placeholders": {}
+    },
+    "notice.country_beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bêta : ce paramétrage national n'a pas encore été relu par un savant qualifié."
     },
     "notice.supplied_facts": {
       "text": "La famille et le montant de la succession ont été saisis par l'utilisateur et n'ont pas été vérifiés par Mawareeth.",

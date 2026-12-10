@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { submitAuth } from "@/api/auth";
 import { messages } from "@/i18n/messages";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { localeConfig } from "@/i18n/catalog.generated";
 import { locales, type Locale, type Messages } from "@/i18n/messages";
 import { authLinks, pathForLocale, casesPath } from "@/i18n/paths";
@@ -20,6 +20,17 @@ const linkClass =
 export function SiteNav({ locale, nav }: { locale: Locale; nav: Messages["nav"] }) {
   const pathname = usePathname() ?? `/${locale}/`;
   const authenticated = useAuthState() === "authenticated";
+  const router = useRouter();
+  // The language links keep the query and fragment: shared, received, invite and deletion pages
+  // carry their key in the fragment. Static export renders without them, so read them after mount.
+  const [suffix, setSuffix] = useState("");
+  useEffect(() => {
+    const sync = () => setSuffix(window.location.search + window.location.hash);
+    sync();
+    window.addEventListener("hashchange", sync);
+    window.addEventListener("popstate", sync);
+    return () => { window.removeEventListener("hashchange", sync); window.removeEventListener("popstate", sync); };
+  }, [pathname]);
 
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
@@ -98,8 +109,14 @@ export function SiteNav({ locale, nav }: { locale: Locale; nav: Messages["nav"] 
                 </span>
               ) : (
                 <Link
-                  href={pathForLocale(pathname, target)}
+                  href={pathForLocale(pathname, target, suffix)}
                   prefetch={false}
+                  onClick={(event) => {
+                    // Pages may rewrite the URL with replaceState, which fires no event: use the live one.
+                    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                    event.preventDefault();
+                    router.push(pathForLocale(pathname, target, window.location.search + window.location.hash));
+                  }}
                   lang={target}
                   hrefLang={target}
                   className={linkClass}

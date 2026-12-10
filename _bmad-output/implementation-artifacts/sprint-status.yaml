@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-16-2026 21:00
-last_updated: "12-05-2026 02:43"
+last_updated: "12-10-2026 21:24"
 project: mawareeth
 project_key: NOKEY
 tracking_system: file-system
@@ -110,17 +110,17 @@ development_status:
   13-8-retire-the-remaining-legacy-django-pages: done
   epic-13-retrospective: done
 
-  epic-14: backlog
-  14-1-register-immutable-presets-behind-the-owner-go-live-gate: backlog
-  14-2-apply-country-rule-settings-through-the-shared-engine: backlog
-  14-3-add-the-relationships-reached-by-descendants-and-distant-kin: backlog
-  14-4-change-the-basis-from-share-preview-and-full-results: backlog
-  14-5-cite-country-rules-in-proof-and-draft-pdf: backlog
-  14-6-preserve-pinned-versions-and-offer-explicit-recalculation: backlog
-  14-7-ask-required-country-facts-and-refuse-uncovered-rules: backlog
-  14-8-deliver-the-saudi-arabia-preset-with-statute-backed-tests: backlog
-  14-9-deliver-the-lebanon-sunni-preset-with-a-sect-boundary: backlog
-  epic-14-retrospective: optional
+  epic-14: done
+  14-1-register-immutable-presets-behind-the-owner-go-live-gate: done
+  14-2-apply-country-rule-settings-through-the-shared-engine: done
+  14-3-add-the-relationships-reached-by-descendants-and-distant-kin: done
+  14-4-change-the-basis-from-share-preview-and-full-results: done
+  14-5-cite-country-rules-in-proof-and-draft-pdf: done
+  14-6-preserve-pinned-versions-and-offer-explicit-recalculation: done
+  14-7-ask-required-country-facts-and-refuse-uncovered-rules: done
+  14-8-deliver-the-saudi-arabia-preset-with-statute-backed-tests: done
+  14-9-deliver-the-lebanon-sunni-preset-with-a-sect-boundary: done
+  epic-14-retrospective: done
 
   epic-15: backlog
   15-1-calculate-a-shared-preset-driven-obligatory-bequest-before-i: backlog
@@ -562,5 +562,115 @@ action_items:
       a monitor.sh install timer is inactive, and MawareethSupportOutboxStale fires
       when its metric never appeared"
     owner: "dev, then Ahmad deploys"
-    status: in-progress
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-13-retro-2026-12-04.md"
+  - id: "epic-14-retro-item-53-get-a-green-django-ci-run-on-bd760bdf-pr"
+    epic: 14
+    action: "Get a green Django CI run on bd760bdf (PR development to master) before
+      any deploy; fix what it finds (F-1)"
+    owner: "Ahmad (PR), dev (fixes)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-14-retro-2026-12-10.md"
+  - id: "epic-14-retro-item-54-make-the-rollback-gate-vocabulary-capabi"
+    epic: 14
+    action: "Make the rollback gate vocabulary/capability-aware (relationship codes,
+      Country basis, answers) or hold the 14.3 codes back; test that a #128-image
+      reader rejects son_of_son_of_son. Before next deploy (F-2)"
+    owner: "dev, then Ahmad deploys"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-14-retro-2026-12-10.md"
+  - id: "epic-14-retro-item-55-heir_options-and-placement-description-t"
+    epic: 14
+    action: "heir_options and placement description take the Case RuleSet so Country
+      overrides drive editor blocking; Saudi grandfather + full brother test. Before
+      Saudi go-live (F-3)"
+    owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-14-retro-2026-12-10.md"
+  - id: "epic-14-retro-item-56-cite-art-231-spouse_radd-for-a-spouse-ke"
+    epic: 14
+    action: "Cite art. 231 (spouse_radd) for a spouse kept out of radd; Saudi wife
+      + daughter proof assertion. Before Saudi go-live (F-4)"
+    owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-14-retro-2026-12-10.md"
+  - id: "epic-14-retro-item-57-show-per-estate-proof-for-layered-countr"
+    epic: 14
+    action: "Show per-estate proof for layered Country answers on Full results, matching
+      the PDF (F-5)"
+    owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-14-retro-2026-12-10.md"
+  - id: "epic-14-retro-item-58-add-a-country-workload-to-capacity_check"
+    epic: 14
+    action: "Add a Country workload to capacity_check and run it on both slots for
+      sa and lb before the first preset go-live (F-6)"
+    owner: "dev, then Ahmad"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-14-retro-2026-12-10.md"
+  - id: "epic-14-retro-item-59-spec-reconciliation-amend-story-14-9-in"
+    epic: 14
+    action: "Spec reconciliation: amend Story 14.9 in epics.md (lone spouse refuses;
+      sect conversion/miri/foreign property are go-live blockers) and regenerate epic-14-context.md
+      (F-7)"
+    owner: "Ahmad"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-14-retro-2026-12-10.md"
+  - id: "epic-14-retro-item-60-extract-a-shared-preset-test-harness-fro"
+    epic: 14
+    action: "Extract a shared preset-test harness from presets/test_saudi.py and test_lebanon.py
+      before Epic 15 presets (F-9)"
+    owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-14-retro-2026-12-10.md"
+  - id: "epic-14-retro-item-61-native-and-qualified-review-of-the-epic"
+    epic: 14
+    action: "Native and qualified review of the Epic 14 ar/en/fr copy backlog (~60
+      strings plus reset proof.rule/proof.condition reviews) before any preset go-live
+      (F-12)"
+    owner: "Ahmad"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-14-retro-2026-12-10.md"
+  - id: "epic-14-retro-item-62-run-follow-up-reviews-for-14-1-14-2-14-3"
+    epic: 14
+    action: "Run follow-up reviews for 14.1, 14.2, 14.3, 14.5, 14.9 plus a per-story
+      bmad-review pass over the epic diff (F-13, F-15)"
+    owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-14-retro-2026-12-10.md"
+  - id: "epic-14-retro-item-63-process-make-ci-green-before-done-mechan"
+    epic: 14
+    action: "Process: make CI-green-before-done mechanical (CI on push to development,
+      or the dev workflow refuses done without a green run) (P-1)"
+    owner: "Ahmad / dev workflow"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-14-retro-2026-12-10.md"
+  - id: "epic-14-retro-item-64-process-a-deferred-item-naming-a-later-s"
+    epic: 14
+    action: "Process: a deferred item naming a later story must appear in that story
+      spec as an AC or explicit non-goal (P-2)"
+    owner: "dev workflow"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-14-retro-2026-12-10.md"
+  - id: "epic-14-retro-item-65-process-a-root-cause-deferred-by-a-secon"
+    epic: 14
+    action: "Process: a root cause deferred by a second story becomes its own story
+      instead of another deferral (P-3)"
+    owner: "dev workflow / Ahmad"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-14-retro-2026-12-10.md"
+  - id: "epic-14-retro-item-66-under-a-country-basis-present-switchable"
+    epic: 14
+    action: "Under a Country basis present switchable rules without a School name
+      (Saudi proof says Hanafi school for art. 212); assert school_rule text in sa/lb
+      proof tests. Before any preset go-live (F-16)"
+    owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-14-retro-2026-12-10.md"
+  - id: "epic-14-retro-item-67-tidy-country-refusal-screens-drop-keep-a"
+    epic: 14
+    action: "Tidy Country refusal screens: drop keep-adding-heirs lead, hide further
+      questions after a sect refusal, keep the pinned Country line visible (F-17)"
+    owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-14-retro-2026-12-10.md"

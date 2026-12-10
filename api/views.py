@@ -29,7 +29,10 @@ from api import anonymous_case, case_commands, invites, preview, sharing
 from api.snapshots import (NAME_LIMIT, READ_VERSIONS, SnapshotError, decode, default_name, encode_v2, ensure_writable,
                            grapheme_count, write_version)
 from engine.contracts import ContractError
+from engine.contracts.basis import CompareBasis, CountryBasis, SchoolBasis, parse_basis
+from presentation.countries import country_label
 from presentation.money import PresentationError
+from presets import registry
 from api.models import SavedCase, SavedCaseCreateRequest, ShareInvite, ShareLink
 from api.permissions import CsrfProtectedWrites
 from api.throttling import CasePreviewThrottle, CaseWriteThrottle, ShareInviteThrottle, ShareViewThrottle
@@ -125,6 +128,18 @@ class CaseView(ApiView):
         case_id = data.get('case_id')
         if case_id is not None and not isinstance(case_id, str):
             return Response({'detail': 'case_id must be a string.'}, status=status.HTTP_400_BAD_REQUEST)
+        if 'answer' in data and 'basis' in data:
+            return Response({'detail': 'Send a basis or an answer, not both.', 'code': 'invalid_basis'},
+                            status=status.HTTP_400_BAD_REQUEST)
+        if 'basis' in data:
+            if 'madhab' in data:
+                return Response({'detail': 'Send a madhab or a basis, not both.', 'code': 'invalid_basis'},
+                                status=status.HTTP_400_BAD_REQUEST)
+            return self._set_basis(request, data, case_id)
+        if 'answer' in data:
+            if 'madhab' in data:
+                return Response({'detail': 'Send a madhab or an answer, not both.'}, status=status.HTTP_400_BAD_REQUEST)
+            return self._set_answer(request, data, case_id)
         madhab = data.get('madhab')
         if not isinstance(madhab, str) or madhab not in anonymous_case.MADHABS:
             return Response({'detail': 'Unknown madhab.'}, status=status.HTTP_400_BAD_REQUEST)
@@ -135,6 +150,60 @@ class CaseView(ApiView):
             record('basis_chosen', locale=_asked_language(request), request=request,
                    basis_kind='school', basis_id=madhab)
         return response
+
+    def _set_answer(self, request, data, case_id):
+        """The `set_answer` command: one Country fact answer, stored or cleared. The value is never logged."""
+        body = data['answer']
+
+        def run():
+            if not isinstance(body, dict) or set(body) != {'question', 'person', 'value'}:
+                raise anonymous_case.FieldErrors({'answer': 'invalid'})
+            return anonymous_case.set_answer(request, body['question'], body['person'], body['value'], case_id)
+
+        return respond_to_command(request, 'set_answer', data, case_id, run)
+
+    def _set_basis(self, request, data, case_id):
+        """The `set_basis` command with a Basis body: compare, a School, or a live Country version."""
+        try:
+            basis = parse_basis(data['basis'])
+        except ContractError:
+            return Response({'detail': 'Unknown basis.', 'code': 'invalid_basis'}, status=status.HTTP_400_BAD_REQUEST)
+        if isinstance(basis, SchoolBasis) and basis.school not in anonymous_case.MADHABS:
+            return Response({'detail': 'Unknown madhab.'}, status=status.HTTP_400_BAD_REQUEST)
+        if isinstance(basis, CountryBasis):
+            try:
+                registry.resolve(basis.preset_id, basis.preset_version)
+            except ContractError:
+                return Response({'detail': 'That country law is not available.', 'code': 'preset_unavailable'},
+                                status=status.HTTP_400_BAD_REQUEST)
+        response = respond_to_command(
+            request, 'set_basis', data, case_id, lambda: anonymous_case.set_basis(request, basis, case_id))
+        if response.status_code == status.HTTP_200_OK:
+            kind, ident = ((basis.kind, '') if isinstance(basis, CompareBasis) else
+                           (basis.kind, basis.school if isinstance(basis, SchoolBasis) else basis.preset_id))
+            record('basis_chosen', locale=_asked_language(request), request=request, basis_kind=kind, basis_id=ident)
+        return response
+
+
+@method_decorator(never_cache, name='dispatch')
+class PresetsView(ApiView):
+    """The live Country choices from the registry, named in the asked Locale. Reads and writes nothing else."""
+
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        locale = _asked_language(request)
+        try:
+            choices = []
+            for item in registry.choices():
+                name, version_label = country_label(item.id, item.version, locale)
+                choices.append({'preset_id': item.id, 'preset_version': item.version, 'name': name,
+                                'version_label': version_label, 'beta': item.beta})
+        except Exception as error:
+            logger.error('Country choices failed: %s\n%s', type(error).__name__,
+                         ''.join(traceback.format_tb(error.__traceback__)))
+            return Response({'detail': 'The country laws are unavailable.'}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        return Response({'choices': choices})
 
 
 @method_decorator(never_cache, name='dispatch')
@@ -402,13 +471,19 @@ class SavedCasesView(ApiView):
         # Only rows this version can open are listed, so one malformed row cannot break the list.
         rows = SavedCase.objects.filter(owner=request.user, schema_version__in=READ_VERSIONS).order_by('-updated_at', '-pk')
         cases = []
+        locale = _asked_language(request)
         for row in rows:
             try:
                 case = decode(row.schema_version, row.snapshot, str(row.pk), row.updated_at.isoformat())
             except SnapshotError:
                 continue
+            pin = case.get('country')
+            country = None
+            if pin:
+                version_label = country_label(pin['preset_id'], pin['preset_version'], locale)[1]
+                country = {'preset_id': pin['preset_id'], 'preset_version': pin['preset_version'], 'version_label': version_label}
             cases.append({'id': row.pk, 'name': row.name, 'updated_at': row.updated_at, 'revision': row.revision, 'madhab': case['madhab'],
-                          'heir_count': len(case['heirs']), 'status': report_status(case)})
+                          'country': country, 'heir_count': len(case['heirs']), 'status': report_status(case)})
         return Response({'cases': cases})
 
     def post(self, request):
@@ -480,13 +555,13 @@ def _prepare_save(case):
     version = write_version()
     snapshot = anonymous_case.export_snapshot(case)
     try:
-        ensure_writable(snapshot)
+        ensure_writable(snapshot, persist=True)
         if version == 2:
             snapshot = encode_v2(snapshot)
             decode(2, snapshot, 'snapshot', '')
     except (PresentationError, ContractError, SnapshotError, ValueError, KeyError):
         return None, None, Response({'detail': 'The case cannot be saved.', 'code': 'unsupported_content'}, status=400)
-    if not case['madhab']:
+    if not case['madhab'] and not case.get('country'):
         # No school is saveable only while all four Sunni schools give the same result.
         try:
             needs_school = preview.preview(case)['status'] == 'choose_school'
@@ -506,6 +581,14 @@ def _conflict_body(case, row):
             'detail': 'This saved case changed since it was opened.', 'revision': row.revision,
             'saved_id': row.pk, 'saved_name': row.name,
             'working_case_id': case['id'], 'working_revision': case['revision']}
+
+
+def _stored_pin(row):
+    """The Country pin of a stored row as the session case holds it, None for no pin or an unreadable row."""
+    try:
+        return decode(row.schema_version, row.snapshot, str(row.pk), '', decorate=False, backfill=False).get('country')
+    except SnapshotError:
+        return None
 
 
 def _autosave_unavailable():
@@ -545,6 +628,10 @@ class SavedCaseAutosaveView(ApiView):
                     return _autosave_unavailable()
                 if row.revision != anonymous_case.get_saved_base_revision(request, case['id']):
                     return Response(_conflict_body(case, row), status=409)
+                if _stored_pin(row) != case.get('country'):
+                    # Only an explicit Save moves a pin (AD-20): the whole autosave waits for it.
+                    return Response({'code': 'pin_changed', 'detail': 'The country law version changed. Save to keep it.'},
+                                    status=409)
                 row.snapshot = snapshot
                 row.schema_version = version
                 row.revision = F('revision') + 1
@@ -683,6 +770,25 @@ class SavedCaseRenameView(ApiView):
                 and isinstance(link.get('case_id'), str)):
             anonymous_case.set_saved_link(request, link['case_id'], row.pk, row.revision, link.get('case_revision'))
         return Response({'id': row.pk, 'name': row.name, 'updated_at': row.updated_at, 'revision': row.revision})
+
+
+@method_decorator(never_cache, name='dispatch')
+class SavedCaseView(ApiView):
+    """One Saved case. DELETE is permanent and owner-only; shares, invites and create-requests cascade."""
+
+    def delete(self, request, id):
+        try:
+            with transaction.atomic():
+                row = get_object_or_404(SavedCase.objects.select_for_update(), owner=request.user, pk=id)
+                row.delete()
+        except OperationalError as error:
+            if is_lock_timeout(error):
+                return busy_response()
+            raise
+        link = request.session.get(anonymous_case.SAVED_LINK_KEY)
+        if isinstance(link, dict) and link.get('saved_id') == id:
+            anonymous_case.clear_saved_link(request)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 @method_decorator(never_cache, name='dispatch')

@@ -12,10 +12,71 @@
       "review": "pending",
       "text": "قانون البلد"
     },
+    "basis.country_line": {
+      "placeholders": {
+        "country": "code",
+        "date": "code"
+      },
+      "review": "pending",
+      "text": "قانون البلد: {country}، إصدار {date}"
+    },
     "basis.school": {
       "placeholders": {},
       "review": "pending",
       "text": "مذهب واحد"
+    },
+    "basis.beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "تجريبي"
+    },
+    "basis.country_stamp": {
+      "placeholders": {
+        "preset_id": "code",
+        "preset_version": "code"
+      },
+      "review": "pending",
+      "text": "الإصدار: {preset_id} {preset_version}"
+    },
+    "basis.country_newer": {
+      "placeholders": {
+        "date": "code"
+      },
+      "review": "pending",
+      "text": "توجد نسخة أحدث: {date}. تستخدم هذه المسودة النسخة المعروضة أعلاه."
+    },
+    "citation.gap_provision": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code"
+      },
+      "review": "pending",
+      "text": "{statute}، المادة {article} تحيل ما لم تتناوله إلى المذهب الافتراضي، ولا تحدد هي نفسها هذا النصيب."
+    },
+    "citation.gap_school": {
+      "placeholders": {
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "المذهب الافتراضي للمسائل غير المنصوص عليها: {school}"
+    },
+    "citation.statute": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code"
+      },
+      "review": "pending",
+      "text": "{statute}، المادة {article}"
+    },
+    "statute.sa_psl_m73": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "نظام الأحوال الشخصية السعودي (المرسوم الملكي م/73)"
+    },
+    "statute.lb_sharia_courts_1962": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "قانون تنظيم القضاء الشرعي السني والجعفري (1962، المعدّل بالقانون 177/2011)"
     },
     "proof.blocked_by.brother": {
       "placeholders": {},
@@ -96,6 +157,21 @@
       "placeholders": {},
       "review": "pending",
       "text": "محجوب بالعم الشقيق"
+    },
+    "proof.blocked_by.son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "محجوب بابن الابن"
+    },
+    "proof.blocked_by.heirs": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "محجوب بوجود وارث من أصحاب الفروض أو العصبات"
+    },
+    "proof.blocked_by.nearer_distant_kin": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "محجوب بقريب أقرب منه من ذوي الأرحام في الصنف نفسه"
     },
     "proof.condition.descendant": {
       "placeholders": {},
@@ -202,6 +278,31 @@
       "review": "pending",
       "text": "مع ابن الابن"
     },
+    "proof.condition.with_daughter_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "مع بنت ابن واحدة"
+    },
+    "proof.condition.with_son_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "مع ابن ابن الابن"
+    },
+    "proof.condition.in_place_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "ينزل منزلة البنت التي يُدلي بها"
+    },
+    "proof.condition.in_place_of_father": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "ينزل منزلة الأب"
+    },
+    "proof.condition.in_place_of_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "ينزل منزلة الأم"
+    },
     "proof.group.shared": {
       "placeholders": {
         "count": "int",
@@ -228,38 +329,43 @@
     },
     "proof.rule.akdariyya": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "الجدّ والأخت يجمعان نصيبيهما ويقتسمان مجموعهما للذكر مثل حظ الأنثيين"
     },
     "proof.rule.blocked": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "محجوب من الميراث"
     },
     "proof.rule.fixed": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "فرض مقدّر"
     },
     "proof.rule.fixed_and_residuary": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "فرض مقدّر مع الباقي بالتعصيب"
     },
     "proof.rule.grandfather_best_option": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "الجدّ يأخذ الأفضل له من أحواله مع الإخوة"
     },
     "proof.rule.mushtaraka": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "يشارك الإخوة لأمّ في الثلث بالتساوي"
     },
     "proof.rule.residuary": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "عاصب يأخذ ما بقي"
+    },
+    "proof.rule.distant_kin": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "من ذوي الأرحام، ينزل منزلة من يُدلي به"
     },
     "proof.school_rule.father_blocks_his_mother": {
       "placeholders": {},
@@ -360,6 +466,56 @@
       "placeholders": {},
       "review": "pending",
       "text": "المذهب الجعفري غير مدعوم بعد، فلا تُعرض أنصبة."
+    },
+    "refusal.distant_kin_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "في هذه الأسرة أقارب من ذوي الأرحام كانوا سيرثون، وليس لهذا الأساس حكم فيهم، فلا تُعرض أنصبة. راجع البيانات واطلب مراجعة من مختص في المواريث."
+    },
+    "refusal.facts_required": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "يحتاج قانون هذا البلد إلى بضع إجابات عن هذه الأسرة قبل أن تُعرض الأنصبة."
+    },
+    "refusal.sect_shia_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "تطبّق المحاكم الجعفرية أحكامًا لا تدعمها «مواريث» بعد، فلا تُعرض أنصبة."
+    },
+    "refusal.sect_other_religion": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "تخضع تركة من ينتمي إلى دين آخر لقانون عام 1959 الخاص بغير المسلمين، وهو ما لا تغطيه «مواريث»، فلا تُعرض أنصبة."
+    },
+    "refusal.sect_unknown": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "دون معرفة ما إذا كان المتوفى سنيًا، لا تستطيع «مواريث» تحديد الأحكام الواجبة التطبيق، فلا تُعرض أنصبة."
+    },
+    "refusal.pregnancy_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "يغيّر الحمل طريقة قسمة التركة، ولا تدعم «مواريث» ذلك بعد، فلا تُعرض أنصبة."
+    },
+    "refusal.killing_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "قد يغيّر القتل من يرث، ولا تدعم «مواريث» ذلك بعد، فلا تُعرض أنصبة."
+    },
+    "refusal.mixed_religion_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "قد يغيّر اختلاف دين الورثة من يرث، ولا تدعم «مواريث» ذلك بعد، فلا تُعرض أنصبة."
+    },
+    "refusal.unknown_death_order_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "حين لا يُعرف من مات أولًا، لا تستطيع «مواريث» تحديد من يرث، فلا تُعرض أنصبة."
+    },
+    "refusal.no_heirs_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "سيبقى جزء من التركة بلا وارث وفق هذا القانون، ولا تدعم «مواريث» هذه الحالة بعد، فلا تُعرض أنصبة."
     },
     "relationship.brother": {
       "placeholders": {},
@@ -476,6 +632,46 @@
       "review": "pending",
       "text": "زوجة"
     },
+    "relationship.maternal_grandfather": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "جد لأم"
+    },
+    "relationship.son_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "ابن البنت"
+    },
+    "relationship.daughter_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "بنت البنت"
+    },
+    "relationship.son_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "ابن ابن الابن"
+    },
+    "relationship.daughter_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "بنت ابن الابن"
+    },
+    "relationship.paternal_aunt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "عمة (أخت الأب الشقيقة)"
+    },
+    "relationship.maternal_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "خال (أخو الأم الشقيق)"
+    },
+    "relationship.maternal_aunt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "خالة (أخت الأم الشقيقة)"
+    },
     "school.hanafi": {
       "placeholders": {},
       "review": "pending",
@@ -530,6 +726,11 @@
       "text": "مواريث أداة مساعدة على الحساب وليست فتوى ولا استشارة قانونية.",
       "review": "pending",
       "placeholders": {}
+    },
+    "notice.country_beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "تجريبي: لم يراجع عالم مؤهل هذه القواعد بعد."
     },
     "notice.supplied_facts": {
       "text": "أدخل المستخدم أفراد الأسرة ومبلغ التركة، ولم تتحقق منها مواريث.",

@@ -243,6 +243,20 @@ test("layered rows distinguish unallocated people and annotate separated prescri
   assert.equal(view.rows[2].cells[0].covered, true);
 });
 
+test("evidenceNotes passes a Country heir's sources through and gives a School none", () => {
+  const school = available("Hanbali wife and son with an estate");
+  for (const list of Object.values(evidenceNotes(school))) assert.equal(list[0].proof.labels.sources, null);
+  const sources = [
+    { key: "mushtaraka", kind: "statute" as const, text: "Law, art. 227", context: null },
+    { key: null, kind: "gap" as const, text: "Default School for gaps: Hanbali", context: "Law, art. 1 refers matters to the default School." },
+  ];
+  const country = structuredClone(school);
+  for (const estate of country.presented.evidence) for (const heir of estate.heirs) heir.sources = sources;
+  for (const list of Object.values(evidenceNotes(country))) {
+    assert.deepEqual(list[0].proof.labels.sources, sources.map(({ text, context }) => ({ text, context })));
+  }
+});
+
 test("evidenceNotes passes the server's group sentence through and leaves a lone heir without one", () => {
   const two = available("Two wives and a son, rounded half up");
   const notes = evidenceNotes(two);

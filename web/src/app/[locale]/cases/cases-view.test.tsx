@@ -309,9 +309,11 @@ test("a pending autosave is tried first, and one that fails asks even when the s
 // ---- Story 10.2: names, sort, rename, skeleton and retry ----
 type Row = Record<string, unknown>;
 const row = (id: number, name: string | undefined, updated: string, revision: number | null = 1): Row => ({ id, ...(name === undefined ? {} : { name }), updated_at: updated, ...(revision === null ? {} : { revision }), madhab: "hanafi", heir_count: 1, status: "draft" });
-type Listing = { list?: () => Response | Promise<Response>; rename?: (body: Record<string, unknown>) => Response | Promise<Response>; locale?: string };
+type Listing = { list?: () => Response | Promise<Response>; rename?: (body: Record<string, unknown>) => Response | Promise<Response>; remove?: (id: number) => Response | Promise<Response>; locale?: string };
 async function mountList(rows: Row[], extra: Listing = {}) {
   const renames: Record<string, unknown>[] = [];
+  const removes: number[] = [];
+  window.history.replaceState(null, "", "/en/cases/");
   let lists = 0;
   (globalThis as Record<string, unknown>).__mockRouter = { push() {}, replace() {}, prefetch() {} };
   (globalThis as Record<string, unknown>).fetch = (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
@@ -319,6 +321,8 @@ async function mountList(rows: Row[], extra: Listing = {}) {
     const json = (body: unknown, status = 200) => Promise.resolve(ok(body, status));
     if (url.includes("/api/v1/session/")) return json({ authenticated: true });
     if (url.includes("received/")) return json({ received: [] });
+    const removed = /\/api\/v1\/saved-cases\/(\d+)\/$/.exec(url);
+    if (removed && init?.method === "DELETE") { removes.push(Number(removed[1])); return Promise.resolve(extra.remove ? extra.remove(Number(removed[1])) : new Response(null, { status: 204 })); }
     if (url.includes("/rename/")) { const body = JSON.parse(String(init?.body)); renames.push(body); return Promise.resolve(extra.rename ? extra.rename(body) : ok({}, 500)); }
     if (url.endsWith("/api/v1/saved-cases/")) { lists++; return Promise.resolve(extra.list ? extra.list() : ok({ cases: rows })); }
     return json({});
@@ -327,7 +331,7 @@ async function mountList(rows: Row[], extra: Listing = {}) {
   await act(() => { root.render(<CasesView locale={locale} text={messages[locale as "en"]} />); });
   await settle();
   await settle();
-  return { renames, lists: () => lists };
+  return { renames, removes, lists: () => lists };
 }
 const labels = () => [...container.querySelectorAll("ul:first-of-type > li > div > span.font-semibold bdi")].map((node) => node.textContent);
 const renameButton = (name: string) => [...container.querySelectorAll<HTMLButtonElement>("button")].find((b) => b.getAttribute("id")?.startsWith("rename-") && b.textContent === text.cases.rename.replace("{name}", name))!;
@@ -695,4 +699,112 @@ test("signed out: no Open call, and the sign-in link keeps ?open=", async () => 
   const link = container.querySelector<HTMLAnchorElement>("a")!;
   assert.equal(link.getAttribute("href"), "/en/login/?next=" + encodeURIComponent("/en/cases/?open=7"));
   assert.equal(window.location.search, "?open=7");
+});
+
+// ---- Delete a Saved case ----
+const deleteButton = (name: string) => document.getElementById([...container.querySelectorAll<HTMLButtonElement>("button")].find((b) => b.id.startsWith("delete-") && b.textContent === text.cases.delete.replace("{name}", name))!.id) as HTMLButtonElement;
+const dialogOpen = () => container.querySelector<HTMLDialogElement>("dialog[aria-labelledby=delete-title]")!;
+const status = () => [...container.querySelectorAll("[role=status]")].map((node) => node.textContent).join("");
+
+test("Delete is named after the case and opens a confirmation whose first focus is Cancel", async () => {
+  const run = await mountList([row(1, "Mother", "2026-11-01T00:00:00Z", 1), row(2, "Father", "2026-11-02T00:00:00Z", null)]);
+  assert.equal(container.querySelectorAll("[id^=delete-]").length, 2, "every owned row has Delete");
+  await act(() => { deleteButton("Mother").click(); });
+  assert.equal(container.querySelector("#delete-title")?.textContent, text.cases.deleteTitle.replace("{name}", "Mother"));
+  assert.equal(container.querySelector("#delete-title bdi")?.getAttribute("dir"), "auto");
+  assert.equal(container.querySelector("#delete-body")?.textContent, text.cases.deleteBody);
+  assert.equal(document.activeElement?.textContent, text.cases.deleteCancel);
+  assert.equal(container.querySelectorAll("dialog[open]").length, 1, "modal depth one");
+  assert.deepEqual(run.removes, []);
+});
+
+test("Cancel and Escape delete nothing and return the focus to that row's Delete button", async () => {
+  const run = await mountList([row(1, "Mother", "2026-11-01T00:00:00Z"), row(2, "Father", "2026-11-02T00:00:00Z")]);
+  await act(() => { deleteButton("Mother").click(); });
+  await act(() => { buttonWith(text.cases.deleteCancel).click(); });
+  assert.equal(document.activeElement, deleteButton("Mother"));
+  await act(() => { deleteButton("Mother").click(); });
+  await act(async () => { dialogOpen().dispatchEvent(new dom.Event("cancel", { bubbles: false, cancelable: true }) as unknown as Event); });
+  assert.equal(container.querySelector("#delete-title"), null);
+  assert.equal(document.activeElement, deleteButton("Mother"));
+  assert.deepEqual(run.removes, []);
+  assert.deepEqual(labels(), ["Father", "Mother"]);
+});
+
+test("Confirm removes the row only after the 204, announces it and focuses the next Open button", async () => {
+  let release: (response: Response) => void = () => {};
+  const pending = new Promise<Response>((resolve) => { release = resolve; });
+  const run = await mountList([row(1, "Oldest", "2026-11-01T00:00:00Z"), row(2, "Middle", "2026-11-02T00:00:00Z"), row(3, "Newest", "2026-11-03T00:00:00Z")], { remove: () => pending });
+  await act(() => { deleteButton("Newest").click(); });
+  await act(() => { buttonWith(text.cases.deleteConfirm).click(); });
+  assert.deepEqual(run.removes, [3]);
+  assert.deepEqual(labels(), ["Newest", "Middle", "Oldest"], "the row stays while the request is pending");
+  assert.ok(status().includes(text.cases.deleting));
+  assert.equal(deleteButton("Middle").disabled, true, "other Delete buttons wait");
+  release(new Response(null, { status: 204 }));
+  await settle();
+  assert.deepEqual(labels(), ["Middle", "Oldest"]);
+  assert.ok(status().includes(text.cases.deleted));
+  assert.equal(document.activeElement?.id, "open-2");
+});
+
+test("deleting the last row focuses Start a new case", async () => {
+  await mountList([row(1, "Only", "2026-11-01T00:00:00Z")]);
+  await act(() => { deleteButton("Only").click(); });
+  await act(() => { buttonWith(text.cases.deleteConfirm).click(); });
+  await settle();
+  assert.deepEqual(labels(), []);
+  assert.equal(document.activeElement?.id, "new-case");
+});
+
+test("a 404 counts as deleted", async () => {
+  await mountList([row(1, "Gone", "2026-11-01T00:00:00Z")], { remove: () => new Response("", { status: 404 }) });
+  await act(() => { deleteButton("Gone").click(); });
+  await act(() => { buttonWith(text.cases.deleteConfirm).click(); });
+  await settle();
+  assert.deepEqual(labels(), []);
+});
+
+test("a 5xx or a network error keeps the row, shows the alert and returns the focus to Delete", async () => {
+  for (const remove of [() => new Response("", { status: 500 }), () => Promise.reject(new Error("offline")) as unknown as Response]) {
+    await mountList([row(1, "Stays", "2026-11-01T00:00:00Z")], { remove });
+    await act(() => { deleteButton("Stays").click(); });
+    await act(() => { buttonWith(text.cases.deleteConfirm).click(); });
+    await settle();
+    assert.deepEqual(labels(), ["Stays"]);
+    assert.equal(container.querySelector("[role=alert]")?.textContent, text.cases.deleteFailed);
+    assert.equal(document.activeElement, deleteButton("Stays"));
+    assert.equal(container.querySelector("#delete-title"), null);
+    await act(async () => { root.unmount(); });
+    root = createRoot(container);
+  }
+});
+
+test("a delete failure shows its alert even after an earlier Open failure", async () => {
+  await mountList([row(1, "Stays", "2026-11-01T00:00:00Z")], { remove: () => new Response("", { status: 500 }) });
+  await act(() => { firstOpen()!.click(); });
+  await settle();
+  if (container.querySelector("#discard-title")) { await act(() => { buttonWith(text.cases.discardYes).click(); }); await settle(); }
+  assert.equal(container.querySelector("[role=alert]")?.textContent, text.cases.error);
+  await act(() => { deleteButton("Stays").click(); });
+  await act(() => { buttonWith(text.cases.deleteConfirm).click(); });
+  await settle();
+  assert.equal(container.querySelector("[role=alert]")?.textContent, text.cases.deleteFailed);
+});
+
+test("a Country-pinned row shows the country and its version, never the schools-agree label", async () => {
+  const pinned = { ...savedRow, madhab: null, country: { preset_id: "zz", preset_version: "2026-01-01", version_label: "January 1, 2026" } };
+  (globalThis as Record<string, unknown>).fetch = (input: RequestInfo | URL): Promise<Response> => {
+    const url = typeof input === "string" ? input : (input as Request).url ?? String(input);
+    if (url.includes("/api/v1/session/")) return Promise.resolve(Response.json({ authenticated: true }));
+    if (url.endsWith("/api/v1/case/")) return Promise.resolve(Response.json({ case: null }));
+    if (url.includes("/api/v1/saved-cases/")) return Promise.resolve(Response.json({ cases: [pinned] }));
+    return Promise.resolve(new Response("{}", { status: 200 }));
+  };
+  await act(() => { root.render(<CasesView locale="en" text={text} />); });
+  await settle();
+  await settle();
+  const row = container.querySelector("li")!.textContent!;
+  assert.ok(row.includes("January 1, 2026"));
+  assert.ok(!row.includes(text.interview.schoolsAgree));
 });

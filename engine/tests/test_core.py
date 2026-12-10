@@ -7,11 +7,14 @@ from pathlib import Path
 
 from engine import RuleSet, calculate, evaluate, parse_preset, school_rule_set, thaw
 from engine import contracts as c
+from engine.contracts.family import Answer
+from engine.rule_set import COUNTRY_SETTING_DEFAULTS
 
 F = Fraction
 ROOT = Path(__file__).resolve().parent.parent.parent
 FEMALE = {'mother', 'wife', 'daughter', 'daughter_of_son', 'paternal_grandmother', 'maternal_grandmother', 'sister',
-          'paternal_sister', 'maternal_sister'}
+          'paternal_sister', 'maternal_sister', 'daughter_of_daughter', 'daughter_of_son_of_son', 'paternal_aunt',
+          'maternal_aunt'}
 SCHOOLS = ('hanafi', 'maliki', 'shafii', 'hanbali', 'jafari')
 MALIKIYYA = ['husband', 'mother', 'grandfather', 'maternal_brother', 'maternal_brother', 'paternal_brother']
 
@@ -33,6 +36,23 @@ def family_document(relationships):
 def family(relationships):
     """A single-estate Family whose heirs are h0, h1, ... in the order given."""
     return c.parse_family(family_document(relationships))
+
+
+def answer_all(fam, rule_set, **overrides):
+    """The Family with every fact `rule_set` asks answered: Sunni and no for the situations. `overrides`
+    maps a question to another answer for every estate."""
+    from dataclasses import replace
+    from engine import fact_questions
+    answers = tuple(Answer(f.question, f.person, overrides.get(f.question, 'sunni' if f.question == 'sect' else False))
+                    for f in fact_questions(fam, rule_set))
+    return replace(fam, answers=answers)
+
+
+def answering(function):
+    """`calculate` or `evaluate` that first answers every fact the rule set asks, for tests of the arithmetic."""
+    def run(fam, rule_set):
+        return function(answer_all(fam, rule_set), rule_set)
+    return run
 
 
 def later_deaths_document(second_heirs=(('h2', 'wife'),)):
@@ -200,8 +220,6 @@ class KnownAnswerTests(unittest.TestCase):
             'bequest': ('bequests', {'branch': 'h0', 'amount_minor': 1000}),
             'gift': ('gifts', {'branch': 'h0', 'amount_minor': 500}),
             'zero bequest': ('bequests', {'branch': 'h0', 'amount_minor': 0}),
-            'answer': ('answers', {'question': 'sect', 'person': None, 'value': 'sunni'}),
-            'false answer': ('answers', {'question': 'sect', 'person': None, 'value': False}),
         }
         for name, (field, entry) in mutations.items():
             document = family_document(['son', 'wife'])
@@ -305,7 +323,8 @@ class RuleSetTests(unittest.TestCase):
                          ('hanbali', data['id'], data['version']))
         self.assertEqual(rule_set.default_currency, data['default_currency'])
         self.assertEqual(dict(rule_set.rules), dict(school_rule_set('hanbali').rules, grandfather_with_siblings='blocks'))
-        result = calculate(family(['grandfather', 'brother']), rule_set)
+        self.assertEqual(dict(rule_set.settings), COUNTRY_SETTING_DEFAULTS)
+        result = calculate(answer_all(family(['grandfather', 'brother']), rule_set), rule_set)
         self.assertEqual([a.share for a in result.allocations], [F(1), F(0)])
         self.assertEqual(result.school, 'hanbali')
 
@@ -319,6 +338,10 @@ class RuleSetTests(unittest.TestCase):
             self.preset(rules={'grandfather_with_siblings': 'maybe'}, citations={'grandfather_with_siblings': cite}),
             self.preset(rules={'radd_position': True}, citations={'radd_position': cite}),
             self.preset(settings={'no_such_setting': True}),
+            self.preset(rules={'spouse_radd': 'always'}, citations={'spouse_radd': cite}),
+            self.preset(rules={'akdariyya': 'no'}, citations={'akdariyya': cite}),
+            self.preset(default_school='hanbali', rules={'grandfather_with_siblings': 'shares', 'akdariyya': False},
+                        citations={'grandfather_with_siblings': cite, 'akdariyya': cite}),
         ]
         for data in cases:
             with self.subTest(data=data):

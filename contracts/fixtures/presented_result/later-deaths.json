@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "locale": "fr",
   "direction": "ltr",
   "basis": {
@@ -136,7 +136,8 @@
               "text": "Coran 4:11 (An-Nisa)"
             }
           ],
-          "group": null
+          "group": null,
+          "sources": null
         },
         {
           "person": "h1",
@@ -161,7 +162,8 @@
               "text": "Coran 4:12 (An-Nisa)"
             }
           ],
-          "group": null
+          "group": null,
+          "sources": null
         }
       ],
       "school_rules": [],
@@ -221,7 +223,8 @@
               "text": "Coran 4:12 (An-Nisa)"
             }
           ],
-          "group": null
+          "group": null,
+          "sources": null
         }
       ],
       "school_rules": [],

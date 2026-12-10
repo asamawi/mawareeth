@@ -1,0 +1,106 @@
+# Go-live checklist for lb 2011-08-29. Not registered: the version stays off in production.
+# No owner check has happened. AI research never counts as one, so there are no [[checks]] here.
+# The hasr irth (heirs' certificate) court question is procedural and is not a product feature.
+registered = false
+recheck_by = "2027-05"
+recheck_trigger = "any new Supreme Sunni Islamic Council decision"
+
+[[blockers]]
+id = "effective-date-official-source"
+status = "open"
+note = "2011-08-29 is the date of Law 177/2011 (owner choice). It was published in Official Gazette no. 41 on 2011-09-03. Confirm against the Gazette."
+
+[[blockers]]
+id = "council-decision-46-2011"
+status = "open"
+note = "The Supreme Sunni Islamic Council 'Family Judgements' decision no. 46 (2011; Gazette Dec 2012) has not been read. Does it touch inheritance or bequests?"
+
+[[blockers]]
+id = "later-council-decisions"
+status = "open"
+note = "No later Supreme Sunni Islamic Council decision has been checked."
+
+[[blockers]]
+id = "articles-382-492"
+status = "open"
+note = "Arts. 382-492 of the 1962 law have not been read (the page was truncated)."
+
+[[blockers]]
+id = "ottoman-family-rights-law-1917"
+status = "open"
+note = "The Ottoman Family Rights Law of 1917 provisions on inheritance have not been checked."
+
+[[blockers]]
+id = "obligatory-bequest-absence"
+status = "open"
+note = "[ASSUMPTION: negative research finding, TO CONFIRM] No express prohibition of an obligatory bequest was found."
+
+[[blockers]]
+id = "lone-spouse-radd"
+status = "open"
+note = "[TO CONFIRM] A lone spouse leaves part of the estate with no heir under the engine's Hanafi spouse_radd = excluded, so the version refuses with no_heirs_unsupported. Lebanese practice is unverified."
+
+[[blockers]]
+id = "distant-kin"
+status = "open"
+note = "Hanafi distant kin is not supported by the engine yet. Distant-kin families refuse with distant_kin_unsupported, as under the Hanafi School."
+
+[[blockers]]
+id = "mixed-religion"
+status = "open"
+note = "Muslim/non-Muslim inheritance is low confidence and is not stated in Lebanese sources. Refused (mixed_religion)."
+
+[[blockers]]
+id = "sect-conversion"
+status = "open"
+note = "Inheritance may follow the sect of the first marriage (low-confidence source [8]). There is no fact question yet, so the case must stay off."
+
+[[blockers]]
+id = "miri-land"
+status = "open"
+note = "Rules for miri (state) land under the 1913 Ottoman law were not found."
+
+[[blockers]]
+id = "foreign-property"
+status = "open"
+note = "Property abroad is not covered."
+
+[[blockers]]
+id = "unborn-child"
+status = "open"
+note = "Hanafi fallback under art. 242. Refused for now."
+
+[[blockers]]
+id = "simultaneous-deaths"
+status = "open"
+note = "Hanafi fallback under art. 242. Refused for now."
+
+[[blockers]]
+id = "killer-bar"
+status = "open"
+note = "Hanafi fallback under art. 242. Refused for now."
+
+[[blockers]]
+id = "difference-of-religion"
+status = "open"
+note = "Hanafi fallback under art. 242. Refused for now."
+
+[[blockers]]
+id = "no-heir-outcome"
+status = "open"
+note = "Hanafi fallback under art. 242. Refused for now."
+
+[[blockers]]
+id = "apostasy"
+status = "open"
+note = "No Lebanese provision on apostasy was found, and there is no fact question."
+
+[[blockers]]
+id = "practice-source-2007"
+status = "open"
+note = "Replace the 2007 AFP practice report [6] with a current Lebanese source."
+
+[[blockers]]
+id = "qualified-review"
+status = "open"
+note = "A Lebanese Sunni court or lawyer has to confirm that no Council decision changes shares."

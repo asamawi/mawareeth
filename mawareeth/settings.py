@@ -187,6 +187,10 @@ DEBUG = config("DJANGO_DEBUG", default=not IS_PRODUCTION, cast=bool)
 if IS_PRODUCTION and DEBUG:
     raise ImproperlyConfigured("DEBUG must be False when DJANGO_ENV=production.")
 
+PRESETS_ALLOW_UNCHECKED = config("PRESETS_ALLOW_UNCHECKED", default=False, cast=bool)
+if IS_PRODUCTION and PRESETS_ALLOW_UNCHECKED:
+    raise ImproperlyConfigured("PRESETS_ALLOW_UNCHECKED must be False when DJANGO_ENV=production.")
+
 ALLOWED_HOSTS = _production_hosts()
 CSRF_TRUSTED_ORIGINS = _csrf_trusted_origins()
 

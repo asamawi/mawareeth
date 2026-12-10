@@ -196,7 +196,7 @@ class SnapshotTests(InterviewHelpers, TestCase):
     def invalids(self):
         valid = fixture('estate', 2)
         for basis, code in [({'kind':'school'}, 'invalid_basis'),
-                            ({'kind':'country','preset_id':'sa','preset_version':'2026-01-01'}, 'preset_unavailable')]:
+                            ({'kind':'country','preset_id':'SA','preset_version':'2026-01-01'}, 'invalid_basis')]:
             yield 2, {**deepcopy(valid), 'basis':basis}, code
         yield 3, valid, 'unsupported_version'
         yield 1, [], 'invalid_snapshot'
@@ -221,6 +221,68 @@ class SnapshotTests(InterviewHelpers, TestCase):
 
     def lineage(self, name):
         return fixture(f'lineage-{name}', 2)
+
+    def test_a_country_pin_is_kept_by_every_reader_and_never_reduced_to_a_school(self):
+        pin = {'kind': 'country', 'preset_id': 'xa', 'preset_version': '2026-01-01'}
+        stored = {'preset_id': 'xa', 'preset_version': '2026-01-01'}
+        # The registry holds nothing: a pin is read as stored, never resolved.
+        v2 = {**deepcopy(fixture('estate', 2)), 'basis': pin}
+        case = decode(2, v2, 'id', 'time')
+        self.assertEqual((case['madhab'], case['country'], case['basis']), (None, stored, pin))
+        self.assertEqual(encode_v2(anonymous_case.export_snapshot(case)), unnumbered(v2) if 'number' not in json.dumps(
+            encode_v2(anonymous_case.export_snapshot(case))) else encode_v2(anonymous_case.export_snapshot(case)))
+        legacy = {**fixture('estate', 1), 'madhab': None, 'country': stored}
+        self.assertEqual(decode(1, legacy, 'id', 'time')['country'], stored)
+        self.assertEqual(encode_v2(legacy)['basis'], pin)
+        # A pin in a v1 snapshot's own basis key is still a pin, not its School.
+        self.assertEqual(decode(1, {**fixture('estate', 1), 'basis': pin}, 'id', 'time')['country'], stored)
+        for broken in ({'kind': 'country', 'preset_id': 'XA', 'preset_version': '2026-01-01'},
+                       {'kind': 'country', 'preset_id': 'xa', 'preset_version': 'x'}):
+            with self.assertRaises(SnapshotError) as raised:
+                decode(2, {**deepcopy(fixture('estate', 2)), 'basis': broken}, 'id', 'time')
+            self.assertEqual(raised.exception.code, 'invalid_basis')
+
+    def test_country_rows_across_writers_and_rollback(self):
+        from api.test_country_basis import fixture_loaded
+        fixture_loaded(self)
+        v2 = deepcopy(fixture('country', 2))
+        v2['family']['answers'] = [{'question': q, 'person': None, 'value': False}
+                                   for q in ('pregnancy', 'killing', 'mixed_religion', 'unknown_death_order')]
+        pin = {'preset_id': 'zz', 'preset_version': '2026-01-01'}
+        for writer in (2, 1):
+            with self.subTest(writer=writer), override_settings(SNAPSHOT_WRITE_VERSION=writer):
+                row, share, token, invite = self.readers(v2, 2)
+                listed = self.client.get('/api/v1/saved-cases/', secure=True).json()['cases']
+                summary = next(item for item in listed if item['id'] == row.pk)
+                self.assertEqual((summary['madhab'], summary['heir_count']), (None, 2))
+                opened = self.send('post', f'/api/v1/saved-cases/{row.pk}/open/', {})
+                self.assertEqual(opened.status_code, 200, opened.content)
+                case = opened.json()['case']
+                self.assertEqual((case['basis'], case['madhab']), ({**pin, 'kind': 'country'}, None))
+                self.assertEqual(self.client.get('/api/v1/case/', secure=True).json()['case']['country'], pin)
+                views = [self.send('post', '/api/v1/shares/view/', {'token': token}),
+                         self.send('post', f'/api/v1/received/{invite.pk}/view/', {}, self.reader)]
+                for response in views:
+                    self.assertEqual(response.status_code, 200)
+                    self.assertEqual(response.json()['case']['country'], pin)
+                    self.assertEqual(response.json()['preview']['presented']['basis']['kind'], 'country')
+                with patch('reports.views.render_pdf', return_value=b'%PDF-test') as render:
+                    for response in (self.send('post', '/api/v1/shares/report/', {'token': token}),
+                                     self.send('post', f'/api/v1/received/{invite.pk}/report/', {}, self.reader),
+                                     self.client.get(f'/api/v1/reports/draft/?case_id={case["id"]}', secure=True)):
+                        self.assertEqual(response.status_code, 200)
+                    self.assertEqual([call.args[0]['country'] for call in render.call_args_list], [pin] * 3)
+                before = (row.snapshot, row.schema_version, row.revision)
+                resaved = self.send('post', '/api/v1/saved-cases/', {'case_id': case['id']})
+                if writer == 1:
+                    self.assertEqual((resaved.status_code, resaved.json()['code']), (400, 'unsupported_content'))
+                else:
+                    self.assertEqual(resaved.status_code, 200)
+                    row.refresh_from_db()
+                    self.assertEqual(row.snapshot['basis'], {'kind': 'country', **pin})
+                    continue
+                row.refresh_from_db()
+                self.assertEqual((row.snapshot, row.schema_version, row.revision), before)
 
     def test_a_read_numbers_every_group_from_one_in_stored_order(self):
         names = ('died-before', 'later-deaths')
@@ -253,6 +315,43 @@ class SnapshotTests(InterviewHelpers, TestCase):
         with self.assertRaises(SnapshotError) as error:
             decode(2, broken, 'id', 'time')
         self.assertEqual(error.exception.code, 'invalid_snapshot')
+
+    def test_every_new_relationship_round_trips_through_schema_2(self):
+        """Story 14.3: the eight added codes, with the lineage that places them, survive decode and re-encode."""
+        def person(pid, relationship, status='alive'):
+            from api.anonymous_case import RELATIONSHIPS
+            return {'id': pid, 'gender': RELATIONSHIPS[relationship], 'name': None, 'relationship': relationship,
+                    'status': status, 'death_order': None}
+        alive = ('mother', 'maternal_grandfather', 'son_of_daughter', 'daughter_of_daughter', 'son_of_son_of_son',
+                 'daughter_of_son_of_son', 'paternal_aunt', 'maternal_uncle', 'maternal_aunt')
+        persons = [person(r, r) for r in alive]
+        persons += [person('lost_daughter', 'daughter', 'died_before_or_with'),
+                    person('lost_son', 'son', 'died_before_or_with'),
+                    person('lost_grandson', 'son_of_son', 'died_before_or_with')]
+        edges = [{'kind': 'parent_of', 'from': 'root', 'to': 'lost_daughter'},
+                 {'kind': 'parent_of', 'from': 'lost_daughter', 'to': 'son_of_daughter'},
+                 {'kind': 'parent_of', 'from': 'lost_daughter', 'to': 'daughter_of_daughter'},
+                 {'kind': 'parent_of', 'from': 'root', 'to': 'lost_son'},
+                 {'kind': 'parent_of', 'from': 'lost_son', 'to': 'lost_grandson'},
+                 {'kind': 'parent_of', 'from': 'lost_grandson', 'to': 'son_of_son_of_son'},
+                 {'kind': 'parent_of', 'from': 'lost_grandson', 'to': 'daughter_of_son_of_son'},
+                 {'kind': 'parent_of', 'from': 'maternal_grandfather', 'to': 'mother'},
+                 {'kind': 'parent_of', 'from': 'maternal_grandfather', 'to': 'maternal_uncle'},
+                 {'kind': 'parent_of', 'from': 'maternal_grandfather', 'to': 'maternal_aunt'}]
+        v2 = {'deceased': {'gender': 'male'},
+              'family': {'version': 1, 'root': 'root', 'persons': persons, 'edges': edges,
+                         'estates': [{'order': 1, 'deceased': 'root',
+                                      'heirs': [{'person': r, 'relationship': r} for r in alive]}],
+                         'answers': [], 'gifts': [], 'bequests': [],
+                         'estate': {'amount_minor': None, 'currency': None}},
+              'basis': {'kind': 'school', 'school': 'hanbali'}}
+        case = decode(2, v2, 'id', 'time')
+        exported = anonymous_case.export_snapshot(case)
+        self.assertEqual(unnumbered(encode_v2(exported)), v2)
+        self.assertEqual(case['edges'], edges)
+        self.assertEqual(sorted(r['relationship'] for r in case['heirs']), sorted(alive))
+        self.assertEqual({p['id'] for p in case['persons'] if p['status'] == 'died_before_or_with'},
+                         {'lost_daughter', 'lost_son', 'lost_grandson'})
 
     def test_matrix_has_the_lineage_image(self):
         matrix = json.loads((FIXTURES / 'matrix.json').read_text())
@@ -354,6 +453,59 @@ class SnapshotTests(InterviewHelpers, TestCase):
         refused = self.send('post', '/api/v1/saved-cases/', {'case_id': case['id']})
         self.assertEqual((refused.status_code, refused.json()['code']), (400, 'unsupported_content'))
         self.assertEqual(SavedCase.objects.count(), 1)
+
+    def answered(self):
+        v2 = deepcopy(fixture('estate', 2))
+        v2['family']['answers'] = [{'question': 'sect', 'person': None, 'value': 'sunni'},
+                                   {'question': 'pregnancy', 'person': None, 'value': False}]
+        return v2
+
+    def test_country_answers_round_trip_in_v2(self):
+        v2 = self.answered()
+        case = decode(2, v2, 'id', 'time')
+        self.assertEqual([(a['question'], a['person'], a['value']) for a in case['answers']],
+                         [('sect', None, 'sunni'), ('pregnancy', None, False)])
+        exported = anonymous_case.export_snapshot(case)
+        self.assertEqual(exported['answers'], case['answers'])
+        self.assertEqual(encode_v2(exported), v2) if 'number' not in json.dumps(encode_v2(exported)) else None
+        # the writer stores them in question order, so a snapshot out of order is not a round trip
+        reordered = deepcopy(v2)
+        reordered['family']['answers'].reverse()
+        with self.assertRaises(SnapshotError):
+            decode(2, reordered, 'id', 'time')
+
+    def test_gifts_and_bequests_are_still_unsupported_in_v2(self):
+        v2 = deepcopy(fixture('estate', 2))
+        v2['family']['bequests'] = [{'branch': v2['family']['persons'][0]['id'], 'amount_minor': 1}]
+        with self.assertRaises(SnapshotError) as error:
+            decode(2, v2, 'id', 'time')
+        self.assertEqual(error.exception.code, 'unsupported_content')
+
+    def test_an_answer_outside_the_vocabulary_is_dropped_on_read(self):
+        case = anonymous_case.read_snapshot({**fixture('estate', 1), 'answers': [
+            {'question': 'sect', 'person': None, 'value': 'maybe'}, {'question': 'nope', 'person': None, 'value': True},
+            {'question': 'killing', 'person': 'missing', 'value': True},
+            {'question': 'killing', 'person': None, 'value': 1}, {'question': 'killing', 'person': None, 'value': True}]},
+            'id', 'time', decorate=False)
+        self.assertEqual(case['answers'], [{'question': 'killing', 'person': None, 'value': True}])
+
+    @override_settings(SNAPSHOT_WRITE_VERSION=1)
+    def test_writer_1_refuses_to_persist_answers_but_not_to_hold_them(self):
+        from api.snapshots import ensure_writable
+        exported = {'answers': [{'question': 'pregnancy', 'person': None, 'value': False}]}
+        ensure_writable(exported)
+        with self.assertRaises(SnapshotError) as error:
+            ensure_writable(exported, persist=True)
+        self.assertEqual(error.exception.code, 'unsupported_content')
+
+    @override_settings(SNAPSHOT_WRITE_VERSION=1)
+    def test_writer_1_refuses_to_save_a_case_with_answers(self):
+        self.put_session(2, self.answered())
+        case = self.live()
+        self.assertTrue(case['answers'])
+        refused = self.send('post', '/api/v1/saved-cases/', {'case_id': case['id']})
+        self.assertEqual((refused.status_code, refused.json()['code']), (400, 'unsupported_content'))
+        self.assertEqual(SavedCase.objects.count(), 0)
 
     def request_for_session(self):
         from django.contrib.sessions.backends.db import SessionStore

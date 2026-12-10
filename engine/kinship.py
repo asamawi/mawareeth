@@ -9,6 +9,7 @@ SECOND_OF = MappingProxyType({
     'grandfather': 'second_grandfather',
     'paternal_grandmother': 'second_paternal_grandmother',
     'maternal_grandmother': 'second_maternal_grandmother',
+    'maternal_grandfather': 'second_maternal_grandfather',
 })
 MAX_WIVES = 4
 FIFTH_WIFE = 'fifth_wife'
@@ -44,7 +45,34 @@ RELATIONSHIP_GENDERS = MappingProxyType({'father': 'male',
  'uncle': 'male',
  'paternal_uncle': 'male',
  'son_of_uncle': 'male',
- 'son_of_paternal_uncle': 'male'})
+ 'son_of_paternal_uncle': 'male',
+ 'maternal_grandfather': 'male',
+ 'son_of_daughter': 'male',
+ 'daughter_of_daughter': 'female',
+ 'son_of_son_of_son': 'male',
+ 'daughter_of_son_of_son': 'female',
+ 'paternal_aunt': 'female',
+ 'maternal_uncle': 'male',
+ 'maternal_aunt': 'female'})
+
+# The distant kin (dhawu al-arham) the engine can reach: relationship -> (class, degree). A class has one
+# place: the daughter the relative descends from, the father, or the mother.
+DISTANT_KIN = MappingProxyType({
+    'son_of_daughter': ('descendants', 2),
+    'daughter_of_daughter': ('descendants', 2),
+    'paternal_aunt': ('fatherhood', 3),
+    'maternal_grandfather': ('motherhood', 2),
+    'maternal_uncle': ('motherhood', 3),
+    'maternal_aunt': ('motherhood', 3),
+})
+DISTANT_PLACES = MappingProxyType({'descendants': 'daughter', 'fatherhood': 'father', 'motherhood': 'mother'})
+# The ordinary heirs other than the spouses: while one of them is unblocked, no distant relative inherits.
+ORDINARY_RELATIVES = (
+    'father', 'mother', 'son', 'daughter', 'son_of_son', 'daughter_of_son', 'son_of_son_of_son',
+    'daughter_of_son_of_son', 'grandfather', 'paternal_grandmother', 'maternal_grandmother', 'brother', 'sister',
+    'paternal_brother', 'paternal_sister', 'maternal_brother', 'maternal_sister', 'son_of_brother',
+    'son_of_paternal_brother', 'uncle', 'paternal_uncle', 'son_of_uncle', 'son_of_paternal_uncle',
+)
 
 def kinship_code(relationship, gender, counts):
     """The code of the kinship rule that adding `relationship` would break, or None.
@@ -150,12 +178,29 @@ def _is_blocked(relationship, rules, c):
         return bool(c['mother'])
     if relationship == 'son_of_son':
         return bool(c['son'])
+    if relationship == 'son_of_son_of_son':
+        return bool(c['son'] or c['son_of_son'])
     if relationship == 'daughter_of_son':
         if c['son']:
             return True
         if c['son_of_son']:
             return False
-        return c['daughter'] > 1
+        return c['daughter'] > 1 and not c['son_of_son_of_son']
+    if relationship == 'daughter_of_son_of_son':
+        if c['son'] or c['son_of_son']:
+            return True
+        if c['son_of_son_of_son']:
+            return False
+        higher = c['daughter'] + c['daughter_of_son']
+        return higher > 1
+    if relationship in DISTANT_KIN:
+        if any(c[name] and not _is_blocked(name, rules, c) for name in ORDINARY_RELATIVES):
+            return True
+        if rules['distant_kin'] != 'tanzil_equal':
+            return False
+        place, degree = DISTANT_KIN[relationship]
+        return any(c[name] and DISTANT_KIN[name][0] == place and DISTANT_KIN[name][1] < degree
+                   for name in DISTANT_KIN)
     if relationship in ('maternal_brother', 'maternal_sister'):
         return bool(c['descendant'] or father or grandfather)
     siblings_blocked = bool(male_desc or father or (grandfather and (rules['grandfather_with_siblings'] == 'blocks')))
@@ -188,22 +233,19 @@ def _is_blocked(relationship, rules, c):
 
 
 def _facts(counts):
-    c = {name: counts.get(name, 0) for name in (
-        'father', 'mother', 'son', 'daughter', 'son_of_son', 'daughter_of_son', 'grandfather',
-        'brother', 'sister', 'paternal_brother', 'paternal_sister', 'maternal_brother',
-        'maternal_sister', 'son_of_brother', 'son_of_paternal_brother', 'uncle', 'paternal_uncle',
-        'son_of_uncle', 'son_of_paternal_uncle')}
-    c['male_desc'] = c['son'] + c['son_of_son']
-    c['female_desc'] = c['daughter'] + c['daughter_of_son']
+    c = {name: counts.get(name, 0) for name in (*ORDINARY_RELATIVES, *DISTANT_KIN)}
+    c['male_desc'] = c['son'] + c['son_of_son'] + c['son_of_son_of_son']
+    c['female_desc'] = c['daughter'] + c['daughter_of_son'] + c['daughter_of_son_of_son']
     c['descendant'] = c['male_desc'] + c['female_desc']
     return c
 
 
 # The relationships the engine can ever block. The others are never labelled.
 BLOCKABLE = (
-    'son_of_son', 'daughter_of_son', 'grandfather', 'paternal_grandmother', 'maternal_grandmother', 'brother', 'sister',
+    'son_of_son', 'daughter_of_son', 'son_of_son_of_son', 'daughter_of_son_of_son', 'grandfather', 'paternal_grandmother', 'maternal_grandmother', 'brother', 'sister',
     'paternal_brother', 'paternal_sister', 'maternal_brother', 'maternal_sister', 'son_of_brother',
     'son_of_paternal_brother', 'uncle', 'paternal_uncle', 'son_of_uncle', 'son_of_paternal_uncle',
+    *DISTANT_KIN,
 )
 
 

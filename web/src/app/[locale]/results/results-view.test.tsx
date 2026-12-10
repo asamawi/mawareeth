@@ -420,3 +420,140 @@ test("Full results shows the unallocated line and the rounding line as two separ
   assert.ok(unallocated.compareDocumentPosition(rounding) & 4, "rounding after unallocated");
   assert.ok(!unallocated.contains(rounding) && !rounding.contains(unallocated));
 });
+
+// ---- Story 14.4: the Country law link on Full results ----
+
+const ZZ = { preset_id: "zz", preset_version: "2026-01-01", name: "Zedland", version_label: "January 1, 2026", beta: true };
+const countryLinks = () => container.querySelectorAll("[data-country-law-link]").length;
+
+function withPresets(onPatch?: () => Response) {
+  const previous = (globalThis as Record<string, unknown>).fetch as typeof fetch;
+  (globalThis as Record<string, unknown>).fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = typeof input === "string" ? input : String(input);
+    if (url.includes("/api/v1/presets/")) { calls.push({ url, method: "GET" }); return Promise.resolve(json({ choices: [ZZ] })); }
+    if (onPatch && init?.method === "PATCH") { calls.push({ url, method: "PATCH", body: typeof init.body === "string" ? init.body : undefined }); return Promise.resolve(onPatch()); }
+    return previous(input, init);
+  };
+}
+
+test("the link is offered on Full results in the choose, available, refused and incomplete states, and not on an empty one", async () => {
+  const states: [string, unknown, unknown, number][] = [
+    ["choose", fixture.case, fixture.response, 1],
+    ["available", previewFixture("Hanbali wife and son with an estate").case, previewFixture("Hanbali wife and son with an estate").response, 1],
+    ["refused", previewFixture("Impossible family").case, previewFixture("Impossible family").response, 1],
+    ["incomplete", previewFixture("No heirs yet").case, { status: "not_ready" }, 1],
+  ];
+  for (const [name, kase, response, links] of states) {
+    caseBody = kase;
+    previewBody = response;
+    await act(async () => { root.render(<ResultsView messages={en} locale="en" />); });
+    await settle();
+    assert.equal(countryLinks(), links, name);
+    const link = container.querySelector<HTMLElement>("[data-country-law-link]")!;
+    assert.ok(link.className.includes("min-h-11"), name);
+    await act(async () => { root.unmount(); });
+    root = createRoot(container);
+  }
+});
+
+test("choosing a Country card sends one PATCH with the Basis and reloads; a refusal keeps the list with an alert", async () => {
+  document.cookie = "csrftoken=test-csrf-token";
+  const pinned = previewFixture("Hanbali wife and son with an estate");
+  caseBody = pinned.case;
+  previewBody = pinned.response;
+  withPresets(() => json({ detail: "no", code: "preset_unavailable" }, 400));
+  await act(async () => { root.render(<ResultsView messages={en} locale="en" />); });
+  await settle();
+  await act(async () => { container.querySelector<HTMLElement>("[data-country-law-link]")!.click(); });
+  await settle();
+  const dialog = container.querySelector("dialog")!;
+  const card = dialog.querySelector<HTMLElement>("[data-country-choice]")!;
+  assert.ok(card.textContent?.includes("Zedland"));
+  await act(async () => { card.click(); });
+  await settle();
+  const patches = calls.filter((c) => c.method === "PATCH");
+  assert.equal(patches.length, 1);
+  const sent = JSON.parse(patches[0].body ?? "{}");
+  assert.deepEqual(sent.basis, { kind: "country", preset_id: "zz", preset_version: "2026-01-01" });
+  assert.equal(sent.madhab, undefined);
+  assert.ok(dialog.textContent?.includes(en.interview.countryLawGone));
+  assert.ok(dialog.querySelector("[role=alert]"), "an alert, and the choice is not shown as applied");
+  assert.equal(card.getAttribute("aria-pressed"), "false");
+  const readsBefore = calls.filter((c) => c.url.includes("/api/v1/case/preview/")).length;
+  withPresets(() => json({ case: { ...(pinned.case as object), basis: { kind: "country", preset_id: "zz", preset_version: "2026-01-01" } } }));
+  await act(async () => { container.querySelector<HTMLElement>("[data-country-choice]")!.click(); });
+  await settle();
+  assert.ok(calls.filter((c) => c.url.includes("/api/v1/case/preview/")).length > readsBefore, "an accepted choice reloads the results");
+});
+
+test("a pinned preview whose law cannot cite a needed rule shows the uncited message, the Country link and no table", async () => {
+  const pinned = previewFixture("Hanbali wife and son with an estate");
+  const basis = { ...(pinned.response as { basis: Record<string, unknown> }).basis, madhab: null, country: { preset_id: "zz", preset_version: "2026-01-01" } };
+  caseBody = { ...(pinned.case as object), madhab: null, basis: { kind: "country", preset_id: "zz", preset_version: "2026-01-01" }, revision: 3 };
+  previewBody = { status: "unavailable", madhab: null, reason: "citation_missing", basis, presented: null, revision: 3 };
+  await act(async () => { root.render(<ResultsView messages={en} locale="en" />); });
+  await settle();
+  assert.ok(container.textContent?.includes(en.interview.countryLawUncited));
+  assert.ok(container.textContent?.includes(en.interview.previewUnavailable));
+  assert.equal(container.querySelectorAll("[data-country-law-link]").length, 1);
+  assert.equal(container.querySelector("table"), null);
+});
+
+test("Full results offers Recalculate beside a refusal of a pinned version when a newer one exists", async () => {
+  const pinned = { kind: "country", preset_id: "zz", preset_version: "2026-01-01" };
+  const base = fixture.response as { basis: object };
+  caseBody = { ...fixture.case, madhab: null, basis: pinned };
+  previewBody = {
+    status: "unavailable", madhab: null, reason: "preset_unavailable", presented: null,
+    basis: { ...base.basis, madhab: null, country: { preset_id: "zz", preset_version: "2026-01-01" } },
+    country_update: {
+      pinned: { preset_id: "zz", preset_version: "2026-01-01", version_label: "January 1, 2026" },
+      newer: { preset_id: "zz", preset_version: "2026-06-01", version_label: "June 1, 2026" },
+    },
+  };
+  await act(async () => { root.render(<ResultsView messages={en} locale="en" />); });
+  await settle();
+  const offer = container.querySelector("[data-country-recalculate]");
+  assert.ok(offer, "the offer is shown beside the refusal");
+  assert.ok(offer.textContent!.includes("June 1, 2026") && offer.textContent!.includes("January 1, 2026"));
+  await act(async () => { container.querySelector<HTMLButtonElement>("[data-country-recalculate-button]")!.click(); });
+  await settle();
+  const patch = calls.find((c) => c.method === "PATCH");
+  assert.deepEqual(JSON.parse(patch?.body ?? "{}").basis, { kind: "country", preset_id: "zz", preset_version: "2026-06-01" });
+});
+
+test("Full results asks the Country facts beside a facts_required refusal, with Contact us and the way back, and no shares; an answer sends one PATCH and reloads", async () => {
+  document.cookie = "csrftoken=test-csrf-token";
+  const pinned = previewFixture("Hanbali wife and son with an estate");
+  const pin = { kind: "country", preset_id: "zz", preset_version: "2026-01-01" };
+  const answer = pinned.response as { basis: object; presented: Record<string, unknown> };
+  caseBody = { ...(pinned.case as object), madhab: null, basis: pin, revision: 3 };
+  previewBody = {
+    status: "unavailable", madhab: null, reason: "facts_required", revision: 3,
+    basis: { ...answer.basis, madhab: null, country: { preset_id: "zz", preset_version: "2026-01-01" } },
+    presented: {
+      ...answer.presented, basis: pin, state: "refused", comparison_outcome: null, school_line: null, rows: [], rounding: null, unallocated: null, evidence: [], table: null,
+      notices: [{ code: "disclaimer", text: "d" }],
+      refusals: [{ school: "hanbali", reason: "facts_required", text: "This country's law needs a few answers about this family before shares can be shown." }],
+    },
+    country_facts: ["pregnancy", "killing", "mixed_religion", "unknown_death_order"].map((question) => ({ question, person: null, options: [true, false], value: null })),
+  };
+  await act(async () => { root.render(<ResultsView messages={en} locale="en" />); });
+  await settle();
+  assert.ok(container.textContent?.includes("needs a few answers"));
+  assert.equal(container.querySelectorAll("[data-country-facts] fieldset").length, 4);
+  assert.ok(container.querySelector("[data-country-law-link]"), "the way back to the Schools stays");
+  assert.ok([...container.querySelectorAll("a")].some((a) => a.getAttribute("href") === "/en/contact/"), "Contact us stays");
+  assert.equal(container.querySelectorAll("table, [data-fraction]").length, 0);
+  const readsBefore = calls.filter((c) => c.url.includes("/api/v1/case/preview/")).length;
+  await act(async () => { container.querySelector<HTMLInputElement>("[data-fact=killing] input")!.click(); });
+  await settle();
+  const patches = calls.filter((c) => c.method === "PATCH");
+  assert.equal(patches.length, 1);
+  assert.deepEqual(JSON.parse(patches[0].body ?? "{}"), { answer: { question: "killing", person: null, value: true }, case_id: (pinned.case as { id: string }).id, expected_revision: 3 });
+  assert.ok(calls.filter((c) => c.url.includes("/api/v1/case/preview/")).length > readsBefore, "an accepted answer reloads the results");
+  const active = document.activeElement as HTMLElement | null;
+  assert.equal(active?.closest("[data-fact]")?.getAttribute("data-fact"), "killing", "focus returns to the question just answered");
+  assert.equal(active?.tagName, "INPUT");
+});
+

@@ -1,0 +1,20 @@
+# Unchecked fixture for non-production use only (PRESETS_ALLOW_UNCHECKED). Not a real country law.
+schema_version = 1
+id = "zz"
+version = "2026-01-01"
+default_school = "hanbali"
+default_currency = "SAR"
+
+[settings]
+
+[rules]
+
+[citations]
+grandfather_with_siblings = { gap_school = "hanbali" }
+mushtaraka = { gap_school = "hanbali" }
+father_blocks_his_mother = { gap_school = "hanbali" }
+malikiyya_disputed = { gap_school = "hanbali" }
+radd_position = { gap_school = "hanbali" }
+akdariyya = { gap_school = "hanbali" }
+spouse_radd = { gap_school = "hanbali" }
+distant_kin = { gap_school = "hanbali" }

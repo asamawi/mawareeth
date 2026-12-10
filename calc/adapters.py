@@ -6,13 +6,14 @@ from engine.contracts import parse_family, resolve_basis
 from engine.contracts.family import Currency
 from engine.kinship import RELATIONSHIP_GENDERS
 from presentation import minor_units
+from presets.registry import basis_presets
 
 from . import schools
 
 
 def basis_from_madhab(madhab):
     return resolve_basis({'kind': 'compare'} if madhab is None else
-                         {'kind': 'school', 'school': madhab}, {})
+                         {'kind': 'school', 'school': madhab}, basis_presets())
 
 
 def family_from_session(case, names=True):
@@ -48,7 +49,10 @@ def family_from_session(case, names=True):
     estate = case['deceased'].get('estate')
     currency = Currency('SAR', explicit=True) if estate is not None else None
     return parse_family({'version': 1, 'root': 'root', 'persons': list(people.values()),
-                         'edges': [dict(edge) for edge in case.get('edges') or ()], 'estates': estates, 'answers': [], 'gifts': [], 'bequests': [],
+                         'edges': [dict(edge) for edge in case.get('edges') or ()], 'estates': estates,
+                         'answers': [{'question': a['question'], 'person': a['person'], 'value': a['value']}
+                                     for a in case.get('answers') or ()],
+                         'gifts': [], 'bequests': [],
                          'estate': {'amount_minor': None if estate is None else minor_units(str(estate), 'SAR'),
                                     'currency': None if currency is None else {'code': 'SAR', 'explicit': True}}}), currency
 

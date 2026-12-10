@@ -22,14 +22,22 @@
     { "id": "uncle", "gender": "male" },
     { "id": "paternal_uncle", "gender": "male" },
     { "id": "son_of_uncle", "gender": "male" },
-    { "id": "son_of_paternal_uncle", "gender": "male" }
+    { "id": "son_of_paternal_uncle", "gender": "male" },
+    { "id": "maternal_grandfather", "gender": "male" },
+    { "id": "son_of_daughter", "gender": "male" },
+    { "id": "daughter_of_daughter", "gender": "female" },
+    { "id": "son_of_son_of_son", "gender": "male" },
+    { "id": "daughter_of_son_of_son", "gender": "female" },
+    { "id": "paternal_aunt", "gender": "female" },
+    { "id": "maternal_uncle", "gender": "male" },
+    { "id": "maternal_aunt", "gender": "female" }
   ],
   "errorCodes": {
     "gender": ["required", "invalid", "has_husband", "has_wife", "has_both_spouses"],
     "estate": ["invalid", "not_positive", "too_large", "decimals"],
     "relationship": [
       "required", "invalid", "gender_locked", "lineage_locked", "second_father", "second_mother", "second_husband",
-      "second_grandfather", "second_paternal_grandmother", "second_maternal_grandmother", "fifth_wife", "husband_of_male", "wife_of_female"
+      "second_grandfather", "second_paternal_grandmother", "second_maternal_grandmother", "second_maternal_grandfather", "fifth_wife", "husband_of_male", "wife_of_female"
     ],
     "name": ["invalid", "too_long"],
     "heirs": ["limit"],
@@ -76,5 +84,5 @@
   "saveErrors": ["school_required"],
   "previewStatuses": ["available", "unavailable", "not_ready", "choose_school"],
   "previewAgreement": ["all"],
-  "previewReasons": ["school_not_supported", "malikiyya_disputed", "invalid_family", "manasikhat_unsupported"]
+  "previewReasons": ["school_not_supported", "malikiyya_disputed", "invalid_family", "manasikhat_unsupported", "distant_kin_unsupported", "facts_required", "sect_shia_unsupported", "sect_other_religion", "sect_unknown", "pregnancy_unsupported", "killing_unsupported", "mixed_religion_unsupported", "unknown_death_order_unsupported", "no_heirs_unsupported"]
 }

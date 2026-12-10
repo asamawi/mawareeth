@@ -12,6 +12,7 @@ table { width: 100%; border-collapse: collapse; margin: 3mm 0 6mm; table-layout:
 th, td { border: 1px solid #94a3b8; padding: 1.5mm; overflow-wrap: anywhere; }
 thead { display: table-header-group; } tr { break-inside: avoid; }
 bdi { direction: ltr; } .proof { break-inside: avoid; }
+.beta { border: 1px solid #475569; padding: 0 1.5mm; }
 .combination { margin: 2mm 0; break-inside: avoid; } .combination dt, .combination dd { display: inline; margin: 0; } .combination dt { font-weight: bold; } .combination dd { margin-inline-end: 5mm; } .combination dt::after { content: ": "; }
 </style></head><body>
 <div class="disclaimer">{% translate "Draft / not certified" %}</div>
@@ -19,7 +20,7 @@ bdi { direction: ltr; } .proof { break-inside: avoid; }
 <h1>{% translate "Draft inheritance report" %}</h1>
 <p>{% translate "Generation date" %}: <bdi dir="ltr">{{ generated }}</bdi></p>
 <div class="notice"><p class="notice-disclaimer">{{ disclaimer }}</p><p>{{ supplied_facts }}</p></div>
-<p>{% translate "School" %}: {{ school }}</p>
+{% if country %}<p>{{ country.line }}{% if country.beta %} <strong class="beta">{{ country.beta_label }}</strong>{% endif %}</p><p>{{ country.stamp }}</p>{% if country.beta %}<p>{{ country.beta }}</p>{% endif %}{% if country.newer %}<p>{{ country.newer.before }}<bdi dir="{{ country.newer.dir }}">{{ country.newer.date }}</bdi>{{ country.newer.after }}</p>{% endif %}{% else %}<p>{% translate "School" %}: {{ school }}</p>{% endif %}
 {% if agreement %}<p>{{ agreement }}</p>{% endif %}
 <h2>{% translate "Deceased and estate" %}</h2>
 <p><bdi>{{ deceased }}</bdi>{% if with_amount %} · {% translate "Estate" %}: <bdi dir="ltr">{{ estate }}</bdi>{% endif %}</p>
@@ -52,5 +53,6 @@ bdi { direction: ltr; } .proof { break-inside: avoid; }
 {% for layer in evidence %}{% if layer.order %}<h3>{% translate "Death" %} <bdi dir="ltr">{{ layer.order }}</bdi> <bdi dir="auto">{{ layer.deceased }}</bdi></h3>{% endif %}
 {% for heir in layer.heirs %}<div class="proof"><h4><bdi dir="auto">{{ heir.name }}</bdi></h4><ul>
 {% for kind, label in heir.labels.items %}{% if label %}<li>{{ label }}</li>{% endif %}{% endfor %}
+{% for source in heir.sources %}<li>{{ source.text }}{% if source.context %}<br>{{ source.context }}{% endif %}</li>{% endfor %}
 </ul></div>{% endfor %}{% for rule in layer.school_rules %}<p>{{ rule }}</p>{% endfor %}{% endfor %}
 </body></html>

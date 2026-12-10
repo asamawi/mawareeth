@@ -81,8 +81,8 @@
   },
   "fixtures/invalid/presented_result.json": {
     "contract": "presented_result",
-    "sha256": "6f6a2d140829a439b6ba00486807534e7f0ad5e50bdbcece1fe80f12de0507af",
-    "version": 5
+    "sha256": "005c350f4137df008701dada06033eea2c733f580314fd03df86b30891486e42",
+    "version": 6
   },
   "fixtures/invalid/preset.json": {
     "contract": "preset",
@@ -96,53 +96,58 @@
   },
   "fixtures/presented_result/agreement.json": {
     "contract": "presented_result",
-    "sha256": "9b186cbb60df603f2c189267181d1fc7f9bac696a3dfa1a19e45ff7627e5a436",
-    "version": 5
+    "sha256": "2fd1ece7d1e46a9ad3f2bc31e8f5a5bc487d9af96af002f48ec24b6d2962dba3",
+    "version": 6
+  },
+  "fixtures/presented_result/country-answer.json": {
+    "contract": "presented_result",
+    "sha256": "9636acedd472f2b4067e9ab75e62820d7ff0085e142fb9cc135b41fd53201c00",
+    "version": 6
   },
   "fixtures/presented_result/difference.json": {
     "contract": "presented_result",
-    "sha256": "2f1e607e7487644c958e3fd11e8fa604e07ffe44a3b0409d4950d6dfd0f67cea",
-    "version": 5
+    "sha256": "885771fe99380f80ef8c8ce3e4d9bd43812f707d75ef16e96360d51cf0150d32",
+    "version": 6
   },
   "fixtures/presented_result/later-deaths.json": {
     "contract": "presented_result",
-    "sha256": "d6d0892efb05a328cca947f6a73284352ff4be1c877a841e68f695b72801bcca",
-    "version": 5
+    "sha256": "369b4bf3c72a4ace0678290778eb014353617391bd00ea8ea150702e4df75e97",
+    "version": 6
   },
   "fixtures/presented_result/partial-refusal.json": {
     "contract": "presented_result",
-    "sha256": "31862acf3bc649d305cf98d82e6431b8ad99198b34968d59dba8d9bf90942e04",
-    "version": 5
+    "sha256": "487cd18384fca883be11ebabf2baab637924e410e5b02ff3278b4111df8920ea",
+    "version": 6
   },
   "fixtures/presented_result/refused.json": {
     "contract": "presented_result",
-    "sha256": "bd83ce612117689692f000764af897990be445d2c6e2254612bef8ab7fedb562",
-    "version": 5
+    "sha256": "2c0ff9500d842238da4ad24749ce498ca19035e545f6c33600d6c1797e0838e7",
+    "version": 6
   },
   "fixtures/presented_result/school-agreement.json": {
     "contract": "presented_result",
-    "sha256": "6d65bdc3ddc3939148456814643bf879ca281354540516e169cc9af76500aada",
-    "version": 5
+    "sha256": "2ecbde02c5802c0ae676fbc36c1d808e1b53ae6b8138921300c7fb4d88a1028c",
+    "version": 6
   },
   "fixtures/presented_result/school-answer.json": {
     "contract": "presented_result",
-    "sha256": "64acef25963d40f9ced4257bf4ef774feca27f6ae4adfba2bface0a4bbaab26d",
-    "version": 5
+    "sha256": "6146e276cbacdc725138b524cc93afbc447655aa72bd1781f87fdc37e5a9be89",
+    "version": 6
   },
   "fixtures/presented_result/school-difference.json": {
     "contract": "presented_result",
-    "sha256": "2e2787175cdf712eae4b42fd5b9870d8d410b3919f109f1ebdb7aa22fa841cd6",
-    "version": 5
+    "sha256": "7f54f902f4a8817440112c040eba1a7b864e776a7397ffe511ce9ddc38bbb6af",
+    "version": 6
   },
   "fixtures/presented_result/selection-required.json": {
     "contract": "presented_result",
-    "sha256": "0ebb695add49ce125c5efb176429a7bb5324723157eaff339db523c7b92901d3",
-    "version": 5
+    "sha256": "54097916f52f4a9d19b493aed5957bff0cf8f628314003ae7f7da87062efc36f",
+    "version": 6
   },
   "fixtures/presented_result/shared-group.json": {
     "contract": "presented_result",
-    "sha256": "7defdc516acda71cf3a82e6de101b02f9ffbeb0ec30fc8e0a54df5e4b84d2c4a",
-    "version": 5
+    "sha256": "24b63407f67ea7f94d1007daf488aef3ec40071c2d8c09ffbe88b39b8ad74a65",
+    "version": 6
   },
   "fixtures/preset/zz-2026-01-01.json": {
     "contract": "preset",

@@ -1,4 +1,4 @@
-import type { MadhabId, PreviewReason, RelationshipId } from "../api/case.ts";
+import type { FactQuestion, MadhabId, PreviewReason, RelationshipId } from "../api/case.ts";
 
 import { localeConfig, locales, terms, type Locale, type TermKey } from "./catalog.generated.ts";
 
@@ -19,9 +19,9 @@ export function directionFrom(registry: { locales: readonly { code: string; dire
 }
 
 // The ids in the order the screens list them. The catalog owns the text of every one.
-const RELATIONSHIPS = ["father", "mother", "husband", "wife", "son", "daughter", "son_of_son", "daughter_of_son", "grandfather", "paternal_grandmother", "maternal_grandmother", "brother", "sister", "paternal_brother", "paternal_sister", "maternal_brother", "maternal_sister", "son_of_brother", "son_of_paternal_brother", "uncle", "paternal_uncle", "son_of_uncle", "son_of_paternal_uncle"] as const satisfies readonly RelationshipId[];
+const RELATIONSHIPS = ["father", "mother", "husband", "wife", "son", "daughter", "son_of_son", "daughter_of_son", "grandfather", "paternal_grandmother", "maternal_grandmother", "brother", "sister", "paternal_brother", "paternal_sister", "maternal_brother", "maternal_sister", "son_of_brother", "son_of_paternal_brother", "uncle", "paternal_uncle", "son_of_uncle", "son_of_paternal_uncle", "maternal_grandfather", "son_of_daughter", "daughter_of_daughter", "son_of_son_of_son", "daughter_of_son_of_son", "paternal_aunt", "maternal_uncle", "maternal_aunt"] as const satisfies readonly RelationshipId[];
 const MADHABS = ["hanafi", "maliki", "shafii", "hanbali", "jafari"] as const satisfies readonly MadhabId[];
-const REASONS = ["manasikhat_unsupported", "school_not_supported", "malikiyya_disputed", "invalid_family"] as const satisfies readonly PreviewReason[];
+const REASONS = ["manasikhat_unsupported", "school_not_supported", "malikiyya_disputed", "invalid_family", "distant_kin_unsupported", "facts_required", "sect_shia_unsupported", "sect_other_religion", "sect_unknown", "pregnancy_unsupported", "killing_unsupported", "mixed_religion_unsupported", "unknown_death_order_unsupported", "no_heirs_unsupported"] as const satisfies readonly PreviewReason[];
 
 const term = (locale: Locale, key: string): string => terms[locale][key as TermKey];
 
@@ -45,7 +45,7 @@ export type Messages = {
   account: { heading: string; save: string; saved: string; passwordLink: string; emailNote: string; contactLink: string };
   invites: { heading: string; email: string; send: string; sent: string; error: string; list: string; pending: string; accepted: string; expired: string; expires: string; revoke: string; received: string; owner: string; empty: string; open: string; accept: string };
   title: string;
-  cases: { heading: string; empty: string; error: string; signIn: string; open: string; updated: string; heirs: string; draft: string; discardTitle: string; discardBody: string; discardYes: string; discardNo: string; sortLabel: string; sortRecent: string; sortName: string; rename: string; renameSave: string; renameCancel: string; renameSaving: string; renameFailed: string; renameConflict: string; retry: string; loading: string; untitled: string; newCase: string; newCaseFailed: string; discardConfirmNew: string };
+  cases: { heading: string; empty: string; error: string; signIn: string; open: string; updated: string; heirs: string; draft: string; discardTitle: string; discardBody: string; discardYes: string; discardNo: string; sortLabel: string; sortRecent: string; sortName: string; rename: string; renameSave: string; renameCancel: string; renameSaving: string; renameFailed: string; renameConflict: string; retry: string; loading: string; untitled: string; newCase: string; newCaseFailed: string; discardConfirmNew: string; delete: string; deleteTitle: string; deleteBody: string; deleteConfirm: string; deleteCancel: string; deleting: string; deleted: string; deleteFailed: string };
   share: { heading: string; preparing: string; created: string; urlLabel: string; copy: string; copied: string; copyFailed: string; createError: string; listHeading: string; none: string; privateBadge: string; publicBadge: string; expires: string; expired: string; makePublic: string; makePrivate: string; revoke: string; actionError: string; warningTitle: string; warningBody: string; warningConfirm: string; cancel: string; whatsappReady: string; whatsappOpen: string; whatsappUnavailable: string };
   shared: { heading: string; loading: string; signInTitle: string; signIn: string; createAccount: string; unavailable: string; error: string; retry: string; banner: string; readOnly: string; throttled: string; privateBadge: string; publicBadge: string };
   checking: string;
@@ -262,6 +262,44 @@ export type Messages = {
     autosaveUnavailable: string;
     /** Link shown in the refused preview state. */
     contactHelp: string;
+    /** The quiet link that opens the Country list. */
+    countryLawLink: string;
+    /** Heading of the Country list. */
+    countryLawHeading: string;
+    /** Status while the live Country choices load. */
+    countryLawLoading: string;
+    /** No Country law is available (an empty registry). */
+    countryLawNone: string;
+    /** The Country choices could not be loaded; Retry follows. */
+    countryLawLoadFailed: string;
+    /** Secondary action that returns to comparing the four Schools. */
+    countryLawBack: string;
+    /** The Beta badge on a Country choice or result. */
+    countryLawBeta: string;
+    /** Non-dismissible explanation under any Beta Country choice. */
+    countryLawBetaNote: string;
+    /** A pinned or chosen Country version is no longer available. */
+    countryLawGone: string;
+    /** A Country version cannot cite a rule this family needs, so no shares are shown. */
+    countryLawUncited: string;
+    /** The questions a Country's law needs answered; shown with the refusal. `{name}` is a person's name in the estate heading. */
+    countryFacts: {
+      heading: string;
+      estateHeading: string;
+      legends: Record<FactQuestion, string>;
+      yes: string;
+      no: string;
+      sect: { sunni: string; shia: string; other_religion: string; unknown: string };
+    };
+    /** The Saved case no longer follows autosave: the working Case moved to another Country version. */
+    autosavePinChanged: string;
+    /** The offer to recalculate under a newer version; {country}, {newer} and {pinned} are a name and two dates. */
+    countryRecalcNotice: string;
+    countryRecalculate: string;
+    /** The Country line of a shared or received case whose result is unavailable; {country} and {date}. */
+    countryPinnedLine: string;
+    /** Information only for a recipient; {date} is the newer version's date. */
+    countrySharedNewer: string;
   };
   results: {
     save: string;
@@ -323,6 +361,8 @@ export type Messages = {
     proofOption: string;
     proofFraction: string;
     proofVerse: string;
+    /** The cited statute or default-School source of a Country heir. */
+    proofSource: string;
     stepsHeading: string;
     schoolRulesHeading: string;
     layeredNote: string;
@@ -404,7 +444,7 @@ export const messages: Record<Locale, Messages> = {
     checking: "جارٍ التحقق من الاتصال بالخدمة…",
     connected: "متصل بالخدمة.",
     unavailable: "الخدمة غير متاحة حاليًا. يرجى المحاولة لاحقًا.",
-    cases: { heading: "حالاتي المحفوظة", empty: "لا توجد حالات محفوظة.", error: "تعذر تحميل أو فتح الحالة. حاول مرة أخرى.", signIn: "سجّل الدخول لعرض حالاتك المحفوظة.", open: "فتح", updated: "آخر تحديث", heirs: "عدد الورثة", draft: "مسودة", discardTitle: "تجاهل التغييرات غير المحفوظة؟", discardBody: "ستُفقد التغييرات التي لم تُحفظ في حالتك الحالية.", discardYes: "نعم، تجاهلها وافتح", discardNo: "لا، أبقِ حالتي الحالية", sortLabel: "ترتيب حسب", sortRecent: "آخر تغيير", sortName: "الاسم", rename: "إعادة تسمية {name}", renameSave: "حفظ", renameCancel: "إلغاء", renameSaving: "جارٍ الحفظ…", renameFailed: "تعذرت إعادة التسمية. حاول مرة أخرى.", renameConflict: "تغيّرت هذه الحالة في مكان آخر. الاسم المحفوظ معروض، ويبقى ما كتبته، واضغط حفظ لإعادة المحاولة.", retry: "إعادة المحاولة", loading: "جارٍ تحميل حالاتك المحفوظة…", untitled: "حالة بلا اسم", newCase: "بدء حالة جديدة", newCaseFailed: "تعذّر بدء حالة جديدة. حاول مرة أخرى.", discardConfirmNew: "نعم، تجاهلها وابدأ حالة جديدة" },
+    cases: { heading: "حالاتي المحفوظة", empty: "لا توجد حالات محفوظة.", error: "تعذر تحميل أو فتح الحالة. حاول مرة أخرى.", signIn: "سجّل الدخول لعرض حالاتك المحفوظة.", open: "فتح", updated: "آخر تحديث", heirs: "عدد الورثة", draft: "مسودة", discardTitle: "تجاهل التغييرات غير المحفوظة؟", discardBody: "ستُفقد التغييرات التي لم تُحفظ في حالتك الحالية.", discardYes: "نعم، تجاهلها وافتح", discardNo: "لا، أبقِ حالتي الحالية", sortLabel: "ترتيب حسب", sortRecent: "آخر تغيير", sortName: "الاسم", rename: "إعادة تسمية {name}", renameSave: "حفظ", renameCancel: "إلغاء", renameSaving: "جارٍ الحفظ…", renameFailed: "تعذرت إعادة التسمية. حاول مرة أخرى.", renameConflict: "تغيّرت هذه الحالة في مكان آخر. الاسم المحفوظ معروض، ويبقى ما كتبته، واضغط حفظ لإعادة المحاولة.", retry: "إعادة المحاولة", loading: "جارٍ تحميل حالاتك المحفوظة…", untitled: "حالة بلا اسم", newCase: "بدء حالة جديدة", newCaseFailed: "تعذّر بدء حالة جديدة. حاول مرة أخرى.", discardConfirmNew: "نعم، تجاهلها وابدأ حالة جديدة", delete: "حذف {name}", deleteTitle: "حذف «{name}»؟", deleteBody: "الحذف نهائي ولا يمكن التراجع عنه. سيفقد كل من شاركتَ الحالة معه إمكانية الوصول إليها، وتتوقف روابط المشاركة والدعوات عن العمل فورًا.", deleteConfirm: "نعم، احذف الحالة", deleteCancel: "لا، أبقِ الحالة", deleting: "جارٍ الحذف…", deleted: "تم حذف الحالة.", deleteFailed: "تعذّر حذف الحالة. حاول مرة أخرى." },
     share: {"heading": "روابط المشاركة", "preparing": "جارٍ إنشاء الرابط…", "created": "تم إنشاء رابط خاص. انسخه الآن، فلن يظهر مرة أخرى.", "urlLabel": "رابط المشاركة", "copy": "نسخ الرابط", "copied": "تم النسخ.", "copyFailed": "تعذر النسخ. حدد الرابط وانسخه يدويًا.", "createError": "تعذر إنشاء الرابط. حاول مرة أخرى.", "listHeading": "الروابط الحالية", "none": "لا توجد روابط نشطة.", "privateBadge": "خاص", "publicBadge": "عام", "expires": "ينتهي في", "expired": "منتهي الصلاحية", "makePublic": "جعله عامًا", "makePrivate": "جعله خاصًا", "revoke": "إلغاء الرابط", "actionError": "تعذر تنفيذ الإجراء. حاول مرة أخرى.", "warningTitle": "تحذير: رابط عام", "warningBody": "أي شخص لديه هذا الرابط يمكنه الاطلاع على معلومات عائلية خاصة دون تسجيل الدخول. لا تجعله عامًا إلا إذا كنت تقبل ذلك.", "warningConfirm": "أفهم، اجعله عامًا", "cancel": "إلغاء", "whatsappReady": "الرابط الخاص جاهز للإرسال عبر واتساب.", "whatsappOpen": "فتح واتساب", "whatsappUnavailable": "تعذر فتح واتساب هنا. انسخ الرابط أعلاه وأرسله بطريقة أخرى."},
     shared: {"heading": "حالة مشاركة", "loading": "جارٍ تحميل الحالة المشاركة…", "signInTitle": "سجّل الدخول لعرض هذه الحالة المشاركة.", "signIn": "تسجيل الدخول", "createAccount": "إنشاء حساب", "unavailable": "هذا الرابط غير متاح.", "error": "تعذر تحميل الحالة المشاركة.", "retry": "إعادة المحاولة", "banner": "مسودة أولية غير معتمدة، للعرض فقط وليست فتوى ولا حكمًا.", "readOnly": "عرض للقراءة فقط لآخر نسخة محفوظة من حالة المالك. لا يمكنك تعديلها أو إعادة تسميتها هنا.", "throttled": "طلبات كثيرة. حاول لاحقًا.", "privateBadge": "خاص", "publicBadge": "عام"},
     nav: {
@@ -577,6 +617,7 @@ export const messages: Record<Locale, Messages> = {
           second_grandfather: "يمكن تسجيل جد واحد فقط. عدّل الجد المسجّل، أو اختر صلة قرابة أخرى لهذا القريب.",
           second_paternal_grandmother: "يمكن تسجيل جدة لأب واحدة فقط. عدّل الجدة لأب المسجّلة، أو اختر صلة قرابة أخرى لهذا القريب.",
           second_maternal_grandmother: "يمكن تسجيل جدة لأم واحدة فقط. عدّل الجدة لأم المسجّلة، أو اختر صلة قرابة أخرى لهذا القريب.",
+          second_maternal_grandfather: "يمكن تسجيل جد لأم واحد فقط. عدّل الجد لأم المسجّل، أو اختر صلة قرابة أخرى لهذا القريب.",
           fifth_wife: "لا يزيد عدد الزوجات على أربع. عدّل إحدى الزوجات المسجّلات أو احذفها، أو اختر صلة قرابة أخرى لهذا القريب.",
           husband_of_male: "المتوفى مسجّل ذكرًا، ولا يكون للذكر زوج. اختر «زوجة» إن كنت تقصد القرينة، أو صحّح جنس المتوفى.",
           wife_of_female: "المتوفى مسجّل أنثى، ولا تكون للأنثى زوجة. اختر «زوج» إن كنت تقصد القرين، أو صحّح جنس المتوفى.",
@@ -653,6 +694,29 @@ export const messages: Record<Locale, Messages> = {
       autosaveNeedsHeirs: "أضف وارثًا واحدًا على الأقل ليتم الحفظ في حالاتي.",
       autosaveUnavailable: "لم تعد هذه الحالة المحفوظة متاحة، فلن تُحفظ التغييرات تلقائيًا.",
       contactHelp: "هل تحتاج مساعدة؟ تواصل مع الدعم",
+      countryLawLink: "احسب وفق قانون بلد",
+      countryLawHeading: "اختر قانون بلد",
+      countryLawLoading: "جارٍ تحميل قوانين البلدان…",
+      countryLawNone: "لا يتوافر قانون بلد حتى الآن.",
+      countryLawLoadFailed: "تعذّر تحميل قوانين البلدان.",
+      countryLawBack: "العودة إلى المذاهب الأربعة",
+      countryLawBeta: "تجريبي",
+      countryLawBetaNote: "تجريبي: لم يراجع عالم مؤهل هذه القواعد بعد.",
+      countryLawGone: "قانون هذا البلد لم يعد متاحًا.",
+      countryLawUncited: "لا يستطيع قانون هذا البلد الاستشهاد بقاعدة تحتاجها هذه الأسرة، لذلك لا تُعرض أي أنصبة.",
+      countryFacts: {
+        heading: "أسئلة يحتاج إليها قانون هذا البلد",
+        estateHeading: "لتركة {name}",
+        legends: { sect: "هل كان المتوفى سنيًا؟", pregnancy: "هل هناك جنين لم يولد بعد قد يرث؟", killing: "هل قتل أحد الورثة المتوفى؟", mixed_religion: "هل يختلف دين المتوفى عن دين أحد ورثته؟", unknown_death_order: "هل يُجهل من مات أولًا؟" },
+        yes: "نعم",
+        no: "لا",
+        sect: { sunni: "سني", shia: "شيعي", other_religion: "دين آخر", unknown: "غير معروف" },
+      },
+      autosavePinChanged: "احفظ للاحتفاظ بنسخة قانون البلد الجديدة في حالاتي.",
+      countryRecalcNotice: "توجد نسخة أحدث من قانون {country} ({newer}). تستخدم هذه الحالة نسخة {pinned}. هل تريد إعادة الحساب؟",
+      countryRecalculate: "إعادة الحساب",
+      countryPinnedLine: "قانون البلد: {country}، نسخة {date}",
+      countrySharedNewer: "توجد نسخة أحدث من قانون هذا البلد ({date}). لا يستطيع إعادة الحساب إلا مالك الحالة.",
     },
     results: {
       save: "حفظ",
@@ -712,6 +776,7 @@ export const messages: Record<Locale, Messages> = {
       proofOption: "الخيار",
       proofFraction: "الفرض المقدّر",
       proofVerse: "الآية",
+      proofSource: "المصدر",
       stepsHeading: "خطوات الحساب",
       schoolRulesHeading: "قواعد المذهب المطبّقة",
       layeredNote: "شرح الأنصبة في حالات الوفيات المتعاقبة غير متاح بعد.",
@@ -792,7 +857,7 @@ export const messages: Record<Locale, Messages> = {
     checking: "Checking the connection to the service…",
     connected: "Connected to the service.",
     unavailable: "The service is unavailable right now. Please try again later.",
-    cases: {"heading": "My saved cases", "empty": "No saved cases yet.", "error": "Could not load or open the case. Please try again.", "signIn": "Sign in to see your saved cases.", "open": "Open", "updated": "Updated", "heirs": "Heirs", "draft": "Draft", "discardTitle": "Discard unsaved changes?", "discardBody": "Changes to your current case that are not saved to My cases will be lost.", "discardYes": "Yes, discard and open", "discardNo": "No, keep my current case", "sortLabel": "Sort by", "sortRecent": "Last changed", "sortName": "Name", "rename": "Rename {name}", "renameSave": "Save", "renameCancel": "Cancel", "renameSaving": "Saving…", "renameFailed": "Could not rename the case. Please try again.", "renameConflict": "This case was changed elsewhere. The stored name is shown and your text is kept; press Save to try again.", "retry": "Retry", "loading": "Loading your saved cases…", "untitled": "Untitled case", "newCase": "Start a new case", "newCaseFailed": "Could not start a new case. Please try again.", "discardConfirmNew": "Yes, discard and start a new case"},
+    cases: {"heading": "My saved cases", "empty": "No saved cases yet.", "error": "Could not load or open the case. Please try again.", "signIn": "Sign in to see your saved cases.", "open": "Open", "updated": "Updated", "heirs": "Heirs", "draft": "Draft", "discardTitle": "Discard unsaved changes?", "discardBody": "Changes to your current case that are not saved to My cases will be lost.", "discardYes": "Yes, discard and open", "discardNo": "No, keep my current case", "sortLabel": "Sort by", "sortRecent": "Last changed", "sortName": "Name", "rename": "Rename {name}", "renameSave": "Save", "renameCancel": "Cancel", "renameSaving": "Saving…", "renameFailed": "Could not rename the case. Please try again.", "renameConflict": "This case was changed elsewhere. The stored name is shown and your text is kept; press Save to try again.", "retry": "Retry", "loading": "Loading your saved cases…", "untitled": "Untitled case", "newCase": "Start a new case", "newCaseFailed": "Could not start a new case. Please try again.", "discardConfirmNew": "Yes, discard and start a new case", "delete": "Delete {name}", "deleteTitle": "Delete “{name}”?", "deleteBody": "This cannot be undone. Anyone this case was shared with loses access, and its share links and invitations stop working at once.", "deleteConfirm": "Yes, delete the case", "deleteCancel": "No, keep the case", "deleting": "Deleting…", "deleted": "The case was deleted.", "deleteFailed": "Could not delete the case. Please try again."},
     share: {"heading": "Share links", "preparing": "Creating the link…", "created": "Private link created. Copy it now; it is shown only once.", "urlLabel": "Share link", "copy": "Copy link", "copied": "Copied.", "copyFailed": "Could not copy. Select the link and copy it by hand.", "createError": "Could not create the link. Please try again.", "listHeading": "Current links", "none": "No active links.", "privateBadge": "Private", "publicBadge": "Public", "expires": "Expires", "expired": "Expired", "makePublic": "Make public", "makePrivate": "Make private", "revoke": "Revoke", "actionError": "That did not work. Please try again.", "warningTitle": "Warning: public link", "warningBody": "Anyone with this link can see private family information without signing in. Make it public only if you accept that.", "warningConfirm": "I understand, make it public", "cancel": "Cancel", "whatsappReady": "Your private link is ready to send on WhatsApp.", "whatsappOpen": "Open WhatsApp", "whatsappUnavailable": "WhatsApp could not be opened here. Copy the link above and send it another way."},
     shared: {"heading": "Shared case", "loading": "Loading the shared case…", "signInTitle": "Sign in to view this shared case.", "signIn": "Sign in", "createAccount": "Create account", "unavailable": "This link is unavailable.", "error": "Could not load the shared case.", "retry": "Try again", "banner": "Draft, not certified. Preliminary results for information only; not a fatwa or legal ruling.", "readOnly": "Read-only view of the owner's latest saved case. You cannot edit or rename it here.", "throttled": "Too many requests. Try again later.", "privateBadge": "Private", "publicBadge": "Public"},
     nav: {
@@ -964,6 +1029,7 @@ export const messages: Record<Locale, Messages> = {
           second_grandfather: "Only one grandfather can be recorded. Edit the saved grandfather, or choose another relationship for this relative.",
           second_paternal_grandmother: "Only one paternal grandmother can be recorded. Edit the saved paternal grandmother, or choose another relationship for this relative.",
           second_maternal_grandmother: "Only one maternal grandmother can be recorded. Edit the saved maternal grandmother, or choose another relationship for this relative.",
+          second_maternal_grandfather: "Only one maternal grandfather can be recorded. Edit the saved maternal grandfather, or choose another relationship for this relative.",
           fifth_wife: "At most four wives can be recorded. Edit or remove one of the saved wives, or choose another relationship for this relative.",
           husband_of_male: "The deceased is recorded as male, and a male has no husband. Choose wife if you meant the spouse, or correct the gender of the deceased.",
           wife_of_female: "The deceased is recorded as female, and a female has no wife. Choose husband if you meant the spouse, or correct the gender of the deceased.",
@@ -1042,6 +1108,29 @@ export const messages: Record<Locale, Messages> = {
       autosaveNeedsHeirs: "Add at least one heir to save to My cases.",
       autosaveUnavailable: "This saved case is no longer available, so changes are not saved automatically.",
       contactHelp: "Need help? Contact support",
+      countryLawLink: "Calculate under a country's law",
+      countryLawHeading: "Choose a country's law",
+      countryLawLoading: "Loading country laws…",
+      countryLawNone: "No country law is available yet.",
+      countryLawLoadFailed: "The country laws could not be loaded.",
+      countryLawBack: "Back to all four Schools",
+      countryLawBeta: "Beta",
+      countryLawBetaNote: "Beta: this country preset has not yet been reviewed by a qualified scholar.",
+      countryLawGone: "This country law is no longer available.",
+      countryLawUncited: "This country law cannot cite a rule this family needs, so no shares are shown.",
+      countryFacts: {
+        heading: "Questions this country's law needs answered",
+        estateHeading: "For {name}'s estate",
+        legends: { sect: "Was the deceased Sunni?", pregnancy: "Is there an unborn child who could inherit?", killing: "Did an heir kill the deceased?", mixed_religion: "Do the deceased and any heir follow different religions?", unknown_death_order: "Is it unknown who died first?" },
+        yes: "Yes",
+        no: "No",
+        sect: { sunni: "Sunni", shia: "Shia", other_religion: "Another religion", unknown: "Not known" },
+      },
+      autosavePinChanged: "Save to keep the new country law version in My cases.",
+      countryRecalcNotice: "A newer version of {country} law exists ({newer}). This case uses the version of {pinned}. Recalculate?",
+      countryRecalculate: "Recalculate",
+      countryPinnedLine: "Country law: {country}, version of {date}",
+      countrySharedNewer: "A newer version of this country law exists ({date}). Only the case owner can recalculate.",
     },
     results: {
       save: "Save",
@@ -1101,6 +1190,7 @@ export const messages: Record<Locale, Messages> = {
       proofOption: "Option",
       proofFraction: "Prescribed fraction",
       proofVerse: "Verse",
+      proofSource: "Source",
       stepsHeading: "Calculation steps",
       schoolRulesHeading: "School rules applied",
       layeredNote: "The explanation of shares for successive deaths is not available yet.",
@@ -1181,7 +1271,7 @@ export const messages: Record<Locale, Messages> = {
     checking: "Vérification de la connexion au service…",
     connected: "Connecté au service.",
     unavailable: "Le service est indisponible pour le moment. Veuillez réessayer plus tard.",
-    cases: { heading: "Mes cas enregistrés", empty: "Aucun cas enregistré.", error: "Impossible de charger ou ouvrir le cas. Réessayez.", signIn: "Connectez-vous pour voir vos cas enregistrés.", open: "Ouvrir", updated: "Mis à jour", heirs: "Héritiers", draft: "Brouillon", discardTitle: "Abandonner les modifications non enregistrées ?", discardBody: "Les modifications de votre cas actuel non enregistrées dans Mes cas seront perdues.", discardYes: "Oui, abandonner et ouvrir", discardNo: "Non, garder mon cas actuel", sortLabel: "Trier par", sortRecent: "Dernière modification", sortName: "Nom", rename: "Renommer {name}", renameSave: "Enregistrer", renameCancel: "Annuler", renameSaving: "Enregistrement…", renameFailed: "Impossible de renommer le cas. Réessayez.", renameConflict: "Ce cas a été modifié ailleurs. Le nom enregistré est affiché et votre texte est conservé ; appuyez sur Enregistrer pour réessayer.", retry: "Réessayer", loading: "Chargement de vos cas enregistrés…", untitled: "Cas sans nom", newCase: "Commencer un nouveau cas", newCaseFailed: "Impossible de commencer un nouveau cas. Réessayez.", discardConfirmNew: "Oui, abandonner et commencer un nouveau cas" },
+    cases: { heading: "Mes cas enregistrés", empty: "Aucun cas enregistré.", error: "Impossible de charger ou ouvrir le cas. Réessayez.", signIn: "Connectez-vous pour voir vos cas enregistrés.", open: "Ouvrir", updated: "Mis à jour", heirs: "Héritiers", draft: "Brouillon", discardTitle: "Abandonner les modifications non enregistrées ?", discardBody: "Les modifications de votre cas actuel non enregistrées dans Mes cas seront perdues.", discardYes: "Oui, abandonner et ouvrir", discardNo: "Non, garder mon cas actuel", sortLabel: "Trier par", sortRecent: "Dernière modification", sortName: "Nom", rename: "Renommer {name}", renameSave: "Enregistrer", renameCancel: "Annuler", renameSaving: "Enregistrement…", renameFailed: "Impossible de renommer le cas. Réessayez.", renameConflict: "Ce cas a été modifié ailleurs. Le nom enregistré est affiché et votre texte est conservé ; appuyez sur Enregistrer pour réessayer.", retry: "Réessayer", loading: "Chargement de vos cas enregistrés…", untitled: "Cas sans nom", newCase: "Commencer un nouveau cas", newCaseFailed: "Impossible de commencer un nouveau cas. Réessayez.", discardConfirmNew: "Oui, abandonner et commencer un nouveau cas", delete: "Supprimer {name}", deleteTitle: "Supprimer « {name} » ?", deleteBody: "Cette action est irréversible. Les personnes avec qui ce cas a été partagé perdent l'accès, et ses liens de partage et invitations cessent de fonctionner immédiatement.", deleteConfirm: "Oui, supprimer le cas", deleteCancel: "Non, garder le cas", deleting: "Suppression…", deleted: "Le cas a été supprimé.", deleteFailed: "Impossible de supprimer le cas. Réessayez." },
     share: {"heading": "Liens de partage", "preparing": "Création du lien…", "created": "Lien privé créé. Copiez-le maintenant : il ne s’affiche qu’une fois.", "urlLabel": "Lien de partage", "copy": "Copier le lien", "copied": "Copié.", "copyFailed": "Copie impossible. Sélectionnez le lien et copiez-le à la main.", "createError": "Impossible de créer le lien. Réessayez.", "listHeading": "Liens actuels", "none": "Aucun lien actif.", "privateBadge": "Privé", "publicBadge": "Public", "expires": "Expire le", "expired": "Expiré", "makePublic": "Rendre public", "makePrivate": "Rendre privé", "revoke": "Révoquer", "actionError": "L’action a échoué. Réessayez.", "warningTitle": "Attention : lien public", "warningBody": "Toute personne disposant de ce lien peut voir des informations familiales privées sans se connecter. Ne le rendez public que si vous l’acceptez.", "warningConfirm": "Je comprends, rendre public", "cancel": "Annuler", "whatsappReady": "Votre lien privé est prêt à être envoyé sur WhatsApp.", "whatsappOpen": "Ouvrir WhatsApp", "whatsappUnavailable": "Impossible d’ouvrir WhatsApp ici. Copiez le lien ci-dessus et envoyez-le autrement."},
     shared: {"heading": "Cas partagé", "loading": "Chargement du cas partagé…", "signInTitle": "Connectez-vous pour voir ce cas partagé.", "signIn": "Se connecter", "createAccount": "Créer un compte", "unavailable": "Ce lien est indisponible.", "error": "Impossible de charger le cas partagé.", "retry": "Réessayer", "banner": "Brouillon non certifié. Résultats préliminaires, à titre informatif uniquement ; ne constitue ni une fatwa ni une décision juridique.", "readOnly": "Vue en lecture seule de la dernière version enregistrée du dossier du propriétaire. Vous ne pouvez pas le modifier ni le renommer ici.", "throttled": "Trop de requêtes. Réessayez plus tard.", "privateBadge": "Privé", "publicBadge": "Public"},
     nav: {
@@ -1354,6 +1444,7 @@ export const messages: Record<Locale, Messages> = {
           second_grandfather: "Un seul grand-père peut être enregistré. Modifiez le grand-père enregistré, ou choisissez un autre lien pour ce parent.",
           second_paternal_grandmother: "Une seule grand-mère paternelle peut être enregistrée. Modifiez la grand-mère paternelle enregistrée, ou choisissez un autre lien pour ce parent.",
           second_maternal_grandmother: "Une seule grand-mère maternelle peut être enregistrée. Modifiez la grand-mère maternelle enregistrée, ou choisissez un autre lien pour ce parent.",
+          second_maternal_grandfather: "Un seul grand-père maternel peut être enregistré. Modifiez le grand-père maternel enregistré, ou choisissez un autre lien pour ce parent.",
           fifth_wife: "Au plus quatre épouses peuvent être enregistrées. Modifiez ou retirez l'une des épouses enregistrées, ou choisissez un autre lien pour ce parent.",
           husband_of_male: "Le défunt est enregistré comme un homme, et un homme n'a pas de mari. Choisissez épouse si vous parliez du conjoint, ou corrigez le sexe du défunt.",
           wife_of_female: "Le défunt est enregistré comme une femme, et une femme n'a pas d'épouse. Choisissez mari si vous parliez du conjoint, ou corrigez le sexe du défunt.",
@@ -1433,6 +1524,29 @@ export const messages: Record<Locale, Messages> = {
       autosaveNeedsHeirs: "Ajoutez au moins un héritier pour enregistrer dans Mes cas.",
       autosaveUnavailable: "Ce cas enregistré n’est plus disponible ; les modifications ne sont donc pas enregistrées automatiquement.",
       contactHelp: "Besoin d’aide ? Contacter le support",
+      countryLawLink: "Calculer selon le droit d'un pays",
+      countryLawHeading: "Choisir le droit d'un pays",
+      countryLawLoading: "Chargement des droits nationaux…",
+      countryLawNone: "Aucun droit national n'est encore disponible.",
+      countryLawLoadFailed: "Impossible de charger les droits nationaux.",
+      countryLawBack: "Retour aux quatre écoles",
+      countryLawBeta: "Bêta",
+      countryLawBetaNote: "Bêta : ce paramétrage national n'a pas encore été relu par un savant qualifié.",
+      countryLawGone: "Ce droit national n'est plus disponible.",
+      countryLawUncited: "Ce droit national ne peut pas citer une règle dont cette famille a besoin, donc aucune part n'est affichée.",
+      countryFacts: {
+        heading: "Questions dont le droit de ce pays a besoin",
+        estateHeading: "Pour la succession de {name}",
+        legends: { sect: "Le défunt était-il sunnite ?", pregnancy: "Y a-t-il un enfant à naître qui pourrait hériter ?", killing: "Un héritier a-t-il tué le défunt ?", mixed_religion: "Le défunt et un héritier ont-ils des religions différentes ?", unknown_death_order: "Ignore-t-on qui est décédé en premier ?" },
+        yes: "Oui",
+        no: "Non",
+        sect: { sunni: "Sunnite", shia: "Chiite", other_religion: "Autre religion", unknown: "Inconnu" },
+      },
+      autosavePinChanged: "Enregistrez pour conserver la nouvelle version du droit national dans Mes cas.",
+      countryRecalcNotice: "Une version plus récente du droit {country} existe ({newer}). Ce cas utilise la version du {pinned}. Recalculer ?",
+      countryRecalculate: "Recalculer",
+      countryPinnedLine: "Droit national : {country}, version du {date}",
+      countrySharedNewer: "Une version plus récente de ce droit national existe ({date}). Seul le propriétaire du cas peut recalculer.",
     },
     results: {
       save: "Enregistrer",
@@ -1492,6 +1606,7 @@ export const messages: Record<Locale, Messages> = {
       proofOption: "Option",
       proofFraction: "Fraction prescrite",
       proofVerse: "Verset",
+      proofSource: "Source",
       stepsHeading: "Étapes du calcul",
       schoolRulesHeading: "Règles de l'école appliquées",
       layeredNote: "L'explication des parts pour les décès successifs n'est pas encore disponible.",

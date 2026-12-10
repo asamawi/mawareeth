@@ -15,12 +15,13 @@ import {
   removeHeir,
   restoreCase,
   saveDeceased,
+  setAnswer,
+  setBasis,
   setMadhab,
   startCase,
   unmarkDeceased,
   updateHeir,
   type Case,
-  type MadhabId,
   type PlacementOption,
   type RelationshipId,
 } from "@/api/case";
@@ -57,6 +58,7 @@ import {
   startEditHeir,
   type Action,
   type Answer,
+  type Choice,
   type Deps,
   type StartedView,
   type View,
@@ -104,6 +106,8 @@ const deps: Deps = {
   fetchCase: (signal) => fetchCaseOrExpired(signal),
   startCase: (signal, options) => startCase(signal, options),
   setMadhab: (signal, madhab, caseId, revision) => setMadhab(signal, madhab, caseId, revision),
+  setBasis: (signal, basis, caseId, revision) => setBasis(signal, basis, caseId, revision),
+  setAnswer: (signal, answer, caseId, revision) => setAnswer(signal, answer, caseId, revision),
   saveDeceased: (signal, caseId, revision, fields) => saveDeceased(signal, caseId, revision, fields),
   addHeir: (signal, caseId, revision, fields) => addHeir(signal, caseId, revision, fields),
   addHeirs,
@@ -188,7 +192,7 @@ export function StartCase({
   const perform = useCallback(
     async (
       action: Action,
-      choice?: { madhab: MadhabId; from: StartedView },
+      choice?: Choice,
       answer?: Answer,
     ) => {
       controller.current?.abort();
@@ -869,8 +873,10 @@ export function StartCase({
             <SharePreviewController
               showBar={layer?.id === null}
               saving={frozen}
-              failed={choiceFailed && (started.notice === "failed" || started.notice === "throttled") ? started.notice : null}
+              failed={choiceFailed && (started.notice === "failed" || started.notice === "throttled" || started.notice === "unavailable") ? started.notice : null}
               onChooseSchool={(madhab) => void perform("choose", { madhab, from: started })}
+              onChooseBasis={(basis) => void perform("choose", { basis, from: started })}
+              onAnswerFact={(answer) => void perform("choose", { answer, from: started })}
               focusRoot={focusRoot}
               onStatusSlot={setStatusSlot}
               messages={messages}

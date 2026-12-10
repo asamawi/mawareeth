@@ -67,8 +67,11 @@ function check(layout: TreeLayout, count: number) {
 
 test("the lines are the table of the design notes", () => {
   assert.deepEqual(generationLines(), [
-    { line: 1, relationships: ["grandfather", "paternal_grandmother", "maternal_grandmother"] },
-    { line: 2, relationships: ["father", "mother", "uncle", "paternal_uncle"] },
+    { line: 1, relationships: ["grandfather", "paternal_grandmother", "maternal_grandmother", "maternal_grandfather"] },
+    {
+      line: 2,
+      relationships: ["father", "mother", "uncle", "paternal_uncle", "paternal_aunt", "maternal_uncle", "maternal_aunt"],
+    },
     {
       line: 3,
       relationships: [
@@ -85,7 +88,8 @@ test("the lines are the table of the design notes", () => {
       ],
     },
     { line: 4, relationships: ["son", "daughter", "son_of_brother", "son_of_paternal_brother"] },
-    { line: 5, relationships: ["son_of_son", "daughter_of_son"] },
+    { line: 5, relationships: ["son_of_son", "daughter_of_son", "son_of_daughter", "daughter_of_daughter"] },
+    { line: 6, relationships: ["son_of_son_of_son", "daughter_of_son_of_son"] },
   ]);
 });
 
@@ -95,7 +99,7 @@ test("every relationship id has exactly one line", () => {
   }
   const listed = generationLines().flatMap((line) => line.relationships);
   assert.deepEqual([...listed].sort(), [...RELATIONSHIP_IDS].sort());
-  for (const id of RELATIONSHIP_IDS) assert.ok(lineOf(id) >= 1 && lineOf(id) <= 5, id);
+  for (const id of RELATIONSHIP_IDS) assert.ok(lineOf(id) >= 1 && lineOf(id) <= 6, id);
 });
 
 for (const width of WIDTHS) {

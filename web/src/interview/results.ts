@@ -1,4 +1,4 @@
-import type { Case, Preview, PreviewResult } from "../api/case.ts";
+import type { Case, CountryFact, CountryUpdate, Preview, PreviewResult } from "../api/case.ts";
 import { previewReady, previewRows, type PreviewRow, type PreviewRows } from "./preview.ts";
 import { evidenceNotes, type ProofText } from "./table.ts";
 
@@ -19,7 +19,7 @@ export type ResultsState =
   /** The case is complete and its preview is still on its way. */
   | { kind: "loading" }
   /** `refusals` holds each distinct presented refusal text, served by the API; the catalog sentence for `reason` is the fallback when there is none. */
-  | { kind: "unavailable"; reason: string; refusals?: string[] }
+  | { kind: "unavailable"; reason: string; refusals?: string[]; update?: CountryUpdate; facts?: CountryFact[] }
   /** No school is chosen and the schools differ: the visitor must choose before the results. */
   | { kind: "choose_school"; preview: ChoosePreview }
   | { kind: "error"; error: ResultsError }
@@ -38,7 +38,13 @@ export function resultsState(kase: Case | null, outcome: PreviewResult | null): 
   if (preview.status === "available") return { kind: "available", preview };
   if (preview.status === "unavailable") {
     const refusals = [...new Set((preview.presented?.refusals ?? []).map((refusal) => refusal.text))];
-    return refusals.length > 0 ? { kind: "unavailable", reason: preview.reason, refusals } : { kind: "unavailable", reason: preview.reason };
+    return {
+      kind: "unavailable",
+      reason: preview.reason,
+      ...(refusals.length > 0 ? { refusals } : {}),
+      ...(preview.country_update ? { update: preview.country_update } : {}),
+      ...(preview.country_facts ? { facts: preview.country_facts } : {}),
+    };
   }
   if (preview.status === "choose_school") return { kind: "choose_school", preview };
   // A "not ready" answer for a case this tab holds ready means the family changed.
@@ -65,7 +71,7 @@ export function isLayeredPreview(preview: AvailablePreview): boolean {
 /** Where a text comes from: the results dictionary, the interview's, or its refusal sentences by reason code. */
 export type TextRef =
   | { from: "results"; key: "emptyCase" | "incompleteCase" | "loadFailed" | "loading" }
-  | { from: "interview"; key: "previewUnavailable" | "previewThrottled" | "previewGone" | "previewExpired" | "previewFailed" }
+  | { from: "interview"; key: "previewUnavailable" | "previewThrottled" | "previewGone" | "previewExpired" | "previewFailed" | "countryLawGone" | "countryLawUncited" }
   | { from: "reason"; key: string }
   | { from: "text"; text: string };
 
@@ -86,6 +92,13 @@ export function presentationOf(
     case "loading":
       return { texts: [{ from: "results", key: "loading" }], alert: false, retry: false };
     case "unavailable":
+      // A pinned Country version the server no longer resolves has no refusal text of its own.
+      if (state.reason === "preset_unavailable") {
+        return { texts: [{ from: "interview", key: "previewUnavailable" }, { from: "interview", key: "countryLawGone" }], alert: false, retry: false };
+      }
+      if (state.reason === "citation_missing") {
+        return { texts: [{ from: "interview", key: "previewUnavailable" }, { from: "interview", key: "countryLawUncited" }], alert: false, retry: false };
+      }
       return {
         texts: [
           { from: "interview", key: "previewUnavailable" },
@@ -108,4 +121,20 @@ export function presentationOf(
       };
     }
   }
+}
+
+/**
+ * What a recipient reads when the shared or received preview is a refusal: the served refusal texts, else the
+ * catalog sentence for the reason. Never numbers and never a control. Null when the preview is not a refusal.
+ */
+export function recipientRefusalLines(
+  preview: Preview,
+  interview: { previewUnavailable: string; countryLawGone: string; countryLawUncited: string; previewReasons: Record<string, string> },
+): string[] | null {
+  if (preview.status !== "unavailable") return null;
+  if (preview.reason === "preset_unavailable") return [interview.countryLawGone];
+  if (preview.reason === "citation_missing") return [interview.previewUnavailable, interview.countryLawUncited];
+  const served = [...new Set((preview.presented?.refusals ?? []).map((refusal) => refusal.text))];
+  const lines = served.length > 0 ? served : interview.previewReasons[preview.reason] ? [interview.previewReasons[preview.reason]] : [];
+  return lines.length > 0 ? [interview.previewUnavailable, ...lines] : null;
 }

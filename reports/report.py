@@ -62,7 +62,8 @@ def build_context(case, body):
     layered = len(presented['evidence']) > 1
     evidence = [{'order': entry['order'] if layered else None,
                  'deceased': name(entry['deceased']) if entry['deceased'] else '',
-                 'heirs': [{'name': name(heir['person'], entry['order']), 'labels': {kind: _label(heir, kind) for kind in LABEL_KINDS}}
+                 'heirs': [{'name': name(heir['person'], entry['order']), 'labels': {kind: _label(heir, kind) for kind in LABEL_KINDS},
+                           'sources': heir['sources'] or []}
                            for heir in entry['heirs']],
                  'school_rules': [rule['text'] for rule in entry['school_rules']]}
                 for entry in presented['evidence']]
@@ -87,13 +88,33 @@ def build_context(case, body):
     chosen_agrees = basis.get('kind') == 'school' and line is not None and line['code'] == 'same_in_all_schools'
     school = i18n.term(f"school.{basis['school']}", locale) if chosen_agrees else line['text']
     agreement = line['text'] if chosen_agrees else None
+    # A Country answer names its law in the header: the line (preset and version date), a Beta badge and its note.
+    country = None
+    if basis.get('kind') == 'country':
+        beta = next((n['text'] for n in presented['notices'] if n['code'] == 'country_beta'), None)
+        country = {'line': line['text'], 'beta': beta, 'beta_label': i18n.term('basis.beta', locale) if beta else None}
+        # The pin is stamped raw (id and ISO date); a newer current version is said for information only.
+        update = body.get('country_update')
+        pinned = case['country']
+        country['stamp'] = i18n.term('basis.country_stamp', locale).format(
+            preset_id=pinned['preset_id'], preset_version=pinned['preset_version'])
+        newer = (update or {}).get('newer')
+        if newer:
+            # The date is bidi-isolated like every other value in the header, so an ISO or Latin-digit date keeps
+            # its order inside an Arabic sentence.
+            before, _placeholder, after = i18n.term('basis.country_newer', locale).partition('{date}')
+            label = newer['version_label']
+            rtl = any('؀' <= char <= 'ۿ' for char in label)
+            country['newer'] = {'before': before, 'date': label, 'after': after, 'dir': 'rtl' if rtl else 'ltr'}
+        else:
+            country['newer'] = None
     disclaimer = next((n['text'] for n in presented['notices'] if n['code'] == 'disclaimer'), None) \
         or i18n.term('notice.disclaimer', locale)
     supplied_facts = i18n.term('notice.supplied_facts' if estate is not None else 'notice.supplied_facts_no_amount', locale)
     font_family = mark_safe(', '.join([f'"{family}"' for family in config['pdf_font_stack']] + ['sans-serif']))
     return {'locale': locale, 'direction': config['direction'], 'font_family': font_family,
             'generated': format_datetime(timezone.now(), locale),
-            'school': school, 'agreement': agreement,
+            'school': school, 'agreement': agreement, 'country': country,
             'deceased': _('Male') if case['deceased']['gender'] == 'male' else _('Female'),
             'estate': estate, 'with_amount': estate is not None,
             'disclaimer': disclaimer, 'supplied_facts': supplied_facts,

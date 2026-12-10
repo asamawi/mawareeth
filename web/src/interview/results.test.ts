@@ -133,6 +133,10 @@ test("every state without numbers has a presentation, and only failed and replac
     "interview:previewUnavailable",
     "reason:malikiyya_disputed",
   ]);
+  assert.deepEqual(texts({ kind: "unavailable", reason: "citation_missing" }), [
+    "interview:previewUnavailable",
+    "interview:countryLawUncited",
+  ]);
   const errors = { failed: "previewFailed", replaced: "previewGone", throttled: "previewThrottled", gone: "previewExpired" };
   for (const [error, key] of Object.entries(errors)) {
     const presentation = presentationOf({ kind: "error", error: error as keyof typeof errors });

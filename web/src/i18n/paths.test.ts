@@ -8,6 +8,11 @@ test("switching language keeps the page", () => {
   assert.equal(pathForLocale("/ar/interview", "fr"), "/fr/interview/");
 });
 
+test("switching language keeps the query and fragment", () => {
+  assert.equal(pathForLocale("/en/received/", "ar", "#42"), "/ar/received/#42");
+  assert.equal(pathForLocale("/en/shared", "fr", "?a=1#tok"), "/fr/shared/?a=1#tok");
+});
+
 test("the locale root stays the locale root", () => {
   assert.equal(pathForLocale("/en/", "fr"), "/fr/");
   assert.equal(pathForLocale("/en", "ar"), "/ar/");

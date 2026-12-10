@@ -15,24 +15,12 @@
       "follow_up": "story-12.3",
       "review": {
         "ar": {
-          "owner": "owner-reviewed",
-          "native": "native-reviewed",
-          "native_by": "Ahmad Samawi",
-          "native_on": "2026-11-30",
-          "native_sha": "3c9496c05fd511f7c9f274bfac319aaed248157ead1ddc993cdb61f869aa00a5",
-          "by": "owner",
-          "on": "2026-11-30",
-          "sha": "3c9496c05fd511f7c9f274bfac319aaed248157ead1ddc993cdb61f869aa00a5"
+          "owner": "pending",
+          "native": "pending"
         },
         "fr": {
-          "owner": "owner-reviewed",
-          "native": "native-reviewed",
-          "native_by": "Ahmad Samawi",
-          "native_on": "2026-11-30",
-          "native_sha": "dc53c0509433fb68f6bf4d940586728c994c434375a00370d06381e6fb6782ed",
-          "by": "owner",
-          "on": "2026-11-30",
-          "sha": "dc53c0509433fb68f6bf4d940586728c994c434375a00370d06381e6fb6782ed"
+          "owner": "pending",
+          "native": "pending"
         }
       }
     },
@@ -54,14 +42,8 @@
           "native": "pending"
         },
         "fr": {
-          "owner": "owner-reviewed",
-          "native": "native-reviewed",
-          "native_by": "Ahmad Samawi",
-          "native_on": "2026-11-30",
-          "native_sha": "8eaa7d3744017ef5f2ea852461a340130277805512b26c9eadec566bcdcb1a52",
-          "by": "owner",
-          "on": "2026-11-30",
-          "sha": "8eaa7d3744017ef5f2ea852461a340130277805512b26c9eadec566bcdcb1a52"
+          "owner": "pending",
+          "native": "pending"
         }
       }
     },
@@ -441,6 +423,29 @@
       "topics": [
         "refusal",
         "preview"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:interview.countryFacts",
+      "consumer": "The Country fact questions (sect, pregnancy, killing, religion, death order) on Share preview and Full results",
+      "backlog": [
+        "deferred-work.md: Story 14.7 — Native and fiqh review of the Country fact questions and refusal sentences"
+      ],
+      "topics": [
+        "refusal",
+        "beta-law",
+        "fiqh"
       ],
       "follow_up": "story-12.3",
       "review": {
@@ -1358,6 +1363,135 @@
         },
         "fr": {
           "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "catalog:notice.country_beta",
+      "consumer": "Beta notice beside a Country result in Share preview and Full results",
+      "backlog": [
+        "deferred-work.md: Story 14.4 — Native and fiqh review of the Country law link, list, line and Beta notice text",
+        "EXPERIENCE.md Voice and Tone: Beta (law)"
+      ],
+      "topics": [
+        "beta-law",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "catalog:citation",
+      "consumer": "Statute and default-School sources under each heir in the Full results proof and the draft PDF",
+      "backlog": [
+        "deferred-work.md: Story 14.5 — Native and fiqh review of the Country citation, statute and Beta badge text"
+      ],
+      "topics": [
+        "beta-law",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "catalog:statute",
+      "consumer": "Statute names cited as sources in the Full results proof and the draft PDF",
+      "backlog": [
+        "deferred-work.md: Story 14.5 — Native and fiqh review of the Country citation, statute and Beta badge text"
+      ],
+      "topics": [
+        "beta-law",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "catalog:basis.beta",
+      "consumer": "Beta badge in the draft PDF header of a Country result",
+      "backlog": [
+        "deferred-work.md: Story 14.5 — Native and fiqh review of the Country citation, statute and Beta badge text"
+      ],
+      "topics": [
+        "beta-law",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "catalog:basis.country_stamp",
+      "consumer": "Version stamp line in the draft PDF header of a Country result",
+      "backlog": [
+        "deferred-work.md: Story 14.6 — Native review of the pinned-version PDF lines and the recalculation copy"
+      ],
+      "topics": [
+        "beta-law"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "catalog:basis.country_newer",
+      "consumer": "Newer-version line in the draft PDF header of a Country result",
+      "backlog": [
+        "deferred-work.md: Story 14.6 — Native review of the pinned-version PDF lines and the recalculation copy"
+      ],
+      "topics": [
+        "beta-law"
+      ],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
           "native": "pending"
         }
       }
@@ -2791,6 +2925,150 @@
       "consumer": "My cases sorting and renaming",
       "backlog": [
         "deferred-work.md: Story 9.12 — Native review needed for the new My cases strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:cases.delete",
+      "consumer": "My cases delete",
+      "backlog": [
+        "deferred-work.md: Delete a saved case — Native review needed for the new My cases delete strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:cases.deleteTitle",
+      "consumer": "My cases delete",
+      "backlog": [
+        "deferred-work.md: Delete a saved case — Native review needed for the new My cases delete strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:cases.deleteBody",
+      "consumer": "My cases delete",
+      "backlog": [
+        "deferred-work.md: Delete a saved case — Native review needed for the new My cases delete strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:cases.deleteConfirm",
+      "consumer": "My cases delete",
+      "backlog": [
+        "deferred-work.md: Delete a saved case — Native review needed for the new My cases delete strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:cases.deleteCancel",
+      "consumer": "My cases delete",
+      "backlog": [
+        "deferred-work.md: Delete a saved case — Native review needed for the new My cases delete strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:cases.deleting",
+      "consumer": "My cases delete",
+      "backlog": [
+        "deferred-work.md: Delete a saved case — Native review needed for the new My cases delete strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:cases.deleted",
+      "consumer": "My cases delete",
+      "backlog": [
+        "deferred-work.md: Delete a saved case — Native review needed for the new My cases delete strings"
+      ],
+      "topics": [],
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "messages:cases.deleteFailed",
+      "consumer": "My cases delete",
+      "backlog": [
+        "deferred-work.md: Delete a saved case — Native review needed for the new My cases delete strings"
       ],
       "topics": [],
       "review": {

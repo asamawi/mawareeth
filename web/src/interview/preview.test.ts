@@ -76,7 +76,7 @@ test("every available fixture is the slim body: its PresentedResult and the Basi
   for (const fixture of available) {
     const preview = parsePreview(fixture.response) as Extract<Preview, { status: "available" }>;
     assert.ok(preview, fixture.title);
-    assert.equal(preview.presented.version, 5, fixture.title);
+    assert.equal(preview.presented.version, 6, fixture.title);
     const keys = Object.keys(preview).sort();
     assert.deepEqual(keys, preview.madhab === null ? ["agreement", "basis", "madhab", "presented", "status"] : ["basis", "madhab", "presented", "status"], fixture.title);
   }
@@ -86,7 +86,9 @@ test("every available fixture is the slim body: its PresentedResult and the Basi
 test("the fixtures cover every refusal reason and each kind of answer", () => {
   assert.deepEqual([...PREVIEW_REASONS], contract.previewReasons);
   const seen = new Set(fixtures.map((fixture) => (fixture.response as Preview & { reason?: string }).reason).filter(Boolean));
-  assert.deepEqual([...seen].sort(), [...PREVIEW_REASONS].sort());
+  // The Country reasons (Story 14.7) come only from a pinned Country, which the School fixtures never are.
+  const country = ["facts_required", "sect_shia_unsupported", "sect_other_religion", "sect_unknown", "pregnancy_unsupported", "killing_unsupported", "mixed_religion_unsupported", "unknown_death_order_unsupported", "no_heirs_unsupported"];
+  assert.deepEqual([...seen].sort(), PREVIEW_REASONS.filter((reason) => !country.includes(reason)).sort());
   const statuses = new Set(fixtures.map((fixture) => (fixture.response as Preview).status));
   assert.deepEqual([...statuses].sort(), ["available", "choose_school", "not_ready", "unavailable"]);
 });

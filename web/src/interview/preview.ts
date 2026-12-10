@@ -1,4 +1,4 @@
-import type { Case, Preview, PreviewBasis, PreviewResult } from "../api/case.ts";
+import { countryPin, type Case, type Preview, type PreviewBasis, type PreviewResult } from "../api/case.ts";
 
 /**
  * What a preview was made for: the case, the school, the deceased's gender and estate, and each
@@ -7,8 +7,10 @@ import type { Case, Preview, PreviewBasis, PreviewResult } from "../api/case.ts"
  * the current one.
  */
 export function previewKey(kase: Case): string {
+  const country = countryPin(kase);
   return keyOf(kase.id, {
     madhab: kase.madhab,
+    ...(country ? { country } : {}),
     gender: kase.deceased?.gender ?? null,
     estate: kase.deceased?.estate ?? null,
     heirs: kase.heirs,
@@ -26,6 +28,8 @@ function keyOf(
   caseId: string,
   basis: {
     madhab: string | null;
+    /** Present only under a Country Basis, so a case without one keeps exactly the key it always had. */
+    country?: { preset_id: string; preset_version: string };
     gender: string | null;
     estate: string | null;
     heirs: readonly { id: string; relationship: string }[];
@@ -43,6 +47,7 @@ function keyOf(
     basis.estate,
     basis.heirs.map((heir) => [heir.id, heir.relationship]),
   ];
+  if (basis.country) key.push({ country: [basis.country.preset_id, basis.country.preset_version] });
   // A case without deaths keeps exactly the key it always had.
   if (basis.deaths && basis.deaths.length > 0) {
     key.push(

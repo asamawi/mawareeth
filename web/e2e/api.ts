@@ -46,6 +46,7 @@ export type Stubs = {
   putHeir?: Answer;
   deleteHeir?: Answer;
   getPreview?: Answer;
+  getPresets?: Answer;
   getSavedCases?: Answer;
   getReceived?: Answer;
   postOpen?: Answer;
@@ -55,6 +56,7 @@ export type Stubs = {
   getNameSuggestion?: Answer;
   getInvites?: Answer;
   postRename?: Answer;
+  deleteSaved?: Answer;
   postShareView?: Answer;
   postShareCreate?: Answer;
   getShares?: Answer;
@@ -97,11 +99,13 @@ export class Api {
   writes: string[] = [];
   heirDeletes: URL[] = [];
   previewGets = 0;
+  presetsGets = 0;
   openPosts: { url: string; body: string }[] = [];
   savedPosts: { body: string; csrf: string | undefined }[] = [];
   createPosts: { body: string; csrf: string | undefined }[] = [];
   autosavePosts: { body: string; csrf: string | undefined }[] = [];
   renamePosts: { url: string; body: string; csrf: string | undefined }[] = [];
+  deleteSaves: { url: string; csrf: string | undefined }[] = [];
   shareViewPosts: string[] = [];
   inviteAcceptPosts: string[] = [];
   ticketPosts: { body: string; csrf: string | undefined }[] = [];
@@ -167,6 +171,10 @@ export class Api {
         this.previewGets += 1;
         return this.answer(route, this.stubs.getPreview, "get preview");
       }
+      if (pathname === "/api/v1/presets/" && method === "GET") {
+        this.presetsGets += 1;
+        return this.answer(route, this.stubs.getPresets, "get presets");
+      }
       if (pathname === "/api/v1/saved-cases/" && method === "GET") {
         return this.answer(route, this.stubs.getSavedCases, "get saved cases");
       }
@@ -185,6 +193,10 @@ export class Api {
       if (/^\/api\/v1\/saved-cases\/\d+\/rename\/$/.test(pathname) && method === "POST") {
         this.renamePosts.push({ url: pathname, body: request.postData() ?? "", csrf: request.headers()["x-csrftoken"] });
         return this.answer(route, this.stubs.postRename, "post rename");
+      }
+      if (/^\/api\/v1\/saved-cases\/\d+\/$/.test(pathname) && method === "DELETE") {
+        this.deleteSaves.push({ url: pathname, csrf: request.headers()["x-csrftoken"] });
+        return this.answer(route, this.stubs.deleteSaved, "delete saved case");
       }
       if (pathname === "/api/v1/saved-cases/name-suggestion/" && method === "GET") {
         return this.answer(route, this.stubs.getNameSuggestion, "get name suggestion");

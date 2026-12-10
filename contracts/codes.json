@@ -22,7 +22,15 @@
     "uncle",
     "paternal_uncle",
     "son_of_uncle",
-    "son_of_paternal_uncle"
+    "son_of_paternal_uncle",
+    "maternal_grandfather",
+    "son_of_daughter",
+    "daughter_of_daughter",
+    "son_of_son_of_son",
+    "daughter_of_son_of_son",
+    "paternal_aunt",
+    "maternal_uncle",
+    "maternal_aunt"
   ],
   "genders": [
     "male",
@@ -55,7 +63,17 @@
     "school_not_supported",
     "malikiyya_disputed",
     "manasikhat_unsupported",
-    "invalid_family"
+    "invalid_family",
+    "distant_kin_unsupported",
+    "facts_required",
+    "sect_shia_unsupported",
+    "sect_other_religion",
+    "sect_unknown",
+    "pregnancy_unsupported",
+    "killing_unsupported",
+    "mixed_religion_unsupported",
+    "unknown_death_order_unsupported",
+    "no_heirs_unsupported"
   ],
   "allocation_kinds": [
     "fixed",
@@ -71,7 +89,8 @@
     "blocked",
     "grandfather_best_option",
     "mushtaraka",
-    "akdariyya"
+    "akdariyya",
+    "distant_kin"
   ],
   "proof_conditions": [
     "male_descendant",
@@ -94,7 +113,12 @@
     "single",
     "several",
     "estate_exhausted",
-    "excluded_by_full_siblings"
+    "excluded_by_full_siblings",
+    "with_daughter_of_son",
+    "with_son_of_son_of_son",
+    "in_place_of_daughter",
+    "in_place_of_father",
+    "in_place_of_mother"
   ],
   "blocked_by": [
     "male_descendant",
@@ -112,7 +136,10 @@
     "son_of_paternal_brother",
     "uncle",
     "paternal_uncle",
-    "son_of_uncle"
+    "son_of_uncle",
+    "son_of_son",
+    "heirs",
+    "nearer_distant_kin"
   ],
   "proof_options": [
     "muqasama",
@@ -157,5 +184,28 @@
     "person",
     "code",
     "citation"
+  ],
+  "citation_keys": [
+    "grandfather_with_siblings",
+    "mushtaraka",
+    "father_blocks_his_mother",
+    "malikiyya_disputed",
+    "radd_position",
+    "akdariyya",
+    "spouse_radd",
+    "distant_kin"
+  ],
+  "fact_questions": [
+    "sect",
+    "pregnancy",
+    "killing",
+    "mixed_religion",
+    "unknown_death_order"
+  ],
+  "sect_answers": [
+    "sunni",
+    "shia",
+    "other_religion",
+    "unknown"
   ]
 }

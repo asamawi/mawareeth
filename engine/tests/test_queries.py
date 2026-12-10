@@ -217,7 +217,7 @@ class QueryTests(unittest.TestCase):
         self.assertEqual(names('h0'), [])
         mother = q.placement_options(family(['mother']), H, deceased_gender='male')['h0']
         self.assertEqual([(p.relationship, p.link, p.blocked) for p in mother], [
-            ('maternal_grandmother', 'parent', True), ('brother', 'child', False), ('sister', 'child', False),
+            ('maternal_grandmother', 'parent', True), ('maternal_grandfather', 'parent', True), ('brother', 'child', False), ('sister', 'child', False),
             ('maternal_brother', 'child', False), ('maternal_sister', 'child', False)])
         # every candidate comes from the table and the table covers only known relationships
         for entries in ANCHORS.values():

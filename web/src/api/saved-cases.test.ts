@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 import { readFileSync } from "node:fs";
-import { autosaveCase, renameSavedCase, saveCase, createSavedCase, cutGraphemes, listSavedCases, openSavedCase, suggestedName, graphemeCount, OPEN_AUTH, OPEN_CONFLICT, SAVE_CONFLICT, SCHOOL_REQUIRED, NAME_TOO_LONG, NAME_INVALID } from "./saved-cases.ts";
+import { autosaveCase, deleteSavedCase, renameSavedCase, saveCase, createSavedCase, cutGraphemes, listSavedCases, openSavedCase, suggestedName, graphemeCount, OPEN_AUTH, OPEN_CONFLICT, SAVE_CONFLICT, SCHOOL_REQUIRED, NAME_TOO_LONG, NAME_INVALID } from "./saved-cases.ts";
 const original = globalThis.fetch;
 afterEach(() => { globalThis.fetch = original; });
 const signal = () => new AbortController().signal;
@@ -91,6 +91,19 @@ test("list handles own summaries, empty, malformed and forbidden responses", asy
   for (const cases of [[], [row], [old]]) {
     globalThis.fetch = async () => Response.json({ cases });
     assert.deepEqual(await listSavedCases(signal()), cases);
+  }
+  let sentLanguage: string | null = null;
+  globalThis.fetch = async (_input, init) => { sentLanguage = new Headers(init?.headers).get("Accept-Language"); return Response.json({ cases: [] }); };
+  await listSavedCases(signal(), "fr");
+  assert.equal(sentLanguage, "fr");
+  const pinned = { ...row, madhab: null, country: { preset_id: "zz", preset_version: "2026-01-01", version_label: "January 1, 2026" } };
+  for (const cases of [[pinned], [{ ...row, country: null }]]) {
+    globalThis.fetch = async () => Response.json({ cases });
+    assert.deepEqual(await listSavedCases(signal()), cases);
+  }
+  for (const country of [{ preset_id: "zz" }, { ...pinned.country, extra: "x" }, { ...pinned.country, version_label: 3 }, "zz"]) {
+    globalThis.fetch = async () => Response.json({ cases: [{ ...pinned, country }] });
+    await assert.rejects(listSavedCases(signal()));
   }
   globalThis.fetch = async () => Response.json({ cases: [{}] });
   await assert.rejects(listSavedCases(signal()));
@@ -272,4 +285,31 @@ test("autosave makes one attempt and a network failure or timeout is failed", as
 test("save answers null for the incomplete-case 400 envelope, as before the code was added", async () => {
   globalThis.fetch = async () => Response.json({ detail: "Complete the case before saving.", code: "case_incomplete" }, { status: 400 });
   assert.equal(await saveCase(signal(), "live", options), null);
+});
+test("delete sends DELETE with the CSRF token and treats 204 and 404 as deleted", async () => {
+  for (const status of [204, 404]) {
+    globalThis.fetch = async (url, init) => {
+      assert.equal(url, "/api/v1/saved-cases/7/");
+      assert.equal(init?.method, "DELETE");
+      assert.equal((init?.headers as Record<string, string>)["X-CSRFToken"], "token");
+      return new Response(null, { status });
+    };
+    assert.equal(await deleteSavedCase(signal(), 7, options), "deleted");
+  }
+});
+test("delete failures and bad ids give null without retrying", async () => {
+  for (const status of [400, 401, 403, 429, 500, 503]) {
+    let calls = 0;
+    globalThis.fetch = async () => { calls++; return new Response("", { status }); };
+    assert.equal(await deleteSavedCase(signal(), 7, options), null);
+    assert.equal(calls, 1);
+  }
+  globalThis.fetch = async () => { throw new Error("offline"); };
+  assert.equal(await deleteSavedCase(signal(), 7, options), null);
+  assert.equal(await deleteSavedCase(signal(), 0, options), null);
+});
+
+test("autosave maps a pin_changed refusal to its own result", async () => {
+  globalThis.fetch = async () => Response.json({ code: "pin_changed" }, { status: 409 });
+  assert.deepEqual(await autosaveCase(signal(), "live", 8, options), { kind: "pinChanged" });
 });

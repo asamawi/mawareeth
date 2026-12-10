@@ -1,0 +1,31 @@
+# Saudi Arabia, Personal Status Law (Royal Decree M/73), effective 2022-06-18 (owner decision, 2026-12-08).
+# Source: research [8]. Article numbers follow the Qadha edition (ordinal numbering). The official text at
+# laws.boe.gov.sa was not reached. Every `checked_on` below is 2026-11-16, the access date of that research.
+# It records the research check, not an owner check.
+# No `gap_provision`: art. 251 refers gaps to the Sharia opinion most consistent with this law's preferences
+# and does not name a School. The default School (Hanbali) is the owner's decision.
+schema_version = 1
+id = "sa"
+version = "2022-06-18"
+default_school = "hanbali"
+default_currency = "SAR"
+
+[settings]
+
+[rules]
+grandfather_with_siblings = "blocks"
+akdariyya = false
+mushtaraka = false
+spouse_radd = "last"
+distant_kin = "tanzil_equal"
+radd_position = "radd"
+
+[citations]
+grandfather_with_siblings = { statute_id = "sa_psl_m73", article = "212", checked_on = "2026-11-16" }
+akdariyya = { statute_id = "sa_psl_m73", article = "212", checked_on = "2026-11-16" }
+mushtaraka = { statute_id = "sa_psl_m73", article = "227", checked_on = "2026-11-16" }
+radd_position = { statute_id = "sa_psl_m73", article = "231", checked_on = "2026-11-16" }
+spouse_radd = { statute_id = "sa_psl_m73", article = "231", checked_on = "2026-11-16" }
+distant_kin = { statute_id = "sa_psl_m73", article = "235", checked_on = "2026-11-16" }
+father_blocks_his_mother = { gap_school = "hanbali" }
+malikiyya_disputed = { gap_school = "hanbali" }

@@ -17,10 +17,12 @@ export function authLinks(authenticated: boolean, locale: Locale, pathname: stri
   ];
 }
 
-export function pathForLocale(pathname: string, target: Locale): string {
+/** The same page in another language. `suffix` is the current `search + hash`: shared, received,
+ * invite and deletion pages carry their key in the fragment, so dropping it breaks the page. */
+export function pathForLocale(pathname: string, target: Locale, suffix = ""): string {
   const [, , ...rest] = pathname.split("/");
   const tail = rest.filter(Boolean).join("/");
-  return tail ? `/${target}/${tail}/` : `/${target}/`;
+  return `${tail ? `/${target}/${tail}/` : `/${target}/`}${suffix}`;
 }
 
 export function signupHref(locale: string, pathname: string): string {

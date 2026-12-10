@@ -17,8 +17,10 @@ Every `proof.*` term. Review states live in `i18n/terms/*.json` and the review U
 | `proof.blocked_by.descendant` | Blocked by a descendant | محجوب بفرع وارث | Exclu par un descendant |
 | `proof.blocked_by.father` | Blocked by the father | محجوب بالأب | Exclu par le père |
 | `proof.blocked_by.grandfather` | Blocked by the grandfather | محجوب بالجدّ | Exclu par le grand-père |
+| `proof.blocked_by.heirs` | Blocked by an ordinary heir | محجوب بوجود وارث من أصحاب الفروض أو العصبات | Exclu par un héritier ordinaire |
 | `proof.blocked_by.male_descendant` | Blocked by a male descendant | محجوب بفرع وارث ذكر | Exclu par un descendant masculin |
 | `proof.blocked_by.mother` | Blocked by the mother | محجوب بالأم | Exclu par la mère |
+| `proof.blocked_by.nearer_distant_kin` | Blocked by a nearer distant relative of the same class | محجوب بقريب أقرب منه من ذوي الأرحام في الصنف نفسه | Exclu par un parent éloigné plus proche de la même classe |
 | `proof.blocked_by.paternal_brother` | Blocked by a paternal brother | محجوب بالأخ لأب | Exclu par un frère consanguin |
 | `proof.blocked_by.paternal_sister` | Blocked by a paternal sister | محجوب بالأخت لأب | Exclu par une sœur consanguine |
 | `proof.blocked_by.paternal_uncle` | Blocked by a paternal uncle | محجوب بالعم لأب | Exclu par un oncle paternel consanguin |
@@ -26,12 +28,16 @@ Every `proof.*` term. Review states live in `i18n/terms/*.json` and the review U
 | `proof.blocked_by.son` | Blocked by a son | محجوب بالابن | Exclu par un fils |
 | `proof.blocked_by.son_of_brother` | Blocked by a son of a full brother | محجوب بابن الأخ الشقيق | Exclu par un fils de frère germain |
 | `proof.blocked_by.son_of_paternal_brother` | Blocked by a son of a paternal brother | محجوب بابن الأخ لأب | Exclu par un fils de frère consanguin |
+| `proof.blocked_by.son_of_son` | Blocked by a son of a son | محجوب بابن الابن | Exclu par un fils de fils |
 | `proof.blocked_by.son_of_uncle` | Blocked by a son of a full uncle | محجوب بابن العم الشقيق | Exclu par un fils d'oncle paternel germain |
 | `proof.blocked_by.uncle` | Blocked by a full uncle | محجوب بالعم الشقيق | Exclu par un oncle paternel germain |
 | `proof.condition.descendant` | There is a descendant | لوجود فرع وارث | Il y a un descendant |
 | `proof.condition.estate_exhausted` | The fixed shares use up the whole estate | استغرقت الفروض التركة كلها | Les parts fixes épuisent toute la succession |
 | `proof.condition.excluded_by_full_siblings` | The full siblings take all that is left | الإخوة الأشقاء يأخذون كل ما بقي | Les frères et sœurs germains reçoivent tout ce qui reste |
 | `proof.condition.female_descendant` | There is a female descendant and no male descendant | لوجود فرع وارث انثى وعدم وجود فرع وارث ذكر | Il y a une descendante et aucun descendant masculin |
+| `proof.condition.in_place_of_daughter` | In the place of the daughter they descend from | ينزل منزلة البنت التي يُدلي بها | À la place de la fille dont il descend |
+| `proof.condition.in_place_of_father` | In the place of the father | ينزل منزلة الأب | À la place du père |
+| `proof.condition.in_place_of_mother` | In the place of the mother | ينزل منزلة الأم | À la place de la mère |
 | `proof.condition.male_descendant` | There is a male descendant | لوجود فرع وارث ذكر | Il y a un descendant masculin |
 | `proof.condition.no_descendant` | There is no descendant | لعدم وجود فرع وارث | Il n'y a aucun descendant |
 | `proof.condition.no_descendant_or_siblings` | There is no descendant and fewer than two siblings | لعدم وجود فرع وارث و جمعٍ من الإخوة | Il n'y a ni descendant ni deux frères et sœurs |
@@ -42,6 +48,7 @@ Every `proof.*` term. Review states live in `i18n/terms/*.json` and the review U
 | `proof.condition.spouse_and_father` | A spouse and the father are present, so she takes a third of the remainder | لوجود أحد الزوجين والأب فتأخذ ثلث الباقي | Un conjoint et le père sont présents, donc elle reçoit le tiers du reste |
 | `proof.condition.with_brother` | Together with a full brother | مع الأخ الشقيق | Avec un frère germain |
 | `proof.condition.with_daughter` | Together with one daughter | مع بنت واحدة | Avec une seule fille |
+| `proof.condition.with_daughter_of_son` | Together with one son's daughter | مع بنت ابن واحدة | Avec une seule fille de fils |
 | `proof.condition.with_grandfather` | Together with the grandfather | مع الجدّ | Avec le grand-père |
 | `proof.condition.with_maternal_siblings` | Maternal brothers and sisters share one third | الإخوة والأخوات لأمّ يشتركون في الثلث | Les frères et sœurs utérins se partagent un tiers |
 | `proof.condition.with_paternal_brother` | Together with a paternal brother | مع الأخ لأب | Avec un frère consanguin |
@@ -49,12 +56,14 @@ Every `proof.*` term. Review states live in `i18n/terms/*.json` and the review U
 | `proof.condition.with_sister` | Together with one full sister | مع أخت شقيقة واحدة | Avec une seule sœur germaine |
 | `proof.condition.with_son` | Together with a son | مع الابن | Avec un fils |
 | `proof.condition.with_son_of_son` | Together with a son of a son | مع ابن الابن | Avec un fils de fils |
+| `proof.condition.with_son_of_son_of_son` | Together with a son's son's son | مع ابن ابن الابن | Avec un fils du fils du fils |
 | `proof.group.shared` | {count} heirs share the prescribed {fraction} together: {share} each before any adjustment | يشترك {count} من الورثة في الفرض {fraction}، فلكل واحد منهم {share} قبل أي تعديل | {count} héritiers se partagent la part prescrite de {fraction}, soit {share} chacun avant tout ajustement |
 | `proof.option.muqasama` | Sharing the estate with the siblings as one more brother | المقاسمة مع الإخوة كأخ واحد منهم | Partage de la succession avec les frères et sœurs comme un frère de plus |
 | `proof.option.sixth_of_estate` | A sixth of the whole estate | سدس التركة كلها | Un sixième de toute la succession |
 | `proof.option.third_of_remainder` | A third of what is left after the fixed shares | ثلث الباقي بعد الفروض | Le tiers de ce qui reste après les parts fixes |
 | `proof.rule.akdariyya` | The grandfather and the sister pool their shares and split them two to one | الجدّ والأخت يجمعان نصيبيهما ويقتسمان مجموعهما للذكر مثل حظ الأنثيين | Le grand-père et la sœur mettent leurs parts en commun et les partagent à raison de deux pour un |
 | `proof.rule.blocked` | Blocked from inheriting | محجوب من الميراث | Exclu de la succession |
+| `proof.rule.distant_kin` | Distant relative, who takes the place of the heir through whom they are related | من ذوي الأرحام، ينزل منزلة من يُدلي به | Parent éloigné, qui prend la place de l'héritier par lequel il se rattache |
 | `proof.rule.fixed` | Fixed share | فرض مقدّر | Part fixe |
 | `proof.rule.fixed_and_residuary` | Fixed share plus the remainder | فرض مقدّر مع الباقي بالتعصيب | Part fixe plus le reste |
 | `proof.rule.grandfather_best_option` | The grandfather takes the best of his options with the siblings | الجدّ يأخذ الأفضل له من أحواله مع الإخوة | Le grand-père prend la meilleure de ses options avec les frères et sœurs |
@@ -106,6 +115,14 @@ Every `proof.*` term. Review states live in `i18n/terms/*.json` and the review U
 | `paternal_uncle` | Paternal uncle (father's half-brother) | عم لأب | Oncle paternel consanguin | none | none | none | none |
 | `son_of_uncle` | Son of father's full brother | ابن العم الشقيق | Fils de l'oncle germain | none | none | none | none |
 | `son_of_paternal_uncle` | Son of father's half-brother | ابن العم لأب | Fils de l'oncle consanguin | none | none | none | none |
+| `maternal_grandfather` | Maternal grandfather (mother's father) | جد لأم | Grand-père maternel | none | none | none | none |
+| `son_of_daughter` | Daughter's son | ابن البنت | Fils de la fille | none | none | none | none |
+| `daughter_of_daughter` | Daughter's daughter | بنت البنت | Fille de la fille | none | none | none | none |
+| `son_of_son_of_son` | Son's son's son | ابن ابن الابن | Fils du fils du fils | none | none | none | none |
+| `daughter_of_son_of_son` | Son's son's daughter | بنت ابن الابن | Fille du fils du fils | none | none | none | none |
+| `paternal_aunt` | Paternal aunt (father's full sister) | عمة (أخت الأب الشقيقة) | Tante paternelle (sœur germaine du père) | none | none | none | none |
+| `maternal_uncle` | Maternal uncle (mother's full brother) | خال (أخو الأم الشقيق) | Oncle maternel (frère germain de la mère) | none | none | none | none |
+| `maternal_aunt` | Maternal aunt (mother's full sister) | خالة (أخت الأم الشقيقة) | Tante maternelle (sœur germaine de la mère) | none | none | none | none |
 
 ## Grandmother positions
 
@@ -124,27 +141,43 @@ Every `refusal.*` term. The two refusals Story 12.3 rewrote show the English tex
 
 | Key | English at ab2e18a1 | English | Arabic | French |
 | --- | --- | --- | --- | --- |
+| `refusal.distant_kin_unsupported` | unchanged | This family includes distant relatives (dhawu al-arham) who would inherit, and this basis has no rule for them, so no shares are shown. Check the details and seek a qualified inheritance review. | في هذه الأسرة أقارب من ذوي الأرحام كانوا سيرثون، وليس لهذا الأساس حكم فيهم، فلا تُعرض أنصبة. راجع البيانات واطلب مراجعة من مختص في المواريث. | Cette famille compte des parents éloignés (dhawou al-arham) qui hériteraient, et cette base ne prévoit aucune règle pour eux ; aucune part n'est donc affichée. Vérifiez les informations et demandez un avis qualifié en matière de succession. |
+| `refusal.facts_required` | unchanged | This country's law needs a few answers about this family before shares can be shown. | يحتاج قانون هذا البلد إلى بضع إجابات عن هذه الأسرة قبل أن تُعرض الأنصبة. | La loi de ce pays a besoin de quelques réponses sur cette famille avant que les parts puissent être affichées. |
 | `refusal.invalid_family` | This family is not possible (for example two fathers, or a husband for a male deceased), so no shares are shown. Please check the heirs. | These relatives cannot all be present together (for example two fathers, or a husband for a male deceased), so no shares are shown. Changing or removing the relative that does not fit will show the shares. | لا يمكن أن يجتمع هؤلاء الأقارب معًا (مثل أكثر من أب واحد، أو زوج لمتوفى ذكر)، فلا تُعرض أنصبة. عند تعديل القريب غير المناسب أو حذفه تظهر الأنصبة. | Ces proches ne peuvent pas être tous présents ensemble (par exemple deux pères, ou un mari pour un défunt de sexe masculin) ; aucune part n'est donc affichée. Modifiez ou retirez le proche qui ne convient pas pour voir les parts. |
+| `refusal.killing_unsupported` | unchanged | A killing by an heir can change who inherits, and Mawareeth does not support that yet, so no shares are shown. | قد يغيّر القتل من يرث، ولا تدعم «مواريث» ذلك بعد، فلا تُعرض أنصبة. | Un meurtre commis par un héritier peut changer qui hérite, et Mawareeth ne le prend pas encore en charge ; aucune part n'est donc affichée. |
 | `refusal.malikiyya_disputed` | Scholars of the Maliki school disagree about this family (the Malikiyya case), so no shares are shown. | For this exact family (a husband, a mother or grandmother, a grandfather, two or more maternal siblings and a paternal brother), Maliki scholars give different answers, so Mawareeth does not choose between them and shows no shares. | في هذه الأسرة بعينها (زوج، وأم أو جدة، وجد، واثنان فأكثر من الإخوة لأم، وأخ لأب) اختلفت أجوبة علماء المالكية، فلا يرجّح مواريث بينها ولا تُعرض أنصبة. | Pour cette famille précise (un mari, une mère ou grand-mère, un grand-père, au moins deux frères ou sœurs utérins et un frère consanguin), les savants malikites donnent des réponses différentes ; Mawareeth ne tranche pas et n'affiche aucune part. |
 | `refusal.manasikhat_unsupported` | unchanged | A preview for successive deaths is not supported for this case. Check the details and seek a qualified inheritance review. | معاينة الوفيات المتعاقبة غير مدعومة لهذه الحالة. يرجى مراجعة البيانات وطلب مراجعة من مختص في المواريث. | L'aperçu des décès successifs n'est pas pris en charge pour ce cas. Vérifiez les informations et demandez un examen par une personne qualifiée en successions. |
+| `refusal.mixed_religion_unsupported` | unchanged | Heirs of different religions can change who inherits, and Mawareeth does not support that yet, so no shares are shown. | قد يغيّر اختلاف دين الورثة من يرث، ولا تدعم «مواريث» ذلك بعد، فلا تُعرض أنصبة. | Des héritiers de religions différentes peuvent changer qui hérite, et Mawareeth ne le prend pas encore en charge ; aucune part n'est donc affichée. |
+| `refusal.no_heirs_unsupported` | unchanged | Part of the estate would have no heir under this law, and Mawareeth does not support that outcome yet, so no shares are shown. | سيبقى جزء من التركة بلا وارث وفق هذا القانون، ولا تدعم «مواريث» هذه الحالة بعد، فلا تُعرض أنصبة. | Une partie de la succession n'aurait aucun héritier selon cette loi, et Mawareeth ne prend pas encore en charge ce cas ; aucune part n'est donc affichée. |
+| `refusal.pregnancy_unsupported` | unchanged | A pregnancy changes how the estate is divided, and Mawareeth does not support that yet, so no shares are shown. | يغيّر الحمل طريقة قسمة التركة، ولا تدعم «مواريث» ذلك بعد، فلا تُعرض أنصبة. | Une grossesse change la manière de partager la succession, et Mawareeth ne le prend pas encore en charge ; aucune part n'est donc affichée. |
 | `refusal.school_not_supported` | unchanged | The Jafari school is not supported yet, so no shares are shown. | المذهب الجعفري غير مدعوم بعد، فلا تُعرض أنصبة. | L'école jafarite n'est pas encore prise en charge, aucune part n'est donc affichée. |
+| `refusal.sect_other_religion` | unchanged | Inheritance for a person of another religion falls under the 1959 law for non-Muslims, which Mawareeth does not cover, so no shares are shown. | تخضع تركة من ينتمي إلى دين آخر لقانون عام 1959 الخاص بغير المسلمين، وهو ما لا تغطيه «مواريث»، فلا تُعرض أنصبة. | La succession d'une personne d'une autre religion relève de la loi de 1959 pour les non-musulmans, que Mawareeth ne couvre pas ; aucune part n'est donc affichée. |
+| `refusal.sect_shia_unsupported` | unchanged | Ja'fari courts apply rules Mawareeth does not support yet, so no shares are shown. | تطبّق المحاكم الجعفرية أحكامًا لا تدعمها «مواريث» بعد، فلا تُعرض أنصبة. | Les tribunaux jaafarites appliquent des règles que Mawareeth ne prend pas encore en charge ; aucune part n'est donc affichée. |
+| `refusal.sect_unknown` | unchanged | Without knowing whether the deceased was Sunni, Mawareeth cannot tell which rules apply, so no shares are shown. | دون معرفة ما إذا كان المتوفى سنيًا، لا تستطيع «مواريث» تحديد الأحكام الواجبة التطبيق، فلا تُعرض أنصبة. | Sans savoir si le défunt était sunnite, Mawareeth ne peut pas déterminer quelles règles s'appliquent ; aucune part n'est donc affichée. |
+| `refusal.unknown_death_order_unsupported` | unchanged | When it is not known who died first, Mawareeth cannot say who inherits, so no shares are shown. | حين لا يُعرف من مات أولًا، لا تستطيع «مواريث» تحديد من يرث، فلا تُعرض أنصبة. | Quand on ne sait pas qui est décédé en premier, Mawareeth ne peut pas dire qui hérite ; aucune part n'est donc affichée. |
 
 ## Kinship and lineage
 
-All 23 lineage paths of `api/kinship.py` `PATHS` (f father, m mother, s son, d daughter, p spouse; several paths record both parents of a full sibling).
+All 31 lineage paths of `api/kinship.py` `PATHS` (f father, m mother, s son, d daughter, p spouse; several paths record both parents of a full sibling).
 
 | Relationship | Path codes | English | Arabic | French |
 | --- | --- | --- | --- | --- |
 | `brother` | `fs`, `ms` | Full brother | أخ شقيق | Frère germain |
 | `daughter` | `d` | Daughter | بنت | Fille |
+| `daughter_of_daughter` | `dd` | Daughter's daughter | بنت البنت | Fille de la fille |
 | `daughter_of_son` | `sd` | Son's daughter | بنت الابن | Fille du fils |
+| `daughter_of_son_of_son` | `ssd` | Son's son's daughter | بنت ابن الابن | Fille du fils du fils |
 | `father` | `f` | Father | أب | Père |
 | `grandfather` | `ff` | Grandfather | جد | Grand-père |
 | `husband` | `p` | Husband | زوج | Époux |
+| `maternal_aunt` | `mfd`, `mmd` | Maternal aunt (mother's full sister) | خالة (أخت الأم الشقيقة) | Tante maternelle (sœur germaine de la mère) |
 | `maternal_brother` | `ms` | Half-brother (same mother) | أخ لأم | Frère utérin |
+| `maternal_grandfather` | `mf` | Maternal grandfather (mother's father) | جد لأم | Grand-père maternel |
 | `maternal_grandmother` | `mm` | Maternal grandmother | جدة لأم | Grand-mère maternelle |
 | `maternal_sister` | `md` | Half-sister (same mother) | أخت لأم | Sœur utérine |
+| `maternal_uncle` | `mfs`, `mms` | Maternal uncle (mother's full brother) | خال (أخو الأم الشقيق) | Oncle maternel (frère germain de la mère) |
 | `mother` | `m` | Mother | أم | Mère |
+| `paternal_aunt` | `ffd`, `fmd` | Paternal aunt (father's full sister) | عمة (أخت الأب الشقيقة) | Tante paternelle (sœur germaine du père) |
 | `paternal_brother` | `fs` | Half-brother (same father) | أخ لأب | Frère consanguin |
 | `paternal_grandmother` | `fm` | Paternal grandmother | جدة لأب | Grand-mère paternelle |
 | `paternal_sister` | `fd` | Half-sister (same father) | أخت لأب | Sœur consanguine |
@@ -152,9 +185,11 @@ All 23 lineage paths of `api/kinship.py` `PATHS` (f father, m mother, s son, d d
 | `sister` | `fd`, `md` | Full sister | أخت شقيقة | Sœur germaine |
 | `son` | `s` | Son | ابن | Fils |
 | `son_of_brother` | `fss`, `mss` | Full brother's son | ابن الأخ الشقيق | Fils du frère germain |
+| `son_of_daughter` | `ds` | Daughter's son | ابن البنت | Fils de la fille |
 | `son_of_paternal_brother` | `fss` | Half-brother's son (same father) | ابن الأخ لأب | Fils du frère consanguin |
 | `son_of_paternal_uncle` | `ffss` | Son of father's half-brother | ابن العم لأب | Fils de l'oncle consanguin |
 | `son_of_son` | `ss` | Son's son | ابن الابن | Fils du fils |
+| `son_of_son_of_son` | `sss` | Son's son's son | ابن ابن الابن | Fils du fils du fils |
 | `son_of_uncle` | `ffss`, `fmss` | Son of father's full brother | ابن العم الشقيق | Fils de l'oncle germain |
 | `uncle` | `ffs`, `fms` | Paternal uncle (father's full brother) | عم شقيق | Oncle paternel germain |
 | `wife` | `p` | Wife | زوجة | Épouse |

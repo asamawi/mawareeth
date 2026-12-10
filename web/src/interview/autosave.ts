@@ -21,6 +21,7 @@ export type AutosaveState =
   | "failed"
   | "signed-out"
   | "unavailable"
+  | "pin-changed" // the working Case moved to another Country version: only an explicit Save keeps it
   | "conflict";
 
 export type AutosaveSnapshot = { caseId: string | null; state: AutosaveState; conflict: SaveConflict | null; seq: number };
@@ -112,7 +113,7 @@ export class Autosave {
     if (this.caseId !== caseId) return;
     if (revision > this.latest) this.latest = revision;
     // Autosave has stopped for this Case, or waits for a conflict choice: the revision is only recorded.
-    if (this.state === "unavailable" || this.state === "conflict") return;
+    if (this.state === "unavailable" || this.state === "conflict" || this.state === "pin-changed") return;
     this.set("saving");
     if (this.flight) return;
     this.cancelTimer();
@@ -147,7 +148,7 @@ export class Autosave {
     for (let round = 0; round < 3; round++) {
       if (this.flight) { await this.flight; tried = true; }
       if (this.caseId === null || this.lastSaved >= this.latest) return "saved";
-      if (this.state === "conflict" || this.state === "unavailable" || this.state === "signed-out") return "unsaved";
+      if (this.state === "conflict" || this.state === "unavailable" || this.state === "pin-changed" || this.state === "signed-out") return "unsaved";
       if ((this.state === "needs-heirs" || this.state === "needs-school" || tried) && this.sent >= this.latest) return "unsaved";
       await this.start();
       tried = true;
@@ -158,7 +159,7 @@ export class Autosave {
   private start(): Promise<void> {
     this.cancelTimer();
     if (this.flight) return this.flight;
-    if (this.caseId === null || this.state === "conflict" || this.state === "unavailable") return Promise.resolve();
+    if (this.caseId === null || this.state === "conflict" || this.state === "unavailable" || this.state === "pin-changed") return Promise.resolve();
     const flight = this.drive().finally(() => { if (this.flight === flight) this.flight = null; });
     this.flight = flight;
     return flight;
@@ -196,6 +197,9 @@ export class Autosave {
         return false;
       case "unavailable":
         this.set("unavailable");
+        return false;
+      case "pinChanged":
+        this.set("pin-changed");
         return false;
       case "conflict":
         this.conflict = result.conflict;

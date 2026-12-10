@@ -40,7 +40,7 @@ EVENTS = {
         'dimensions': BASE_DIMENSIONS, 'dedup': DEDUP_NONE, 'status': WIRED,
     },
     'basis_chosen': {
-        'trigger': 'A set_basis command succeeds. The kind and value come from the new madhab (compare when cleared).',
+        'trigger': 'A set_basis command succeeds. The kind and value come from the new Basis: a school code, a preset id, or compare with no value.',
         'dimensions': BASIS_DIMENSIONS, 'dedup': DEDUP_NONE, 'status': WIRED,
     },
     'locale_used': {

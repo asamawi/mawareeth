@@ -206,7 +206,7 @@ class CaseTests(TestCase):
         case = response.json()['case']
         self.assertEqual(
             set(case), {'id', 'revision', 'started_at', 'madhab', 'deceased', 'heirs', 'heir_options', 'deaths',
-                        'persons', 'edges', 'placement', 'snapshot', 'saved'})
+                        'persons', 'edges', 'placement', 'snapshot', 'saved', 'basis'})
         self.assertIsNone(case['saved'])
         self.assertIsNone(case['madhab'])
         self.assertAlmostEqual(self.remaining(), 24 * 3600, delta=60)
@@ -352,7 +352,7 @@ class CaseTests(TestCase):
                 response = self.patch({'madhab': madhab})
                 self.assertEqual(response.status_code, 200)
                 expected = case['revision'] + 1 + anonymous_case.MADHABS.index(madhab)
-                self.assertEqual(response.json()['case'], {**case, 'madhab': madhab, 'revision': expected,
+                self.assertEqual(response.json()['case'], {**case, 'madhab': madhab, 'basis': {'kind': 'school', 'school': madhab}, 'revision': expected,
                                    'snapshot': {**case['snapshot'], 'madhab': madhab}})
                 self.assertEqual(self.stored()['revision'], expected)
                 self.assertEqual(self.client.get(CASE_URL, secure=True).json()['case']['madhab'], madhab)
@@ -456,7 +456,7 @@ class CaseTests(TestCase):
         response = self.patch({'madhab': 'jafari', 'case_id': old['id']})
 
         self.assertEqual(response.status_code, 409)
-        self.assertEqual(response.json()['case'], {**live, 'madhab': 'maliki', 'revision': live['revision'] + 1,
+        self.assertEqual(response.json()['case'], {**live, 'madhab': 'maliki', 'basis': {'kind': 'school', 'school': 'maliki'}, 'revision': live['revision'] + 1,
                                                        'snapshot': {**live['snapshot'], 'madhab': 'maliki'}})
         self.assertEqual(self.stored()['madhab'], 'maliki')
 
@@ -716,7 +716,7 @@ class InterviewAnswerTests(InterviewBase):
         self.assertEqual(self.live()['heirs'], heirs)
 
     def test_every_relationship_is_accepted_with_the_gender_in_the_contract(self):
-        self.assertEqual(len(CONTRACT['relationships']), 23)
+        self.assertEqual(len(CONTRACT['relationships']), 31)
         for expected in CONTRACT['relationships']:
             with self.subTest(relationship=expected['id']):
                 # One case each: a family holds only relatives it can have together.
@@ -983,7 +983,7 @@ class InterviewAnswerTests(InterviewBase):
         response = self.send('patch', CASE_URL, {'madhab': 'jafari', 'case_id': case['id']})
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()['case'], {**before, 'madhab': 'jafari', 'revision': before['revision'] + 1,
+        self.assertEqual(response.json()['case'], {**before, 'madhab': 'jafari', 'basis': {'kind': 'school', 'school': 'jafari'}, 'revision': before['revision'] + 1,
                                                        'snapshot': {**before['snapshot'], 'madhab': 'jafari'}})
 
     def test_start_over_clears_the_answers(self):
@@ -1515,7 +1515,7 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
                 presented = body['presented']
                 legacy = fixture['response']
                 parse_presented_result(presented)
-                self.assertEqual(presented['version'], 5)
+                self.assertEqual(presented['version'], 6)
                 self.assertEqual(presented['state'], states[body['status']])
                 seen.add(presented['state'])
                 if body['status'] == 'available':
@@ -1679,6 +1679,18 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
             self.assertEqual(response['status'], 'unavailable')
             self.assertNotIn('proof', response)
 
+    def test_a_served_preview_carries_a_new_relationship_and_condition(self):
+        live = self.build('hanbali', 'male', None, ['daughter', 'daughter_of_son_of_son', 'father'])
+        response = self.preview(live['id'], headers={'Accept-Language': 'en'})
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body['status'], 'available')
+        great = live['heirs'][1]['id']
+        row = next(r for r in body['presented']['rows'] if r['person'] == great)
+        self.assertEqual(row['share']['fraction'], {'numerator': 1, 'denominator': 6})
+        entry = next(h for h in body['presented']['evidence'][0]['heirs'] if h['person'] == great)
+        self.assertEqual(entry['condition']['code'], 'with_daughter')
+
     def test_the_matrix_answers(self):
         by_title = {fixture['title']: fixture['response'] for fixture in PREVIEW_FIXTURES}
         self.assertEqual(by_title['Hanbali wife and son with an estate']['shares'][0]['amount'], '1000.00')
@@ -1688,11 +1700,12 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
         self.assertEqual(by_title['Two wives and a son, rounded half up']['shares'][0]['amount'], '0.63')
         self.assertEqual(by_title['Impossible family']['reason'], 'invalid_family')
         reasons = {response.get('reason') for response in by_title.values()} - {None}
-        self.assertEqual(reasons | {'manasikhat_unsupported'}, set(CONTRACT['previewReasons']))
+        from calc import schools
+        self.assertEqual(reasons | {'manasikhat_unsupported', *schools.COUNTRY_REASONS}, set(CONTRACT['previewReasons']))
 
     def test_the_contract_lists_every_reason_the_engine_can_give(self):
         from calc import schools
-        self.assertEqual(set(CONTRACT['previewReasons']), {*schools.REASONS, *schools.LAYERED_REASONS, 'invalid_family'})
+        self.assertEqual(set(CONTRACT['previewReasons']), {*schools.REASONS, *schools.LAYERED_REASONS, *schools.ENGINE_REASONS, 'invalid_family'})
 
     def test_a_response_says_what_family_it_is_for_without_names(self):
         live = self.build('hanbali', 'male', '8000', ['wife', 'son'], names=['Secret Wife', 'Secret Son'])
@@ -1847,7 +1860,8 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
     def test_every_relationship_maps_to_an_engine_class_of_the_same_sex(self):
         from api.preview import HEIR_CLASSES, SEX
         from calc.tests import HEIR_SEX
-        self.assertEqual(set(HEIR_CLASSES), set(anonymous_case.RELATIONSHIPS))
+        # The legacy calculation knows the original 23 relationships; the shared engine adds the rest (story 14.3).
+        self.assertEqual(set(HEIR_CLASSES), set(tuple(anonymous_case.RELATIONSHIPS)[:23]))
         # A literal table, so a wrong mapping in the code cannot also be wrong here.
         literal = {
             'father': 'Father', 'mother': 'Mother', 'husband': 'Husband', 'wife': 'Wife', 'son': 'Son',
@@ -2069,7 +2083,7 @@ class HeirRulesSingleHeirSweepTests(HeirRulesEngine, TransactionTestCase):
     """The rules equal the engine for every single-heir family."""
 
     def test_rules_equal_the_engine_for_every_single_heir_family_under_every_sunni_school(self):
-        relationships = list(anonymous_case.RELATIONSHIPS)
+        relationships = list(anonymous_case.RELATIONSHIPS)[:23]  # the ones the legacy calculation has a class for
         for madhab in schools.SUNNI:
             self.assert_agrees(madhab, [], relationships)
             for existing in relationships:
@@ -2082,7 +2096,7 @@ class HeirRulesSeededSweepTests(HeirRulesEngine, TransactionTestCase):
 
     def test_rules_equal_the_engine_for_a_seeded_sample_of_larger_families(self):
         rng = random.Random(16_2026)
-        relationships = list(anonymous_case.RELATIONSHIPS)
+        relationships = list(anonymous_case.RELATIONSHIPS)[:23]  # the ones the legacy calculation has a class for
         for madhab in schools.SUNNI:
             for _ in range(300):
                 family = [rng.choice(relationships) for _ in range(rng.randint(2, 7))]
@@ -2095,7 +2109,7 @@ class HeirRulesDirectedSweepTests(HeirRulesEngine, TransactionTestCase):
     """The rules equal the engine for directed families."""
 
     def test_rules_equal_the_engine_for_directed_families(self):
-        relationships = list(anonymous_case.RELATIONSHIPS)
+        relationships = list(anonymous_case.RELATIONSHIPS)[:23]  # the ones the legacy calculation has a class for
         families = [
             ['sister', 'sister'],
             ['sister', 'sister', 'paternal_brother'],
@@ -2237,7 +2251,7 @@ class HeirRulesApiTests(InterviewHelpers, TransactionTestCase):
         self.assertEqual(self.live()['heir_options'], {
             'blocked': [], 'invalid': {'husband': 'husband_of_male'},
             'room': {'father': 1, 'mother': 1, 'wife': 4, 'grandfather': 1,
-                     'paternal_grandmother': 1, 'maternal_grandmother': 1}})
+                     'paternal_grandmother': 1, 'maternal_grandmother': 1, 'maternal_grandfather': 1}})
         self.add('father')
         options = self.live()['heir_options']
         self.assertEqual(options['invalid']['father'], 'second_father')
@@ -2867,6 +2881,7 @@ class InterviewDeathsTests(InterviewDeathsHelpers, InterviewHelpers, Transaction
         self.assertEqual({r for r, c in options['invalid'].items() if c == 'gender_locked'}, opposite)
         self.assertFalse(opposite & set(options['blocked']))
         self.assertFalse(set(options['blocked']) & set(options['invalid']))
+        cache.clear()  # one write per relationship would pass the hourly write limit now there are 31
         for relationship in RELATIONSHIPS:
             response = self.put_relationship(row['id'], relationship)
             self.assertIn(response.status_code, (200, 400), relationship)
@@ -3482,6 +3497,17 @@ class AutomaticRelativesTests(InterviewDeathsHelpers, InterviewHelpers, Transact
         suggested = {q['id']: q['suggested'] for q in questions}
         self.assertEqual(suggested, {'w1': 'mother', 'w2': 'mother', 'd': 'sister'})
 
+    def test_a_daughters_child_gets_siblings_and_a_maternal_grandparent(self):
+        from api.kinship import derive
+        rows = [{'id': i, 'relationship': r, 'gender': anonymous_case.RELATIONSHIPS[r], 'name': None}
+                for i, r in (('w', 'wife'), ('x', 'son_of_daughter'), ('y', 'daughter_of_daughter'))]
+        case = {'deceased': {'gender': 'male'}, 'heirs': rows,
+                'deaths': [{'heir_id': 'x', 'order': 2, 'gender': 'male', 'heirs': []}]}
+        found, questions = derive(case, rows[1])
+        self.assertEqual(found, [{'relationship': 'maternal_grandmother', 'same_as': 'w', 'name': None}])
+        self.assertEqual([(q['id'], q['options']) for q in questions],
+                         [('y', ['maternal_sister', 'sister', 'none'])])
+
     def test_layer_without_heirs_is_not_ready(self):
         s1, = self.family('male', ['son'])
         self.assertEqual(self.mark(s1).status_code, 201)
@@ -3890,6 +3916,73 @@ class SavedCaseTests(InterviewBase):
         for old, new in zip(before, after):
             # Only the change time may move; family, estate and Basis stay as they were.
             self.assertEqual(without_times(new), without_times(old))
+
+    def delete_row(self, row_id, client=None):
+        client = client or self.client
+        return client.delete(f'{self.url}{row_id}/', secure=True, headers=self.csrf(client))
+
+    def test_delete_removes_the_row_with_its_dependents_and_keeps_audit_rows(self):
+        from api.models import SavedCaseCreateRequest, ShareInvite
+        row = self.saved_row()
+        keep = SavedCase.objects.create(owner=self.owner, snapshot=row.snapshot, name='Keep')
+        share = self.send('post', f'{self.url}{row.pk}/shares/', {}).json()
+        ShareInvite.objects.create(saved_case=row, email='x@example.com', token_hash='h' * 64,
+                                   expires_at=timezone.now() + timedelta(days=1))
+        SavedCaseCreateRequest.objects.create(owner=self.owner, request_key=uuid.uuid4(), saved_case=row,
+                                              case_id='c', case_revision=1, saved_revision=1)
+        audits = ShareAuditEvent.objects.filter(saved_case_id=row.pk).count()
+        self.assertGreater(audits, 0)
+        response = self.delete_row(row.pk)
+        self.assertEqual(response.status_code, 204)
+        self.assertFalse(SavedCase.objects.filter(pk=row.pk).exists())
+        self.assertFalse(ShareLink.objects.filter(pk=share['id']).exists())
+        self.assertFalse(ShareInvite.objects.filter(saved_case_id=row.pk).exists())
+        self.assertFalse(SavedCaseCreateRequest.objects.filter(saved_case_id=row.pk).exists())
+        self.assertEqual(ShareAuditEvent.objects.filter(saved_case_id=row.pk).count(), audits)
+        self.assertTrue(SavedCase.objects.filter(pk=keep.pk).exists())
+        listed = [item['id'] for item in self.client.get(self.url, secure=True).json()['cases']]
+        self.assertIn(keep.pk, listed)
+        self.assertNotIn(row.pk, listed)
+        viewed = self.send('post', '/api/v1/shares/view/', {'token': share['token']})
+        self.assertEqual(viewed.status_code, 404)
+        self.assertEqual(self.delete_row(row.pk).status_code, 404)
+
+    def test_delete_is_owner_only_and_needs_login_and_csrf(self):
+        row = self.saved_row()
+        foreign = SavedCase.objects.create(owner=self.other, snapshot=row.snapshot, name='Theirs')
+        self.assertEqual(self.delete_row(foreign.pk).status_code, 404)
+        self.assertEqual(self.delete_row(999999).status_code, 404)
+        self.assertTrue(SavedCase.objects.filter(pk=foreign.pk).exists())
+        self.assertEqual(self.client.delete(f'{self.url}{row.pk}/', secure=True).status_code, 403)
+        self.client.logout()
+        self.assertEqual(self.delete_row(row.pk).status_code, 403)
+        self.assertTrue(SavedCase.objects.filter(pk=row.pk).exists())
+
+    def test_delete_clears_this_sessions_link_and_keeps_the_working_copy(self):
+        row = self.saved_row()
+        self.assertEqual(self.client.session[anonymous_case.SAVED_LINK_KEY]['saved_id'], row.pk)
+        before = self.client.get('/api/v1/case/', secure=True).json()['case']
+        self.assertIsNotNone(before)
+        self.assertEqual(self.delete_row(row.pk).status_code, 204)
+        self.assertNotIn(anonymous_case.SAVED_LINK_KEY, self.client.session)
+        after = self.client.get('/api/v1/case/', secure=True).json()['case']
+        self.assertIsNotNone(after)
+        self.assertEqual((after['id'], after['revision'], after['heirs']), (before['id'], before['revision'], before['heirs']))
+
+    def test_delete_of_another_row_keeps_this_sessions_link(self):
+        row = self.saved_row()
+        other = SavedCase.objects.create(owner=self.owner, snapshot=row.snapshot, name='Other')
+        self.assertEqual(self.delete_row(other.pk).status_code, 204)
+        self.assertEqual(self.client.session[anonymous_case.SAVED_LINK_KEY]['saved_id'], row.pk)
+
+    def test_delete_answers_busy_when_the_row_lock_times_out_and_keeps_the_row(self):
+        from django.db import OperationalError
+        row = self.saved_row()
+        with mock.patch.object(SavedCase.objects, 'select_for_update', side_effect=OperationalError('lock')), \
+                mock.patch('api.views.is_lock_timeout', return_value=True):
+            self.assertEqual(self.delete_row(row.pk).status_code, 503)
+        self.assertTrue(SavedCase.objects.filter(pk=row.pk).exists())
+        self.assertEqual(self.client.session[anonymous_case.SAVED_LINK_KEY]['saved_id'], row.pk)
 
     def test_name_suggestion_follows_the_asked_language(self):
         self.assertEqual(self.client.get(self.url + 'name-suggestion/', secure=True).status_code, 403)
@@ -5078,7 +5171,9 @@ class InterviewLineageTests(InterviewDeathsHelpers, InterviewHelpers, TestCase):
         self.assertEqual(case['placement']['omar'], [
             {'relationship': 'son_of_son', 'link': 'child', 'blocked': False, 'gender': 'male'},
             {'relationship': 'daughter_of_son', 'link': 'child', 'blocked': False, 'gender': 'female'}])
-        self.assertEqual(case['placement'][grandson], [])
+        self.assertEqual(case['placement'][grandson], [
+            {'relationship': 'son_of_son_of_son', 'link': 'child', 'blocked': True, 'gender': 'male'},
+            {'relationship': 'daughter_of_son_of_son', 'link': 'child', 'blocked': True, 'gender': 'female'}])
         self.assertNotIn('omar', [h['id'] for h in case['heirs']])
         self.assertEqual(self.preview(case['id']).status_code, 200)
 

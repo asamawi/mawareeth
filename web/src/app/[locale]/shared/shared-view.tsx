@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { downloadSharedReport, viewShare, type SharedView as View } from "@/api/shares";
@@ -7,6 +8,8 @@ import type { Messages } from "@/i18n/messages";
 import { loginHref, sharedPath, signupHref } from "@/i18n/paths";
 
 import { buttonClass } from "../interview/form-bits";
+import { countryName, fill } from "../interview/country-law";
+import { recipientRefusalLines } from "@/interview/results";
 import { Available } from "../results/results-view";
 
 const STORAGE_KEY = "mawareeth.share-token";
@@ -83,14 +86,27 @@ export function SharedView({ messages, locale }: { messages: Messages; locale: s
   }
   if (state.kind !== "view") return null;
   const { view } = state;
+  const update = view.preview.country_update;
+  const countryLine = update
+    ? (view.preview.status === "available" && view.preview.presented.school_line?.code === "country"
+      ? view.preview.presented.school_line.text
+      : fill(messages.interview.countryPinnedLine, { country: countryName(locale, update.pinned.preset_id), date: update.pinned.version_label }))
+    : null;
+  const countryNotes = update && (
+    <>
+      {countryLine && <span data-country-line className="mt-2 block">{countryLine}</span>}
+      {update.newer && <span data-country-newer className="mt-2 block">{fill(messages.interview.countrySharedNewer, { date: update.newer.version_label })}</span>}
+    </>
+  );
   const banner = (
     <div className={shell}>
-      <p role="note" data-component="shared-case-banner" className="rounded-node border border-accent bg-accent-soft p-3"><strong className="block">{text.readOnly}</strong>{text.banner}</p>
+      <p role="note" data-component="shared-case-banner" className="rounded-node border border-accent bg-accent-soft p-3"><strong className="block">{text.readOnly}</strong>{text.banner}{countryNotes}</p>
       <p><strong>{view.visibility === "public" ? text.publicBadge : text.privateBadge}</strong></p>
     </div>
   );
   if (view.preview.status !== "available") {
-    return <>{banner}<p role="alert" className={shell}>{text.error}</p></>;
+    const lines = recipientRefusalLines(view.preview, messages.interview);
+    return <>{banner}<div role="alert" className={`${shell}`}>{(lines ?? [text.error]).map((line) => <p key={line}>{line}</p>)}{lines && <p><Link href={`/${locale}/contact/`} prefetch={false} className="underline underline-offset-4">{messages.interview.contactHelp}</Link></p>}</div></>;
   }
   return (
     <>

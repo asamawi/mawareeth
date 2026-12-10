@@ -24,6 +24,12 @@ SCHOOL_NOT_SUPPORTED = 'school_not_supported'
 MANASIKHAT_UNSUPPORTED = 'manasikhat_unsupported'
 
 MALIKIYYA_DISPUTED = 'malikiyya_disputed'
+DISTANT_KIN_UNSUPPORTED = 'distant_kin_unsupported'
+
+# What a Country refuses: facts it needs asked, and situations its law does not cover.
+COUNTRY_REASONS = ('facts_required', 'sect_shia_unsupported', 'sect_other_religion', 'sect_unknown',
+                   'pregnancy_unsupported', 'killing_unsupported', 'mixed_religion_unsupported',
+                   'unknown_death_order_unsupported', 'no_heirs_unsupported')
 
 # The school rules a proof can name where the schools diverge. Stable codes, never translated here.
 GRANDFATHER_BLOCKS_SIBLINGS = 'grandfather_blocks_siblings'
@@ -53,6 +59,13 @@ LAYERED_REASONS = {
 }
 
 
+# What the shared engine refuses that the legacy calculation never reached: distant kin under a School.
+ENGINE_REASONS = {
+    DISTANT_KIN_UNSUPPORTED: _refusal(DISTANT_KIN_UNSUPPORTED),
+    **{reason: _refusal(reason) for reason in COUNTRY_REASONS},
+}
+
+
 class UnsupportedCase(Exception):
     """The engine refuses to give a number. `reason` is a stable code from REASONS or LAYERED_REASONS."""
 
@@ -62,7 +75,7 @@ class UnsupportedCase(Exception):
 
     @property
     def message(self):
-        known = {**REASONS, **LAYERED_REASONS}
+        known = {**REASONS, **LAYERED_REASONS, **ENGINE_REASONS}
         return str(known[self.reason] if self.reason in known else _refusal(self.reason))
 
 

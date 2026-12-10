@@ -20,6 +20,7 @@ type School = {
   school: string; label: string; status: string; refusal: Refusal | null;
   shares: { person: string; blocked: boolean; share: FractionText }[];
 };
+export type Source = { key: string | null; kind: "statute" | "gap"; text: string; context: string | null };
 type Evidence = {
   order: number; deceased: string | null; inherited: FractionText | null;
   heirs: {
@@ -27,6 +28,7 @@ type Evidence = {
     condition: Label | null; blocked_by: Label | null; school_rule: Label | null;
     option: Label | null; verses: Label[];
     group: { count: number; fraction: FractionText; share: FractionText; text: string } | null;
+    sources: Source[] | null;
   }[];
   school_rules: Label[];
   steps: { step: string; text: string; params: Record<string, { type: string; value: unknown }> }[];
@@ -171,13 +173,27 @@ const group = (v: unknown, p: string, rule: string): void => {
   if (each.numerator * count * whole.denominator !== whole.numerator * each.denominator) fail(p, "the share times the count must equal the fraction");
   if (rule !== "fixed" && rule !== "fixed_and_residuary") fail(p, "only a fixed share can be shared in a group");
 };
+const sources: Reader = (v, p) => {
+  const entries = array(v, p);
+  if (!entries.length) fail(p, "a Country heir has at least one source");
+  entries.forEach((e, i) => {
+    const q = `${p}[${i}]`;
+    const s = obj(e, q, ["key", "kind", "text", "context"]);
+    const kind = code(s.kind, `${q}.kind`, ["statute", "gap"]);
+    nullable((v, p) => code(v, p, CODES.citation_keys), s.key, `${q}.key`);
+    if (s.key === null && kind !== "gap") fail(`${q}.key`, "only a gap source may have no rule key");
+    string(s.text, `${q}.text`, true);
+    nullable((v, p) => string(v, p, true), s.context, `${q}.context`);
+    if (s.context !== null && kind !== "gap") fail(`${q}.context`, "only a gap source has context");
+  });
+};
 const evidence: Reader = (v, p) => {
   const r = obj(v, p, ["order", "deceased", "inherited", "heirs", "school_rules", "steps", "unallocated"]);
   integer(r.order, `${p}.order`, 1, 3); nullable(ident, r.deceased, `${p}.deceased`);
   nullable(fractionText, r.inherited, `${p}.inherited`); nullable(fractionText, r.unallocated, `${p}.unallocated`);
   const heirs = array(r.heirs, `${p}.heirs`).map((v, i) => {
     const q = `${p}.heirs[${i}]`;
-    const h = obj(v, q, ["person", "stage", "rule", "condition", "blocked_by", "school_rule", "option", "verses", "group"]);
+    const h = obj(v, q, ["person", "stage", "rule", "condition", "blocked_by", "school_rule", "option", "verses", "group", "sources"]);
     ident(h.person, `${q}.person`);
     if (h.stage !== null) {
       const s = obj(h.stage, `${q}.stage`, ["step", "base"]);
@@ -189,6 +205,7 @@ const evidence: Reader = (v, p) => {
       nullable((v, p) => label(v, p, vocabulary), h[key], `${q}.${key}`);
     }
     nullable((g, gp) => group(g, gp, (h.rule as Label).code), h.group, `${q}.group`);
+    nullable(sources, h.sources, `${q}.sources`);
     array(h.verses, `${q}.verses`).forEach((v, i) => label(v, `${q}.verses[${i}]`, ["quran_4_11", "quran_4_12", "quran_4_176"]));
     return h;
   });
@@ -217,7 +234,7 @@ export function parsePresentedResult(data: unknown): PresentedResult {
   const basis = parseBasis(r.basis);
   const state = code(r.state, `${p}.state`, ["answer", "selection_required", "refused"]);
   const outcome = nullable((v, p) => code(v, p, CODES.comparison_outcomes), r.comparison_outcome, `${p}.comparison_outcome`);
-  nullable((v, p) => label(v, p, ["same_in_all_schools", "school"]), r.school_line, `${p}.school_line`);
+  nullable((v, p) => label(v, p, ["same_in_all_schools", "school", "country"]), r.school_line, `${p}.school_line`);
   const rows = array(r.rows, `${p}.rows`).map((v, i) => {
     const q = `${p}.rows[${i}]`;
     const h = obj(v, q, ["person", "name", "relationship", "kind", "blocked", "share", "percent", "kirat", "amount"]);
@@ -246,13 +263,16 @@ export function parsePresentedResult(data: unknown): PresentedResult {
   const entries = array(r.evidence, `${p}.evidence`);
   entries.forEach((v, i) => evidence(v, `${p}.evidence[${i}]`));
   if (entries.some((v, i) => (v as Evidence).order !== i + 1)) fail(`${p}.evidence`, "estates must be in death order");
+  entries.forEach((e, i) => (e as Evidence).heirs.forEach((h, j) => {
+    if ((h.sources !== null) !== (basis.kind === "country")) fail(`${p}.evidence[${i}].heirs[${j}].sources`, "only a Country answer has sources, and it has them on every heir");
+  }));
   const refusals = array(r.refusals, `${p}.refusals`);
   refusals.forEach((v, i) => refusal(v, `${p}.refusals[${i}]`, true));
   unique(refusals.map((v) => (v as Refusal).reason), `${p}.refusals`, "reason");
   const notices = array(r.notices, `${p}.notices`).map((v, i) => {
     const q = `${p}.notices[${i}]`;
     const n = obj(v, q, ["code", "text"]);
-    code(n.code, `${q}.code`, ["disclaimer", "country_notice", "citation", "civil_law", "obligatory_bequest_prompt", "locale_beta"]);
+    code(n.code, `${q}.code`, ["disclaimer", "country_notice", "citation", "civil_law", "obligatory_bequest_prompt", "locale_beta", "country_beta"]);
     nullable((v, p) => string(v, p, true), n.text, `${q}.text`); return n;
   });
   unique(notices.map((n) => n.code as string), `${p}.notices`, "notice");
@@ -272,7 +292,7 @@ export function parsePresentedResult(data: unknown): PresentedResult {
   else if (basis.kind === "school" && CODES.sunni_schools.includes(basis.school) && state === "answer") {
     if (outcome !== "agreement" && outcome !== "difference") fail(p, "a Sunni School answer reports agreement or difference");
     if ((r.school_line as Label).code !== (outcome === "agreement" ? "same_in_all_schools" : "school")) fail(p, "the School line must match the comparison outcome");
-  } else if (outcome !== null || (state === "answer" && (r.school_line as Label).code !== "school")) fail(p, "a School or Country answer has no comparison outcome");
+  } else if (outcome !== null || (state === "answer" && (r.school_line as Label).code !== (basis.kind === "country" ? "country" : "school"))) fail(p, "a School or Country answer has no comparison outcome and its own line");
   return copy(data as PresentedResult);
 }
 

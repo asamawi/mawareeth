@@ -8,9 +8,9 @@ To review and edit the text, run `npm run i18n:review-ui` in `web/`. It opens a 
 
 ## Summary
 
-- Active entries: 152. Obsolete: 5. Not built yet: 6. Owner questions: 1.
-- Arabic: owner-reviewed 2, native-reviewed 2, awaiting scholar 36.
-- French: owner-reviewed 3, native-reviewed 3, awaiting scholar 36.
+- Active entries: 167. Obsolete: 5. Not built yet: 6. Owner questions: 1.
+- Arabic: owner-reviewed 1, native-reviewed 1, awaiting scholar 41.
+- French: owner-reviewed 1, native-reviewed 1, awaiting scholar 41.
 - The legal pages (`public:terms`, `public:privacy`) are reviewed section by section in `epic-12-legal-review-checklist.md`. The rows here record the page-level state.
 
 ## Rows by backlog reference
@@ -21,10 +21,16 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `messages:interview.fieldErrors.relationship` | Add and edit sheet errors on a refused relationship (second father, fifth wife and similar) | 13 strings; first: At most four wives can be recorded. Edit or remove one of the saved wives, or ch… | 13 strings; first: لا يزيد عدد الزوجات على أربع. عدّل إحدى الزوجات المسجّلات أو احذفها، أو اختر صلة… | 13 strings; first: Au plus quatre épouses peuvent être enregistrées. Modifiez ou retirez l'une des … | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `messages:interview.fieldErrors.relationship` | Add and edit sheet errors on a refused relationship (second father, fifth wife and similar) | 14 strings; first: At most four wives can be recorded. Edit or remove one of the saved wives, or ch… | 14 strings; first: لا يزيد عدد الزوجات على أربع. عدّل إحدى الزوجات المسجّلات أو احذفها، أو اختر صلة… | 14 strings; first: Au plus quatre épouses peuvent être enregistrées. Modifiez ou retirez l'une des … | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 | `messages:interview.fieldErrors.anchor` | Errors when a relative can no longer be added at a person | 2 strings; first: That relative can no longer be added there. | 2 strings; first: لم يعد من الممكن إضافة هذا القريب هناك. | 2 strings; first: Ce proche ne peut plus être ajouté à cet endroit. | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
 | `messages:interview.positionNotAllowed` | Message when a relative cannot be added at this person | {relationship} cannot be added at this person. | لا يمكن إضافة {relationship} عند هذا الشخص. | Impossible d’ajouter {relationship} à cette personne. | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
 | `messages:interview.notAllowedHere` | Message when a relative cannot be added at this person | Not allowed here: {reason} | غير مسموح هنا: {reason} | Non autorisé ici : {reason} | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
+
+### EXPERIENCE.md Voice and Tone: Beta (law)
+
+| Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `catalog:notice.country_beta` | Beta notice beside a Country result in Share preview and Full results | Beta: this country preset has not yet been reviewed by a qualified scholar. | تجريبي: لم يراجع عالم مؤهل هذه القواعد بعد. | Bêta : ce paramétrage national n'a pas encore été relu par un savant qualifié. | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### EXPERIENCE.md Voice and Tone: Blocked heir
 
@@ -124,9 +130,9 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `catalog:proof.rule` | Proof panels on Full results, the Share preview sheet and the draft PDF | 7 strings; first: The grandfather and the sister pool their shares and split them two to one | 7 strings; first: الجدّ والأخت يجمعان نصيبيهما ويقتسمان مجموعهما للذكر مثل حظ الأنثيين | 7 strings; first: Le grand-père et la sœur mettent leurs parts en commun et les partagent à raison… | owner: owner-reviewed (2026-11-30)<br>native: native-reviewed (2026-11-30) | owner: owner-reviewed (2026-11-30)<br>native: native-reviewed (2026-11-30) | follow-up: story-12.3 |
-| `catalog:proof.condition` | Proof panels on Full results, the Share preview sheet and the draft PDF | 21 strings; first: There is a descendant | 21 strings; first: لوجود فرع وارث | 21 strings; first: Il y a un descendant | owner: pending<br>native: pending | owner: owner-reviewed (2026-11-30)<br>native: native-reviewed (2026-11-30) | follow-up: story-12.3 |
-| `catalog:proof.blocked_by` | Proof panels on Full results, the Share preview sheet and the draft PDF | 16 strings; first: Blocked by a full brother | 16 strings; first: محجوب بالأخ الشقيق | 16 strings; first: Exclu par un frère germain | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `catalog:proof.rule` | Proof panels on Full results, the Share preview sheet and the draft PDF | 8 strings; first: The grandfather and the sister pool their shares and split them two to one | 8 strings; first: الجدّ والأخت يجمعان نصيبيهما ويقتسمان مجموعهما للذكر مثل حظ الأنثيين | 8 strings; first: Le grand-père et la sœur mettent leurs parts en commun et les partagent à raison… | owner: pending<br>native: pending | owner: pending<br>native: pending | follow-up: story-12.3 |
+| `catalog:proof.condition` | Proof panels on Full results, the Share preview sheet and the draft PDF | 26 strings; first: There is a descendant | 26 strings; first: لوجود فرع وارث | 26 strings; first: Il y a un descendant | owner: pending<br>native: pending | owner: pending<br>native: pending | follow-up: story-12.3 |
+| `catalog:proof.blocked_by` | Proof panels on Full results, the Share preview sheet and the draft PDF | 19 strings; first: Blocked by a full brother | 19 strings; first: محجوب بالأخ الشقيق | 19 strings; first: Exclu par un frère germain | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 | `catalog:proof.option` | Proof panels on Full results, the Share preview sheet and the draft PDF | 3 strings; first: Sharing the estate with the siblings as one more brother | 3 strings; first: المقاسمة مع الإخوة كأخ واحد منهم | 3 strings; first: Partage de la succession avec les frères et sœurs comme un frère de plus | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 | `catalog:proof.step` | Proof panels on Full results, the Share preview sheet and the draft PDF | 5 strings; first: Awl: the base is raised because the fixed shares exceed the estate | 5 strings; first: العول: يُزاد الأصل لأن الفروض زادت عن التركة | 5 strings; first: Awl : la base est augmentée car les parts fixes dépassent la succession | owner: owner-reviewed (2026-11-30)<br>native: native-reviewed (2026-11-30) | owner: owner-reviewed (2026-11-30)<br>native: native-reviewed (2026-11-30) | follow-up: story-12.3 |
 | `catalog:proof.verse` | The verse given to a relationship in the proof | 3 strings; first: Quran 4:11 (An-Nisa) | 3 strings; first: القرآن الكريم، سورة النساء، الآية 11 | 3 strings; first: Coran 4:11 (An-Nisa) | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
@@ -148,9 +154,9 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `catalog:proof.rule` | Proof panels on Full results, the Share preview sheet and the draft PDF | 7 strings; first: The grandfather and the sister pool their shares and split them two to one | 7 strings; first: الجدّ والأخت يجمعان نصيبيهما ويقتسمان مجموعهما للذكر مثل حظ الأنثيين | 7 strings; first: Le grand-père et la sœur mettent leurs parts en commun et les partagent à raison… | owner: owner-reviewed (2026-11-30)<br>native: native-reviewed (2026-11-30) | owner: owner-reviewed (2026-11-30)<br>native: native-reviewed (2026-11-30) | follow-up: story-12.3 |
-| `catalog:proof.condition` | Proof panels on Full results, the Share preview sheet and the draft PDF | 21 strings; first: There is a descendant | 21 strings; first: لوجود فرع وارث | 21 strings; first: Il y a un descendant | owner: pending<br>native: pending | owner: owner-reviewed (2026-11-30)<br>native: native-reviewed (2026-11-30) | follow-up: story-12.3 |
-| `catalog:proof.blocked_by` | Proof panels on Full results, the Share preview sheet and the draft PDF | 16 strings; first: Blocked by a full brother | 16 strings; first: محجوب بالأخ الشقيق | 16 strings; first: Exclu par un frère germain | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `catalog:proof.rule` | Proof panels on Full results, the Share preview sheet and the draft PDF | 8 strings; first: The grandfather and the sister pool their shares and split them two to one | 8 strings; first: الجدّ والأخت يجمعان نصيبيهما ويقتسمان مجموعهما للذكر مثل حظ الأنثيين | 8 strings; first: Le grand-père et la sœur mettent leurs parts en commun et les partagent à raison… | owner: pending<br>native: pending | owner: pending<br>native: pending | follow-up: story-12.3 |
+| `catalog:proof.condition` | Proof panels on Full results, the Share preview sheet and the draft PDF | 26 strings; first: There is a descendant | 26 strings; first: لوجود فرع وارث | 26 strings; first: Il y a un descendant | owner: pending<br>native: pending | owner: pending<br>native: pending | follow-up: story-12.3 |
+| `catalog:proof.blocked_by` | Proof panels on Full results, the Share preview sheet and the draft PDF | 19 strings; first: Blocked by a full brother | 19 strings; first: محجوب بالأخ الشقيق | 19 strings; first: Exclu par un frère germain | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 | `catalog:proof.option` | Proof panels on Full results, the Share preview sheet and the draft PDF | 3 strings; first: Sharing the estate with the siblings as one more brother | 3 strings; first: المقاسمة مع الإخوة كأخ واحد منهم | 3 strings; first: Partage de la succession avec les frères et sœurs comme un frère de plus | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 | `catalog:proof.step` | Proof panels on Full results, the Share preview sheet and the draft PDF | 5 strings; first: Awl: the base is raised because the fixed shares exceed the estate | 5 strings; first: العول: يُزاد الأصل لأن الفروض زادت عن التركة | 5 strings; first: Awl : la base est augmentée car les parts fixes dépassent la succession | owner: owner-reviewed (2026-11-30)<br>native: native-reviewed (2026-11-30) | owner: owner-reviewed (2026-11-30)<br>native: native-reviewed (2026-11-30) | follow-up: story-12.3 |
 | `catalog:proof.group.shared` | Proof panels on Full results, the Share preview sheet and the draft PDF | {count} heirs share the prescribed {fraction} together: {share} each before any adjustment | يشترك {count} من الورثة في الفرض {fraction}، فلكل واحد منهم {share} قبل أي تعديل | {count} héritiers se partagent la part prescrite de {fraction}, soit {share} chacun avant tout ajustement | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
@@ -163,6 +169,19 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 | `messages:interview.relativesMotherQuestion` | Kinship questions asked when someone is linked into a later death | Who is their mother? | من هي والدته؟ | Qui est sa mère ? | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 | `messages:interview.sharedFatherQuestion` | Kinship questions asked when someone is linked into a later death | Is the husband the father of all the children? | هل الزوج والد جميع الأبناء؟ | Le mari est-il le père de tous les enfants ? | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 | `messages:interview.fieldErrors.relatives` | Errors on the kinship questions | 2 strings; first: Choose one of the offered answers. | 2 strings; first: اختر إجابة من الخيارات المعروضة. | 2 strings; first: Choisissez une des réponses proposées. | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+
+### deferred-work.md: Delete a saved case — Native review needed for the new My cases delete strings
+
+| Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `messages:cases.delete` | My cases delete | Delete {name} | حذف {name} | Supprimer {name} | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
+| `messages:cases.deleteTitle` | My cases delete | Delete “{name}”? | حذف «{name}»؟ | Supprimer « {name} » ? | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
+| `messages:cases.deleteBody` | My cases delete | This cannot be undone. Anyone this case was shared with loses access, and its share links and invitations stop working at once. | الحذف نهائي ولا يمكن التراجع عنه. سيفقد كل من شاركتَ الحالة معه إمكانية الوصول إليها، وتتوقف روابط المشاركة والدعوات عن العمل فورًا. | Cette action est irréversible. Les personnes avec qui ce cas a été partagé perdent l'accès, et ses liens de partage et invitations cessent de fonctionner immédiatement. | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
+| `messages:cases.deleteConfirm` | My cases delete | Yes, delete the case | نعم، احذف الحالة | Oui, supprimer le cas | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
+| `messages:cases.deleteCancel` | My cases delete | No, keep the case | لا، أبقِ الحالة | Non, garder le cas | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
+| `messages:cases.deleting` | My cases delete | Deleting… | جارٍ الحذف… | Suppression… | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
+| `messages:cases.deleted` | My cases delete | The case was deleted. | تم حذف الحالة. | Le cas a été supprimé. | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
+| `messages:cases.deleteFailed` | My cases delete | Could not delete the case. Please try again. | تعذّر حذف الحالة. حاول مرة أخرى. | Impossible de supprimer le cas. Réessayez. | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
 
 ### deferred-work.md: Epic 11 follow-up review (retro action item 3, 2026-11-28) — Native-speaker and owner review is still needed for all new or changed
 
@@ -226,7 +245,7 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `messages:interview.fieldErrors.relationship` | Add and edit sheet errors on a refused relationship (second father, fifth wife and similar) | 13 strings; first: At most four wives can be recorded. Edit or remove one of the saved wives, or ch… | 13 strings; first: لا يزيد عدد الزوجات على أربع. عدّل إحدى الزوجات المسجّلات أو احذفها، أو اختر صلة… | 13 strings; first: Au plus quatre épouses peuvent être enregistrées. Modifiez ou retirez l'une des … | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `messages:interview.fieldErrors.relationship` | Add and edit sheet errors on a refused relationship (second father, fifth wife and similar) | 14 strings; first: At most four wives can be recorded. Edit or remove one of the saved wives, or ch… | 14 strings; first: لا يزيد عدد الزوجات على أربع. عدّل إحدى الزوجات المسجّلات أو احذفها، أو اختر صلة… | 14 strings; first: Au plus quatre épouses peuvent être enregistrées. Modifiez ou retirez l'une des … | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 | `messages:interview.heirRelationshipBlocked` | Relationship list label for a relative who does not inherit with the family so far | {relationship} (does not inherit with the family so far) | {relationship} (لا نصيب في الإرث مع الأسرة المسجّلة حتى الآن) | {relationship} (n'hérite pas avec la famille saisie jusqu'ici) | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: Interview & web UI — Have a native Arabic and French speaker review the new "Cancel" label
@@ -239,15 +258,15 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `catalog:refusal` | Refusal reasons on the Share preview, Full results and the draft PDF | 4 strings; first: These relatives cannot all be present together (for example two fathers, or a hu… | 4 strings; first: لا يمكن أن يجتمع هؤلاء الأقارب معًا (مثل أكثر من أب واحد، أو زوج لمتوفى ذكر)، فل… | 4 strings; first: Ces proches ne peuvent pas être tous présents ensemble (par exemple deux pères, … | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
-| `messages:interview.previewReasons` | Why the Share preview shows no shares (the Maliki sentence reads like a repeat of the School name in Arabic) | 4 strings; first: These relatives cannot all be present together (for example two fathers, or a hu… | 4 strings; first: لا يمكن أن يجتمع هؤلاء الأقارب معًا (مثل أكثر من أب واحد، أو زوج لمتوفى ذكر)، فل… | 4 strings; first: Ces proches ne peuvent pas être tous présents ensemble (par exemple deux pères, … | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `catalog:refusal` | Refusal reasons on the Share preview, Full results and the draft PDF | 14 strings; first: This family includes distant relatives (dhawu al-arham) who would inherit, and t… | 14 strings; first: في هذه الأسرة أقارب من ذوي الأرحام كانوا سيرثون، وليس لهذا الأساس حكم فيهم، فلا … | 14 strings; first: Cette famille compte des parents éloignés (dhawou al-arham) qui hériteraient, et… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `messages:interview.previewReasons` | Why the Share preview shows no shares (the Maliki sentence reads like a repeat of the School name in Arabic) | 14 strings; first: This family includes distant relatives (dhawu al-arham) who would inherit, and t… | 14 strings; first: في هذه الأسرة أقارب من ذوي الأرحام كانوا سيرثون، وليس لهذا الأساس حكم فيهم، فلا … | 14 strings; first: Cette famille compte des parents éloignés (dhawou al-arham) qui hériteraient, et… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: Interview & web UI — Have qualified reviewers check the manasikhat matrix
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `catalog:refusal` | Refusal reasons on the Share preview, Full results and the draft PDF | 4 strings; first: These relatives cannot all be present together (for example two fathers, or a hu… | 4 strings; first: لا يمكن أن يجتمع هؤلاء الأقارب معًا (مثل أكثر من أب واحد، أو زوج لمتوفى ذكر)، فل… | 4 strings; first: Ces proches ne peuvent pas être tous présents ensemble (par exemple deux pères, … | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
-| `messages:interview.previewReasons` | Why the Share preview shows no shares (the Maliki sentence reads like a repeat of the School name in Arabic) | 4 strings; first: These relatives cannot all be present together (for example two fathers, or a hu… | 4 strings; first: لا يمكن أن يجتمع هؤلاء الأقارب معًا (مثل أكثر من أب واحد، أو زوج لمتوفى ذكر)، فل… | 4 strings; first: Ces proches ne peuvent pas être tous présents ensemble (par exemple deux pères, … | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `catalog:refusal` | Refusal reasons on the Share preview, Full results and the draft PDF | 14 strings; first: This family includes distant relatives (dhawu al-arham) who would inherit, and t… | 14 strings; first: في هذه الأسرة أقارب من ذوي الأرحام كانوا سيرثون، وليس لهذا الأساس حكم فيهم، فلا … | 14 strings; first: Cette famille compte des parents éloignés (dhawou al-arham) qui hériteraient, et… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `messages:interview.previewReasons` | Why the Share preview shows no shares (the Maliki sentence reads like a repeat of the School name in Arabic) | 14 strings; first: This family includes distant relatives (dhawu al-arham) who would inherit, and t… | 14 strings; first: في هذه الأسرة أقارب من ذوي الأرحام كانوا سيرثون، وليس لهذا الأساس حكم فيهم، فلا … | 14 strings; first: Cette famille compte des parents éloignés (dhawou al-arham) qui hériteraient, et… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: One presented answer (Story 8.6) — Native and fiqh review of the two new catalog keys
 
@@ -330,6 +349,33 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `public:terms` | Terms and Conditions page; the legal rows are in epic-12-legal-review-checklist.md (moved from `messages:terms`) | 39 strings; first: p | 39 strings; first: p | 39 strings; first: p | owner: pending<br>native: pending | owner: pending<br>native: pending | note: Section-level rows: epic-12-legal-review-checklist.md |
 | `public:privacy` | Privacy Policy page; the legal rows are in epic-12-legal-review-checklist.md (moved from `messages:privacy`) | 46 strings; first: p | 46 strings; first: p | 46 strings; first: p | owner: pending<br>native: pending | owner: pending<br>native: pending | note: Section-level rows: epic-12-legal-review-checklist.md |
+
+### deferred-work.md: Story 14.4 — Native and fiqh review of the Country law link, list, line and Beta notice text
+
+| Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `catalog:notice.country_beta` | Beta notice beside a Country result in Share preview and Full results | Beta: this country preset has not yet been reviewed by a qualified scholar. | تجريبي: لم يراجع عالم مؤهل هذه القواعد بعد. | Bêta : ce paramétrage national n'a pas encore été relu par un savant qualifié. | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+
+### deferred-work.md: Story 14.5 — Native and fiqh review of the Country citation, statute and Beta badge text
+
+| Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `catalog:citation` | Statute and default-School sources under each heir in the Full results proof and the draft PDF | 3 strings; first: {statute}, art. {article} refers matters it does not address to the default Scho… | 3 strings; first: {statute}، المادة {article} تحيل ما لم تتناوله إلى المذهب الافتراضي، ولا تحدد هي… | 3 strings; first: {statute}, art. {article} renvoie les questions qu'elle ne traite pas à l'école … | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `catalog:statute` | Statute names cited as sources in the Full results proof and the draft PDF | 2 strings; first: Lebanese Law on the Organisation of Sunni and Ja'fari Sharia Courts (1962, as am… | 2 strings; first: قانون تنظيم القضاء الشرعي السني والجعفري (1962، المعدّل بالقانون 177/2011) | 2 strings; first: Loi libanaise portant organisation de la justice charaïque sunnite et jaafarite … | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `catalog:basis.beta` | Beta badge in the draft PDF header of a Country result | Beta | تجريبي | Bêta | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+
+### deferred-work.md: Story 14.6 — Native review of the pinned-version PDF lines and the recalculation copy
+
+| Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `catalog:basis.country_stamp` | Version stamp line in the draft PDF header of a Country result | Version: {preset_id} {preset_version} | الإصدار: {preset_id} {preset_version} | Version : {preset_id} {preset_version} | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
+| `catalog:basis.country_newer` | Newer-version line in the draft PDF header of a Country result | A newer version exists: {date}. This draft uses the version shown above. | توجد نسخة أحدث: {date}. تستخدم هذه المسودة النسخة المعروضة أعلاه. | Une version plus récente existe : {date}. Ce brouillon utilise la version indiquée ci-dessus. | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
+
+### deferred-work.md: Story 14.7 — Native and fiqh review of the Country fact questions and refusal sentences
+
+| Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `messages:interview.countryFacts` | The Country fact questions (sect, pregnancy, killing, religion, death order) on Share preview and Full results | 13 strings; first: For {name}'s estate | 13 strings; first: لتركة {name} | 13 strings; first: Pour la succession de {name} | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: Story 8.10 — The new name msgids need native review
 
@@ -475,14 +521,14 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `catalog:refusal` | Refusal reasons on the Share preview, Full results and the draft PDF | 4 strings; first: These relatives cannot all be present together (for example two fathers, or a hu… | 4 strings; first: لا يمكن أن يجتمع هؤلاء الأقارب معًا (مثل أكثر من أب واحد، أو زوج لمتوفى ذكر)، فل… | 4 strings; first: Ces proches ne peuvent pas être tous présents ensemble (par exemple deux pères, … | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `catalog:refusal` | Refusal reasons on the Share preview, Full results and the draft PDF | 14 strings; first: This family includes distant relatives (dhawu al-arham) who would inherit, and t… | 14 strings; first: في هذه الأسرة أقارب من ذوي الأرحام كانوا سيرثون، وليس لهذا الأساس حكم فيهم، فلا … | 14 strings; first: Cette famille compte des parents éloignés (dhawou al-arham) qui hériteraient, et… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 | `catalog:school` | School names and descriptions in every consumer | 10 strings; first: Hanafi | 10 strings; first: الحنفي | 10 strings; first: Hanafite | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: Terms and Locale settings (Story 8.5) — Native review of the new `basis.*` terms
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `catalog:basis` | The Basis names on Full results and the PDF | 3 strings; first: Compare the four Sunni schools | 3 strings; first: مقارنة المذاهب السنية الأربعة | 3 strings; first: Comparer les quatre écoles sunnites | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `catalog:basis` | The Basis names on Full results and the PDF | 7 strings; first: Beta | 7 strings; first: تجريبي | 7 strings; first: Bêta | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: Terms and Locale settings (Story 8.5) — Native review of the two empty `Cancel` msgstrs
 

@@ -7,6 +7,7 @@ for the agreement and refusal logic and the switch gate; the served `preview` dr
 The core gets relationships and genders; amounts are worked out from exact fractions in integer minor
 units by the presenter's own rounding.
 """
+import logging
 from decimal import Decimal
 from fractions import Fraction
 
@@ -22,9 +23,12 @@ from calc.models import (
     PaternalUncle, Sister, Son, SonOfBrother, SonOfPaternalBrother, SonOfPaternalUncle,
     SonOfSon, SonOfUncle, Uncle, Wife,
 )
-from engine.contracts import dump_fresh_presented_result
+from engine.contracts import ContractError, dump_fresh_presented_result
+from engine.contracts.basis import CountryBasis, ResolvedBasis
 from presentation import outcome as evaluate_outcome, present, refused_outcome
-from presentation.money import round_minor
+from presentation.countries import country_label
+from presentation.money import PresentationError, round_minor
+from presets import registry
 
 # Relationship id to the engine's class for it. Every id in anonymous_case.RELATIONSHIPS is here.
 HEIR_CLASSES = {
@@ -70,6 +74,8 @@ def basis(case):
         'estate': deceased['estate'],
         'heirs': [{'id': heir['id'], 'relationship': heir['relationship']} for heir in case['heirs']],
     }
+    if case.get('country'):
+        result['country'] = dict(case['country'])
     if case.get('deaths'):
         result['deaths'] = [
             {'heir_id': d['heir_id'], 'order': d['order'],
@@ -263,11 +269,95 @@ def preview(case):
 
     The legacy fields are left out of a School's answer and `schools` out of a School choice.
     """
-    body = full_preview(case)
-    return {k: v for k, v in body.items() if k not in (*LEGACY_FIELDS, 'schools')}
+    item = _resolved(case)
+    body = full_preview(case, item)
+    served = {k: v for k, v in body.items() if k not in (*LEGACY_FIELDS, 'schools')}
+    update = country_update(case)
+    if update is not None:
+        # Only a pinned case carries it: a School or compare body stays exactly as it was.
+        served['country_update'] = update
+    facts = None if item is None else country_facts(case, item)
+    if facts:
+        # Outside PresentedResult, like `country_update`; a School or compare body never carries it.
+        served['country_facts'] = facts
+    return served
 
 
-def full_preview(case):
+def _resolved(case):
+    """The registry's version a ready, pinned case names, or None (no pin, not ready, or no longer available)."""
+    pin = case.get('country')
+    if not pin or not _ready(case):
+        return None
+    try:
+        return registry.resolve(pin['preset_id'], pin['preset_version'])
+    except ContractError as error:
+        if error.code != 'preset_unavailable':
+            raise
+        return None
+
+
+def country_facts(case, item):
+    """The facts the pinned Country version `item` asks of this case, each with its stored valid answer or None.
+
+    `[{question, person, options, value}]`, in the engine's order; empty when the version asks nothing. The values
+    are never logged."""
+    family, _currency = family_from_session(case, names=False)
+    return [{'question': fact.question, 'person': fact.person, 'options': list(fact.options),
+             'value': engine.facts.valid_answer(family, fact)}
+            for fact in engine.fact_questions(family, item.rule_set)]
+
+
+def country_update(case):
+    """The pinned version and the newer current version of the same preset, if any; None without a pin.
+
+    Registry state on the day of the request, computed every time and never stored."""
+    pin = case.get('country')
+    if not pin:
+        return None
+    locale = get_language() or 'en'
+
+    def described(preset_id, version):
+        name, version_label = country_label(preset_id, version, locale)
+        return {'preset_id': preset_id, 'preset_version': version, 'version_label': version_label}
+
+    newer = registry.newer(pin['preset_id'], pin['preset_version'])
+    return {'pinned': described(pin['preset_id'], pin['preset_version']),
+            'newer': described(newer.id, newer.version) if newer is not None else None}
+
+
+def _country_preview(case, item=None):
+    """The preview body of a ready case pinned to a Country version, in the single-School shape.
+
+    Only the preset's own RuleSet is evaluated. A pin the registry no longer resolves is `unavailable`,
+    never replaced by another version or a School."""
+    pin = case['country']
+    if item is None:
+        item = _resolved(case)
+    if item is None:
+        return {'status': 'unavailable', 'reason': 'preset_unavailable', 'madhab': None, 'basis': basis(case),
+                'presented': None}
+    family, currency = family_from_session(case, names=False)
+    resolved = ResolvedBasis(CountryBasis(pin['preset_id'], pin['preset_version']), item.rule_set.school)
+    out = (refused_outcome(family, resolved, INVALID_FAMILY) if _impossible(case)
+           else evaluate_outcome(family, resolved, item.rule_set))
+    locale = get_language() or 'en'
+    name, version_label = country_label(pin['preset_id'], pin['preset_version'], locale)
+    try:
+        presented = present(out, resolved, locale, currency, country={
+            'name': name, 'version_label': version_label, 'beta': item.beta, 'citations': item.preset['citations']})
+    except PresentationError as error:
+        if error.code != 'citation_missing':
+            raise
+        # Only the preset id, its version and the uncited rule key are logged: never family data.
+        logging.getLogger(__name__).warning('citation_missing preset=%s version=%s key=%s', item.id, item.version,
+                                            str(error).partition(': ')[2])
+        return {'status': 'unavailable', 'reason': 'citation_missing', 'madhab': None, 'basis': basis(case),
+                'presented': None}
+    shown = dump_fresh_presented_result(presented)
+    return {**_body(case, out.evaluations[0][1], family.estate.amount_minor), 'madhab': None, 'presented': shown}
+
+
+def full_preview(case, item=None):
     """The preview body with its legacy fields: available, unavailable, choose_school or not ready.
 
     With a school it is that school's answer. Without one the four Sunni schools are compared:
@@ -278,6 +368,8 @@ def full_preview(case):
     """
     if not _ready(case):
         return {'status': 'not_ready'}
+    if case.get('country'):
+        return _country_preview(case, item)
     family, currency = family_from_session(case, names=False)
     resolved = basis_from_madhab(case['madhab'])
     out = (refused_outcome(family, resolved, INVALID_FAMILY) if _impossible(case)

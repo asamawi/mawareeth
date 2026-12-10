@@ -187,3 +187,40 @@ test("unavailable, sign-in and failed shared states render no banner and no fami
     } finally { await view.done(); }
   }
 });
+const UPDATE = {
+  pinned: { preset_id: "zz", preset_version: "2026-01-01", version_label: "January 1, 2026" },
+  newer: { preset_id: "zz", preset_version: "2026-06-01", version_label: "June 1, 2026" },
+};
+
+test("a shared pinned case adds the unavailable pin and the newer-version note to the banner, with no recalculate control", async () => {
+  const unavailable = { status: "unavailable", madhab: null, reason: "preset_unavailable", presented: null,
+    basis: { ...(fixture.response as { basis: Record<string, unknown> }).basis, madhab: null, country: { preset_id: "zz", preset_version: "2026-01-01" } }, country_update: UPDATE };
+  const view = await renderShared(() => ok({ status: "ok", visibility: "private", case: fixture.case, preview: unavailable }));
+  try {
+    const banner = view.container.querySelector("[data-component=shared-case-banner]")!;
+    assert.ok(banner.textContent!.includes("January 1, 2026"), banner.textContent!);
+    assert.ok(banner.textContent!.includes("A newer version of this country law exists"));
+    assert.ok(banner.textContent!.includes("June 1, 2026"));
+    assert.equal(view.container.querySelector("[role=alert] p")?.textContent, view.all.interview.countryLawGone);
+    assert.equal(view.container.querySelector("button"), null, "no button at all");
+  } finally { await view.done(); }
+});
+
+test("a shared case that needs Country facts shows the refusal sentence and no controls, shares or buttons", async () => {
+  const facts = ["pregnancy", "killing", "mixed_religion", "unknown_death_order"].map((question) => ({ question, person: null, options: [true, false], value: null }));
+  const answer = previewFixture("Hanbali wife and son with an estate").response as { presented: Record<string, unknown> };
+  const presented = {
+    ...answer.presented, basis: { kind: "country", preset_id: "zz", preset_version: "2026-01-01" }, state: "refused", comparison_outcome: null, school_line: null, rows: [],
+    rounding: null, unallocated: null, evidence: [], table: null, notices: [{ code: "disclaimer", text: "d" }],
+    refusals: [{ school: "hanbali", reason: "facts_required", text: "This country's law needs a few answers about this family before shares can be shown." }],
+  };
+  const unavailable = { status: "unavailable", madhab: null, reason: "facts_required", presented,
+    basis: { ...(previewFixture("Hanbali wife and son with an estate").response as { basis: Record<string, unknown> }).basis, madhab: null, country: { preset_id: "zz", preset_version: "2026-01-01" } }, country_update: UPDATE, country_facts: facts };
+  const view = await renderShared(() => ok({ status: "ok", visibility: "private", case: fixture.case, preview: unavailable }));
+  try {
+    assert.ok(view.container.querySelector("[role=alert]")?.textContent?.includes("needs a few answers"));
+    assert.equal(view.container.querySelector("input, fieldset, [data-country-facts], button, li, table"), null, "no controls and no shares");
+    const contact = [...view.container.querySelectorAll("a")].find((a) => a.getAttribute("href") === "/en/contact/");
+    assert.equal(contact?.textContent, view.all.interview.contactHelp, "Contact us stays");
+  } finally { await view.done(); }
+});

@@ -2,7 +2,7 @@ from api import auth_views
 from django.urls import path, re_path
 
 from api.views import (BulkHeirsView, CaseView, DeathsView, DeathView, DeceasedView, HeirsView, HeirView, NotFoundView,
-                       OpenSavedCaseView, PreviewView, RestoreView, SavedCaseAutosaveView, SavedCaseCreateView, SavedCaseRenameView, SavedCaseNameSuggestionView, SavedCaseSharesView, SavedCasesView, SessionView,
+                       OpenSavedCaseView, PresetsView, PreviewView, RestoreView, SavedCaseAutosaveView, SavedCaseCreateView, SavedCaseRenameView, SavedCaseView, SavedCaseNameSuggestionView, SavedCaseSharesView, SavedCasesView, SessionView,
                        SharedViewView, ShareView)
 
 from reports.views import DraftReportView, SharedReportView
@@ -26,6 +26,7 @@ urlpatterns = [
     path('session/', SessionView.as_view(), name='session'),
     path('case/', CaseView.as_view(), name='case'),
     path('case/preview/', PreviewView.as_view(), name='case-preview'),
+    path('presets/', PresetsView.as_view(), name='presets'),
     path('case/deceased/', DeceasedView.as_view(), name='case-deceased'),
     path('case/deaths/', DeathsView.as_view(), name='case-deaths'),
     path('case/deaths/<str:heir_id>/', DeathView.as_view(), name='case-death'),
@@ -38,6 +39,7 @@ urlpatterns = [
     path('saved-cases/autosave/', SavedCaseAutosaveView.as_view(), name='saved-case-autosave'),
     path('saved-cases/create/', SavedCaseCreateView.as_view(), name='saved-case-create'),
     path('saved-cases/name-suggestion/', SavedCaseNameSuggestionView.as_view(), name='saved-case-name-suggestion'),
+    path('saved-cases/<int:id>/', SavedCaseView.as_view(), name='saved-case'),
     path('saved-cases/<int:id>/open/', OpenSavedCaseView.as_view(), name='saved-case-open'),
     path('saved-cases/<int:id>/rename/', SavedCaseRenameView.as_view(), name='saved-case-rename'),
     path('saved-cases/<int:id>/shares/', SavedCaseSharesView.as_view(), name='saved-case-shares'),

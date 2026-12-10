@@ -50,10 +50,18 @@ export const localeConfig: Record<Locale, LocaleConfig> = {
 };
 
 export type TermKey =
+  | "basis.beta"
   | "basis.compare"
   | "basis.country"
+  | "basis.country_line"
+  | "basis.country_newer"
+  | "basis.country_stamp"
   | "basis.school"
+  | "citation.gap_provision"
+  | "citation.gap_school"
+  | "citation.statute"
   | "comparison.same_in_all_schools"
+  | "notice.country_beta"
   | "notice.disclaimer"
   | "notice.supplied_facts"
   | "notice.supplied_facts_no_amount"
@@ -62,8 +70,10 @@ export type TermKey =
   | "proof.blocked_by.descendant"
   | "proof.blocked_by.father"
   | "proof.blocked_by.grandfather"
+  | "proof.blocked_by.heirs"
   | "proof.blocked_by.male_descendant"
   | "proof.blocked_by.mother"
+  | "proof.blocked_by.nearer_distant_kin"
   | "proof.blocked_by.paternal_brother"
   | "proof.blocked_by.paternal_sister"
   | "proof.blocked_by.paternal_uncle"
@@ -71,12 +81,16 @@ export type TermKey =
   | "proof.blocked_by.son"
   | "proof.blocked_by.son_of_brother"
   | "proof.blocked_by.son_of_paternal_brother"
+  | "proof.blocked_by.son_of_son"
   | "proof.blocked_by.son_of_uncle"
   | "proof.blocked_by.uncle"
   | "proof.condition.descendant"
   | "proof.condition.estate_exhausted"
   | "proof.condition.excluded_by_full_siblings"
   | "proof.condition.female_descendant"
+  | "proof.condition.in_place_of_daughter"
+  | "proof.condition.in_place_of_father"
+  | "proof.condition.in_place_of_mother"
   | "proof.condition.male_descendant"
   | "proof.condition.no_descendant"
   | "proof.condition.no_descendant_or_siblings"
@@ -87,6 +101,7 @@ export type TermKey =
   | "proof.condition.spouse_and_father"
   | "proof.condition.with_brother"
   | "proof.condition.with_daughter"
+  | "proof.condition.with_daughter_of_son"
   | "proof.condition.with_grandfather"
   | "proof.condition.with_maternal_siblings"
   | "proof.condition.with_paternal_brother"
@@ -94,12 +109,14 @@ export type TermKey =
   | "proof.condition.with_sister"
   | "proof.condition.with_son"
   | "proof.condition.with_son_of_son"
+  | "proof.condition.with_son_of_son_of_son"
   | "proof.group.shared"
   | "proof.option.muqasama"
   | "proof.option.sixth_of_estate"
   | "proof.option.third_of_remainder"
   | "proof.rule.akdariyya"
   | "proof.rule.blocked"
+  | "proof.rule.distant_kin"
   | "proof.rule.fixed"
   | "proof.rule.fixed_and_residuary"
   | "proof.rule.grandfather_best_option"
@@ -121,20 +138,36 @@ export type TermKey =
   | "proof.verse.quran_4_11"
   | "proof.verse.quran_4_12"
   | "proof.verse.quran_4_176"
+  | "refusal.distant_kin_unsupported"
+  | "refusal.facts_required"
   | "refusal.invalid_family"
+  | "refusal.killing_unsupported"
   | "refusal.malikiyya_disputed"
   | "refusal.manasikhat_unsupported"
+  | "refusal.mixed_religion_unsupported"
+  | "refusal.no_heirs_unsupported"
+  | "refusal.pregnancy_unsupported"
   | "refusal.school_not_supported"
+  | "refusal.sect_other_religion"
+  | "refusal.sect_shia_unsupported"
+  | "refusal.sect_unknown"
+  | "refusal.unknown_death_order_unsupported"
   | "relationship.brother"
   | "relationship.daughter"
+  | "relationship.daughter_of_daughter"
   | "relationship.daughter_of_son"
+  | "relationship.daughter_of_son_of_son"
   | "relationship.father"
   | "relationship.grandfather"
   | "relationship.husband"
+  | "relationship.maternal_aunt"
   | "relationship.maternal_brother"
+  | "relationship.maternal_grandfather"
   | "relationship.maternal_grandmother"
   | "relationship.maternal_sister"
+  | "relationship.maternal_uncle"
   | "relationship.mother"
+  | "relationship.paternal_aunt"
   | "relationship.paternal_brother"
   | "relationship.paternal_grandmother"
   | "relationship.paternal_sister"
@@ -142,9 +175,11 @@ export type TermKey =
   | "relationship.sister"
   | "relationship.son"
   | "relationship.son_of_brother"
+  | "relationship.son_of_daughter"
   | "relationship.son_of_paternal_brother"
   | "relationship.son_of_paternal_uncle"
   | "relationship.son_of_son"
+  | "relationship.son_of_son_of_son"
   | "relationship.son_of_uncle"
   | "relationship.uncle"
   | "relationship.wife"
@@ -158,6 +193,8 @@ export type TermKey =
   | "school.maliki.description"
   | "school.shafii"
   | "school.shafii.description"
+  | "statute.lb_sharia_courts_1962"
+  | "statute.sa_psl_m73"
   | "table.column.awl"
   | "table.column.base"
   | "table.column.correction"
@@ -168,10 +205,18 @@ export type TermKey =
 
 export const terms: Record<Locale, Record<TermKey, string>> = {
   "ar": {
+    "basis.beta": "تجريبي",
     "basis.compare": "مقارنة المذاهب السنية الأربعة",
     "basis.country": "قانون البلد",
+    "basis.country_line": "قانون البلد: {country}، إصدار {date}",
+    "basis.country_newer": "توجد نسخة أحدث: {date}. تستخدم هذه المسودة النسخة المعروضة أعلاه.",
+    "basis.country_stamp": "الإصدار: {preset_id} {preset_version}",
     "basis.school": "مذهب واحد",
+    "citation.gap_provision": "{statute}، المادة {article} تحيل ما لم تتناوله إلى المذهب الافتراضي، ولا تحدد هي نفسها هذا النصيب.",
+    "citation.gap_school": "المذهب الافتراضي للمسائل غير المنصوص عليها: {school}",
+    "citation.statute": "{statute}، المادة {article}",
     "comparison.same_in_all_schools": "النتيجة نفسها في المذاهب السنية الأربعة",
+    "notice.country_beta": "تجريبي: لم يراجع عالم مؤهل هذه القواعد بعد.",
     "notice.disclaimer": "مواريث أداة مساعدة على الحساب وليست فتوى ولا استشارة قانونية.",
     "notice.supplied_facts": "أدخل المستخدم أفراد الأسرة ومبلغ التركة، ولم تتحقق منها مواريث.",
     "notice.supplied_facts_no_amount": "أدخل المستخدم أفراد الأسرة، ولم تتحقق منها مواريث. لم يُدخَل مبلغ للتركة، لذا تظهر الأنصبة دون مبالغ مالية.",
@@ -180,8 +225,10 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.blocked_by.descendant": "محجوب بفرع وارث",
     "proof.blocked_by.father": "محجوب بالأب",
     "proof.blocked_by.grandfather": "محجوب بالجدّ",
+    "proof.blocked_by.heirs": "محجوب بوجود وارث من أصحاب الفروض أو العصبات",
     "proof.blocked_by.male_descendant": "محجوب بفرع وارث ذكر",
     "proof.blocked_by.mother": "محجوب بالأم",
+    "proof.blocked_by.nearer_distant_kin": "محجوب بقريب أقرب منه من ذوي الأرحام في الصنف نفسه",
     "proof.blocked_by.paternal_brother": "محجوب بالأخ لأب",
     "proof.blocked_by.paternal_sister": "محجوب بالأخت لأب",
     "proof.blocked_by.paternal_uncle": "محجوب بالعم لأب",
@@ -189,12 +236,16 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.blocked_by.son": "محجوب بالابن",
     "proof.blocked_by.son_of_brother": "محجوب بابن الأخ الشقيق",
     "proof.blocked_by.son_of_paternal_brother": "محجوب بابن الأخ لأب",
+    "proof.blocked_by.son_of_son": "محجوب بابن الابن",
     "proof.blocked_by.son_of_uncle": "محجوب بابن العم الشقيق",
     "proof.blocked_by.uncle": "محجوب بالعم الشقيق",
     "proof.condition.descendant": "لوجود فرع وارث",
     "proof.condition.estate_exhausted": "استغرقت الفروض التركة كلها",
     "proof.condition.excluded_by_full_siblings": "الإخوة الأشقاء يأخذون كل ما بقي",
     "proof.condition.female_descendant": "لوجود فرع وارث انثى وعدم وجود فرع وارث ذكر",
+    "proof.condition.in_place_of_daughter": "ينزل منزلة البنت التي يُدلي بها",
+    "proof.condition.in_place_of_father": "ينزل منزلة الأب",
+    "proof.condition.in_place_of_mother": "ينزل منزلة الأم",
     "proof.condition.male_descendant": "لوجود فرع وارث ذكر",
     "proof.condition.no_descendant": "لعدم وجود فرع وارث",
     "proof.condition.no_descendant_or_siblings": "لعدم وجود فرع وارث و جمعٍ من الإخوة",
@@ -205,6 +256,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.condition.spouse_and_father": "لوجود أحد الزوجين والأب فتأخذ ثلث الباقي",
     "proof.condition.with_brother": "مع الأخ الشقيق",
     "proof.condition.with_daughter": "مع بنت واحدة",
+    "proof.condition.with_daughter_of_son": "مع بنت ابن واحدة",
     "proof.condition.with_grandfather": "مع الجدّ",
     "proof.condition.with_maternal_siblings": "الإخوة والأخوات لأمّ يشتركون في الثلث",
     "proof.condition.with_paternal_brother": "مع الأخ لأب",
@@ -212,12 +264,14 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.condition.with_sister": "مع أخت شقيقة واحدة",
     "proof.condition.with_son": "مع الابن",
     "proof.condition.with_son_of_son": "مع ابن الابن",
+    "proof.condition.with_son_of_son_of_son": "مع ابن ابن الابن",
     "proof.group.shared": "يشترك {count} من الورثة في الفرض {fraction}، فلكل واحد منهم {share} قبل أي تعديل",
     "proof.option.muqasama": "المقاسمة مع الإخوة كأخ واحد منهم",
     "proof.option.sixth_of_estate": "سدس التركة كلها",
     "proof.option.third_of_remainder": "ثلث الباقي بعد الفروض",
     "proof.rule.akdariyya": "الجدّ والأخت يجمعان نصيبيهما ويقتسمان مجموعهما للذكر مثل حظ الأنثيين",
     "proof.rule.blocked": "محجوب من الميراث",
+    "proof.rule.distant_kin": "من ذوي الأرحام، ينزل منزلة من يُدلي به",
     "proof.rule.fixed": "فرض مقدّر",
     "proof.rule.fixed_and_residuary": "فرض مقدّر مع الباقي بالتعصيب",
     "proof.rule.grandfather_best_option": "الجدّ يأخذ الأفضل له من أحواله مع الإخوة",
@@ -239,20 +293,36 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.verse.quran_4_11": "القرآن الكريم، سورة النساء، الآية 11",
     "proof.verse.quran_4_12": "القرآن الكريم، سورة النساء، الآية 12",
     "proof.verse.quran_4_176": "القرآن الكريم، سورة النساء، الآية 176",
+    "refusal.distant_kin_unsupported": "في هذه الأسرة أقارب من ذوي الأرحام كانوا سيرثون، وليس لهذا الأساس حكم فيهم، فلا تُعرض أنصبة. راجع البيانات واطلب مراجعة من مختص في المواريث.",
+    "refusal.facts_required": "يحتاج قانون هذا البلد إلى بضع إجابات عن هذه الأسرة قبل أن تُعرض الأنصبة.",
     "refusal.invalid_family": "لا يمكن أن يجتمع هؤلاء الأقارب معًا (مثل أكثر من أب واحد، أو زوج لمتوفى ذكر)، فلا تُعرض أنصبة. عند تعديل القريب غير المناسب أو حذفه تظهر الأنصبة.",
+    "refusal.killing_unsupported": "قد يغيّر القتل من يرث، ولا تدعم «مواريث» ذلك بعد، فلا تُعرض أنصبة.",
     "refusal.malikiyya_disputed": "في هذه الأسرة بعينها (زوج، وأم أو جدة، وجد، واثنان فأكثر من الإخوة لأم، وأخ لأب) اختلفت أجوبة علماء المالكية، فلا يرجّح مواريث بينها ولا تُعرض أنصبة.",
     "refusal.manasikhat_unsupported": "معاينة الوفيات المتعاقبة غير مدعومة لهذه الحالة. يرجى مراجعة البيانات وطلب مراجعة من مختص في المواريث.",
+    "refusal.mixed_religion_unsupported": "قد يغيّر اختلاف دين الورثة من يرث، ولا تدعم «مواريث» ذلك بعد، فلا تُعرض أنصبة.",
+    "refusal.no_heirs_unsupported": "سيبقى جزء من التركة بلا وارث وفق هذا القانون، ولا تدعم «مواريث» هذه الحالة بعد، فلا تُعرض أنصبة.",
+    "refusal.pregnancy_unsupported": "يغيّر الحمل طريقة قسمة التركة، ولا تدعم «مواريث» ذلك بعد، فلا تُعرض أنصبة.",
     "refusal.school_not_supported": "المذهب الجعفري غير مدعوم بعد، فلا تُعرض أنصبة.",
+    "refusal.sect_other_religion": "تخضع تركة من ينتمي إلى دين آخر لقانون عام 1959 الخاص بغير المسلمين، وهو ما لا تغطيه «مواريث»، فلا تُعرض أنصبة.",
+    "refusal.sect_shia_unsupported": "تطبّق المحاكم الجعفرية أحكامًا لا تدعمها «مواريث» بعد، فلا تُعرض أنصبة.",
+    "refusal.sect_unknown": "دون معرفة ما إذا كان المتوفى سنيًا، لا تستطيع «مواريث» تحديد الأحكام الواجبة التطبيق، فلا تُعرض أنصبة.",
+    "refusal.unknown_death_order_unsupported": "حين لا يُعرف من مات أولًا، لا تستطيع «مواريث» تحديد من يرث، فلا تُعرض أنصبة.",
     "relationship.brother": "أخ شقيق",
     "relationship.daughter": "بنت",
+    "relationship.daughter_of_daughter": "بنت البنت",
     "relationship.daughter_of_son": "بنت الابن",
+    "relationship.daughter_of_son_of_son": "بنت ابن الابن",
     "relationship.father": "أب",
     "relationship.grandfather": "جد",
     "relationship.husband": "زوج",
+    "relationship.maternal_aunt": "خالة (أخت الأم الشقيقة)",
     "relationship.maternal_brother": "أخ لأم",
+    "relationship.maternal_grandfather": "جد لأم",
     "relationship.maternal_grandmother": "جدة لأم",
     "relationship.maternal_sister": "أخت لأم",
+    "relationship.maternal_uncle": "خال (أخو الأم الشقيق)",
     "relationship.mother": "أم",
+    "relationship.paternal_aunt": "عمة (أخت الأب الشقيقة)",
     "relationship.paternal_brother": "أخ لأب",
     "relationship.paternal_grandmother": "جدة لأب",
     "relationship.paternal_sister": "أخت لأب",
@@ -260,9 +330,11 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "relationship.sister": "أخت شقيقة",
     "relationship.son": "ابن",
     "relationship.son_of_brother": "ابن الأخ الشقيق",
+    "relationship.son_of_daughter": "ابن البنت",
     "relationship.son_of_paternal_brother": "ابن الأخ لأب",
     "relationship.son_of_paternal_uncle": "ابن العم لأب",
     "relationship.son_of_son": "ابن الابن",
+    "relationship.son_of_son_of_son": "ابن ابن الابن",
     "relationship.son_of_uncle": "ابن العم الشقيق",
     "relationship.uncle": "عم شقيق",
     "relationship.wife": "زوجة",
@@ -276,6 +348,8 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "school.maliki.description": "مذهب سني ينتسب إلى الإمام مالك بن أنس",
     "school.shafii": "الشافعي",
     "school.shafii.description": "مذهب سني ينتسب إلى الإمام الشافعي",
+    "statute.lb_sharia_courts_1962": "قانون تنظيم القضاء الشرعي السني والجعفري (1962، المعدّل بالقانون 177/2011)",
+    "statute.sa_psl_m73": "نظام الأحوال الشخصية السعودي (المرسوم الملكي م/73)",
     "table.column.awl": "العول",
     "table.column.base": "السهام",
     "table.column.correction": "التصحيح",
@@ -285,10 +359,18 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "table.column.remainder": "الباقي تعصيبًا",
   },
   "en": {
+    "basis.beta": "Beta",
     "basis.compare": "Compare the four Sunni schools",
     "basis.country": "Country law",
+    "basis.country_line": "Country law: {country}, version of {date}",
+    "basis.country_newer": "A newer version exists: {date}. This draft uses the version shown above.",
+    "basis.country_stamp": "Version: {preset_id} {preset_version}",
     "basis.school": "One school",
+    "citation.gap_provision": "{statute}, art. {article} refers matters it does not address to the default School. It does not itself set this share.",
+    "citation.gap_school": "Default School for gaps: {school}",
+    "citation.statute": "{statute}, art. {article}",
     "comparison.same_in_all_schools": "Same result in all four Sunni schools",
+    "notice.country_beta": "Beta: this country preset has not yet been reviewed by a qualified scholar.",
     "notice.disclaimer": "Mawareeth is a calculation aid, not a fatwa or legal advice.",
     "notice.supplied_facts": "The family and the estate amount were entered by the user and have not been verified by Mawareeth.",
     "notice.supplied_facts_no_amount": "The family was entered by the user and has not been verified by Mawareeth. No estate amount was entered, so shares are shown without money amounts.",
@@ -297,8 +379,10 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.blocked_by.descendant": "Blocked by a descendant",
     "proof.blocked_by.father": "Blocked by the father",
     "proof.blocked_by.grandfather": "Blocked by the grandfather",
+    "proof.blocked_by.heirs": "Blocked by an ordinary heir",
     "proof.blocked_by.male_descendant": "Blocked by a male descendant",
     "proof.blocked_by.mother": "Blocked by the mother",
+    "proof.blocked_by.nearer_distant_kin": "Blocked by a nearer distant relative of the same class",
     "proof.blocked_by.paternal_brother": "Blocked by a paternal brother",
     "proof.blocked_by.paternal_sister": "Blocked by a paternal sister",
     "proof.blocked_by.paternal_uncle": "Blocked by a paternal uncle",
@@ -306,12 +390,16 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.blocked_by.son": "Blocked by a son",
     "proof.blocked_by.son_of_brother": "Blocked by a son of a full brother",
     "proof.blocked_by.son_of_paternal_brother": "Blocked by a son of a paternal brother",
+    "proof.blocked_by.son_of_son": "Blocked by a son of a son",
     "proof.blocked_by.son_of_uncle": "Blocked by a son of a full uncle",
     "proof.blocked_by.uncle": "Blocked by a full uncle",
     "proof.condition.descendant": "There is a descendant",
     "proof.condition.estate_exhausted": "The fixed shares use up the whole estate",
     "proof.condition.excluded_by_full_siblings": "The full siblings take all that is left",
     "proof.condition.female_descendant": "There is a female descendant and no male descendant",
+    "proof.condition.in_place_of_daughter": "In the place of the daughter they descend from",
+    "proof.condition.in_place_of_father": "In the place of the father",
+    "proof.condition.in_place_of_mother": "In the place of the mother",
     "proof.condition.male_descendant": "There is a male descendant",
     "proof.condition.no_descendant": "There is no descendant",
     "proof.condition.no_descendant_or_siblings": "There is no descendant and fewer than two siblings",
@@ -322,6 +410,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.condition.spouse_and_father": "A spouse and the father are present, so she takes a third of the remainder",
     "proof.condition.with_brother": "Together with a full brother",
     "proof.condition.with_daughter": "Together with one daughter",
+    "proof.condition.with_daughter_of_son": "Together with one son's daughter",
     "proof.condition.with_grandfather": "Together with the grandfather",
     "proof.condition.with_maternal_siblings": "Maternal brothers and sisters share one third",
     "proof.condition.with_paternal_brother": "Together with a paternal brother",
@@ -329,12 +418,14 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.condition.with_sister": "Together with one full sister",
     "proof.condition.with_son": "Together with a son",
     "proof.condition.with_son_of_son": "Together with a son of a son",
+    "proof.condition.with_son_of_son_of_son": "Together with a son's son's son",
     "proof.group.shared": "{count} heirs share the prescribed {fraction} together: {share} each before any adjustment",
     "proof.option.muqasama": "Sharing the estate with the siblings as one more brother",
     "proof.option.sixth_of_estate": "A sixth of the whole estate",
     "proof.option.third_of_remainder": "A third of what is left after the fixed shares",
     "proof.rule.akdariyya": "The grandfather and the sister pool their shares and split them two to one",
     "proof.rule.blocked": "Blocked from inheriting",
+    "proof.rule.distant_kin": "Distant relative, who takes the place of the heir through whom they are related",
     "proof.rule.fixed": "Fixed share",
     "proof.rule.fixed_and_residuary": "Fixed share plus the remainder",
     "proof.rule.grandfather_best_option": "The grandfather takes the best of his options with the siblings",
@@ -356,20 +447,36 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.verse.quran_4_11": "Quran 4:11 (An-Nisa)",
     "proof.verse.quran_4_12": "Quran 4:12 (An-Nisa)",
     "proof.verse.quran_4_176": "Quran 4:176 (An-Nisa)",
+    "refusal.distant_kin_unsupported": "This family includes distant relatives (dhawu al-arham) who would inherit, and this basis has no rule for them, so no shares are shown. Check the details and seek a qualified inheritance review.",
+    "refusal.facts_required": "This country's law needs a few answers about this family before shares can be shown.",
     "refusal.invalid_family": "These relatives cannot all be present together (for example two fathers, or a husband for a male deceased), so no shares are shown. Changing or removing the relative that does not fit will show the shares.",
+    "refusal.killing_unsupported": "A killing by an heir can change who inherits, and Mawareeth does not support that yet, so no shares are shown.",
     "refusal.malikiyya_disputed": "For this exact family (a husband, a mother or grandmother, a grandfather, two or more maternal siblings and a paternal brother), Maliki scholars give different answers, so Mawareeth does not choose between them and shows no shares.",
     "refusal.manasikhat_unsupported": "A preview for successive deaths is not supported for this case. Check the details and seek a qualified inheritance review.",
+    "refusal.mixed_religion_unsupported": "Heirs of different religions can change who inherits, and Mawareeth does not support that yet, so no shares are shown.",
+    "refusal.no_heirs_unsupported": "Part of the estate would have no heir under this law, and Mawareeth does not support that outcome yet, so no shares are shown.",
+    "refusal.pregnancy_unsupported": "A pregnancy changes how the estate is divided, and Mawareeth does not support that yet, so no shares are shown.",
     "refusal.school_not_supported": "The Jafari school is not supported yet, so no shares are shown.",
+    "refusal.sect_other_religion": "Inheritance for a person of another religion falls under the 1959 law for non-Muslims, which Mawareeth does not cover, so no shares are shown.",
+    "refusal.sect_shia_unsupported": "Ja'fari courts apply rules Mawareeth does not support yet, so no shares are shown.",
+    "refusal.sect_unknown": "Without knowing whether the deceased was Sunni, Mawareeth cannot tell which rules apply, so no shares are shown.",
+    "refusal.unknown_death_order_unsupported": "When it is not known who died first, Mawareeth cannot say who inherits, so no shares are shown.",
     "relationship.brother": "Full brother",
     "relationship.daughter": "Daughter",
+    "relationship.daughter_of_daughter": "Daughter's daughter",
     "relationship.daughter_of_son": "Son's daughter",
+    "relationship.daughter_of_son_of_son": "Son's son's daughter",
     "relationship.father": "Father",
     "relationship.grandfather": "Grandfather",
     "relationship.husband": "Husband",
+    "relationship.maternal_aunt": "Maternal aunt (mother's full sister)",
     "relationship.maternal_brother": "Half-brother (same mother)",
+    "relationship.maternal_grandfather": "Maternal grandfather (mother's father)",
     "relationship.maternal_grandmother": "Maternal grandmother",
     "relationship.maternal_sister": "Half-sister (same mother)",
+    "relationship.maternal_uncle": "Maternal uncle (mother's full brother)",
     "relationship.mother": "Mother",
+    "relationship.paternal_aunt": "Paternal aunt (father's full sister)",
     "relationship.paternal_brother": "Half-brother (same father)",
     "relationship.paternal_grandmother": "Paternal grandmother",
     "relationship.paternal_sister": "Half-sister (same father)",
@@ -377,9 +484,11 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "relationship.sister": "Full sister",
     "relationship.son": "Son",
     "relationship.son_of_brother": "Full brother's son",
+    "relationship.son_of_daughter": "Daughter's son",
     "relationship.son_of_paternal_brother": "Half-brother's son (same father)",
     "relationship.son_of_paternal_uncle": "Son of father's half-brother",
     "relationship.son_of_son": "Son's son",
+    "relationship.son_of_son_of_son": "Son's son's son",
     "relationship.son_of_uncle": "Son of father's full brother",
     "relationship.uncle": "Paternal uncle (father's full brother)",
     "relationship.wife": "Wife",
@@ -393,6 +502,8 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "school.maliki.description": "Sunni school named after Imam Malik ibn Anas",
     "school.shafii": "Shafi'i",
     "school.shafii.description": "Sunni school named after Imam al-Shafi'i",
+    "statute.lb_sharia_courts_1962": "Lebanese Law on the Organisation of Sunni and Ja'fari Sharia Courts (1962, as amended by Law 177/2011)",
+    "statute.sa_psl_m73": "Saudi Personal Status Law (Royal Decree M/73)",
     "table.column.awl": "Excess",
     "table.column.base": "Shares",
     "table.column.correction": "Correction",
@@ -402,10 +513,18 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "table.column.remainder": "Remainder",
   },
   "fr": {
+    "basis.beta": "Bêta",
     "basis.compare": "Comparer les quatre écoles sunnites",
     "basis.country": "Droit du pays",
+    "basis.country_line": "Droit du pays : {country}, version du {date}",
+    "basis.country_newer": "Une version plus récente existe : {date}. Ce brouillon utilise la version indiquée ci-dessus.",
+    "basis.country_stamp": "Version : {preset_id} {preset_version}",
     "basis.school": "Une seule école",
+    "citation.gap_provision": "{statute}, art. {article} renvoie les questions qu'elle ne traite pas à l'école par défaut. Elle ne fixe pas elle-même cette part.",
+    "citation.gap_school": "École par défaut pour les lacunes : {school}",
+    "citation.statute": "{statute}, art. {article}",
     "comparison.same_in_all_schools": "Même résultat dans les quatre écoles sunnites",
+    "notice.country_beta": "Bêta : ce paramétrage national n'a pas encore été relu par un savant qualifié.",
     "notice.disclaimer": "Mawareeth est une aide au calcul, pas une fatwa ni un conseil juridique.",
     "notice.supplied_facts": "La famille et le montant de la succession ont été saisis par l'utilisateur et n'ont pas été vérifiés par Mawareeth.",
     "notice.supplied_facts_no_amount": "La famille a été saisie par l'utilisateur et n'a pas été vérifiée par Mawareeth. Aucun montant de succession n'a été saisi : les parts sont indiquées sans montants.",
@@ -414,8 +533,10 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.blocked_by.descendant": "Exclu par un descendant",
     "proof.blocked_by.father": "Exclu par le père",
     "proof.blocked_by.grandfather": "Exclu par le grand-père",
+    "proof.blocked_by.heirs": "Exclu par un héritier ordinaire",
     "proof.blocked_by.male_descendant": "Exclu par un descendant masculin",
     "proof.blocked_by.mother": "Exclu par la mère",
+    "proof.blocked_by.nearer_distant_kin": "Exclu par un parent éloigné plus proche de la même classe",
     "proof.blocked_by.paternal_brother": "Exclu par un frère consanguin",
     "proof.blocked_by.paternal_sister": "Exclu par une sœur consanguine",
     "proof.blocked_by.paternal_uncle": "Exclu par un oncle paternel consanguin",
@@ -423,12 +544,16 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.blocked_by.son": "Exclu par un fils",
     "proof.blocked_by.son_of_brother": "Exclu par un fils de frère germain",
     "proof.blocked_by.son_of_paternal_brother": "Exclu par un fils de frère consanguin",
+    "proof.blocked_by.son_of_son": "Exclu par un fils de fils",
     "proof.blocked_by.son_of_uncle": "Exclu par un fils d'oncle paternel germain",
     "proof.blocked_by.uncle": "Exclu par un oncle paternel germain",
     "proof.condition.descendant": "Il y a un descendant",
     "proof.condition.estate_exhausted": "Les parts fixes épuisent toute la succession",
     "proof.condition.excluded_by_full_siblings": "Les frères et sœurs germains reçoivent tout ce qui reste",
     "proof.condition.female_descendant": "Il y a une descendante et aucun descendant masculin",
+    "proof.condition.in_place_of_daughter": "À la place de la fille dont il descend",
+    "proof.condition.in_place_of_father": "À la place du père",
+    "proof.condition.in_place_of_mother": "À la place de la mère",
     "proof.condition.male_descendant": "Il y a un descendant masculin",
     "proof.condition.no_descendant": "Il n'y a aucun descendant",
     "proof.condition.no_descendant_or_siblings": "Il n'y a ni descendant ni deux frères et sœurs",
@@ -439,6 +564,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.condition.spouse_and_father": "Un conjoint et le père sont présents, donc elle reçoit le tiers du reste",
     "proof.condition.with_brother": "Avec un frère germain",
     "proof.condition.with_daughter": "Avec une seule fille",
+    "proof.condition.with_daughter_of_son": "Avec une seule fille de fils",
     "proof.condition.with_grandfather": "Avec le grand-père",
     "proof.condition.with_maternal_siblings": "Les frères et sœurs utérins se partagent un tiers",
     "proof.condition.with_paternal_brother": "Avec un frère consanguin",
@@ -446,12 +572,14 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.condition.with_sister": "Avec une seule sœur germaine",
     "proof.condition.with_son": "Avec un fils",
     "proof.condition.with_son_of_son": "Avec un fils de fils",
+    "proof.condition.with_son_of_son_of_son": "Avec un fils du fils du fils",
     "proof.group.shared": "{count} héritiers se partagent la part prescrite de {fraction}, soit {share} chacun avant tout ajustement",
     "proof.option.muqasama": "Partage de la succession avec les frères et sœurs comme un frère de plus",
     "proof.option.sixth_of_estate": "Un sixième de toute la succession",
     "proof.option.third_of_remainder": "Le tiers de ce qui reste après les parts fixes",
     "proof.rule.akdariyya": "Le grand-père et la sœur mettent leurs parts en commun et les partagent à raison de deux pour un",
     "proof.rule.blocked": "Exclu de la succession",
+    "proof.rule.distant_kin": "Parent éloigné, qui prend la place de l'héritier par lequel il se rattache",
     "proof.rule.fixed": "Part fixe",
     "proof.rule.fixed_and_residuary": "Part fixe plus le reste",
     "proof.rule.grandfather_best_option": "Le grand-père prend la meilleure de ses options avec les frères et sœurs",
@@ -473,20 +601,36 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.verse.quran_4_11": "Coran 4:11 (An-Nisa)",
     "proof.verse.quran_4_12": "Coran 4:12 (An-Nisa)",
     "proof.verse.quran_4_176": "Coran 4:176 (An-Nisa)",
+    "refusal.distant_kin_unsupported": "Cette famille compte des parents éloignés (dhawou al-arham) qui hériteraient, et cette base ne prévoit aucune règle pour eux ; aucune part n'est donc affichée. Vérifiez les informations et demandez un avis qualifié en matière de succession.",
+    "refusal.facts_required": "La loi de ce pays a besoin de quelques réponses sur cette famille avant que les parts puissent être affichées.",
     "refusal.invalid_family": "Ces proches ne peuvent pas être tous présents ensemble (par exemple deux pères, ou un mari pour un défunt de sexe masculin) ; aucune part n'est donc affichée. Modifiez ou retirez le proche qui ne convient pas pour voir les parts.",
+    "refusal.killing_unsupported": "Un meurtre commis par un héritier peut changer qui hérite, et Mawareeth ne le prend pas encore en charge ; aucune part n'est donc affichée.",
     "refusal.malikiyya_disputed": "Pour cette famille précise (un mari, une mère ou grand-mère, un grand-père, au moins deux frères ou sœurs utérins et un frère consanguin), les savants malikites donnent des réponses différentes ; Mawareeth ne tranche pas et n'affiche aucune part.",
     "refusal.manasikhat_unsupported": "L'aperçu des décès successifs n'est pas pris en charge pour ce cas. Vérifiez les informations et demandez un examen par une personne qualifiée en successions.",
+    "refusal.mixed_religion_unsupported": "Des héritiers de religions différentes peuvent changer qui hérite, et Mawareeth ne le prend pas encore en charge ; aucune part n'est donc affichée.",
+    "refusal.no_heirs_unsupported": "Une partie de la succession n'aurait aucun héritier selon cette loi, et Mawareeth ne prend pas encore en charge ce cas ; aucune part n'est donc affichée.",
+    "refusal.pregnancy_unsupported": "Une grossesse change la manière de partager la succession, et Mawareeth ne le prend pas encore en charge ; aucune part n'est donc affichée.",
     "refusal.school_not_supported": "L'école jafarite n'est pas encore prise en charge, aucune part n'est donc affichée.",
+    "refusal.sect_other_religion": "La succession d'une personne d'une autre religion relève de la loi de 1959 pour les non-musulmans, que Mawareeth ne couvre pas ; aucune part n'est donc affichée.",
+    "refusal.sect_shia_unsupported": "Les tribunaux jaafarites appliquent des règles que Mawareeth ne prend pas encore en charge ; aucune part n'est donc affichée.",
+    "refusal.sect_unknown": "Sans savoir si le défunt était sunnite, Mawareeth ne peut pas déterminer quelles règles s'appliquent ; aucune part n'est donc affichée.",
+    "refusal.unknown_death_order_unsupported": "Quand on ne sait pas qui est décédé en premier, Mawareeth ne peut pas dire qui hérite ; aucune part n'est donc affichée.",
     "relationship.brother": "Frère germain",
     "relationship.daughter": "Fille",
+    "relationship.daughter_of_daughter": "Fille de la fille",
     "relationship.daughter_of_son": "Fille du fils",
+    "relationship.daughter_of_son_of_son": "Fille du fils du fils",
     "relationship.father": "Père",
     "relationship.grandfather": "Grand-père",
     "relationship.husband": "Époux",
+    "relationship.maternal_aunt": "Tante maternelle (sœur germaine de la mère)",
     "relationship.maternal_brother": "Frère utérin",
+    "relationship.maternal_grandfather": "Grand-père maternel",
     "relationship.maternal_grandmother": "Grand-mère maternelle",
     "relationship.maternal_sister": "Sœur utérine",
+    "relationship.maternal_uncle": "Oncle maternel (frère germain de la mère)",
     "relationship.mother": "Mère",
+    "relationship.paternal_aunt": "Tante paternelle (sœur germaine du père)",
     "relationship.paternal_brother": "Frère consanguin",
     "relationship.paternal_grandmother": "Grand-mère paternelle",
     "relationship.paternal_sister": "Sœur consanguine",
@@ -494,9 +638,11 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "relationship.sister": "Sœur germaine",
     "relationship.son": "Fils",
     "relationship.son_of_brother": "Fils du frère germain",
+    "relationship.son_of_daughter": "Fils de la fille",
     "relationship.son_of_paternal_brother": "Fils du frère consanguin",
     "relationship.son_of_paternal_uncle": "Fils de l'oncle consanguin",
     "relationship.son_of_son": "Fils du fils",
+    "relationship.son_of_son_of_son": "Fils du fils du fils",
     "relationship.son_of_uncle": "Fils de l'oncle germain",
     "relationship.uncle": "Oncle paternel germain",
     "relationship.wife": "Épouse",
@@ -510,6 +656,8 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "school.maliki.description": "École sunnite nommée d'après l'imam Malik ibn Anas",
     "school.shafii": "Chaféite",
     "school.shafii.description": "École sunnite nommée d'après l'imam al-Shafi'i",
+    "statute.lb_sharia_courts_1962": "Loi libanaise portant organisation de la justice charaïque sunnite et jaafarite (1962, modifiée par la loi 177/2011)",
+    "statute.sa_psl_m73": "Loi saoudienne sur le statut personnel (décret royal M/73)",
     "table.column.awl": "Excès",
     "table.column.base": "Parts",
     "table.column.correction": "Correction",
@@ -521,10 +669,18 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
 };
 
 export const termPlaceholders: Record<TermKey, Record<string, string>> = {
+  "basis.beta": {},
   "basis.compare": {},
   "basis.country": {},
+  "basis.country_line": { "country": "code", "date": "code" },
+  "basis.country_newer": { "date": "code" },
+  "basis.country_stamp": { "preset_id": "code", "preset_version": "code" },
   "basis.school": {},
+  "citation.gap_provision": { "article": "code", "statute": "code" },
+  "citation.gap_school": { "school": "code" },
+  "citation.statute": { "article": "code", "statute": "code" },
   "comparison.same_in_all_schools": {},
+  "notice.country_beta": {},
   "notice.disclaimer": {},
   "notice.supplied_facts": {},
   "notice.supplied_facts_no_amount": {},
@@ -533,8 +689,10 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "proof.blocked_by.descendant": {},
   "proof.blocked_by.father": {},
   "proof.blocked_by.grandfather": {},
+  "proof.blocked_by.heirs": {},
   "proof.blocked_by.male_descendant": {},
   "proof.blocked_by.mother": {},
+  "proof.blocked_by.nearer_distant_kin": {},
   "proof.blocked_by.paternal_brother": {},
   "proof.blocked_by.paternal_sister": {},
   "proof.blocked_by.paternal_uncle": {},
@@ -542,12 +700,16 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "proof.blocked_by.son": {},
   "proof.blocked_by.son_of_brother": {},
   "proof.blocked_by.son_of_paternal_brother": {},
+  "proof.blocked_by.son_of_son": {},
   "proof.blocked_by.son_of_uncle": {},
   "proof.blocked_by.uncle": {},
   "proof.condition.descendant": {},
   "proof.condition.estate_exhausted": {},
   "proof.condition.excluded_by_full_siblings": {},
   "proof.condition.female_descendant": {},
+  "proof.condition.in_place_of_daughter": {},
+  "proof.condition.in_place_of_father": {},
+  "proof.condition.in_place_of_mother": {},
   "proof.condition.male_descendant": {},
   "proof.condition.no_descendant": {},
   "proof.condition.no_descendant_or_siblings": {},
@@ -558,6 +720,7 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "proof.condition.spouse_and_father": {},
   "proof.condition.with_brother": {},
   "proof.condition.with_daughter": {},
+  "proof.condition.with_daughter_of_son": {},
   "proof.condition.with_grandfather": {},
   "proof.condition.with_maternal_siblings": {},
   "proof.condition.with_paternal_brother": {},
@@ -565,12 +728,14 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "proof.condition.with_sister": {},
   "proof.condition.with_son": {},
   "proof.condition.with_son_of_son": {},
+  "proof.condition.with_son_of_son_of_son": {},
   "proof.group.shared": { "count": "int", "fraction": "fraction", "share": "fraction" },
   "proof.option.muqasama": {},
   "proof.option.sixth_of_estate": {},
   "proof.option.third_of_remainder": {},
   "proof.rule.akdariyya": {},
   "proof.rule.blocked": {},
+  "proof.rule.distant_kin": {},
   "proof.rule.fixed": {},
   "proof.rule.fixed_and_residuary": {},
   "proof.rule.grandfather_best_option": {},
@@ -592,20 +757,36 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "proof.verse.quran_4_11": {},
   "proof.verse.quran_4_12": {},
   "proof.verse.quran_4_176": {},
+  "refusal.distant_kin_unsupported": {},
+  "refusal.facts_required": {},
   "refusal.invalid_family": {},
+  "refusal.killing_unsupported": {},
   "refusal.malikiyya_disputed": {},
   "refusal.manasikhat_unsupported": {},
+  "refusal.mixed_religion_unsupported": {},
+  "refusal.no_heirs_unsupported": {},
+  "refusal.pregnancy_unsupported": {},
   "refusal.school_not_supported": {},
+  "refusal.sect_other_religion": {},
+  "refusal.sect_shia_unsupported": {},
+  "refusal.sect_unknown": {},
+  "refusal.unknown_death_order_unsupported": {},
   "relationship.brother": {},
   "relationship.daughter": {},
+  "relationship.daughter_of_daughter": {},
   "relationship.daughter_of_son": {},
+  "relationship.daughter_of_son_of_son": {},
   "relationship.father": {},
   "relationship.grandfather": {},
   "relationship.husband": {},
+  "relationship.maternal_aunt": {},
   "relationship.maternal_brother": {},
+  "relationship.maternal_grandfather": {},
   "relationship.maternal_grandmother": {},
   "relationship.maternal_sister": {},
+  "relationship.maternal_uncle": {},
   "relationship.mother": {},
+  "relationship.paternal_aunt": {},
   "relationship.paternal_brother": {},
   "relationship.paternal_grandmother": {},
   "relationship.paternal_sister": {},
@@ -613,9 +794,11 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "relationship.sister": {},
   "relationship.son": {},
   "relationship.son_of_brother": {},
+  "relationship.son_of_daughter": {},
   "relationship.son_of_paternal_brother": {},
   "relationship.son_of_paternal_uncle": {},
   "relationship.son_of_son": {},
+  "relationship.son_of_son_of_son": {},
   "relationship.son_of_uncle": {},
   "relationship.uncle": {},
   "relationship.wife": {},
@@ -629,6 +812,8 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "school.maliki.description": {},
   "school.shafii": {},
   "school.shafii.description": {},
+  "statute.lb_sharia_courts_1962": {},
+  "statute.sa_psl_m73": {},
   "table.column.awl": {},
   "table.column.base": {},
   "table.column.correction": {},
