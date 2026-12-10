@@ -520,9 +520,12 @@ class CountryReportTests(SimpleTestCase):
                     path.write_bytes(pdf)
                     text = subprocess.run(['pdftotext', str(path), '-'], capture_output=True, check=True).stdout.decode()
                 flat = ' '.join(text.split())
+                # pdftotext writes the colon before an isolated LTR date on the far side of the date in RTL text
+                # (as for the generation date), so the newer-version lead is compared without its punctuation.
+                lead = i18n.term('basis.country_newer', language).split('{')[0].strip().rstrip(':').strip()
                 for expected in ('Statute ZQ, art. 227', 'Gap source QX', 'Context text QY art. 1',
                                  i18n.term('basis.beta', language),
-                                 'zz 2026-01-01', '2026-06-01', 'A newer version exists' if language == 'en' else i18n.term('basis.country_newer', language).split('{')[0].strip()):
+                                 'zz 2026-01-01', '2026-06-01', lead):
                     self.assertIn(expected, flat)
                 line = body['presented']['school_line']['text']
                 # The Country line holds the preset name and date; check its Latin and digit words.
