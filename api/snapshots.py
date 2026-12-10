@@ -81,10 +81,40 @@ def ensure_writable(case, persist=False):
     when `persist`, a Country pin while it is 1 (AD-20: Country writes need every active and rollback image to
     read schema 2). The live session holds a pin under either writer, so only a save passes `persist`.
 
+    While SNAPSHOT_WRITE_EXTENDED is off, a save (`persist`) also refuses content outside the baseline the
+    rollback image reads: a relationship code outside BASELINE_RELATIONSHIPS, a Country pin or answers.
+
     Takes a session case, an exported snapshot or a Case; raises `unsupported_content` and writes nothing."""
     if write_version() == 1 and (case.get('edges') or case.get('died_before')
                                  or (persist and (case.get('country') or case.get('answers')))):
         raise SnapshotError('unsupported_content', 'Snapshot cannot be represented losslessly.')
+    if persist and not write_extended():
+        from mawareeth.release_gates import BASELINE_RELATIONSHIPS
+        rows = [*(case.get('heirs') or ()), *(case.get('died_before') or ()),
+                *(heir for death in case.get('deaths') or () for heir in death.get('heirs') or ())]
+        if (case.get('country') or case.get('answers')
+                or any(row.get('relationship') not in BASELINE_RELATIONSHIPS for row in rows)):
+            raise SnapshotError('unsupported_content', 'Snapshot cannot be represented losslessly.')
+
+
+def write_extended():
+    from django.conf import settings
+    return settings.SNAPSHOT_WRITE_EXTENDED
+
+
+def writer_content():
+    """(relationship codes, features) this image's persisting writer can emit; what the rollback image must read."""
+    from engine.contracts.codes import RELATIONSHIPS
+    from mawareeth.release_gates import BASELINE_RELATIONSHIPS
+    if not write_extended():
+        return tuple(sorted(BASELINE_RELATIONSHIPS)), ()
+    return tuple(sorted(RELATIONSHIPS)), (('answers', 'country_basis') if write_version() == 2 else ())
+
+
+def reader_content():
+    """(relationship codes, features) this image's readers accept."""
+    from engine.contracts.codes import RELATIONSHIPS
+    return tuple(sorted(RELATIONSHIPS)), ('answers', 'country_basis')
 
 
 def session_version(stored):

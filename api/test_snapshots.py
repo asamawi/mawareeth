@@ -250,7 +250,7 @@ class SnapshotTests(InterviewHelpers, TestCase):
                                    for q in ('pregnancy', 'killing', 'mixed_religion', 'unknown_death_order')]
         pin = {'preset_id': 'zz', 'preset_version': '2026-01-01'}
         for writer in (2, 1):
-            with self.subTest(writer=writer), override_settings(SNAPSHOT_WRITE_VERSION=writer):
+            with self.subTest(writer=writer), override_settings(SNAPSHOT_WRITE_VERSION=writer, SNAPSHOT_WRITE_EXTENDED=True):
                 row, share, token, invite = self.readers(v2, 2)
                 listed = self.client.get('/api/v1/saved-cases/', secure=True).json()['cases']
                 summary = next(item for item in listed if item['id'] == row.pk)
@@ -488,6 +488,50 @@ class SnapshotTests(InterviewHelpers, TestCase):
             {'question': 'killing', 'person': None, 'value': 1}, {'question': 'killing', 'person': None, 'value': True}]},
             'id', 'time', decorate=False)
         self.assertEqual(case['answers'], [{'question': 'killing', 'person': None, 'value': True}])
+
+    @override_settings(SNAPSHOT_WRITE_VERSION=2, SNAPSHOT_WRITE_EXTENDED=False)
+    def test_staged_writer_refuses_to_persist_content_a_baseline_image_cannot_read(self):
+        from api.snapshots import ensure_writable
+        heir = lambda relationship: {'id': 'h', 'relationship': relationship, 'gender': 'female', 'name': ''}
+        refused = [
+            {'heirs': [heir('maternal_aunt')]},
+            {'heirs': [heir('son')], 'deaths': [{'heirs': [heir('son_of_son_of_son')]}]},
+            {'heirs': [heir('son')], 'died_before': [heir('maternal_uncle')]},
+            {'heirs': [heir('son')], 'country': {'preset_id': 'zz', 'preset_version': '2020-01-01'}},
+            {'heirs': [heir('son')], 'answers': [{'question': 'pregnancy', 'person': None, 'value': False}]},
+        ]
+        for case in refused:
+            with self.subTest(case=case):
+                ensure_writable(case)  # the live session still holds it
+                with self.assertRaises(SnapshotError) as error:
+                    ensure_writable(case, persist=True)
+                self.assertEqual(error.exception.code, 'unsupported_content')
+        ensure_writable({'heirs': [heir('son')], 'deaths': [{'heirs': [heir('uncle')]}]}, persist=True)
+        with override_settings(SNAPSHOT_WRITE_EXTENDED=True):
+            for case in refused:
+                ensure_writable(case, persist=True)
+
+    @override_settings(SNAPSHOT_WRITE_VERSION=2, SNAPSHOT_WRITE_EXTENDED=False)
+    def test_staged_writer_refuses_a_save_and_an_autosave_of_a_newer_relative_but_still_previews(self):
+        # Save, autosave and Saved-case create all pass through views._prepare_save and so this guard.
+        case = self.ready()
+        self.assertEqual(self.heir(case, 'son').status_code, 201)
+        saved = self.send('post', '/api/v1/saved-cases/', {'case_id': case['id'], 'name': 'Baseline'})
+        self.assertEqual(saved.status_code, 201, saved.content)
+        row = SavedCase.objects.get()
+        before = (row.snapshot, row.revision)
+        self.assertEqual(self.heir(case, 'maternal_aunt').status_code, 201)
+        live = self.live()
+        autosave = self.send('post', '/api/v1/saved-cases/autosave/',
+                             {'case_id': live['id'], 'case_revision': live['revision']})
+        self.assertEqual((autosave.status_code, autosave.json()['code']), (400, 'unsupported_content'), autosave.content)
+        again = self.send('post', '/api/v1/saved-cases/', {'case_id': case['id'], 'name': 'With aunt'})
+        self.assertEqual((again.status_code, again.json()['code']), (400, 'unsupported_content'), again.content)
+        row.refresh_from_db()
+        self.assertEqual((row.snapshot, row.revision), before)
+        self.assertEqual(SavedCase.objects.count(), 1)
+        preview = self.client.get(f'/api/v1/case/preview/?case_id={case["id"]}', secure=True)
+        self.assertEqual(preview.status_code, 200, preview.content)
 
     @override_settings(SNAPSHOT_WRITE_VERSION=1)
     def test_writer_1_refuses_to_persist_answers_but_not_to_hold_them(self):

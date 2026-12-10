@@ -100,14 +100,22 @@ def ready(request):
 @login_not_required
 @never_cache
 def release(request):
-    from api.snapshots import READ_VERSIONS, write_version
+    from api.snapshots import READ_VERSIONS, reader_content, write_version, writer_content
 
+    # What the readers accept and what the persisting writer can emit; release.sh hands the prior slot's
+    # reader advertisement to release_check, which compares it with this image's writer.
+    reads_relationships, reads_features = reader_content()
+    writes_relationships, writes_features = writer_content()
     payload = {
         "status": "ok",
         "version": settings.APP_VERSION,
         "release": settings.RELEASE_VERSION,
         "snapshot_reads": sorted(READ_VERSIONS),
         "snapshot_writes": write_version(),
+        "snapshot_relationships": list(reads_relationships),
+        "snapshot_features": list(reads_features),
+        "snapshot_writes_relationships": list(writes_relationships),
+        "snapshot_writes_features": list(writes_features),
     }
     if settings.RELEASE_COMMIT_SHA:
         payload["commit"] = settings.RELEASE_COMMIT_SHA

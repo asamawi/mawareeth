@@ -361,7 +361,7 @@ class CaptureLogs(logging.Handler):
         self.lines.append(record.getMessage() + ' ' + str(record.args))
 
 
-@override_settings(SNAPSHOT_WRITE_VERSION=2)
+@override_settings(SNAPSHOT_WRITE_VERSION=2, SNAPSHOT_WRITE_EXTENDED=True)
 class AppPathTests(InterviewHelpers, TransactionTestCase):
     NAME = 'Qadir Hiddenname'
 
@@ -537,7 +537,7 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
         self.assertNotIn('sunni', text)
 
 
-@override_settings(SNAPSHOT_WRITE_VERSION=2)
+@override_settings(SNAPSHOT_WRITE_VERSION=2, SNAPSHOT_WRITE_EXTENDED=True)
 class FiftyHeirBudgetTests(InterviewHelpers, TransactionTestCase):
     def test_fifty_heirs_pinned_to_sa_preview_under_a_second_at_p95(self):
         from api.capacity import Harness, marker

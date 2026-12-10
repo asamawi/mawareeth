@@ -52,11 +52,35 @@ def snapshots():
             decode(version, json.loads(path.with_name(f"v{version}-" + path.name[3:]).read_text(encoding="utf-8")), "id", "time")
 
 
-def rollback(reads):
-    from api.snapshots import write_version
+# The relationship codes the production image read at 68ec6dd4 (#128): RELATIONSHIPS before Epic 14 added the
+# 8 newer codes. An image that advertises no content is assumed to read exactly these and no features.
+BASELINE_RELATIONSHIPS = frozenset((
+    'father', 'mother', 'husband', 'wife', 'son', 'daughter', 'son_of_son', 'daughter_of_son', 'grandfather',
+    'paternal_grandmother', 'maternal_grandmother', 'brother', 'sister', 'paternal_brother', 'paternal_sister',
+    'maternal_brother', 'maternal_sister', 'son_of_brother', 'son_of_paternal_brother', 'uncle', 'paternal_uncle',
+    'son_of_uncle', 'son_of_paternal_uncle'))
+
+
+def _advertised(value):
+    """The set in a comma-separated advertisement; None (the baseline) when missing, empty or malformed."""
+    if not value:
+        return None
+    items = value.split(",")
+    if not all(item.isidentifier() for item in items):
+        return None
+    return frozenset(items)
+
+
+def rollback(reads, relationships=None, features=None):
+    from api.snapshots import write_version, writer_content
     versions = [int(value) for value in reads.split(",")]
     if write_version() not in versions:
         raise ValueError("snapshot writer unsupported by rollback target")
+    readable_relationships = _advertised(relationships) or BASELINE_RELATIONSHIPS
+    readable_features = _advertised(features) or frozenset()
+    emitted_relationships, emitted_features = writer_content()
+    if not set(emitted_relationships) <= readable_relationships or not set(emitted_features) <= readable_features:
+        raise ValueError("snapshot content unsupported by rollback target")
 
 
 def glyphs():

@@ -185,6 +185,9 @@ if [[ "${1:-}" == compose ]]; then
           # $S/snapshot-reads-SERVICE holds the JSON list the image reports; absent, it reports none (phase-1).
           if [[ -e "$S/snapshot-reads-$service" ]]; then
             printf '{"status":"ok","commit":"%s","snapshot_reads":%s}' "$commit" "$(< "$S/snapshot-reads-$service")"
+          elif [[ -e "$S/snapshot-content-$service" ]]; then
+            # $S/snapshot-content-SERVICE holds extra JSON members, e.g. "snapshot_relationships":["father"].
+            printf '{"status":"ok","commit":"%s","snapshot_reads":[1,2],%s}' "$commit" "$(< "$S/snapshot-content-$service")"
           else printf '{"status":"ok","commit":"%s"}' "$commit"; fi ;;
         *) exit 1 ;;
       esac
@@ -861,6 +864,18 @@ for reads in '[2, 1]:1,2' '["2"]:1' '[]:1'; do
   assert_candidate_failure "capacity failure with rollback reads ${reads%%:*}"
   [[ "$(grep 'release_check' "$S/checks" | tail -n 1)" == "app-blue python manage.py release_check --rollback-reads ${reads##*:}" ]] \
     || fail "rollback reads ${reads%%:*} were not passed as ${reads##*:}"
+done
+# The active slot's advertised content (relationship codes and features) is passed on, sorted;
+# a malformed or empty advertisement is omitted so release_check assumes the baseline.
+for content in '"snapshot_relationships":["son","father","x y"],"snapshot_features":["answers"]:--rollback-reads 1,2 --rollback-features answers' \
+               '"snapshot_relationships":["son","father"],"snapshot_features":["country_basis","answers"]:--rollback-reads 1,2 --rollback-relationships father,son --rollback-features answers,country_basis' \
+               '"snapshot_relationships":[],"snapshot_features":"answers":--rollback-reads 1,2'; do
+  printf '%s\n' "${content%%:--*}" > "$S/snapshot-content-app-green"; touch "$S/fail-capacity_check"
+  run_release manifest-a; rm -f "$S/fail-capacity_check" "$S/snapshot-content-app-green"
+  assert_candidate_failure 'capacity failure with advertised rollback content'
+  expected="app-blue python manage.py release_check --${content#*:--}"
+  [[ "$(grep 'release_check' "$S/checks" | tail -n 1)" == "$expected" ]] \
+    || fail "advertised rollback content was not passed as: ${content#*:--}"
 done
 before_migrations="$(migrations)"
 

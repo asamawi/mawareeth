@@ -361,6 +361,12 @@ except ValueError as error:
     raise ImproperlyConfigured('SNAPSHOT_WRITE_VERSION must be 1 or 2.') from error
 if SNAPSHOT_WRITE_VERSION not in (1, 2):
     raise ImproperlyConfigured('SNAPSHOT_WRITE_VERSION must be 1 or 2.')
+# Off, a save refuses content a pre-Epic-14 image cannot read (the 8 newer relationship codes, a Country pin,
+# answers). Turn on only after the rollback slot advertises the full content on /health/release/.
+_write_extended = config('SNAPSHOT_WRITE_EXTENDED', default='0')
+if _write_extended not in ('0', '1'):
+    raise ImproperlyConfigured('SNAPSHOT_WRITE_EXTENDED must be 0 or 1.')
+SNAPSHOT_WRITE_EXTENDED = _write_extended == '1'
 # The longest a Case write waits for the session row lock before a retryable 503. AD-27 gives the
 # Share preview a 1 s p95 on 4G: about 300 ms of that is the network round trip and about 200 ms
 # the engine and presentation, which leaves 500 ms for any lock wait.

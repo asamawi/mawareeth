@@ -8,6 +8,9 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--rollback-reads", help="Comma-separated snapshot versions read by the rollback target")
 
+        parser.add_argument("--rollback-relationships", help="Comma-separated relationship codes the rollback target reads; missing or malformed means the pre-Epic-14 baseline")
+        parser.add_argument("--rollback-features", help="Comma-separated snapshot content features the rollback target reads; missing or malformed means none")
+
     def handle(self, **options):
         failed = []
         checks = gates()
@@ -15,7 +18,7 @@ class Command(BaseCommand):
         if reads is None:
             self.stdout.write("rollback reader check skipped: --rollback-reads not provided")
         else:
-            checks["rollback"] = lambda: rollback(reads)
+            checks["rollback"] = lambda: rollback(reads, options["rollback_relationships"], options["rollback_features"])
         for name, gate in checks.items():
             try:
                 notice = gate()

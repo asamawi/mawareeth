@@ -57,6 +57,65 @@ class ReleaseTests(SimpleTestCase):
                 self.assertEqual(error.exception.code, 1)
                 self.assertEqual(out.getvalue(), "failed: rollback\n")
 
+    def fails(self, *args):
+        with self.assertRaises(SystemExit) as error:
+            self.run_gates(*args)
+        self.assertEqual(error.exception.code, 1)
+
+    def test_staged_writer_off_passes_a_baseline_rollback_target(self):
+        # SNAPSHOT_WRITE_EXTENDED defaults off: the writer emits only what the pre-Epic-14 image reads.
+        self.assertEqual(self.run_gates("--rollback-reads", "1,2"), "release checks passed\n")
+
+    @override_settings(SNAPSHOT_WRITE_VERSION=2, SNAPSHOT_WRITE_EXTENDED=True)
+    def test_extended_writer_over_a_baseline_target_fails(self):
+        self.fails("--rollback-reads", "1,2")
+
+    @override_settings(SNAPSHOT_WRITE_VERSION=2, SNAPSHOT_WRITE_EXTENDED=True)
+    def test_a_baseline_reader_rejects_a_writer_that_can_emit_son_of_son_of_son(self):
+        from api.snapshots import writer_content
+        from mawareeth.release_gates import BASELINE_RELATIONSHIPS
+        self.assertIn("son_of_son_of_son", writer_content()[0])
+        self.assertNotIn("son_of_son_of_son", BASELINE_RELATIONSHIPS)
+        self.fails("--rollback-reads", "1,2", "--rollback-relationships", ",".join(sorted(BASELINE_RELATIONSHIPS)))
+
+    @override_settings(SNAPSHOT_WRITE_VERSION=2, SNAPSHOT_WRITE_EXTENDED=True)
+    def test_extended_writer_over_an_image_that_advertises_the_full_content_passes(self):
+        from engine.contracts.codes import RELATIONSHIPS
+        args = ("--rollback-reads", "1,2", "--rollback-relationships", ",".join(RELATIONSHIPS))
+        self.assertEqual(self.run_gates(*args, "--rollback-features", "answers,country_basis"), "release checks passed\n")
+        # Missing a feature, or one relationship code, is enough to refuse.
+        self.fails(*args, "--rollback-features", "answers")
+        self.fails("--rollback-reads", "1,2", "--rollback-relationships", ",".join(RELATIONSHIPS[:-1]),
+                   "--rollback-features", "answers,country_basis")
+
+    @override_settings(SNAPSHOT_WRITE_VERSION=2, SNAPSHOT_WRITE_EXTENDED=True)
+    def test_malformed_content_advertisements_assume_the_baseline(self):
+        for relationships, features in (("x y", "answers,country_basis"), ("", ""), ("a,,b", "answers,country_basis")):
+            with self.subTest(relationships=relationships):
+                self.fails("--rollback-reads", "1,2", "--rollback-relationships", relationships,
+                           "--rollback-features", features)
+
+    @override_settings(SNAPSHOT_WRITE_VERSION=2, SNAPSHOT_WRITE_EXTENDED=False)
+    def test_malformed_content_advertisements_pass_a_baseline_only_writer(self):
+        # The baseline fallback is exactly what a baseline-only writer emits, so it passes.
+        for relationships, features in (("x y", "answers,country_basis"), ("", ""), ("a,,b", "answers,country_basis")):
+            with self.subTest(relationships=relationships):
+                self.assertEqual(self.run_gates("--rollback-reads", "1,2", "--rollback-relationships", relationships,
+                                                "--rollback-features", features), "release checks passed\n")
+
+    @override_settings(SNAPSHOT_WRITE_VERSION=2, SNAPSHOT_WRITE_EXTENDED=False)
+    def test_content_gate_never_runs_without_a_rollback_target(self):
+        self.assertIn("skipped", self.run_gates())
+
+    def test_failure_names_only_the_gate(self):
+        with override_settings(SNAPSHOT_WRITE_VERSION=2, SNAPSHOT_WRITE_EXTENDED=True):
+            out = io.StringIO()
+            with patch("api.management.commands.release_check.gates", return_value={}):
+                with self.assertRaises(SystemExit):
+                    call_command("release_check", "--rollback-reads", "1,2", stdout=out)
+        self.assertEqual(out.getvalue(), "failed: rollback\n")
+
+
 class RestoreTests(TestCase):
     def setUp(self):
         owner = get_user_model().objects.create_user("restore")

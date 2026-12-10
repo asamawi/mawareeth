@@ -184,6 +184,21 @@ except ValueError:
     print("1")' | tr -d '\r'
 }
 
+# A comma-separated list of identifier strings a slot's /health/release/ body
+# advertises under the field named by $1 (snapshot_relationships or
+# snapshot_features), sorted, or empty when absent or malformed. release_check
+# reads an empty advertisement as the pre-Epic-14 baseline.
+json_snapshot_list() {
+  python3 -I -c 'import json, sys
+try:
+    value = json.loads(sys.stdin.read())
+    items = value.get(sys.argv[1]) if isinstance(value, dict) else None
+    ok = isinstance(items, list) and items and all(isinstance(v, str) and v.isidentifier() for v in items)
+    print(",".join(sorted(set(items))) if ok else "")
+except ValueError:
+    print("")' "$1" | tr -d '\r'
+}
+
 slot_ready() { probe "$1" /health/ready/ >/dev/null; }
 prior_ready() { slot_ready "$prior_slot"; }
 candidate_live() { probe "$candidate_slot" /health/live/ >/dev/null; }
@@ -578,6 +593,11 @@ deploy() {
     printf 'release: rollback target app-%s reads snapshot versions %s\n' "$prior_slot" "$rollback_reads" >> "$deploy_log" \
       || abort_candidate "cannot write $deploy_log"
     check_args+=(--rollback-reads "$rollback_reads")
+    # The content the rollback slot's readers accept; omitted when it advertises none (the baseline).
+    rollback_relationships="$(json_snapshot_list snapshot_relationships <<<"$prior_body")"
+    rollback_features="$(json_snapshot_list snapshot_features <<<"$prior_body")"
+    [[ -z "$rollback_relationships" ]] || check_args+=(--rollback-relationships "$rollback_relationships")
+    [[ -z "$rollback_features" ]] || check_args+=(--rollback-features "$rollback_features")
   fi
   compose_bounded "$check_timeout" exec -T "app-$candidate_slot" "${check_args[@]}" >>"$deploy_log" 2>&1 \
     || abort_candidate "release_check failed; see root-only deploy log"
