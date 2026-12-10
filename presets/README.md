@@ -23,3 +23,9 @@ remove Beta; a qualified reviewer's `reviewed_by` and `reviewed_on` (set togethe
 
 A merged version file is never edited or deleted, except for the paired `reviewed_by` / `reviewed_on` change. A number or
 citation fix is a new version. CI runs `scripts/check_preset_immutability.py <base-ref>`.
+
+## Saudi Arabia
+
+`presets/sa/2022-06-18.toml` is the Saudi Arabia version (Royal Decree M/73). Its checklist,
+`presets/sa/2022-06-18.checklist.toml`, lists every open blocker and has `registered = false`. The version stays off in
+production until the owner's checks pass and every blocker is closed.

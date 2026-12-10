@@ -904,3 +904,11 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-14-7-ask-required-country-facts-and-refuse-uncovered-rules.md`
   summary: Writer 1 refuses to persist a case that holds answers (`unsupported_content`), as it does for a Country pin, and the radios show only what the server holds, so they update after the Full results reload rather than at the click (focus returns to the answered question after the reload).
   evidence: `api/snapshots.py` `ensure_writable`, `web/src/app/[locale]/results/results-view.tsx` `ResultsCountryLaw`.
+
+## Deferred from: story 14.8 (Saudi Arabia preset)
+
+- The effective date 2022-06-18 is the owner's choice. Secondary sources say 17 or 18 June. The official source (Umm al-Qura) is still to be confirmed (checklist blocker `effective-date-official-source`).
+- Every citation's `checked_on` (2026-11-16) is the access date of research [8], not an owner check. The preset has no `[[checks]]`, so it stays unregistered and off in production.
+- Open checklist blockers in `presets/sa/2022-06-18.checklist.toml`: official text and article numbers, apostasy, obligatory-bequest absence, 2025 executive regulations, distant-kin membership and cross-class fractions [TO CONFIRM], the Hanbali gap default (art. 251 names no School), accidental killing (art. 200), unborn reserve (art. 240), simultaneous deaths (art. 203), religion bar (art. 202), property of unknown owner (art. 237).
+- The shared-rule citation hand-off (see the earlier entry on shared-rule citations) still stands.
+- `capacity_check` has no Country workload. The 50-Heir preview budget for `sa` is covered only by `presets.test_saudi`.

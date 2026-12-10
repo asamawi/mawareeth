@@ -1,0 +1,63 @@
+# Go-live checklist for sa 2022-06-18. Not registered: the version stays off in production.
+# No owner check has happened. AI research never counts as one, so there are no [[checks]] here.
+registered = false
+
+[[blockers]]
+id = "effective-date-official-source"
+status = "open"
+note = "The owner chose 2022-06-18. Secondary sources say 17 or 18 June. Confirm against Umm al-Qura."
+
+[[blockers]]
+id = "official-text-and-article-numbers"
+status = "open"
+note = "Article numbers follow the Qadha edition. laws.boe.gov.sa was not reached, so confirm against the official text."
+
+[[blockers]]
+id = "apostasy"
+status = "open"
+note = "No article on apostasy was found in the text."
+
+[[blockers]]
+id = "obligatory-bequest-absence"
+status = "open"
+note = "Negative finding only: the phrase for obligatory bequest does not occur in the PDF. Owner to confirm."
+
+[[blockers]]
+id = "regulations-2025-effects"
+status = "open"
+note = "The 2025 executive regulations, published 1446/8/22, need checking for effects on these rules."
+
+[[blockers]]
+id = "distant-kin-membership-and-cross-class-fractions"
+status = "open"
+note = "[TO CONFIRM] Which relatives belong to each distant-kin class, and the fractions when classes cross (arts. 232-236)."
+
+[[blockers]]
+id = "hanbali-gap-default"
+status = "open"
+note = "Owner decision: art. 251 names no School, so Hanbali as the default for gaps is the owner's choice."
+
+[[blockers]]
+id = "killing-accidental-estate-vs-diya"
+status = "open"
+note = "Art. 200 bars intentional and quasi-intentional killers (principal, accomplice, and one who ordered it). The accidental killer inherits from the estate but not the diya. Refused for now."
+
+[[blockers]]
+id = "unborn-medical-report-reserve"
+status = "open"
+note = "Art. 240: reserve for an unborn child on a medical report. Refused for now."
+
+[[blockers]]
+id = "simultaneous-deaths-no-mutual-inheritance"
+status = "open"
+note = "Art. 203: no mutual inheritance among those who die together or whose order of death is unknown. Refused for now."
+
+[[blockers]]
+id = "religion-bar"
+status = "open"
+note = "Art. 202: difference of religion bar. Refused for now."
+
+[[blockers]]
+id = "unknown-owner-property"
+status = "open"
+note = "Art. 237: property of unknown owner. Refused, with no treasury and no ordinary allocation."
