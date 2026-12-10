@@ -447,6 +447,13 @@ expect_optional_snapshot optional-writer "$tmp/expected-writer.snapshot.env" SNA
 for bad in 0 3 02 x; do
   expect_optional_refused "SNAPSHOT_WRITE_VERSION=$bad" 'SNAPSHOT_WRITE_VERSION must be 1 or 2' "=$bad" "SNAPSHOT_WRITE_VERSION=$bad"
 done
+# The extended-content switch follows the writer version, also appended before the webhook secrets.
+{ cat "$tmp/expected-eight.snapshot.env"; printf '%s
+' SITE_ID=2 SNAPSHOT_WRITE_EXTENDED=1; } > "$tmp/expected-extended.snapshot.env"
+expect_optional_snapshot optional-extended "$tmp/expected-extended.snapshot.env" SNAPSHOT_WRITE_EXTENDED=1 SITE_ID=2
+for bad in 2 true 01 x; do
+  expect_optional_refused "SNAPSHOT_WRITE_EXTENDED=$bad" 'SNAPSHOT_WRITE_EXTENDED must be 0 or 1' "=$bad" "SNAPSHOT_WRITE_EXTENDED=$bad"
+done
 # Brevo inbound webhook secrets: one or two (rotation), 32-128 URL-safe characters each, appended last.
 inbound_one="$(printf 'a%.0s' {1..32})"
 inbound_two="$(printf 'B_-%.0s' {1..40})"

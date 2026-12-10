@@ -8,7 +8,7 @@ from unittest.mock import patch
 from django.contrib.sessions.models import Session
 from django.core.management import call_command
 from django.db import connection
-from django.test import TransactionTestCase
+from django.test import TransactionTestCase, override_settings
 from api.capacity import Harness, SetupError, WORKLOADS, stats
 from api.models import SavedCase
 
@@ -186,6 +186,22 @@ class CapacityTests(TransactionTestCase):
         self.assertEqual(result["autosave"]["school"]["saved"], 1)
         self.assertFalse(SavedCase.objects.exists())
 
+    @override_settings(SNAPSHOT_WRITE_VERSION=2, SNAPSHOT_WRITE_EXTENDED=False)
+    def test_a_refused_setup_save_on_a_baseline_only_case_still_fails_the_check(self):
+        # The staged-writer skip applies only when the Case holds content the writer holds back.
+        original = Harness.request
+        def request(harness, client, method, path, data=None):
+            response, sent, received = original(harness, client, method, path, data)
+            if method == "POST" and path == "/api/v1/saved-cases/":
+                response.status_code = 400
+                response.json = lambda: {"code": "unsupported_content"}
+            return response, sent, received
+        with patch("api.capacity.WORKLOADS", ()), patch("api.capacity.INTERVIEW_WORKLOADS", ("school",)), \
+                patch("api.capacity.TOTAL_BUDGET_MS", 100000), patch.object(Harness, "request", request):
+            with self.assertRaises(SetupError):
+                Harness().run(1, True, True)
+
+    @override_settings(SNAPSHOT_WRITE_VERSION=2, SNAPSHOT_WRITE_EXTENDED=True)
     def test_the_writer_holds_off_while_a_cascade_confirmation_is_read(self):
         # Every two-later-deaths delete asks for confirmation first. The wait for the contention writer's
         # write in flight is reading time: it is recorded on the probe and left out of the sample.
@@ -198,6 +214,9 @@ class CapacityTests(TransactionTestCase):
         self.assertTrue(all(a["paused_ms"] >= 0 for a in probes))
         self.assertFalse(harness.hold.is_set())
         self.assertFalse(harness.contending)
+        # After the rollout turns the writer on, the later-death family's autosave is measured again.
+        self.assertNotIn("skipped", result["autosave"]["two_later_deaths"])
+        self.assertGreaterEqual(result["autosave"]["two_later_deaths"]["saved"], 1)
 
     def test_a_setup_failure_says_where_it_failed(self):
         stderr = io.StringIO()
@@ -219,9 +238,15 @@ class CapacityTests(TransactionTestCase):
         self.assertEqual((result["device"], result["network"]["label"]), ("phone", "4g"))
         self.assertEqual(set(result["interview"]), set(self.REQUIRED))
         self.assertEqual(set(result["workload"]), set(self.REQUIRED))
-        # The autosave worker ran beside the contention writer and wrote the linked Saved case.
+        # The autosave worker ran beside the contention writer and wrote the linked Saved case. While
+        # SNAPSHOT_WRITE_EXTENDED is off (the default), the later-death family derives a paternal_aunt the
+        # staged writer refuses, so only that workload's autosave is skipped, with its reason.
         self.assertEqual(set(result["autosave"]), set(self.REQUIRED))
         for name in self.REQUIRED:
+            if name == "two_later_deaths":
+                self.assertEqual(result["autosave"][name]["skipped"], "unsupported_content")
+                continue
+            self.assertNotIn("skipped", result["autosave"][name])
             self.assertGreaterEqual(result["autosave"][name]["saved"], 1)
             self.assertGreaterEqual(result["autosave"][name]["attempts"], result["autosave"][name]["saved"])
         self.assertFalse(SavedCase.objects.exists())

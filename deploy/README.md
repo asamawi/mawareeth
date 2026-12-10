@@ -16,6 +16,7 @@ Six optional keys carry the sites-framework ID, social-login credentials and the
 - `LINKEDIN_KEY`: the LinkedIn OpenID Connect **Client ID**.
 - `LINKEDIN_SECRET`: the LinkedIn OpenID Connect **Client Secret**.
 - `SNAPSHOT_WRITE_VERSION`: `1` or `2`, the SavedCase snapshot schema new saves are written in. Absent, settings use `1`. Set `2` only with a `--rotate-config` deploy whose rollback slot reads schema 2; `release_check` refuses otherwise (see [Capacity evidence](#capacity-evidence)). Then run `backfill_saved_cases`.
+- `SNAPSHOT_WRITE_EXTENDED`: `0` (default) or `1`. At `1` a save may carry the newer relationship codes, and (with `SNAPSHOT_WRITE_VERSION=2`) a Country pin and answers; set it only with a `--rotate-config` deploy whose rollback slot advertises that content (see the content check under [Capacity evidence](#capacity-evidence)).
 - `SUPPORT_INBOUND_SECRETS`: the Brevo inbound-parsing webhook path secrets, comma-separated, at most 2 (current, then previous during rotation), each 32-128 characters from `A-Z a-z 0-9 _ -`. Absent or empty, the webhook answers 404 and visitor email replies are not received. See [Inbound email replies](#inbound-email-replies).
 
 `FACEBOOK_SECRET`, `LINKEDIN_KEY` and `LINKEDIN_SECRET` must each be at most 256 characters with no whitespace (an empty value is refused for every key). `FACEBOOK_KEY` and `FACEBOOK_SECRET` must both be set or both be absent, and so must `LINKEDIN_KEY` and `LINKEDIN_SECRET`. Errors name only the key, never the value. `settings.py` reads them as `SITE_ID`, `SOCIAL_AUTH_FACEBOOK_KEY`/`SOCIAL_AUTH_FACEBOOK_SECRET` and `SOCIAL_AUTH_LINKEDIN_OPENIDCONNECT_KEY`/`SOCIAL_AUTH_LINKEDIN_OPENIDCONNECT_SECRET`, and without them falls back to placeholder credentials that break social login.
@@ -1301,6 +1302,31 @@ answer cannot be read. So switching the writer to 2 (and then running
 `backfill_saved_cases`) needs one deploy of a schema-2-reading image with writer 1
 first; a deploy that sets writer 2 over a schema-1-only slot aborts before the route
 moves. A first (bootstrap) deploy has no rollback target and skips this check.
+
+The same check compares snapshot *content*. `/health/release/` also reports
+`snapshot_relationships` and `snapshot_features` (what the image's readers accept)
+and `snapshot_writes_relationships` and `snapshot_writes_features` (what its
+persisting writer can emit). `release.sh deploy` passes the active slot's reader
+advertisement as `--rollback-relationships` and `--rollback-features`, and
+`release_check` fails `rollback` when this image's writer can emit a relationship
+code or feature (`country_basis`, `answers`) the rollback slot does not advertise.
+An image that advertises nothing, such as #128 (`68ec6dd4`), counts as the baseline:
+the 23 relationship codes it read and no features. A malformed advertisement is
+read the same way.
+
+`SNAPSHOT_WRITE_EXTENDED` (`0` or `1`, default `0`) stages this. While it is `0`, a
+save, autosave or Saved-case creation that holds a relationship code outside the
+baseline, a Country pin or answers is refused with `unsupported_content` and writes
+nothing; previews and the live session are unaffected, and the image advertises a
+baseline-only writer, so deploying it over #128 passes. Rollout: deploy the Epic 14
+image with the setting off; once it is the active slot, set
+`SNAPSHOT_WRITE_EXTENDED=1` with a `--rotate-config` deploy, whose rollback slot is then
+an image that advertises the full content. `release_check` refuses that deploy while
+the rollback slot does not advertise the content. Keep the window short: while the
+setting is off, a signed-in user cannot save a case whose later death derives a newer
+code (a daughter becomes the grandson's `paternal_aunt`), not only one that adds a
+newer relative. In that window `capacity_check` reports the affected workload's
+autosave as `"skipped": "unsupported_content"` instead of measuring it.
 
 The capacity log contains a JSON object with the image commit, the network model and
 two groups of workloads. `workloads` holds the five 8.11 workloads: `standard_school`,

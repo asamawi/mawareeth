@@ -358,6 +358,19 @@ class SaveAsNewCaseCases:
         saved = self.send('post', '/api/v1/saved-cases/', {'case_id': reopened['id']})
         self.assertEqual((saved.status_code, saved.json()['id'], saved.json()['revision']), (200, new['id'], 2))
 
+    @override_settings(SNAPSHOT_WRITE_EXTENDED=False)
+    def test_staged_writer_refuses_to_copy_a_case_holding_a_newer_relative(self):
+        added = self.send('post', '/api/v1/case/heirs/', {'case_id': self.a['id'], 'relationship': 'maternal_aunt'})
+        self.assertEqual(added.status_code, 201, added.content)
+        working = self.client.get('/api/v1/case/', secure=True).json()['case']
+        before = (deepcopy(self.row.snapshot), self.row.revision)
+        response = self.send('post', self.url, self.body(expected_revision=working['revision'], name='Copy'))
+        self.assertEqual((response.status_code, response.json()['code']), (400, 'unsupported_content'), response.content)
+        self.assertEqual(SavedCase.objects.filter(owner=self.owner).count(), 1)
+        self.assertFalse(SavedCaseCreateRequest.objects.exists())
+        self.row.refresh_from_db()
+        self.assertEqual((self.row.snapshot, self.row.revision), before)
+
     def test_create_counts_case_saved_once_and_a_replay_does_not(self):
         from metrics.models import DailyCount
         before = sum(DailyCount.objects.filter(event='case_saved').values_list('count', flat=True))

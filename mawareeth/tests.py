@@ -54,6 +54,13 @@ class ProductionSettingsTests(SimpleTestCase):
     def test_snapshot_write_version_defaults_to_one(self):
         self.assertEqual(load_settings_module({}).SNAPSHOT_WRITE_VERSION, 1)
 
+    def test_snapshot_write_extended_defaults_off_and_is_validated(self):
+        self.assertIs(load_settings_module({}).SNAPSHOT_WRITE_EXTENDED, False)
+        self.assertIs(load_settings_module({"SNAPSHOT_WRITE_EXTENDED": "1"}).SNAPSHOT_WRITE_EXTENDED, True)
+        for value in ("2", "true", ""):
+            with self.subTest(value=value), self.assertRaises(ImproperlyConfigured):
+                load_settings_module({"SNAPSHOT_WRITE_EXTENDED": value})
+
     def test_invalid_snapshot_write_version_raises(self):
         for value in ("3", "0", "abc"):
             with self.subTest(value=value), self.assertRaises(ImproperlyConfigured):
@@ -348,6 +355,21 @@ class OpsEndpointTests(TestCase):
         body = self.client.get(reverse("ops-release"), secure=True).json()
         self.assertEqual(body["snapshot_reads"], [1, 2])
         self.assertEqual(body["snapshot_writes"], 1)
+
+    @override_settings(SNAPSHOT_WRITE_VERSION=2)
+    def test_release_identity_advertises_the_content_readers_accept_and_the_writer_emits(self):
+        from engine.contracts.codes import RELATIONSHIPS
+        from mawareeth.release_gates import BASELINE_RELATIONSHIPS
+        body = self.client.get(reverse("ops-release"), secure=True).json()
+        self.assertEqual(body["snapshot_relationships"], sorted(RELATIONSHIPS))
+        self.assertEqual(body["snapshot_features"], ["answers", "country_basis"])
+        # Staged writer off (the default): only baseline content can be persisted.
+        self.assertEqual(body["snapshot_writes_relationships"], sorted(BASELINE_RELATIONSHIPS))
+        self.assertEqual(body["snapshot_writes_features"], [])
+        with override_settings(SNAPSHOT_WRITE_EXTENDED=True):
+            body = self.client.get(reverse("ops-release"), secure=True).json()
+        self.assertEqual(body["snapshot_writes_relationships"], sorted(RELATIONSHIPS))
+        self.assertEqual(body["snapshot_writes_features"], ["answers", "country_basis"])
 
     def test_health_responses_are_not_cacheable(self):
         for name in ("ops-live", "ops-ready", "ops-release"):

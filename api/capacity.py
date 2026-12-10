@@ -22,6 +22,7 @@ from django.contrib.sessions.models import Session
 from django.db import connection, connections
 from django.test import Client
 
+from api import snapshots
 from api.throttling import CaseWriteThrottle, CasePreviewThrottle
 from metrics import record as metrics_record
 from calc.adapters import family_from_session, basis_from_madhab
@@ -342,6 +343,25 @@ class Harness:
             return False
         return os.waitstatus_to_exitcode(status) == 0
 
+    def refused_by_staged_writer(self, client, response):
+        """Whether a refused setup save is the staged writer's `unsupported_content` refusal of content it holds
+        back: SNAPSHOT_WRITE_EXTENDED is off and the live Case has a relationship outside the writer's set, a
+        Country pin or answers. Any other refusal is a setup failure."""
+        if snapshots.write_extended():
+            return False
+        try:
+            if response.json().get("code") != "unsupported_content":
+                return False
+            current, _, _ = self.request(client, "GET", "/api/v1/case/")
+            case = current.json()["case"]
+            allowed = set(snapshots.writer_content()[0])
+            rows = [*(case.get("heirs") or ()), *(case.get("died_before") or ()),
+                    *(heir for death in case.get("deaths") or () for heir in death.get("heirs") or ())]
+            return bool(case.get("country") or case.get("answers")
+                        or any(row.get("relationship") not in allowed for row in rows))
+        except (ValueError, KeyError, TypeError, AttributeError):
+            return False
+
     @contextmanager
     def autosaving(self, client, case, enabled=True):
         """Link the Case to a Saved case of a throwaway account, then run an autosave worker on it.
@@ -361,6 +381,13 @@ class Harness:
             client.force_login(user)
             self.keys.add(client.cookies[settings.SESSION_COOKIE_NAME].value)
             response, _, _ = self.request(client, "POST", "/api/v1/saved-cases/", dict(case_id=case["id"]))
+            if response.status_code == 400 and self.refused_by_staged_writer(client, response):
+                # While SNAPSHOT_WRITE_EXTENDED is off the writer refuses content a pre-Epic-14 rollback image
+                # cannot read, and later deaths derive such codes (a daughter is the grandson's paternal_aunt).
+                # This workload's autosave cannot be measured until the rollout turns the writer on.
+                result["skipped"] = "unsupported_content"
+                yield result, lambda: None
+                return
             if response.status_code != 201:
                 raise SetupError()
             worker = self.client(); worker.cookies = client.cookies.copy()
@@ -465,8 +492,12 @@ class Harness:
         target = case["deaths"][0]["heir_id"] if name == "two_later_deaths" else daughter
         # Blocked-but-valid relatives stay addable, so a blocked place is a fair drop target. The
         # schema 1 writer refuses edges, so it only takes a drop onto the deceased.
+        # The drop must also be a relative the persisting writer accepts, or the autosave beside it is refused
+        # (while SNAPSHOT_WRITE_EXTENDED is off, only the pre-Epic-14 relationship codes).
+        savable = set(snapshots.writer_content()[0])
         places = [(anchor, entry) for anchor, entries in case["placement"].items()
-                  if (anchor == "root") == (settings.SNAPSHOT_WRITE_VERSION == 1) for entry in entries]
+                  if (anchor == "root") == (settings.SNAPSHOT_WRITE_VERSION == 1) for entry in entries
+                  if entry["relationship"] in savable]
         drop = next(((a, e["relationship"]) for a, e in sorted(places, key=lambda p: p[1]["blocked"])), None)
         if drop is None:
             raise SetupError()

@@ -923,3 +923,12 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - Sect conversion, miri land, foreign property and apostasy need engine fact questions before go-live. They are blockers, not refusals.
 - Re-check the Lebanon findings by 2027-05, or on any new Supreme Sunni Islamic Council decision.
 - `capacity_check` has no Country workload. The 50-Heir preview budget for `lb` is covered only by `presets.test_lebanon`.
+
+## Epic 14 retro item 54 (rollback gate)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-epic-14-retro-item-54-rollback-gate-vocabulary.md`
+  summary: The web Save, autosave and Save-as-new clients map the `unsupported_content` refusal to a generic failure with Retry, so during the staged-writer window a signed-in user whose later-death case derives a newer code sees "save failed" and can retry forever with no explanation.
+  evidence: `web/src/api/saved-cases.ts:44-47` and `:88-90` return a generic failure for any 400 code other than school_required, case_incomplete and name errors. This is pre-existing (spec-14-4 deferred #2), but the staged writer makes it reachable for ordinary School cases with later deaths (review triage #12). A fix needs a localized message in ar/en/fr.
+- source_spec: `_bmad-output/implementation-artifacts/spec-epic-14-retro-item-54-rollback-gate-vocabulary.md`
+  summary: Unverified (medium if true). A new `release.sh` deploying an older candidate image whose `release_check` lacks `--rollback-relationships`/`--rollback-features` would abort at `release_check`, once the active slot advertises content.
+  evidence: `deploy/release.sh` adds the flags whenever the prior slot advertises them, and older images reject unknown arguments. To settle it, check how `release.sh` on the host is versioned relative to the candidate image, and whether deploying back to a pre-change image is a supported procedure (review triage #9).

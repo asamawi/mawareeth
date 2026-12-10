@@ -267,7 +267,7 @@ class CountryPreviewTests(CountryBase):
         self.assertEqual(SavedCase.objects.count(), 0)
         self.assertEqual(self.live()['country']['preset_id'], 'zz')
 
-    @override_settings(SNAPSHOT_WRITE_VERSION=2)
+    @override_settings(SNAPSHOT_WRITE_VERSION=2, SNAPSHOT_WRITE_EXTENDED=True)
     def test_a_linked_case_pinned_later_is_not_autosaved(self):
         from django.contrib.auth import get_user_model
         from api.models import SavedCase
@@ -313,7 +313,7 @@ def registry_with_versions(test, versions=('2026-01-01', '2026-06-01')):
     test.addCleanup(patcher.stop)
 
 
-@override_settings(SNAPSHOT_WRITE_VERSION=2)
+@override_settings(SNAPSHOT_WRITE_VERSION=2, SNAPSHOT_WRITE_EXTENDED=True)
 class PinnedSavedCaseTests(CountryBase):
     def setUp(self):
         super().setUp()
@@ -734,7 +734,7 @@ class CountryFactsTests(CountryBase):
         self.assertEqual(response.json(), {'status': 'unavailable', 'reason': 'facts_required'})
 
 
-@override_settings(SNAPSHOT_WRITE_VERSION=2)
+@override_settings(SNAPSHOT_WRITE_VERSION=2, SNAPSHOT_WRITE_EXTENDED=True)
 class SavedAnswersTests(CountryBase):
     def setUp(self):
         super().setUp()
