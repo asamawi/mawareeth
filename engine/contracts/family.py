@@ -178,10 +178,16 @@ def parse_family(data):
            + [f'{p.relationship}:{p.number}' for p in persons if p.number is not None],
            'family.persons', 'person number')
     later = {h.person for e in estates[1:] for h in e.heirs}
+    # A living spouse of someone who died before or with the root may carry no relationship: the two-phase
+    # bequest models that person's estate.
+    spouses = {p.id for p in persons if p.status == 'alive'
+               for e in edges if e.kind == 'spouse_of' and p.id in (e.from_, e.to)
+               and by_id.get(e.to if e.from_ == p.id else e.from_) is not None
+               and by_id[e.to if e.from_ == p.id else e.from_].status == 'died_before_or_with'}
     for person in persons:
         if person.id in first and person.relationship != first[person.id]:
             fail('family.persons', f'{person.id!r} relationship differs from the first estate')
-        if person.relationship is None and (person.id in first or person.id not in later):
+        if person.relationship is None and (person.id in first or (person.id not in later and person.id not in spouses)):
             fail('family.persons', f'{person.id!r} has no relationship but is not only a later deceased relative')
 
     answers = []

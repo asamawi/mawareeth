@@ -123,3 +123,21 @@ test("a died-before person's number is optional, a whole number from 1, refused 
   delete died(plain).number;
   assert.equal(parseFamily(plain).persons.find((p) => p.status === "died_before_or_with")?.number, undefined);
 });
+
+test("a living spouse of someone who died before or with the root may carry no relationship", () => {
+  const document = (kind: string, status = "alive") => ({
+    version: 1, root: "root",
+    persons: [
+      { id: "S", gender: "male", name: null, relationship: "son", status: "died_before_or_with", death_order: null },
+      { id: "W", gender: "female", name: null, relationship: null, status, death_order: null },
+    ],
+    edges: [{ kind, from: "W", to: "S" }],
+    estates: [{ order: 1, deceased: "root", heirs: [] }], answers: [], gifts: [], bequests: [],
+    estate: { amount_minor: null, currency: null },
+  });
+  assert.equal(parseFamily(document("spouse_of")).persons[1].relationship, null);
+  assert.deepEqual(dumpFamily(parseFamily(document("spouse_of"))), document("spouse_of"));
+  for (const bad of [document("parent_of"), document("spouse_of", "died_before_or_with")]) {
+    assert.throws(() => parseFamily(bad), (e: unknown) => e instanceof ContractError && e.code === "invalid_contract");
+  }
+});

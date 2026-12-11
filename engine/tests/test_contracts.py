@@ -254,3 +254,34 @@ class PurityTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class SpouseOfPredeceasedTests(unittest.TestCase):
+    """A living spouse of someone who died before or with the root may carry no relationship (two-phase bequest)."""
+
+    def document(self, spouse_status='alive', kind='spouse_of', towards='S'):
+        return {
+            'version': 1, 'root': 'root',
+            'persons': [
+                {'id': 'S', 'gender': 'male', 'name': None, 'relationship': 'son', 'status': 'died_before_or_with',
+                 'death_order': None},
+                {'id': 'W', 'gender': 'female', 'name': None, 'relationship': None, 'status': spouse_status,
+                 'death_order': None}],
+            'edges': [{'kind': kind, 'from': 'W', 'to': towards}],
+            'estates': [{'order': 1, 'deceased': 'root', 'heirs': []}], 'answers': [], 'gifts': [], 'bequests': [],
+            'estate': {'amount_minor': None, 'currency': None}}
+
+    def test_round_trip(self):
+        document = self.document()
+        self.assertEqual(c.dump_family(c.parse_family(document)), document)
+        reversed_edge = self.document()
+        reversed_edge['edges'] = [{'kind': 'spouse_of', 'from': 'S', 'to': 'W'}]
+        self.assertEqual(c.dump_family(c.parse_family(reversed_edge)), reversed_edge)
+
+    def test_other_persons_still_need_a_relationship(self):
+        bad = [self.document(kind='parent_of'), self.document(spouse_status='died_before_or_with')]
+        unrelated = self.document()
+        unrelated['edges'] = []
+        for document in [*bad, unrelated]:
+            with self.assertRaises(c.ContractError):
+                c.parse_family(document)

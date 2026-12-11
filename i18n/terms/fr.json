@@ -367,6 +367,11 @@
       "review": "pending",
       "text": "Parent éloigné, qui prend la place de l'héritier par lequel il se rattache"
     },
+    "proof.rule.obligatory_bequest": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Legs obligatoire aux descendants d'un enfant décédé avant le défunt"
+    },
     "proof.school_rule.father_blocks_his_mother": {
       "placeholders": {},
       "review": "pending",
@@ -409,28 +414,33 @@
     },
     "proof.step.awl": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Awl : la base est augmentée car les parts fixes dépassent la succession"
     },
     "proof.step.base": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "La base commune des parts fixes"
     },
     "proof.step.correction": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Correction : la base est multipliée pour que chaque héritier reçoive des parts entières"
     },
     "proof.step.radd": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Radd : les parts sont recalculées pour que le reste revienne aux héritiers"
     },
     "proof.step.unallocated": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "La part de la succession qu'aucun héritier ne reçoit"
+    },
+    "proof.step.obligatory_bequest": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Le legs obligatoire est prélevé avant le partage du reste de la succession"
     },
     "proof.verse.quran_4_11": {
       "placeholders": {},

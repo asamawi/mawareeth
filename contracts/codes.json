@@ -90,7 +90,8 @@
     "grandfather_best_option",
     "mushtaraka",
     "akdariyya",
-    "distant_kin"
+    "distant_kin",
+    "obligatory_bequest"
   ],
   "proof_conditions": [
     "male_descendant",
@@ -161,7 +162,8 @@
     "awl",
     "radd",
     "correction",
-    "unallocated"
+    "unallocated",
+    "obligatory_bequest"
   ],
   "comparison_outcomes": [
     "agreement",

@@ -8,8 +8,10 @@ from fractions import Fraction
 from types import MappingProxyType
 from typing import Optional
 
+from . import bequest as bequest_module
 from . import proof as proof_module
 from .contracts.errors import ContractError
+from .contracts.family import Estate, LayerHeir
 from .contracts.codes import CONTRACT_VERSIONS
 from .contracts.result import Allocation, Layer, Param, Result, Stage, Step
 from .facts import facts_refusal
@@ -25,6 +27,7 @@ KINDS = {
     'residuary': 'residue', 'fixed_and_residuary': 'residue', 'grandfather_best_option': 'residue',
     'distant_kin': 'residue',
     'blocked': 'blocked',
+    'obligatory_bequest': 'bequest',
 }
 
 
@@ -146,7 +149,7 @@ def _estate(estate, rule_set):
 def evaluate(family, rule_set):
     """Solve in death order, carrying exact running totals between estates.
 
-    Refuses (invalid_family) a Family carrying gifts or bequests: content the engine cannot compute yet.
+    Refuses (invalid_family) a Family carrying gifts or bequests unless the rule set carries bequest rules.
     Answers are read only for the questions the rule set asks; a Country that is not covered refuses.
     """
     if not isinstance(rule_set, RuleSet):
@@ -164,13 +167,15 @@ def evaluate(family, rule_set):
                 ('husband' in rels and people[estate.deceased].gender == 'male') or
                 ('wife' in rels and people[estate.deceased].gender == 'female')))):
             return _refused(rule_set, 'invalid_family')
-    if family.gifts or family.bequests:
+    if (family.gifts or family.bequests) and rule_set.bequest is None:
         return _refused(rule_set, 'invalid_family')
     if rule_set.school == 'jafari':
         return _refused(rule_set, 'school_not_supported')
     earlier = set()
+    # under bequest rules a descendant of a branch root may be a beneficiary: the later estate is checked below
+    possible = bequest_module.possible_beneficiaries(family, rule_set) if rule_set.bequest else frozenset()
     for estate in family.estates:
-        if estate.order > 1 and estate.deceased not in earlier:
+        if estate.order > 1 and estate.deceased not in earlier and estate.deceased not in possible:
             return _refused(rule_set, 'manasikhat_unsupported')
         earlier.update(heir.person for heir in estate.heirs)
     reason = facts_refusal(family, rule_set)
@@ -178,9 +183,18 @@ def evaluate(family, rule_set):
         return _refused(rule_set, reason)
     totals, identities, entries, tables, layers = {}, {}, [], [], []
     root = None
+    def places_for(entries):
+        return _places(Estate(1, family.root, tuple(LayerHeir(p, r) for p, r in entries)), people, family.edges)
+
     for estate in family.estates:
+        if rule_set.bequest and estate.order > 1 and estate.deceased not in totals:
+            return _refused(rule_set, 'manasikhat_unsupported')
         try:
             evaluation = _solve_estate(estate, rule_set, _places(estate, people, family.edges))
+            if rule_set.bequest and estate.order == 1:
+                result, evidence = bequest_module.apply(family, rule_set, evaluation.result, evaluation.proof,
+                                                        places_for)
+                evaluation = Evaluation(result, evidence, evaluation.table)
         except Refused as refusal:
             return _refused(rule_set, refusal.reason)
         if root is None:

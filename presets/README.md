@@ -19,6 +19,22 @@ A version is listed and runnable only when its checklist has `registered = true`
 A registered version that fails a check shows up in `registry.problems` and fails the repo test. Owner checks never
 remove Beta; a qualified reviewer's `reviewed_by` and `reviewed_on` (set together) do.
 
+## Obligatory bequest rules
+
+A preset may add the `bequest_` rules to its `[rules]` table: all of them or none (a preset with none applies no
+bequest, and every built-in School has none). Each is cited and owner-checked like any other rule key, and a
+`gap_school` citation on a bequest key fails the gate, because the default School has no bequest.
+
+- `bequest_method`: `two_pass` or `two_phase`.
+- `bequest_lines`: `sons` or `sons_and_daughters` (which predeceased children head a branch).
+- `bequest_son_line_depth`, `bequest_daughter_line_depth`: an integer of 1 or more, or `unlimited` (generations below the predeceased child).
+- `bequest_ancestor_blocking`: `own_descendants`.
+- `bequest_excluded_if_heir`: `true` or `false`.
+- `bequest_cap`: `one_third`.
+- `bequest_split`: `male_double` or `equal`.
+- `bequest_offsets`: `none` or `credit_and_top_up`.
+- `bequest_competing`: `refused`, `obligatory_first` or `proportional`.
+
 ## Immutability
 
 A merged version file is never edited or deleted, except for the paired `reviewed_by` / `reviewed_on` change. A number or

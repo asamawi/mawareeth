@@ -367,6 +367,11 @@
       "review": "pending",
       "text": "Distant relative, who takes the place of the heir through whom they are related"
     },
+    "proof.rule.obligatory_bequest": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Obligatory bequest for the descendants of a child who died before the deceased"
+    },
     "proof.school_rule.father_blocks_his_mother": {
       "placeholders": {},
       "review": "pending",
@@ -431,6 +436,11 @@
       "placeholders": {},
       "review": "pending",
       "text": "The part of the estate that no heir takes"
+    },
+    "proof.step.obligatory_bequest": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "The obligatory bequest is set aside before the rest of the estate is divided"
     },
     "proof.verse.quran_4_11": {
       "placeholders": {},

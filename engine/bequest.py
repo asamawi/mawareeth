@@ -1,0 +1,331 @@
+"""The Obligatory bequest (wasiyya wajiba): one pure step before the first estate is divided.
+
+It runs only for a rule set that carries the `bequest_*` rules (`RuleSet.bequest`). It finds the branches of
+children who died before or with the Deceased and the descendants who qualify, sizes each branch from the
+share its root would have inherited, caps the total, applies gifts and voluntary bequests, splits, and scales
+the ordinary solution of the first estate down to what is left. The core only calls `apply`. Nothing here
+reads a country, a preset id or a database: every position is a rule value.
+"""
+from dataclasses import replace
+from fractions import Fraction
+from math import lcm
+from types import MappingProxyType
+
+from .contracts.result import Param, Result, Step, Stage, Allocation
+from .kinship import is_impossible
+from .proof import fraction_body
+from .single import Refused, solve
+
+STEP = 'obligatory_bequest'
+CAPS = {'one_third': Fraction(1, 3)}
+# The relationships a child of a branch node can have, by the node's own relationship.
+LINEAGE = {
+    'son': ('son_of_son', 'daughter_of_son'),
+    'daughter': ('son_of_daughter', 'daughter_of_daughter'),
+    'son_of_son': ('son_of_son_of_son', 'daughter_of_son_of_son'),
+}
+# The proof keys of the evidence, in order, with the `bequest_*` rule each rests on.
+PROOF_KEYS = (('eligibility', 'bequest_lines'), ('hypothetical_share', 'bequest_method'), ('cap', 'bequest_cap'),
+              ('offset', 'bequest_offsets'), ('split', 'bequest_split'), ('remainder', 'bequest_competing'))
+
+
+def _invalid():
+    return Refused('invalid_family')
+
+
+class _Node:
+    """A person in a branch: an inner node (died before or with) holds `children`; a leaf is living."""
+    __slots__ = ('id', 'male', 'children')
+
+    def __init__(self, person, children=None):
+        self.id = person.id
+        self.male = person.gender == 'male'
+        self.children = children
+
+    def with_children(self, children):
+        copy = _Node.__new__(_Node)
+        copy.id, copy.male, copy.children = self.id, self.male, children
+        return copy
+
+
+def _children_map(family):
+    found = {}
+    for edge in {(e.from_, e.to) for e in family.edges if e.kind == 'parent_of'}:
+        found.setdefault(edge[0], []).append(edge[1])
+    for value in found.values():
+        value.sort()
+    return found
+
+
+def _roots(family, rules):
+    wanted = ('son', 'daughter') if rules['bequest_lines'] == 'sons_and_daughters' else ('son',)
+    return sorted((p for p in family.persons if p.status == 'died_before_or_with' and p.relationship in wanted),
+                  key=lambda p: p.id)
+
+
+def possible_beneficiaries(family, rule_set):
+    """Everyone below a possible branch root: a superset of those who can receive, for a first look at
+    who may have a later estate."""
+    children = _children_map(family)
+    found, queue = set(), [p.id for p in _roots(family, rule_set.bequest)]
+    while queue:
+        for child in children.get(queue.pop(), ()):
+            if child not in found:
+                found.add(child)
+                queue.append(child)
+    return found
+
+
+def _limit(rules, line):
+    depth = rules['bequest_son_line_depth' if line == 'son' else 'bequest_daughter_line_depth']
+    return None if depth == 'unlimited' else depth
+
+
+def _kept(nodes):
+    kept = []
+    for node in nodes:
+        if node.children is None:
+            kept.append(node)
+        else:
+            below = _kept(node.children)
+            if below:
+                kept.append(node.with_children(below))
+    return kept
+
+
+def _leaves(nodes):
+    for node in nodes:
+        if node.children is None:
+            yield node
+        else:
+            yield from _leaves(node.children)
+
+
+def _split(nodes, amount, rules, out):
+    weights = [(2 if node.male else 1) if rules['bequest_split'] == 'male_double' else 1 for node in nodes]
+    total = sum(weights)
+    for node, weight in zip(nodes, weights):
+        part = amount * weight / total
+        if node.children is None:
+            out[node.id] = part
+        else:
+            _split(node.children, part, rules, out)
+
+
+def _spouses(family, people, root):
+    found = set()
+    for edge in family.edges:
+        if edge.kind == 'spouse_of' and root.id in (edge.from_, edge.to):
+            other = people.get(edge.to if edge.from_ == root.id else edge.from_)
+            if other is not None and other.status != 'died_before_or_with':
+                found.add(other.id)
+    return sorted(found)
+
+
+def _factor(family, people, root, children, rule_set):
+    """The descendants' total in the root's own hypothetical estate: its spouses and kept children."""
+    entries = []
+    for spouse in _spouses(family, people, root):
+        gender = people[spouse].gender
+        if gender == root.gender:
+            raise _invalid()
+        entries.append((spouse, 'wife' if gender == 'female' else 'husband'))
+    for child in children:
+        entries.append((child.id, 'son' if child.male else 'daughter'))
+    counts = {}
+    for _person, relationship in entries:
+        counts[relationship] = counts.get(relationship, 0) + 1
+    if is_impossible(counts, root.gender):
+        raise _invalid()
+    solved = solve(entries, rule_set.rules)
+    return sum((solved.final[child.id] for child in children), Fraction(0))
+
+
+def _amounts(family, amount):
+    """Gift and voluntary bequest fractions of the estate per person (nonzero entries only)."""
+    gifts, voluntary = {}, {}
+    for source, target in ((family.gifts, gifts), (family.bequests, voluntary)):
+        for item in source:
+            if item.amount_minor:
+                target[item.branch] = target.get(item.branch, Fraction(0)) + Fraction(item.amount_minor, amount)
+    return gifts, voluntary
+
+
+def apply(family, rule_set, ordinary, proof, places_for):
+    """The first estate's Result and proof with the Obligatory bequest taken out first.
+
+    `ordinary` is the Result of the first estate's heirs alone; `places_for` maps a list of (person,
+    relationship) to the places of its distant descendants. Raises `Refused` with an existing reason."""
+    rules = rule_set.bequest
+    people = {p.id: p for p in family.persons}
+    estate = family.estates[0]
+    heirs = [(h.person, h.relationship) for h in estate.heirs]
+    non_blocked = {a.person: a.rule != 'blocked' for a in ordinary.allocations}
+    children = _children_map(family)
+    roots = _roots(family, rules)
+    seen = {p.id for p in roots}
+    excluded = []
+
+    def forbid(person, root):
+        queue = [person]
+        while queue:
+            parent = queue.pop()
+            for child in children.get(parent, ()):
+                if (child in seen or child not in people
+                        or people[child].relationship not in LINEAGE.get(people[parent].relationship, ())):
+                    raise _invalid()
+                seen.add(child)
+                excluded.append({'person': child, 'branch': root, 'reason': 'ancestor'})
+                queue.append(child)
+
+    def grow(parent, depth, root, limit):
+        nodes = []
+        for child in children.get(parent.id, ()):
+            person = people.get(child)
+            if child in seen or person is None or person.relationship not in LINEAGE.get(parent.relationship, ()):
+                raise _invalid()
+            seen.add(child)
+            if person.status == 'died_before_or_with':
+                nodes.append(_Node(person, grow(person, depth + 1, root, limit)))
+                continue
+            heir = non_blocked.get(child, False)
+            if heir and rules['bequest_excluded_if_heir']:
+                excluded.append({'person': child, 'branch': root, 'reason': 'heir'})
+            elif limit is not None and depth + 1 > limit:
+                excluded.append({'person': child, 'branch': root, 'reason': 'depth'})
+            elif heir:
+                raise _invalid()
+            else:
+                nodes.append(_Node(person))
+            forbid(child, root)
+        return nodes
+
+    branches = []
+    for root in roots:
+        tree = _kept(grow(root, 0, root.id, _limit(rules, root.relationship)))
+        if tree:
+            branches.append((root, tree))
+    excluded.sort(key=lambda item: (item['branch'], item['person']))
+
+    beneficiaries = []
+    for _root, tree in branches:
+        beneficiaries.extend(node.id for node in _leaves(tree))
+    nonzero = [item for item in (*family.gifts, *family.bequests) if item.amount_minor]
+    if not branches:
+        if nonzero:  # with no kept branch there is no valid recipient
+            raise _invalid()
+        if not roots:
+            return ordinary, proof
+        evidence = _evidence(rules, Fraction(0), [], [], excluded)
+        return ordinary, dict(proof, obligatory_bequest=evidence)
+
+    # gifts and voluntary bequests: who may receive, and what the estate amount must be
+    gifts, voluntary = {}, {}
+    if nonzero:
+        if rules['bequest_offsets'] == 'none':
+            raise _invalid()
+        recipients = set(beneficiaries)
+        if any(item.branch not in recipients | {r.id for r, _ in branches} for item in family.gifts if item.amount_minor):
+            raise _invalid()
+        if any(item.branch not in recipients for item in family.bequests if item.amount_minor):
+            raise _invalid()
+        if family.estate.amount_minor is None:
+            raise Refused('facts_required')
+        if family.estate.amount_minor == 0:
+            raise _invalid()
+        gifts, voluntary = _amounts(family, family.estate.amount_minor)
+
+    # the share each root would have inherited, if alive
+    entries = heirs + [(root.id, root.relationship) for root, _ in branches]
+    solved = solve(entries, rule_set.rules, places_for(entries))
+    cap = CAPS[rules['bequest_cap']]
+    hypothetical = {root.id: solved.final[root.id] for root, _ in branches}
+    factor = {}
+    if rules['bequest_method'] == 'two_phase':
+        factor = {root.id: _factor(family, people, root, tree, rule_set) for root, tree in branches}
+    sized = {key: value * factor.get(key, 1) for key, value in hypothetical.items()}
+    total = sum(sized.values(), Fraction(0))
+    scale = cap / total if total > cap else Fraction(1)
+
+    entitlement, branch_of, rows = {}, {}, []
+    for root, tree in branches:
+        capped = sized[root.id] * scale
+        offset = min(capped, gifts.get(root.id, Fraction(0)))
+        part = {}
+        _split(tree, capped - offset, rules, part)
+        for person in part:
+            branch_of[person] = root.id
+        entitlement.update(part)
+        rows.append({'root': root.id, 'line': root.relationship, 'hypothetical': fraction_body(hypothetical[root.id]),
+                     'factor': None if root.id not in factor else fraction_body(factor[root.id]),
+                     'capped': fraction_body(capped), 'offset': fraction_body(offset)})
+
+    credit, top_up, pay = {}, {}, {}
+    for person in beneficiaries:
+        credit[person] = gifts.get(person, Fraction(0)) + voluntary.get(person, Fraction(0))
+        top_up[person] = max(Fraction(0), entitlement[person] - credit[person])
+        pay[person] = voluntary.get(person, Fraction(0)) + top_up[person]
+    paid = sum(pay.values(), Fraction(0))
+    if paid > cap:
+        competing = rules['bequest_competing']
+        if competing == 'refused':
+            raise Refused('facts_required')
+        if competing == 'obligatory_first':
+            due = {p: max(Fraction(0), entitlement[p] - gifts.get(p, Fraction(0))) for p in beneficiaries}
+            over = {p: pay[p] - due[p] for p in beneficiaries}
+            shrink = (cap - sum(due.values(), Fraction(0))) / sum(over.values(), Fraction(0))
+            pay = {p: due[p] + over[p] * shrink for p in beneficiaries}
+        else:
+            pay = {p: pay[p] * cap / paid for p in beneficiaries}
+    bequest = sum(pay.values(), Fraction(0))
+
+    people_rows = [{'person': p, 'branch': branch_of[p], 'split': fraction_body(entitlement[p]),
+                    'credit': fraction_body(credit[p]), 'top_up': fraction_body(top_up[p]),
+                    'voluntary': fraction_body(voluntary.get(p, Fraction(0))), 'final': fraction_body(pay[p])}
+                   for p in beneficiaries]
+    evidence = _evidence(rules, bequest, rows, people_rows, excluded)
+
+    # the remainder: the ordinary answer scaled down, the bequest in place of a blocked heir's row
+    remainder = 1 - bequest
+    shares = []
+    for allocation in ordinary.allocations:
+        if allocation.person in pay:
+            shares.append((allocation, pay[allocation.person]))
+        else:
+            shares.append((allocation, allocation.share * remainder))
+    in_list = {a.person for a in ordinary.allocations}
+    unallocated = ordinary.unallocated * remainder
+    base = lcm(1, unallocated.denominator, *(share.denominator for _a, share in shares),
+               *(pay[p].denominator for p in beneficiaries if p not in in_list))
+    allocations = []
+    for allocation, share in shares:
+        if allocation.person in pay:
+            allocations.append(_bequest_row(allocation.person, share, base))
+        elif allocation.kind == 'blocked':
+            allocations.append(replace(allocation, share=share))
+        else:
+            allocations.append(replace(allocation, share=share, stage=Stage(STEP, base)))
+    for person in beneficiaries:
+        if person not in in_list:
+            allocations.append(_bequest_row(person, pay[person], base))
+    step = Step(STEP, MappingProxyType({'base': Param('int', base), 'bequest': Param('fraction', bequest),
+                                       'remainder': Param('fraction', remainder)}))
+    result = Result(ordinary.version, ordinary.school, 'calculated', None, tuple(allocations), unallocated,
+                    (step, *ordinary.steps), ())
+    return result, dict(proof, obligatory_bequest=evidence)
+
+
+def _bequest_row(person, share, base):
+    return Allocation(person, 'bequest', share, Stage(STEP, base), STEP, None, None, None, None, ())
+
+
+def _evidence(rules, bequest, branches, beneficiaries, excluded):
+    return {
+        'method': rules['bequest_method'],
+        'cap': fraction_body(CAPS[rules['bequest_cap']]),
+        'bequest': fraction_body(bequest),
+        'branches': branches,
+        'beneficiaries': beneficiaries,
+        'excluded': list(excluded),
+        'proof': [{'key': key, 'citation': citation} for key, citation in PROOF_KEYS],
+    }

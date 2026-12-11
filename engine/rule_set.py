@@ -23,6 +23,23 @@ RULE_SCHEMA = {
     'spouse_radd': ('excluded', 'last'),
     'distant_kin': ('refused', 'tanzil_equal'),
 }
+# The optional Obligatory bequest keys: all of them or none. A rule set with none applies no bequest.
+# `DEPTH` is an int of 1 or more (a bool is not one), or `UNLIMITED`.
+DEPTH = 'depth'
+UNLIMITED = 'unlimited'
+BEQUEST_SCHEMA = {
+    'bequest_method': ('two_pass', 'two_phase'),
+    'bequest_lines': ('sons', 'sons_and_daughters'),
+    'bequest_son_line_depth': DEPTH,
+    'bequest_daughter_line_depth': DEPTH,
+    'bequest_ancestor_blocking': ('own_descendants',),
+    'bequest_excluded_if_heir': bool,
+    'bequest_cap': ('one_third',),
+    'bequest_split': ('male_double', 'equal'),
+    'bequest_offsets': ('none', 'credit_and_top_up'),
+    'bequest_competing': ('refused', 'obligatory_first', 'proportional'),
+}
+ALL_RULE_SCHEMA = {**RULE_SCHEMA, **BEQUEST_SCHEMA}
 # Coverage of a Country: which situations the law is known to handle. `refused` is the only mode enabled now.
 SETTING_SCHEMA = {
     'sect': ('not_asked', 'sunni_only'),
@@ -55,6 +72,9 @@ def _check(values, schema, what):
         if accepted is bool:
             if not isinstance(value, bool):
                 raise _invalid(f'{what}.{key}: must be a boolean')
+        elif accepted == DEPTH:
+            if not ((isinstance(value, int) and not isinstance(value, bool) and value >= 1) or value == UNLIMITED):
+                raise _invalid(f'{what}.{key}: must be an integer of 1 or more, or {UNLIMITED}')
         elif not isinstance(value, str) or value not in accepted:
             raise _invalid(f'{what}.{key}: must be one of {", ".join(accepted)}')
 
@@ -73,8 +93,11 @@ class RuleSet:
         if not isinstance(self.school, str) or self.school not in codes.SCHOOLS:
             raise _invalid(f'rule_set.school: {self.school!r} is not a known school')
         rules, settings = dict(self.rules), dict(self.settings)
-        _check(rules, RULE_SCHEMA, 'rules')
+        _check(rules, ALL_RULE_SCHEMA, 'rules')
         _check(settings, SETTING_SCHEMA, 'settings')
+        absent = [key for key in BEQUEST_SCHEMA if key not in rules]
+        if absent and len(absent) != len(BEQUEST_SCHEMA):
+            raise _invalid(f'rules.{absent[0]}: is required when any bequest rule is set')
         missing = [key for key in RULE_SCHEMA if key not in rules]
         if missing:
             raise _invalid(f'rules.{missing[0]}: is required')
@@ -82,6 +105,13 @@ class RuleSet:
             raise _invalid('rules.akdariyya: a grandfather who shares with siblings needs akdariyya')
         object.__setattr__(self, 'rules', MappingProxyType(rules))
         object.__setattr__(self, 'settings', MappingProxyType(settings))
+
+    @property
+    def bequest(self):
+        """The Obligatory bequest rules as a read-only mapping, or None when the rule set has none."""
+        if 'bequest_method' not in self.rules:
+            return None
+        return MappingProxyType({key: self.rules[key] for key in BEQUEST_SCHEMA})
 
 
 def _school_rules(school):
@@ -109,7 +139,7 @@ def parse_preset(data):
     """A preset document as a RuleSet: contract-valid, only known keys and value types, and the
     preset's rules laid over the defaults of its `default_school`."""
     preset = parse_preset_contract(data)
-    _check(preset.rules, RULE_SCHEMA, 'rules')
+    _check(preset.rules, ALL_RULE_SCHEMA, 'rules')
     _check(preset.settings, SETTING_SCHEMA, 'settings')
     rules = {**school_rule_set(preset.default_school).rules, **preset.rules}
     settings = {**COUNTRY_SETTING_DEFAULTS, **preset.settings}

@@ -26,7 +26,7 @@ GRANDFATHER_BEST_OPTION = 'grandfather_best_option'
 MUSHTARAKA = 'mushtaraka'
 AKDARIYYA = 'akdariyya'
 DISTANT_KIN = 'distant_kin'
-RULES = (FIXED, FIXED_AND_RESIDUARY, RESIDUARY, BLOCKED, GRANDFATHER_BEST_OPTION, MUSHTARAKA, AKDARIYYA, DISTANT_KIN)
+RULES = (FIXED, FIXED_AND_RESIDUARY, RESIDUARY, BLOCKED, GRANDFATHER_BEST_OPTION, MUSHTARAKA, AKDARIYYA, DISTANT_KIN, 'obligatory_bequest')
 # The rules that carry a prescribed fraction.
 FRACTION_RULES = (FIXED, FIXED_AND_RESIDUARY)
 # The rules a verse can stand behind: the heir's own entitlement, not a pooled or blocked one.
@@ -51,7 +51,7 @@ OPTIONS = ('muqasama', 'third_of_remainder', 'sixth_of_estate')
 
 SCHOOL_RULES = schools.SCHOOL_RULES
 
-STEPS = ('base', 'awl', 'radd', 'correction', 'unallocated')
+STEPS = ('base', 'awl', 'radd', 'correction', 'unallocated', 'obligatory_bequest')
 
 VERSES = {
     'father': '4:11', 'mother': '4:11', 'son': '4:11', 'daughter': '4:11',

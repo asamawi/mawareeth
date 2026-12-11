@@ -107,24 +107,12 @@
       "follow_up": "story-12.3",
       "review": {
         "ar": {
-          "owner": "owner-reviewed",
-          "native": "native-reviewed",
-          "native_by": "Ahmad Samawi",
-          "native_on": "2026-11-30",
-          "native_sha": "da0981a52ba42c0ef890fe9b75155c774fb0aeee117a9f9b7ba268a0e6c3aeba",
-          "by": "owner",
-          "on": "2026-11-30",
-          "sha": "da0981a52ba42c0ef890fe9b75155c774fb0aeee117a9f9b7ba268a0e6c3aeba"
+          "owner": "pending",
+          "native": "pending"
         },
         "fr": {
-          "owner": "owner-reviewed",
-          "native": "native-reviewed",
-          "native_by": "Ahmad Samawi",
-          "native_on": "2026-11-30",
-          "native_sha": "f56fda8e0607deb2eef28e0770dd2e67c644f288183d85777e502e879efb5ed3",
-          "by": "owner",
-          "on": "2026-11-30",
-          "sha": "f56fda8e0607deb2eef28e0770dd2e67c644f288183d85777e502e879efb5ed3"
+          "owner": "pending",
+          "native": "pending"
         }
       }
     },

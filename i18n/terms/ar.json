@@ -367,6 +367,11 @@
       "review": "pending",
       "text": "من ذوي الأرحام، ينزل منزلة من يُدلي به"
     },
+    "proof.rule.obligatory_bequest": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "وصية واجبة لأبناء ولد توفي قبل المتوفى"
+    },
     "proof.school_rule.father_blocks_his_mother": {
       "placeholders": {},
       "review": "pending",
@@ -409,28 +414,33 @@
     },
     "proof.step.awl": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "العول: يُزاد الأصل لأن الفروض زادت عن التركة"
     },
     "proof.step.base": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "أصل المسألة المشترك للفروض"
     },
     "proof.step.correction": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "التصحيح: يُضرب الأصل ليأخذ كل وارث أجزاء صحيحة"
     },
     "proof.step.radd": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "الردّ: تُعاد القسمة ليرجع الباقي على الورثة"
     },
     "proof.step.unallocated": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "الجزء من التركة الذي لا يأخذه أي وارث"
+    },
+    "proof.step.obligatory_bequest": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "تُخرج الوصية الواجبة قبل قسمة باقي التركة"
     },
     "proof.verse.quran_4_11": {
       "placeholders": {},

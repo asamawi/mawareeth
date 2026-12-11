@@ -121,6 +121,7 @@ export type TermKey =
   | "proof.rule.fixed_and_residuary"
   | "proof.rule.grandfather_best_option"
   | "proof.rule.mushtaraka"
+  | "proof.rule.obligatory_bequest"
   | "proof.rule.residuary"
   | "proof.school_rule.father_blocks_his_mother"
   | "proof.school_rule.grandfather_blocks_siblings"
@@ -133,6 +134,7 @@ export type TermKey =
   | "proof.step.awl"
   | "proof.step.base"
   | "proof.step.correction"
+  | "proof.step.obligatory_bequest"
   | "proof.step.radd"
   | "proof.step.unallocated"
   | "proof.verse.quran_4_11"
@@ -276,6 +278,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.rule.fixed_and_residuary": "فرض مقدّر مع الباقي بالتعصيب",
     "proof.rule.grandfather_best_option": "الجدّ يأخذ الأفضل له من أحواله مع الإخوة",
     "proof.rule.mushtaraka": "يشارك الإخوة لأمّ في الثلث بالتساوي",
+    "proof.rule.obligatory_bequest": "وصية واجبة لأبناء ولد توفي قبل المتوفى",
     "proof.rule.residuary": "عاصب يأخذ ما بقي",
     "proof.school_rule.father_blocks_his_mother": "المذاهب الحنفي والمالكي والشافعي: الأب يحجب أمه، وهي الجدة لأب",
     "proof.school_rule.grandfather_blocks_siblings": "المذهب الحنفي: الجدّ يحجب الإخوة الأشقاء والإخوة لأب",
@@ -288,6 +291,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.step.awl": "العول: يُزاد الأصل لأن الفروض زادت عن التركة",
     "proof.step.base": "أصل المسألة المشترك للفروض",
     "proof.step.correction": "التصحيح: يُضرب الأصل ليأخذ كل وارث أجزاء صحيحة",
+    "proof.step.obligatory_bequest": "تُخرج الوصية الواجبة قبل قسمة باقي التركة",
     "proof.step.radd": "الردّ: تُعاد القسمة ليرجع الباقي على الورثة",
     "proof.step.unallocated": "الجزء من التركة الذي لا يأخذه أي وارث",
     "proof.verse.quran_4_11": "القرآن الكريم، سورة النساء، الآية 11",
@@ -430,6 +434,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.rule.fixed_and_residuary": "Fixed share plus the remainder",
     "proof.rule.grandfather_best_option": "The grandfather takes the best of his options with the siblings",
     "proof.rule.mushtaraka": "Shares the maternal siblings' third equally",
+    "proof.rule.obligatory_bequest": "Obligatory bequest for the descendants of a child who died before the deceased",
     "proof.rule.residuary": "Residuary heir, who takes what is left",
     "proof.school_rule.father_blocks_his_mother": "Hanafi, Maliki and Shafi'i schools: the father blocks his own mother, the paternal grandmother",
     "proof.school_rule.grandfather_blocks_siblings": "Hanafi school: the grandfather blocks the full and paternal siblings",
@@ -442,6 +447,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.step.awl": "Awl: the base is raised because the fixed shares exceed the estate",
     "proof.step.base": "The common base of the fixed shares",
     "proof.step.correction": "Correction: the base is multiplied so that every heir gets whole parts",
+    "proof.step.obligatory_bequest": "The obligatory bequest is set aside before the rest of the estate is divided",
     "proof.step.radd": "Radd: the shares are recalculated so that the remainder returns to the heirs",
     "proof.step.unallocated": "The part of the estate that no heir takes",
     "proof.verse.quran_4_11": "Quran 4:11 (An-Nisa)",
@@ -584,6 +590,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.rule.fixed_and_residuary": "Part fixe plus le reste",
     "proof.rule.grandfather_best_option": "Le grand-père prend la meilleure de ses options avec les frères et sœurs",
     "proof.rule.mushtaraka": "Partage à parts égales le tiers des utérins",
+    "proof.rule.obligatory_bequest": "Legs obligatoire aux descendants d'un enfant décédé avant le défunt",
     "proof.rule.residuary": "Héritier résiduaire, qui reçoit ce qui reste",
     "proof.school_rule.father_blocks_his_mother": "Écoles hanafite, malikite et chafiite : le père exclut sa propre mère, la grand-mère paternelle",
     "proof.school_rule.grandfather_blocks_siblings": "École hanafite : le grand-père exclut les frères et sœurs germains et consanguins",
@@ -596,6 +603,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.step.awl": "Awl : la base est augmentée car les parts fixes dépassent la succession",
     "proof.step.base": "La base commune des parts fixes",
     "proof.step.correction": "Correction : la base est multipliée pour que chaque héritier reçoive des parts entières",
+    "proof.step.obligatory_bequest": "Le legs obligatoire est prélevé avant le partage du reste de la succession",
     "proof.step.radd": "Radd : les parts sont recalculées pour que le reste revienne aux héritiers",
     "proof.step.unallocated": "La part de la succession qu'aucun héritier ne reçoit",
     "proof.verse.quran_4_11": "Coran 4:11 (An-Nisa)",
@@ -740,6 +748,7 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "proof.rule.fixed_and_residuary": {},
   "proof.rule.grandfather_best_option": {},
   "proof.rule.mushtaraka": {},
+  "proof.rule.obligatory_bequest": {},
   "proof.rule.residuary": {},
   "proof.school_rule.father_blocks_his_mother": {},
   "proof.school_rule.grandfather_blocks_siblings": {},
@@ -752,6 +761,7 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "proof.step.awl": {},
   "proof.step.base": {},
   "proof.step.correction": {},
+  "proof.step.obligatory_bequest": {},
   "proof.step.radd": {},
   "proof.step.unallocated": {},
   "proof.verse.quran_4_11": {},

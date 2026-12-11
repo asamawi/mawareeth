@@ -19,6 +19,10 @@ from presets.registry import Registry
 TODAY = datetime.date(2026, 7, 1)
 RULES = tuple(engine_rules.RULE_SCHEMA)
 TOPICS = reg.REQUIRED_TOPICS
+BEQUEST = {'bequest_method': '"two_pass"', 'bequest_lines': '"sons"', 'bequest_son_line_depth': '"unlimited"',
+           'bequest_daughter_line_depth': '1', 'bequest_ancestor_blocking': '"own_descendants"',
+           'bequest_excluded_if_heir': 'true', 'bequest_cap': '"one_third"', 'bequest_split': '"male_double"',
+           'bequest_offsets': '"credit_and_top_up"', 'bequest_competing': '"proportional"'}
 SCRIPT = Path(settings.BASE_DIR) / 'scripts' / 'check_preset_immutability.py'
 
 
@@ -203,6 +207,47 @@ class RegistryCase(SimpleTestCase):
                     self._tmp = tempfile.TemporaryDirectory()
                     self.root = Path(self._tmp.name)
                     self.assertRegisteredFails(text, checklist)
+
+    def bequest_text(self, cited='statute', skip=()):
+        statute = '{ statute_id = "law", article = "1", checked_on = "2026-01-01" }'
+        rows = {k: v for k, v in BEQUEST.items() if k not in skip}
+        text = version_text(rules=''.join(f'{k} = {v}\n' for k, v in rows.items()))
+        cites = ''.join(f'{k} = {statute if cited == "statute" else "{ gap_school = \"hanbali\" }"}\n' for k in rows)
+        return text + cites
+
+    def bequest_checklist(self, outcome='approved', skip=()):
+        extra = ''.join(f'[[checks]]\nkey = "{k}"\nevidence = "official"\nchecked_by = "owner"\n'
+                        f'outcome = "{outcome}"\nchecked_on = 2026-06-01\n\n' for k in BEQUEST if k not in skip)
+        return checklist_text() + '\n' + extra
+
+    def test_bequest_keys_are_gated_like_any_rule_key(self):
+        self.put(self.bequest_text(), checklist=self.bequest_checklist())
+        r = self.registry()
+        self.assertEqual(r.problems_on(TODAY), ())
+        item = r.resolve('xa', '2026-01-01', TODAY)
+        self.assertEqual(item.rule_set.bequest['bequest_method'], 'two_pass')
+        self.assertEqual(item.rule_set.bequest['bequest_son_line_depth'], 'unlimited')
+
+    def test_a_bequest_key_without_an_owner_check_fails(self):
+        self.assertRegisteredFails(self.bequest_text(), self.bequest_checklist(skip=('bequest_cap',)))
+
+    def test_a_gap_cited_bequest_key_fails(self):
+        self.assertRegisteredFails(self.bequest_text(cited='gap'), self.bequest_checklist(outcome='gap_fallback'))
+        self.assertTrue(any('bequest rule cannot rest on the default school' in why
+                            for _path, why in self.registry().problems_on(TODAY)))
+
+    def test_a_partial_bequest_set_is_an_unusable_version_file(self):
+        self.put(self.bequest_text(skip=('bequest_cap',)), checklist=self.bequest_checklist(skip=('bequest_cap',)))
+        r = self.registry()
+        self.unavailable(r)
+        self.assertTrue(any('unusable version file' in why for _path, why in r.problems_on(TODAY)))
+
+    def test_citation_problems_know_the_bequest_keys(self):
+        cite = {'statute_id': 'law', 'article': '1', 'checked_on': '2026-01-01'}
+        citations = {**{k: {'gap_school': 'hanbali'} for k in RULES}, 'bequest_cap': cite}
+        self.assertEqual(reg.citation_problems({'rules': {'bequest_cap': 'one_third'}, 'citations': citations}), [])
+        self.assertEqual(reg.citation_problems({'rules': {'bequest_cap': 'one_third'}, 'citations': {
+            k: v for k, v in citations.items() if k != 'bequest_cap'}}), ['bequest_cap: has no citation'])
 
     def test_citation_problems_name_each_failing_key(self):
         def preset(**citations):

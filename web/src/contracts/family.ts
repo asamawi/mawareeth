@@ -114,11 +114,17 @@ export function parseFamily(data: unknown): Family {
     "family.persons", "person number",
   );
   const later = new Set(estates.slice(1).flatMap((e) => e.heirs.map((h) => h.person)));
+  // A living spouse of someone who died before or with the root may carry no relationship: the two-phase
+  // bequest models that person's estate.
+  const spouses = new Set(persons.filter((p) => p.status === "alive" && edges.some((e) => {
+    if (e.kind !== "spouse_of" || (e.from !== p.id && e.to !== p.id)) return false;
+    return byId.get(e.from === p.id ? e.to : e.from)?.status === "died_before_or_with";
+  })).map((p) => p.id));
   for (const person of persons) {
     if (first.has(person.id) && person.relationship !== first.get(person.id)) {
       fail("family.persons", `'${person.id}' relationship differs from the first estate`);
     }
-    if (person.relationship === null && (first.has(person.id) || !later.has(person.id))) {
+    if (person.relationship === null && (first.has(person.id) || (!later.has(person.id) && !spouses.has(person.id)))) {
       fail("family.persons", `'${person.id}' has no relationship but is not only a later deceased relative`);
     }
   }
