@@ -211,6 +211,71 @@ for (const locale of ["en", "ar"] as const) {
       await expect(page.getByText(LINE)).toBeVisible();
     });
 
+    test("a country law that asks offsets: keyboard entry of an amount, a refused amount tied to its field, and None stores 0", async ({ page, api }) => {
+      const offsetText = text.countryFacts.offsets;
+      let revision = 1;
+      let stored: Record<string, string | null> = { "gift:s1": null, "gift:g1": null };
+      const items = () => Object.entries(stored).map(([key, amount]) => ({ kind: key.split(":")[0], person: key.split(":")[1], amount }));
+      const refusal = (estateRequired = false) => ({
+        ...factsRequiredResponse({}, "facts_required", "This country's law needs a few answers about this family before shares can be shown."),
+        revision,
+        country_facts: undefined,
+        country_offsets: { items: items(), estate_required: estateRequired },
+      });
+      api.set({
+        session: sessionAuthenticated,
+        getCase: (route) => json(200, { case: fullCase(agree.case, { revision, basis: PIN }) })(route),
+        getPreview: (route) => json(200, refusal())(route),
+        getPresets: json(200, { choices: [ZZ] }),
+        getNameSuggestion: json(200, { name: "Estate" }),
+        getInvites: json(200, { invites: [] }),
+        patchCase: (route) => {
+          const sent = JSON.parse(route.request().postData() ?? "{}") as { offset: { kind: string; person: string; amount: string | null }; expected_revision?: number };
+          if (sent.expected_revision !== revision) return json(409, { detail: "stale" })(route);
+          if (sent.offset.amount !== null && /\.\d{3}/.test(sent.offset.amount)) return json(400, { detail: "Invalid input.", errors: { amount: "decimals" } })(route);
+          stored = { ...stored, [`${sent.offset.kind}:${sent.offset.person}`]: sent.offset.amount };
+          revision += 1;
+          return json(200, { case: fullCase(agree.case, { revision, basis: PIN }) })(route);
+        },
+      });
+      await page.goto(`/${locale}/results/`);
+      const gift = page.locator("[data-offset=gift][data-offset-person=s1]");
+      await expect(gift).toBeVisible();
+      await expect(page.locator("[data-offsets-note]")).toHaveText(offsetText.estateNote);
+      // Neither radio is checked while the fact is unknown, and the controls are at least 44px.
+      await expect(gift.getByRole("radio", { name: offsetText.none })).not.toBeChecked();
+      await expect(gift.getByRole("radio", { name: offsetText.amount })).not.toBeChecked();
+      expect((await gift.locator("label").first().boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      // Keyboard: focus "An amount", press Space, type, press Enter.
+      await gift.getByRole("radio", { name: offsetText.amount }).focus();
+      await page.keyboard.press("Space");
+      const field = gift.getByLabel(offsetText.amountLabel);
+      await expect(field).toBeVisible();
+      expect((await field.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      await field.fill("12.345");
+      await field.press("Enter");
+      const error = gift.locator("[data-offset-error]");
+      await expect(error).toHaveText(offsetText.errors.decimals);
+      await expect(field).toHaveAttribute("aria-invalid", "true");
+      await expect(field).toHaveAttribute("aria-describedby", (await error.getAttribute("id"))!);
+      await expect(field).toHaveValue("12.345");
+      expect(await serious(page)).toEqual([]);
+      await field.fill("12.34");
+      await gift.getByRole("button", { name: offsetText.save }).click();
+      await expect.poll(() => api.casePatches.length).toBe(2);
+      await page.waitForLoadState("networkidle"); // the reload that shows revision 2
+      expect(api.casePatches.map((patch) => JSON.parse(patch.body).offset)).toEqual([
+        { kind: "gift", person: "s1", amount: "12.345" }, { kind: "gift", person: "s1", amount: "12.34" },
+      ]);
+      // None stores "0".
+      const other = page.locator("[data-offset=gift][data-offset-person=g1]");
+      await other.getByRole("radio", { name: offsetText.none }).click();
+      await expect.poll(() => api.casePatches.length).toBe(3);
+      expect(JSON.parse(api.casePatches[2].body)).toEqual({ offset: { kind: "gift", person: "g1", amount: "0" }, case_id: agree.case.id, expected_revision: 2 });
+      // The first two sent the revision they were shown (a refusal writes nothing); the third carries the one the save made.
+      expect(api.casePatches.map((patch) => JSON.parse(patch.body).expected_revision)).toEqual([1, 1, 2]);
+    });
+
     test("an empty registry says no country law is available", async ({ page, api }) => {
       api.set({
         session: sessionAuthenticated,

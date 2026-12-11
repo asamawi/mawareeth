@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import type { AnswerResult, Case, MadhabResult, RelationshipId, StartResult } from "../api/case.ts";
+import type { AnswerResult, Case, MadhabResult, OffsetWriteResult, RelationshipId, StartResult } from "../api/case.ts";
 import { EXPIRED, noHeirOptions } from "../api/case.ts";
 import type { FormRecord } from "./answers.ts";
 import {
@@ -80,6 +80,7 @@ function deps(options: {
   selection?: Selection | null;
   form?: FormRecord | null;
   answer?: (call: string) => AnswerResult;
+  offset?: (call: number) => OffsetWriteResult;
 }) {
   const log = {
     confirmations: [] as boolean[],
@@ -87,6 +88,7 @@ function deps(options: {
     starts: [] as boolean[],
     startCaseIds: [] as (string | undefined)[],
     seen: options.seen ?? false,
+    offsets: [] as { offset: unknown; revision: number | null }[],
     chooses: [] as string[],
     chooseCaseIds: [] as string[],
     revisions: [] as (number | null)[],
@@ -120,6 +122,10 @@ function deps(options: {
     },
     setBasis: async () => ({ kind: "failed" }),
     setAnswer: async () => ({ kind: "failed" }),
+    setOffset: async (_signal, offset, _caseId, revision) => {
+      log.offsets.push({ offset, revision });
+      return (options.offset ?? (() => ({ kind: "failed" }) as OffsetWriteResult))(log.offsets.length);
+    },
     saveDeceased: async (_signal, caseId, revision, fields) => answerWith("saveDeceased", caseId, { fields }, revision),
     addHeir: async (_signal, caseId, revision, fields) => answerWith("addHeir", caseId, { fields }, revision),
     addHeirs: async (_signal, caseId, revision, relationship, count, layer) =>
@@ -356,6 +362,32 @@ test("Choose: the school is stored, the first question shows, and resumed is kep
     assert.deepEqual(log.chooseCaseIds, [CASE.id], "the write names the case the tab is showing");
     assert.equal(log.selection, null);
   }
+});
+
+test("Offset: a refused amount keeps its field's code, other field errors read as generic, and a retry sends the current revision", async () => {
+  const stored = { ...CHOSEN, revision: 5 };
+  const next = { ...CHOSEN, revision: 6 };
+  const offset = { kind: "gift" as const, person: "g1", amount: "1.234" };
+  const { value, log } = deps({
+    offset: (call): OffsetWriteResult => call === 1 ? { kind: "invalid", errors: { amount: "decimals" } }
+      : call === 2 ? { kind: "invalid", errors: { person: "invalid" } }
+      : call === 3 ? { kind: "invalid", errors: {} } : { kind: "updated", case: next },
+  });
+  const from = startedOf(stored, false);
+  const refused = (await runAction("choose", signal, value, stored, { offset, from })) as StartedView;
+  assert.deepEqual(refused.offsetFault, { kind: "gift", person: "g1", code: "decimals" });
+  assert.equal(refused.notice, null);
+  assert.equal(refused.case.revision, 5, "nothing was stored");
+  const other = (await runAction("choose", signal, value, stored, { offset, from })) as StartedView;
+  assert.deepEqual(other.offsetFault, { kind: "gift", person: "g1", code: "generic" });
+  const bare = (await runAction("choose", signal, value, stored, { offset, from })) as StartedView;
+  assert.equal(bare.offsetFault, undefined);
+  assert.equal(bare.notice, "failed");
+  // A successful retry from the case the refusal left on screen sends its revision and clears the fault.
+  const done = (await runAction("choose", signal, value, stored, { offset: { ...offset, amount: "1.23" }, from: refused })) as StartedView;
+  assert.equal(done.case.revision, 6);
+  assert.equal(done.offsetFault, undefined);
+  assert.deepEqual(log.offsets.map((entry) => entry.revision), [5, 5, 5, 5]);
 });
 
 test("Choose: continuing with the stored school writes nothing and closes the selector", async () => {

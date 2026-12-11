@@ -60,13 +60,15 @@ class PresetsEndpointTests(CountryBase):
         response = self.client.get(PRESETS_URL, secure=True, headers={'Accept-Language': 'en'})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response['Cache-Control'], 'max-age=0, no-cache, no-store, must-revalidate, private')
-        choices = response.json()['choices']
+        choices = [c for c in response.json()['choices'] if c['preset_id'] == 'zz']
+        self.assertEqual(len(response.json()['choices']), 2)  # zz and the bequest fixture zy
         self.assertEqual(len(choices), 1)
         self.assertEqual({k: choices[0][k] for k in ('preset_id', 'preset_version', 'beta')},
                          {'preset_id': 'zz', 'preset_version': '2026-01-01', 'beta': True})
         self.assertEqual(choices[0]['version_label'], 'January 1, 2026')
         self.assertTrue(choices[0]['name'])
-        arabic = self.client.get(PRESETS_URL, secure=True, headers={'Accept-Language': 'ar'}).json()['choices'][0]
+        arabic = [c for c in self.client.get(PRESETS_URL, secure=True, headers={'Accept-Language': 'ar'}).json()['choices']
+                  if c['preset_id'] == 'zz'][0]
         self.assertNotEqual(arabic['version_label'], choices[0]['version_label'])
 
     def test_an_empty_registry_lists_nothing(self):

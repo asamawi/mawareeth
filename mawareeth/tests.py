@@ -362,14 +362,14 @@ class OpsEndpointTests(TestCase):
         from mawareeth.release_gates import BASELINE_RELATIONSHIPS
         body = self.client.get(reverse("ops-release"), secure=True).json()
         self.assertEqual(body["snapshot_relationships"], sorted(RELATIONSHIPS))
-        self.assertEqual(body["snapshot_features"], ["answers", "country_basis"])
+        self.assertEqual(body["snapshot_features"], ["answers", "country_basis", "offsets"])
         # Staged writer off (the default): only baseline content can be persisted.
         self.assertEqual(body["snapshot_writes_relationships"], sorted(BASELINE_RELATIONSHIPS))
         self.assertEqual(body["snapshot_writes_features"], [])
         with override_settings(SNAPSHOT_WRITE_EXTENDED=True):
             body = self.client.get(reverse("ops-release"), secure=True).json()
         self.assertEqual(body["snapshot_writes_relationships"], sorted(RELATIONSHIPS))
-        self.assertEqual(body["snapshot_writes_features"], ["answers", "country_basis"])
+        self.assertEqual(body["snapshot_writes_features"], ["answers", "country_basis", "offsets"])
 
     def test_health_responses_are_not_cacheable(self):
         for name in ("ops-live", "ops-ready", "ops-release"):

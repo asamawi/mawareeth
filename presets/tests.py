@@ -375,7 +375,7 @@ class RegistryCase(SimpleTestCase):
             reg._build.cache_clear()
             self.addCleanup(reg._build.cache_clear)
             self.assertIn(('zz', '2026-01-01'), reg.basis_presets())
-            self.assertEqual([c.id for c in reg.choices()], ['zz'])
+            self.assertEqual([c.id for c in reg.choices()], ['zy', 'zz'])
             self.assertEqual(reg.resolve('zz', '2026-01-01').id, 'zz')
 
     def test_real_fixture_parses_when_allowed(self):

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
-import { caseBasis, downloadDraftReport, fetchCase, fetchPreview, setAnswer, setBasis, setMadhab, type Basis, type Case, type CountryFact, type CountryUpdate, type DraftReportResult, type PreviewResult, type SunniId } from "@/api/case";
+import { caseBasis, downloadDraftReport, fetchCase, fetchPreview, setAnswer, setBasis, setMadhab, setOffset, type Basis, type Case, type CountryFact, type CountryOffsets, type CountryUpdate, type DraftReportResult, type PreviewResult, type SunniId } from "@/api/case";
 import type { Messages } from "@/i18n/messages";
 import { breadcrumb, layersOf, rowLabels } from "@/interview/layers";
 import { previewForCase, previewReady } from "@/interview/preview";
@@ -27,6 +27,7 @@ import { primaryButton } from "../ui";
 import { RelationshipText } from "../interview/relationship-text";
 import { useOnline } from "../interview/online";
 import { CountryFacts, type FactAnswer } from "../interview/country-facts";
+import type { OffsetFault, OffsetInput } from "@/interview/flow";
 import { CountryLawHost, CountryRecalculate, type BasisFailure } from "../interview/country-law";
 import { SchoolChoice } from "../interview/school-choice";
 import { AuthGate } from "./auth-gate";
@@ -73,8 +74,8 @@ export function ResultsView({ messages, locale }: { messages: Messages; locale: 
   // Stable, so the gate's save and share callbacks are not rebuilt on every render.
   const reload = useCallback(() => setAttempt((count) => count + 1), []);
   // The question just answered: after the reload, focus returns to its radio so a keyboard visitor keeps their place.
-  const refocus = useRef<{ question: string; person: string | null } | null>(null);
-  const reloadAfter = useCallback((focus?: { question: string; person: string | null }) => {
+  const refocus = useRef<{ question: string; person: string | null; kind?: string } | null>(null);
+  const reloadAfter = useCallback((focus?: { question: string; person: string | null; kind?: string }) => {
     refocus.current = focus ?? null;
     setAttempt((count) => count + 1);
   }, []);
@@ -82,7 +83,10 @@ export function ResultsView({ messages, locale }: { messages: Messages; locale: 
     const target = refocus.current;
     if (current === null || !target) return;
     refocus.current = null;
-    const group = document.querySelector(`[data-fact="${target.question}"][data-fact-person="${target.person ?? ""}"]`);
+    // An offset names its fact by kind and person; a fact question by question and estate.
+    const group = target.kind
+      ? document.querySelector(`[data-offset="${target.kind}"][data-offset-person="${target.person ?? ""}"]`)
+      : document.querySelector(`[data-fact="${target.question}"][data-fact-person="${target.person ?? ""}"]`);
     group?.querySelector<HTMLInputElement>("input:checked, input")?.focus();
   }, [current]);
   const back = (
@@ -131,7 +135,7 @@ export function ResultsView({ messages, locale }: { messages: Messages; locale: 
   // The link is offered in every state that has a case to change, except one with no live case behind it.
   const countryLaw =
     kase !== null && state.kind !== "empty" && state.kind !== "loading" && !(state.kind === "error" && state.error === "gone") ? (
-      <ResultsCountryLaw key={kase.id} messages={messages} locale={locale} kase={kase} update={state.kind === "unavailable" ? state.update : undefined} facts={state.kind === "unavailable" ? state.facts : undefined} onChanged={reloadAfter} />
+      <ResultsCountryLaw key={kase.id} messages={messages} locale={locale} kase={kase} update={state.kind === "unavailable" ? state.update : undefined} facts={state.kind === "unavailable" ? state.facts : undefined} offsets={state.kind === "unavailable" ? state.offsets : undefined} onChanged={reloadAfter} />
     ) : null;
 
   if (state.kind === "available" && kase !== null) {
@@ -200,6 +204,7 @@ function ResultsCountryLaw({
   kase,
   update,
   facts,
+  offsets,
   onChanged,
 }: {
   messages: Messages;
@@ -209,10 +214,13 @@ function ResultsCountryLaw({
   update?: CountryUpdate | null;
   /** The questions the pinned Country law asks, for an owner: any status. */
   facts?: CountryFact[] | null;
-  onChanged: (focus?: { question: string; person: string | null }) => void;
+  /** The gifts and voluntary bequests the pinned law asks, for an owner: any status. */
+  offsets?: CountryOffsets | null;
+  onChanged: (focus?: { question: string; person: string | null; kind?: string }) => void;
 }) {
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState<BasisFailure>(null);
+  const [fault, setFault] = useState<OffsetFault | null>(null);
   const request = useRef<AbortController | null>(null);
   const mounted = useRef(true);
   useEffect(() => {
@@ -222,7 +230,7 @@ function ResultsCountryLaw({
       request.current?.abort();
     };
   }, []);
-  async function write(send: (signal: AbortSignal) => Promise<{ kind: string }>, focus?: { question: string; person: string | null }) {
+  async function write(send: (signal: AbortSignal) => Promise<{ kind: string }>, focus?: { question: string; person: string | null; kind?: string }) {
     if (saving) return;
     if (!navigator.onLine) {
       setFailed("failed");
@@ -235,20 +243,40 @@ function ResultsCountryLaw({
     const result = await send(own.signal);
     if (!mounted.current || own.signal.aborted) return;
     if (result.kind === "updated" || result.kind === "replaced" || result.kind === "gone") onChanged(focus);
-    else setFailed(result.kind === "invalid" ? "failed" : (result.kind as BasisFailure));
+    else if (result.kind !== "fault") setFailed(result.kind === "invalid" ? "failed" : (result.kind as BasisFailure));
     setSaving(false);
   }
   const choose = (basis: Basis) => write((signal) => setBasis(signal, basis, kase.id, kase.revision));
   // A stored answer reloads the case and its results, so no earlier shares stay on screen.
   const answer = (value: FactAnswer) => write((signal) => setAnswer(signal, value, kase.id, kase.revision), { question: value.question, person: value.person });
+  // A refused amount keeps its field's code beside the field; nothing was written.
+  const offset = (value: OffsetInput) => {
+    setFault(null);
+    return write(async (signal) => {
+      const result = await setOffset(signal, value, kase.id, kase.revision);
+      if (result.kind !== "invalid") return result;
+      const code = result.errors.amount ?? (Object.keys(result.errors).length > 0 ? "generic" : undefined);
+      if (!code) return result;
+      setFault({ kind: value.kind, person: value.person, code });
+      return { kind: "fault" };
+    }, { question: "offset", person: value.person, kind: value.kind });
+  };
   const labels = useMemo(
     () => rowLabels(kase, messages.interview.relationships, messages.interview.heirNumbered, messages.interview.previewOf),
     [kase, messages.interview.relationships, messages.interview.heirNumbered, messages.interview.previewOf],
   );
   return (
     <>
-      {facts && facts.length > 0 && (
-        <CountryFacts messages={messages.interview} facts={{ items: facts, labels }} saving={saving} failed={failed} onAnswer={(value) => void answer(value)} />
+      {((facts && facts.length > 0) || offsets) && (
+        <CountryFacts
+          messages={messages.interview}
+          facts={{ items: facts ?? [], labels, ...(offsets ? { offsets: { items: offsets.items, estateRequired: offsets.estate_required } } : {}) }}
+          saving={saving}
+          failed={failed}
+          onAnswer={(value) => void answer(value)}
+          onOffset={(value) => void offset(value)}
+          offsetFault={fault}
+        />
       )}
       {update?.newer && (
         <CountryRecalculate messages={messages.interview} locale={locale} update={update} saving={saving} failed={failed} onRecalculate={(basis) => void choose(basis)} />
@@ -392,7 +420,7 @@ export function Available({
   return (
     <div className="mx-auto flex w-full flex-col gap-6">
       <p>{schoolLine?.code === "school" ? text.school.split("{school}").join(schoolLine.text) : schoolLine?.text}</p>
-      {gate && onBasisChanged && <ResultsCountryLaw key={kase.id} messages={messages} locale={locale} kase={kase} update={preview.country_update} facts={preview.country_facts} onChanged={onBasisChanged} />}
+      {gate && onBasisChanged && <ResultsCountryLaw key={kase.id} messages={messages} locale={locale} kase={kase} update={preview.country_update} facts={preview.country_facts} offsets={preview.country_offsets} onChanged={onBasisChanged} />}
       {gate && disclaimer && <p data-notice="disclaimer" className="rounded-[6px] border border-current/60 p-3 font-semibold">{disclaimer}</p>}
       {countryBeta && (
         <p data-notice="country_beta" className="flex flex-wrap items-baseline gap-2 rounded-[6px] border border-current/60 p-3">

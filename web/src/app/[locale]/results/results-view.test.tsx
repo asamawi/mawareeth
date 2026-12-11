@@ -19,6 +19,7 @@ let patchGate: Promise<void> | null = null;
 let onLine = true;
 let previewBody: unknown = null;
 let caseBody: unknown = null;
+let patchRefusal: { status: number; body: unknown } | null = null;
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -37,12 +38,13 @@ beforeEach(() => {
   patchGate = null;
   previewBody = null;
   caseBody = null;
+  patchRefusal = null;
   (globalThis as Record<string, unknown>).fetch = (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === "string" ? input : String(input);
     const method = init?.method ?? "GET";
     calls.push({ url, method, body: typeof init?.body === "string" ? init.body : undefined });
     if (method === "PATCH") {
-      const reply = json({ case: { ...fixture.case, madhab: "hanafi" } });
+      const reply = patchRefusal ? json(patchRefusal.body, patchRefusal.status) : json({ case: { ...fixture.case, madhab: "hanafi" } });
       return patchGate ? patchGate.then(() => reply) : Promise.resolve(reply);
     }
     if (url.includes("/api/v1/case/preview/")) return Promise.resolve(json(previewBody ?? fixture.response));
@@ -557,3 +559,57 @@ test("Full results asks the Country facts beside a facts_required refusal, with 
   assert.equal(active?.tagName, "INPUT");
 });
 
+
+test("Full results asks the offsets beside a facts_required refusal; None stores 0, a refused amount keeps its text and shows its code", async () => {
+  document.cookie = "csrftoken=test-csrf-token";
+  const pinned = previewFixture("Hanbali wife and son with an estate");
+  const pin = { kind: "country", preset_id: "zy", preset_version: "2026-01-01" };
+  const answer = pinned.response as { basis: object; presented: Record<string, unknown> };
+  const caseId = (pinned.case as { id: string }).id;
+  caseBody = { ...(pinned.case as object), madhab: null, basis: pin, revision: 3 };
+  previewBody = {
+    status: "unavailable", madhab: null, reason: "facts_required", revision: 3,
+    basis: { ...answer.basis, madhab: null, country: { preset_id: "zy", preset_version: "2026-01-01" } },
+    presented: {
+      ...answer.presented, basis: pin, state: "refused", comparison_outcome: null, school_line: null, rows: [], rounding: null, unallocated: null, evidence: [], table: null,
+      notices: [{ code: "disclaimer", text: "d" }],
+      refusals: [{ school: "hanbali", reason: "facts_required", text: "This country's law needs a few answers about this family before shares can be shown." }],
+    },
+    country_offsets: { items: [{ kind: "gift", person: "s1", amount: null }, { kind: "gift", person: "g1", amount: "100" }], estate_required: true },
+  };
+  await act(async () => { root.render(<ResultsView messages={en} locale="en" />); });
+  await settle();
+  assert.equal(container.querySelectorAll("[data-country-offsets] fieldset").length, 2);
+  assert.ok(container.querySelector("[data-offsets-estate-required]"), "the estate amount is asked for");
+  await act(async () => { container.querySelector<HTMLInputElement>('[data-offset-person=s1] input[value=none]')!.click(); });
+  await settle();
+  const patches = calls.filter((c) => c.method === "PATCH");
+  assert.equal(patches.length, 1);
+  assert.deepEqual(JSON.parse(patches[0].body ?? "{}"), { offset: { kind: "gift", person: "s1", amount: "0" }, case_id: caseId, expected_revision: 3 });
+  // After the reload focus returns to the fact just stored, so a keyboard visitor keeps their place.
+  const active = document.activeElement as HTMLElement | null;
+  assert.equal(active?.closest("[data-offset]")?.getAttribute("data-offset-person"), "s1");
+  assert.equal(active?.tagName, "INPUT");
+  // A refusal shows the server's code beside the field and keeps what was typed.
+  patchRefusal = { status: 400, body: { detail: "Invalid input.", errors: { amount: "decimals" } } };
+  const field = container.querySelector<HTMLInputElement>('[data-offset-person=g1] input[type=text]')!;
+  const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field), "value")!.set!;
+  await act(async () => {
+    field.focus();
+    setter.call(field, "1.234");
+    for (const type of ["input", "keyup", "change"]) field.dispatchEvent(new dom.Event(type, { bubbles: true }) as unknown as Event);
+  });
+  await act(async () => { container.querySelector<HTMLButtonElement>("[data-offset-person=g1] button")!.click(); });
+  await settle();
+  const error = container.querySelector("[data-offsets-person] [data-offset-error]");
+  assert.equal(error?.textContent, "Use at most two decimals.");
+  const kept = container.querySelector<HTMLInputElement>('[data-offset-person=g1] input[type=text]')!;
+  assert.equal(kept.value, "1.234");
+  assert.equal(kept.getAttribute("aria-describedby"), error?.id);
+  assert.equal(container.querySelector("[role=alert]"), null, "a field refusal is not a page failure");
+  // Any other field error is the generic text, never the amount copy.
+  patchRefusal = { status: 400, body: { detail: "Invalid input.", errors: { person: "invalid" } } };
+  await act(async () => { container.querySelector<HTMLButtonElement>("[data-offset-person=g1] button")!.click(); });
+  await settle();
+  assert.equal(container.querySelector("[data-offsets-person] [data-offset-error]")?.textContent, "That could not be saved. Try again.");
+});

@@ -1309,7 +1309,7 @@ and `snapshot_writes_relationships` and `snapshot_writes_features` (what its
 persisting writer can emit). `release.sh deploy` passes the active slot's reader
 advertisement as `--rollback-relationships` and `--rollback-features`, and
 `release_check` fails `rollback` when this image's writer can emit a relationship
-code or feature (`country_basis`, `answers`) the rollback slot does not advertise.
+code or feature (`country_basis`, `answers`, `offsets`) the rollback slot does not advertise.
 An image that advertises nothing, such as #128 (`68ec6dd4`), counts as the baseline:
 the 23 relationship codes it read and no features. A malformed advertisement is
 read the same way.

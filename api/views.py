@@ -25,6 +25,8 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+import engine
+from calc.adapters import family_from_session
 from api import anonymous_case, case_commands, invites, preview, sharing
 from api.snapshots import (NAME_LIMIT, READ_VERSIONS, SnapshotError, decode, default_name, encode_v2, ensure_writable,
                            grapheme_count, write_version)
@@ -128,6 +130,10 @@ class CaseView(ApiView):
         case_id = data.get('case_id')
         if case_id is not None and not isinstance(case_id, str):
             return Response({'detail': 'case_id must be a string.'}, status=status.HTTP_400_BAD_REQUEST)
+        if 'offset' in data:
+            if any(key in data for key in ('answer', 'basis', 'madhab')):
+                return Response({'detail': 'Send an offset on its own.'}, status=status.HTTP_400_BAD_REQUEST)
+            return self._set_offset(request, data, case_id)
         if 'answer' in data and 'basis' in data:
             return Response({'detail': 'Send a basis or an answer, not both.', 'code': 'invalid_basis'},
                             status=status.HTTP_400_BAD_REQUEST)
@@ -161,6 +167,25 @@ class CaseView(ApiView):
             return anonymous_case.set_answer(request, body['question'], body['person'], body['value'], case_id)
 
         return respond_to_command(request, 'set_answer', data, case_id, run)
+
+    def _set_offset(self, request, data, case_id):
+        """The `set_offset` command: one gift or voluntary-bequest amount, stored or cleared (null). The amount
+        is never logged."""
+        body = data['offset']
+
+        def asked_of(case):
+            item = preview._resolved(case)
+            if item is None:
+                return set()
+            family, _currency = family_from_session(case, names=False)
+            return {(fact.kind, fact.person) for fact in engine.offset_questions(family, item.rule_set)}
+
+        def run():
+            if not isinstance(body, dict) or set(body) != {'kind', 'person', 'amount'}:
+                raise anonymous_case.FieldErrors({'offset': 'invalid'})
+            return anonymous_case.set_offset(request, body['kind'], body['person'], body['amount'], asked_of, case_id)
+
+        return respond_to_command(request, 'set_offset', data, case_id, run)
 
     def _set_basis(self, request, data, case_id):
         """The `set_basis` command with a Basis body: compare, a School, or a live Country version."""

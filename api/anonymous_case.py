@@ -101,6 +101,26 @@ class HeirNotFound(Exception):
         self.case = decorate_case(case)
 
 
+def _clean_amount(text, field, zero_ok, digits=15):
+    """A trimmed, digit-normalized amount as a canonical string (no leading zeros). Raises FieldErrors on `field`."""
+    match = ESTATE_PATTERN.match(text)
+    if match is None:
+        raise FieldErrors({field: 'invalid'})
+    whole, separator, fraction = match.group(1), match.group(2), match.group(3)
+    # A comma is a decimal separator only with one or two digits after it: "1,250" is a
+    # thousands separator and stays invalid.
+    if separator == ',' and len(fraction) > 2:
+        raise FieldErrors({field: 'invalid'})
+    whole = whole.lstrip('0') or '0'
+    if len(whole) > digits:
+        raise FieldErrors({field: 'too_large'})
+    if fraction is not None and len(fraction) > 2:
+        raise FieldErrors({field: 'decimals'})
+    if not zero_ok and Decimal(whole + '.' + (fraction or '0')) <= 0:
+        raise FieldErrors({field: 'not_positive'})
+    return whole if fraction is None else f'{whole}.{fraction}'
+
+
 def clean_estate(value):
     """The estate as a canonical string (no leading zeros), or None when it is left out."""
     if value is None:
@@ -110,22 +130,27 @@ def clean_estate(value):
     text = value.strip().translate(DIGITS)
     if text == '':
         return None
-    match = ESTATE_PATTERN.match(text)
-    if match is None:
-        raise FieldErrors({'estate': 'invalid'})
-    whole, separator, fraction = match.group(1), match.group(2), match.group(3)
-    # A comma is a decimal separator only with one or two digits after it: "1,250" is a
-    # thousands separator and stays invalid.
-    if separator == ',' and len(fraction) > 2:
-        raise FieldErrors({'estate': 'invalid'})
-    whole = whole.lstrip('0') or '0'
-    if len(whole) > 15:
-        raise FieldErrors({'estate': 'too_large'})
-    if fraction is not None and len(fraction) > 2:
-        raise FieldErrors({'estate': 'decimals'})
-    if Decimal(whole + '.' + (fraction or '0')) <= 0:
-        raise FieldErrors({'estate': 'not_positive'})
-    return whole if fraction is None else f'{whole}.{fraction}'
+    return _clean_amount(text, 'estate', False)
+
+
+# Whole digits an offset may have: its minor units stay below the contract's largest safe integer.
+OFFSET_DIGITS = 13
+GROUPED_AMOUNT = re.compile(r'^[0-9]{1,3}(?:,[0-9]{3})+(\.[0-9]+)$')
+
+
+def clean_offset_amount(value):
+    """An offset amount (SAR) as a canonical string: "0" means none. Raises FieldErrors on `amount`.
+
+    Parsed as the estate is, and a thousands-grouped amount with a decimal point ("1,250.5") is read as well."""
+    if not isinstance(value, str):
+        raise FieldErrors({'amount': 'invalid'})
+    text = value.strip().translate(DIGITS)
+    if GROUPED_AMOUNT.match(text):
+        text = text.replace(',', '')
+    if text == '':
+        raise FieldErrors({'amount': 'invalid'})
+    cleaned = _clean_amount(text, 'amount', True, OFFSET_DIGITS)
+    return cleaned.rstrip('0').rstrip('.') if '.' in cleaned else cleaned
 
 
 def clean_deceased(data):
@@ -513,6 +538,9 @@ def read_snapshot(snapshot, case_id, started_at, decorate=True, backfill=True):
     died_before = _read_died_before(snapshot.get('died_before'), set(_rows(result)))
     if died_before:
         result['died_before'] = died_before
+    offsets = _clean_offsets(result, snapshot.get('offsets'))
+    if offsets:
+        result['offsets'] = offsets
     _number_layer(_group(result, heirs), backfill)
     known = {'root'} | {_person(row) for row in _rows(result).values()} | {p['id'] for p in died_before}
     result['edges'] = _read_edges(snapshot.get('edges'), known)
@@ -547,6 +575,31 @@ def _clean_answers(case, value):
             continue
         kept.setdefault((question, person), {'question': question, 'person': person, 'value': item['value']})
     return sorted(kept.values(), key=lambda a: (orders[a['person']], FACT_QUESTIONS.index(a['question'])))
+
+
+OFFSET_KINDS = ('gift', 'bequest')
+
+
+def _clean_offsets(case, value):
+    """The stored offsets that still belong to this case: a known kind, a first-estate heir row or a died-before
+    person, and a valid amount. One per (kind, person), sorted by person and then kind. An entry nobody asks for
+    any more is kept, so a Basis change back restores it."""
+    if not isinstance(value, list):
+        return []
+    people = {row['id'] for row in case.get('heirs', [])} | {row['id'] for row in case.get('died_before') or []}
+    kept = {}
+    for item in value:
+        if not isinstance(item, dict) or set(item) != {'kind', 'person', 'amount'}:
+            continue
+        kind, person = item['kind'], item['person']
+        if not isinstance(kind, str) or kind not in OFFSET_KINDS or not isinstance(person, str) or person not in people:
+            continue
+        try:
+            amount = clean_offset_amount(item['amount'])
+        except FieldErrors:
+            continue
+        kept.setdefault((person, kind), {'kind': kind, 'person': person, 'amount': amount})
+    return [kept[key] for key in sorted(kept, key=lambda k: (k[0], OFFSET_KINDS.index(k[1])))]
 
 
 def decorate_case(case):
@@ -600,7 +653,8 @@ def _save(request, _base=None, **changes):
     stored.pop('placement', None)
     # An answer belongs to the estate it was given for: one that lost its estate goes with it.
     stored['answers'] = _clean_answers(stored, stored.get('answers'))
-    for key in ('edges', 'died_before', 'answers'):
+    stored['offsets'] = _clean_offsets(stored, stored.get('offsets'))
+    for key in ('edges', 'died_before', 'answers', 'offsets'):
         if not stored.get(key):
             stored.pop(key, None)
     from api.snapshots import ensure_writable
@@ -679,6 +733,35 @@ def set_answer(request, question, person, value, case_id=None):
     if value is not None:
         kept.append({'question': question, 'person': person, 'value': value})
     return _save(request, _base=current, answers=kept)
+
+
+def set_offset(request, kind, person, amount, asked_of, case_id=None):
+    """Store, replace or clear (`amount` None) one gift or voluntary-bequest offset and return the case, or None.
+
+    `asked_of(case)` gives the set of (kind, person) the pinned Country version asks now: an offset outside it is
+    refused.
+    Raises FieldErrors (`kind`, `person` and `amount` codes) and StaleCase. Nothing is written in either of those
+    or the None case. The amount is never logged."""
+    current = _live(request, case_id)
+    if current is None:
+        return None
+    errors = {}
+    if not isinstance(kind, str) or kind not in OFFSET_KINDS:
+        errors['kind'] = 'invalid'
+    elif not (isinstance(person, str) and (kind, person) in asked_of(current)):
+        errors['person'] = 'invalid'
+    cleaned = None
+    if amount is not None:
+        try:
+            cleaned = clean_offset_amount(amount)
+        except FieldErrors as invalid:
+            errors.update(invalid.errors)
+    if errors:
+        raise FieldErrors(errors)
+    kept = [o for o in current.get('offsets', []) if (o['kind'], o['person']) != (kind, person)]
+    if cleaned is not None:
+        kept.append({'kind': kind, 'person': person, 'amount': cleaned})
+    return _save(request, _base=current, offsets=kept)
 
 
 def set_deceased(request, data, case_id):
@@ -1095,6 +1178,8 @@ def _remove_rows(case, removed, old=None):
             # An answer follows a promoted estate identity; one whose estate is lost goes in `_save`.
             case['answers'] = [{**a, 'person': replacements.get(a['person'], a['person'])}
                                for a in case['answers']]
+        if case.get('offsets'):
+            case['offsets'] = [{**o, 'person': replacements.get(o['person'], o['person'])} for o in case['offsets']]
         lost = [d for d in case['deaths'] if d['heir_id'] not in replacements]
         for d in case['deaths']:
             if d not in lost:
@@ -1387,6 +1472,8 @@ def export_snapshot(case):
         exported['country'] = {key: case['country'][key] for key in ('preset_id', 'preset_version')}
     if case.get('answers'):
         exported['answers'] = [{key: answer[key] for key in ('question', 'person', 'value')} for answer in case['answers']]
+    if case.get('offsets'):
+        exported['offsets'] = [{key: offset[key] for key in ('kind', 'person', 'amount')} for offset in case['offsets']]
     if case.get('edges'):
         exported['edges'] = [{key: edge[key] for key in ('kind', 'from', 'to')} for edge in case['edges']]
     if case.get('died_before'):

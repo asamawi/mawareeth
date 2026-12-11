@@ -79,7 +79,7 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `messages:interview.statusLegend` | Status choices on the edit sheet | Status at the death | الحالة عند الوفاة | Situation au décès | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
 | `messages:interview.statusAlive` | Status choices on the edit sheet | Alive at death | على قيد الحياة عند الوفاة | En vie au décès | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
-| `messages:interview.statusDiedBefore` | Status choices on the edit sheet | Died before the deceased | توفي قبل المتوفى | Décédé avant le défunt | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
+| `messages:interview.statusDiedBefore` | Status choices on the edit sheet | Died before or at the same time as the deceased | توفي قبل المتوفى أو في الوقت نفسه معه | Décédé avant le défunt ou en même temps que lui | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
 | `messages:interview.statusDiedLater` | Status choice for a relative who died after the deceased | Died after the deceased, before division | توفي بعد المتوفى وقبل القسمة | Décédé après le défunt, avant le partage | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
 
 ### EXPERIENCE.md Voice and Tone: Limit
@@ -375,7 +375,7 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `messages:interview.countryFacts` | The Country fact questions (sect, pregnancy, killing, religion, death order) on Share preview and Full results | 13 strings; first: For {name}'s estate | 13 strings; first: لتركة {name} | 13 strings; first: Pour la succession de {name} | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `messages:interview.countryFacts` | The Country fact questions (sect, pregnancy, killing, religion, death order) on Share preview and Full results | 26 strings; first: For {name}'s estate | 26 strings; first: لتركة {name} | 26 strings; first: Pour la succession de {name} | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: Story 8.10 — The new name msgids need native review
 
@@ -471,7 +471,7 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 | `messages:interview.removeImpactEstate` | Edit sheet close button and the remove-impact lines | The estate of {heir} | تركة {heir} | La succession de {heir} | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
 | `messages:interview.statusLegend` | Status choices on the edit sheet | Status at the death | الحالة عند الوفاة | Situation au décès | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
 | `messages:interview.statusAlive` | Status choices on the edit sheet | Alive at death | على قيد الحياة عند الوفاة | En vie au décès | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
-| `messages:interview.statusDiedBefore` | Status choices on the edit sheet | Died before the deceased | توفي قبل المتوفى | Décédé avant le défunt | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
+| `messages:interview.statusDiedBefore` | Status choices on the edit sheet | Died before or at the same time as the deceased | توفي قبل المتوفى أو في الوقت نفسه معه | Décédé avant le défunt ou en même temps que lui | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
 | `messages:interview.fieldErrors.status` | Errors on the status choice of the edit sheet | 4 strings; first: A death before the deceased can be set only in the first estate. | 4 strings; first: لا يمكن تسجيل الوفاة قبل المتوفى إلا في التركة الأولى. | 4 strings; first: Un décès antérieur au défunt ne peut être indiqué que dans la première successio… | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
 
 ### deferred-work.md: Story 9.5 — Native review is pending for these interview strings

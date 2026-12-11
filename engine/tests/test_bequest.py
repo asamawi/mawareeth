@@ -5,7 +5,9 @@ import random
 import unittest
 from fractions import Fraction as F
 
-from engine import RuleSet, calculate, evaluate, final_shares, parse_preset, school_rule_set, thaw
+from engine import (RuleSet, calculate, evaluate, final_shares, offset_questions, parse_preset, required_offsets,
+                    school_rule_set, thaw)
+from engine.bequest import OffsetFact
 from engine import contracts as c
 from engine.contracts.result import dump_result, parse_result
 from engine.tests.test_core import FEMALE, answer_all
@@ -52,12 +54,24 @@ def cap_split(**kw):
                ['W', 'X', 'G', 'H'], [('parent_of', 'S', 'G'), ('parent_of', 'S', 'H')], **kw)
 
 
-def run(document, rule_set):
+def filled(document, rule_set):
+    """The document with every asked offset not yet answered set to a confirmed 0 (an absent entry is unknown)."""
+    family = c.parse_family(document)
+    document = copy.deepcopy(document)
+    for fact in offset_questions(family, rule_set):
+        key = 'gifts' if fact.kind == 'gift' else 'bequests'
+        if all(item['branch'] != fact.person for item in document[key]):
+            document[key].append({'branch': fact.person, 'amount_minor': 0})
+    return document
+
+
+def run(document, rule_set, fill=True):
+    document = filled(document, rule_set) if fill else document
     return calculate(answer_all(c.parse_family(document), rule_set), rule_set)
 
 
 def ev(document, rule_set):
-    return evaluate(answer_all(c.parse_family(document), rule_set), rule_set)
+    return evaluate(answer_all(c.parse_family(filled(document, rule_set)), rule_set), rule_set)
 
 
 def evidence(document, rule_set):
@@ -68,8 +82,8 @@ def shares(result):
     return {a.person: a.share for a in result.allocations}
 
 
-def refusal(document, rule_set):
-    result = run(document, rule_set)
+def refusal(document, rule_set, fill=True):
+    result = run(document, rule_set, fill)
     assert result.status == 'refused', result
     assert not result.allocations and result.unallocated is None
     return result.refusal
@@ -354,6 +368,79 @@ class OffsetTests(unittest.TestCase):
         self.assertEqual(refusal(cap_split(amount=900, gifts=[('W', 10)]), rules()), 'invalid_family')
         self.assertEqual(refusal(cap_split(amount=900, bequests=[('S', 10)]), rules()), 'invalid_family')
         self.assertEqual(refusal(cap_split(amount=900, gifts=[('root', 10)]), rules()), 'invalid_family')
+
+
+class OffsetFactTests(unittest.TestCase):
+    def family(self):
+        """wife + son X; predeceased son S with grandson G and granddaughter H."""
+        return doc([('X', 'son', 'alive'), ('S', 'son', 'died_before_or_with'), ('G', 'son_of_son', 'alive'),
+                    ('H', 'daughter_of_son', 'alive')], ['X', 'G', 'H'],
+                   [('parent_of', 'S', 'G'), ('parent_of', 'S', 'H')])
+
+    def asked(self, document, rule_set):
+        return [(f.kind, f.person) for f in offset_questions(c.parse_family(document), rule_set)]
+
+    def test_asked_in_a_fixed_order(self):
+        document = self.family()
+        order = [('gift', 'S'), ('gift', 'G'), ('bequest', 'G'), ('gift', 'H'), ('bequest', 'H')]
+        self.assertEqual(self.asked(document, rules()), order)
+        document['persons'].reverse()
+        document['edges'].reverse()
+        self.assertEqual(self.asked(document, rules()), order)
+        self.assertIsInstance(offset_questions(c.parse_family(document), rules())[0], OffsetFact)
+
+    def test_unknown_offsets_need_facts(self):
+        family = c.parse_family(self.family())
+        self.assertEqual(len(required_offsets(family, rules())), 5)
+        self.assertEqual(refusal(self.family(), rules(), fill=False), 'facts_required')
+
+    def test_each_entry_answers_its_own_fact(self):
+        document = self.family()
+        document['gifts'] = [{'branch': 'S', 'amount_minor': 0}, {'branch': 'G', 'amount_minor': 0},
+                             {'branch': 'H', 'amount_minor': 0}]
+        document['bequests'] = [{'branch': 'G', 'amount_minor': 0}]
+        left = required_offsets(c.parse_family(document), rules())
+        self.assertEqual([(f.kind, f.person) for f in left], [('bequest', 'H')])
+        self.assertEqual(refusal(document, rules(), fill=False), 'facts_required')
+
+    def test_confirmed_none_needs_no_estate(self):
+        document = filled(self.family(), rules())
+        self.assertEqual(required_offsets(c.parse_family(document), rules()), ())
+        result = run(document, rules(), fill=False)
+        self.assertEqual((shares(result)['G'], shares(result)['H']), (F(2, 9), F(1, 9)))
+
+    def test_a_nonzero_gift_needs_the_estate(self):
+        document = filled(self.family(), rules())
+        document['gifts'] = [{'branch': 'G', 'amount_minor': 100}] + [
+            item for item in document['gifts'] if item['branch'] != 'G']
+        self.assertEqual(refusal(document, rules(), fill=False), 'facts_required')
+        document['estate']['amount_minor'] = 900
+        self.assertEqual(run(document, rules(), fill=False).status, 'calculated')
+
+    def test_offsets_none_asks_nothing(self):
+        document = self.family()
+        self.assertEqual(self.asked(document, rules(bequest_offsets='none')), [])
+        result = run(document, rules(bequest_offsets='none'), fill=False)
+        self.assertEqual(shares(result)['G'], F(2, 9))
+
+    def test_nothing_asked_without_bequest_rules_branches_or_a_valid_family(self):
+        self.assertEqual(self.asked(self.family(), school_rule_set('hanafi')), [])
+        plain = doc([('W', 'wife', 'alive'), ('X', 'son', 'alive')], ['W', 'X'])
+        self.assertEqual(self.asked(plain, rules()), [])
+        broken = self.family()
+        broken['edges'].append({'kind': 'parent_of', 'from': 'S', 'to': 'X'})
+        self.assertEqual(self.asked(broken, rules()), [])
+
+    def test_a_family_refused_by_an_answered_fact_asks_no_offsets(self):
+        family = c.parse_family(self.family())
+        self.assertEqual(len(offset_questions(answer_all(family, rules()), rules())), 5)
+        self.assertEqual(offset_questions(answer_all(family, rules(), pregnancy=True), rules()), ())
+
+    def test_a_dropped_branch_asks_nothing(self):
+        document = doc([('X', 'son', 'alive'), ('S', 'son', 'died_before_or_with'), ('GG', 'son_of_son_of_son', 'alive'),
+                        ('P', 'son_of_son', 'died_before_or_with')], ['X'],
+                       [('parent_of', 'S', 'P'), ('parent_of', 'P', 'GG')])
+        self.assertEqual(self.asked(document, rules(bequest_son_line_depth=1)), [])
 
 
 class LineageTests(unittest.TestCase):

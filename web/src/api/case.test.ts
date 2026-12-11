@@ -30,6 +30,7 @@ import {
   restoreCase,
   saveDeceased,
   setAnswer,
+  setOffset,
   setBasis,
   setMadhab,
   startCase,
@@ -1459,6 +1460,61 @@ test("setAnswer patches the answer with the CSRF token, the case id and the revi
   assert.deepEqual(await setAnswer(signal(), answer, "abc123", 4, withToken), { kind: "invalid" });
   stubFetch(async () => Response.json({ detail: "boom" }, { status: 500 }));
   assert.deepEqual(await setAnswer(signal(), { ...answer, value: null }, "abc123", 4, withToken), { kind: "failed" });
+});
+
+const OFFSETS = {
+  items: [{ kind: "gift", person: "s1", amount: null }, { kind: "gift", person: "g1", amount: "0" }, { kind: "bequest", person: "g1", amount: "1250.5" }],
+  estate_required: true,
+};
+
+test("a pinned preview carries country_offsets, parsed strictly, beside or without country_facts", () => {
+  const preview = parsePreview(refusedCountryBody({ country_offsets: OFFSETS }));
+  assert.equal(preview?.status, "unavailable");
+  assert.deepEqual(preview?.country_offsets, OFFSETS);
+  assert.equal(preview?.country_facts, undefined);
+  assert.deepEqual(parsePreview(countryBody({ country_offsets: OFFSETS, country_facts: FACTS }))?.country_offsets, OFFSETS);
+  assert.equal(parsePreview(refusedCountryBody())?.country_offsets, undefined);
+  assert.equal(parsePreview(previewFixture("Hanbali wife and son with an estate").response)?.country_offsets, undefined);
+  const [first] = OFFSETS.items;
+  for (const bad of [null, [], {}, { items: OFFSETS.items }, { ...OFFSETS, extra: 1 }, { ...OFFSETS, items: [] }, { ...OFFSETS, estate_required: "yes" },
+    { ...OFFSETS, items: [{ ...first, extra: 1 }] }, { ...OFFSETS, items: [{ ...first, kind: "loan" }] }, { ...OFFSETS, items: [{ ...first, person: "" }] },
+    { ...OFFSETS, items: [{ ...first, person: 3 }] }, { ...OFFSETS, items: [{ ...first, amount: 5 }] }, { ...OFFSETS, items: [{ ...first, amount: "-5" }] },
+    { ...OFFSETS, items: [{ ...first, amount: "1.234" }] }, { ...OFFSETS, items: [{ ...first, amount: "007" }] },
+    { ...OFFSETS, items: [{ ...first, amount: "0.00" }] }, { ...OFFSETS, items: [{ ...first, amount: "1.50" }] }, { ...OFFSETS, items: [{ ...first, amount: "1.0" }] },
+    { ...OFFSETS, items: [{ ...first, amount: "12345678901234" }] }, { ...OFFSETS, items: [first, first] }]) {
+    assert.equal(parsePreview(refusedCountryBody({ country_offsets: bad })), null, JSON.stringify(bad));
+  }
+});
+
+test("parseCase keeps valid offsets and drops the rest", () => {
+  const offsets = [{ kind: "gift", person: "h1", amount: "0" }, { kind: "bequest", person: "h1", amount: "12.5" }];
+  assert.deepEqual(parseCase({ case: { ...CASE, offsets } })?.offsets, offsets);
+  assert.deepEqual(parseCase({ case: { ...CASE, offsets: [{ kind: "gift", person: "h1", amount: "0.05" }, { kind: "gift", person: "h2", amount: "1234567890123" }] } })?.offsets?.length, 2);
+  const bad = [{ kind: "gift", person: "h1", amount: "0.00" }, { kind: "gift", person: "h1", amount: "1.50" }, { kind: "gift", person: "h1", amount: "12345678901234" }, { kind: "loan", person: "h1", amount: "1" }, { kind: "gift", person: "h1", amount: "1.234" }, { kind: "gift", person: 1, amount: "1" }, { kind: "gift", person: "h1" }];
+  assert.deepEqual(parseCase({ case: { ...CASE, offsets: [...offsets, ...bad] } })?.offsets, offsets);
+  assert.equal(parseCase({ case: CASE })?.offsets, undefined);
+});
+
+test("setOffset patches the offset with the CSRF token, the case id and the revision, and maps each outcome", async () => {
+  const offset = { kind: "gift", person: "g1", amount: "1250.5" } as const;
+  const calls = stubFetch(async () => Response.json({ case: CASE }));
+  assert.equal((await setOffset(signal(), offset, "abc123", 4, withToken)).kind, "updated");
+  assert.equal(calls[0].init?.method, "PATCH");
+  assert.equal(header(calls[0], "X-CSRFToken"), "tok=1");
+  assert.deepEqual(JSON.parse(String(calls[0].init?.body)), { offset, case_id: "abc123", expected_revision: 4 });
+  assert.deepEqual(JSON.parse(String((await (async () => { const c = stubFetch(async () => Response.json({ case: CASE })); await setOffset(signal(), { ...offset, amount: null }, "abc123", 4, withToken); return c[0].init; })())?.body)).offset.amount, null);
+  stubFetch(async () => Response.json({ detail: "x" }, { status: 404 }));
+  assert.deepEqual(await setOffset(signal(), offset, "abc123", 4, withToken), { kind: "gone" });
+  stubFetch(async () => Response.json({ case: CASE }, { status: 409 }));
+  assert.equal((await setOffset(signal(), offset, "abc123", 4, withToken)).kind, "replaced");
+  stubFetch(async () => Response.json({ detail: "slow" }, { status: 429 }));
+  assert.deepEqual(await setOffset(signal(), offset, "abc123", 4, withToken), { kind: "throttled" });
+  stubFetch(async () => Response.json({ errors: { amount: "decimals" } }, { status: 400 }));
+  assert.deepEqual(await setOffset(signal(), offset, "abc123", 4, withToken), { kind: "invalid", errors: { amount: "decimals" } });
+  stubFetch(async () => Response.json({ detail: "bad" }, { status: 400 }));
+  assert.deepEqual(await setOffset(signal(), offset, "abc123", 4, withToken), { kind: "invalid", errors: {} });
+  stubFetch(async () => Response.json({ detail: "boom" }, { status: 500 }));
+  assert.deepEqual(await setOffset(signal(), offset, "abc123", 4, withToken), { kind: "failed" });
 });
 
 const COUNTRY_REASONS = ["facts_required", "sect_shia_unsupported", "sect_other_religion", "sect_unknown", "pregnancy_unsupported", "killing_unsupported", "mixed_religion_unsupported", "unknown_death_order_unsupported", "no_heirs_unsupported"];

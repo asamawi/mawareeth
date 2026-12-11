@@ -357,7 +357,7 @@ class Harness:
             allowed = set(snapshots.writer_content()[0])
             rows = [*(case.get("heirs") or ()), *(case.get("died_before") or ()),
                     *(heir for death in case.get("deaths") or () for heir in death.get("heirs") or ())]
-            return bool(case.get("country") or case.get("answers")
+            return bool(case.get("country") or case.get("answers") or case.get("offsets")
                         or any(row.get("relationship") not in allowed for row in rows))
         except (ValueError, KeyError, TypeError, AttributeError):
             return False

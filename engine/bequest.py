@@ -6,7 +6,7 @@ share its root would have inherited, caps the total, applies gifts and voluntary
 the ordinary solution of the first estate down to what is left. The core only calls `apply`. Nothing here
 reads a country, a preset id or a database: every position is a rule value.
 """
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from fractions import Fraction
 from math import lcm
 from types import MappingProxyType
@@ -151,16 +151,11 @@ def _amounts(family, amount):
     return gifts, voluntary
 
 
-def apply(family, rule_set, ordinary, proof, places_for):
-    """The first estate's Result and proof with the Obligatory bequest taken out first.
-
-    `ordinary` is the Result of the first estate's heirs alone; `places_for` maps a list of (person,
-    relationship) to the places of its distant descendants. Raises `Refused` with an existing reason."""
+def _discover(family, rule_set, non_blocked):
+    """The branches the step grows: (roots, branches, beneficiaries, excluded). `non_blocked` maps each
+    first-estate heir to whether the ordinary solve gives them a share. Raises `Refused` for a bad lineage."""
     rules = rule_set.bequest
     people = {p.id: p for p in family.persons}
-    estate = family.estates[0]
-    heirs = [(h.person, h.relationship) for h in estate.heirs]
-    non_blocked = {a.person: a.rule != 'blocked' for a in ordinary.allocations}
     children = _children_map(family)
     roots = _roots(family, rules)
     seen = {p.id for p in roots}
@@ -206,10 +201,63 @@ def apply(family, rule_set, ordinary, proof, places_for):
         if tree:
             branches.append((root, tree))
     excluded.sort(key=lambda item: (item['branch'], item['person']))
-
     beneficiaries = []
     for _root, tree in branches:
         beneficiaries.extend(node.id for node in _leaves(tree))
+    return roots, branches, beneficiaries, excluded
+
+
+@dataclass(frozen=True)
+class OffsetFact:
+    """One offset the family must answer: a lifetime `gift` or a voluntary `bequest` for a person."""
+    kind: str
+    person: str
+
+
+def _asked(branches):
+    asked = []
+    for root, tree in branches:
+        asked.append(OffsetFact('gift', root.id))
+        for leaf in sorted(_leaves(tree), key=lambda node: node.id):
+            asked.append(OffsetFact('gift', leaf.id))
+            asked.append(OffsetFact('bequest', leaf.id))
+    return tuple(asked)
+
+
+def _ordinary_non_blocked(family, rule_set):
+    from . import core  # core imports this module: the ordinary solve is needed only here
+    people = {p.id: p for p in family.persons}
+    estate = family.estates[0]
+    evaluation = core._solve_estate(estate, rule_set, core._places(estate, people, family.edges))
+    return {a.person: a.rule != 'blocked' for a in evaluation.result.allocations}
+
+
+def offset_facts(family, rule_set):
+    """The gifts and voluntary bequests the rule set asks the family for, in a fixed order; () when none."""
+    if rule_set.bequest is None or rule_set.bequest['bequest_offsets'] != 'credit_and_top_up':
+        return ()
+    from .facts import facts_refusal
+    if facts_refusal(family, rule_set) not in (None, 'facts_required'):
+        return ()  # an answered fact already refuses the family: no offsets are worth asking
+    try:
+        _roots_found, branches, _beneficiaries, _excluded = _discover(
+            family, rule_set, _ordinary_non_blocked(family, rule_set))
+    except Refused:
+        return ()
+    return _asked(branches)
+
+
+def apply(family, rule_set, ordinary, proof, places_for):
+    """The first estate's Result and proof with the Obligatory bequest taken out first.
+
+    `ordinary` is the Result of the first estate's heirs alone; `places_for` maps a list of (person,
+    relationship) to the places of its distant descendants. Raises `Refused` with an existing reason."""
+    rules = rule_set.bequest
+    people = {p.id: p for p in family.persons}
+    estate = family.estates[0]
+    heirs = [(h.person, h.relationship) for h in estate.heirs]
+    non_blocked = {a.person: a.rule != 'blocked' for a in ordinary.allocations}
+    roots, branches, beneficiaries, excluded = _discover(family, rule_set, non_blocked)
     nonzero = [item for item in (*family.gifts, *family.bequests) if item.amount_minor]
     if not branches:
         if nonzero:  # with no kept branch there is no valid recipient
@@ -234,6 +282,11 @@ def apply(family, rule_set, ordinary, proof, places_for):
         if family.estate.amount_minor == 0:
             raise _invalid()
         gifts, voluntary = _amounts(family, family.estate.amount_minor)
+    if rules['bequest_offsets'] == 'credit_and_top_up':
+        answered = ({('gift', item.branch) for item in family.gifts}
+                    | {('bequest', item.branch) for item in family.bequests})
+        if any((fact.kind, fact.person) not in answered for fact in _asked(branches)):
+            raise Refused('facts_required')  # a missing entry is unknown, never zero
 
     # the share each root would have inherited, if alive
     entries = heirs + [(root.id, root.relationship) for root, _ in branches]

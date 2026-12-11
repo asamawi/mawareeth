@@ -4,7 +4,7 @@ import type { PresentedResult } from "@/contracts/presented";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 
-import { caseBasis, fetchPreview, type Basis, type Case, type CountryFact, type CountryUpdate, type Preview, type PreviewResult, type SunniId } from "@/api/case";
+import { caseBasis, fetchPreview, type Basis, type Case, type CountryFact, type CountryOffsets, type CountryUpdate, type Preview, type PreviewResult, type SunniId } from "@/api/case";
 import type { Messages } from "@/i18n/messages";
 import type { AnnounceKind } from "@/interview/announce";
 import { noticeText } from "@/interview/notices";
@@ -25,6 +25,7 @@ import { primaryButton } from "../ui";
 import { buttonClass } from "./form-bits";
 import { useOnline } from "./online";
 import { CountryFacts, type FactAnswer, type FactsView } from "./country-facts";
+import type { OffsetFault, OffsetInput } from "@/interview/flow";
 import { CountryLawHost, CountryLawLink, CountryRecalculate, CountryLawList, heldBasis, useSheetCountryChoice, type BasisFailure } from "./country-law";
 import { RelationshipText } from "./relationship-text";
 import { SchoolChoice } from "./school-choice";
@@ -124,7 +125,7 @@ export function useSharePreview({
   // The last answer with shares, kept on screen (muted) while the next one is awaited.
   const [last, setLast] = useState<Last | null>(null);
   // The Country questions last asked, kept while the next answer is awaited so the radios (and focus) stay put.
-  const [lastFacts, setLastFacts] = useState<{ caseId: string; items: CountryFact[] } | null>(null);
+  const [lastFacts, setLastFacts] = useState<{ caseId: string; items: CountryFact[]; offsets?: CountryOffsets } | null>(null);
   // Which request the slow status belongs to, and how far along it is.
   const [slow, setSlow] = useState<{ id: string; level: 1 | 2 } | null>(null);
   const [reserve, setReserve] = useState(0);
@@ -186,7 +187,8 @@ export function useSharePreview({
       }
       if (reconciled.kind === "preview") {
         const items = "country_facts" in reconciled.preview ? reconciled.preview.country_facts : undefined;
-        setLastFacts(items ? { caseId, items } : null);
+        const offsets = "country_offsets" in reconciled.preview ? reconciled.preview.country_offsets : undefined;
+        setLastFacts(items || offsets ? { caseId, items: items ?? [], ...(offsets ? { offsets } : {}) } : null);
       }
       const { messages: text, heirCount: count, post: speak } = latest.current;
       if (reconciled.kind === "failed" && !navigator.onLine) {
@@ -225,8 +227,13 @@ export function useSharePreview({
   useEffect(() => { names.current = { labels }; });
   const basisNow = caseBasis(kase);
   const askedNow = preview !== null && "country_facts" in preview ? preview.country_facts : undefined;
-  const factItems = askedNow ?? (basisNow.kind === "country" && lastFacts !== null && lastFacts.caseId === caseId && outcome?.kind !== "preview" ? lastFacts.items : undefined);
-  const facts: FactsView | undefined = factItems ? { items: factItems, labels } : undefined;
+  const askedOffsets = preview !== null && "country_offsets" in preview ? preview.country_offsets : undefined;
+  const keptFacts = basisNow.kind === "country" && lastFacts !== null && lastFacts.caseId === caseId && outcome?.kind !== "preview" ? lastFacts : null;
+  const factItems = askedNow ?? keptFacts?.items;
+  const offsetItems = askedOffsets ?? keptFacts?.offsets;
+  const facts: FactsView | undefined = factItems?.length || offsetItems
+    ? { items: factItems ?? [], labels, ...(offsetItems ? { offsets: { items: offsetItems.items, estateRequired: offsetItems.estate_required } } : {}) }
+    : undefined;
   const kept = (pending || (!online && outcome?.kind === "failed")) && last !== null && last.caseId === caseId ? last : null;
 
   const slowLevel: 0 | 1 | 2 = pending && online && slow?.id === requestId ? slow.level : 0;
@@ -306,6 +313,8 @@ export function SharePreviewBody({
   onChooseBasis,
   onOpenCountryLaw,
   onAnswerFact,
+  onOffset,
+  offsetFault,
   basis,
   facts,
   retry,
@@ -327,6 +336,10 @@ export function SharePreviewBody({
   onOpenCountryLaw?: () => void;
   /** Stores an answer to a Country fact question; without it (a recipient's view) no controls are drawn. */
   onAnswerFact?: (answer: FactAnswer) => void;
+  /** Stores a gift or voluntary-bequest amount; without it (a recipient's view) no offset controls are drawn. */
+  onOffset?: (offset: OffsetInput) => void;
+  /** The server's refusal of the last offset, shown beside its field. */
+  offsetFault?: OffsetFault | null;
 }) {
   let body: React.ReactNode = null;
   if (content.kind === "prompt") {
@@ -432,7 +445,7 @@ export function SharePreviewBody({
       )}
       {beta && <p data-notice="locale_beta" className={box}>{beta}</p>}
       {facts && onAnswerFact && (
-        <CountryFacts messages={messages} facts={facts} saving={saving} failed={failed} onAnswer={onAnswerFact} />
+        <CountryFacts messages={messages} facts={facts} saving={saving} failed={failed} onAnswer={onAnswerFact} onOffset={onOffset} offsetFault={offsetFault} />
       )}
       {offer && onChooseBasis && (
         <CountryRecalculate messages={messages} locale={locale} update={offer} saving={saving} failed={failed} onRecalculate={onChooseBasis} />
@@ -683,6 +696,8 @@ export function SharePreviewSummary({
   onChooseSchool,
   onChooseBasis,
   onAnswerFact,
+  onOffset,
+  offsetFault,
   saving = false,
   failed = null,
   focusRoot,
@@ -698,6 +713,9 @@ export function SharePreviewSummary({
   onChooseBasis?: (basis: Basis) => void;
   /** Stores an answer to a Country fact question. */
   onAnswerFact?: (answer: FactAnswer) => void;
+  /** Stores a gift or voluntary-bequest amount. */
+  onOffset?: (offset: OffsetInput) => void;
+  offsetFault?: OffsetFault | null;
   saving?: boolean;
   failed?: BasisFailure;
   /** Where focus goes when the chevron is gone at close. */
@@ -895,6 +913,8 @@ export function SharePreviewSummary({
                   onChooseSchool={onChooseSchool}
                   onChooseBasis={onChooseBasis}
                   onAnswerFact={onAnswerFact}
+                  onOffset={onOffset}
+                  offsetFault={offsetFault}
                   onOpenCountryLaw={() => setMode("countries")}
                 />
               )}
@@ -916,6 +936,9 @@ export function SharePreviewController({
   onChooseSchool,
   onChooseBasis,
   onAnswerFact,
+  onOffset,
+  offsetFault,
+  onOffsetsAsked,
   saving,
   failed,
   focusRoot,
@@ -927,12 +950,18 @@ export function SharePreviewController({
   onChooseSchool?: (madhab: SunniId) => void;
   onChooseBasis?: (basis: Basis) => void;
   onAnswerFact?: (answer: FactAnswer) => void;
+  onOffset?: (offset: OffsetInput) => void;
+  offsetFault?: OffsetFault | null;
+  /** Reports whether the pinned law asks offsets for this case, so the deceased form can explain the estate amount. */
+  onOffsetsAsked?: (asked: boolean) => void;
   saving?: boolean;
   failed?: BasisFailure;
   focusRoot?: () => void;
   onStatusSlot?: (slot: HTMLElement | null) => void;
 }) {
   const view = useSharePreview(options);
+  const offsetsAsked = Boolean(view.facts?.offsets);
+  useEffect(() => { onOffsetsAsked?.(offsetsAsked); }, [onOffsetsAsked, offsetsAsked]);
   const { state, revision } = view;
   useEffect(() => { onSignal({ state, revision }); }, [onSignal, state, revision]);
   useEffect(() => () => onSignal({ state: "idle", revision: null }), [onSignal]);
@@ -945,6 +974,8 @@ export function SharePreviewController({
       onChooseSchool={onChooseSchool}
       onChooseBasis={onChooseBasis}
       onAnswerFact={onAnswerFact}
+      onOffset={onOffset}
+      offsetFault={offsetFault}
       saving={saving}
       failed={failed}
       focusRoot={focusRoot}

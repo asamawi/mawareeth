@@ -82,11 +82,12 @@ class ReleaseTests(SimpleTestCase):
     def test_extended_writer_over_an_image_that_advertises_the_full_content_passes(self):
         from engine.contracts.codes import RELATIONSHIPS
         args = ("--rollback-reads", "1,2", "--rollback-relationships", ",".join(RELATIONSHIPS))
-        self.assertEqual(self.run_gates(*args, "--rollback-features", "answers,country_basis"), "release checks passed\n")
+        self.assertEqual(self.run_gates(*args, "--rollback-features", "answers,country_basis,offsets"), "release checks passed\n")
         # Missing a feature, or one relationship code, is enough to refuse.
         self.fails(*args, "--rollback-features", "answers")
+        self.fails(*args, "--rollback-features", "answers,country_basis")
         self.fails("--rollback-reads", "1,2", "--rollback-relationships", ",".join(RELATIONSHIPS[:-1]),
-                   "--rollback-features", "answers,country_basis")
+                   "--rollback-features", "answers,country_basis,offsets")
 
     @override_settings(SNAPSHOT_WRITE_VERSION=2, SNAPSHOT_WRITE_EXTENDED=True)
     def test_malformed_content_advertisements_assume_the_baseline(self):

@@ -1,15 +1,21 @@
 "use client";
 
-import type { CountryFact, FactQuestion, FactValue } from "@/api/case";
+import { useState } from "react";
+
+import type { CountryFact, CountryOffset, FactQuestion, FactValue } from "@/api/case";
 import type { Messages } from "@/i18n/messages";
+import type { OffsetFault, OffsetInput } from "@/interview/flow";
 
 import { basisFailureText, fill, type BasisFailure } from "./country-law";
 
 /** What the visitor chose: `value` is null only for clearing, which these controls never do. */
 export type FactAnswer = { question: FactQuestion; person: string | null; value: FactValue | null };
 
-/** The facts one view asks, with the names of the people whose estates they are about. */
-export type FactsView = { items: CountryFact[]; labels: Record<string, string> };
+/** The offsets a view asks: each gift and voluntary bequest with its stored amount, and whether the estate amount is missing. */
+export type OffsetsView = { items: CountryOffset[]; estateRequired: boolean };
+
+/** The facts one view asks, with the names of the people whose estates they are about. `offsets` are the gifts and voluntary bequests of the first estate. */
+export type FactsView = { items: CountryFact[]; labels: Record<string, string>; offsets?: OffsetsView };
 
 function optionLabel(messages: Messages["interview"]["countryFacts"], fact: CountryFact, option: FactValue): string {
   if (fact.question === "sect") return messages.sect[option as keyof typeof messages.sect];
@@ -28,12 +34,18 @@ export function CountryFacts({
   saving,
   failed,
   onAnswer,
+  onOffset,
+  offsetFault = null,
 }: {
   messages: Messages["interview"];
   facts: FactsView;
   saving: boolean;
   failed: BasisFailure;
   onAnswer: (answer: FactAnswer) => void;
+  /** Stores a gift or voluntary-bequest amount; without it the offsets are not drawn. */
+  onOffset?: (offset: OffsetInput) => void;
+  /** The server's refusal of the last offset: shown beside that fact, with the text kept. */
+  offsetFault?: OffsetFault | null;
 }) {
   const text = messages.countryFacts;
   const failure = basisFailureText(messages, failed);
@@ -44,8 +56,8 @@ export function CountryFacts({
     else groups.push({ person: fact.person, items: [fact] });
   }
   return (
-    <section data-country-facts aria-labelledby="country-facts-heading" className="flex flex-col gap-4">
-      <h4 id="country-facts-heading" className="font-semibold">{text.heading}</h4>
+    <section data-country-facts aria-labelledby={facts.items.length > 0 ? "country-facts-heading" : undefined} aria-label={facts.items.length > 0 ? undefined : text.offsets.heading} className="flex flex-col gap-4">
+      {facts.items.length > 0 && <h4 id="country-facts-heading" className="font-semibold">{text.heading}</h4>}
       {groups.map((group) => (
         <div key={group.person ?? "root"} data-country-facts-estate={group.person ?? "root"} className="flex flex-col gap-4">
           {group.person !== null && (
@@ -82,7 +94,159 @@ export function CountryFacts({
           })}
         </div>
       ))}
+      {facts.offsets && onOffset && (
+        <CountryOffsets messages={messages} offsets={facts.offsets} labels={facts.labels} saving={saving} fault={offsetFault} onOffset={onOffset} />
+      )}
       {failure && <p role="alert">{failure}</p>}
     </section>
+  );
+}
+
+const radioClass =
+  "flex min-h-11 min-w-11 cursor-pointer items-center gap-3 rounded-lg border-2 border-current/60 px-4 py-2 has-checked:border-current has-checked:bg-current/10 has-checked:shadow-[inset_0_0_0_1px_currentColor] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-current";
+
+function isNonzero(amount: string | null): amount is string {
+  return amount !== null && amount !== "0";
+}
+
+/**
+ * The gifts and voluntary bequests the pinned law sets against a bequest, one group per person and one fieldset per
+ * fact. "None" stores "0" (a confirmed none); "An amount" reveals a field and Save. A fact with no stored amount is
+ * unknown: neither radio is checked. The radios show what the server holds; the typed text stays where it is when a
+ * save is refused, and the refusal is read through the field's `aria-describedby`.
+ */
+function CountryOffsets({
+  messages,
+  offsets,
+  labels,
+  saving,
+  fault,
+  onOffset,
+}: {
+  messages: Messages["interview"];
+  offsets: OffsetsView;
+  labels: Record<string, string>;
+  saving: boolean;
+  fault: OffsetFault | null;
+  onOffset: (offset: OffsetInput) => void;
+}) {
+  const text = messages.countryFacts.offsets;
+  // What the visitor typed, and which facts they opened for an amount, by fact; only the server's save changes the radios.
+  const [typed, setTyped] = useState<Record<string, string>>({});
+  const [opened, setOpened] = useState<Record<string, boolean>>({});
+  const groups: { person: string; items: CountryOffset[] }[] = [];
+  for (const item of offsets.items) {
+    const group = groups.find((entry) => entry.person === item.person);
+    if (group) group.items.push(item);
+    else groups.push({ person: item.person, items: [item] });
+  }
+  const faultText = (code: string) => (code in text.errors ? text.errors[code as keyof typeof text.errors] : text.errors.generic);
+  return (
+    <div data-country-offsets className="flex flex-col gap-4">
+      <h5 className="font-semibold">{text.heading}</h5>
+      <p data-offsets-note>{text.estateNote}</p>
+      {offsets.estateRequired && <p data-offsets-estate-required role="status">{text.estateRequired}</p>}
+      {groups.map((group) => {
+        const name = labels[group.person] ?? group.person;
+        return (
+          <div key={group.person} data-offsets-person={group.person} className="flex flex-col gap-4">
+            <h6 className="font-semibold">{name}</h6>
+            {group.items.map((item) => {
+              const key = `${item.kind}-${item.person}`;
+              const own = fault !== null && fault.kind === item.kind && fault.person === item.person ? fault : null;
+              const open = isNonzero(item.amount) || opened[key] === true || own !== null;
+              // The radios follow the server; a pending choice shows only while nothing has been refused or stored.
+              const amountChecked = isNonzero(item.amount) || (opened[key] === true && own === null && item.amount === null);
+              const noneChecked = item.amount === "0";
+              const value = typed[key] ?? (isNonzero(item.amount) ? item.amount : "");
+              const radio = `offset-${key}`;
+              const errorId = `${radio}-error`;
+              const save = () => onOffset({ kind: item.kind, person: item.person, amount: value.trim() });
+              return (
+                <fieldset key={key} data-offset={item.kind} data-offset-person={item.person} aria-disabled={saving} className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
+                  <legend className="mb-2 font-medium">{fill(item.kind === "gift" ? text.legendGift : text.legendBequest, { name })}</legend>
+                  <div className="flex flex-wrap gap-3">
+                    <label className={radioClass}>
+                      <input
+                        type="radio"
+                        name={radio}
+                        value="none"
+                        checked={noneChecked}
+                        aria-disabled={saving}
+                        onChange={() => {
+                          if (saving || noneChecked) return;
+                          setOpened((was) => ({ ...was, [key]: false }));
+                          setTyped((was) => {
+                            const { [key]: _gone, ...rest } = was;
+                            return rest;
+                          });
+                          onOffset({ kind: item.kind, person: item.person, amount: "0" });
+                        }}
+                        className="size-5 shrink-0 accent-current"
+                      />
+                      <span>{text.none}</span>
+                    </label>
+                    <label className={radioClass}>
+                      <input
+                        type="radio"
+                        name={radio}
+                        value="amount"
+                        checked={amountChecked}
+                        aria-disabled={saving}
+                        onChange={() => {
+                          if (!saving) setOpened((was) => ({ ...was, [key]: true }));
+                        }}
+                        className="size-5 shrink-0 accent-current"
+                      />
+                      <span>{text.amount}</span>
+                    </label>
+                  </div>
+                  {open && (
+                    <div className="flex flex-wrap items-start gap-3">
+                      <div className="flex min-w-0 flex-col gap-1">
+                        <label htmlFor={`${radio}-amount`} className="font-medium">{text.amountLabel}</label>
+                        <input
+                          id={`${radio}-amount`}
+                          type="text"
+                          inputMode="decimal"
+                          autoComplete="off"
+                          dir="ltr"
+                          value={value}
+                          readOnly={saving}
+                          aria-invalid={own !== null ? true : undefined}
+                          aria-describedby={own !== null ? errorId : undefined}
+                          onChange={(event) => {
+                            const next = event.target.value;
+                            if (!saving) setTyped((was) => ({ ...was, [key]: next }));
+                          }}
+                          onKeyDown={(event) => {
+                            if (event.key === "Enter" && !saving) {
+                              event.preventDefault();
+                              save();
+                            }
+                          }}
+                          className="min-h-11 min-w-0 rounded-lg border-2 border-current/60 bg-transparent px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+                        />
+                        {own !== null && <p id={errorId} data-offset-error>{faultText(own.code)}</p>}
+                      </div>
+                      <button
+                        type="button"
+                        aria-disabled={saving}
+                        onClick={() => {
+                          if (!saving) save();
+                        }}
+                        className="min-h-11 min-w-11 cursor-pointer self-end rounded-lg border-2 border-current px-4 py-2 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+                      >
+                        {text.save}
+                      </button>
+                    </div>
+                  )}
+                </fieldset>
+              );
+            })}
+          </div>
+        );
+      })}
+    </div>
   );
 }

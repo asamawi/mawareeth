@@ -1,4 +1,4 @@
-import type { Case, CountryFact, CountryUpdate, Preview, PreviewResult } from "../api/case.ts";
+import type { Case, CountryFact, CountryOffsets, CountryUpdate, Preview, PreviewResult } from "../api/case.ts";
 import { previewReady, previewRows, type PreviewRow, type PreviewRows } from "./preview.ts";
 import { evidenceNotes, type ProofText } from "./table.ts";
 
@@ -19,7 +19,7 @@ export type ResultsState =
   /** The case is complete and its preview is still on its way. */
   | { kind: "loading" }
   /** `refusals` holds each distinct presented refusal text, served by the API; the catalog sentence for `reason` is the fallback when there is none. */
-  | { kind: "unavailable"; reason: string; refusals?: string[]; update?: CountryUpdate; facts?: CountryFact[] }
+  | { kind: "unavailable"; reason: string; refusals?: string[]; update?: CountryUpdate; facts?: CountryFact[]; offsets?: CountryOffsets }
   /** No school is chosen and the schools differ: the visitor must choose before the results. */
   | { kind: "choose_school"; preview: ChoosePreview }
   | { kind: "error"; error: ResultsError }
@@ -44,6 +44,7 @@ export function resultsState(kase: Case | null, outcome: PreviewResult | null): 
       ...(refusals.length > 0 ? { refusals } : {}),
       ...(preview.country_update ? { update: preview.country_update } : {}),
       ...(preview.country_facts ? { facts: preview.country_facts } : {}),
+      ...(preview.country_offsets ? { offsets: preview.country_offsets } : {}),
     };
   }
   if (preview.status === "choose_school") return { kind: "choose_school", preview };

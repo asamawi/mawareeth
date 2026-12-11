@@ -8,7 +8,7 @@ from .contracts.errors import ContractError
 from .contracts.family import Family
 from .core import calculate, final_shares
 from .rule_set import RuleSet
-from . import facts, kinship
+from . import bequest, facts, kinship
 from .placement import ANCHORS, ROOT
 
 
@@ -212,6 +212,20 @@ def required_facts(family, rule_set):
     """The asked facts with no valid answer. Empty for a School."""
     _rules(family, rule_set)
     return facts.missing_facts(family, rule_set)
+
+
+def offset_questions(family, rule_set):
+    """Every gift and voluntary-bequest fact the rule set asks of the family. Empty without bequest offsets."""
+    _rules(family, rule_set)
+    return bequest.offset_facts(family, rule_set)
+
+
+def required_offsets(family, rule_set):
+    """The asked offset facts with no entry. A stored 0 is an answer; an absent entry is unknown."""
+    asked = offset_questions(family, rule_set)
+    answered = ({('gift', item.branch) for item in family.gifts}
+                | {('bequest', item.branch) for item in family.bequests})
+    return tuple(fact for fact in asked if (fact.kind, fact.person) not in answered)
 
 
 def share_changing_presets(family, rule_set, presets):

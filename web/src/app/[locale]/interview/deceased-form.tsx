@@ -21,6 +21,8 @@ type Props = {
   onBlur: (field: string, values: DeceasedValues) => void;
   onSubmit: (values: DeceasedValues) => void;
   onCancel: () => void;
+  /** The pinned law asks offsets: say that the estate amount is not reduced by the bequests it sets aside itself. */
+  offsetsNote?: boolean;
 };
 
 export function DeceasedForm({
@@ -34,6 +36,7 @@ export function DeceasedForm({
   onBlur,
   onSubmit,
   onCancel,
+  offsetsNote = false,
 }: Props) {
   const [values, setValues] = useState(initial);
   const genderError = errorText(messages, "gender", errors);
@@ -105,7 +108,7 @@ export function DeceasedForm({
           readOnly={saving}
           data-focus="estate"
           aria-invalid={estateError !== null}
-          aria-describedby="deceased-estate-hint deceased-estate-error"
+          aria-describedby={`deceased-estate-hint${offsetsNote ? " deceased-estate-offsets-note" : ""} deceased-estate-error`}
           onChange={(event) => change("estate", event.target.value)}
           onBlur={() => onBlur("estate", values)}
           className={inputClass}
@@ -113,6 +116,7 @@ export function DeceasedForm({
         <p id="deceased-estate-hint" className="text-sm">
           {messages.estateHint}
         </p>
+        {offsetsNote && <p id="deceased-estate-offsets-note" data-offsets-note className="text-sm">{messages.countryFacts.offsets.estateNote}</p>}
         <FieldError id="deceased-estate-error" text={estateError} />
       </div>
 

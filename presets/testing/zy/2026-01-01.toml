@@ -1,0 +1,41 @@
+# Unchecked fixture for non-production use only (PRESETS_ALLOW_UNCHECKED). Not a real country law.
+# Like zz, with synthetic Obligatory bequest rules for the offset-fact tests. The statute id is an existing term only so the file passes the citation checks.
+schema_version = 1
+id = "zy"
+version = "2026-01-01"
+default_school = "hanbali"
+default_currency = "SAR"
+
+[settings]
+
+[rules]
+bequest_method = "two_pass"
+bequest_lines = "sons_and_daughters"
+bequest_son_line_depth = "unlimited"
+bequest_daughter_line_depth = 1
+bequest_ancestor_blocking = "own_descendants"
+bequest_excluded_if_heir = true
+bequest_cap = "one_third"
+bequest_split = "male_double"
+bequest_offsets = "credit_and_top_up"
+bequest_competing = "obligatory_first"
+
+[citations]
+grandfather_with_siblings = { gap_school = "hanbali" }
+mushtaraka = { gap_school = "hanbali" }
+father_blocks_his_mother = { gap_school = "hanbali" }
+malikiyya_disputed = { gap_school = "hanbali" }
+radd_position = { gap_school = "hanbali" }
+akdariyya = { gap_school = "hanbali" }
+spouse_radd = { gap_school = "hanbali" }
+distant_kin = { gap_school = "hanbali" }
+bequest_method = { statute_id = "sa_psl_m73", article = "1", checked_on = "2026-01-01" }
+bequest_lines = { statute_id = "sa_psl_m73", article = "1", checked_on = "2026-01-01" }
+bequest_son_line_depth = { statute_id = "sa_psl_m73", article = "1", checked_on = "2026-01-01" }
+bequest_daughter_line_depth = { statute_id = "sa_psl_m73", article = "1", checked_on = "2026-01-01" }
+bequest_ancestor_blocking = { statute_id = "sa_psl_m73", article = "1", checked_on = "2026-01-01" }
+bequest_excluded_if_heir = { statute_id = "sa_psl_m73", article = "1", checked_on = "2026-01-01" }
+bequest_cap = { statute_id = "sa_psl_m73", article = "1", checked_on = "2026-01-01" }
+bequest_split = { statute_id = "sa_psl_m73", article = "1", checked_on = "2026-01-01" }
+bequest_offsets = { statute_id = "sa_psl_m73", article = "1", checked_on = "2026-01-01" }
+bequest_competing = { statute_id = "sa_psl_m73", article = "1", checked_on = "2026-01-01" }

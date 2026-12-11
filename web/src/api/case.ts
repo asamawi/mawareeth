@@ -159,6 +159,8 @@ export type Case = {
   edges?: Edge[];
   /** The answers to the Country's fact questions, sorted by estate and question; absent for a case with none. */
   answers?: CaseAnswer[];
+  /** The stored gifts and voluntary bequests, sorted by person and kind; absent for a case with none. */
+  offsets?: CaseOffset[];
   /** Where each person of the first estate can have a relative added; `root` is the deceased. */
   placement?: Placement;
   /** The server's own export of this case, kept opaque: it is what a restore sends back. Absent when not sent. */
@@ -299,6 +301,10 @@ export type FactQuestion = "sect" | "pregnancy" | "killing" | "mixed_religion" |
 export type FactValue = boolean | string;
 export type CaseAnswer = { question: FactQuestion; person: string | null; value: FactValue };
 
+/** A lifetime gift or a voluntary bequest to one person; `amount` is a canonical SAR decimal string ("0" is none). */
+export type OffsetKind = "gift" | "bequest";
+export type CaseOffset = { kind: OffsetKind; person: string; amount: string };
+
 export type MadhabResult =
   | { kind: "updated"; case: Case }
   /** There is no live case any more. */
@@ -333,6 +339,7 @@ type CaseBody = {
   edges?: unknown;
   placement?: unknown;
   answers?: unknown;
+  offsets?: unknown;
   snapshot?: unknown;
   saved?: unknown;
 };
@@ -571,6 +578,27 @@ export function parseAnswers(value: unknown): CaseAnswer[] {
   return answers;
 }
 
+const OFFSET_KINDS: readonly string[] = ["gift", "bequest"];
+// The server's canonical form: no leading zeros, at most 13 whole digits, and no trailing fractional zero.
+const OFFSET_AMOUNT = /^(0|[1-9][0-9]{0,12})(\.[0-9]?[1-9])?$/;
+
+function isOffsetKind(value: unknown): value is OffsetKind {
+  return typeof value === "string" && OFFSET_KINDS.includes(value);
+}
+
+/** Lenient: an offset that is malformed is dropped. */
+export function parseOffsets(value: unknown): CaseOffset[] {
+  if (!Array.isArray(value)) return [];
+  const offsets: CaseOffset[] = [];
+  for (const item of value as unknown[]) {
+    if (typeof item !== "object" || item === null || Array.isArray(item) || !hasExactKeys(item, ["kind", "person", "amount"])) continue;
+    const { kind, person, amount } = item as Record<string, unknown>;
+    if (!isOffsetKind(kind) || typeof person !== "string" || person === "" || typeof amount !== "string" || !OFFSET_AMOUNT.test(amount)) continue;
+    offsets.push({ kind, person, amount });
+  }
+  return offsets;
+}
+
 /** A revision is an integer of at least 1; anything else reads as none. */
 export function parseRevision(value: unknown): number | null {
   return typeof value === "number" && Number.isInteger(value) && value >= 1 ? value : null;
@@ -599,6 +627,7 @@ export function parseCase(body: unknown): Case | null {
     edges: parseEdges(value.edges, persons),
     placement: parsePlacement(value.placement),
     ...(parseAnswers(value.answers).length === 0 ? {} : { answers: parseAnswers(value.answers) }),
+    ...(parseOffsets(value.offsets).length === 0 ? {} : { offsets: parseOffsets(value.offsets) }),
     ...(isPlainObject(value.snapshot) ? { snapshot: value.snapshot } : {}),
     ...(parseSaved(value.saved) === undefined ? {} : { saved: parseSaved(value.saved) }),
   };
@@ -849,6 +878,52 @@ export async function setAnswer(
         return live ? { kind: "replaced", case: live } : null;
       }
       if (response.status === 400) return { kind: "invalid" };
+      if (!response.ok) return null;
+      const updated = parseCase(await response.json());
+      return updated ? { kind: "updated", case: updated } : null;
+    },
+  );
+  return result ?? { kind: "failed" };
+}
+
+/** A refused offset (400): the field codes the server sent, or none it can name. `errors` keys are `kind`, `person` or `amount`. */
+export type OffsetWriteResult = MadhabResult | { kind: "invalid"; errors: Record<string, string> };
+
+/**
+ * Stores, replaces or (amount null) clears one gift or voluntary-bequest amount. One attempt; never throws. It is the
+ * revision-aware `set_offset` command, so a stale tab gets `replaced` and nothing is written. A refusal carries the
+ * server's field codes so the control can show them. The amount is never logged.
+ */
+export async function setOffset(
+  signal: AbortSignal,
+  offset: { kind: OffsetKind; person: string; amount: string | null },
+  caseId: string,
+  revision: number | null,
+  options: WriteOptions = {},
+): Promise<OffsetWriteResult> {
+  const result = await write<OffsetWriteResult>(
+    signal,
+    options,
+    {
+      method: "PATCH",
+      body: JSON.stringify({
+        offset: { kind: offset.kind, person: offset.person, amount: offset.amount },
+        case_id: caseId,
+        expected_revision: revision,
+      }),
+    },
+    async (response) => {
+      if (response.status === 429) return { kind: "throttled" };
+      if (response.status === 404) return { kind: "gone" };
+      if (response.status === 409) {
+        const live = parseCase(await response.json());
+        return live ? { kind: "replaced", case: live } : null;
+      }
+      if (response.status === 400) {
+        const body: unknown = await response.json().catch(() => null);
+        const errors = isPlainObject(body) && isPlainObject(body.errors) ? body.errors : {};
+        return { kind: "invalid", errors: Object.fromEntries(Object.entries(errors).filter((entry): entry is [string, string] => typeof entry[1] === "string")) };
+      }
       if (!response.ok) return null;
       const updated = parseCase(await response.json());
       return updated ? { kind: "updated", case: updated } : null;
@@ -1197,8 +1272,13 @@ export type CountryUpdate = { pinned: CountryVersion; newer: CountryVersion | nu
 /** One question the pinned Country law asks about one estate, with the stored valid answer or null. `person` is null for the first estate. */
 export type CountryFact = { question: FactQuestion; person: string | null; options: readonly FactValue[]; value: FactValue | null };
 
-/** A preview body, with the `country_update` and `country_facts` a pinned case carries (absent for compare and a School). */
-export type Preview = PreviewBody & { country_update?: CountryUpdate; country_facts?: CountryFact[] };
+/** One gift or voluntary bequest the pinned Country law asks about, with the stored amount (a canonical string) or null when unknown. */
+export type CountryOffset = { kind: OffsetKind; person: string; amount: string | null };
+/** The offsets a pinned version asks, in the engine's order; `estate_required` when a stored amount is more than zero and no estate amount is set. */
+export type CountryOffsets = { items: CountryOffset[]; estate_required: boolean };
+
+/** A preview body, with the `country_update`, `country_facts` and `country_offsets` a pinned case carries (absent for compare and a School). */
+export type Preview = PreviewBody & { country_update?: CountryUpdate; country_facts?: CountryFact[]; country_offsets?: CountryOffsets };
 
 type PreviewBody =
   | { status: "not_ready" }
@@ -1339,16 +1419,43 @@ export function parseServedPreview(body: unknown): Preview | null {
 /** Strict: anything that is not exactly the documented shape is rejected, never repaired. */
 export function parsePreview(body: unknown): Preview | null {
   if (typeof body !== "object" || body === null) return null;
-  if (!Object.hasOwn(body, "country_update") && !Object.hasOwn(body, "country_facts")) return parsePreviewBody(body);
-  const { country_update: update, country_facts: facts, ...rest } = body as Record<string, unknown>;
+  if (!Object.hasOwn(body, "country_update") && !Object.hasOwn(body, "country_facts") && !Object.hasOwn(body, "country_offsets")) return parsePreviewBody(body);
+  const { country_update: update, country_facts: facts, country_offsets: offsets, ...rest } = body as Record<string, unknown>;
   const hasUpdate = Object.hasOwn(body, "country_update");
   const hasFacts = Object.hasOwn(body, "country_facts");
+  const hasOffsets = Object.hasOwn(body, "country_offsets");
   const parsedUpdate = hasUpdate ? parseCountryUpdate(update) : null;
   const parsedFacts = hasFacts ? parseCountryFacts(facts) : null;
-  if ((hasUpdate && !parsedUpdate) || (hasFacts && !parsedFacts)) return null;
+  const parsedOffsets = hasOffsets ? parseCountryOffsets(offsets) : null;
+  if ((hasUpdate && !parsedUpdate) || (hasFacts && !parsedFacts) || (hasOffsets && !parsedOffsets)) return null;
   const result = parsePreviewBody(rest);
   if (!result) return null;
-  return { ...result, ...(parsedUpdate ? { country_update: parsedUpdate } : {}), ...(parsedFacts ? { country_facts: parsedFacts } : {}) };
+  return {
+    ...result,
+    ...(parsedUpdate ? { country_update: parsedUpdate } : {}),
+    ...(parsedFacts ? { country_facts: parsedFacts } : {}),
+    ...(parsedOffsets ? { country_offsets: parsedOffsets } : {}),
+  };
+}
+
+/** Strict: a non-empty list of exact `{kind, person, amount}` entries (a canonical amount string or null), no repeat, and a boolean `estate_required`. */
+function parseCountryOffsets(value: unknown): CountryOffsets | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value) || !hasExactKeys(value, ["items", "estate_required"])) return null;
+  const { items, estate_required: required } = value as Record<string, unknown>;
+  if (!Array.isArray(items) || items.length === 0 || typeof required !== "boolean") return null;
+  const seen = new Set<string>();
+  const parsed: CountryOffset[] = [];
+  for (const item of items as unknown[]) {
+    if (typeof item !== "object" || item === null || Array.isArray(item) || !hasExactKeys(item, ["kind", "person", "amount"])) return null;
+    const { kind, person, amount } = item as Record<string, unknown>;
+    if (!isOffsetKind(kind) || typeof person !== "string" || person === "") return null;
+    if (!(amount === null || (typeof amount === "string" && OFFSET_AMOUNT.test(amount)))) return null;
+    const key = `${kind}:${person}`;
+    if (seen.has(key)) return null;
+    seen.add(key);
+    parsed.push({ kind, person, amount });
+  }
+  return { items: parsed, estate_required: required };
 }
 
 /** Strict: each entry names a known question, a person or null, the question's own options and a value among them or null. */

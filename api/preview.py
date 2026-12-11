@@ -280,6 +280,9 @@ def preview(case):
     if facts:
         # Outside PresentedResult, like `country_update`; a School or compare body never carries it.
         served['country_facts'] = facts
+    offsets = None if item is None else country_offsets(case, item)
+    if offsets:
+        served['country_offsets'] = offsets
     return served
 
 
@@ -305,6 +308,27 @@ def country_facts(case, item):
     return [{'question': fact.question, 'person': fact.person, 'options': list(fact.options),
              'value': engine.facts.valid_answer(family, fact)}
             for fact in engine.fact_questions(family, item.rule_set)]
+
+
+def asked_offsets(family, item):
+    """The (kind, person) pairs the pinned Country version asks of this family."""
+    return {(fact.kind, fact.person) for fact in engine.offset_questions(family, item.rule_set)}
+
+
+def country_offsets(case, item):
+    """The gift and voluntary-bequest facts the pinned version asks, with each stored amount (a string) or None.
+
+    `{items: [{kind, person, amount}], estate_required}`; None when nothing is asked. `estate_required` is
+    true when an asked stored amount is nonzero and the deceased's estate is empty. Amounts are never logged."""
+    family, _currency = family_from_session(case, names=False)
+    asked = engine.offset_questions(family, item.rule_set)
+    if not asked:
+        return None
+    stored = {(o['kind'], o['person']): o['amount'] for o in case.get('offsets') or ()}
+    items = [{'kind': fact.kind, 'person': fact.person, 'amount': stored.get((fact.kind, fact.person))}
+             for fact in asked]
+    nonzero = any(row['amount'] is not None and Decimal(row['amount']) != 0 for row in items)
+    return {'items': items, 'estate_required': nonzero and case['deceased'].get('estate') is None}
 
 
 def country_update(case):
@@ -337,6 +361,9 @@ def _country_preview(case, item=None):
         return {'status': 'unavailable', 'reason': 'preset_unavailable', 'madhab': None, 'basis': basis(case),
                 'presented': None}
     family, currency = family_from_session(case, names=False)
+    if case.get('offsets'):
+        # Only the offsets this version asks reach the engine; the rest stay stored.
+        family, currency = family_from_session(case, names=False, offsets=asked_offsets(family, item))
     resolved = ResolvedBasis(CountryBasis(pin['preset_id'], pin['preset_version']), item.rule_set.school)
     out = (refused_outcome(family, resolved, INVALID_FAMILY) if _impossible(case)
            else evaluate_outcome(family, resolved, item.rule_set))

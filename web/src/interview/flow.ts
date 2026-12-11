@@ -5,6 +5,8 @@ import type {
   BasisResult,
   CaseAnswer,
   FactValue,
+  OffsetKind,
+  OffsetWriteResult,
   RemoveImpact,
   RelativeQuestion,
   RelativeAnswers,
@@ -128,6 +130,11 @@ export type UndoEntry = { snapshot: Record<string, unknown>; person?: string };
 /** The toast after a change that pushed an entry; `key` restarts its timer for each change. */
 export type UndoToast = { key: number; announcement: Announcement };
 
+/** One gift or voluntary-bequest amount to store; `amount` null clears it. */
+export type OffsetInput = { kind: OffsetKind; person: string; amount: string | null };
+/** A refused offset: which fact, and the server's code for the field (`invalid`, `decimals`, `too_large` or another code). */
+export type OffsetFault = { kind: OffsetKind; person: string; code: string };
+
 export type StartedView = {
   name: "started";
   case: Case;
@@ -163,6 +170,8 @@ export type StartedView = {
   panel?: PanelOutcome;
   /** The outcome of the last positioned add. */
   tree?: TreeOutcome;
+  /** The server's refusal of the last offset the visitor tried to store: nothing was written. */
+  offsetFault?: OffsetFault;
   focus: FocusRequest | null;
   announcement: Announcement | null;
   saving: boolean;
@@ -204,6 +213,13 @@ export type Deps = {
     caseId: string,
     revision: number | null,
   ) => Promise<AnswerWriteResult>;
+  /** Stores or clears (`amount` null) one gift or voluntary-bequest amount of the pinned Country law. */
+  setOffset: (
+    signal: AbortSignal,
+    offset: OffsetInput,
+    caseId: string,
+    revision: number | null,
+  ) => Promise<OffsetWriteResult>;
   saveDeceased: (signal: AbortSignal, caseId: string, revision: number | null, fields: DeceasedFields) => Promise<AnswerResult>;
   addHeir: (signal: AbortSignal, caseId: string, revision: number | null, fields: HeirFields) => Promise<AnswerResult>;
   addHeirs: (signal: AbortSignal, caseId: string, revision: number | null, relationship: RelationshipId, count: number, layer?: string) => Promise<AnswerResult>;
@@ -322,6 +338,7 @@ export function pendingView(action: Action, current?: View): View {
   const rest = { ...current };
   delete rest.panel;
   delete rest.tree;
+  delete rest.offsetFault;
   delete rest.conflict;
   delete rest.undoFailed;
   return { ...rest, notice: null, errors: null, saving: true };
@@ -812,10 +829,12 @@ export async function runAction(
 
 /** A Basis choice: a School by its code (the selector and the school prompt), or any Basis (the Country list). */
 export type Choice =
-  | { madhab: MadhabId; basis?: undefined; answer?: undefined; from: StartedView }
-  | { basis: Basis; madhab?: undefined; answer?: undefined; from: StartedView }
+  | { madhab: MadhabId; basis?: undefined; answer?: undefined; offset?: undefined; from: StartedView }
+  | { basis: Basis; madhab?: undefined; answer?: undefined; offset?: undefined; from: StartedView }
   /** An answer to a Country fact question: it goes through the same revision-checked path as a Basis change. */
-  | { answer: { question: CaseAnswer["question"]; person: string | null; value: FactValue | null }; madhab?: undefined; basis?: undefined; from: StartedView };
+  | { answer: { question: CaseAnswer["question"]; person: string | null; value: FactValue | null }; madhab?: undefined; basis?: undefined; offset?: undefined; from: StartedView }
+  /** A gift or voluntary-bequest amount: the same revision-checked path; a refusal keeps the field's code for the control. */
+  | { offset: OffsetInput; answer?: undefined; madhab?: undefined; basis?: undefined; from: StartedView };
 
 function sameBasis(a: Basis, b: Basis): boolean {
   if (a.kind !== b.kind) return false;
@@ -825,17 +844,19 @@ function sameBasis(a: Basis, b: Basis): boolean {
 }
 
 async function choose(
-  { madhab, basis, answer, from }: Choice,
+  { madhab, basis, answer, offset, from }: Choice,
   signal: AbortSignal,
   deps: Deps,
 ): Promise<View> {
   // Continuing with the stored school (or Basis) selected writes nothing.
   const held: Basis = from.case.basis ?? (from.case.madhab === null ? { kind: "compare" } : { kind: "school", school: from.case.madhab });
-  if (!answer && (basis ? sameBasis(basis, held) : from.case.madhab === madhab)) {
+  if (!answer && !offset && (basis ? sameBasis(basis, held) : from.case.madhab === madhab)) {
     deps.selection.set(null);
     return { ...from, changing: false, notice: null, saving: false, conflict: false };
   }
-  const result: AnswerWriteResult | BasisResult = answer
+  const result: AnswerWriteResult | BasisResult | OffsetWriteResult = offset
+    ? await deps.setOffset(signal, offset, from.case.id, from.case.revision)
+    : answer
     ? await deps.setAnswer(signal, answer, from.case.id, from.case.revision)
     : basis
       ? await deps.setBasis(signal, basis, from.case.id, from.case.revision)
@@ -875,6 +896,15 @@ async function choose(
       return { name: "existing", case: result.case };
     default:
       // A refused answer (400) is a failure to the visitor: nothing was written.
+      if (offset && result.kind === "invalid") {
+        // The control names the refused field with the server's code; a refusal with none reads as a plain failure.
+        const errors: Record<string, string> = "errors" in result && typeof result.errors === "object" && result.errors !== null ? (result.errors as Record<string, string>) : {};
+        // Only an amount refusal belongs on the amount field with its own code; any other field error reads as generic.
+        const code = errors.amount ?? (Object.keys(errors).length > 0 ? "generic" : undefined);
+        return code
+          ? { ...from, notice: null, saving: false, offsetFault: { kind: offset.kind, person: offset.person, code } }
+          : { ...from, notice: "failed", saving: false };
+      }
       return { ...from, notice: result.kind === "invalid" ? "failed" : result.kind, saving: false };
   }
 }

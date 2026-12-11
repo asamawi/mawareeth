@@ -86,13 +86,13 @@ def ensure_writable(case, persist=False):
 
     Takes a session case, an exported snapshot or a Case; raises `unsupported_content` and writes nothing."""
     if write_version() == 1 and (case.get('edges') or case.get('died_before')
-                                 or (persist and (case.get('country') or case.get('answers')))):
+                                 or (persist and (case.get('country') or case.get('answers') or case.get('offsets')))):
         raise SnapshotError('unsupported_content', 'Snapshot cannot be represented losslessly.')
     if persist and not write_extended():
         from mawareeth.release_gates import BASELINE_RELATIONSHIPS
         rows = [*(case.get('heirs') or ()), *(case.get('died_before') or ()),
                 *(heir for death in case.get('deaths') or () for heir in death.get('heirs') or ())]
-        if (case.get('country') or case.get('answers')
+        if (case.get('country') or case.get('answers') or case.get('offsets')
                 or any(row.get('relationship') not in BASELINE_RELATIONSHIPS for row in rows)):
             raise SnapshotError('unsupported_content', 'Snapshot cannot be represented losslessly.')
 
@@ -108,13 +108,13 @@ def writer_content():
     from mawareeth.release_gates import BASELINE_RELATIONSHIPS
     if not write_extended():
         return tuple(sorted(BASELINE_RELATIONSHIPS)), ()
-    return tuple(sorted(RELATIONSHIPS)), (('answers', 'country_basis') if write_version() == 2 else ())
+    return tuple(sorted(RELATIONSHIPS)), (('answers', 'country_basis', 'offsets') if write_version() == 2 else ())
 
 
 def reader_content():
     """(relationship codes, features) this image's readers accept."""
     from engine.contracts.codes import RELATIONSHIPS
-    return tuple(sorted(RELATIONSHIPS)), ('answers', 'country_basis')
+    return tuple(sorted(RELATIONSHIPS)), ('answers', 'country_basis', 'offsets')
 
 
 def session_version(stored):
@@ -142,7 +142,7 @@ def encode_v2(snapshot_v1):
         basis_for_snapshot(snapshot_v1, basis_presets()).basis)
     case = anonymous_case.read_snapshot(snapshot_v1, 'snapshot', '', decorate=False, backfill=False)
     family_case = {**case, 'deceased': case['deceased'] or {'estate': None}}
-    family, _ = family_from_session(family_case)
+    family, _ = family_from_session(family_case, offsets=True)
     return {'deceased': {'gender': case['deceased']['gender']} if case['deceased'] else None,
             'family': dump_family(family), 'basis': dump_basis(basis)}
 
@@ -185,7 +185,12 @@ def decode(version, snapshot, case_id, started_at, decorate=True, backfill=True)
     def unsupported():
         raise SnapshotError('unsupported_content', 'Snapshot cannot be represented losslessly.')
 
-    if family.gifts or family.bequests:
+    first = {heir.person for heir in family.estates[0].heirs} | {
+        p.id for p in family.persons if p.status == 'died_before_or_with'}
+    stored = [(kind, item.branch, item.amount_minor)
+              for kind, items in (('gift', family.gifts), ('bequest', family.bequests)) for item in items]
+    if (len({(kind, person) for kind, person, _amount in stored}) != len(stored)
+            or any(person not in first for _kind, person, _amount in stored)):
         unsupported()
     amount, currency = family.estate.amount_minor, family.estate.currency
     if currency is not None and (currency.code != 'SAR' or not currency.explicit):
@@ -217,6 +222,11 @@ def decode(version, snapshot, case_id, started_at, decorate=True, backfill=True)
         value['died_before'] = died_before
     if family.answers:
         value['answers'] = [{'question': a.question, 'person': a.person, 'value': a.value} for a in family.answers]
+    if stored:
+        value['offsets'] = [{'kind': kind, 'person': person,
+                             'amount': format(Decimal(amount).scaleb(-2), 'f').rstrip('0').rstrip('.') if amount % 100
+                             else str(amount // 100)}
+                            for kind, person, amount in sorted(stored, key=lambda t: (t[1], ('gift', 'bequest').index(t[0])))]
     if family.edges:
         value['edges'] = [{'kind': e.kind, 'from': e.from_, 'to': e.to} for e in family.edges]
     if deceased is not None:
