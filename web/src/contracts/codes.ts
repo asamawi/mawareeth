@@ -1,6 +1,6 @@
 // Vocabularies of the shared contracts. Identical to contracts/codes.json; a test keeps them equal.
 
-export const CONTRACT_VERSIONS = { family: 1, basis: 1, result: 1, comparison: 1, presented_result: 6, preset: 1, catalog: 1 } as const;
+export const CONTRACT_VERSIONS = { family: 1, basis: 1, result: 1, comparison: 1, presented_result: 7, preset: 1, catalog: 1 } as const;
 
 export const CODES = {
   relationships: ["father", "mother", "husband", "wife", "son", "daughter", "son_of_son", "daughter_of_son", "grandfather", "paternal_grandmother", "maternal_grandmother", "brother", "sister", "paternal_brother", "paternal_sister", "maternal_brother", "maternal_sister", "son_of_brother", "son_of_paternal_brother", "uncle", "paternal_uncle", "son_of_uncle", "son_of_paternal_uncle", "maternal_grandfather", "son_of_daughter", "daughter_of_daughter", "son_of_son_of_son", "daughter_of_son_of_son", "paternal_aunt", "maternal_uncle", "maternal_aunt"] as readonly string[],
@@ -21,7 +21,7 @@ export const CODES = {
   error_codes: ["invalid_contract", "unsupported_version", "invalid_basis", "preset_unavailable"] as readonly string[],
   review_states: ["reviewed", "pending"] as readonly string[],
   param_types: ["int", "fraction", "person", "code", "citation"] as readonly string[],
-  citation_keys: ["grandfather_with_siblings", "mushtaraka", "father_blocks_his_mother", "malikiyya_disputed", "radd_position", "akdariyya", "spouse_radd", "distant_kin"] as readonly string[],
+  citation_keys: ["grandfather_with_siblings", "mushtaraka", "father_blocks_his_mother", "malikiyya_disputed", "radd_position", "akdariyya", "spouse_radd", "distant_kin", "bequest_method", "bequest_lines", "bequest_son_line_depth", "bequest_daughter_line_depth", "bequest_ancestor_blocking", "bequest_excluded_if_heir", "bequest_cap", "bequest_split", "bequest_offsets", "bequest_competing"] as readonly string[],
   fact_questions: ["sect", "pregnancy", "killing", "mixed_religion", "unknown_death_order"] as readonly string[],
   sect_answers: ["sunni", "shia", "other_religion", "unknown"] as readonly string[],
 };

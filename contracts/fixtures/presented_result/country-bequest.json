@@ -1,0 +1,629 @@
+{
+  "version": 7,
+  "locale": "en",
+  "direction": "ltr",
+  "basis": {
+    "kind": "country",
+    "preset_id": "zy",
+    "preset_version": "2026-01-01"
+  },
+  "state": "answer",
+  "comparison_outcome": null,
+  "school_line": {
+    "code": "country",
+    "text": "Country law: Unknown Region, version of January 1, 2026"
+  },
+  "rows": [
+    {
+      "person": "W",
+      "name": null,
+      "relationship": {
+        "translated": {
+          "text": "Wife",
+          "lang": "en",
+          "dir": "ltr"
+        },
+        "original": {
+          "text": "زوجة",
+          "lang": "ar",
+          "dir": "rtl"
+        }
+      },
+      "kind": "fixed",
+      "blocked": false,
+      "share": {
+        "fraction": {
+          "numerator": 1,
+          "denominator": 12
+        },
+        "text": "1/12",
+        "dir": "ltr"
+      },
+      "percent": {
+        "text": "8.3%",
+        "dir": "ltr"
+      },
+      "kirat": {
+        "text": "2.00",
+        "dir": "ltr"
+      },
+      "amount": {
+        "amount_minor": 7500,
+        "currency": "USD",
+        "text": "$75.00",
+        "dir": "auto"
+      }
+    },
+    {
+      "person": "X",
+      "name": null,
+      "relationship": {
+        "translated": {
+          "text": "Son",
+          "lang": "en",
+          "dir": "ltr"
+        },
+        "original": {
+          "text": "ابن",
+          "lang": "ar",
+          "dir": "rtl"
+        }
+      },
+      "kind": "residue",
+      "blocked": false,
+      "share": {
+        "fraction": {
+          "numerator": 7,
+          "denominator": 12
+        },
+        "text": "7/12",
+        "dir": "ltr"
+      },
+      "percent": {
+        "text": "58.3%",
+        "dir": "ltr"
+      },
+      "kirat": {
+        "text": "14.00",
+        "dir": "ltr"
+      },
+      "amount": {
+        "amount_minor": 52500,
+        "currency": "USD",
+        "text": "$525.00",
+        "dir": "auto"
+      }
+    },
+    {
+      "person": "G",
+      "name": null,
+      "relationship": {
+        "translated": {
+          "text": "Son's son",
+          "lang": "en",
+          "dir": "ltr"
+        },
+        "original": {
+          "text": "ابن الابن",
+          "lang": "ar",
+          "dir": "rtl"
+        }
+      },
+      "kind": "bequest",
+      "blocked": false,
+      "share": {
+        "fraction": {
+          "numerator": 2,
+          "denominator": 9
+        },
+        "text": "2/9",
+        "dir": "ltr"
+      },
+      "percent": {
+        "text": "22.2%",
+        "dir": "ltr"
+      },
+      "kirat": {
+        "text": "5.33",
+        "dir": "ltr"
+      },
+      "amount": {
+        "amount_minor": 20000,
+        "currency": "USD",
+        "text": "$200.00",
+        "dir": "auto"
+      }
+    },
+    {
+      "person": "H",
+      "name": null,
+      "relationship": {
+        "translated": {
+          "text": "Son's daughter",
+          "lang": "en",
+          "dir": "ltr"
+        },
+        "original": {
+          "text": "بنت الابن",
+          "lang": "ar",
+          "dir": "rtl"
+        }
+      },
+      "kind": "bequest",
+      "blocked": false,
+      "share": {
+        "fraction": {
+          "numerator": 1,
+          "denominator": 9
+        },
+        "text": "1/9",
+        "dir": "ltr"
+      },
+      "percent": {
+        "text": "11.1%",
+        "dir": "ltr"
+      },
+      "kirat": {
+        "text": "2.67",
+        "dir": "ltr"
+      },
+      "amount": {
+        "amount_minor": 10000,
+        "currency": "USD",
+        "text": "$100.00",
+        "dir": "auto"
+      }
+    }
+  ],
+  "rounding": null,
+  "unallocated": null,
+  "comparison": null,
+  "evidence": [
+    {
+      "order": 1,
+      "deceased": null,
+      "inherited": null,
+      "heirs": [
+        {
+          "person": "W",
+          "stage": {
+            "step": "obligatory_bequest",
+            "base": 36
+          },
+          "rule": {
+            "code": "fixed",
+            "text": "Fixed share"
+          },
+          "condition": {
+            "code": "descendant",
+            "text": "There is a descendant"
+          },
+          "blocked_by": null,
+          "school_rule": null,
+          "option": null,
+          "verses": [
+            {
+              "code": "quran_4_12",
+              "text": "Quran 4:12 (An-Nisa)"
+            }
+          ],
+          "group": null,
+          "sources": [
+            {
+              "key": null,
+              "kind": "gap",
+              "text": "Default School for gaps: Hanafi",
+              "context": null
+            }
+          ]
+        },
+        {
+          "person": "X",
+          "stage": {
+            "step": "obligatory_bequest",
+            "base": 36
+          },
+          "rule": {
+            "code": "residuary",
+            "text": "Residuary heir, who takes what is left"
+          },
+          "condition": null,
+          "blocked_by": null,
+          "school_rule": null,
+          "option": null,
+          "verses": [
+            {
+              "code": "quran_4_11",
+              "text": "Quran 4:11 (An-Nisa)"
+            }
+          ],
+          "group": null,
+          "sources": [
+            {
+              "key": null,
+              "kind": "gap",
+              "text": "Default School for gaps: Hanafi",
+              "context": null
+            }
+          ]
+        },
+        {
+          "person": "G",
+          "stage": {
+            "step": "obligatory_bequest",
+            "base": 36
+          },
+          "rule": {
+            "code": "obligatory_bequest",
+            "text": "Obligatory bequest for the descendants of a child who died before the deceased"
+          },
+          "condition": null,
+          "blocked_by": null,
+          "school_rule": null,
+          "option": null,
+          "verses": [],
+          "group": null,
+          "sources": [
+            {
+              "key": "bequest_lines",
+              "kind": "statute",
+              "text": "Saudi Personal Status Law (Royal Decree M/73), art. 1",
+              "context": null
+            },
+            {
+              "key": "bequest_cap",
+              "kind": "statute",
+              "text": "Saudi Personal Status Law (Royal Decree M/73), art. 1",
+              "context": null
+            },
+            {
+              "key": "bequest_split",
+              "kind": "statute",
+              "text": "Saudi Personal Status Law (Royal Decree M/73), art. 1",
+              "context": null
+            }
+          ]
+        },
+        {
+          "person": "H",
+          "stage": {
+            "step": "obligatory_bequest",
+            "base": 36
+          },
+          "rule": {
+            "code": "obligatory_bequest",
+            "text": "Obligatory bequest for the descendants of a child who died before the deceased"
+          },
+          "condition": null,
+          "blocked_by": null,
+          "school_rule": null,
+          "option": null,
+          "verses": [],
+          "group": null,
+          "sources": [
+            {
+              "key": "bequest_lines",
+              "kind": "statute",
+              "text": "Saudi Personal Status Law (Royal Decree M/73), art. 1",
+              "context": null
+            },
+            {
+              "key": "bequest_cap",
+              "kind": "statute",
+              "text": "Saudi Personal Status Law (Royal Decree M/73), art. 1",
+              "context": null
+            },
+            {
+              "key": "bequest_split",
+              "kind": "statute",
+              "text": "Saudi Personal Status Law (Royal Decree M/73), art. 1",
+              "context": null
+            }
+          ]
+        }
+      ],
+      "school_rules": [],
+      "steps": [
+        {
+          "step": "obligatory_bequest",
+          "text": "The obligatory bequest is set aside before the rest of the estate is divided",
+          "params": {
+            "base": {
+              "type": "int",
+              "value": 36
+            },
+            "bequest": {
+              "type": "fraction",
+              "value": {
+                "numerator": 1,
+                "denominator": 3
+              }
+            },
+            "remainder": {
+              "type": "fraction",
+              "value": {
+                "numerator": 2,
+                "denominator": 3
+              }
+            }
+          }
+        },
+        {
+          "step": "base",
+          "text": "The common base of the fixed shares",
+          "params": {
+            "base": {
+              "type": "int",
+              "value": 8
+            }
+          }
+        }
+      ],
+      "unallocated": {
+        "fraction": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "text": "0/1",
+        "dir": "ltr"
+      }
+    }
+  ],
+  "refusals": [],
+  "notices": [
+    {
+      "code": "disclaimer",
+      "text": "Mawareeth is a calculation aid, not a fatwa or legal advice."
+    },
+    {
+      "code": "country_beta",
+      "text": "Beta: this country preset has not yet been reviewed by a qualified scholar."
+    }
+  ],
+  "table": {
+    "columns": [
+      {
+        "code": "base",
+        "label": "Shares",
+        "total": {
+          "value": 8,
+          "text": "8",
+          "dir": "ltr"
+        }
+      }
+    ],
+    "rows": [
+      {
+        "heir": "W",
+        "blocked": false,
+        "group_span": 1,
+        "prescribed": {
+          "value": {
+            "numerator": 1,
+            "denominator": 8
+          },
+          "text": "1/8",
+          "dir": "ltr"
+        },
+        "cells": [
+          {
+            "value": {
+              "value": 1,
+              "text": "1",
+              "dir": "ltr"
+            },
+            "span": 1
+          }
+        ]
+      },
+      {
+        "heir": "X",
+        "blocked": false,
+        "group_span": 1,
+        "prescribed": null,
+        "cells": [
+          {
+            "value": {
+              "value": 7,
+              "text": "7",
+              "dir": "ltr"
+            },
+            "span": 1
+          }
+        ]
+      },
+      {
+        "heir": "G",
+        "blocked": true,
+        "group_span": 1,
+        "prescribed": null,
+        "cells": [
+          {
+            "value": null,
+            "span": 1
+          }
+        ]
+      },
+      {
+        "heir": "H",
+        "blocked": true,
+        "group_span": 1,
+        "prescribed": null,
+        "cells": [
+          {
+            "value": null,
+            "span": 1
+          }
+        ]
+      }
+    ]
+  },
+  "bequest": {
+    "label": "Obligatory bequest",
+    "share": {
+      "fraction": {
+        "numerator": 1,
+        "denominator": 3
+      },
+      "text": "1/3",
+      "dir": "ltr"
+    },
+    "amount": {
+      "amount_minor": 30000,
+      "currency": "USD",
+      "text": "$300.00",
+      "dir": "auto"
+    },
+    "beneficiaries": [
+      "G",
+      "H"
+    ],
+    "method": {
+      "code": "two_pass",
+      "text": "Two-pass method: the bequest is set aside first, then the rest of the estate is divided"
+    },
+    "sources": [
+      {
+        "key": "bequest_lines",
+        "kind": "statute",
+        "text": "Saudi Personal Status Law (Royal Decree M/73), art. 1",
+        "context": null
+      },
+      {
+        "key": "bequest_method",
+        "kind": "statute",
+        "text": "Saudi Personal Status Law (Royal Decree M/73), art. 1",
+        "context": null
+      },
+      {
+        "key": "bequest_cap",
+        "kind": "statute",
+        "text": "Saudi Personal Status Law (Royal Decree M/73), art. 1",
+        "context": null
+      },
+      {
+        "key": "bequest_offsets",
+        "kind": "statute",
+        "text": "Saudi Personal Status Law (Royal Decree M/73), art. 1",
+        "context": null
+      },
+      {
+        "key": "bequest_split",
+        "kind": "statute",
+        "text": "Saudi Personal Status Law (Royal Decree M/73), art. 1",
+        "context": null
+      },
+      {
+        "key": "bequest_competing",
+        "kind": "statute",
+        "text": "Saudi Personal Status Law (Royal Decree M/73), art. 1",
+        "context": null
+      }
+    ],
+    "remainder": {
+      "share": {
+        "fraction": {
+          "numerator": 2,
+          "denominator": 3
+        },
+        "text": "2/3",
+        "dir": "ltr"
+      },
+      "amount": {
+        "amount_minor": 60000,
+        "currency": "USD",
+        "text": "$600.00",
+        "dir": "auto"
+      },
+      "text": "The heirs share the remaining 2/3 of the estate. Each person's fraction shown is of the whole estate."
+    },
+    "steps": [
+      {
+        "key": "eligibility",
+        "text": "These descendants of a child who died before or at the same time as the deceased qualify for the obligatory bequest.",
+        "persons": [
+          "G",
+          "H"
+        ],
+        "sources": [
+          {
+            "key": "bequest_lines",
+            "kind": "statute",
+            "text": "Saudi Personal Status Law (Royal Decree M/73), art. 1",
+            "context": null
+          }
+        ]
+      },
+      {
+        "key": "hypothetical_share",
+        "text": "Had the parent been alive, they would have inherited 7/16 of the estate.",
+        "persons": [
+          "S"
+        ],
+        "sources": [
+          {
+            "key": "bequest_method",
+            "kind": "statute",
+            "text": "Saudi Personal Status Law (Royal Decree M/73), art. 1",
+            "context": null
+          }
+        ]
+      },
+      {
+        "key": "cap",
+        "text": "The bequests would total 7/16 of the estate, above the cap of 1/3. They are reduced to 1/3.",
+        "persons": [],
+        "sources": [
+          {
+            "key": "bequest_cap",
+            "kind": "statute",
+            "text": "Saudi Personal Status Law (Royal Decree M/73), art. 1",
+            "context": null
+          }
+        ]
+      },
+      {
+        "key": "offset",
+        "text": "No gifts or voluntary bequests are recorded, so nothing is credited.",
+        "persons": [],
+        "sources": [
+          {
+            "key": "bequest_offsets",
+            "kind": "statute",
+            "text": "Saudi Personal Status Law (Royal Decree M/73), art. 1",
+            "context": null
+          }
+        ]
+      },
+      {
+        "key": "split",
+        "text": "The branch's amount of 1/3 of the estate, after the cap and any gift to the parent, is divided so that each male receives twice a female's share.",
+        "persons": [
+          "G",
+          "H"
+        ],
+        "sources": [
+          {
+            "key": "bequest_split",
+            "kind": "statute",
+            "text": "Saudi Personal Status Law (Royal Decree M/73), art. 1",
+            "context": null
+          }
+        ]
+      },
+      {
+        "key": "remainder",
+        "text": "The heirs share the remaining 2/3 of the estate. Each person's fraction shown is of the whole estate.",
+        "persons": [],
+        "sources": [
+          {
+            "key": "bequest_competing",
+            "kind": "statute",
+            "text": "Saudi Personal Status Law (Royal Decree M/73), art. 1",
+            "context": null
+          }
+        ]
+      }
+    ]
+  }
+}

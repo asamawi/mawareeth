@@ -57,8 +57,36 @@ def build_context(case, body):
         row = rows.get(key)
         return (row.get('name') if row else None) or relationships.get(key) or (own(row) if row else key)
 
+    block = presented.get('bequest')
+    bequest = None
+    if block is not None:
+        paid = {row['person'] for row in presented['rows'] if not row['blocked']}
+        parents = {item['id']: item for item in case.get('died_before', [])}
+
+        def named(ids):
+            # a person with no name to show is left out, never printed as an id
+            found = []
+            for person in ids:
+                if person in parents:
+                    label = parents[person].get('name') or (
+                        i18n.term(f"relationship.{parents[person]['relationship']}", locale)
+                        if parents[person].get('relationship') else None)
+                    if label:
+                        found.append(label)
+                elif person in rows or person in relationships:
+                    found.append(name(person))
+            return found
+
+        bequest = {
+            'label': block['label'], 'share': block['share'], 'amount': block['amount'], 'method': block['method']['text'],
+            'show': block['share']['fraction']['numerator'] > 0, 'sources': block['sources'],
+            'beneficiaries': named([person for person in block['beneficiaries'] if person in paid]), 'remainder': block['remainder'],
+            'steps': [{**step, 'names': named(step['persons'])} for step in block['steps']],
+            'terms': {key: i18n.term(f'bequest.{key}', locale)
+                      for key in ('beneficiary_note', 'beneficiaries', 'steps_heading', 'source')}}
     shares = [{**row, 'name': name(row['person']), 'relationship': row['relationship']['translated']['text'],
-               'fraction': row['share']} for row in presented['rows']]
+               'fraction': row['share'], 'bequest': block is not None and row['kind'] == 'bequest' and not row['blocked']}
+              for row in presented['rows']]
     layered = len(presented['evidence']) > 1
     evidence = [{'order': entry['order'] if layered else None,
                  'deceased': name(entry['deceased']) if entry['deceased'] else '',
@@ -118,7 +146,7 @@ def build_context(case, body):
             'deceased': _('Male') if case['deceased']['gender'] == 'male' else _('Female'),
             'estate': estate, 'with_amount': estate is not None,
             'disclaimer': disclaimer, 'supplied_facts': supplied_facts,
-            'shares': shares, 'evidence': evidence, 'tables': tables,
+            'shares': shares, 'evidence': evidence, 'tables': tables, 'bequest': bequest,
             'rounding': presented['rounding'], 'unallocated': presented['unallocated']}
 
 

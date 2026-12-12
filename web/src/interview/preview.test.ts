@@ -57,8 +57,9 @@ test("every fixture response parses strictly and displays as the fixture says", 
     if (preview.status === "available") {
       const result = previewRows(preview);
       // The strings are the server's: the same fractions, percentages and amounts the old client worked out.
-      const rows = result.rows.map(({ kirat, relationship, percent, amount, ...row }) => {
+      const rows = result.rows.map(({ kirat, relationship, percent, amount, bequest, ...row }) => {
         assert.equal(kirat === null, row.blocked, fixture.title);
+        assert.equal(bequest, false, fixture.title);
         assert.equal(relationship.original.lang, "ar", fixture.title);
         return { ...row, percent: percent === null ? null : percent.replace("%", ""), amount: plain(amount) };
       });
@@ -76,7 +77,7 @@ test("every available fixture is the slim body: its PresentedResult and the Basi
   for (const fixture of available) {
     const preview = parsePreview(fixture.response) as Extract<Preview, { status: "available" }>;
     assert.ok(preview, fixture.title);
-    assert.equal(preview.presented.version, 6, fixture.title);
+    assert.equal(preview.presented.version, 7, fixture.title);
     const keys = Object.keys(preview).sort();
     assert.deepEqual(keys, preview.madhab === null ? ["agreement", "basis", "madhab", "presented", "status"] : ["basis", "madhab", "presented", "status"], fixture.title);
   }
@@ -129,7 +130,7 @@ test("a preview without its PresentedResult shows no rows at all", () => {
   const preview = parsePreview(fixtures.find((fixture) => fixture.title === "Hanbali wife and son with an estate")?.response);
   assert.equal(preview?.status, "available");
   const bare = { ...(preview as Extract<Preview, { status: "available" }>), presented: undefined } as unknown as Extract<Preview, { status: "available" }>;
-  assert.deepEqual(previewRows(bare), { rows: [], unallocated: null, rounding: null });
+  assert.deepEqual(previewRows(bare), { rows: [], unallocated: null, rounding: null, bequest: null });
 });
 
 test("the key follows what changes a share and ignores names", () => {
@@ -281,4 +282,27 @@ test("a same-family revision change leaves the request pending", () => {
   assert.equal(isPending(true, { key: "k", attempt: 0, revision: 2 }, settled), true);
   assert.equal(isPending(true, { key: "k", attempt: 1, revision: 1 }, settled), true);
   assert.equal(isPending(false, { key: "k", attempt: 1, revision: 1 }, settled), false);
+});
+
+test("previewRows exposes the served Obligatory bequest block and marks only its beneficiary rows", () => {
+  const block = JSON.parse(readFileSync(join(dir, "..", "..", "..", "contracts", "fixtures", "presented_result", "country-bequest.json"), "utf8"));
+  const base = previewFixtures.find((fixture) => fixture.title === "Hanbali wife and son with an estate")!.response as Record<string, unknown>;
+  const heirs = ["W", "X", "G", "H"].map((id) => ({ id, relationship: id === "W" ? "wife" : id === "X" ? "son" : id === "G" ? "son_of_son" : "daughter_of_son" }));
+  const { agreement: _agreement, ...rest } = base as Record<string, unknown>; // eslint-disable-line @typescript-eslint/no-unused-vars
+  const preview = parsePreview({
+    ...rest, madhab: null,
+    basis: { ...(base.basis as object), madhab: null, heirs, country: { preset_id: "zy", preset_version: "2026-01-01" } },
+    presented: block,
+  }) as Extract<Preview, { status: "available" }>;
+  assert.equal(preview.status, "available");
+  const { rows, bequest } = previewRows(preview);
+  assert.deepEqual(rows.filter((row) => row.bequest).map((row) => row.heirId), ["G", "H"]);
+  assert.ok(bequest);
+  assert.equal(bequest.fraction, block.bequest.share.text);
+  assert.equal(bequest.amount, block.bequest.amount.text);
+  assert.equal(bequest.positive, true);
+  assert.deepEqual(bequest.beneficiaries, ["G", "H"]);
+  assert.equal(bequest.remainder.text, block.bequest.remainder.text);
+  assert.deepEqual(bequest.steps.map((step) => step.key), block.bequest.steps.map((step: { key: string }) => step.key));
+  assert.ok(bequest.steps.every((step) => step.sources.length > 0));
 });

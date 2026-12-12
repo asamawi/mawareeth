@@ -282,6 +282,7 @@ export type Messages = {
     countryLawGone: string;
     /** A Country version cannot cite a rule this family needs, so no shares are shown. */
     countryLawUncited: string;
+    bequest: { beneficiaryNote: string; beneficiaries: string; stepsHeading: string; stepsToggle: string; source: string };
     /** The questions a Country's law needs answered; shown with the refusal. `{name}` is a person's name in the estate heading. */
     countryFacts: {
       heading: string;
@@ -719,6 +720,13 @@ export const messages: Record<Locale, Messages> = {
       countryLawBetaNote: "تجريبي: لم يراجع عالم مؤهل هذه القواعد بعد.",
       countryLawGone: "قانون هذا البلد لم يعد متاحًا.",
       countryLawUncited: "لا يستطيع قانون هذا البلد الاستشهاد بقاعدة تحتاجها هذه الأسرة، لذلك لا تُعرض أي أنصبة.",
+      bequest: {
+        beneficiaryNote: term("ar", "bequest.beneficiary_note"),
+        beneficiaries: term("ar", "bequest.beneficiaries"),
+        stepsHeading: term("ar", "bequest.steps_heading"),
+        stepsToggle: term("ar", "bequest.steps_toggle"),
+        source: term("ar", "bequest.source"),
+      },
       countryFacts: {
         heading: "أسئلة يحتاج إليها قانون هذا البلد",
         estateHeading: "لتركة {name}",
@@ -1145,6 +1153,13 @@ export const messages: Record<Locale, Messages> = {
       countryLawBetaNote: "Beta: this country preset has not yet been reviewed by a qualified scholar.",
       countryLawGone: "This country law is no longer available.",
       countryLawUncited: "This country law cannot cite a rule this family needs, so no shares are shown.",
+      bequest: {
+        beneficiaryNote: term("en", "bequest.beneficiary_note"),
+        beneficiaries: term("en", "bequest.beneficiaries"),
+        stepsHeading: term("en", "bequest.steps_heading"),
+        stepsToggle: term("en", "bequest.steps_toggle"),
+        source: term("en", "bequest.source"),
+      },
       countryFacts: {
         heading: "Questions this country's law needs answered",
         estateHeading: "For {name}'s estate",
@@ -1573,6 +1588,13 @@ export const messages: Record<Locale, Messages> = {
       countryLawBetaNote: "Bêta : ce paramétrage national n'a pas encore été relu par un savant qualifié.",
       countryLawGone: "Ce droit national n'est plus disponible.",
       countryLawUncited: "Ce droit national ne peut pas citer une règle dont cette famille a besoin, donc aucune part n'est affichée.",
+      bequest: {
+        beneficiaryNote: term("fr", "bequest.beneficiary_note"),
+        beneficiaries: term("fr", "bequest.beneficiaries"),
+        stepsHeading: term("fr", "bequest.steps_heading"),
+        stepsToggle: term("fr", "bequest.steps_toggle"),
+        source: term("fr", "bequest.source"),
+      },
       countryFacts: {
         heading: "Questions dont le droit de ce pays a besoin",
         estateHeading: "Pour la succession de {name}",

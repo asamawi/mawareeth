@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 7,
   "locale": "en",
   "direction": "ltr",
   "basis": {
@@ -255,5 +255,6 @@
         ]
       }
     ]
-  }
+  },
+  "bequest": null
 }

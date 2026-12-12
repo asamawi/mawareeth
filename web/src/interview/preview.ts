@@ -127,6 +127,27 @@ export type PreviewRow = {
   amount: string | null;
   /** The translated relationship and its Arabic original, each with its language and direction. */
   relationship: { translated: Segment; original: Segment };
+  /** True for a beneficiary of the Obligatory bequest, who receives a bequest and not an inheritance. */
+  bequest: boolean;
+};
+
+/** One worded step of the Obligatory bequest: the server's text, the persons it is about (ids) and its cited sources. */
+export type BequestStepView = { key: string; text: string; persons: string[]; sources: string[] };
+
+/** The separate Obligatory bequest block as the server presented it: every text and amount is the server's. */
+export type BequestView = {
+  label: string;
+  /** The group's fraction of the whole estate, and its amount when the case has an estate. */
+  fraction: string;
+  amount: string | null;
+  /** True when the group has a positive share: only then is the group row shown. */
+  positive: boolean;
+  method: string;
+  sources: string[];
+  /** Person ids, in row order. */
+  beneficiaries: string[];
+  remainder: { text: string; amount: string | null };
+  steps: BequestStepView[];
 };
 
 export type PreviewRows = {
@@ -135,6 +156,8 @@ export type PreviewRows = {
   unallocated: { fraction: string; amount: string | null } | null;
   /** The rounding line, which is separate from the unallocated share, or null. */
   rounding: string | null;
+  /** The Obligatory bequest block of a Country answer, or null. */
+  bequest: BequestView | null;
 };
 
 type Segment = { text: string; lang: string; dir: string };
@@ -142,11 +165,11 @@ type Segment = { text: string; lang: string; dir: string };
 /** What to show for an available preview, in the order the server gave the heirs: its presented strings only. */
 export function previewRows(preview: Extract<Preview, { status: "available" }>): PreviewRows {
   const presented = preview.presented;
-  if (!presented) return { rows: [], unallocated: null, rounding: null };
+  if (!presented) return { rows: [], unallocated: null, rounding: null, bequest: null };
   return {
     rows: presented.rows.map((row) =>
       row.blocked
-        ? { heirId: row.person, blocked: true, fraction: null, percent: null, kirat: null, amount: null, relationship: row.relationship }
+        ? { heirId: row.person, blocked: true, fraction: null, percent: null, kirat: null, amount: null, relationship: row.relationship, bequest: row.kind === "bequest" }
         : {
             heirId: row.person,
             blocked: false,
@@ -155,12 +178,29 @@ export function previewRows(preview: Extract<Preview, { status: "available" }>):
             kirat: row.kirat.text,
             amount: row.amount ? row.amount.text : null,
             relationship: row.relationship,
+            bequest: row.kind === "bequest",
           },
     ),
     unallocated: presented.unallocated
       ? { fraction: presented.unallocated.text, amount: presented.unallocated.amount ? presented.unallocated.amount.text : null }
       : null,
     rounding: presented.rounding ? presented.rounding.text : null,
+    bequest: presented.bequest ? bequestView(presented.bequest, new Set(presented.rows.filter((row) => !row.blocked).map((row) => row.person))) : null,
+  };
+}
+
+function bequestView(block: NonNullable<NonNullable<Extract<Preview, { status: "available" }>["presented"]>["bequest"]>, paid: ReadonlySet<string>): BequestView {
+  return {
+    label: block.label,
+    fraction: block.share.text,
+    amount: block.amount ? block.amount.text : null,
+    positive: block.share.fraction.numerator > 0,
+    method: block.method.text,
+    sources: block.sources.map((source) => source.text),
+    // only a beneficiary who is paid something is named: a fully credited one is not shown as receiving a bequest
+    beneficiaries: block.beneficiaries.filter((person) => paid.has(person)),
+    remainder: { text: block.remainder.text, amount: block.remainder.amount ? block.remainder.amount.text : null },
+    steps: block.steps.map((step) => ({ key: step.key, text: step.text, persons: step.persons, sources: step.sources.map((source) => source.text) })),
   };
 }
 

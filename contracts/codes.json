@@ -195,7 +195,17 @@
     "radd_position",
     "akdariyya",
     "spouse_radd",
-    "distant_kin"
+    "distant_kin",
+    "bequest_method",
+    "bequest_lines",
+    "bequest_son_line_depth",
+    "bequest_daughter_line_depth",
+    "bequest_ancestor_blocking",
+    "bequest_excluded_if_heir",
+    "bequest_cap",
+    "bequest_split",
+    "bequest_offsets",
+    "bequest_competing"
   ],
   "fact_questions": [
     "sect",

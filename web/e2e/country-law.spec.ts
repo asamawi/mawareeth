@@ -39,6 +39,26 @@ function countryResponse(version = "2026-01-01", line = LINE) {
   };
 }
 
+const bequestBlock = JSON.parse(readFileSync(join(process.cwd(), "..", "contracts", "fixtures", "presented_result", "country-bequest.json"), "utf8")) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+const NAMES: Record<string, string> = { W: "Wafa", X: "Xavier", G: "Ghada", H: "Hamza" };
+const bequestCase = {
+  ...agree.case,
+  deceased: { gender: "male", estate: "900" },
+  heirs: [["W", "wife", "female"], ["X", "son", "male"], ["G", "son_of_son", "male"], ["H", "daughter_of_son", "female"]]
+    .map(([id, relationship, gender]) => ({ id, relationship, gender, name: NAMES[id] })),
+};
+
+/** The server's answer for a Country law with an Obligatory bequest: the produced v7 fixture, for the four heirs above. */
+function bequestResponse() {
+  const body = agreeResponse as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  const heirs = (bequestCase.heirs as { id: string; relationship: string }[]).map(({ id, relationship }) => ({ id, relationship }));
+  return {
+    status: "available", madhab: null,
+    basis: { ...body.basis, madhab: null, heirs, estate: "900", country: { preset_id: "zy", preset_version: "2026-01-01" } },
+    presented: bequestBlock,
+  };
+}
+
 const FACT_OPTIONS = { sect: ["sunni", "shia", "other_religion", "unknown"] } as Record<string, unknown[]>;
 const factList = (answers: Record<string, unknown>) =>
   ["sect", "pregnancy", "killing", "mixed_religion", "unknown_death_order"].map((question) => ({
@@ -118,6 +138,44 @@ for (const locale of ["en", "ar"] as const) {
       expect(api.casePatches.map((patch) => JSON.parse(patch.body).basis)).toEqual([PIN, { kind: "compare" }]);
       await expect(page.locator("[data-notice=country_beta]")).toHaveCount(0);
       await expect(page.getByText(LINE)).toHaveCount(0);
+    });
+
+    test("an Obligatory bequest shows its group row, beneficiary text, remainder, table note and steps", async ({ page, api }) => {
+      const block = bequestBlock.bequest;
+      api.set({
+        session: sessionAuthenticated,
+        getCase: json(200, { case: fullCase(bequestCase, { basis: { kind: "country", preset_id: "zy", preset_version: "2026-01-01" } }) }),
+        getPreview: json(200, bequestResponse()),
+        getPresets: json(200, { choices: [ZZ] }),
+        getNameSuggestion: json(200, { name: "Estate" }),
+        getInvites: json(200, { invites: [] }),
+      });
+      await page.setViewportSize({ width: 320, height: 800 });
+      await page.goto(`/${locale}/results/`);
+      const group = page.locator("[data-bequest-group]");
+      await expect(group).toBeVisible();
+      await expect(group).toContainText(block.label);
+      await expect(group).toContainText(block.share.text);
+      await expect(group).toContainText(block.amount.text);
+      await expect(group).toContainText(block.sources[0].text);
+      await expect(group.locator("bdi", { hasText: "Ghada" })).toBeVisible();
+      await expect(page.locator("tbody [data-bequest-beneficiary]")).toHaveCount(2);
+      await expect(page.locator("tbody [data-bequest-beneficiary]").first()).toHaveText(text.bequest.beneficiaryNote);
+      await expect(page.locator("[data-bequest-remainder]")).toContainText(block.remainder.text);
+      await expect(page.locator("[data-bequest-table-note]")).toHaveText(block.remainder.text);
+      // The steps open by keyboard, in order, each with its source.
+      const toggle = page.getByRole("button", { name: text.bequest.stepsToggle, exact: true });
+      await toggle.focus();
+      await page.keyboard.press("Enter");
+      await expect(toggle).toHaveAttribute("aria-expanded", "true");
+      const steps = page.locator("[data-bequest-step]");
+      await expect(steps).toHaveCount(block.steps.length);
+      expect(await steps.evaluateAll((items) => items.map((item) => item.getAttribute("data-bequest-step")))).toEqual(block.steps.map((step: { key: string }) => step.key));
+      await expect(steps.first()).toContainText(block.steps[0].sources[0].text);
+      // No horizontal scroll of the page at 320px, and in Arabic the page is right to left.
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+      if (locale === "ar") await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+      expect(await serious(page)).toEqual([]);
     });
 
     test("an unavailable choice keeps the list open with an alert", async ({ page, api }) => {

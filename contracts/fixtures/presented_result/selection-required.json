@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 7,
   "locale": "ar",
   "direction": "rtl",
   "basis": {
@@ -155,5 +155,6 @@
       "text": "مواريث أداة مساعدة على الحساب وليست فتوى ولا استشارة قانونية."
     }
   ],
-  "table": null
+  "table": null,
+  "bequest": null
 }

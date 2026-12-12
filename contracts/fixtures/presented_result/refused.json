@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 7,
   "locale": "en",
   "direction": "ltr",
   "basis": {
@@ -27,5 +27,6 @@
       "text": "Mawareeth is a calculation aid, not a fatwa or legal advice."
     }
   ],
-  "table": null
+  "table": null,
+  "bequest": null
 }

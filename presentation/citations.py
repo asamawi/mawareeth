@@ -3,7 +3,7 @@
 Reads only the evidence codes the engine already tags (`school_rule`, `rule`, `blocked_by`) and the preset's raw
 `citations` map the caller passes in. It never reads the registry and never calls the engine."""
 import i18n
-from engine.rule_set import RULE_SCHEMA
+from engine.rule_set import ALL_RULE_SCHEMA
 
 from .money import PresentationError
 
@@ -17,6 +17,8 @@ _SCHOOL_RULE_KEYS = {
     'grandmother_inherits_with_her_son': 'father_blocks_his_mother',
     'radd_later_scholars': 'radd_position',
 }
+# The bequest rules a beneficiary's own evidence rests on (the group steps cite the others).
+BEQUEST_KEYS = ('bequest_lines', 'bequest_cap', 'bequest_split')
 
 
 def used_keys(allocation, relationship):
@@ -29,9 +31,11 @@ def used_keys(allocation, relationship):
         found.add(_SCHOOL_RULE_KEYS[code])
     if allocation.rule in ('akdariyya', 'distant_kin'):
         found.add(allocation.rule)
+    if allocation.rule == 'obligatory_bequest':
+        found.update(BEQUEST_KEYS)
     if allocation.blocked_by == 'nearer_distant_kin':
         found.add('distant_kin')
-    return [key for key in RULE_SCHEMA if key in found]
+    return [key for key in ALL_RULE_SCHEMA if key in found]
 
 
 def _statute(locale, citation):
@@ -69,3 +73,12 @@ def sources_of(locale, allocation, relationship, citations, default_school):
         else:
             found.append(_gap(locale, key, citation['gap_school'], context))
     return found
+
+
+def statute_source(locale, key, citations):
+    """The statute source of one bequest rule key. A missing or non-statute citation raises
+    `PresentationError('citation_missing', key)`: the bequest is never shown uncited."""
+    citation = citations.get(key)
+    if not isinstance(citation, dict) or 'statute_id' not in citation:
+        raise PresentationError('citation_missing', key)
+    return {'key': key, 'kind': 'statute', 'text': _statute(locale, citation), 'context': None}

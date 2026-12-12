@@ -1,12 +1,16 @@
 """Story 15.2: the gifts and voluntary bequests a bequest-enabled Country version asks for.
 
 The fixture is `zy@2026-01-01` (unchecked, synthetic bequest rules), loaded only with PRESETS_ALLOW_UNCHECKED."""
+from dataclasses import replace
+from unittest.mock import patch
+
 from django.test import override_settings
 
 from api import anonymous_case
 from api.snapshots import SnapshotError, decode, encode_v2, ensure_writable
 from api.test_country_basis import CASE_URL, CountryBase, SAVED_URL
 from api.tests import HEIRS_URL
+from presets import registry
 
 RESTORE_URL = '/api/v1/case/restore/'
 
@@ -301,3 +305,75 @@ class OffsetSnapshotTests(OffsetBase):
             self.assertEqual(writer_content()[1], ())
         with override_settings(SNAPSHOT_WRITE_VERSION=1):
             self.assertEqual(writer_content()[1], ())
+
+
+class BequestPresentationTests(OffsetBase):
+    """Story 15.3: the served preview, the draft PDF and a School switch of the 900 case under zy."""
+
+    def served(self):
+        case = self.lineage()
+        self.all_none(case)
+        self.assertEqual(self.deceased(self.live(), estate='900').status_code, 200)
+        body = self.body()
+        self.assertEqual(body['status'], 'available', body)
+        return case, body
+
+    def test_the_preview_carries_the_v7_block_with_money_that_reconciles(self):
+        _case, body = self.served()
+        presented = body['presented']
+        self.assertEqual(presented['version'], 7)
+        block = presented['bequest']
+        frac = lambda value: (value['fraction']['numerator'], value['fraction']['denominator'])
+        self.assertEqual((frac(block['share']), block['amount']['amount_minor']), ((1, 3), 30000))
+        self.assertEqual(sorted(block['beneficiaries']), sorted((self.g, self.h)))
+        self.assertEqual((frac(block['remainder']['share']), block['remainder']['amount']['amount_minor']), ((2, 3), 60000))
+        rows = {r['person']: r for r in presented['rows']}
+        self.assertNotIn(self.s, rows)
+        self.assertEqual((rows[self.g]['kind'], rows[self.g]['amount']['amount_minor']), ('bequest', 20000))
+        self.assertEqual((rows[self.h]['kind'], rows[self.h]['amount']['amount_minor']), ('bequest', 10000))
+        rounding = presented['rounding']['amount_minor'] if presented['rounding'] else 0
+        self.assertEqual(sum(r['amount']['amount_minor'] for r in presented['rows']) + rounding, 90000)
+        self.assertEqual([s['key'] for s in block['steps']],
+                         ['eligibility', 'hypothetical_share', 'cap', 'offset', 'split', 'remainder'])
+        self.assertTrue(all(s['sources'] and s['sources'][0]['kind'] == 'statute' for s in block['steps']))
+        self.assertEqual(block['steps'][1]['persons'], [self.s])
+        heirs = {h['person']: h for h in presented['evidence'][0]['heirs']}
+        self.assertEqual([x['key'] for x in heirs[self.g]['sources']], ['bequest_lines', 'bequest_cap', 'bequest_split'])
+
+    def test_the_draft_pdf_shows_the_same_group_row_remainder_note_and_steps(self):
+        from reports.report import render_html
+        case, body = self.served()
+        block = body['presented']['bequest']
+        with patch('reports.views.render_pdf', side_effect=lambda c, b: render_html(c, b).encode()):
+            response = self.client.get('/api/v1/reports/draft/', {'case_id': case['id']}, secure=True,
+                                       headers={'Accept-Language': 'en'})
+        self.assertEqual(response.status_code, 200, response.content)
+        html = response.content.decode()
+        for text in (block['label'], block['share']['text'], block['amount']['text'], block['remainder']['text'],
+                     block['remainder']['amount']['text'], block['sources'][0]['text']):
+            self.assertIn(text.replace("'", '&#x27;'), html)
+        for step in block['steps']:
+            self.assertIn(step['text'].replace("'", '&#x27;'), html)
+        self.assertIn('data-bequest-group', html)
+        self.assertIn('data-bequest-table-note', html)
+        self.assertEqual(html.count('data-bequest-steps'), 1)
+        for row in body['presented']['rows']:
+            for field in ('share', 'amount'):
+                self.assertIn(row[field]['text'], html)
+
+    def test_a_missing_bequest_citation_gives_no_numbers_and_a_409_pdf(self):
+        case, _body = self.served()
+        item = registry.resolve('zy', '2026-01-01')
+        citations = {k: v for k, v in item.preset['citations'].items() if k != 'bequest_cap'}
+        with patch('api.preview.registry.resolve', return_value=replace(item, preset={**item.preset, 'citations': citations})):
+            body = self.body(case)
+            pdf = self.client.get('/api/v1/reports/draft/', {'case_id': case['id']}, secure=True)
+        self.assertEqual((body['status'], body['reason'], body['presented']), ('unavailable', 'citation_missing', None))
+        self.assertEqual(pdf.status_code, 409)
+
+    def test_switching_to_a_school_gives_no_block(self):
+        self.served()
+        self.assertEqual(self.basis(self.live(), {'kind': 'school', 'school': 'hanafi'}).status_code, 200)
+        body = self.body()
+        self.assertEqual(body['presented']['version'], 7)
+        self.assertIsNone(body['presented']['bequest'])

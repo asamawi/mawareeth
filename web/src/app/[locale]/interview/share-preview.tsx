@@ -28,6 +28,7 @@ import { CountryFacts, type FactAnswer, type FactsView } from "./country-facts";
 import type { OffsetFault, OffsetInput } from "@/interview/flow";
 import { CountryLawHost, CountryLawLink, CountryRecalculate, CountryLawList, heldBasis, useSheetCountryChoice, type BasisFailure } from "./country-law";
 import { RelationshipText } from "./relationship-text";
+import { BeneficiaryNote, BequestGroup, BequestRemainder } from "../results/bequest";
 import { SchoolChoice } from "./school-choice";
 
 type Available = Extract<Preview, { status: "available" }>;
@@ -473,13 +474,14 @@ function AvailableShares({
   preview: Available;
   labels: Record<string, string>;
 }) {
-  const { rows, unallocated, rounding } = previewRows(preview);
+  const { rows, unallocated, rounding, bequest } = previewRows(preview);
   const presented = preview.presented;
   return (
     <>
       {presented?.school_line?.code === "same_in_all_schools" && (
         <p data-school-agreement className="font-semibold text-accent">{presented.school_line.text}</p>
       )}
+      {bequest && <BequestGroup bequest={bequest} labels={labels} messages={messages} />}
       <ul aria-label={messages.previewHeading} className="flex flex-col">
         {rows.map((row) => {
           const blocked = row.blocked || row.fraction === null || row.percent === null;
@@ -492,6 +494,7 @@ function AvailableShares({
               <span className={`flex min-w-0 flex-col ${blocked ? "text-muted" : ""}`}>
                 <bdi>{labels[row.heirId] ?? row.heirId}</bdi>
                 <small className="text-muted"><RelationshipText relationship={row.relationship} /></small>
+                {row.bequest && !blocked && <BeneficiaryNote messages={messages} />}
               </span>
               {blocked ? (
                 <span className="text-sm text-muted">{messages.treeNoShare}</span>
@@ -517,6 +520,7 @@ function AvailableShares({
           {messages.previewRounding}: <bdi dir="auto">{rounding}</bdi>
         </p>
       )}
+      {bequest && <BequestRemainder bequest={bequest} />}
       {presented?.school_line?.code === "country" && (
         <p data-school-line="country" className="font-semibold text-accent">{presented.school_line.text}</p>
       )}

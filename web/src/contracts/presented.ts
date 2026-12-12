@@ -34,6 +34,14 @@ type Evidence = {
   steps: { step: string; text: string; params: Record<string, { type: string; value: unknown }> }[];
   unallocated: FractionText | null;
 };
+export type BequestStepKey = "eligibility" | "excluded_heirs" | "hypothetical_share" | "cap" | "offset" | "split" | "remainder";
+export type BequestStep = { key: BequestStepKey; text: string; persons: string[]; sources: Source[] };
+export type Bequest = {
+  label: string; share: FractionText; amount: Money | null; beneficiaries: string[];
+  method: { code: "two_pass" | "two_phase"; text: string }; sources: Source[];
+  remainder: { share: FractionText; amount: Money | null; text: string };
+  steps: BequestStep[];
+};
 export type PresentedResult = {
   version: number; locale: string; direction: string; basis: Basis; state: string; comparison_outcome: string | null;
   school_line: Label | null; rows: Row[]; rounding: Money | null;
@@ -42,6 +50,7 @@ export type PresentedResult = {
   evidence: Evidence[]; refusals: (Refusal & { school: string | null })[];
   notices: { code: string; text: string | null }[];
   table: PresentedTable | null;
+  bequest: Bequest | null;
 };
 export type Num = { value: number | Fraction; text: string; dir: "ltr" };
 export type TableColumn = { code: string; label: string; total: Num };
@@ -173,9 +182,9 @@ const group = (v: unknown, p: string, rule: string): void => {
   if (each.numerator * count * whole.denominator !== whole.numerator * each.denominator) fail(p, "the share times the count must equal the fraction");
   if (rule !== "fixed" && rule !== "fixed_and_residuary") fail(p, "only a fixed share can be shared in a group");
 };
-const sources: Reader = (v, p) => {
+const sourceList = (v: unknown, p: string, empty = false): void => {
   const entries = array(v, p);
-  if (!entries.length) fail(p, "a Country heir has at least one source");
+  if (!entries.length && !empty) fail(p, "a Country heir has at least one source");
   entries.forEach((e, i) => {
     const q = `${p}[${i}]`;
     const s = obj(e, q, ["key", "kind", "text", "context"]);
@@ -186,6 +195,57 @@ const sources: Reader = (v, p) => {
     nullable((v, p) => string(v, p, true), s.context, `${q}.context`);
     if (s.context !== null && kind !== "gap") fail(`${q}.context`, "only a gap source has context");
   });
+};
+const sources: Reader = (v, p) => sourceList(v, p);
+const BEQUEST_STEPS = ["eligibility", "excluded_heirs", "hypothetical_share", "cap", "offset", "split", "remainder"] as const;
+const BEQUEST_METHODS = ["two_pass", "two_phase"] as const;
+const ZERO = BigInt(0), ONE = BigInt(1);
+const gcd = (a: bigint, b: bigint): bigint => (b === ZERO ? a : gcd(b, a % b));
+/** Whether two exact fractions are equal, with no float and no overflow. */
+const same = (a: Fraction, b: Fraction): boolean => BigInt(a.numerator) * BigInt(b.denominator) === BigInt(b.numerator) * BigInt(a.denominator);
+const bequestReader = (v: unknown, p: string, rows: Row[], evidenceCount: number): void => {
+  if (!rows.length) fail(p, "a bequest block needs the rows it summarises");
+  const b = obj(v, p, ["label", "share", "amount", "beneficiaries", "method", "sources", "remainder", "steps"]);
+  string(b.label, `${p}.label`, true); fractionText(b.share, `${p}.share`); money(b.amount, `${p}.amount`);
+  const beneficiaries = array(b.beneficiaries, `${p}.beneficiaries`).map((x, i) => ident(x, `${p}.beneficiaries[${i}]`));
+  unique(beneficiaries, `${p}.beneficiaries`, "person");
+  label(b.method, `${p}.method`, BEQUEST_METHODS);
+  sourceList(b.sources, `${p}.sources`, true);
+  const remainder = obj(b.remainder, `${p}.remainder`, ["share", "amount", "text"]);
+  fractionText(remainder.share, `${p}.remainder.share`); money(remainder.amount, `${p}.remainder.amount`);
+  string(remainder.text, `${p}.remainder.text`, true);
+  const steps = array(b.steps, `${p}.steps`);
+  if (!steps.length) fail(`${p}.steps`, "a bequest block explains its steps");
+  steps.forEach((x, i) => {
+    const q = `${p}.steps[${i}]`;
+    const step = obj(x, q, ["key", "text", "persons", "sources"]);
+    code(step.key, `${q}.key`, BEQUEST_STEPS); string(step.text, `${q}.text`, true);
+    array(step.persons, `${q}.persons`).forEach((person, j) => ident(person, `${q}.persons[${j}]`));
+    sourceList(step.sources, `${q}.sources`);
+  });
+  const share = (b.share as FractionText).fraction;
+  const bequestRows = rows.filter((r) => r.kind === "bequest");
+  if (beneficiaries.join("\u0000") !== bequestRows.map((r) => r.person).join("\u0000")) fail(`${p}.beneficiaries`, "the beneficiaries are exactly the bequest rows, in row order");
+  if (evidenceCount === 1) {
+    let n = ZERO, d = ONE;
+    for (const r of bequestRows) {
+      n = n * BigInt(r.share.fraction.denominator) + BigInt(r.share.fraction.numerator) * d;
+      d *= BigInt(r.share.fraction.denominator);
+      const g = gcd(n, d) || ONE; n /= g; d /= g;
+    }
+    if (BigInt(share.numerator) * d !== n * BigInt(share.denominator)) fail(`${p}.share`, "the bequest share is the sum of the beneficiaries' shares");
+  }
+  if (!same((remainder.share as FractionText).fraction, { numerator: share.denominator - share.numerator, denominator: share.denominator })) {
+    fail(`${p}.remainder.share`, "the remainder is one minus the bequest share");
+  }
+  if ((b.amount === null) !== (remainder.amount === null) || (b.amount === null) !== (rows[0].amount === null)) {
+    fail(`${p}.amount`, "the bequest and remainder amounts are both present exactly when the rows have amounts");
+  }
+  const listed: [string, Source[]][] = [[`${p}.sources`, b.sources as Source[]], ...(steps as { sources: Source[] }[]).map((st, i): [string, Source[]] => [`${p}.steps[${i}].sources`, st.sources])];
+  for (const [where, list] of listed) {
+    if (list.some((source) => source.kind !== "statute" || !String(source.key).startsWith("bequest_"))) fail(where, "a bequest source is a statute citation of a bequest rule");
+  }
+  if (share.numerator > 0 && !(b.sources as unknown[]).length) fail(`${p}.sources`, "a bequest cites its sources");
 };
 const evidence: Reader = (v, p) => {
   const r = obj(v, p, ["order", "deceased", "inherited", "heirs", "school_rules", "steps", "unallocated"]);
@@ -229,7 +289,7 @@ export function parsePresentedResult(data: unknown): PresentedResult {
   checkVersion(data, "version", "presented_result");
   const p = "presented_result";
   const r = obj(data, p, ["version", "locale", "direction", "basis", "state", "comparison_outcome", "school_line",
-    "rows", "rounding", "unallocated", "comparison", "evidence", "refusals", "notices", "table"]);
+    "rows", "rounding", "unallocated", "comparison", "evidence", "refusals", "notices", "table", "bequest"]);
   pattern(r.locale, `${p}.locale`, LANG_RE, "a locale tag"); code(r.direction, `${p}.direction`, ["ltr", "rtl"]);
   const basis = parseBasis(r.basis);
   const state = code(r.state, `${p}.state`, ["answer", "selection_required", "refused"]);
@@ -277,6 +337,11 @@ export function parsePresentedResult(data: unknown): PresentedResult {
   });
   unique(notices.map((n) => n.code as string), `${p}.notices`, "notice");
   nullable(tableReader, r.table, `${p}.table`);
+  if (r.bequest === null && rows.some((row) => row.kind === "bequest")) fail(`${p}.bequest`, "bequest rows come with their bequest block");
+  if (r.bequest !== null) {
+    if (basis.kind !== "country" || state !== "answer") fail(`${p}.bequest`, "only a Country answer has a bequest block");
+    bequestReader(r.bequest, `${p}.bequest`, rows as unknown as Row[], entries.length);
+  }
   if (state !== "answer" && r.table !== null) fail(p, "only an answer has a table");
   if (state === "refused") {
     if (rows.length || r.comparison !== null || r.school_line !== null || entries.length) fail(p, "a refused answer has no rows, comparison, school line or evidence");

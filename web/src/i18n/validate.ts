@@ -68,7 +68,9 @@ export function placeholdersOf(text: string): Set<string> {
 
 /** The term keys every catalog must have, derived from the shared code vocabularies. */
 export function requiredKeys(codes: Codes): string[] {
-  const keys: string[] = ["notice.disclaimer", "notice.country_beta", "basis.country_line", "notice.supplied_facts", "notice.supplied_facts_no_amount", "comparison.same_in_all_schools", "proof.group.shared", "basis.beta", "basis.country_stamp", "basis.country_newer", "citation.statute", "citation.gap_school", "citation.gap_provision", "statute.sa_psl_m73", "statute.lb_sharia_courts_1962"];
+  const keys: string[] = ["notice.disclaimer", "notice.country_beta", "basis.country_line", "notice.supplied_facts", "notice.supplied_facts_no_amount", "comparison.same_in_all_schools", "proof.group.shared", "basis.beta", "basis.country_stamp", "basis.country_newer", "citation.statute", "citation.gap_school", "citation.gap_provision", "statute.sa_psl_m73", "statute.lb_sharia_courts_1962",
+    "bequest.label", "bequest.method.two_pass", "bequest.method.two_phase", "bequest.step.eligibility", "bequest.step.excluded_heirs", "bequest.step.hypothetical_share", "bequest.step.hypothetical_share_factor", "bequest.step.cap_within", "bequest.step.cap_reduced", "bequest.step.offset_root", "bequest.step.offset_person", "bequest.step.offset_none", "bequest.step.split_male_double", "bequest.step.split_equal", "bequest.remainder", "bequest.step.eligibility_none",
+    "bequest.beneficiary_note", "bequest.beneficiaries", "bequest.steps_heading", "bequest.steps_toggle", "bequest.source"];
   for (const id of codes.relationships) keys.push(`relationship.${id}`);
   for (const id of codes.schools) keys.push(`school.${id}`, `school.${id}.description`);
   for (const id of codes.basis_kinds) keys.push(`basis.${id}`);

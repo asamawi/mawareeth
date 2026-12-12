@@ -81,8 +81,8 @@
   },
   "fixtures/invalid/presented_result.json": {
     "contract": "presented_result",
-    "sha256": "005c350f4137df008701dada06033eea2c733f580314fd03df86b30891486e42",
-    "version": 6
+    "sha256": "a46392d6f7dd635b134deb0b676b2cb5d3b34bac30281276711c8fbc86c3229e",
+    "version": 7
   },
   "fixtures/invalid/preset.json": {
     "contract": "preset",
@@ -96,58 +96,68 @@
   },
   "fixtures/presented_result/agreement.json": {
     "contract": "presented_result",
-    "sha256": "2fd1ece7d1e46a9ad3f2bc31e8f5a5bc487d9af96af002f48ec24b6d2962dba3",
-    "version": 6
+    "sha256": "84df5f893c8639b45f0d4566e1718a00bb7e9742c049c5d389e823623c00fdf8",
+    "version": 7
   },
   "fixtures/presented_result/country-answer.json": {
     "contract": "presented_result",
-    "sha256": "9636acedd472f2b4067e9ab75e62820d7ff0085e142fb9cc135b41fd53201c00",
-    "version": 6
+    "sha256": "c59c3cc529c789e82ec480566e0785dec36dfe0a0923063edfae666331c7b087",
+    "version": 7
+  },
+  "fixtures/presented_result/country-bequest-zero.json": {
+    "contract": "presented_result",
+    "sha256": "a0d13990198b22d12b5df176918937371a558fc78b175be1ecd05ef6c563bb2d",
+    "version": 7
+  },
+  "fixtures/presented_result/country-bequest.json": {
+    "contract": "presented_result",
+    "sha256": "e8e2d2df6b1fff70a753a4abd5ccc18c10903c1ccb1dea98ca57e52c267c8b77",
+    "version": 7
   },
   "fixtures/presented_result/difference.json": {
     "contract": "presented_result",
-    "sha256": "885771fe99380f80ef8c8ce3e4d9bd43812f707d75ef16e96360d51cf0150d32",
-    "version": 6
+    "sha256": "6076916616c173e14abf31cf4b7078432a5f5d9ee689c2383300f84a719576be",
+    "version": 7
   },
   "fixtures/presented_result/later-deaths.json": {
     "contract": "presented_result",
-    "sha256": "369b4bf3c72a4ace0678290778eb014353617391bd00ea8ea150702e4df75e97",
-    "version": 6
+    "sha256": "09d09027d08f2cc2c3cc4f49d519b51560152e375eefa508648c32ca96e49cd3",
+    "version": 7
   },
   "fixtures/presented_result/partial-refusal.json": {
     "contract": "presented_result",
-    "sha256": "487cd18384fca883be11ebabf2baab637924e410e5b02ff3278b4111df8920ea",
-    "version": 6
+    "sha256": "ce44bcbe7ec62df7952e47281a7253a50d9573ba11fe3e75c0876e8b027deee2",
+    "version": 7
   },
   "fixtures/presented_result/refused.json": {
     "contract": "presented_result",
-    "sha256": "2c0ff9500d842238da4ad24749ce498ca19035e545f6c33600d6c1797e0838e7",
-    "version": 6
+    "sha256": "9a65e6c72aaf39f2de704680323c911788d9f7e8df78ef67618d959350ffc024",
+    "version": 7
   },
   "fixtures/presented_result/school-agreement.json": {
     "contract": "presented_result",
-    "sha256": "2ecbde02c5802c0ae676fbc36c1d808e1b53ae6b8138921300c7fb4d88a1028c",
-    "version": 6
+    "sha256": "c659c7bade139d1da901f800a69f4f75520440d99546dccb1123a196cfb46ec9",
+    "version": 7
   },
   "fixtures/presented_result/school-answer.json": {
     "contract": "presented_result",
-    "sha256": "6146e276cbacdc725138b524cc93afbc447655aa72bd1781f87fdc37e5a9be89",
-    "version": 6
+    "sha256": "b0a0e50e7b83fbad8e9fba6c55f18e313faa7ea79e73f0d4489e9fc8d7ad41c0",
+    "version": 7
   },
   "fixtures/presented_result/school-difference.json": {
     "contract": "presented_result",
-    "sha256": "7f54f902f4a8817440112c040eba1a7b864e776a7397ffe511ce9ddc38bbb6af",
-    "version": 6
+    "sha256": "1e2d3bc9ef82ab1522d2bdcc3a075e3f0adc80ac0054165160c9640a072a0752",
+    "version": 7
   },
   "fixtures/presented_result/selection-required.json": {
     "contract": "presented_result",
-    "sha256": "54097916f52f4a9d19b493aed5957bff0cf8f628314003ae7f7da87062efc36f",
-    "version": 6
+    "sha256": "20073743aac720bdd9577e03ca5daed473d8e451b6073d9cc943d47c82d7f395",
+    "version": 7
   },
   "fixtures/presented_result/shared-group.json": {
     "contract": "presented_result",
-    "sha256": "24b63407f67ea7f94d1007daf488aef3ec40071c2d8c09ffbe88b39b8ad74a65",
-    "version": 6
+    "sha256": "02399dd0d1bdee1ab01ff8766081dcef0b1f094d5c75b60416737990afb37453",
+    "version": 7
   },
   "fixtures/preset/zz-2026-01-01.json": {
     "contract": "preset",

@@ -9,6 +9,7 @@ from engine.contracts.codes import CONTRACT_VERSIONS
 from engine.contracts.presented import PresentedResult
 from engine.contracts.values import dump_fraction
 
+from . import bequest as bequest_block
 from .citations import sources_of
 from .compare import answers, compare, row_kinds, unallocated_of
 from .formatting import formatter
@@ -221,8 +222,8 @@ def present(out, basis, locale, currency, country=None):
     notices = tuple({'code': c, 'text': notice_text(c, fmt.locale)}
                     for c in select_notices(basis, fmt.locale, out, country=country))
     shown = {'rows': (), 'rounding': None, 'unallocated': None, 'comparison': None, 'evidence': (),
-             'school_line': None, 'refusals': (), 'comparison_outcome': None}
-    result, table = None, None
+             'school_line': None, 'refusals': (), 'comparison_outcome': None, 'bequest': None}
+    result, table, proof = None, None, None
 
     if basis.basis.kind == 'compare':
         cmp = compare(out)
@@ -249,7 +250,7 @@ def present(out, basis, locale, currency, country=None):
             state = 'refused'
             shown['refusals'] = (_refusal(fmt.locale, evaluation.result.refusal, True, school),)
         else:
-            state, result, table = 'answer', evaluation.result, evaluation.table
+            state, result, table, proof = 'answer', evaluation.result, evaluation.table, evaluation.proof
             shown['school_line'] = {'code': 'school', 'text': i18n.term(f'school.{school}', fmt.locale)}
             if is_country:
                 shown['school_line'] = {'code': 'country', 'text': i18n.term('basis.country_line', fmt.locale).format(
@@ -280,8 +281,16 @@ def present(out, basis, locale, currency, country=None):
             rounding = money.estate - sum(r['amount']['amount_minor'] for r in rows) - left_minor
             if rounding != 0:
                 shown['rounding'] = money.value(rounding)
+        evidence = bequest_block.evidence_of(proof) if is_country else None
+        if evidence is not None:
+            if out.rule_set is None or out.rule_set.bequest is None:
+                raise PresentationError('rule_set_required', 'a bequest answer is presented with its preset RuleSet')
+            shown['bequest'] = bequest_block.build(
+                fmt, evidence, result, rows, money, 0 if shown['rounding'] is None else shown['rounding']['amount_minor'],
+                country['citations'], out.rule_set.bequest)
 
     return PresentedResult(
         CONTRACT_VERSIONS['presented_result'], fmt.locale, fmt.direction, basis.basis, state,
         shown['comparison_outcome'], shown['school_line'], shown['rows'], shown['rounding'], shown['unallocated'],
-        shown['comparison'], shown['evidence'], shown['refusals'], notices, present_table(fmt, table))
+        shown['comparison'], shown['evidence'], shown['refusals'], notices, present_table(fmt, table),
+        shown['bequest'])

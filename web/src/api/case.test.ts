@@ -569,7 +569,7 @@ const LEGACY = {
 test("fetchPreview makes one read with the case id and returns the typed preview", async () => {
   const calls = stubFetch(async () => Response.json(SERVED));
   assert.deepEqual(await fetchPreview(signal(), "a b"), { kind: "preview", preview: SERVED });
-  assert.equal((SERVED.presented as { version: number }).version, 6);
+  assert.equal((SERVED.presented as { version: number }).version, 7);
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, "/api/v1/case/preview/?case_id=a%20b");
   assert.equal(calls[0].init?.method, undefined);

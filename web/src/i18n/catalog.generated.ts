@@ -57,6 +57,27 @@ export type TermKey =
   | "basis.country_newer"
   | "basis.country_stamp"
   | "basis.school"
+  | "bequest.beneficiaries"
+  | "bequest.beneficiary_note"
+  | "bequest.label"
+  | "bequest.method.two_pass"
+  | "bequest.method.two_phase"
+  | "bequest.remainder"
+  | "bequest.source"
+  | "bequest.step.cap_reduced"
+  | "bequest.step.cap_within"
+  | "bequest.step.eligibility"
+  | "bequest.step.eligibility_none"
+  | "bequest.step.excluded_heirs"
+  | "bequest.step.hypothetical_share"
+  | "bequest.step.hypothetical_share_factor"
+  | "bequest.step.offset_none"
+  | "bequest.step.offset_person"
+  | "bequest.step.offset_root"
+  | "bequest.step.split_equal"
+  | "bequest.step.split_male_double"
+  | "bequest.steps_heading"
+  | "bequest.steps_toggle"
   | "citation.gap_provision"
   | "citation.gap_school"
   | "citation.statute"
@@ -214,6 +235,27 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "basis.country_newer": "توجد نسخة أحدث: {date}. تستخدم هذه المسودة النسخة المعروضة أعلاه.",
     "basis.country_stamp": "الإصدار: {preset_id} {preset_version}",
     "basis.school": "مذهب واحد",
+    "bequest.beneficiaries": "المستفيدون",
+    "bequest.beneficiary_note": "يتلقى وصية واجبة وليس ميراثًا",
+    "bequest.label": "الوصية الواجبة",
+    "bequest.method.two_pass": "طريقة المرحلتين المتتاليتين: تُخرج الوصية أولًا ثم يُقسم باقي التركة",
+    "bequest.method.two_phase": "طريقة الطورين: تُحسب تركة الأصل الذي توفي أولًا لتحديد مقدار الوصية",
+    "bequest.remainder": "يتقاسم الورثة الباقي من التركة وهو {fraction}. وكسر كل شخص المعروض هو من التركة كاملة.",
+    "bequest.source": "المصدر",
+    "bequest.step.cap_reduced": "كان مجموع الوصايا سيبلغ {before} من التركة، وهو فوق الحد الأعلى {cap}. فيُخفَّض إلى {after}.",
+    "bequest.step.cap_within": "مجموع الوصايا {before} من التركة، وهو ضمن الحد الأعلى {cap}. وبعد الحد يبقى المجموع {after}.",
+    "bequest.step.eligibility": "يستحق هؤلاء الفروع الوصية الواجبة لأن والدهم توفي قبل المتوفى أو معه.",
+    "bequest.step.eligibility_none": "لا يستحق أي فرع وصية واجبة.",
+    "bequest.step.excluded_heirs": "هؤلاء الفروع يرثون أصلًا، فلا وصية لهم.",
+    "bequest.step.hypothetical_share": "لو كان الأصل حيًا لورث {fraction} من التركة.",
+    "bequest.step.hypothetical_share_factor": "لو كان الأصل حيًا لورث {fraction} من التركة. وتضرب طريقة الطورين هذا النصيب في {factor}.",
+    "bequest.step.offset_none": "لا توجد هبات أو وصايا اختيارية مسجلة، فلا يُحتسب شيء.",
+    "bequest.step.offset_person": "تُحتسب الهبة أو الوصية الاختيارية التي تلقاها صاحبها: {credit} من التركة. ويُكمَّل نصيبه من الوصية بمقدار {top_up} من التركة.",
+    "bequest.step.offset_root": "الهبة التي قُدمت للأصل في حياته تخصم من وصية هذا الفرع {offset} من التركة.",
+    "bequest.step.split_equal": "يُقسم مقدار الفرع، وهو {amount} من التركة بعد الحد الأعلى وبعد أي هبة للأصل، بالتساوي.",
+    "bequest.step.split_male_double": "يُقسم مقدار الفرع، وهو {amount} من التركة بعد الحد الأعلى وبعد أي هبة للأصل، بحيث يأخذ الذكر ضعف نصيب الأنثى.",
+    "bequest.steps_heading": "كيف تُحسب الوصية الواجبة",
+    "bequest.steps_toggle": "خطوات حساب الوصية الواجبة",
     "citation.gap_provision": "{statute}، المادة {article} تحيل ما لم تتناوله إلى المذهب الافتراضي، ولا تحدد هي نفسها هذا النصيب.",
     "citation.gap_school": "المذهب الافتراضي للمسائل غير المنصوص عليها: {school}",
     "citation.statute": "{statute}، المادة {article}",
@@ -370,6 +412,27 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "basis.country_newer": "A newer version exists: {date}. This draft uses the version shown above.",
     "basis.country_stamp": "Version: {preset_id} {preset_version}",
     "basis.school": "One school",
+    "bequest.beneficiaries": "Beneficiaries",
+    "bequest.beneficiary_note": "Receives a bequest, not an inheritance",
+    "bequest.label": "Obligatory bequest",
+    "bequest.method.two_pass": "Two-pass method: the bequest is set aside first, then the rest of the estate is divided",
+    "bequest.method.two_phase": "Two-phase method: the succession of the parent who died first is worked out to size the bequest",
+    "bequest.remainder": "The heirs share the remaining {fraction} of the estate. Each person's fraction shown is of the whole estate.",
+    "bequest.source": "Source",
+    "bequest.step.cap_reduced": "The bequests would total {before} of the estate, above the cap of {cap}. They are reduced to {after}.",
+    "bequest.step.cap_within": "The bequests total {before} of the estate, within the cap of {cap}. After the cap they total {after}.",
+    "bequest.step.eligibility": "These descendants of a child who died before or at the same time as the deceased qualify for the obligatory bequest.",
+    "bequest.step.eligibility_none": "No descendant qualifies for an obligatory bequest.",
+    "bequest.step.excluded_heirs": "These descendants already inherit, so they receive no bequest.",
+    "bequest.step.hypothetical_share": "Had the parent been alive, they would have inherited {fraction} of the estate.",
+    "bequest.step.hypothetical_share_factor": "Had the parent been alive, they would have inherited {fraction} of the estate. The two-phase method multiplies this by {factor}.",
+    "bequest.step.offset_none": "No gifts or voluntary bequests are recorded, so nothing is credited.",
+    "bequest.step.offset_person": "A gift or voluntary bequest already received is credited: {credit} of the estate. The bequest is topped up by {top_up} of the estate.",
+    "bequest.step.offset_root": "A lifetime gift to the parent reduces this branch's bequest by {offset} of the estate.",
+    "bequest.step.split_equal": "The branch's amount of {amount} of the estate, after the cap and any gift to the parent, is divided equally.",
+    "bequest.step.split_male_double": "The branch's amount of {amount} of the estate, after the cap and any gift to the parent, is divided so that each male receives twice a female's share.",
+    "bequest.steps_heading": "How the obligatory bequest is calculated",
+    "bequest.steps_toggle": "Steps of the obligatory bequest",
     "citation.gap_provision": "{statute}, art. {article} refers matters it does not address to the default School. It does not itself set this share.",
     "citation.gap_school": "Default School for gaps: {school}",
     "citation.statute": "{statute}, art. {article}",
@@ -526,6 +589,27 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "basis.country_newer": "Une version plus récente existe : {date}. Ce brouillon utilise la version indiquée ci-dessus.",
     "basis.country_stamp": "Version : {preset_id} {preset_version}",
     "basis.school": "Une seule école",
+    "bequest.beneficiaries": "Bénéficiaires",
+    "bequest.beneficiary_note": "Reçoit un legs, et non un héritage",
+    "bequest.label": "Legs obligatoire",
+    "bequest.method.two_pass": "Méthode en deux passes : le legs est prélevé d'abord, puis le reste de la succession est partagé",
+    "bequest.method.two_phase": "Méthode en deux phases : la succession du parent décédé en premier est calculée pour fixer le legs",
+    "bequest.remainder": "Les héritiers se partagent les {fraction} restants de la succession. La fraction indiquée pour chaque personne est celle de la succession entière.",
+    "bequest.source": "Source citée",
+    "bequest.step.cap_reduced": "Les legs totaliseraient {before} de la succession, au-delà de la limite de {cap}. Ils sont ramenés à {after}.",
+    "bequest.step.cap_within": "Les legs totalisent {before} de la succession, dans la limite de {cap}. Après plafonnement, ils totalisent {after}.",
+    "bequest.step.eligibility": "Ces descendants d'un enfant décédé avant le défunt ou en même temps que lui ont droit au legs obligatoire.",
+    "bequest.step.eligibility_none": "Aucun descendant n'a droit à un legs obligatoire.",
+    "bequest.step.excluded_heirs": "Ces descendants héritent déjà ; ils ne reçoivent donc pas de legs.",
+    "bequest.step.hypothetical_share": "Si le parent avait été en vie, il aurait hérité de {fraction} de la succession.",
+    "bequest.step.hypothetical_share_factor": "Si le parent avait été en vie, il aurait hérité de {fraction} de la succession. La méthode en deux phases multiplie cette part par {factor}.",
+    "bequest.step.offset_none": "Aucune donation ni aucun legs volontaire n'est enregistré ; rien n'est imputé.",
+    "bequest.step.offset_person": "Une donation ou un legs volontaire déjà reçu est imputé : {credit} de la succession. Le legs est complété de {top_up} de la succession.",
+    "bequest.step.offset_root": "Une donation faite de son vivant au parent réduit le legs de cette branche de {offset} de la succession.",
+    "bequest.step.split_equal": "Le montant de la branche, soit {amount} de la succession après le plafonnement et toute donation au parent, est partagé à parts égales.",
+    "bequest.step.split_male_double": "Le montant de la branche, soit {amount} de la succession après le plafonnement et toute donation au parent, est partagé de sorte que chaque homme reçoive le double de la part d'une femme.",
+    "bequest.steps_heading": "Comment le legs obligatoire est calculé",
+    "bequest.steps_toggle": "Étapes du legs obligatoire",
     "citation.gap_provision": "{statute}, art. {article} renvoie les questions qu'elle ne traite pas à l'école par défaut. Elle ne fixe pas elle-même cette part.",
     "citation.gap_school": "École par défaut pour les lacunes : {school}",
     "citation.statute": "{statute}, art. {article}",
@@ -684,6 +768,27 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "basis.country_newer": { "date": "code" },
   "basis.country_stamp": { "preset_id": "code", "preset_version": "code" },
   "basis.school": {},
+  "bequest.beneficiaries": {},
+  "bequest.beneficiary_note": {},
+  "bequest.label": {},
+  "bequest.method.two_pass": {},
+  "bequest.method.two_phase": {},
+  "bequest.remainder": { "fraction": "code" },
+  "bequest.source": {},
+  "bequest.step.cap_reduced": { "after": "code", "before": "code", "cap": "code" },
+  "bequest.step.cap_within": { "after": "code", "before": "code", "cap": "code" },
+  "bequest.step.eligibility": {},
+  "bequest.step.eligibility_none": {},
+  "bequest.step.excluded_heirs": {},
+  "bequest.step.hypothetical_share": { "fraction": "code" },
+  "bequest.step.hypothetical_share_factor": { "factor": "code", "fraction": "code" },
+  "bequest.step.offset_none": {},
+  "bequest.step.offset_person": { "credit": "code", "top_up": "code" },
+  "bequest.step.offset_root": { "offset": "code" },
+  "bequest.step.split_equal": { "amount": "code" },
+  "bequest.step.split_male_double": { "amount": "code" },
+  "bequest.steps_heading": {},
+  "bequest.steps_toggle": {},
   "citation.gap_provision": { "article": "code", "statute": "code" },
   "citation.gap_school": { "school": "code" },
   "citation.statute": { "article": "code", "statute": "code" },

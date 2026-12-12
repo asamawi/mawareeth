@@ -791,6 +791,135 @@
       "text": "Correction",
       "review": "pending",
       "placeholders": {}
+    },
+    "bequest.label": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Legs obligatoire"
+    },
+    "bequest.method.two_pass": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Méthode en deux passes : le legs est prélevé d'abord, puis le reste de la succession est partagé"
+    },
+    "bequest.method.two_phase": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Méthode en deux phases : la succession du parent décédé en premier est calculée pour fixer le legs"
+    },
+    "bequest.step.eligibility": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ces descendants d'un enfant décédé avant le défunt ou en même temps que lui ont droit au legs obligatoire."
+    },
+    "bequest.step.excluded_heirs": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ces descendants héritent déjà ; ils ne reçoivent donc pas de legs."
+    },
+    "bequest.step.hypothetical_share": {
+      "placeholders": {
+        "fraction": "code"
+      },
+      "review": "pending",
+      "text": "Si le parent avait été en vie, il aurait hérité de {fraction} de la succession."
+    },
+    "bequest.step.hypothetical_share_factor": {
+      "placeholders": {
+        "fraction": "code",
+        "factor": "code"
+      },
+      "review": "pending",
+      "text": "Si le parent avait été en vie, il aurait hérité de {fraction} de la succession. La méthode en deux phases multiplie cette part par {factor}."
+    },
+    "bequest.step.cap_within": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code",
+        "after": "code"
+      },
+      "review": "pending",
+      "text": "Les legs totalisent {before} de la succession, dans la limite de {cap}. Après plafonnement, ils totalisent {after}."
+    },
+    "bequest.step.cap_reduced": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code",
+        "after": "code"
+      },
+      "review": "pending",
+      "text": "Les legs totaliseraient {before} de la succession, au-delà de la limite de {cap}. Ils sont ramenés à {after}."
+    },
+    "bequest.step.offset_root": {
+      "placeholders": {
+        "offset": "code"
+      },
+      "review": "pending",
+      "text": "Une donation faite de son vivant au parent réduit le legs de cette branche de {offset} de la succession."
+    },
+    "bequest.step.offset_person": {
+      "placeholders": {
+        "credit": "code",
+        "top_up": "code"
+      },
+      "review": "pending",
+      "text": "Une donation ou un legs volontaire déjà reçu est imputé : {credit} de la succession. Le legs est complété de {top_up} de la succession."
+    },
+    "bequest.step.offset_none": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Aucune donation ni aucun legs volontaire n'est enregistré ; rien n'est imputé."
+    },
+    "bequest.step.split_male_double": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "Le montant de la branche, soit {amount} de la succession après le plafonnement et toute donation au parent, est partagé de sorte que chaque homme reçoive le double de la part d'une femme."
+    },
+    "bequest.step.split_equal": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "Le montant de la branche, soit {amount} de la succession après le plafonnement et toute donation au parent, est partagé à parts égales."
+    },
+    "bequest.remainder": {
+      "placeholders": {
+        "fraction": "code"
+      },
+      "review": "pending",
+      "text": "Les héritiers se partagent les {fraction} restants de la succession. La fraction indiquée pour chaque personne est celle de la succession entière."
+    },
+    "bequest.beneficiary_note": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Reçoit un legs, et non un héritage"
+    },
+    "bequest.beneficiaries": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bénéficiaires"
+    },
+    "bequest.steps_heading": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Comment le legs obligatoire est calculé"
+    },
+    "bequest.steps_toggle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Étapes du legs obligatoire"
+    },
+    "bequest.source": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Source citée"
+    },
+    "bequest.step.eligibility_none": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Aucun descendant n'a droit à un legs obligatoire."
     }
   }
 }

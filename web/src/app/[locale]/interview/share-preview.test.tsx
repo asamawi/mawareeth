@@ -6,6 +6,7 @@ import { act, createRef } from "react";
 import type { Window } from "happy-dom";
 
 import { parsePreview, type Preview } from "@/api/case";
+import { parsePresentedResult } from "@/contracts/presented";
 import { terms, type Locale } from "@/i18n/catalog.generated";
 import { messages } from "@/i18n/messages";
 import { installDom, teardownDom } from "@/test/dom";
@@ -677,3 +678,42 @@ test("the sheet shows the served rounding adjustment as its own line after the r
     assert.ok(!text!.includes("-"));
   } finally { await done(); }
 });
+
+test("an Obligatory bequest shows its group row before the rows, beneficiary text and the remainder line after them", async () => {
+  const base = available("Hanbali wife and son with an estate");
+  const presented = JSON.parse(readFileSync(new URL("../../../../../contracts/fixtures/presented_result/country-bequest.json", import.meta.url), "utf8"));
+  const preview: Available = { ...base, presented: parsePresentedForTest(presented) };
+  const labels = { W: "Wafa", X: "Xavier", G: "Ghada", H: "Hamza" };
+  const { node, done } = await render(view({ kind: "available", preview, labels }));
+  try {
+    const block = presented.bequest;
+    const group = node.querySelector("[data-bequest-group]")!;
+    const rows = node.querySelector("ul")!;
+    assert.ok(group, "group row");
+    assert.ok(group.compareDocumentPosition(rows) & 4, "the group row comes before the person rows");
+    assert.equal(group.closest("li"), null);
+    for (const text of [block.label, block.share.text, block.amount.text, block.sources[0].text, "Ghada", "Hamza"]) {
+      assert.ok((group.textContent ?? "").includes(text), text);
+    }
+    assert.equal(rows.querySelectorAll("[data-bequest-beneficiary]").length, 2);
+    assert.equal(rows.querySelector("[data-bequest-beneficiary]")!.textContent, en.bequest.beneficiaryNote);
+    const remainder = node.querySelector("[data-bequest-remainder]")!;
+    assert.ok(rows.compareDocumentPosition(remainder) & 4, "the remainder follows the rows");
+    assert.ok((remainder.textContent ?? "").includes(block.remainder.text) && (remainder.textContent ?? "").includes(block.remainder.amount.text));
+  } finally { await done(); }
+});
+
+test("a produced zero Obligatory bequest shows no group row and no beneficiary note", async () => {
+  const base = available("Hanbali wife and son with an estate");
+  const presented = JSON.parse(readFileSync(new URL("../../../../../contracts/fixtures/presented_result/country-bequest-zero.json", import.meta.url), "utf8"));
+  const preview: Available = { ...base, presented: parsePresentedForTest(presented) };
+  const { node, done } = await render(view({ kind: "available", preview, labels: { W: "Wafa", X: "Xavier", G: "Ghada", H: "Hamza" } }));
+  try {
+    assert.equal(node.querySelector("[data-bequest-group]"), null);
+    assert.equal(node.querySelectorAll("[data-bequest-beneficiary]").length, 0);
+  } finally { await done(); }
+});
+
+function parsePresentedForTest(value: unknown) {
+  return parsePresentedResult(structuredClone(value));
+}

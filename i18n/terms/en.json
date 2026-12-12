@@ -791,6 +791,135 @@
       "text": "Correction",
       "review": "pending",
       "placeholders": {}
+    },
+    "bequest.label": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Obligatory bequest"
+    },
+    "bequest.method.two_pass": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Two-pass method: the bequest is set aside first, then the rest of the estate is divided"
+    },
+    "bequest.method.two_phase": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Two-phase method: the succession of the parent who died first is worked out to size the bequest"
+    },
+    "bequest.step.eligibility": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "These descendants of a child who died before or at the same time as the deceased qualify for the obligatory bequest."
+    },
+    "bequest.step.excluded_heirs": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "These descendants already inherit, so they receive no bequest."
+    },
+    "bequest.step.hypothetical_share": {
+      "placeholders": {
+        "fraction": "code"
+      },
+      "review": "pending",
+      "text": "Had the parent been alive, they would have inherited {fraction} of the estate."
+    },
+    "bequest.step.hypothetical_share_factor": {
+      "placeholders": {
+        "fraction": "code",
+        "factor": "code"
+      },
+      "review": "pending",
+      "text": "Had the parent been alive, they would have inherited {fraction} of the estate. The two-phase method multiplies this by {factor}."
+    },
+    "bequest.step.cap_within": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code",
+        "after": "code"
+      },
+      "review": "pending",
+      "text": "The bequests total {before} of the estate, within the cap of {cap}. After the cap they total {after}."
+    },
+    "bequest.step.cap_reduced": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code",
+        "after": "code"
+      },
+      "review": "pending",
+      "text": "The bequests would total {before} of the estate, above the cap of {cap}. They are reduced to {after}."
+    },
+    "bequest.step.offset_root": {
+      "placeholders": {
+        "offset": "code"
+      },
+      "review": "pending",
+      "text": "A lifetime gift to the parent reduces this branch's bequest by {offset} of the estate."
+    },
+    "bequest.step.offset_person": {
+      "placeholders": {
+        "credit": "code",
+        "top_up": "code"
+      },
+      "review": "pending",
+      "text": "A gift or voluntary bequest already received is credited: {credit} of the estate. The bequest is topped up by {top_up} of the estate."
+    },
+    "bequest.step.offset_none": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "No gifts or voluntary bequests are recorded, so nothing is credited."
+    },
+    "bequest.step.split_male_double": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "The branch's amount of {amount} of the estate, after the cap and any gift to the parent, is divided so that each male receives twice a female's share."
+    },
+    "bequest.step.split_equal": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "The branch's amount of {amount} of the estate, after the cap and any gift to the parent, is divided equally."
+    },
+    "bequest.remainder": {
+      "placeholders": {
+        "fraction": "code"
+      },
+      "review": "pending",
+      "text": "The heirs share the remaining {fraction} of the estate. Each person's fraction shown is of the whole estate."
+    },
+    "bequest.beneficiary_note": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Receives a bequest, not an inheritance"
+    },
+    "bequest.beneficiaries": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Beneficiaries"
+    },
+    "bequest.steps_heading": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "How the obligatory bequest is calculated"
+    },
+    "bequest.steps_toggle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Steps of the obligatory bequest"
+    },
+    "bequest.source": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Source"
+    },
+    "bequest.step.eligibility_none": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "No descendant qualifies for an obligatory bequest."
     }
   }
 }

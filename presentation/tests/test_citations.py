@@ -9,7 +9,7 @@ import i18n
 import presentation as p
 from engine import calculate, contracts as c, parse_preset
 from engine.contracts import codes
-from engine.rule_set import RULE_SCHEMA
+from engine.rule_set import ALL_RULE_SCHEMA, RULE_SCHEMA
 from engine.tests.test_core import answer_all
 from presentation.citations import used_keys
 from presentation.money import PresentationError
@@ -188,8 +188,8 @@ class CountrySourcesTests(unittest.TestCase):
         result = calculate(family(['wife', 'son_of_daughter']), preset[0])
         self.assertEqual(result.status, 'refused')
 
-    def test_the_citation_vocabulary_is_the_rule_schema(self):
-        self.assertEqual(codes.CITATION_KEYS, tuple(RULE_SCHEMA))
+    def test_the_citation_vocabulary_is_every_rule_key(self):
+        self.assertEqual(codes.CITATION_KEYS, tuple(ALL_RULE_SCHEMA))
 
 
 class UsedKeysTests(unittest.TestCase):

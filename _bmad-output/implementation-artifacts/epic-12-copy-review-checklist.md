@@ -8,9 +8,9 @@ To review and edit the text, run `npm run i18n:review-ui` in `web/`. It opens a 
 
 ## Summary
 
-- Active entries: 167. Obsolete: 5. Not built yet: 6. Owner questions: 1.
-- Arabic: owner-reviewed 0, native-reviewed 0, awaiting scholar 41.
-- French: owner-reviewed 0, native-reviewed 0, awaiting scholar 41.
+- Active entries: 168. Obsolete: 5. Not built yet: 6. Owner questions: 1.
+- Arabic: owner-reviewed 0, native-reviewed 0, awaiting scholar 42.
+- French: owner-reviewed 0, native-reviewed 0, awaiting scholar 42.
 - The legal pages (`public:terms`, `public:privacy`) are reviewed section by section in `epic-12-legal-review-checklist.md`. The rows here record the page-level state.
 
 ## Rows by backlog reference
@@ -376,6 +376,12 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `messages:interview.countryFacts` | The Country fact questions (sect, pregnancy, killing, religion, death order) on Share preview and Full results | 26 strings; first: For {name}'s estate | 26 strings; first: لتركة {name} | 26 strings; first: Pour la succession de {name} | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+
+### deferred-work.md: Story 15.3 — Native and fiqh review of the Obligatory bequest label, method, step and remainder text
+
+| Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `catalog:bequest` | The Obligatory bequest group row, remainder line, table note and proof steps on the Share preview, Full results and the draft PDF | 21 strings; first: Beneficiaries | 21 strings; first: المستفيدون | 21 strings; first: Bénéficiaires | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: Story 8.10 — The new name msgids need native review
 

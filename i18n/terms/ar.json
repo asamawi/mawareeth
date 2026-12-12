@@ -791,6 +791,135 @@
       "text": "التصحيح",
       "review": "pending",
       "placeholders": {}
+    },
+    "bequest.label": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "الوصية الواجبة"
+    },
+    "bequest.method.two_pass": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "طريقة المرحلتين المتتاليتين: تُخرج الوصية أولًا ثم يُقسم باقي التركة"
+    },
+    "bequest.method.two_phase": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "طريقة الطورين: تُحسب تركة الأصل الذي توفي أولًا لتحديد مقدار الوصية"
+    },
+    "bequest.step.eligibility": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "يستحق هؤلاء الفروع الوصية الواجبة لأن والدهم توفي قبل المتوفى أو معه."
+    },
+    "bequest.step.excluded_heirs": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "هؤلاء الفروع يرثون أصلًا، فلا وصية لهم."
+    },
+    "bequest.step.hypothetical_share": {
+      "placeholders": {
+        "fraction": "code"
+      },
+      "review": "pending",
+      "text": "لو كان الأصل حيًا لورث {fraction} من التركة."
+    },
+    "bequest.step.hypothetical_share_factor": {
+      "placeholders": {
+        "fraction": "code",
+        "factor": "code"
+      },
+      "review": "pending",
+      "text": "لو كان الأصل حيًا لورث {fraction} من التركة. وتضرب طريقة الطورين هذا النصيب في {factor}."
+    },
+    "bequest.step.cap_within": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code",
+        "after": "code"
+      },
+      "review": "pending",
+      "text": "مجموع الوصايا {before} من التركة، وهو ضمن الحد الأعلى {cap}. وبعد الحد يبقى المجموع {after}."
+    },
+    "bequest.step.cap_reduced": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code",
+        "after": "code"
+      },
+      "review": "pending",
+      "text": "كان مجموع الوصايا سيبلغ {before} من التركة، وهو فوق الحد الأعلى {cap}. فيُخفَّض إلى {after}."
+    },
+    "bequest.step.offset_root": {
+      "placeholders": {
+        "offset": "code"
+      },
+      "review": "pending",
+      "text": "الهبة التي قُدمت للأصل في حياته تخصم من وصية هذا الفرع {offset} من التركة."
+    },
+    "bequest.step.offset_person": {
+      "placeholders": {
+        "credit": "code",
+        "top_up": "code"
+      },
+      "review": "pending",
+      "text": "تُحتسب الهبة أو الوصية الاختيارية التي تلقاها صاحبها: {credit} من التركة. ويُكمَّل نصيبه من الوصية بمقدار {top_up} من التركة."
+    },
+    "bequest.step.offset_none": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "لا توجد هبات أو وصايا اختيارية مسجلة، فلا يُحتسب شيء."
+    },
+    "bequest.step.split_male_double": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "يُقسم مقدار الفرع، وهو {amount} من التركة بعد الحد الأعلى وبعد أي هبة للأصل، بحيث يأخذ الذكر ضعف نصيب الأنثى."
+    },
+    "bequest.step.split_equal": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "يُقسم مقدار الفرع، وهو {amount} من التركة بعد الحد الأعلى وبعد أي هبة للأصل، بالتساوي."
+    },
+    "bequest.remainder": {
+      "placeholders": {
+        "fraction": "code"
+      },
+      "review": "pending",
+      "text": "يتقاسم الورثة الباقي من التركة وهو {fraction}. وكسر كل شخص المعروض هو من التركة كاملة."
+    },
+    "bequest.beneficiary_note": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "يتلقى وصية واجبة وليس ميراثًا"
+    },
+    "bequest.beneficiaries": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "المستفيدون"
+    },
+    "bequest.steps_heading": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "كيف تُحسب الوصية الواجبة"
+    },
+    "bequest.steps_toggle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "خطوات حساب الوصية الواجبة"
+    },
+    "bequest.source": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "المصدر"
+    },
+    "bequest.step.eligibility_none": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "لا يستحق أي فرع وصية واجبة."
     }
   }
 }

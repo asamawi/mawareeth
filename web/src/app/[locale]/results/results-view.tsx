@@ -5,6 +5,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 
 import { caseBasis, downloadDraftReport, fetchCase, fetchPreview, setAnswer, setBasis, setMadhab, setOffset, type Basis, type Case, type CountryFact, type CountryOffsets, type CountryUpdate, type DraftReportResult, type PreviewResult, type SunniId } from "@/api/case";
 import type { Messages } from "@/i18n/messages";
+import { bequestLabels } from "@/interview/bequest";
 import { breadcrumb, layersOf, rowLabels } from "@/interview/layers";
 import { previewForCase, previewReady } from "@/interview/preview";
 import { evidenceNotes, relationsOf, tableOf, tableView } from "@/interview/table";
@@ -32,6 +33,7 @@ import { CountryLawHost, CountryRecalculate, type BasisFailure } from "../interv
 import { SchoolChoice } from "../interview/school-choice";
 import { AuthGate } from "./auth-gate";
 import { nextSeq } from "./auth-gate-state";
+import { BeneficiaryNote, BequestGroup, BequestRemainder, BequestSteps } from "./bequest";
 import { InheritanceTable, ProofList } from "./inheritance-table";
 
 type Loaded =
@@ -386,12 +388,13 @@ export function Available({
   const interview = messages.interview;
   const [pdf, setPdf] = useState<{ text: string | null; seq: number } | undefined>(undefined);
   const reportPdf = useCallback((line: string | null) => setPdf({ text: line, seq: nextSeq() }), []);
-  const { entries, unallocated, rounding } = useMemo(() => resultEntries(preview), [preview]);
+  const { entries, unallocated, rounding, bequest } = useMemo(() => resultEntries(preview), [preview]);
   const layered = isLayeredPreview(preview);
   const labels = useMemo(
     () => rowLabels(kase, interview.relationships, interview.heirNumbered, interview.previewOf),
     [kase, interview.relationships, interview.heirNumbered, interview.previewOf],
   );
+  const bequestNames = useMemo(() => bequestLabels(kase, labels, interview.relationships), [kase, labels, interview.relationships]);
   const crumbs = useMemo(
     () => breadcrumb(kase, interview.relationships, interview.heirNumbered),
     [kase, interview.relationships, interview.heirNumbered],
@@ -438,6 +441,7 @@ export function Available({
           {text.sharesHeading}
         </h2>
         {layered && <p>{text.layeredNote}</p>}
+        {bequest && <BequestGroup bequest={bequest} labels={bequestNames} messages={interview} />}
         {table ? (
           <InheritanceTable
             text={text}
@@ -447,6 +451,7 @@ export function Available({
             relations={relations}
             segments={segments}
             proofs={proofs}
+            bequest={bequest ? { note: interview.bequest.beneficiaryNote, remainder: bequest.remainder.text, beneficiaries: new Set(bequest.beneficiaries) } : null}
           />
         ) : (
           <ul className="flex flex-col gap-3">
@@ -456,6 +461,7 @@ export function Available({
                 messages={messages}
                 entry={entry}
                 label={labels[entry.row.heirId] ?? entry.row.heirId}
+                bequestNote={bequest !== null && entry.row.bequest}
               />
             ))}
           </ul>
@@ -471,7 +477,10 @@ export function Available({
             {interview.previewRounding}: <bdi dir="auto">{rounding}</bdi>
           </p>
         )}
+        {bequest && <BequestRemainder bequest={bequest} />}
       </section>
+
+      {bequest && <BequestSteps bequest={bequest} labels={bequestNames} messages={interview} />}
 
       {single && (
         <section aria-labelledby="results-steps" className="flex flex-col gap-3">
@@ -527,10 +536,12 @@ function HeirCard({
   messages,
   entry,
   label,
+  bequestNote = false,
 }: {
   messages: Messages;
   entry: ResultEntry;
   label: string;
+  bequestNote?: boolean;
 }) {
   const text = messages.results;
   const [open, setOpen] = useState(false);
@@ -545,6 +556,7 @@ function HeirCard({
         {" "}
         <small className="font-normal"><RelationshipText relationship={row.relationship} /></small>
       </strong>
+      {bequestNote && hasShare && <BeneficiaryNote messages={messages.interview} />}
       {hasShare ? (
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
           <dt>{text.share}</dt>

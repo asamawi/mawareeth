@@ -1423,6 +1423,28 @@
       }
     },
     {
+      "key": "catalog:bequest",
+      "consumer": "The Obligatory bequest group row, remainder line, table note and proof steps on the Share preview, Full results and the draft PDF",
+      "backlog": [
+        "deferred-work.md: Story 15.3 — Native and fiqh review of the Obligatory bequest label, method, step and remainder text"
+      ],
+      "topics": [
+        "beta-law",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
       "key": "catalog:basis.beta",
       "consumer": "Beta badge in the draft PDF header of a Country result",
       "backlog": [

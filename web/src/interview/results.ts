@@ -57,11 +57,12 @@ export function resultEntries(preview: AvailablePreview): {
   entries: ResultEntry[];
   unallocated: PreviewRows["unallocated"];
   rounding: PreviewRows["rounding"];
+  bequest: PreviewRows["bequest"];
 } {
-  const { rows, unallocated, rounding } = previewRows(preview);
+  const { rows, unallocated, rounding, bequest } = previewRows(preview);
   const notes = evidenceNotes(preview);
   const single = preview.presented?.evidence.length === 1;
-  return { entries: rows.map((row) => ({ row, proof: single ? notes[row.heirId]?.[0]?.proof ?? null : null })), unallocated, rounding };
+  return { entries: rows.map((row) => ({ row, proof: single ? notes[row.heirId]?.[0]?.proof ?? null : null })), unallocated, rounding, bequest };
 }
 
 /** Identify successive deaths from the calculation basis, including fallback results. */

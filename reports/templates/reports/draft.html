@@ -13,6 +13,7 @@ th, td { border: 1px solid #94a3b8; padding: 1.5mm; overflow-wrap: anywhere; }
 thead { display: table-header-group; } tr { break-inside: avoid; }
 bdi { direction: ltr; } .proof { break-inside: avoid; }
 .beta { border: 1px solid #475569; padding: 0 1.5mm; }
+.bequest-group { break-inside: avoid; border: 1px solid #475569; padding: 2mm; margin: 2mm 0; } .bequest-group p { margin: 0 0 1mm; } .bequest-group small { display: block; }
 .combination { margin: 2mm 0; break-inside: avoid; } .combination dt, .combination dd { display: inline; margin: 0; } .combination dt { font-weight: bold; } .combination dd { margin-inline-end: 5mm; } .combination dt::after { content: ": "; }
 </style></head><body>
 <div class="disclaimer">{% translate "Draft / not certified" %}</div>
@@ -25,13 +26,15 @@ bdi { direction: ltr; } .proof { break-inside: avoid; }
 <h2>{% translate "Deceased and estate" %}</h2>
 <p><bdi>{{ deceased }}</bdi>{% if with_amount %} · {% translate "Estate" %}: <bdi dir="ltr">{{ estate }}</bdi>{% endif %}</p>
 <h2>{% translate "Heirs and shares" %}</h2>
+{% if bequest and bequest.show %}<div class="bequest-group" data-bequest-group><p><strong>{{ bequest.label }}</strong> · <bdi dir="{{ bequest.share.dir }}">{{ bequest.share.text }}</bdi>{% if bequest.amount %} · <bdi dir="{{ bequest.amount.dir }}">{{ bequest.amount.text }}</bdi>{% endif %}</p>{% for source in bequest.sources %}<small>{{ source.text }}</small>{% endfor %}<p>{{ bequest.terms.beneficiaries }}: {% for name in bequest.beneficiaries %}<bdi dir="auto">{{ name }}</bdi>{% if not forloop.last %}, {% endif %}{% endfor %}</p></div>{% endif %}
 <table><thead><tr><th>{% translate "Name" %}</th><th>{% translate "Relationship" %}</th><th>{% translate "Fraction" %}</th><th>{% translate "Percentage" %}</th><th>{% translate "Kirat" %}</th>{% if with_amount %}<th>{% translate "Amount" %}</th>{% endif %}</tr></thead><tbody>
-{% for row in shares %}<tr><td><bdi dir="auto">{{ row.name }}</bdi></td><td>{{ row.relationship }}</td>
+{% for row in shares %}<tr><td><bdi dir="auto">{{ row.name }}</bdi>{% if row.bequest %}<br><small>{{ bequest.terms.beneficiary_note }}</small>{% endif %}</td><td>{{ row.relationship }}</td>
 {% if row.blocked %}<td colspan="{% if with_amount %}4{% else %}3{% endif %}">{% translate "Blocked" %}</td>{% else %}<td><bdi dir="{{ row.fraction.dir }}">{{ row.fraction.text }}</bdi></td><td><bdi dir="{{ row.percent.dir }}">{{ row.percent.text }}</bdi></td><td><bdi dir="{{ row.kirat.dir }}">{{ row.kirat.text }}</bdi></td>{% if with_amount %}<td>{% if row.amount %}<bdi dir="{{ row.amount.dir }}">{{ row.amount.text }}</bdi>{% else %}—{% endif %}</td>{% endif %}{% endif %}</tr>{% endfor %}
 {% if unallocated %}<tr><td colspan="2">{% translate "Unallocated remainder" %}</td><td><bdi dir="{{ unallocated.dir }}">{{ unallocated.text }}</bdi></td><td></td><td></td>{% if with_amount %}<td>{% if unallocated.amount %}<bdi dir="{{ unallocated.amount.dir }}">{{ unallocated.amount.text }}</bdi>{% endif %}</td>{% endif %}</tr>{% endif %}
 {% if rounding %}<tr><td colspan="{% if with_amount %}5{% else %}4{% endif %}">{% translate "Rounding adjustment" %}</td><td><bdi dir="{{ rounding.dir }}">{{ rounding.text }}</bdi></td></tr>{% endif %}
 </tbody></table>
-{% if tables %}<h2>{% translate "Scholars' table" %}</h2>{% endif %}
+{% if bequest %}<p data-bequest-remainder>{{ bequest.remainder.text }}{% if bequest.remainder.amount %} (<bdi dir="{{ bequest.remainder.amount.dir }}">{{ bequest.remainder.amount.text }}</bdi>){% endif %}</p>{% endif %}
+{% if tables %}<h2>{% translate "Scholars' table" %}</h2>{% if bequest %}<p data-bequest-table-note>{{ bequest.remainder.text }}</p>{% endif %}{% endif %}
 {% for table in tables %}
 {% if table.order %}<h3>{% translate "Death" %} <bdi dir="ltr">{{ table.order }}</bdi> <bdi dir="auto">{{ table.deceased }}</bdi></h3>{% endif %}
 <table><thead><tr><th>{% translate "Name" %}</th><th>{% translate "Fraction" %}</th>{% for column in table.columns %}<th>{{ column.label }}<br><bdi dir="{{ column.total.dir }}">{{ column.total.text }}</bdi></th>{% endfor %}</tr></thead><tbody>
@@ -50,6 +53,7 @@ bdi { direction: ltr; } .proof { break-inside: avoid; }
 <table><thead><tr><th>{% translate "Name" %}</th><th>{% translate "Combined parts" %} / <bdi dir="{{ table.jamia.dir }}">{{ table.jamia.text }}</bdi></th></tr></thead><tbody>{% for part in table.parts %}<tr><td><bdi dir="auto">{{ part.name }}</bdi></td><td><bdi dir="{{ part.value.dir }}">{{ part.value.text }}</bdi></td></tr>{% endfor %}{% if table.unallocated.value %}<tr><td>{% translate "Unallocated remainder" %}</td><td><bdi dir="{{ table.unallocated.dir }}">{{ table.unallocated.text }}</bdi></td></tr>{% endif %}</tbody></table>{% endif %}
 {% endfor %}
 <h2>{% translate "Proof summary" %}</h2>
+{% if bequest %}<div class="proof" data-bequest-steps><h3>{{ bequest.terms.steps_heading }}</h3><p>{{ bequest.method }}</p><ol>{% for step in bequest.steps %}<li>{{ step.text }}{% if step.names %} {% for name in step.names %}<bdi dir="auto">{{ name }}</bdi>{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}{% for source in step.sources %}<br><small>{{ bequest.terms.source }}: {{ source.text }}</small>{% endfor %}</li>{% endfor %}</ol></div>{% endif %}
 {% for layer in evidence %}{% if layer.order %}<h3>{% translate "Death" %} <bdi dir="ltr">{{ layer.order }}</bdi> <bdi dir="auto">{{ layer.deceased }}</bdi></h3>{% endif %}
 {% for heir in layer.heirs %}<div class="proof"><h4><bdi dir="auto">{{ heir.name }}</bdi></h4><ul>
 {% for kind, label in heir.labels.items %}{% if label %}<li>{{ label }}</li>{% endif %}{% endfor %}

@@ -358,7 +358,7 @@ class SharedGroupTests(unittest.TestCase):
 
     def test_version_four_is_unsupported(self):
         data = c.dump_presented_result(run(family(['wife', 'son']), self.HANBALI))
-        self.assertEqual(data['version'], 6)
+        self.assertEqual(data['version'], 7)
         data['version'] = 4
         with self.assertRaises(c.ContractError) as raised:
             c.parse_presented_result(data)
