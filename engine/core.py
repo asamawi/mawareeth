@@ -26,6 +26,7 @@ KINDS = {
     'fixed': 'fixed', 'mushtaraka': 'fixed', 'akdariyya': 'fixed',
     'residuary': 'residue', 'fixed_and_residuary': 'residue', 'grandfather_best_option': 'residue',
     'distant_kin': 'residue', 'distant_kin_ranked': 'residue', 'grandfather_by_siblings_present': 'residue',
+    'grandfather_malikiyya': 'residue',
     'blocked': 'blocked',
     'obligatory_bequest': 'bequest',
 }

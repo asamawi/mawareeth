@@ -266,7 +266,10 @@ class TwoPhaseTests(unittest.TestCase):
     def test_the_cap_applies_after_phase_two(self):
         passes = shares(run(self.family(), rules()))['G']
         phase = shares(run(self.family(), rules(bequest_method='two_phase')))['G']
-        self.assertEqual((passes, phase), (F(1, 3), F(1, 3)))  # 7/16 and 49/128 both exceed the cap
+        # Two-pass: S's hypothetical 7/16 exceeds the cap, so 1/3. Two-phase: S's own estate holds the deceased's wife
+        # as his mother (1/6), his wife SW (1/8) and the child G, with the brother X blocked by G, so G takes
+        # 1 - 1/6 - 1/8 = 17/24 and the bequest is 7/16 * 17/24 = 119/384, under the cap 1/3 = 128/384.
+        self.assertEqual((passes, phase), (F(1, 3), F(119, 384)))
 
     def test_a_spouse_of_the_wrong_sex_is_refused(self):
         document = self.family()
@@ -282,7 +285,7 @@ class TwoPhaseTests(unittest.TestCase):
 
     def test_two_phase_factor_in_evidence(self):
         proof = evidence(self.family(), rules(bequest_method='two_phase'))
-        self.assertEqual(proof['branches'][0]['factor'], {'numerator': 7, 'denominator': 8})
+        self.assertEqual(proof['branches'][0]['factor'], {'numerator': 17, 'denominator': 24})  # 1 - 1/6 - 1/8
 
     def test_spouse_relationship_relaxation_in_family(self):
         family = c.parse_family(self.family())

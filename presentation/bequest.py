@@ -74,7 +74,7 @@ def build(fmt, evidence, result, rows, money, rounding_minor, citations, rules):
         text = term('bequest.step.cap_within')
     steps.append(step('cap', text.format(cap=fmt.fraction(cap), before=fmt.fraction(before),
                                          after=fmt.fraction(after))))
-    if rules['bequest_offsets'] == 'credit_and_top_up':
+    if rules['bequest_offsets'] in ('credit_and_top_up', 'credit_and_top_up_with_approval'):
         recorded = False
         for branch in branches:
             offset = _value(branch['offset'])

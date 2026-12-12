@@ -211,6 +211,8 @@ class UsedKeysTests(unittest.TestCase):
             (a(blocked_by='nearer_distant_kin', rule='blocked'), 'x', ['distant_kin']),
             (a(rule='distant_kin_ranked'), 'x', ['distant_kin']),
             (a(rule='grandfather_by_siblings_present'), 'x', ['grandfather_with_siblings']),
+            (a(rule='grandfather_malikiyya'), 'x', ['malikiyya_disputed']),
+            (a(blocked_by='not_an_heir', rule='blocked'), 'x', ['distant_kin']),
             (a(rule='residuary', condition='with_grandfather'), 'x', ['grandfather_with_siblings']),
             (a('mushtaraka', 'akdariyya'), 'x', ['mushtaraka', 'akdariyya']),
             (a(), 'x', []),

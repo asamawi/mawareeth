@@ -27,7 +27,7 @@ MUSHTARAKA = 'mushtaraka'
 AKDARIYYA = 'akdariyya'
 DISTANT_KIN = 'distant_kin'
 RULES = (FIXED, FIXED_AND_RESIDUARY, RESIDUARY, BLOCKED, GRANDFATHER_BEST_OPTION, MUSHTARAKA, AKDARIYYA, DISTANT_KIN, 'obligatory_bequest',
-         'grandfather_by_siblings_present', 'distant_kin_ranked')
+         'grandfather_by_siblings_present', 'distant_kin_ranked', 'grandfather_malikiyya')
 # The rules that carry a prescribed fraction.
 FRACTION_RULES = (FIXED, FIXED_AND_RESIDUARY)
 # The rules a verse can stand behind: the heir's own entitlement, not a pooled or blocked one.
@@ -45,7 +45,7 @@ CONDITIONS = (
 BLOCKED_BY = (
     'male_descendant', 'descendant', 'father', 'grandfather', 'mother', 'son', 'daughters', 'brother',
     'sisters', 'paternal_brother', 'paternal_sister', 'son_of_brother', 'son_of_paternal_brother',
-    'uncle', 'paternal_uncle', 'son_of_uncle', 'son_of_son', 'heirs', 'nearer_distant_kin',
+    'uncle', 'paternal_uncle', 'son_of_uncle', 'son_of_son', 'heirs', 'nearer_distant_kin', 'not_an_heir',
 )
 
 OPTIONS = ('muqasama', 'third_of_remainder', 'sixth_of_estate', 'residue_after_shares')

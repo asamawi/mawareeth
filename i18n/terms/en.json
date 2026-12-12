@@ -93,6 +93,11 @@
       "review": "pending",
       "text": "Egyptian Law 1/2000 (personal status procedure)"
     },
+    "statute.ma_family_code_70_03": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Moroccan Family Code (Law 70-03, 2004)"
+    },
     "proof.blocked_by.brother": {
       "placeholders": {},
       "review": "pending",
@@ -187,6 +192,11 @@
       "placeholders": {},
       "review": "pending",
       "text": "Blocked by a nearer distant relative of the same class"
+    },
+    "proof.blocked_by.not_an_heir": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Not an heir under this law: distant relatives do not inherit"
     },
     "proof.condition.descendant": {
       "placeholders": {},
@@ -411,6 +421,11 @@
       "placeholders": {},
       "review": "pending",
       "text": "The grandfather shares with the residuary siblings as one more brother, or takes what is left after the sisters' fixed shares. If that gives him nothing or less than a sixth, he takes a sixth as a fixed share, reduced with the others when the shares exceed the estate"
+    },
+    "proof.rule.grandfather_malikiyya": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "The husband and the mother or grandmother take their shares and the grandfather takes the residue. He blocks every brother and sister"
     },
     "proof.rule.distant_kin_ranked": {
       "placeholders": {},

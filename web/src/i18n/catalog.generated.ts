@@ -95,6 +95,7 @@ export type TermKey =
   | "proof.blocked_by.male_descendant"
   | "proof.blocked_by.mother"
   | "proof.blocked_by.nearer_distant_kin"
+  | "proof.blocked_by.not_an_heir"
   | "proof.blocked_by.paternal_brother"
   | "proof.blocked_by.paternal_sister"
   | "proof.blocked_by.paternal_uncle"
@@ -147,6 +148,7 @@ export type TermKey =
   | "proof.rule.fixed_and_residuary"
   | "proof.rule.grandfather_best_option"
   | "proof.rule.grandfather_by_siblings_present"
+  | "proof.rule.grandfather_malikiyya"
   | "proof.rule.mushtaraka"
   | "proof.rule.obligatory_bequest"
   | "proof.rule.residuary"
@@ -226,6 +228,7 @@ export type TermKey =
   | "statute.eg_law_1_2000"
   | "statute.eg_wills_71_1946"
   | "statute.lb_sharia_courts_1962"
+  | "statute.ma_family_code_70_03"
   | "statute.sa_psl_m73"
   | "table.column.awl"
   | "table.column.base"
@@ -282,6 +285,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.blocked_by.male_descendant": "محجوب بفرع وارث ذكر",
     "proof.blocked_by.mother": "محجوب بالأم",
     "proof.blocked_by.nearer_distant_kin": "محجوب بقريب أقرب منه من ذوي الأرحام في الصنف نفسه",
+    "proof.blocked_by.not_an_heir": "ليس وارثاً في هذا القانون: لا يرث ذوو الأرحام",
     "proof.blocked_by.paternal_brother": "محجوب بالأخ لأب",
     "proof.blocked_by.paternal_sister": "محجوب بالأخت لأب",
     "proof.blocked_by.paternal_uncle": "محجوب بالعم لأب",
@@ -334,6 +338,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.rule.fixed_and_residuary": "فرض مقدّر مع الباقي بالتعصيب",
     "proof.rule.grandfather_best_option": "الجدّ يأخذ الأفضل له من أحواله مع الإخوة",
     "proof.rule.grandfather_by_siblings_present": "الجدّ يقاسم الإخوة العصبة كأخ منهم، أو يأخذ ما بقي بعد فروض الأخوات. فإن لم يبق له شيء أو بقي له أقل من السدس أخذ السدس فرضًا، ويُنقص مع الباقين إذا زادت الفروض عن التركة",
+    "proof.rule.grandfather_malikiyya": "يأخذ الزوج والأم أو الجدة فرضهما، ويأخذ الجد الباقي، ويحجب جميع الإخوة والأخوات",
     "proof.rule.mushtaraka": "يشارك الإخوة لأمّ في الثلث بالتساوي",
     "proof.rule.obligatory_bequest": "وصية واجبة لأبناء ولد توفي قبل المتوفى",
     "proof.rule.residuary": "عاصب يأخذ ما بقي",
@@ -413,6 +418,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "statute.eg_law_1_2000": "القانون المصري رقم 1 لسنة 2000 (إجراءات التقاضي في مسائل الأحوال الشخصية)",
     "statute.eg_wills_71_1946": "قانون الوصية المصري رقم 71 لسنة 1946",
     "statute.lb_sharia_courts_1962": "قانون تنظيم القضاء الشرعي السني والجعفري (1962، المعدّل بالقانون 177/2011)",
+    "statute.ma_family_code_70_03": "مدونة الأسرة المغربية (القانون رقم 70.03، 2004)",
     "statute.sa_psl_m73": "نظام الأحوال الشخصية السعودي (المرسوم الملكي م/73)",
     "table.column.awl": "العول",
     "table.column.base": "السهام",
@@ -468,6 +474,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.blocked_by.male_descendant": "Blocked by a male descendant",
     "proof.blocked_by.mother": "Blocked by the mother",
     "proof.blocked_by.nearer_distant_kin": "Blocked by a nearer distant relative of the same class",
+    "proof.blocked_by.not_an_heir": "Not an heir under this law: distant relatives do not inherit",
     "proof.blocked_by.paternal_brother": "Blocked by a paternal brother",
     "proof.blocked_by.paternal_sister": "Blocked by a paternal sister",
     "proof.blocked_by.paternal_uncle": "Blocked by a paternal uncle",
@@ -520,6 +527,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.rule.fixed_and_residuary": "Fixed share plus the remainder",
     "proof.rule.grandfather_best_option": "The grandfather takes the best of his options with the siblings",
     "proof.rule.grandfather_by_siblings_present": "The grandfather shares with the residuary siblings as one more brother, or takes what is left after the sisters' fixed shares. If that gives him nothing or less than a sixth, he takes a sixth as a fixed share, reduced with the others when the shares exceed the estate",
+    "proof.rule.grandfather_malikiyya": "The husband and the mother or grandmother take their shares and the grandfather takes the residue. He blocks every brother and sister",
     "proof.rule.mushtaraka": "Shares the maternal siblings' third equally",
     "proof.rule.obligatory_bequest": "Obligatory bequest for the descendants of a child who died before the deceased",
     "proof.rule.residuary": "Residuary heir, who takes what is left",
@@ -599,6 +607,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "statute.eg_law_1_2000": "Egyptian Law 1/2000 (personal status procedure)",
     "statute.eg_wills_71_1946": "Egyptian Wills Law 71/1946",
     "statute.lb_sharia_courts_1962": "Lebanese Law on the Organisation of Sunni and Ja'fari Sharia Courts (1962, as amended by Law 177/2011)",
+    "statute.ma_family_code_70_03": "Moroccan Family Code (Law 70-03, 2004)",
     "statute.sa_psl_m73": "Saudi Personal Status Law (Royal Decree M/73)",
     "table.column.awl": "Excess",
     "table.column.base": "Shares",
@@ -654,6 +663,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.blocked_by.male_descendant": "Exclu par un descendant masculin",
     "proof.blocked_by.mother": "Exclu par la mère",
     "proof.blocked_by.nearer_distant_kin": "Exclu par un parent éloigné plus proche de la même classe",
+    "proof.blocked_by.not_an_heir": "N'est pas héritier selon cette loi : les parents éloignés n'héritent pas",
     "proof.blocked_by.paternal_brother": "Exclu par un frère consanguin",
     "proof.blocked_by.paternal_sister": "Exclu par une sœur consanguine",
     "proof.blocked_by.paternal_uncle": "Exclu par un oncle paternel consanguin",
@@ -706,6 +716,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.rule.fixed_and_residuary": "Part fixe plus le reste",
     "proof.rule.grandfather_best_option": "Le grand-père prend la meilleure de ses options avec les frères et sœurs",
     "proof.rule.grandfather_by_siblings_present": "Le grand-père partage avec les frères et sœurs résiduaires comme un frère de plus, ou prend ce qui reste après les parts fixes des sœurs. Si cela ne lui donne rien ou moins d'un sixième, il prend un sixième comme part fixe, réduite avec les autres lorsque les parts dépassent la succession",
+    "proof.rule.grandfather_malikiyya": "Le mari et la mère ou l'aïeule prennent leurs parts et le grand-père prend le reste. Il exclut tous les frères et sœurs",
     "proof.rule.mushtaraka": "Partage à parts égales le tiers des utérins",
     "proof.rule.obligatory_bequest": "Legs obligatoire aux descendants d'un enfant décédé avant le défunt",
     "proof.rule.residuary": "Héritier résiduaire, qui reçoit ce qui reste",
@@ -785,6 +796,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "statute.eg_law_1_2000": "Loi égyptienne n° 1/2000 (procédure en matière de statut personnel)",
     "statute.eg_wills_71_1946": "Loi égyptienne sur les testaments n° 71/1946",
     "statute.lb_sharia_courts_1962": "Loi libanaise portant organisation de la justice charaïque sunnite et jaafarite (1962, modifiée par la loi 177/2011)",
+    "statute.ma_family_code_70_03": "Loi marocaine n° 70-03 portant Code de la famille (2004)",
     "statute.sa_psl_m73": "Loi saoudienne sur le statut personnel (décret royal M/73)",
     "table.column.awl": "Excès",
     "table.column.base": "Parts",
@@ -842,6 +854,7 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "proof.blocked_by.male_descendant": {},
   "proof.blocked_by.mother": {},
   "proof.blocked_by.nearer_distant_kin": {},
+  "proof.blocked_by.not_an_heir": {},
   "proof.blocked_by.paternal_brother": {},
   "proof.blocked_by.paternal_sister": {},
   "proof.blocked_by.paternal_uncle": {},
@@ -894,6 +907,7 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "proof.rule.fixed_and_residuary": {},
   "proof.rule.grandfather_best_option": {},
   "proof.rule.grandfather_by_siblings_present": {},
+  "proof.rule.grandfather_malikiyya": {},
   "proof.rule.mushtaraka": {},
   "proof.rule.obligatory_bequest": {},
   "proof.rule.residuary": {},
@@ -973,6 +987,7 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "statute.eg_law_1_2000": {},
   "statute.eg_wills_71_1946": {},
   "statute.lb_sharia_courts_1962": {},
+  "statute.ma_family_code_70_03": {},
   "statute.sa_psl_m73": {},
   "table.column.awl": {},
   "table.column.base": {},

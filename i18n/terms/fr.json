@@ -93,6 +93,11 @@
       "review": "pending",
       "text": "Loi égyptienne n° 1/2000 (procédure en matière de statut personnel)"
     },
+    "statute.ma_family_code_70_03": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Loi marocaine n° 70-03 portant Code de la famille (2004)"
+    },
     "proof.blocked_by.brother": {
       "placeholders": {},
       "review": "pending",
@@ -187,6 +192,11 @@
       "placeholders": {},
       "review": "pending",
       "text": "Exclu par un parent éloigné plus proche de la même classe"
+    },
+    "proof.blocked_by.not_an_heir": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "N'est pas héritier selon cette loi : les parents éloignés n'héritent pas"
     },
     "proof.condition.descendant": {
       "placeholders": {},
@@ -411,6 +421,11 @@
       "placeholders": {},
       "review": "pending",
       "text": "Le grand-père partage avec les frères et sœurs résiduaires comme un frère de plus, ou prend ce qui reste après les parts fixes des sœurs. Si cela ne lui donne rien ou moins d'un sixième, il prend un sixième comme part fixe, réduite avec les autres lorsque les parts dépassent la succession"
+    },
+    "proof.rule.grandfather_malikiyya": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Le mari et la mère ou l'aïeule prennent leurs parts et le grand-père prend le reste. Il exclut tous les frères et sœurs"
     },
     "proof.rule.distant_kin_ranked": {
       "placeholders": {},

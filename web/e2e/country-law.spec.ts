@@ -460,3 +460,77 @@ test.describe("The Egypt preset on Full results in ar", () => {
     expect(await serious(page)).toEqual([]);
   });
 });
+
+// Story 15.5: the Morocco preset's French commentary example 2 (49/960), from the presented fixture the real producer wrote.
+const maBlock = JSON.parse(readFileSync(join(process.cwd(), "..", "contracts", "fixtures", "presented_result", "country-bequest-ma-fr.json"), "utf8")) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+const MA_PIN = { kind: "country", preset_id: "ma", preset_version: "2004-02-05" };
+const MA_NAMES: Record<string, string> = { W: "Amina", S1: "Karim", S2: "Youssef", S3: "Hamza", S4: "Omar", T: "Salma", N1: "Rachid", N2: "Adil", M: "Nadia" };
+const maCase = {
+  ...agree.case,
+  deceased: { gender: "male", estate: "345600" },
+  heirs: [["W", "wife", "female"], ["S1", "son", "male"], ["S2", "son", "male"], ["S3", "son", "male"], ["S4", "son", "male"], ["T", "daughter", "female"],
+    ["N1", "son_of_daughter", "male"], ["N2", "son_of_daughter", "male"], ["M", "daughter_of_daughter", "female"]]
+    .map(([id, relationship, gender]) => ({ id, relationship, gender, name: MA_NAMES[id] })),
+};
+
+function maResponse() {
+  const body = agreeResponse as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  const heirs = (maCase.heirs as { id: string; relationship: string }[]).map(({ id, relationship }) => ({ id, relationship }));
+  return {
+    status: "available", madhab: null,
+    basis: { ...body.basis, madhab: null, heirs, estate: "345600", country: { preset_id: "ma", preset_version: "2004-02-05" } },
+    presented: maBlock,
+  };
+}
+
+test.describe("The Morocco preset on Full results in fr", () => {
+  const text = messages.fr.interview;
+
+  test("commentary example 2 shows the art. 369/370 group row, beneficiaries, remainder, steps, Beta and the pinned version", async ({ page, api }) => {
+    const block = maBlock.bequest;
+    api.set({
+      session: sessionAuthenticated,
+      getCase: json(200, { case: fullCase(maCase, { basis: MA_PIN }) }),
+      getPreview: json(200, maResponse()),
+      getPresets: json(200, { choices: [{ preset_id: "ma", preset_version: "2004-02-05", name: "Maroc", version_label: "5 février 2004", beta: true }] }),
+      getNameSuggestion: json(200, { name: "Estate" }),
+      getInvites: json(200, { invites: [] }),
+    });
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto("/fr/results/");
+    await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+    // the pinned version and the Beta notice
+    await expect(page.getByText(maBlock.school_line.text)).toBeVisible();
+    await expect(page.locator("[data-notice=country_beta]")).toBeVisible();
+    // the separate cited group row: the label, the fraction 49/960, the amount, the articles and the beneficiaries
+    const group = page.locator("[data-bequest-group]");
+    await expect(group).toBeVisible();
+    await expect(group).toContainText(block.label);
+    await expect(group).toContainText(block.share.text);
+    await expect(group).toContainText(block.amount.text);
+    expect(block.share.fraction).toEqual({ numerator: 49, denominator: 960 });
+    const sources = block.sources.map((source: { text: string }) => source.text) as string[];
+    expect(sources.some((source) => source.endsWith("art. 369"))).toBe(true);
+    expect(sources.some((source) => source.endsWith("art. 370"))).toBe(true);
+    for (const source of sources) await expect(group).toContainText(source);
+    for (const id of ["N1", "N2", "M"]) await expect(group.locator("bdi", { hasText: MA_NAMES[id] })).toBeVisible();
+    // the beneficiary note, the remainder line and the table note
+    await expect(page.locator("tbody [data-bequest-beneficiary]")).toHaveCount(3);
+    await expect(page.locator("tbody [data-bequest-beneficiary]").first()).toHaveText(text.bequest.beneficiaryNote);
+    await expect(page.locator("[data-bequest-remainder]")).toContainText(block.remainder.text);
+    await expect(page.locator("[data-bequest-remainder]")).toContainText(block.remainder.amount.text);
+    await expect(page.locator("[data-bequest-table-note]")).toHaveText(block.remainder.text);
+    // the proof steps open by keyboard, in order, each cited
+    const toggle = page.getByRole("button", { name: text.bequest.stepsToggle, exact: true });
+    await toggle.focus();
+    await page.keyboard.press("Enter");
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    const steps = page.locator("[data-bequest-step]");
+    await expect(steps).toHaveCount(block.steps.length);
+    expect(await steps.evaluateAll((items) => items.map((item) => item.getAttribute("data-bequest-step")))).toEqual(block.steps.map((step: { key: string }) => step.key));
+    for (let index = 0; index < block.steps.length; index += 1) await expect(steps.nth(index)).toContainText(block.steps[index].sources[0].text);
+    // no horizontal scroll at 320px
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    expect(await serious(page)).toEqual([]);
+  });
+});

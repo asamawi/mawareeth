@@ -20,6 +20,13 @@ ZERO = Fraction(0)
 ONE = Fraction(1)
 # The distant-kin methods the engine can apply; any other value refuses the estate.
 DISTANT_METHODS = ('tanzil_equal', 'ranked_classes')
+# The grandfather positions that share with siblings (arts. 354-361 add the codified cases of arts. 362-363).
+SHARING = ('shares', 'shares_with_malikiyya')
+MOTHERS = frozenset({'mother', 'paternal_grandmother', 'maternal_grandmother'})
+CODIFIED_MALIKIYYA = frozenset({
+    'husband', 'mother', 'paternal_grandmother', 'maternal_grandmother', 'grandfather', 'brother', 'sister',
+    'paternal_brother', 'paternal_sister', 'maternal_brother', 'maternal_sister',
+})
 
 MALE = frozenset({
     'father', 'grandfather', 'husband', 'son', 'son_of_son', 'brother', 'paternal_brother', 'maternal_brother',
@@ -179,7 +186,20 @@ class Case:
                 and self.has('brother', 'sister', 'paternal_brother', 'paternal_sister'))
 
     def gf_shares_with_siblings(self):
-        return self.rules['grandfather_with_siblings'] == 'shares' and self.gf_meets_siblings()
+        return self.rules['grandfather_with_siblings'] in SHARING and self.gf_meets_siblings()
+
+    def malikiyya_codified(self):
+        """The family of arts. 362-363: exactly a husband, a mother or a grandmother, the grandfather, two or
+        more maternal siblings and a full or paternal brother (their sisters may be there), with no descendant and
+        no father. The husband and the mother or grandmother take their shares and the grandfather the residue."""
+        if self.rules['grandfather_with_siblings'] != 'shares_with_malikiyya':
+            return False
+        rels = {h.rel for h in self.heirs}
+        if self.rules['distant_kin'] == 'excluded':
+            rels -= set(DISTANT_KIN)  # never heirs, so they do not change the family
+        return (rels <= CODIFIED_MALIKIYYA and self.count('husband') == 1 and self.count('grandfather') == 1
+                and bool(rels & MOTHERS) and self.count('maternal_brother', 'maternal_sister') >= 2
+                and bool(rels & {'brother', 'paternal_brother'}))
 
     def gf_by_siblings_present(self):
         return self.siblings_read_first() and self.gf_meets_siblings()
@@ -305,7 +325,7 @@ class Case:
             self.block(h, 'male_descendant')
         elif self.has('father'):
             self.block(h, 'father')
-        elif self.has('grandfather') and self.grandfather_blocks_siblings():
+        elif self.has('grandfather') and (self.grandfather_blocks_siblings() or self.malikiyya_codified()):
             self.block(h, 'grandfather')
         elif self.has('grandfather') and not self.siblings_read_first():
             h.asaba = True
@@ -319,7 +339,7 @@ class Case:
             self.block(h, 'male_descendant')
         elif self.has('father'):
             self.block(h, 'father')
-        elif self.has('grandfather') and self.grandfather_blocks_siblings():
+        elif self.has('grandfather') and (self.grandfather_blocks_siblings() or self.malikiyya_codified()):
             self.block(h, 'grandfather')
         elif self.has('grandfather') and not self.siblings_read_first():
             h.asaba = True
@@ -434,7 +454,11 @@ class Case:
     # -- distant kin (dhawu al-arham) --------------------------------------------------------------
     def distant_relative(self, h):
         """Block a distant relative while any ordinary heir other than a spouse is unblocked, and under
-        the equal-treatment rule while a nearer relative of the same class is present."""
+        the equal-treatment rule while a nearer relative of the same class is present. Where the rules do
+        not let distant kin inherit at all, they are blocked as not heirs."""
+        if self.rules['distant_kin'] == 'excluded':
+            self.block(h, 'not_an_heir')
+            return
         if any(not o.blocked and o.rel not in SPOUSES and o.rel not in DISTANT_KIN for o in self.heirs):
             self.block(h, 'heirs')
             return
@@ -521,7 +545,7 @@ class Case:
             self.block(h, 'male_descendant')
         elif self.has('father'):
             self.block(h, 'father')
-        elif self.has('grandfather') and self.grandfather_blocks_siblings():
+        elif self.has('grandfather') and (self.grandfather_blocks_siblings() or self.malikiyya_codified()):
             self.block(h, 'grandfather')
         elif self.has('grandfather') and not self.siblings_read_first():
             h.asaba = True
@@ -554,7 +578,7 @@ class Case:
             self.block(h, 'male_descendant')
         elif self.has('father'):
             self.block(h, 'father')
-        elif self.has('grandfather') and self.grandfather_blocks_siblings():
+        elif self.has('grandfather') and (self.grandfather_blocks_siblings() or self.malikiyya_codified()):
             self.block(h, 'grandfather')
         elif self.has('grandfather') and not self.siblings_read_first():
             h.asaba = True
@@ -694,6 +718,14 @@ class Case:
         residual = zero
         if by_present:
             self._grandfather_by_siblings_present(live, groups, fixed_total, bases)
+        elif gf_mode and self.malikiyya_codified():
+            # arts. 362-363: the husband and the mother or grandmother keep their shares, the grandfather takes
+            # the residue, and every sibling is blocked by him
+            grandfather = next(h for h in live if h.rel == 'grandfather')
+            group = Group('grandfather', max(zero, one - fixed_total), kind='grandfather')
+            group.add(grandfather)
+            groups.append(group)
+            bases[grandfather.id] = (proof.GRANDFATHER_MALIKIYYA, 'with_siblings', None)
         elif gf_mode:
             grandfather = next(h for h in live if h.rel == 'grandfather')
             left = max(zero, one - fixed_total)
@@ -768,7 +800,9 @@ class Case:
                     extra_remainder = residual
                 elif residual > 0:
                     radd_groups = [g for g in groups if not g.is_spouse()]
-                    if not radd_groups and self.rules['spouse_radd'] == 'last':
+                    if self.rules['spouse_radd'] == 'included':
+                        radd_groups = [g for g in groups if g.amount > 0]
+                    elif not radd_groups and self.rules['spouse_radd'] == 'last':
                         radd_groups = [g for g in groups if g.is_spouse() and g.amount > 0]
 
         total = sum((g.amount for g in groups), zero)

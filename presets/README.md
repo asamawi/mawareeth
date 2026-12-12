@@ -32,7 +32,7 @@ bequest, and every built-in School has none). Each is cited and owner-checked li
 - `bequest_excluded_if_heir`: `true` or `false`.
 - `bequest_cap`: `one_third`.
 - `bequest_split`: `male_double` or `equal`.
-- `bequest_offsets`: `none` or `credit_and_top_up`.
+- `bequest_offsets`: `none`, `credit_and_top_up`, or `credit_and_top_up_with_approval` (the same, and a voluntary bequest above the beneficiary's part is refused: the heirs' approval is not modelled).
 - `bequest_competing`: `refused`, `obligatory_first` or `proportional`.
 
 ## Immutability
@@ -54,6 +54,17 @@ and `distant_kin = "ranked_classes"`, and the Obligatory bequest rules (arts. 76
 `presets/eg/1946-08-01.checklist.toml`, lists every open blocker and has `registered = false`. Every `checked_on` is the
 research date, not an owner check. The version stays off in production until the owner's checks pass and every blocker is
 closed. Re-check art. 76 by 2027-01.
+
+## Morocco
+
+`presets/ma/2004-02-05.toml` is the Morocco version (Family Code, Law 70-03, BO 5184). The version date is an agent
+choice that an open blocker confirms. Maliki is the default School for gaps (art. 400). It uses four generic rule
+values: `grandfather_with_siblings = "shares_with_malikiyya"` (arts. 354-361 plus the codified cases of arts. 362-363),
+`spouse_radd = "included"`, `distant_kin = "excluded"` and `bequest_offsets = "credit_and_top_up_with_approval"`, and the
+two-phase Obligatory bequest (arts. 369-372). The two-phase method, the spouse in radd and the daughter's line at one
+generation rest on the commentary, not on article text. Its checklist, `presets/ma/2004-02-05.checklist.toml`, lists
+every open blocker and has `registered = false`. Every `checked_on` is a research date, not an owner check. The version
+stays off in production until the owner's checks pass and every blocker is closed. Recheck the Moudawana reform by 2027-01.
 
 ## Lebanon (Sunni)
 

@@ -17,6 +17,7 @@ AKDARIYYA = 'akdariyya'
 DISTANT_KIN = 'distant_kin'
 GRANDFATHER_BY_SIBLINGS_PRESENT = 'grandfather_by_siblings_present'
 DISTANT_KIN_RANKED = 'distant_kin_ranked'
+GRANDFATHER_MALIKIYYA = 'grandfather_malikiyya'
 # The rules that carry a prescribed fraction.
 FRACTION_RULES = (FIXED, FIXED_AND_RESIDUARY)
 # The rules a verse can stand behind: the heir's own entitlement, not a pooled or blocked one.

@@ -14,14 +14,14 @@ from .contracts.preset import parse_preset as parse_preset_contract
 
 # rule key -> the values it accepts: a tuple of codes, or `bool`.
 RULE_SCHEMA = {
-    'grandfather_with_siblings': ('blocks', 'shares', 'by_siblings_present'),
+    'grandfather_with_siblings': ('blocks', 'shares', 'by_siblings_present', 'shares_with_malikiyya'),
     'mushtaraka': bool,
     'father_blocks_his_mother': bool,
     'malikiyya_disputed': bool,
     'radd_position': ('radd', 'radd_later_scholars'),
     'akdariyya': bool,
-    'spouse_radd': ('excluded', 'last'),
-    'distant_kin': ('refused', 'tanzil_equal', 'ranked_classes'),
+    'spouse_radd': ('excluded', 'last', 'included'),
+    'distant_kin': ('refused', 'tanzil_equal', 'ranked_classes', 'excluded'),
 }
 # The optional Obligatory bequest keys: all of them or none. A rule set with none applies no bequest.
 # `DEPTH` is an int of 1 or more (a bool is not one), or `UNLIMITED`.
@@ -36,7 +36,7 @@ BEQUEST_SCHEMA = {
     'bequest_excluded_if_heir': bool,
     'bequest_cap': ('one_third',),
     'bequest_split': ('male_double', 'equal'),
-    'bequest_offsets': ('none', 'credit_and_top_up'),
+    'bequest_offsets': ('none', 'credit_and_top_up', 'credit_and_top_up_with_approval'),
     'bequest_competing': ('refused', 'obligatory_first', 'proportional'),
 }
 ALL_RULE_SCHEMA = {**RULE_SCHEMA, **BEQUEST_SCHEMA}
@@ -101,8 +101,10 @@ class RuleSet:
         missing = [key for key in RULE_SCHEMA if key not in rules]
         if missing:
             raise _invalid(f'rules.{missing[0]}: is required')
-        if rules['grandfather_with_siblings'] == 'shares' and not rules['akdariyya']:
+        if rules['grandfather_with_siblings'] in ('shares', 'shares_with_malikiyya') and not rules['akdariyya']:
             raise _invalid('rules.akdariyya: a grandfather who shares with siblings needs akdariyya')
+        if rules['grandfather_with_siblings'] == 'shares_with_malikiyya' and rules['malikiyya_disputed']:
+            raise _invalid('rules.malikiyya_disputed: the codified Malikiyya cases are not disputed')
         object.__setattr__(self, 'rules', MappingProxyType(rules))
         object.__setattr__(self, 'settings', MappingProxyType(settings))
 

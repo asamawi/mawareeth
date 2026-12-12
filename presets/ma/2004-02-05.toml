@@ -1,0 +1,55 @@
+# Morocco, Law 70-03, the Family Code (arts. 321-400 on succession, arts. 369-372 on the obligatory bequest).
+# Published in BO 5184 (Bulletin Officiel) on 2004-02-05. The version date is an agent choice: an open blocker
+# confirms it against the official source.
+# Art. 400 sends everything the Code does not settle to the Maliki opinion, so Maliki is the default School.
+# Source: the French text of the Code with its commentary (idpbarcelona.net, nor_loi_70_03.pdf, read 2026-12-12).
+# The two-phase method of the bequest, the spouse sharing in radd (art. 349) and the daughter's line at one
+# generation rest on that commentary, not on the text of the articles. They are not statute text.
+# Every `checked_on` below is 2026-11-16, a research check, not an owner check.
+schema_version = 1
+id = "ma"
+version = "2004-02-05"
+default_school = "maliki"
+default_currency = "MAD"
+
+[settings]
+
+[rules]
+grandfather_with_siblings = "shares_with_malikiyya"
+akdariyya = true
+mushtaraka = true
+malikiyya_disputed = false
+spouse_radd = "included"
+radd_position = "radd"
+distant_kin = "excluded"
+bequest_method = "two_phase"
+bequest_lines = "sons_and_daughters"
+bequest_son_line_depth = "unlimited"
+bequest_daughter_line_depth = 1
+bequest_ancestor_blocking = "own_descendants"
+bequest_excluded_if_heir = true
+bequest_cap = "one_third"
+bequest_split = "male_double"
+bequest_offsets = "credit_and_top_up_with_approval"
+bequest_competing = "proportional"
+
+[citations]
+grandfather_with_siblings = { statute_id = "ma_family_code_70_03", article = "354", checked_on = "2026-11-16" }
+akdariyya = { statute_id = "ma_family_code_70_03", article = "361", checked_on = "2026-11-16" }
+malikiyya_disputed = { statute_id = "ma_family_code_70_03", article = "362", checked_on = "2026-11-16" }
+mushtaraka = { statute_id = "ma_family_code_70_03", article = "365", checked_on = "2026-11-16" }
+spouse_radd = { statute_id = "ma_family_code_70_03", article = "349", checked_on = "2026-11-16" }
+radd_position = { statute_id = "ma_family_code_70_03", article = "349", checked_on = "2026-11-16" }
+distant_kin = { statute_id = "ma_family_code_70_03", article = "349", checked_on = "2026-11-16" }
+father_blocks_his_mother = { gap_school = "maliki" }
+bequest_method = { statute_id = "ma_family_code_70_03", article = "370", checked_on = "2026-11-16" }
+bequest_lines = { statute_id = "ma_family_code_70_03", article = "369", checked_on = "2026-11-16" }
+bequest_son_line_depth = { statute_id = "ma_family_code_70_03", article = "372", checked_on = "2026-11-16" }
+bequest_daughter_line_depth = { statute_id = "ma_family_code_70_03", article = "372", checked_on = "2026-11-16" }
+bequest_ancestor_blocking = { statute_id = "ma_family_code_70_03", article = "372", checked_on = "2026-11-16" }
+bequest_excluded_if_heir = { statute_id = "ma_family_code_70_03", article = "371", checked_on = "2026-11-16" }
+bequest_cap = { statute_id = "ma_family_code_70_03", article = "369", checked_on = "2026-11-16" }
+bequest_split = { statute_id = "ma_family_code_70_03", article = "372", checked_on = "2026-11-16" }
+bequest_offsets = { statute_id = "ma_family_code_70_03", article = "371", checked_on = "2026-11-16" }
+bequest_competing = { statute_id = "ma_family_code_70_03", article = "369", checked_on = "2026-11-16" }
+gap_provision = { statute_id = "ma_family_code_70_03", article = "400", checked_on = "2026-11-16" }

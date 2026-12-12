@@ -93,6 +93,11 @@
       "review": "pending",
       "text": "القانون المصري رقم 1 لسنة 2000 (إجراءات التقاضي في مسائل الأحوال الشخصية)"
     },
+    "statute.ma_family_code_70_03": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "مدونة الأسرة المغربية (القانون رقم 70.03، 2004)"
+    },
     "proof.blocked_by.brother": {
       "placeholders": {},
       "review": "pending",
@@ -187,6 +192,11 @@
       "placeholders": {},
       "review": "pending",
       "text": "محجوب بقريب أقرب منه من ذوي الأرحام في الصنف نفسه"
+    },
+    "proof.blocked_by.not_an_heir": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "ليس وارثاً في هذا القانون: لا يرث ذوو الأرحام"
     },
     "proof.condition.descendant": {
       "placeholders": {},
@@ -411,6 +421,11 @@
       "placeholders": {},
       "review": "pending",
       "text": "الجدّ يقاسم الإخوة العصبة كأخ منهم، أو يأخذ ما بقي بعد فروض الأخوات. فإن لم يبق له شيء أو بقي له أقل من السدس أخذ السدس فرضًا، ويُنقص مع الباقين إذا زادت الفروض عن التركة"
+    },
+    "proof.rule.grandfather_malikiyya": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "يأخذ الزوج والأم أو الجدة فرضهما، ويأخذ الجد الباقي، ويحجب جميع الإخوة والأخوات"
     },
     "proof.rule.distant_kin_ranked": {
       "placeholders": {},

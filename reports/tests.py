@@ -554,6 +554,34 @@ class CountryReportTests(SimpleTestCase):
                          block['remainder']['amount']['text'], block['remainder']['text'].split('.')[0]):
             self.assertIn(expected, flat)
 
+    def test_real_french_morocco_pdf_text_has_the_group_amount_citation_remainder_stamp_and_beta(self):
+        try:
+            import weasyprint  # noqa: F401
+        except (OSError, ImportError) as error:
+            self.skipTest(type(error).__name__ + ': WeasyPrint native libraries unavailable')
+        if not shutil.which('pdftotext'):
+            self.skipTest('pdftotext unavailable for PDF text extraction')
+        presented = json.loads((Path(settings.BASE_DIR) / 'contracts/fixtures/presented_result/country-bequest-ma-fr.json').read_text('utf-8'))
+        rows = (('W', 'wife', 'female'), ('S1', 'son', 'male'), ('S2', 'son', 'male'), ('S3', 'son', 'male'),
+                ('S4', 'son', 'male'), ('T', 'daughter', 'female'), ('N1', 'son_of_daughter', 'male'),
+                ('N2', 'son_of_daughter', 'male'), ('M', 'daughter_of_daughter', 'female'))
+        heirs = [{'id': pid, 'relationship': relationship, 'gender': gender, 'name': None} for pid, relationship, gender in rows]
+        case = {'id': 'c1', 'deceased': {'gender': 'male', 'estate': '345600'}, 'heirs': heirs, 'deaths': [],
+                'country': {'preset_id': 'ma', 'preset_version': '2004-02-05'}}
+        body = {'presented': presented, 'basis': {'estate': '345600'}}
+        block = presented['bequest']
+        with translation.override('fr'):
+            pdf = render_pdf(case, body)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'morocco.pdf'
+            path.write_bytes(pdf)
+            text = subprocess.run(['pdftotext', str(path), '-'], capture_output=True, check=True).stdout.decode()
+        flat = ' '.join(text.split())
+        self.assertEqual((block['share']['fraction']['numerator'], block['share']['fraction']['denominator']), (49, 960))
+        for expected in (block['label'], block['share']['text'], 'ma 2004-02-05', i18n.term('basis.beta', 'fr'),
+                         '70-03', 'art. 369', 'art. 370'):
+            self.assertIn(expected, flat)
+
     def test_real_arabic_egypt_pdf_text_has_the_group_amount_citation_remainder_stamp_and_beta(self):
         try:
             import weasyprint  # noqa: F401

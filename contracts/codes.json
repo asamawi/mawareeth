@@ -93,7 +93,8 @@
     "distant_kin",
     "obligatory_bequest",
     "grandfather_by_siblings_present",
-    "distant_kin_ranked"
+    "distant_kin_ranked",
+    "grandfather_malikiyya"
   ],
   "proof_conditions": [
     "male_descendant",
@@ -145,7 +146,8 @@
     "son_of_uncle",
     "son_of_son",
     "heirs",
-    "nearer_distant_kin"
+    "nearer_distant_kin",
+    "not_an_heir"
   ],
   "proof_options": [
     "muqasama",

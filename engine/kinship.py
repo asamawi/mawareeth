@@ -139,6 +139,24 @@ def _gf_in_chain(rules, c):
     return bool(c['grandfather']) and rules['grandfather_with_siblings'] != 'by_siblings_present'
 
 
+# The relatives the codified Malikiyya family (arts. 362-363) may hold: nobody else is there.
+_CODIFIED_MALIKIYYA = frozenset({
+    'husband', 'mother', 'paternal_grandmother', 'maternal_grandmother', 'grandfather', 'brother', 'sister',
+    'paternal_brother', 'paternal_sister', 'maternal_brother', 'maternal_sister',
+})
+
+
+def _codified_malikiyya(rules, c):
+    """Whether `c` is exactly the family of arts. 362-363, where the grandfather blocks every sibling."""
+    if rules['grandfather_with_siblings'] != 'shares_with_malikiyya' or c['husband'] != 1 or c['grandfather'] != 1:
+        return False
+    distant = () if rules['distant_kin'] == 'excluded' else DISTANT_KIN
+    if any(c[name] for name in (*ORDINARY_RELATIVES, *distant, 'wife') if name not in _CODIFIED_MALIKIYYA):
+        return False
+    return bool((c['mother'] or c['paternal_grandmother'] or c['maternal_grandmother'])
+                and c['maternal_brother'] + c['maternal_sister'] >= 2 and (c['brother'] or c['paternal_brother']))
+
+
 def _sisters_asaba(rules, c):
     """Whether the engine marks the full sisters as residuary (they exist and are not blocked)."""
     if not c['sister']:
@@ -208,6 +226,8 @@ def _is_blocked(relationship, rules, c):
         higher = c['daughter'] + c['daughter_of_son']
         return higher > 1
     if relationship in DISTANT_KIN:
+        if rules['distant_kin'] == 'excluded':
+            return True
         if any(c[name] and not _is_blocked(name, rules, c) for name in ORDINARY_RELATIVES):
             return True
         if rules['distant_kin'] == 'ranked_classes':
@@ -219,7 +239,8 @@ def _is_blocked(relationship, rules, c):
                    for name in DISTANT_KIN)
     if relationship in ('maternal_brother', 'maternal_sister'):
         return bool(c['descendant'] or father or grandfather)
-    siblings_blocked = bool(male_desc or father or (grandfather and (rules['grandfather_with_siblings'] == 'blocks')))
+    siblings_blocked = bool(male_desc or father or (grandfather and (rules['grandfather_with_siblings'] == 'blocks'))
+                            or _codified_malikiyya(rules, c))
     if relationship in ('brother', 'sister'):
         return siblings_blocked
     if relationship == 'paternal_brother':
@@ -249,7 +270,7 @@ def _is_blocked(relationship, rules, c):
 
 
 def _facts(counts):
-    c = {name: counts.get(name, 0) for name in (*ORDINARY_RELATIVES, *DISTANT_KIN)}
+    c = {name: counts.get(name, 0) for name in (*ORDINARY_RELATIVES, *DISTANT_KIN, 'husband', 'wife')}
     c['male_desc'] = c['son'] + c['son_of_son'] + c['son_of_son_of_son']
     c['female_desc'] = c['daughter'] + c['daughter_of_son'] + c['daughter_of_son_of_son']
     c['descendant'] = c['male_desc'] + c['female_desc']

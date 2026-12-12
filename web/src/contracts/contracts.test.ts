@@ -165,3 +165,23 @@ test("the Egypt codes parse in a result allocation and in presented evidence", (
     assert.equal(parsePresentedResult(shown).evidence[0].heirs[0].rule.code, rule);
   }
 });
+
+test("the Morocco codes parse in a result allocation, in blocked rows and in presented evidence", () => {
+  const blocked = readJson("fixtures/result/blocked.json");
+  const presented = readJson("fixtures/presented_result/country-bequest-ma-fr.json");
+  const rows: [string, string | null, string | null, string | null, string, number][] = [
+    ["grandfather_malikiyya", "with_siblings", "residue_after_shares", null, "residue", 0],
+    ["blocked", null, null, "not_an_heir", "blocked", 2],
+  ];
+  for (const [rule, condition, option, blockedBy, kind, index] of rows) {
+    const copy = structuredClone(blocked);
+    Object.assign(copy.allocations[index], { kind, stage: null, rule, condition, option, blocked_by: blockedBy });
+    const parsed = parseResult(copy).allocations[index];
+    assert.deepEqual([parsed.rule, parsed.condition, parsed.option, parsed.blocked_by], [rule, condition, option, blockedBy]);
+    const shown = structuredClone(presented);
+    const heir = shown.evidence[0].heirs[0];
+    const label = (code: string | null) => (code === null ? null : { code, text: code });
+    Object.assign(heir, { rule: label(rule), condition: label(condition), option: label(option), blocked_by: label(blockedBy) });
+    assert.equal(parsePresentedResult(shown).evidence[0].heirs[0].rule.code, rule);
+  }
+});
