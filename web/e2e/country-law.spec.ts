@@ -534,3 +534,112 @@ test.describe("The Morocco preset on Full results in fr", () => {
     expect(await serious(page)).toEqual([]);
   });
 });
+
+// Story 15.6: the Obligatory-bequest prompt on a School or compare result, from the presented fixture the real producer wrote.
+const promptBlock = JSON.parse(readFileSync(join(process.cwd(), "..", "contracts", "fixtures", "presented_result", "compare-bequest-prompt-ar.json"), "utf8")) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+const EG_CHOICE = { preset_id: "eg", preset_version: "1946-08-01", name: "مصر", version_label: "١ أغسطس ١٩٤٦", beta: true };
+const PROMPT_TEXT = promptBlock.notices.find((notice: { code: string }) => notice.code === "obligatory_bequest_prompt").text as string;
+const promptCase = {
+  ...agree.case,
+  deceased: { gender: "male", estate: null },
+  heirs: [["W", "wife", "female"], ["S", "son", "male"], ["D", "daughter", "female"], ["G", "son_of_son", "male"], ["H", "daughter_of_son", "female"]]
+    .map(([id, relationship, gender]) => ({ id, relationship, gender })),
+};
+
+function promptResponse(shown: boolean) {
+  const body = agreeResponse as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  const heirs = (promptCase.heirs as { id: string; relationship: string }[]).map(({ id, relationship }) => ({ id, relationship }));
+  const notices = promptBlock.notices.filter((notice: { code: string }) => shown || notice.code !== "obligatory_bequest_prompt");
+  return {
+    status: "available", madhab: null, agreement: "all",
+    basis: { ...body.basis, madhab: null, heirs, estate: null },
+    presented: { ...promptBlock, notices },
+    ...(shown ? { bequest_prompt: { choices: [EG_CHOICE] } } : {}),
+  };
+}
+
+test.describe("The Obligatory-bequest prompt in ar at 320px", () => {
+  const text = messages.ar.interview;
+  const stubs = (api: Parameters<Parameters<typeof test>[2]>[0]["api"]) => {
+    let dismissed = false;
+    let pin: Record<string, string> | null = null;
+    api.set({
+      session: sessionAuthenticated,
+      getCase: (route) => json(200, { case: fullCase(promptCase, { revision: dismissed ? 2 : 1, ...(pin ? { basis: pin } : {}) }) })(route),
+      getPreview: (route) => json(200, pin ? countryResponse() : { ...promptResponse(!dismissed), revision: dismissed ? 2 : 1 })(route),
+      getPresets: json(200, { choices: [EG_CHOICE] }),
+      getNameSuggestion: json(200, { name: "Estate" }),
+      getInvites: json(200, { invites: [] }),
+      patchCase: (route) => {
+        const sent = JSON.parse(route.request().postData() ?? "{}") as { basis?: Record<string, string>; dismiss_bequest_prompt?: boolean; expected_revision?: number };
+        if (sent.expected_revision !== 1) return json(409, { detail: "stale" })(route);
+        if (sent.dismiss_bequest_prompt) dismissed = true;
+        if (sent.basis) pin = sent.basis;
+        return json(200, { case: fullCase(promptCase, { revision: 2, ...(pin ? { basis: pin } : {}) }) })(route);
+      },
+    });
+  };
+
+  test("the preview sheet shows the prompt after the shares; Not now sends the dismissal, hides it and keeps the link", async ({ page, api }) => {
+    stubs(api);
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto("/ar/interview/");
+    await page.getByRole("button", { name: text.resume }).click();
+    await page.locator("[data-summary-expand], [data-summary-open]").first().click();
+    const sheet = page.locator("dialog[open]");
+    const prompt = sheet.locator("[data-bequest-prompt]");
+    await expect(prompt).toBeVisible();
+    await expect(prompt).toHaveAttribute("aria-label", text.bequestPromptLabel);
+    await expect(prompt).toContainText(PROMPT_TEXT);
+    const choice = prompt.getByRole("button", { name: /مصر/ });
+    await expect(choice).toBeVisible();
+    await expect(choice.locator("[data-badge-beta]")).toHaveText(text.countryLawBeta);
+    expect((await choice.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    const dismiss = prompt.getByRole("button", { name: text.bequestPromptNotNow, exact: true });
+    expect((await dismiss.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    // After the shares: below the rows, above the country-law link.
+    const rows = await sheet.locator("[data-preview-body]").boundingBox();
+    const box = await prompt.boundingBox();
+    const link = await sheet.locator("[data-country-law-link]").boundingBox();
+    expect(box!.y).toBeGreaterThan(rows!.y);
+    expect(link!.y).toBeGreaterThan(box!.y);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    expect(await serious(page)).toEqual([]);
+
+    await dismiss.click();
+    expect(api.casePatches.map((patch) => JSON.parse(patch.body))).toEqual([
+      { dismiss_bequest_prompt: true, case_id: agree.case.id, expected_revision: 1 },
+    ]);
+    await expect(sheet.locator("[data-bequest-prompt]")).toHaveCount(0);
+    await expect(sheet.locator("[data-country-law-link]")).toBeVisible();
+    await expect(sheet.locator("[data-country-law-link]")).toBeFocused();
+  });
+
+  test("choosing Egypt from the prompt sends the Country Basis", async ({ page, api }) => {
+    stubs(api);
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto("/ar/interview/");
+    await page.getByRole("button", { name: text.resume }).click();
+    await page.locator("[data-summary-expand], [data-summary-open]").first().click();
+    await page.locator("dialog[open] [data-bequest-prompt]").getByRole("button", { name: /مصر/ }).click();
+    expect(api.casePatches.map((patch) => JSON.parse(patch.body).basis)).toEqual([EG_PIN]);
+  });
+
+  test("Full results shows the prompt after the shares, and Not now removes it and leaves the link", async ({ page, api }) => {
+    stubs(api);
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto("/ar/results/");
+    const prompt = page.locator("[data-bequest-prompt]");
+    await expect(prompt).toBeVisible();
+    await expect(prompt).toContainText(PROMPT_TEXT);
+    const shares = await page.locator("#results-shares").boundingBox();
+    expect((await prompt.boundingBox())!.y).toBeGreaterThan(shares!.y);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    expect(await serious(page)).toEqual([]);
+    await prompt.getByRole("button", { name: text.bequestPromptNotNow, exact: true }).click();
+    await expect(page.locator("[data-bequest-prompt]")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: text.countryLawLink, exact: true })).toBeVisible();
+    expect(api.casePatches.map((patch) => JSON.parse(patch.body).dismiss_bequest_prompt)).toEqual([true]);
+  });
+});

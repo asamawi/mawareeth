@@ -17,6 +17,7 @@ import {
   saveDeceased,
   setAnswer,
   setOffset,
+  dismissBequestPrompt,
   setBasis,
   setMadhab,
   startCase,
@@ -110,6 +111,7 @@ const deps: Deps = {
   setBasis: (signal, basis, caseId, revision) => setBasis(signal, basis, caseId, revision),
   setAnswer: (signal, answer, caseId, revision) => setAnswer(signal, answer, caseId, revision),
   setOffset: (signal, offset, caseId, revision) => setOffset(signal, offset, caseId, revision),
+  dismissBequestPrompt: (signal, caseId, revision) => dismissBequestPrompt(signal, caseId, revision),
   saveDeceased: (signal, caseId, revision, fields) => saveDeceased(signal, caseId, revision, fields),
   addHeir: (signal, caseId, revision, fields) => addHeir(signal, caseId, revision, fields),
   addHeirs,
@@ -215,10 +217,22 @@ export function StartCase({
         setChoiceFailed(action === "choose");
         followAutosave(existing, next);
         setView(next);
+        return next;
       }
+      return null;
     },
     [],
   );
+
+  // "Not now" on the Obligatory-bequest prompt: true only once the server stored it. A refused, offline, stale or
+  // superseded attempt leaves the prompt up.
+  const dismissPrompt = useCallback(async (): Promise<boolean> => {
+    const from = latest.current;
+    if (from.name !== "started" || from.saving || !navigator.onLine) return false;
+    const next = await perform("choose", { dismissPrompt: true, from });
+    return next !== null && next.name === "started" && next.notice === null && !next.conflict
+      && next.case.id === from.case.id && next.case.revision !== from.case.revision;
+  }, [perform]);
 
   // A save is refused while another is in flight, and checked here before anything is sent.
   const submit = useCallback(
@@ -881,6 +895,7 @@ export function StartCase({
               failed={choiceFailed && (started.notice === "failed" || started.notice === "throttled" || started.notice === "unavailable") ? started.notice : null}
               onChooseSchool={(madhab) => void perform("choose", { madhab, from: started })}
               onChooseBasis={(basis) => void perform("choose", { basis, from: started })}
+              onDismissBequestPrompt={dismissPrompt}
               onAnswerFact={(answer) => void perform("choose", { answer, from: started })}
               onOffset={(offset) => void perform("choose", { offset, from: started })}
               offsetFault={started.offsetFault ?? null}

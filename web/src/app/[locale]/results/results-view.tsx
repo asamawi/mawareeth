@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
-import { caseBasis, downloadDraftReport, fetchCase, fetchPreview, setAnswer, setBasis, setMadhab, setOffset, type Basis, type Case, type CountryFact, type CountryOffsets, type CountryUpdate, type DraftReportResult, type PreviewResult, type SunniId } from "@/api/case";
+import { caseBasis, dismissBequestPrompt, downloadDraftReport, fetchCase, fetchPreview, setAnswer, setBasis, setMadhab, setOffset, type Basis, type Case, type CountryFact, type CountryOffsets, type CountryUpdate, type DraftReportResult, type PreviewResult, type SunniId, type Preview } from "@/api/case";
 import type { Messages } from "@/i18n/messages";
 import { bequestLabels } from "@/interview/bequest";
 import { breadcrumb, layersOf, rowLabels } from "@/interview/layers";
@@ -29,7 +29,7 @@ import { RelationshipText } from "../interview/relationship-text";
 import { useOnline } from "../interview/online";
 import { CountryFacts, type FactAnswer } from "../interview/country-facts";
 import type { OffsetFault, OffsetInput } from "@/interview/flow";
-import { CountryLawHost, CountryRecalculate, type BasisFailure } from "../interview/country-law";
+import { BequestPrompt, CountryLawHost, CountryRecalculate, type BasisFailure } from "../interview/country-law";
 import { SchoolChoice } from "../interview/school-choice";
 import { AuthGate } from "./auth-gate";
 import { nextSeq } from "./auth-gate-state";
@@ -41,6 +41,9 @@ type Loaded =
   | { kind: "failed" };
 
 const linkClass = "underline underline-offset-4";
+
+/** Where focus goes after a reload: an answered fact's or offset's control, or (`link`) the country-law link. */
+type Refocus = { question: string; person: string | null; kind?: string; link?: boolean; dismissConflict?: boolean };
 
 /**
  * The full results of the session case: every heir's share with its derivation, the calculation
@@ -74,17 +77,27 @@ export function ResultsView({ messages, locale }: { messages: Messages; locale: 
   const current = loaded && loaded.attempt === attempt ? loaded.value : null;
   const interview = messages.interview;
   // Stable, so the gate's save and share callbacks are not rebuilt on every render.
-  const reload = useCallback(() => setAttempt((count) => count + 1), []);
+  // A dismissal that lost to a newer revision: the refreshed prompt keeps its alert (nothing was stored).
+  const [dismissConflict, setDismissConflict] = useState(false);
+  const reload = useCallback(() => {
+    setDismissConflict(false);
+    setAttempt((count) => count + 1);
+  }, []);
   // The question just answered: after the reload, focus returns to its radio so a keyboard visitor keeps their place.
-  const refocus = useRef<{ question: string; person: string | null; kind?: string } | null>(null);
-  const reloadAfter = useCallback((focus?: { question: string; person: string | null; kind?: string }) => {
-    refocus.current = focus ?? null;
+  const refocus = useRef<Refocus | null>(null);
+  const reloadAfter = useCallback((focus?: Refocus) => {
+    refocus.current = focus?.dismissConflict ? null : focus ?? null;
+    setDismissConflict(focus?.dismissConflict === true);
     setAttempt((count) => count + 1);
   }, []);
   useEffect(() => {
     const target = refocus.current;
     if (current === null || !target) return;
     refocus.current = null;
+    if (target.link) {
+      document.querySelector<HTMLElement>("[data-country-law-link]")?.focus();
+      return;
+    }
     // An offset names its fact by kind and person; a fact question by question and estate.
     const group = target.kind
       ? document.querySelector(`[data-offset="${target.kind}"][data-offset-person="${target.person ?? ""}"]`)
@@ -151,6 +164,7 @@ export function ResultsView({ messages, locale }: { messages: Messages; locale: 
         onSchoolRequired={reload}
         onReplaced={reload}
         onBasisChanged={reloadAfter}
+        dismissConflict={dismissConflict}
       />
     );
   }
@@ -160,10 +174,12 @@ export function ResultsView({ messages, locale }: { messages: Messages; locale: 
       <ChooseSchool
         key={kase.id}
         messages={messages}
+        locale={locale}
         kase={kase}
         preview={state.preview}
         back={back}
-        onChosen={reload}
+        onChosen={reloadAfter}
+        dismissConflict={dismissConflict}
         countryLaw={countryLaw}
       />
     );
@@ -218,7 +234,7 @@ function ResultsCountryLaw({
   facts?: CountryFact[] | null;
   /** The gifts and voluntary bequests the pinned law asks, for an owner: any status. */
   offsets?: CountryOffsets | null;
-  onChanged: (focus?: { question: string; person: string | null; kind?: string }) => void;
+  onChanged: (focus?: Refocus) => void;
 }) {
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState<BasisFailure>(null);
@@ -232,7 +248,7 @@ function ResultsCountryLaw({
       request.current?.abort();
     };
   }, []);
-  async function write(send: (signal: AbortSignal) => Promise<{ kind: string }>, focus?: { question: string; person: string | null; kind?: string }) {
+  async function write(send: (signal: AbortSignal) => Promise<{ kind: string }>, focus?: Refocus) {
     if (saving) return;
     if (!navigator.onLine) {
       setFailed("failed");
@@ -295,20 +311,104 @@ function ResultsCountryLaw({
   );
 }
 
+/**
+ * The Obligatory-bequest prompt on Full results, with its two writes: a Basis change to the chosen law, and "Not now".
+ * An accepted, replaced or expired write reloads the page; a refused, offline or unavailable one leaves the prompt up
+ * with its message. After a stored dismissal the reload returns focus to the country-law link.
+ */
+function ResultsBequestPrompt({
+  messages,
+  locale,
+  kase,
+  preview,
+  onChanged,
+  conflict = false,
+}: {
+  messages: Messages;
+  locale: string;
+  kase: Case;
+  preview: Preview;
+  onChanged: (focus?: Refocus) => void;
+  conflict?: boolean;
+}) {
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState<BasisFailure>(null);
+  const request = useRef<AbortController | null>(null);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      request.current?.abort();
+    };
+  }, []);
+  const prompt = preview.bequest_prompt;
+  if (!prompt) return null;
+  const presented = "presented" in preview ? preview.presented ?? undefined : undefined;
+  async function choose(basis: Basis) {
+    if (saving) return;
+    if (!navigator.onLine) {
+      setFailed("failed");
+      return;
+    }
+    const own = new AbortController();
+    request.current = own;
+    setSaving(true);
+    setFailed(null);
+    const result = await setBasis(own.signal, basis, kase.id, kase.revision);
+    if (!mounted.current || own.signal.aborted) return;
+    if (result.kind === "updated" || result.kind === "replaced" || result.kind === "gone") onChanged();
+    else setFailed(result.kind);
+    setSaving(false);
+  }
+  async function dismiss(): Promise<boolean> {
+    if (saving || !navigator.onLine) return false;
+    const own = new AbortController();
+    request.current = own;
+    setSaving(true);
+    const result = await dismissBequestPrompt(own.signal, kase.id, kase.revision);
+    if (!mounted.current || own.signal.aborted) return false;
+    setSaving(false);
+    if (result.kind === "updated") {
+      onChanged({ question: "", person: null, link: true });
+      return true;
+    }
+    // A replaced or expired case reloads with whatever the server now says; nothing was stored for this one.
+    if (result.kind === "replaced" || result.kind === "gone") onChanged({ question: "", person: null, dismissConflict: true });
+    return false;
+  }
+  return (
+    <BequestPrompt
+      messages={messages.interview}
+      text={noticeText(presented, "obligatory_bequest_prompt", locale)}
+      choices={prompt.choices}
+      saving={saving}
+      failed={failed}
+      onChoose={(basis) => void choose(basis)}
+      onDismiss={dismiss}
+      dismissFailedAtStart={conflict}
+    />
+  );
+}
+
 /** The schools differ for this family and none is chosen: the visitor chooses, and then sees the results. */
 function ChooseSchool({
   messages,
+  locale,
   kase,
   preview,
   back,
   onChosen,
+  dismissConflict = false,
   countryLaw,
 }: {
   messages: Messages;
+  locale: string;
   kase: Case;
   preview: ChoosePreview;
   back: React.ReactNode;
-  onChosen: () => void;
+  onChosen: (focus?: Refocus) => void;
+  dismissConflict?: boolean;
   countryLaw?: React.ReactNode;
 }) {
   const interview = messages.interview;
@@ -351,6 +451,7 @@ function ChooseSchool({
         failed={failed}
         onChoose={(madhab) => void choose(madhab)}
       />
+      {preview.bequest_prompt && <ResultsBequestPrompt messages={messages} locale={locale} kase={kase} preview={preview} onChanged={onChosen} conflict={dismissConflict} />}
       {countryLaw}
       {back}
     </div>
@@ -369,6 +470,7 @@ export function Available({
   onSchoolRequired,
   onReplaced,
   onBasisChanged,
+  dismissConflict = false,
 }: {
   messages: Messages;
   locale: string;
@@ -382,7 +484,9 @@ export function Available({
   /** The working copy was replaced by the stored version: load it again. */
   onReplaced?: () => void;
   /** A Basis change was made from the Country list: load the case and its results again. Without it the link is not offered. */
-  onBasisChanged?: (focus?: { question: string; person: string | null }) => void;
+  onBasisChanged?: (focus?: Refocus) => void;
+  /** The last "Not now" lost to a newer revision: the prompt keeps its alert. */
+  dismissConflict?: boolean;
 }) {
   const text = messages.results;
   const interview = messages.interview;
@@ -479,6 +583,10 @@ export function Available({
         )}
         {bequest && <BequestRemainder bequest={bequest} />}
       </section>
+
+      {gate && onBasisChanged && preview.bequest_prompt && (
+        <ResultsBequestPrompt key={kase.id} messages={messages} locale={locale} kase={kase} preview={preview} onChanged={onBasisChanged} conflict={dismissConflict} />
+      )}
 
       {bequest && <BequestSteps bequest={bequest} labels={bequestNames} messages={interview} />}
 

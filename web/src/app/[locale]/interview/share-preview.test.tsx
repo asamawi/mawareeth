@@ -717,3 +717,45 @@ test("a produced zero Obligatory bequest shows no group row and no beneficiary n
 function parsePresentedForTest(value: unknown) {
   return parsePresentedResult(structuredClone(value));
 }
+
+const EG_PROMPT = { choices: [{ preset_id: "eg", preset_version: "1946-08-01", name: "Egypt", version_label: "August 1, 1946", beta: true }] };
+const PROMPT_NOTICE = { code: "obligatory_bequest_prompt", text: "Some countries' laws give these grandchildren an Obligatory bequest." };
+
+async function renderPrompt(content: PreviewContent) {
+  const node = document.createElement("div");
+  document.body.append(node);
+  const root = createRoot(node);
+  const chosen: unknown[] = [];
+  let dismissed = 0;
+  await act(async () => root.render(
+    <SharePreviewBody {...view(content)} messages={messages.en.interview} locale="en" onRetry={() => {}}
+      onChooseBasis={(basis) => { chosen.push(basis); }} onDismissBequestPrompt={async () => { dismissed += 1; return true; }} />));
+  return { node, chosen, dismissed: () => dismissed, done: async () => { await act(async () => root.unmount()); node.remove(); } };
+}
+
+test("the bequest prompt follows the shares in an available preview, and a choice reports its pin", async () => {
+  const base = available("Hanbali wife and son with an estate");
+  const preview = { ...base, presented: { ...base.presented!, notices: [...base.presented!.notices, PROMPT_NOTICE] }, bequest_prompt: EG_PROMPT } as Available;
+  const r = await renderPrompt({ kind: "available", preview, labels: labelsOf(preview) });
+  try {
+    const prompt = r.node.querySelector("[data-bequest-prompt]")!;
+    assert.ok(prompt);
+    assert.ok(r.node.querySelector("[data-preview-body]")!.compareDocumentPosition(prompt) & 4, "after the shares");
+    assert.ok(prompt.textContent?.includes(PROMPT_NOTICE.text));
+    await act(async () => { prompt.querySelector<HTMLElement>("[data-bequest-choice]")!.click(); });
+    assert.deepEqual(r.chosen, [{ kind: "country", preset_id: "eg", preset_version: "1946-08-01" }]);
+    await act(async () => { prompt.querySelector<HTMLElement>("[data-bequest-dismiss]")!.click(); });
+    assert.equal(r.dismissed(), 1);
+  } finally { await r.done(); }
+});
+
+test("the bequest prompt also follows the School choice when the Schools differ", async () => {
+  const base = parsePreview(previewFixture("Differ: grandfather and full brother").response) as Extract<Preview, { status: "choose_school" }>;
+  const preview = { ...base, presented: { ...base.presented!, notices: [...base.presented!.notices, PROMPT_NOTICE] }, bequest_prompt: EG_PROMPT } as typeof base;
+  const r = await renderPrompt({ kind: "choose", preview, labels: {} });
+  try {
+    const prompt = r.node.querySelector("[data-bequest-prompt]")!;
+    assert.ok(prompt, "shown");
+    assert.ok(r.node.querySelector("[data-school-choice]")!.compareDocumentPosition(prompt) & 4, "after the School choice");
+  } finally { await r.done(); }
+});

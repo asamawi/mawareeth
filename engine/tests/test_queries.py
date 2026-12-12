@@ -323,3 +323,85 @@ class QueryTests(unittest.TestCase):
                         self.assertNotIn(rel, options.blocked)
                     else:
                         self.assertEqual(rel in options.blocked, expected, (school, rels, rel, heir))
+
+
+class RequireBequestTests(unittest.TestCase):
+    """The AD-16 query with `require_bequest`: only candidates whose completed result awards a bequest."""
+
+    def setUp(self):
+        from engine.tests import test_bequest as tb
+        self.tb = tb
+        self.hanafi = school_rule_set('hanafi')
+        self.bequest = tb.rules()
+        self.other = tb.rules(bequest_split='equal')
+
+    def family(self, **kw):
+        from engine.tests.test_core import answer_all
+        return answer_all(parse_family(self.tb.doc(
+            [('X', 'son', 'alive'), ('S', 'son', 'died_before_or_with'), ('G', 'son_of_son', 'alive'),
+             ('H', 'daughter_of_son', 'alive')], ['X', 'G', 'H'],
+            [('parent_of', 'S', 'G'), ('parent_of', 'S', 'H')], **kw)), self.bequest)
+
+    def run_query(self, family, candidates, baselines=None):
+        return q.share_changing_presets(family, self.hanafi if baselines is None else baselines, candidates, require_bequest=True)
+
+    def test_a_positive_bequest_is_kept_and_unanswered_offsets_count_as_zero(self):
+        found = self.run_query(self.family(), (self.bequest,))
+        self.assertEqual(found, (self.bequest,))
+
+    def test_input_order_and_tuple_baselines(self):
+        family = self.family()
+        self.assertEqual(self.run_query(family, (self.other, self.bequest)), (self.other, self.bequest))
+        self.assertEqual(self.run_query(family, (self.bequest, self.other)), (self.bequest, self.other))
+        both = (school_rule_set('hanafi'), school_rule_set('shafii'))
+        self.assertEqual(self.run_query(family, (self.bequest,), both), (self.bequest,))
+        # A candidate that equals exactly one baseline is excluded: it must differ from every baseline.
+        from unittest.mock import patch
+        with patch.object(q, 'final_shares', side_effect=['A', 'B', 'A']):  # two baselines, then the candidate
+            self.assertEqual(self.run_query(family, (self.bequest,), both), ())
+        with patch.object(q, 'final_shares', side_effect=['A', 'B', 'C']):
+            self.assertEqual(self.run_query(family, (self.bequest,), both), (self.bequest,))
+        with self.assertRaises(ContractError):
+            self.run_query(family, (self.bequest,), ())
+        with self.assertRaises(ContractError):
+            self.run_query(family, (self.bequest,), (self.hanafi, 'x'))
+
+    def test_a_candidate_without_bequest_rules_or_a_family_without_a_branch_returns_nothing(self):
+        family = self.family()
+        self.assertEqual(self.run_query(family, (school_rule_set('shafii'),)), ())
+        plain = self.tb.doc([('X', 'son', 'alive')], ['X'])
+        self.assertEqual(self.run_query(parse_family(plain), (self.bequest,)), ())
+
+    def test_an_inheriting_grandchild_is_excluded(self):
+        document = self.tb.doc([('S', 'son', 'died_before_or_with'), ('G', 'son_of_son', 'alive')], ['G'],
+                               [('parent_of', 'S', 'G')])
+        self.assertEqual(self.run_query(parse_family(document), (self.bequest,)), ())
+
+    def test_covering_offsets_remove_the_bequest(self):
+        zero = self.family(gifts=[('G', 0), ('H', 0)], amount=10 ** 6)
+        self.assertEqual(self.run_query(zero, (self.bequest,)), (self.bequest,))
+        covering = self.family(gifts=[('G', 10 ** 6), ('H', 10 ** 6)], amount=10 ** 6)
+        self.assertEqual(self.run_query(covering, (self.bequest,)), ())
+
+    def test_a_refusal_never_qualifies(self):
+        stored = self.family(gifts=[('G', 100)])  # nonzero offset, no estate
+        self.assertEqual(self.run_query(stored, (self.bequest,)), ())
+
+    def test_unanswered_facts_are_taken_as_non_refusing_and_an_answered_refusing_fact_still_refuses(self):
+        from dataclasses import replace
+        from engine.contracts.family import Answer
+        family = self.family()
+        from engine import facts
+        questions = facts.asked_facts(family, self.bequest)
+        self.assertTrue(questions)
+        bare = replace(family, answers=())
+        self.assertEqual(self.run_query(bare, (self.bequest,)), (self.bequest,))
+        killing = [f for f in questions if f.question == 'killing']
+        self.assertTrue(killing)
+        refusing = replace(bare, answers=(Answer('killing', killing[0].person, True),))
+        self.assertEqual(self.run_query(refusing, (self.bequest,)), ())
+
+    def test_the_default_behaviour_is_unchanged(self):
+        family = self.family()
+        self.assertEqual(q.share_changing_presets(family, self.hanafi, (self.bequest,)),
+                         q.share_changing_presets(family, self.hanafi, (self.bequest,), require_bequest=False))

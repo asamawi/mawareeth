@@ -26,7 +26,7 @@ import { buttonClass } from "./form-bits";
 import { useOnline } from "./online";
 import { CountryFacts, type FactAnswer, type FactsView } from "./country-facts";
 import type { OffsetFault, OffsetInput } from "@/interview/flow";
-import { CountryLawHost, CountryLawLink, CountryRecalculate, CountryLawList, heldBasis, useSheetCountryChoice, type BasisFailure } from "./country-law";
+import { BequestPrompt, CountryLawHost, CountryLawLink, CountryRecalculate, CountryLawList, heldBasis, useSheetCountryChoice, type BasisFailure } from "./country-law";
 import { RelationshipText } from "./relationship-text";
 import { BeneficiaryNote, BequestGroup, BequestRemainder } from "../results/bequest";
 import { SchoolChoice } from "./school-choice";
@@ -313,6 +313,7 @@ export function SharePreviewBody({
   onChooseSchool,
   onChooseBasis,
   onOpenCountryLaw,
+  onDismissBequestPrompt,
   onAnswerFact,
   onOffset,
   offsetFault,
@@ -335,6 +336,8 @@ export function SharePreviewBody({
   onChooseBasis?: (basis: Basis) => void;
   /** The hosting sheet shows the Country list in place of this body: the link only asks it to. */
   onOpenCountryLaw?: () => void;
+  /** Stores the dismissal of the Obligatory-bequest prompt and resolves true once it is stored; without it (a recipient's view) no prompt is drawn. */
+  onDismissBequestPrompt?: () => Promise<boolean>;
   /** Stores an answer to a Country fact question; without it (a recipient's view) no controls are drawn. */
   onAnswerFact?: (answer: FactAnswer) => void;
   /** Stores a gift or voluntary-bequest amount; without it (a recipient's view) no offset controls are drawn. */
@@ -416,6 +419,8 @@ export function SharePreviewBody({
   const offer = offerSource?.newer ? offerSource : null;
   const box = "rounded-[6px] border border-current/60 p-3";
   const offerCountryLaw = content.kind !== "waiting" && content.kind !== "none";
+  // Only a School or compare answer with shares carries it, and only an owner (who can choose a Basis) is offered it.
+  const bequestPrompt = content.kind === "available" || content.kind === "choose" ? content.preview.bequest_prompt : undefined;
   return (
     <section data-wide aria-labelledby="preview-heading" aria-busy={pending} className="flex w-full flex-col gap-3 bg-surface p-6">
       {!hideHeading && (
@@ -435,6 +440,17 @@ export function SharePreviewBody({
       >
         {body}
       </div>
+      {bequestPrompt && onChooseBasis && onDismissBequestPrompt && (
+        <BequestPrompt
+          messages={messages}
+          text={noticeText(presented, "obligatory_bequest_prompt", locale)}
+          choices={bequestPrompt.choices}
+          saving={saving}
+          failed={failed}
+          onChoose={onChooseBasis}
+          onDismiss={onDismissBequestPrompt}
+        />
+      )}
       {disclaimer && <p data-notice="disclaimer" className={`${box} font-semibold`}>{disclaimer}</p>}
       {countryBeta && (
         <p data-notice="country_beta" className={`${box} flex flex-wrap items-baseline gap-2`}>
@@ -699,6 +715,7 @@ export function SharePreviewSummary({
   showBar,
   onChooseSchool,
   onChooseBasis,
+  onDismissBequestPrompt,
   onAnswerFact,
   onOffset,
   offsetFault,
@@ -715,6 +732,8 @@ export function SharePreviewSummary({
   onChooseSchool?: (madhab: SunniId) => void;
   /** Chooses a Basis from the Country list inside the sheet. */
   onChooseBasis?: (basis: Basis) => void;
+  /** Stores the dismissal of the Obligatory-bequest prompt; true once it is stored. */
+  onDismissBequestPrompt?: () => Promise<boolean>;
   /** Stores an answer to a Country fact question. */
   onAnswerFact?: (answer: FactAnswer) => void;
   /** Stores a gift or voluntary-bequest amount. */
@@ -916,6 +935,7 @@ export function SharePreviewSummary({
                   failed={failed}
                   onChooseSchool={onChooseSchool}
                   onChooseBasis={onChooseBasis}
+                  onDismissBequestPrompt={onDismissBequestPrompt}
                   onAnswerFact={onAnswerFact}
                   onOffset={onOffset}
                   offsetFault={offsetFault}
@@ -939,6 +959,7 @@ export function SharePreviewController({
   showBar,
   onChooseSchool,
   onChooseBasis,
+  onDismissBequestPrompt,
   onAnswerFact,
   onOffset,
   offsetFault,
@@ -953,6 +974,7 @@ export function SharePreviewController({
   showBar: boolean;
   onChooseSchool?: (madhab: SunniId) => void;
   onChooseBasis?: (basis: Basis) => void;
+  onDismissBequestPrompt?: () => Promise<boolean>;
   onAnswerFact?: (answer: FactAnswer) => void;
   onOffset?: (offset: OffsetInput) => void;
   offsetFault?: OffsetFault | null;
@@ -977,6 +999,7 @@ export function SharePreviewController({
       showBar={showBar}
       onChooseSchool={onChooseSchool}
       onChooseBasis={onChooseBasis}
+      onDismissBequestPrompt={onDismissBequestPrompt}
       onAnswerFact={onAnswerFact}
       onOffset={onOffset}
       offsetFault={offsetFault}

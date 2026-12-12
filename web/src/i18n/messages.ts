@@ -282,6 +282,12 @@ export type Messages = {
     countryLawGone: string;
     /** A Country version cannot cite a rule this family needs, so no shares are shown. */
     countryLawUncited: string;
+    /** Accessible name of the Obligatory-bequest prompt, which shows after the shares. */
+    bequestPromptLabel: string;
+    /** Dismisses the prompt for this case until the laws it lists change. */
+    bequestPromptNotNow: string;
+    /** The dismissal was not saved; the prompt stays. */
+    bequestPromptDismissFailed: string;
     bequest: { beneficiaryNote: string; beneficiaries: string; stepsHeading: string; stepsToggle: string; source: string };
     /** The questions a Country's law needs answered; shown with the refusal. `{name}` is a person's name in the estate heading. */
     countryFacts: {
@@ -720,6 +726,9 @@ export const messages: Record<Locale, Messages> = {
       countryLawBetaNote: "تجريبي: لم يراجع عالم مؤهل هذه القواعد بعد.",
       countryLawGone: "قانون هذا البلد لم يعد متاحًا.",
       countryLawUncited: "لا يستطيع قانون هذا البلد الاستشهاد بقاعدة تحتاجها هذه الأسرة، لذلك لا تُعرض أي أنصبة.",
+      bequestPromptLabel: "الوصية الواجبة وفق قانون بلد",
+      bequestPromptNotNow: "ليس الآن",
+      bequestPromptDismissFailed: "تعذّر حفظ هذا الاختيار، وما زال الاقتراح ظاهرًا. حاول مرة أخرى.",
       bequest: {
         beneficiaryNote: term("ar", "bequest.beneficiary_note"),
         beneficiaries: term("ar", "bequest.beneficiaries"),
@@ -1153,6 +1162,9 @@ export const messages: Record<Locale, Messages> = {
       countryLawBetaNote: "Beta: this country preset has not yet been reviewed by a qualified scholar.",
       countryLawGone: "This country law is no longer available.",
       countryLawUncited: "This country law cannot cite a rule this family needs, so no shares are shown.",
+      bequestPromptLabel: "Obligatory bequest under a country's law",
+      bequestPromptNotNow: "Not now",
+      bequestPromptDismissFailed: "We could not save that choice, so the suggestion stays. Try again.",
       bequest: {
         beneficiaryNote: term("en", "bequest.beneficiary_note"),
         beneficiaries: term("en", "bequest.beneficiaries"),
@@ -1588,6 +1600,9 @@ export const messages: Record<Locale, Messages> = {
       countryLawBetaNote: "Bêta : ce paramétrage national n'a pas encore été relu par un savant qualifié.",
       countryLawGone: "Ce droit national n'est plus disponible.",
       countryLawUncited: "Ce droit national ne peut pas citer une règle dont cette famille a besoin, donc aucune part n'est affichée.",
+      bequestPromptLabel: "Legs obligatoire selon la loi d'un pays",
+      bequestPromptNotNow: "Pas maintenant",
+      bequestPromptDismissFailed: "Nous n'avons pas pu enregistrer ce choix, la suggestion reste affichée. Réessayez.",
       bequest: {
         beneficiaryNote: term("fr", "bequest.beneficiary_note"),
         beneficiaries: term("fr", "bequest.beneficiaries"),

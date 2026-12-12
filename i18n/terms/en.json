@@ -802,6 +802,11 @@
       "review": "pending",
       "text": "Beta: this country preset has not yet been reviewed by a qualified scholar."
     },
+    "notice.obligatory_bequest_prompt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Some countries' laws give these grandchildren an Obligatory bequest: an extra share set aside for grandchildren whose parent died before or with the deceased. See the result under a country's law?"
+    },
     "notice.supplied_facts": {
       "text": "The family and the estate amount were entered by the user and have not been verified by Mawareeth.",
       "review": "pending",

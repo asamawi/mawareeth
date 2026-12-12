@@ -802,6 +802,11 @@
       "review": "pending",
       "text": "Bêta : ce paramétrage national n'a pas encore été relu par un savant qualifié."
     },
+    "notice.obligatory_bequest_prompt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Selon la loi de certains pays, ces petits-enfants reçoivent un legs obligatoire : une part supplémentaire réservée aux petits-enfants dont le parent est décédé avant le défunt ou en même temps que lui. Voir le résultat selon la loi d'un pays ?"
+    },
     "notice.supplied_facts": {
       "text": "La famille et le montant de la succession ont été saisis par l'utilisateur et n'ont pas été vérifiés par Mawareeth.",
       "review": "pending",

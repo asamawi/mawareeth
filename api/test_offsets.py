@@ -113,17 +113,26 @@ class PositiveOffsetTests(OffsetBase):
 
 
 class SchoolIsolationTests(OffsetBase):
+    @staticmethod
+    def school_part(body):
+        """The School's own answer: the Obligatory-bequest prompt (and its notice) may follow the stored offsets,
+        because a law that offsets cover has no bequest to offer (Story 15.6)."""
+        body = {k: v for k, v in body.items() if k != 'bequest_prompt'}
+        body['presented'] = {**body['presented'], 'notices': [
+            n for n in body['presented']['notices'] if n['code'] != 'obligatory_bequest_prompt']}
+        return body
+
     def test_offsets_do_not_change_a_school_preview_and_come_back_with_the_pin(self):
         case = self.lineage()
         self.all_none(case)
         self.assertEqual(self.offset(self.live(), 'gift', 'G', '100').status_code, 200)
         for basis in ({'kind': 'school', 'school': 'hanafi'}, {'kind': 'compare'}):
             self.assertEqual(self.basis(self.live(), basis).status_code, 200)
-            with_offsets = self.body()
+            with_offsets = self.school_part(self.body())
             self.assertEqual(len(self.live()['offsets']), 5)
             stripped = self.live()
             self.plant(offsets=[])
-            self.assertEqual(self.body(), with_offsets)
+            self.assertEqual(self.school_part(self.body()), with_offsets)
             self.plant(offsets=stripped['offsets'])
         self.assertEqual(self.basis(self.live(), ZY).status_code, 200)
         self.assertEqual(len(self.live()['offsets']), 5)

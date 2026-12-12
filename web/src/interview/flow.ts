@@ -7,6 +7,7 @@ import type {
   FactValue,
   OffsetKind,
   OffsetWriteResult,
+  DismissResult,
   RemoveImpact,
   RelativeQuestion,
   RelativeAnswers,
@@ -220,6 +221,8 @@ export type Deps = {
     caseId: string,
     revision: number | null,
   ) => Promise<OffsetWriteResult>;
+  /** Stores the dismissal of the Obligatory-bequest prompt for the laws it lists now. */
+  dismissBequestPrompt: (signal: AbortSignal, caseId: string, revision: number | null) => Promise<DismissResult>;
   saveDeceased: (signal: AbortSignal, caseId: string, revision: number | null, fields: DeceasedFields) => Promise<AnswerResult>;
   addHeir: (signal: AbortSignal, caseId: string, revision: number | null, fields: HeirFields) => Promise<AnswerResult>;
   addHeirs: (signal: AbortSignal, caseId: string, revision: number | null, relationship: RelationshipId, count: number, layer?: string) => Promise<AnswerResult>;
@@ -829,12 +832,14 @@ export async function runAction(
 
 /** A Basis choice: a School by its code (the selector and the school prompt), or any Basis (the Country list). */
 export type Choice =
-  | { madhab: MadhabId; basis?: undefined; answer?: undefined; offset?: undefined; from: StartedView }
-  | { basis: Basis; madhab?: undefined; answer?: undefined; offset?: undefined; from: StartedView }
+  | { madhab: MadhabId; basis?: undefined; answer?: undefined; offset?: undefined; dismissPrompt?: undefined; from: StartedView }
+  | { basis: Basis; madhab?: undefined; answer?: undefined; offset?: undefined; dismissPrompt?: undefined; from: StartedView }
+  /** The "Not now" of the Obligatory-bequest prompt: the same revision-checked path; a refusal leaves the prompt up. */
+  | { dismissPrompt: true; basis?: undefined; madhab?: undefined; answer?: undefined; offset?: undefined; from: StartedView }
   /** An answer to a Country fact question: it goes through the same revision-checked path as a Basis change. */
-  | { answer: { question: CaseAnswer["question"]; person: string | null; value: FactValue | null }; madhab?: undefined; basis?: undefined; offset?: undefined; from: StartedView }
+  | { answer: { question: CaseAnswer["question"]; person: string | null; value: FactValue | null }; madhab?: undefined; basis?: undefined; offset?: undefined; dismissPrompt?: undefined; from: StartedView }
   /** A gift or voluntary-bequest amount: the same revision-checked path; a refusal keeps the field's code for the control. */
-  | { offset: OffsetInput; answer?: undefined; madhab?: undefined; basis?: undefined; from: StartedView };
+  | { offset: OffsetInput; answer?: undefined; madhab?: undefined; basis?: undefined; dismissPrompt?: undefined; from: StartedView };
 
 function sameBasis(a: Basis, b: Basis): boolean {
   if (a.kind !== b.kind) return false;
@@ -844,17 +849,19 @@ function sameBasis(a: Basis, b: Basis): boolean {
 }
 
 async function choose(
-  { madhab, basis, answer, offset, from }: Choice,
+  { madhab, basis, answer, offset, dismissPrompt, from }: Choice,
   signal: AbortSignal,
   deps: Deps,
 ): Promise<View> {
   // Continuing with the stored school (or Basis) selected writes nothing.
   const held: Basis = from.case.basis ?? (from.case.madhab === null ? { kind: "compare" } : { kind: "school", school: from.case.madhab });
-  if (!answer && !offset && (basis ? sameBasis(basis, held) : from.case.madhab === madhab)) {
+  if (!answer && !offset && !dismissPrompt && (basis ? sameBasis(basis, held) : from.case.madhab === madhab)) {
     deps.selection.set(null);
     return { ...from, changing: false, notice: null, saving: false, conflict: false };
   }
-  const result: AnswerWriteResult | BasisResult | OffsetWriteResult = offset
+  const result: AnswerWriteResult | BasisResult | OffsetWriteResult | DismissResult = dismissPrompt
+    ? await deps.dismissBequestPrompt(signal, from.case.id, from.case.revision)
+    : offset
     ? await deps.setOffset(signal, offset, from.case.id, from.case.revision)
     : answer
     ? await deps.setAnswer(signal, answer, from.case.id, from.case.revision)

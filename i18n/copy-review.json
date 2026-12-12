@@ -3422,15 +3422,26 @@
     },
     {
       "key": "catalog:notice.obligatory_bequest_prompt",
-      "status": "not-built",
-      "topics": [
-        "smart-prompt"
-      ],
+      "consumer": "Smart-prompt notice after the shares in Share preview and Full results when a live Country law would award an Obligatory bequest",
       "backlog": [
-        "EXPERIENCE.md Voice and Tone: Smart prompt",
-        "deferred-work.md: One presented answer (Story 8.6) — Notice slots with no copy yet"
+        "deferred-work.md: Story 15.6 — Native review of the Obligatory bequest prompt text",
+        "EXPERIENCE.md Voice and Tone: Smart prompt"
       ],
-      "evidence": "The notice slot `obligatory_bequest_prompt` is selected by presentation.select_notices but disabled in ENABLED_NOTICES, and no catalog key or string exists yet. FR-14."
+      "topics": [
+        "smart-prompt",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
     },
     {
       "key": "catalog:notice.citation",

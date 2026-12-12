@@ -122,6 +122,7 @@ function deps(options: {
     },
     setBasis: async () => ({ kind: "failed" }),
     setAnswer: async () => ({ kind: "failed" }),
+    dismissBequestPrompt: async () => ({ kind: "failed" }),
     setOffset: async (_signal, offset, _caseId, revision) => {
       log.offsets.push({ offset, revision });
       return (options.offset ?? (() => ({ kind: "failed" }) as OffsetWriteResult))(log.offsets.length);

@@ -63,7 +63,7 @@ def draft_pdf_response(request, case):
         with translation.override(_asked_language(request)):
             if report_status(case) != 'draft':
                 raise ValueError()
-            body = preview.preview(case)
+            body = preview.preview(case, offer_prompt=False)
             if body['status'] != 'available':
                 return Response({'status': body['status'], 'reason': body.get('reason')}, status=409)
             pdf = render_pdf(case, body)

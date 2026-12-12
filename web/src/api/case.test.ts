@@ -31,6 +31,7 @@ import {
   saveDeceased,
   setAnswer,
   setOffset,
+  dismissBequestPrompt,
   setBasis,
   setMadhab,
   startCase,
@@ -1552,4 +1553,64 @@ test("a recipient's served preview carries country_facts through the shared pars
   assert.equal(preview?.country_facts?.length, 4);
   assert.deepEqual(preview?.country_update, UPDATE_BODY);
   assert.equal(parseServedPreview({ ...countryBody(), country_facts: [] }), null);
+});
+
+const EG_CHOICE = { preset_id: "eg", preset_version: "1946-08-01", name: "Egypt", version_label: "August 1, 1946", beta: true };
+const PROMPT_NOTICE = { code: "obligatory_bequest_prompt", text: "Some countries' laws give these grandchildren an Obligatory bequest." };
+
+/** A served School or compare body with the prompt's notice (and the prompt itself unless `prompt` is false). */
+function promptBody(over: { prompt?: unknown; notice?: boolean; base?: Record<string, unknown> } = {}) {
+  const fixture = previewFixture("Agree: wife, son and daughter in every school");
+  const base = (over.base ?? (fixture.response as Record<string, unknown>)) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  const notices = over.notice === false ? base.presented.notices : [...base.presented.notices, PROMPT_NOTICE];
+  return { ...base, presented: { ...base.presented, notices }, ...(over.prompt === false ? {} : { bequest_prompt: "prompt" in over ? over.prompt : { choices: [EG_CHOICE] } }) };
+}
+
+test("parsePreview accepts the bequest prompt only with its notice, on a School or compare answer", () => {
+  const parsed = parsePreview(promptBody());
+  assert.deepEqual(parsed?.bequest_prompt, { choices: [EG_CHOICE] });
+  assert.equal(parsePreview(promptBody({ prompt: false, notice: false }))?.bequest_prompt, undefined);
+  const choose = previewFixture("Differ: grandfather and full brother").response as Record<string, unknown>;
+  assert.equal(parsePreview(promptBody({ base: choose }))?.status, "choose_school");
+});
+
+test("parsePreview refuses a prompt and a notice that disagree, and any malformed prompt", () => {
+  assert.equal(parsePreview(promptBody({ prompt: false })), null, "the notice without the prompt");
+  assert.equal(parsePreview(promptBody({ notice: false })), null, "the prompt without the notice");
+  for (const prompt of [
+    { choices: [] },
+    { choices: [] , extra: 1 },
+    { choices: [EG_CHOICE, EG_CHOICE] },
+    { choices: [{ ...EG_CHOICE, beta: "yes" }] },
+    { choices: [{ ...EG_CHOICE, preset_id: "EGYPT!" }] },
+    { choices: [{ preset_id: "eg", preset_version: "1946-08-01" }] },
+    { choices: [{ ...EG_CHOICE, extra: 1 }] },
+    { choices: "eg" },
+    [EG_CHOICE],
+    null,
+  ]) {
+    assert.equal(parsePreview(promptBody({ prompt })), null, JSON.stringify(prompt));
+  }
+  const refused = previewFixture("Impossible family").response as Record<string, unknown>;
+  assert.equal(parsePreview(promptBody({ base: refused })), null, "a refusal carries no prompt");
+});
+
+test("dismissBequestPrompt patches the dismissal with the case id and revision, and maps each outcome", async () => {
+  const calls = stubFetch(async () => Response.json({ case: CASE }));
+  assert.equal((await dismissBequestPrompt(signal(), "abc123", 4, withToken)).kind, "updated");
+  assert.equal(calls[0].init?.method, "PATCH");
+  assert.equal(header(calls[0], "X-CSRFToken"), "tok=1");
+  assert.deepEqual(JSON.parse(String(calls[0].init?.body)), { dismiss_bequest_prompt: true, case_id: "abc123", expected_revision: 4 });
+  stubFetch(async () => Response.json({ detail: "x" }, { status: 404 }));
+  assert.deepEqual(await dismissBequestPrompt(signal(), "abc123", 4, withToken), { kind: "gone" });
+  stubFetch(async () => Response.json({ case: CASE }, { status: 409 }));
+  assert.equal((await dismissBequestPrompt(signal(), "abc123", 4, withToken)).kind, "replaced");
+  stubFetch(async () => Response.json({ detail: "slow" }, { status: 429 }));
+  assert.deepEqual(await dismissBequestPrompt(signal(), "abc123", 4, withToken), { kind: "throttled" });
+  stubFetch(async () => Response.json({ code: "prompt_not_shown" }, { status: 400 }));
+  assert.deepEqual(await dismissBequestPrompt(signal(), "abc123", 4, withToken), { kind: "invalid" });
+  stubFetch(async () => Response.json({ detail: "boom" }, { status: 500 }));
+  assert.deepEqual(await dismissBequestPrompt(signal(), "abc123", 4, withToken), { kind: "failed" });
+  stubFetch(async () => { throw new Error("offline"); });
+  assert.deepEqual(await dismissBequestPrompt(signal(), "abc123", 4, withToken), { kind: "failed" });
 });

@@ -93,6 +93,10 @@ class FieldErrors(Exception):
         self.questions = questions
 
 
+class PromptNotShown(Exception):
+    """A dismissal of a prompt the family is not being shown."""
+
+
 class HeirNotFound(Exception):
     """The heir is gone; `case` is the live case so the caller can refresh its list."""
 
@@ -487,6 +491,20 @@ def _read_country(value):
     return {'preset_id': basis.preset_id, 'preset_version': basis.preset_version}
 
 
+def _clean_bequest_pins(value):
+    """The dismissed Obligatory-bequest prompt as stored: a sorted list of unique {preset_id, preset_version},
+    or [] when it is not a list or any entry is malformed."""
+    if not isinstance(value, list):
+        return []
+    pins = {}
+    for item in value:
+        pin = _read_country(item)
+        if pin is None:
+            return []
+        pins[(pin['preset_id'], pin['preset_version'])] = pin
+    return [pins[key] for key in sorted(pins)]
+
+
 def case_basis(case):
     """The Basis of a case read by `read_snapshot`, dumped: compare, school or country."""
     if case.get('country'):
@@ -541,6 +559,9 @@ def read_snapshot(snapshot, case_id, started_at, decorate=True, backfill=True):
     offsets = _clean_offsets(result, snapshot.get('offsets'))
     if offsets:
         result['offsets'] = offsets
+    dismissed = _clean_bequest_pins(snapshot.get('bequest_prompt_dismissed'))
+    if dismissed:
+        result['bequest_prompt_dismissed'] = dismissed
     _number_layer(_group(result, heirs), backfill)
     known = {'root'} | {_person(row) for row in _rows(result).values()} | {p['id'] for p in died_before}
     result['edges'] = _read_edges(snapshot.get('edges'), known)
@@ -654,7 +675,8 @@ def _save(request, _base=None, **changes):
     # An answer belongs to the estate it was given for: one that lost its estate goes with it.
     stored['answers'] = _clean_answers(stored, stored.get('answers'))
     stored['offsets'] = _clean_offsets(stored, stored.get('offsets'))
-    for key in ('edges', 'died_before', 'answers', 'offsets'):
+    stored['bequest_prompt_dismissed'] = _clean_bequest_pins(stored.get('bequest_prompt_dismissed'))
+    for key in ('edges', 'died_before', 'answers', 'offsets', 'bequest_prompt_dismissed'):
         if not stored.get(key):
             stored.pop(key, None)
     from api.snapshots import ensure_writable
@@ -762,6 +784,21 @@ def set_offset(request, kind, person, amount, asked_of, case_id=None):
     if cleaned is not None:
         kept.append({'kind': kind, 'person': person, 'amount': cleaned})
     return _save(request, _base=current, offsets=kept)
+
+
+def dismiss_bequest_prompt(request, offered, case_id=None):
+    """Store the set of Obligatory-bequest prompts the family is being shown as dismissed, and return the case.
+
+    `offered(case)` gives the pins the prompt lists now, as [{preset_id, preset_version}]; an empty list means
+    nothing is shown and raises PromptNotShown. Raises StaleCase. Nothing is written in either of those or the
+    None case."""
+    current = _live(request, case_id)
+    if current is None:
+        return None
+    pins = _clean_bequest_pins(list(offered(current)))
+    if not pins:
+        raise PromptNotShown()
+    return _save(request, _base=current, bequest_prompt_dismissed=pins)
 
 
 def set_deceased(request, data, case_id):
@@ -1474,6 +1511,9 @@ def export_snapshot(case):
         exported['answers'] = [{key: answer[key] for key in ('question', 'person', 'value')} for answer in case['answers']]
     if case.get('offsets'):
         exported['offsets'] = [{key: offset[key] for key in ('kind', 'person', 'amount')} for offset in case['offsets']]
+    if case.get('bequest_prompt_dismissed'):
+        exported['bequest_prompt_dismissed'] = [
+            {key: pin[key] for key in ('preset_id', 'preset_version')} for pin in case['bequest_prompt_dismissed']]
     if case.get('edges'):
         exported['edges'] = [{key: edge[key] for key in ('kind', 'from', 'to')} for edge in case['edges']]
     if case.get('died_before'):

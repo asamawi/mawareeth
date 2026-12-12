@@ -613,3 +613,94 @@ test("Full results asks the offsets beside a facts_required refusal; None stores
   await settle();
   assert.equal(container.querySelector("[data-offsets-person] [data-offset-error]")?.textContent, "That could not be saved. Try again.");
 });
+
+const PROMPT_TEXT = "Some countries' laws give these grandchildren an Obligatory bequest.";
+const EG_CHOICE = { preset_id: "eg", preset_version: "1946-08-01", name: "Egypt", version_label: "August 1, 1946", beta: true };
+
+function withPrompt(fixtureTitle: string) {
+  const source = previewFixture(fixtureTitle);
+  const body = source.response as { presented: { notices: unknown[] } };
+  caseBody = source.case;
+  previewBody = { ...body, presented: { ...body.presented, notices: [...body.presented.notices, { code: "obligatory_bequest_prompt", text: PROMPT_TEXT }] }, bequest_prompt: { choices: [EG_CHOICE] } };
+  return source;
+}
+
+test("Full results: the bequest prompt follows the shares, beside the country-law link, and Not now sends the dismissal and reloads", async () => {
+  withPrompt("Hanbali wife and son with an estate");
+  await act(async () => { root.render(<ResultsView messages={en} locale="en" />); });
+  await settle();
+  const prompt = container.querySelector("[data-bequest-prompt]")!;
+  assert.ok(prompt, "shown");
+  assert.equal(prompt.getAttribute("aria-label"), en.interview.bequestPromptLabel);
+  assert.ok(prompt.textContent?.includes(PROMPT_TEXT) && prompt.textContent?.includes("Egypt"));
+  const shares = container.querySelector("#results-shares")!.closest("section")!;
+  assert.ok(shares.compareDocumentPosition(prompt) & dom.Node.DOCUMENT_POSITION_FOLLOWING, "after the shares");
+  assert.equal(container.querySelectorAll("[data-country-law-link]").length, 1);
+  const readsBefore = calls.filter((c) => c.url.includes("/api/v1/case/preview/")).length;
+  await act(async () => { prompt.querySelector<HTMLElement>("[data-bequest-dismiss]")!.click(); });
+  await settle();
+  const patches = calls.filter((c) => c.method === "PATCH");
+  assert.equal(patches.length, 1);
+  const sent = JSON.parse(patches[0].body ?? "{}");
+  assert.equal(sent.dismiss_bequest_prompt, true);
+  assert.equal(sent.basis, undefined);
+  assert.ok(calls.filter((c) => c.url.includes("/api/v1/case/preview/")).length > readsBefore, "a stored dismissal reloads the results");
+  assert.equal(document.activeElement, container.querySelector("[data-country-law-link]"), "focus lands on the country-law link");
+});
+
+test("Full results: a dismissal that lost to a newer revision reloads and keeps the prompt with its alert", async () => {
+  withPrompt("Hanbali wife and son with an estate");
+  await act(async () => { root.render(<ResultsView messages={en} locale="en" />); });
+  await settle();
+  patchRefusal = { status: 409, body: { error: "conflict", detail: "That case is no longer the current one.", case: caseBody } };
+  const readsBefore = calls.filter((c) => c.url.includes("/api/v1/case/preview/")).length;
+  await act(async () => { container.querySelector<HTMLElement>("[data-bequest-dismiss]")!.click(); });
+  await settle();
+  assert.ok(calls.filter((c) => c.url.includes("/api/v1/case/preview/")).length > readsBefore, "reloaded");
+  assert.ok(container.querySelector("[data-bequest-prompt]"), "the still-eligible prompt is back");
+  assert.equal(container.querySelector("[data-bequest-prompt] [role=alert]")?.textContent, en.interview.bequestPromptDismissFailed);
+});
+
+test("Full results: choosing a law from the prompt sends one Basis PATCH", async () => {
+  withPrompt("Hanbali wife and son with an estate");
+  await act(async () => { root.render(<ResultsView messages={en} locale="en" />); });
+  await settle();
+  await act(async () => { container.querySelector<HTMLElement>("[data-bequest-choice]")!.click(); });
+  await settle();
+  const sent = calls.filter((c) => c.method === "PATCH").map((c) => JSON.parse(c.body ?? "{}"));
+  assert.deepEqual(sent.map((s) => s.basis), [{ kind: "country", preset_id: "eg", preset_version: "1946-08-01" }]);
+});
+
+test("Full results: a refused dismissal keeps the prompt with an alert and does not reload", async () => {
+  withPrompt("Hanbali wife and son with an estate");
+  await act(async () => { root.render(<ResultsView messages={en} locale="en" />); });
+  await settle();
+  patchRefusal = { status: 400, body: { code: "prompt_not_shown" } };
+  const readsBefore = calls.filter((c) => c.url.includes("/api/v1/case/preview/")).length;
+  await act(async () => { container.querySelector<HTMLElement>("[data-bequest-dismiss]")!.click(); });
+  await settle();
+  assert.ok(container.querySelector("[data-bequest-prompt]"));
+  assert.equal(container.querySelector("[data-bequest-prompt] [role=alert]")?.textContent, en.interview.bequestPromptDismissFailed);
+  assert.equal(calls.filter((c) => c.url.includes("/api/v1/case/preview/")).length, readsBefore);
+});
+
+test("Full results: no prompt appears when the answer carries none", async () => {
+  const source = previewFixture("Hanbali wife and son with an estate");
+  caseBody = source.case;
+  previewBody = source.response;
+  await act(async () => { root.render(<ResultsView messages={en} locale="en" />); });
+  await settle();
+  assert.equal(container.querySelector("[data-bequest-prompt]"), null);
+});
+
+test("Full results: the bequest prompt also follows the School choice when the Schools differ", async () => {
+  withPrompt("Differ: grandfather and full brother");
+  await act(async () => { root.render(<ResultsView messages={en} locale="en" />); });
+  await settle();
+  const prompt = container.querySelector("[data-bequest-prompt]")!;
+  assert.ok(prompt, "shown");
+  assert.ok(container.querySelector("[data-school-choice]")!.compareDocumentPosition(prompt) & dom.Node.DOCUMENT_POSITION_FOLLOWING, "after the School choice");
+  await act(async () => { prompt.querySelector<HTMLElement>("[data-bequest-dismiss]")!.click(); });
+  await settle();
+  assert.equal(document.activeElement, container.querySelector("[data-country-law-link]"), "focus lands on the country-law link");
+});

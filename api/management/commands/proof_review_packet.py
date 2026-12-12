@@ -149,7 +149,7 @@ EXAMPLES = (
 
 def example(title, kase, locale):
     with translation.override(locale):
-        body = preview.preview(kase)
+        body = preview.preview(kase, offer_prompt=False)
     shown = body.get('presented')
     if shown is None:
         return [f'- {locale}: not ready']

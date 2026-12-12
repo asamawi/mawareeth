@@ -99,6 +99,11 @@
     "sha256": "84df5f893c8639b45f0d4566e1718a00bb7e9742c049c5d389e823623c00fdf8",
     "version": 7
   },
+  "fixtures/presented_result/compare-bequest-prompt-ar.json": {
+    "contract": "presented_result",
+    "sha256": "eee422bbdaae37896179a61068c5bbc9e5501aba75f5332e5a6485957f3de566",
+    "version": 7
+  },
   "fixtures/presented_result/country-answer.json": {
     "contract": "presented_result",
     "sha256": "c59c3cc529c789e82ec480566e0785dec36dfe0a0923063edfae666331c7b087",

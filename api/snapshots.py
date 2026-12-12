@@ -108,13 +108,13 @@ def writer_content():
     from mawareeth.release_gates import BASELINE_RELATIONSHIPS
     if not write_extended():
         return tuple(sorted(BASELINE_RELATIONSHIPS)), ()
-    return tuple(sorted(RELATIONSHIPS)), (('answers', 'country_basis', 'offsets') if write_version() == 2 else ())
+    return tuple(sorted(RELATIONSHIPS)), (('answers', 'bequest_prompt_dismissal', 'country_basis', 'offsets') if write_version() == 2 else ())
 
 
 def reader_content():
     """(relationship codes, features) this image's readers accept."""
     from engine.contracts.codes import RELATIONSHIPS
-    return tuple(sorted(RELATIONSHIPS)), ('answers', 'country_basis', 'offsets')
+    return tuple(sorted(RELATIONSHIPS)), ('answers', 'bequest_prompt_dismissal', 'country_basis', 'offsets')
 
 
 def session_version(stored):
@@ -143,8 +143,12 @@ def encode_v2(snapshot_v1):
     case = anonymous_case.read_snapshot(snapshot_v1, 'snapshot', '', decorate=False, backfill=False)
     family_case = {**case, 'deceased': case['deceased'] or {'estate': None}}
     family, _ = family_from_session(family_case, offsets=True)
-    return {'deceased': {'gender': case['deceased']['gender']} if case['deceased'] else None,
-            'family': dump_family(family), 'basis': dump_basis(basis)}
+    encoded = {'deceased': {'gender': case['deceased']['gender']} if case['deceased'] else None,
+               'family': dump_family(family), 'basis': dump_basis(basis)}
+    if case.get('bequest_prompt_dismissed'):
+        # Only a case that dismissed a prompt carries the key, so every other snapshot encodes as before.
+        encoded['prompts'] = {'bequest_dismissed': [dict(pin) for pin in case['bequest_prompt_dismissed']]}
+    return encoded
 
 
 def decode(version, snapshot, case_id, started_at, decorate=True, backfill=True):
@@ -166,8 +170,16 @@ def decode(version, snapshot, case_id, started_at, decorate=True, backfill=True)
             raise SnapshotError(error.code, str(error)) from error
         return anonymous_case.read_snapshot({**snapshot, 'madhab': resolved.school}, case_id, started_at,
                                             decorate=decorate, backfill=backfill)
-    if set(snapshot) != {'deceased', 'family', 'basis'}:
+    if set(snapshot) not in ({'deceased', 'family', 'basis'}, {'deceased', 'family', 'basis', 'prompts'}):
         raise SnapshotError('invalid_snapshot', 'Invalid snapshot keys.')
+    dismissed = None
+    if 'prompts' in snapshot:
+        prompts = snapshot['prompts']
+        if not isinstance(prompts, dict) or set(prompts) != {'bequest_dismissed'}:
+            raise SnapshotError('invalid_snapshot', 'Invalid prompts.')
+        dismissed = anonymous_case._clean_bequest_pins(prompts['bequest_dismissed'])
+        if not dismissed or dismissed != prompts['bequest_dismissed']:
+            raise SnapshotError('invalid_snapshot', 'Invalid prompts.')
     deceased = snapshot['deceased']
     if deceased is not None and (not isinstance(deceased, dict) or set(deceased) != {'gender'} or
                                  deceased['gender'] not in ('male', 'female')):
@@ -227,6 +239,8 @@ def decode(version, snapshot, case_id, started_at, decorate=True, backfill=True)
                              'amount': format(Decimal(amount).scaleb(-2), 'f').rstrip('0').rstrip('.') if amount % 100
                              else str(amount // 100)}
                             for kind, person, amount in sorted(stored, key=lambda t: (t[1], ('gift', 'bequest').index(t[0])))]
+    if dismissed:
+        value['bequest_prompt_dismissed'] = dismissed
     if family.edges:
         value['edges'] = [{'kind': e.kind, 'from': e.from_, 'to': e.to} for e in family.edges]
     if deceased is not None:

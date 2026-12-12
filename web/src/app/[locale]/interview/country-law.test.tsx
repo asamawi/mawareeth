@@ -17,7 +17,7 @@ after(() => teardownDom(dom));
 const realFetch = globalThis.fetch;
 afterEach(() => { globalThis.fetch = realFetch; });
 
-const { CountryLawHost, CountryLawList } = await import("./country-law.tsx");
+const { BequestPrompt, CountryLawHost, CountryLawList } = await import("./country-law.tsx");
 const { SharePreviewBody, SharePreviewSummary } = await import("./share-preview.tsx");
 const en = messages.en.interview;
 
@@ -420,4 +420,112 @@ test("Share preview offers Recalculate beside a refusal of the pinned version, a
   const none = refusedContent({ reason: "preset_unavailable", presented: null, country_update: { ...UPDATE, newer: null } }, en.previewReasons, en.countryLawGone, en.countryLawUncited);
   const r = await mount(<SharePreviewBody {...view(none, { basis: PIN })} messages={en} locale="en" onChooseBasis={() => {}} />);
   try { assert.equal(r.node.querySelector("[data-country-recalculate]"), null); } finally { await r.done(); }
+});
+
+const EG = { preset_id: "eg", preset_version: "1946-08-01", name: "Egypt", version_label: "August 1, 1946", beta: true };
+const MA = { preset_id: "ma", preset_version: "2004-02-03", name: "Morocco", version_label: "February 3, 2004", beta: false };
+const PROMPT_TEXT = "Some countries' laws give these grandchildren an Obligatory bequest.";
+
+function BequestHarness({ choices = [EG], dismiss = async () => true, choose = () => {}, saving = false, failed = null }: {
+  choices?: typeof EG[]; dismiss?: () => Promise<boolean>; choose?: (basis: Basis) => void; saving?: boolean; failed?: "failed" | null;
+}) {
+  return (
+    <div>
+      <button type="button" data-before>before</button>
+      <BequestPrompt messages={en} text={PROMPT_TEXT} choices={choices} saving={saving} failed={failed} onChoose={choose} onDismiss={dismiss} />
+      <button type="button" data-country-law-link>link</button>
+    </div>
+  );
+}
+
+test("the bequest prompt is a labelled section with the notice, one 44px choice per law (name, date, Beta) and Not now", async () => {
+  const r = await mount(<BequestHarness choices={[EG, MA]} />);
+  try {
+    const section = r.node.querySelector("section[data-bequest-prompt]")!;
+    assert.equal(section.getAttribute("aria-label"), en.bequestPromptLabel);
+    assert.equal(section.querySelector("[data-notice=obligatory_bequest_prompt]")?.textContent, PROMPT_TEXT);
+    const choices = [...section.querySelectorAll<HTMLElement>("[data-bequest-choice]")];
+    assert.equal(choices.length, 2);
+    assert.ok(choices[0].textContent?.includes("Egypt") && choices[0].textContent?.includes("August 1, 1946"));
+    assert.ok(choices[0].querySelector("[data-badge-beta]"), "Beta pill");
+    assert.equal(choices[1].querySelector("[data-badge-beta]"), null);
+    assert.ok(choices.every((b) => b.className.includes("min-h-11") && b.className.includes("w-full") && b.className.includes("border-accent")));
+    assert.ok(section.className.includes("bg-accent-soft") && section.className.includes("border-s-[5px]") && section.className.includes("rounded-node"));
+    assert.equal(section.querySelector("[data-bequest-dismiss]")?.textContent, en.bequestPromptNotNow);
+    assert.ok(section.querySelector("[data-bequest-dismiss]")!.className.includes("min-h-11"));
+    assert.notEqual(document.activeElement, choices[0], "appearing never moves focus");
+    assert.equal(section.contains(document.activeElement), false);
+  } finally { await r.done(); }
+});
+
+test("choosing a law asks for exactly that Country Basis", async () => {
+  const chosen: Basis[] = [];
+  const r = await mount(<BequestHarness choices={[EG, MA]} choose={(basis) => chosen.push(basis)} />);
+  try {
+    await act(async () => { r.node.querySelectorAll<HTMLElement>("[data-bequest-choice]")[1].click(); });
+    assert.deepEqual(chosen, [{ kind: "country", preset_id: "ma", preset_version: "2004-02-03" }]);
+  } finally { await r.done(); }
+});
+
+test("a choice that fails shows the Basis failure beside the prompt, which stays", async () => {
+  const r = await mount(<BequestHarness />);
+  try {
+    await act(async () => { r.node.querySelector<HTMLElement>("[data-bequest-choice]")!.click(); });
+    await r.draw(<BequestHarness failed="failed" />);
+    assert.equal(r.node.querySelector("[role=alert]")?.textContent, en.failed);
+    assert.ok(r.node.querySelector("[data-bequest-prompt]"));
+  } finally { await r.done(); }
+});
+
+test("Not now stored: the prompt goes and focus moves to the country-law link", async () => {
+  let asked = 0;
+  const r = await mount(<BequestHarness dismiss={async () => { asked += 1; return true; }} />);
+  try {
+    await act(async () => { r.node.querySelector<HTMLElement>("[data-bequest-dismiss]")!.click(); });
+    await settle();
+    assert.equal(asked, 1);
+    assert.equal(r.node.querySelector("[data-bequest-prompt]"), null);
+    assert.equal(document.activeElement, r.node.querySelector("[data-country-law-link]"));
+  } finally { await r.done(); }
+});
+
+test("Not now that is not stored keeps the prompt with an alert, never shown as saved", async () => {
+  const r = await mount(<BequestHarness dismiss={async () => false} />);
+  try {
+    await act(async () => { r.node.querySelector<HTMLElement>("[data-bequest-dismiss]")!.click(); });
+    await settle();
+    assert.ok(r.node.querySelector("[data-bequest-prompt]"));
+    assert.equal(r.node.querySelector("[role=alert]")?.textContent, en.bequestPromptDismissFailed);
+    assert.notEqual(document.activeElement, r.node.querySelector("[data-country-law-link]"));
+  } finally { await r.done(); }
+});
+
+function promptContent() {
+  const base = available();
+  const presented = { ...base.presented!, notices: [...base.presented!.notices, { code: "obligatory_bequest_prompt", text: PROMPT_TEXT }] } as Available["presented"];
+  const preview: Available = { ...base, presented, bequest_prompt: { choices: [EG] } };
+  return { kind: "available", preview, labels: labelsOf(preview) } as const;
+}
+
+test("Share preview shows the prompt after the shares and before the notices, beside the link, and only for an owner", async () => {
+  stubChoices(() => Response.json({ choices: [ZZ] }));
+  const owner = await mount(<SharePreviewBody {...view(promptContent())} messages={en} locale="en" onChooseBasis={() => {}} onDismissBequestPrompt={async () => true} />);
+  try {
+    const section = owner.node.querySelector("[data-bequest-prompt]")!;
+    const body = owner.node.querySelector("[data-preview-body]")!;
+    assert.ok(body.compareDocumentPosition(section) & dom.Node.DOCUMENT_POSITION_FOLLOWING, "after the shares");
+    assert.ok(section.compareDocumentPosition(owner.node.querySelector("[data-notice=disclaimer]")!) & dom.Node.DOCUMENT_POSITION_FOLLOWING);
+    assert.equal(section.textContent?.includes(PROMPT_TEXT), true);
+    assert.equal(owner.node.querySelectorAll("[data-country-law-link]").length, 1, "the link stays");
+    assert.equal(section.contains(document.activeElement), false);
+  } finally { await owner.done(); }
+  const reader = await mount(<SharePreviewBody {...view(promptContent())} messages={en} locale="en" />);
+  try { assert.equal(reader.node.querySelector("[data-bequest-prompt]"), null); } finally { await reader.done(); }
+});
+
+test("Share preview shows no prompt when the answer carries none", async () => {
+  stubChoices(() => Response.json({ choices: [ZZ] }));
+  const preview = available();
+  const r = await mount(<SharePreviewBody {...view({ kind: "available", preview, labels: labelsOf(preview) })} messages={en} locale="en" onChooseBasis={() => {}} onDismissBequestPrompt={async () => true} />);
+  try { assert.equal(r.node.querySelector("[data-bequest-prompt]"), null); } finally { await r.done(); }
 });

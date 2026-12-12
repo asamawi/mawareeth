@@ -203,13 +203,14 @@ def _first_relationships(family):
     return found
 
 
-def present(out, basis, locale, currency, country=None):
+def present(out, basis, locale, currency, country=None, bequest_prompt=False):
     """The PresentedResult of an Outcome under a resolved Basis, in a Locale and a currency.
 
     An explicit currency is used exactly; otherwise the Locale's default currency applies.
     A Country Basis needs `country={'name', 'version_label', 'beta', 'citations'}`, which the caller resolved
     (`citations` is the preset's raw citations map): this layer never reads the registry. A rule the answer used
-    that the preset does not cite raises `PresentationError('citation_missing', <key>)`."""
+    that the preset does not cite raises `PresentationError('citation_missing', <key>)`.
+    `bequest_prompt` is true only when the caller found a live Country law that would award a bequest."""
     if not isinstance(basis, ResolvedBasis):
         raise TypeError('basis must be a ResolvedBasis')
     is_country = basis.basis.kind == 'country'
@@ -220,7 +221,7 @@ def present(out, basis, locale, currency, country=None):
     precision(code)
     family = out.family
     notices = tuple({'code': c, 'text': notice_text(c, fmt.locale)}
-                    for c in select_notices(basis, fmt.locale, out, country=country))
+                    for c in select_notices(basis, fmt.locale, out, country=country, bequest_prompt=bequest_prompt))
     shown = {'rows': (), 'rounding': None, 'unallocated': None, 'comparison': None, 'evidence': (),
              'school_line': None, 'refusals': (), 'comparison_outcome': None, 'bequest': None}
     result, table, proof = None, None, None

@@ -8,9 +8,9 @@ To review and edit the text, run `npm run i18n:review-ui` in `web/`. It opens a 
 
 ## Summary
 
-- Active entries: 168. Obsolete: 5. Not built yet: 6. Owner questions: 1.
-- Arabic: owner-reviewed 0, native-reviewed 0, awaiting scholar 42.
-- French: owner-reviewed 0, native-reviewed 0, awaiting scholar 42.
+- Active entries: 169. Obsolete: 5. Not built yet: 5. Owner questions: 1.
+- Arabic: owner-reviewed 0, native-reviewed 0, awaiting scholar 43.
+- French: owner-reviewed 0, native-reviewed 0, awaiting scholar 43.
 - The legal pages (`public:terms`, `public:privacy`) are reviewed section by section in `epic-12-legal-review-checklist.md`. The rows here record the page-level state.
 
 ## Rows by backlog reference
@@ -108,6 +108,12 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `messages:interview.schoolsAgree` | Share preview and Full results line when the four Schools agree | Same result in all four Sunni schools | النتيجة نفسها في المذاهب السنية الأربعة | Même résultat dans les quatre écoles sunnites | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 | `catalog:comparison.same_in_all_schools` | Agreement line on the draft PDF and server text | Same result in all four Sunni schools | النتيجة نفسها في المذاهب السنية الأربعة | Même résultat dans les quatre écoles sunnites | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+
+### EXPERIENCE.md Voice and Tone: Smart prompt
+
+| Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `catalog:notice.obligatory_bequest_prompt` | Smart-prompt notice after the shares in Share preview and Full results when a live Country law would award an Obligatory bequest | Some countries' laws give these grandchildren an Obligatory bequest: an extra share set aside for grandchildren whose parent died before or with the deceased. See the result under a country's law? | في قوانين بعض الدول يحصل هؤلاء الأحفاد على وصية واجبة: حصة إضافية تُخصَّص للأحفاد الذين توفي والدهم قبل المتوفى أو معه. هل تريد رؤية النتيجة وفق قانون دولة؟ | Selon la loi de certains pays, ces petits-enfants reçoivent un legs obligatoire : une part supplémentaire réservée aux petits-enfants dont le parent est décédé avant le défunt ou en même temps que lui. Voir le résultat selon la loi d'un pays ? | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### EXPERIENCE.md Voice and Tone: Undo
 
@@ -383,6 +389,12 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `catalog:bequest` | The Obligatory bequest group row, remainder line, table note and proof steps on the Share preview, Full results and the draft PDF | 21 strings; first: Beneficiaries | 21 strings; first: المستفيدون | 21 strings; first: Bénéficiaires | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
+### deferred-work.md: Story 15.6 — Native review of the Obligatory bequest prompt text
+
+| Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `catalog:notice.obligatory_bequest_prompt` | Smart-prompt notice after the shares in Share preview and Full results when a live Country law would award an Obligatory bequest | Some countries' laws give these grandchildren an Obligatory bequest: an extra share set aside for grandchildren whose parent died before or with the deceased. See the result under a country's law? | في قوانين بعض الدول يحصل هؤلاء الأحفاد على وصية واجبة: حصة إضافية تُخصَّص للأحفاد الذين توفي والدهم قبل المتوفى أو معه. هل تريد رؤية النتيجة وفق قانون دولة؟ | Selon la loi de certains pays, ces petits-enfants reçoivent un legs obligatoire : une part supplémentaire réservée aux petits-enfants dont le parent est décédé avant le défunt ou en même temps que lui. Voir le résultat selon la loi d'un pays ? | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+
 ### deferred-work.md: Story 8.10 — The new name msgids need native review
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
@@ -556,7 +568,6 @@ Copy with no key yet. These rows are never checked against the sources.
 | --- | --- | --- | --- |
 | `catalog:notice.country_notice` | beta-law | The notice slot `country_notice` is selected by presentation.select_notices but disabled in ENABLED_NOTICES, and no catalog key or string exists yet. The Country Basis has no production path yet. | EXPERIENCE.md Voice and Tone: Beta (law); deferred-work.md: One presented answer (Story 8.6) — Notice slots with no copy yet |
 | `catalog:notice.locale_beta` | beta-translation | The notice slot `locale_beta` is selected by presentation.select_notices but disabled in ENABLED_NOTICES, and no catalog key or string exists yet. | EXPERIENCE.md Voice and Tone: Beta (language); deferred-work.md: One presented answer (Story 8.6) — Notice slots with no copy yet |
-| `catalog:notice.obligatory_bequest_prompt` | smart-prompt | The notice slot `obligatory_bequest_prompt` is selected by presentation.select_notices but disabled in ENABLED_NOTICES, and no catalog key or string exists yet. FR-14. | EXPERIENCE.md Voice and Tone: Smart prompt; deferred-work.md: One presented answer (Story 8.6) — Notice slots with no copy yet |
 | `catalog:notice.citation` | proof | The notice slot `citation` is selected by presentation.select_notices but disabled in ENABLED_NOTICES, and no catalog key or string exists yet. | deferred-work.md: One presented answer (Story 8.6) — Notice slots with no copy yet |
 | `catalog:notice.civil_law` | fiqh | The notice slot `civil_law` is selected by presentation.select_notices but disabled in ENABLED_NOTICES, and no catalog key or string exists yet. | deferred-work.md: One presented answer (Story 8.6) — Notice slots with no copy yet |
 | `po:The case is busy. Try again.` | busy | Still used: calc/views.py:37 and mawareeth/middleware.py:141 (the 503 busy body), but `git grep -n "case is busy" -- locale` finds no msgid in any .po, so ar and fr show English. Needs a translation before it can be reviewed. | deferred-work.md: Existing consumers switched after full parity (Story 8.7) — Two new gettext msgids have no ar or fr translation yet |

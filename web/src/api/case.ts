@@ -932,8 +932,54 @@ export async function setOffset(
   return result ?? { kind: "failed" };
 }
 
+/** A refused dismissal (400) is `invalid`: nothing was written. */
+export type DismissResult = MadhabResult | { kind: "invalid" };
+
+/**
+ * The revision-aware `dismiss_bequest_prompt` command: stores the set of laws the prompt lists now. One attempt; never
+ * throws. A stale tab gets `replaced` and nothing is written; `invalid` is the server's `prompt_not_shown` (or any 400).
+ */
+export async function dismissBequestPrompt(
+  signal: AbortSignal,
+  caseId: string,
+  revision: number | null,
+  options: WriteOptions = {},
+): Promise<DismissResult> {
+  const result = await write<DismissResult>(
+    signal,
+    options,
+    { method: "PATCH", body: JSON.stringify({ dismiss_bequest_prompt: true, case_id: caseId, expected_revision: revision }) },
+    async (response) => {
+      if (response.status === 429) return { kind: "throttled" };
+      if (response.status === 404) return { kind: "gone" };
+      if (response.status === 409) {
+        const live = parseCase(await response.json());
+        return live ? { kind: "replaced", case: live } : null;
+      }
+      if (response.status === 400) return { kind: "invalid" };
+      if (!response.ok) return null;
+      const updated = parseCase(await response.json());
+      return updated ? { kind: "updated", case: updated } : null;
+    },
+  );
+  return result ?? { kind: "failed" };
+}
+
 /** One live Country choice, as the server lists it: nothing here comes from the browser. */
 export type CountryChoice = { preset_id: string; preset_version: string; name: string; version_label: string; beta: boolean };
+
+/** Strict: one exact `{preset_id, preset_version, name, version_label, beta}` whose pin the Basis contract accepts. */
+function parseCountryChoice(item: unknown): CountryChoice | null {
+  if (!exact(item, ["preset_id", "preset_version", "name", "version_label", "beta"])) return null;
+  const { preset_id, preset_version, name, version_label, beta } = item;
+  if (typeof preset_id !== "string" || typeof preset_version !== "string" || !isCode(name) || !isCode(version_label) || typeof beta !== "boolean") return null;
+  try {
+    parseBasisContract({ kind: "country", preset_id, preset_version });
+  } catch {
+    return null;
+  }
+  return { preset_id, preset_version, name: name as string, version_label: version_label as string, beta };
+}
 
 export type CountryChoicesResult = { kind: "choices"; choices: CountryChoice[] } | { kind: "failed" };
 
@@ -961,15 +1007,9 @@ export async function fetchCountryChoices(
     if (!Array.isArray(list)) return { kind: "failed" };
     const choices: CountryChoice[] = [];
     for (const item of list as unknown[]) {
-      if (!exact(item, ["preset_id", "preset_version", "name", "version_label", "beta"])) return { kind: "failed" };
-      const { preset_id, preset_version, name, version_label, beta } = item;
-      if (typeof preset_id !== "string" || typeof preset_version !== "string" || !isCode(name) || !isCode(version_label) || typeof beta !== "boolean") return { kind: "failed" };
-      try {
-        parseBasisContract({ kind: "country", preset_id, preset_version });
-      } catch {
-        return { kind: "failed" };
-      }
-      choices.push({ preset_id, preset_version, name: name as string, version_label: version_label as string, beta });
+      const choice = parseCountryChoice(item);
+      if (!choice) return { kind: "failed" };
+      choices.push(choice);
     }
     return { kind: "choices", choices };
   } catch {
@@ -1278,7 +1318,15 @@ export type CountryOffset = { kind: OffsetKind; person: string; amount: string |
 export type CountryOffsets = { items: CountryOffset[]; estate_required: boolean };
 
 /** A preview body, with the `country_update`, `country_facts` and `country_offsets` a pinned case carries (absent for compare and a School). */
-export type Preview = PreviewBody & { country_update?: CountryUpdate; country_facts?: CountryFact[]; country_offsets?: CountryOffsets };
+export type Preview = PreviewBody & {
+  country_update?: CountryUpdate;
+  country_facts?: CountryFact[];
+  country_offsets?: CountryOffsets;
+  /** Live Country laws that would award the omitted descendants an Obligatory bequest; only a School or compare answer carries it, and always with the `obligatory_bequest_prompt` notice. */
+  bequest_prompt?: BequestPrompt;
+};
+
+export type BequestPrompt = { choices: CountryChoice[] };
 
 type PreviewBody =
   | { status: "not_ready" }
@@ -1416,8 +1464,46 @@ export function parseServedPreview(body: unknown): Preview | null {
   return parsePreview(body);
 }
 
+const BEQUEST_NOTICE = "obligatory_bequest_prompt";
+
 /** Strict: anything that is not exactly the documented shape is rejected, never repaired. */
 export function parsePreview(body: unknown): Preview | null {
+  if (typeof body !== "object" || body === null) return null;
+  if (!Object.hasOwn(body, "bequest_prompt")) {
+    const plain = parsePreviewFacts(body);
+    // The notice and `bequest_prompt` appear together or not at all.
+    return plain && !hasBequestNotice(plain) ? plain : null;
+  }
+  const { bequest_prompt: prompt, ...rest } = body as Record<string, unknown>;
+  const parsedPrompt = parseBequestPrompt(prompt);
+  const result = parsedPrompt ? parsePreviewFacts(rest) : null;
+  // Only a School or compare answer with shares offers it, and its notice must be there.
+  if (!parsedPrompt || !result || (result.status !== "available" && result.status !== "choose_school") || !hasBequestNotice(result)) return null;
+  if (result.status === "available" && result.basis.country) return null;
+  return { ...result, bequest_prompt: parsedPrompt };
+}
+
+function hasBequestNotice(preview: Preview): boolean {
+  const presented = "presented" in preview ? preview.presented : null;
+  return presented !== null && presented.notices.some((notice) => notice.code === BEQUEST_NOTICE);
+}
+
+/** Strict: exactly `{choices}`, a non-empty list parsed like the presets list, with no repeat. */
+function parseBequestPrompt(value: unknown): BequestPrompt | null {
+  if (!exact(value, ["choices"]) || !Array.isArray(value.choices) || value.choices.length === 0) return null;
+  const choices: CountryChoice[] = [];
+  const seen = new Set<string>();
+  for (const item of value.choices as unknown[]) {
+    const choice = parseCountryChoice(item);
+    const key = choice ? `${choice.preset_id}@${choice.preset_version}` : "";
+    if (!choice || seen.has(key)) return null;
+    seen.add(key);
+    choices.push(choice);
+  }
+  return { choices };
+}
+
+function parsePreviewFacts(body: unknown): Preview | null {
   if (typeof body !== "object" || body === null) return null;
   if (!Object.hasOwn(body, "country_update") && !Object.hasOwn(body, "country_facts") && !Object.hasOwn(body, "country_offsets")) return parsePreviewBody(body);
   const { country_update: update, country_facts: facts, country_offsets: offsets, ...rest } = body as Record<string, unknown>;
