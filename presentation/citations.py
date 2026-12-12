@@ -31,6 +31,10 @@ def used_keys(allocation, relationship):
         found.add(_SCHOOL_RULE_KEYS[code])
     if allocation.rule in ('akdariyya', 'distant_kin'):
         found.add(allocation.rule)
+    if allocation.rule == 'distant_kin_ranked':
+        found.add('distant_kin')
+    if allocation.rule == 'grandfather_by_siblings_present' or allocation.condition == 'with_grandfather':
+        found.add('grandfather_with_siblings')
     if allocation.rule == 'obligatory_bequest':
         found.update(BEQUEST_KEYS)
     if allocation.blocked_by == 'nearer_distant_kin':

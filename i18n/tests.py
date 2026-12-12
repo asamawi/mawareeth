@@ -43,6 +43,7 @@ def required_keys():
     keys += [f'table.column.{c}' for c in ('base', 'awl', 'radd', 'remainder', 'radd_calc', 'radd_union', 'correction')]
     return keys + ['notice.disclaimer', 'notice.country_beta', 'basis.country_line', 'notice.supplied_facts', 'notice.supplied_facts_no_amount', 'comparison.same_in_all_schools', 'proof.group.shared',
             'basis.beta', 'basis.country_stamp', 'basis.country_newer', 'citation.statute', 'citation.gap_school', 'citation.gap_provision', 'statute.sa_psl_m73', 'statute.lb_sharia_courts_1962',
+            'statute.eg_inheritance_77_1943', 'statute.eg_wills_71_1946', 'statute.eg_law_1_2000',
             'bequest.label', 'bequest.method.two_pass', 'bequest.method.two_phase', 'bequest.step.eligibility', 'bequest.step.excluded_heirs',
             'bequest.step.hypothetical_share', 'bequest.step.hypothetical_share_factor', 'bequest.step.cap_within', 'bequest.step.cap_reduced',
             'bequest.step.offset_root', 'bequest.step.offset_person', 'bequest.step.offset_none', 'bequest.step.split_male_double',

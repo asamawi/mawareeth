@@ -104,6 +104,11 @@
     "sha256": "c59c3cc529c789e82ec480566e0785dec36dfe0a0923063edfae666331c7b087",
     "version": 7
   },
+  "fixtures/presented_result/country-bequest-eg-ar.json": {
+    "contract": "presented_result",
+    "sha256": "d7323ea1e1c20d93b78af99639c9356e3032038cde3ba1097e39998ce8a347e1",
+    "version": 7
+  },
   "fixtures/presented_result/country-bequest-zero.json": {
     "contract": "presented_result",
     "sha256": "a0d13990198b22d12b5df176918937371a558fc78b175be1ecd05ef6c563bb2d",

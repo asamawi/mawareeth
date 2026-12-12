@@ -1,0 +1,70 @@
+# Go-live checklist for eg 1946-08-01. Not registered: the version stays off in production.
+# No owner check has happened. AI research never counts as one, so there are no [[checks]] here.
+registered = false
+recheck_by = "2027-01"
+recheck_trigger = "any ruling on the constitutional challenge to art. 76"
+
+[[blockers]]
+id = "effective-date-official-source"
+status = "open"
+note = "The owner chose 1946-08-01. Confirm it against the official source (Official Gazette)."
+
+[[blockers]]
+id = "art-76-text-and-memorandum"
+status = "open"
+note = "Read the full text of art. 76 and its explanatory memorandum: how deep the son's line goes, and the daughter's line at the first generation."
+
+[[blockers]]
+id = "art-76-constitutional-challenge"
+status = "open"
+note = "A constitutional challenge to art. 76 has been reported. Recheck by 2027-01."
+
+[[blockers]]
+id = "law-219-2017-effects"
+status = "open"
+note = "Check what Law 219/2017 changes for these rules."
+
+[[blockers]]
+id = "simultaneous-death-scope"
+status = "open"
+note = "Scope of died_before_or_with: a child who died together with the Deceased, or whose order of death is unknown."
+
+[[blockers]]
+id = "zero-residue-heir-status"
+status = "open"
+note = "A residuary heir who is left nothing still counts as an heir for the exclusion of a grandchild. Confirm this reading."
+
+[[blockers]]
+id = "arts-77-79-competing-bequests"
+status = "open"
+note = "Arts. 77-79: priority of the obligatory bequest over voluntary bequests, and how a total over a third is abated."
+
+[[blockers]]
+id = "art-22-case-reading"
+status = "open"
+note = "Owner decision: art. 22 is read by cases (a residuary sibling group, or sisters with fixed shares and the grandfather on the residue), not as the better of sharing or a third. Confirm."
+
+[[blockers]]
+id = "arts-31-38-class-membership"
+status = "open"
+note = "Arts. 31-38: which relatives belong to each of the four distant-kin classes, their degrees and their sides. Only classes 1, 2 and 4 are supported."
+
+[[blockers]]
+id = "mushtaraka-akdariyya-hanafi-gaps"
+status = "open"
+note = "Mushtaraka and akdariyya are left to the Hanafi opinion. Check art. 10 and the articles around it."
+
+[[blockers]]
+id = "hanafi-gap-default"
+status = "open"
+note = "Law 1/2000 art. 3 sends gaps to the Hanafi opinion. Confirm this reading with the owner."
+
+[[blockers]]
+id = "required-topics"
+status = "open"
+note = "Killer art. 5, difference of religion art. 6, unborn child arts. 42-43 and missing person art. 45 are to be checked. No article on apostasy was found."
+
+[[blockers]]
+id = "fatwa-8330-known-answer"
+status = "open"
+note = "The owner confirms the Dar al-Ifta fatwa 8330 known answer (wife 6,760; son 11,830; daughter 5,915; grandson 896; granddaughter 448; bequest 5,824 of 59,904)."

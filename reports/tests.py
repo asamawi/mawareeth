@@ -554,6 +554,35 @@ class CountryReportTests(SimpleTestCase):
                          block['remainder']['amount']['text'], block['remainder']['text'].split('.')[0]):
             self.assertIn(expected, flat)
 
+    def test_real_arabic_egypt_pdf_text_has_the_group_amount_citation_remainder_stamp_and_beta(self):
+        try:
+            import weasyprint  # noqa: F401
+        except (OSError, ImportError) as error:
+            self.skipTest(type(error).__name__ + ': WeasyPrint native libraries unavailable')
+        if not shutil.which('pdftotext'):
+            self.skipTest('pdftotext unavailable for PDF text extraction')
+        presented = json.loads((Path(settings.BASE_DIR) / 'contracts/fixtures/presented_result/country-bequest-eg-ar.json').read_text('utf-8'))
+        heirs = [{'id': pid, 'relationship': relationship, 'gender': gender, 'name': None}
+                 for pid, relationship, gender in (('W', 'wife', 'female'), ('HS', 'son', 'male'), ('MO', 'daughter', 'female'),
+                                                   ('G', 'son_of_son', 'male'), ('H', 'daughter_of_son', 'female'))]
+        case = {'id': 'c1', 'deceased': {'gender': 'male', 'estate': '36000'}, 'heirs': heirs, 'deaths': [],
+                'country': {'preset_id': 'eg', 'preset_version': '1946-08-01'}}
+        body = {'presented': presented, 'basis': {'estate': '36000'}}
+        block = presented['bequest']
+        with translation.override('ar'):
+            pdf = render_pdf(case, body)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'egypt.pdf'
+            path.write_bytes(pdf)
+            text = subprocess.run(['pdftotext', str(path), '-'], capture_output=True, check=True).stdout.decode()
+        flat = ' '.join(text.split())
+        digits = lambda value: value.replace('\u200f', '').replace('\xa0', ' ').split(' ')[0]  # noqa: E731
+        for expected in (block['label'], block['share']['text'], digits(block['amount']['text']),
+                         digits(block['remainder']['amount']['text']), 'eg 1946-08-01', i18n.term('basis.beta', 'ar'),
+                         '71', '1946', '76'):
+            self.assertIn(expected, flat)
+        self.assertIn(block['remainder']['text'].split('.')[0].split()[0], flat)
+
     def test_the_country_header_replaces_the_school_label(self):
         with translation.override('en'):
             case, body = self.country_body('en')

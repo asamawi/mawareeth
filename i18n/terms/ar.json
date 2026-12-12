@@ -78,6 +78,21 @@
       "review": "pending",
       "text": "قانون تنظيم القضاء الشرعي السني والجعفري (1962، المعدّل بالقانون 177/2011)"
     },
+    "statute.eg_inheritance_77_1943": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "قانون المواريث المصري رقم 77 لسنة 1943"
+    },
+    "statute.eg_wills_71_1946": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "قانون الوصية المصري رقم 71 لسنة 1946"
+    },
+    "statute.eg_law_1_2000": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "القانون المصري رقم 1 لسنة 2000 (إجراءات التقاضي في مسائل الأحوال الشخصية)"
+    },
     "proof.blocked_by.brother": {
       "placeholders": {},
       "review": "pending",
@@ -303,6 +318,21 @@
       "review": "pending",
       "text": "ينزل منزلة الأم"
     },
+    "proof.condition.distant_class_1": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "الصنف الأول: أولاد البنت"
+    },
+    "proof.condition.distant_class_2": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "الصنف الثاني: الجدّ لأم"
+    },
+    "proof.condition.distant_class_4": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "الصنف الرابع: العمّات والأخوال والخالات. يأخذ جانب الأب الثلثين وجانب الأم الثلث (وينفرد الجانب الوحيد بالكل)، ويأخذ الذكر ضعف الأنثى داخل الجانب الواحد"
+    },
     "proof.group.shared": {
       "placeholders": {
         "count": "int",
@@ -326,6 +356,11 @@
       "placeholders": {},
       "review": "pending",
       "text": "ثلث الباقي بعد الفروض"
+    },
+    "proof.option.residue_after_shares": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "ما بقي بعد الفروض، بما فيها فروض الأخوات"
     },
     "proof.rule.akdariyya": {
       "placeholders": {},
@@ -371,6 +406,16 @@
       "placeholders": {},
       "review": "pending",
       "text": "وصية واجبة لأبناء ولد توفي قبل المتوفى"
+    },
+    "proof.rule.grandfather_by_siblings_present": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "الجدّ يقاسم الإخوة العصبة كأخ منهم، أو يأخذ ما بقي بعد فروض الأخوات. فإن لم يبق له شيء أو بقي له أقل من السدس أخذ السدس فرضًا، ويُنقص مع الباقين إذا زادت الفروض عن التركة"
+    },
+    "proof.rule.distant_kin_ranked": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "من ذوي الأرحام في أقرب صنف موجود، ويرث حين لا يوجد وارث غير الزوجين"
     },
     "proof.school_rule.father_blocks_his_mother": {
       "placeholders": {},

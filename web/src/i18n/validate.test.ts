@@ -66,7 +66,7 @@ test("required keys come from the code vocabularies", () => {
     "bequest.beneficiaries", "bequest.beneficiary_note", "bequest.label", "bequest.method.two_pass", "bequest.method.two_phase", "bequest.remainder", "bequest.source", "bequest.step.cap_reduced", "bequest.step.cap_within", "bequest.step.eligibility", "bequest.step.eligibility_none", "bequest.step.excluded_heirs", "bequest.step.hypothetical_share", "bequest.step.hypothetical_share_factor", "bequest.step.offset_none", "bequest.step.offset_person", "bequest.step.offset_root", "bequest.step.split_equal", "bequest.step.split_male_double", "bequest.steps_heading", "bequest.steps_toggle",
     "citation.gap_provision", "citation.gap_school", "citation.statute", "comparison.same_in_all_schools", "notice.country_beta", "notice.disclaimer", "notice.supplied_facts", "notice.supplied_facts_no_amount", "proof.group.shared", "proof.rule.fixed", "proof.step.base", "proof.verse.quran_4_11", "proof.verse.quran_4_12",
     "proof.verse.quran_4_176", "refusal.invalid_family", "relationship.father", "relationship.uncle",
-    "school.hanafi", "school.hanafi.description", "statute.lb_sharia_courts_1962", "statute.sa_psl_m73", "table.column.awl", "table.column.base", "table.column.correction",
+    "school.hanafi", "school.hanafi.description", "statute.eg_inheritance_77_1943", "statute.eg_law_1_2000", "statute.eg_wills_71_1946", "statute.lb_sharia_courts_1962", "statute.sa_psl_m73", "table.column.awl", "table.column.base", "table.column.correction",
     "table.column.radd", "table.column.radd_calc", "table.column.radd_union", "table.column.remainder",
   ]);
 });

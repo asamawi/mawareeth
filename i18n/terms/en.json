@@ -78,6 +78,21 @@
       "review": "pending",
       "text": "Lebanese Law on the Organisation of Sunni and Ja'fari Sharia Courts (1962, as amended by Law 177/2011)"
     },
+    "statute.eg_inheritance_77_1943": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Egyptian Inheritance Law 77/1943"
+    },
+    "statute.eg_wills_71_1946": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Egyptian Wills Law 71/1946"
+    },
+    "statute.eg_law_1_2000": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Egyptian Law 1/2000 (personal status procedure)"
+    },
     "proof.blocked_by.brother": {
       "placeholders": {},
       "review": "pending",
@@ -303,6 +318,21 @@
       "review": "pending",
       "text": "In the place of the mother"
     },
+    "proof.condition.distant_class_1": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "First class: the children of a daughter"
+    },
+    "proof.condition.distant_class_2": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Second class: the maternal grandfather"
+    },
+    "proof.condition.distant_class_4": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Fourth class: the paternal aunts and the maternal uncles and aunts. The father's side takes two thirds and the mother's side one third (a lone side takes all), and males take double within a side"
+    },
     "proof.group.shared": {
       "placeholders": {
         "count": "int",
@@ -326,6 +356,11 @@
       "placeholders": {},
       "review": "pending",
       "text": "A third of what is left after the fixed shares"
+    },
+    "proof.option.residue_after_shares": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "What is left after the fixed shares, the sisters’ shares included"
     },
     "proof.rule.akdariyya": {
       "placeholders": {},
@@ -371,6 +406,16 @@
       "placeholders": {},
       "review": "pending",
       "text": "Obligatory bequest for the descendants of a child who died before the deceased"
+    },
+    "proof.rule.grandfather_by_siblings_present": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "The grandfather shares with the residuary siblings as one more brother, or takes what is left after the sisters' fixed shares. If that gives him nothing or less than a sixth, he takes a sixth as a fixed share, reduced with the others when the shares exceed the estate"
+    },
+    "proof.rule.distant_kin_ranked": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Distant relative of the nearest class present, who inherits only when no ordinary heir does"
     },
     "proof.school_rule.father_blocks_his_mother": {
       "placeholders": {},

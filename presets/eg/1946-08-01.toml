@@ -1,0 +1,55 @@
+# Egypt, Inheritance Law 77/1943 (arts. 22, 30, 31) and Wills Law 71/1946 (arts. 76-79: the obligatory bequest).
+# Law 1/2000 art. 3 sends everything these laws do not settle to the Hanafi opinion, so Hanafi is the default School.
+# Version date: 1946-08-01 (owner decision, 2026-12-12). An open blocker confirms it against the official source.
+# Art. 22 uses the case reading (owner decision, 2026-12-12), not "the better of": the grandfather joins an
+# unblocked residuary sibling group as one more brother, or else takes the residue left after the sisters' fixed
+# shares, and in either case never less than a sixth.
+# Source: Egypt research of 2026-11-16 and the Dar al-Ifta fatwa 8330 (read 2026-12-12).
+# Every `checked_on` below is 2026-11-16, the access date of that research.
+# It records the research check, not an owner check.
+schema_version = 1
+id = "eg"
+version = "1946-08-01"
+default_school = "hanafi"
+default_currency = "EGP"
+
+[settings]
+
+[rules]
+grandfather_with_siblings = "by_siblings_present"
+akdariyya = false
+mushtaraka = false
+spouse_radd = "last"
+radd_position = "radd"
+distant_kin = "ranked_classes"
+bequest_method = "two_pass"
+bequest_lines = "sons_and_daughters"
+bequest_son_line_depth = "unlimited"
+bequest_daughter_line_depth = 1
+bequest_ancestor_blocking = "own_descendants"
+bequest_excluded_if_heir = true
+bequest_cap = "one_third"
+bequest_split = "male_double"
+bequest_offsets = "credit_and_top_up"
+bequest_competing = "obligatory_first"
+
+[citations]
+grandfather_with_siblings = { statute_id = "eg_inheritance_77_1943", article = "22", checked_on = "2026-11-16" }
+spouse_radd = { statute_id = "eg_inheritance_77_1943", article = "30", checked_on = "2026-11-16" }
+radd_position = { statute_id = "eg_inheritance_77_1943", article = "30", checked_on = "2026-11-16" }
+distant_kin = { statute_id = "eg_inheritance_77_1943", article = "31", checked_on = "2026-11-16" }
+akdariyya = { gap_school = "hanafi" }
+mushtaraka = { gap_school = "hanafi" }
+father_blocks_his_mother = { gap_school = "hanafi" }
+malikiyya_disputed = { gap_school = "hanafi" }
+bequest_method = { statute_id = "eg_wills_71_1946", article = "76", checked_on = "2026-11-16" }
+bequest_lines = { statute_id = "eg_wills_71_1946", article = "76", checked_on = "2026-11-16" }
+bequest_son_line_depth = { statute_id = "eg_wills_71_1946", article = "76", checked_on = "2026-11-16" }
+bequest_daughter_line_depth = { statute_id = "eg_wills_71_1946", article = "76", checked_on = "2026-11-16" }
+bequest_ancestor_blocking = { statute_id = "eg_wills_71_1946", article = "76", checked_on = "2026-11-16" }
+bequest_excluded_if_heir = { statute_id = "eg_wills_71_1946", article = "76", checked_on = "2026-11-16" }
+bequest_cap = { statute_id = "eg_wills_71_1946", article = "76", checked_on = "2026-11-16" }
+bequest_split = { statute_id = "eg_wills_71_1946", article = "76", checked_on = "2026-11-16" }
+bequest_offsets = { statute_id = "eg_wills_71_1946", article = "77", checked_on = "2026-11-16" }
+bequest_competing = { statute_id = "eg_wills_71_1946", article = "78", checked_on = "2026-11-16" }
+gap_provision = { statute_id = "eg_law_1_2000", article = "3", checked_on = "2026-11-16" }

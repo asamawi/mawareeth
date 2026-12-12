@@ -106,6 +106,9 @@ export type TermKey =
   | "proof.blocked_by.son_of_uncle"
   | "proof.blocked_by.uncle"
   | "proof.condition.descendant"
+  | "proof.condition.distant_class_1"
+  | "proof.condition.distant_class_2"
+  | "proof.condition.distant_class_4"
   | "proof.condition.estate_exhausted"
   | "proof.condition.excluded_by_full_siblings"
   | "proof.condition.female_descendant"
@@ -133,14 +136,17 @@ export type TermKey =
   | "proof.condition.with_son_of_son_of_son"
   | "proof.group.shared"
   | "proof.option.muqasama"
+  | "proof.option.residue_after_shares"
   | "proof.option.sixth_of_estate"
   | "proof.option.third_of_remainder"
   | "proof.rule.akdariyya"
   | "proof.rule.blocked"
   | "proof.rule.distant_kin"
+  | "proof.rule.distant_kin_ranked"
   | "proof.rule.fixed"
   | "proof.rule.fixed_and_residuary"
   | "proof.rule.grandfather_best_option"
+  | "proof.rule.grandfather_by_siblings_present"
   | "proof.rule.mushtaraka"
   | "proof.rule.obligatory_bequest"
   | "proof.rule.residuary"
@@ -216,6 +222,9 @@ export type TermKey =
   | "school.maliki.description"
   | "school.shafii"
   | "school.shafii.description"
+  | "statute.eg_inheritance_77_1943"
+  | "statute.eg_law_1_2000"
+  | "statute.eg_wills_71_1946"
   | "statute.lb_sharia_courts_1962"
   | "statute.sa_psl_m73"
   | "table.column.awl"
@@ -284,6 +293,9 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.blocked_by.son_of_uncle": "محجوب بابن العم الشقيق",
     "proof.blocked_by.uncle": "محجوب بالعم الشقيق",
     "proof.condition.descendant": "لوجود فرع وارث",
+    "proof.condition.distant_class_1": "الصنف الأول: أولاد البنت",
+    "proof.condition.distant_class_2": "الصنف الثاني: الجدّ لأم",
+    "proof.condition.distant_class_4": "الصنف الرابع: العمّات والأخوال والخالات. يأخذ جانب الأب الثلثين وجانب الأم الثلث (وينفرد الجانب الوحيد بالكل)، ويأخذ الذكر ضعف الأنثى داخل الجانب الواحد",
     "proof.condition.estate_exhausted": "استغرقت الفروض التركة كلها",
     "proof.condition.excluded_by_full_siblings": "الإخوة الأشقاء يأخذون كل ما بقي",
     "proof.condition.female_descendant": "لوجود فرع وارث انثى وعدم وجود فرع وارث ذكر",
@@ -311,14 +323,17 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.condition.with_son_of_son_of_son": "مع ابن ابن الابن",
     "proof.group.shared": "يشترك {count} من الورثة في الفرض {fraction}، فلكل واحد منهم {share} قبل أي تعديل",
     "proof.option.muqasama": "المقاسمة مع الإخوة كأخ واحد منهم",
+    "proof.option.residue_after_shares": "ما بقي بعد الفروض، بما فيها فروض الأخوات",
     "proof.option.sixth_of_estate": "سدس التركة كلها",
     "proof.option.third_of_remainder": "ثلث الباقي بعد الفروض",
     "proof.rule.akdariyya": "الجدّ والأخت يجمعان نصيبيهما ويقتسمان مجموعهما للذكر مثل حظ الأنثيين",
     "proof.rule.blocked": "محجوب من الميراث",
     "proof.rule.distant_kin": "من ذوي الأرحام، ينزل منزلة من يُدلي به",
+    "proof.rule.distant_kin_ranked": "من ذوي الأرحام في أقرب صنف موجود، ويرث حين لا يوجد وارث غير الزوجين",
     "proof.rule.fixed": "فرض مقدّر",
     "proof.rule.fixed_and_residuary": "فرض مقدّر مع الباقي بالتعصيب",
     "proof.rule.grandfather_best_option": "الجدّ يأخذ الأفضل له من أحواله مع الإخوة",
+    "proof.rule.grandfather_by_siblings_present": "الجدّ يقاسم الإخوة العصبة كأخ منهم، أو يأخذ ما بقي بعد فروض الأخوات. فإن لم يبق له شيء أو بقي له أقل من السدس أخذ السدس فرضًا، ويُنقص مع الباقين إذا زادت الفروض عن التركة",
     "proof.rule.mushtaraka": "يشارك الإخوة لأمّ في الثلث بالتساوي",
     "proof.rule.obligatory_bequest": "وصية واجبة لأبناء ولد توفي قبل المتوفى",
     "proof.rule.residuary": "عاصب يأخذ ما بقي",
@@ -394,6 +409,9 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "school.maliki.description": "مذهب سني ينتسب إلى الإمام مالك بن أنس",
     "school.shafii": "الشافعي",
     "school.shafii.description": "مذهب سني ينتسب إلى الإمام الشافعي",
+    "statute.eg_inheritance_77_1943": "قانون المواريث المصري رقم 77 لسنة 1943",
+    "statute.eg_law_1_2000": "القانون المصري رقم 1 لسنة 2000 (إجراءات التقاضي في مسائل الأحوال الشخصية)",
+    "statute.eg_wills_71_1946": "قانون الوصية المصري رقم 71 لسنة 1946",
     "statute.lb_sharia_courts_1962": "قانون تنظيم القضاء الشرعي السني والجعفري (1962، المعدّل بالقانون 177/2011)",
     "statute.sa_psl_m73": "نظام الأحوال الشخصية السعودي (المرسوم الملكي م/73)",
     "table.column.awl": "العول",
@@ -461,6 +479,9 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.blocked_by.son_of_uncle": "Blocked by a son of a full uncle",
     "proof.blocked_by.uncle": "Blocked by a full uncle",
     "proof.condition.descendant": "There is a descendant",
+    "proof.condition.distant_class_1": "First class: the children of a daughter",
+    "proof.condition.distant_class_2": "Second class: the maternal grandfather",
+    "proof.condition.distant_class_4": "Fourth class: the paternal aunts and the maternal uncles and aunts. The father's side takes two thirds and the mother's side one third (a lone side takes all), and males take double within a side",
     "proof.condition.estate_exhausted": "The fixed shares use up the whole estate",
     "proof.condition.excluded_by_full_siblings": "The full siblings take all that is left",
     "proof.condition.female_descendant": "There is a female descendant and no male descendant",
@@ -488,14 +509,17 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.condition.with_son_of_son_of_son": "Together with a son's son's son",
     "proof.group.shared": "{count} heirs share the prescribed {fraction} together: {share} each before any adjustment",
     "proof.option.muqasama": "Sharing the estate with the siblings as one more brother",
+    "proof.option.residue_after_shares": "What is left after the fixed shares, the sisters’ shares included",
     "proof.option.sixth_of_estate": "A sixth of the whole estate",
     "proof.option.third_of_remainder": "A third of what is left after the fixed shares",
     "proof.rule.akdariyya": "The grandfather and the sister pool their shares and split them two to one",
     "proof.rule.blocked": "Blocked from inheriting",
     "proof.rule.distant_kin": "Distant relative, who takes the place of the heir through whom they are related",
+    "proof.rule.distant_kin_ranked": "Distant relative of the nearest class present, who inherits only when no ordinary heir does",
     "proof.rule.fixed": "Fixed share",
     "proof.rule.fixed_and_residuary": "Fixed share plus the remainder",
     "proof.rule.grandfather_best_option": "The grandfather takes the best of his options with the siblings",
+    "proof.rule.grandfather_by_siblings_present": "The grandfather shares with the residuary siblings as one more brother, or takes what is left after the sisters' fixed shares. If that gives him nothing or less than a sixth, he takes a sixth as a fixed share, reduced with the others when the shares exceed the estate",
     "proof.rule.mushtaraka": "Shares the maternal siblings' third equally",
     "proof.rule.obligatory_bequest": "Obligatory bequest for the descendants of a child who died before the deceased",
     "proof.rule.residuary": "Residuary heir, who takes what is left",
@@ -571,6 +595,9 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "school.maliki.description": "Sunni school named after Imam Malik ibn Anas",
     "school.shafii": "Shafi'i",
     "school.shafii.description": "Sunni school named after Imam al-Shafi'i",
+    "statute.eg_inheritance_77_1943": "Egyptian Inheritance Law 77/1943",
+    "statute.eg_law_1_2000": "Egyptian Law 1/2000 (personal status procedure)",
+    "statute.eg_wills_71_1946": "Egyptian Wills Law 71/1946",
     "statute.lb_sharia_courts_1962": "Lebanese Law on the Organisation of Sunni and Ja'fari Sharia Courts (1962, as amended by Law 177/2011)",
     "statute.sa_psl_m73": "Saudi Personal Status Law (Royal Decree M/73)",
     "table.column.awl": "Excess",
@@ -638,6 +665,9 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.blocked_by.son_of_uncle": "Exclu par un fils d'oncle paternel germain",
     "proof.blocked_by.uncle": "Exclu par un oncle paternel germain",
     "proof.condition.descendant": "Il y a un descendant",
+    "proof.condition.distant_class_1": "Première classe : les enfants d'une fille",
+    "proof.condition.distant_class_2": "Deuxième classe : le grand-père maternel",
+    "proof.condition.distant_class_4": "Quatrième classe : les tantes paternelles, les oncles et les tantes maternels. Le côté du père prend les deux tiers et le côté de la mère un tiers (un côté seul prend tout), et les hommes prennent le double au sein d'un côté",
     "proof.condition.estate_exhausted": "Les parts fixes épuisent toute la succession",
     "proof.condition.excluded_by_full_siblings": "Les frères et sœurs germains reçoivent tout ce qui reste",
     "proof.condition.female_descendant": "Il y a une descendante et aucun descendant masculin",
@@ -665,14 +695,17 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.condition.with_son_of_son_of_son": "Avec un fils du fils du fils",
     "proof.group.shared": "{count} héritiers se partagent la part prescrite de {fraction}, soit {share} chacun avant tout ajustement",
     "proof.option.muqasama": "Partage de la succession avec les frères et sœurs comme un frère de plus",
+    "proof.option.residue_after_shares": "Ce qui reste après les parts fixes, y compris celles des sœurs",
     "proof.option.sixth_of_estate": "Un sixième de toute la succession",
     "proof.option.third_of_remainder": "Le tiers de ce qui reste après les parts fixes",
     "proof.rule.akdariyya": "Le grand-père et la sœur mettent leurs parts en commun et les partagent à raison de deux pour un",
     "proof.rule.blocked": "Exclu de la succession",
     "proof.rule.distant_kin": "Parent éloigné, qui prend la place de l'héritier par lequel il se rattache",
+    "proof.rule.distant_kin_ranked": "Parent éloigné de la classe la plus proche présente, qui hérite seulement en l'absence de tout héritier ordinaire",
     "proof.rule.fixed": "Part fixe",
     "proof.rule.fixed_and_residuary": "Part fixe plus le reste",
     "proof.rule.grandfather_best_option": "Le grand-père prend la meilleure de ses options avec les frères et sœurs",
+    "proof.rule.grandfather_by_siblings_present": "Le grand-père partage avec les frères et sœurs résiduaires comme un frère de plus, ou prend ce qui reste après les parts fixes des sœurs. Si cela ne lui donne rien ou moins d'un sixième, il prend un sixième comme part fixe, réduite avec les autres lorsque les parts dépassent la succession",
     "proof.rule.mushtaraka": "Partage à parts égales le tiers des utérins",
     "proof.rule.obligatory_bequest": "Legs obligatoire aux descendants d'un enfant décédé avant le défunt",
     "proof.rule.residuary": "Héritier résiduaire, qui reçoit ce qui reste",
@@ -748,6 +781,9 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "school.maliki.description": "École sunnite nommée d'après l'imam Malik ibn Anas",
     "school.shafii": "Chaféite",
     "school.shafii.description": "École sunnite nommée d'après l'imam al-Shafi'i",
+    "statute.eg_inheritance_77_1943": "Loi égyptienne sur les successions n° 77/1943",
+    "statute.eg_law_1_2000": "Loi égyptienne n° 1/2000 (procédure en matière de statut personnel)",
+    "statute.eg_wills_71_1946": "Loi égyptienne sur les testaments n° 71/1946",
     "statute.lb_sharia_courts_1962": "Loi libanaise portant organisation de la justice charaïque sunnite et jaafarite (1962, modifiée par la loi 177/2011)",
     "statute.sa_psl_m73": "Loi saoudienne sur le statut personnel (décret royal M/73)",
     "table.column.awl": "Excès",
@@ -817,6 +853,9 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "proof.blocked_by.son_of_uncle": {},
   "proof.blocked_by.uncle": {},
   "proof.condition.descendant": {},
+  "proof.condition.distant_class_1": {},
+  "proof.condition.distant_class_2": {},
+  "proof.condition.distant_class_4": {},
   "proof.condition.estate_exhausted": {},
   "proof.condition.excluded_by_full_siblings": {},
   "proof.condition.female_descendant": {},
@@ -844,14 +883,17 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "proof.condition.with_son_of_son_of_son": {},
   "proof.group.shared": { "count": "int", "fraction": "fraction", "share": "fraction" },
   "proof.option.muqasama": {},
+  "proof.option.residue_after_shares": {},
   "proof.option.sixth_of_estate": {},
   "proof.option.third_of_remainder": {},
   "proof.rule.akdariyya": {},
   "proof.rule.blocked": {},
   "proof.rule.distant_kin": {},
+  "proof.rule.distant_kin_ranked": {},
   "proof.rule.fixed": {},
   "proof.rule.fixed_and_residuary": {},
   "proof.rule.grandfather_best_option": {},
+  "proof.rule.grandfather_by_siblings_present": {},
   "proof.rule.mushtaraka": {},
   "proof.rule.obligatory_bequest": {},
   "proof.rule.residuary": {},
@@ -927,6 +969,9 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "school.maliki.description": {},
   "school.shafii": {},
   "school.shafii.description": {},
+  "statute.eg_inheritance_77_1943": {},
+  "statute.eg_law_1_2000": {},
+  "statute.eg_wills_71_1946": {},
   "statute.lb_sharia_courts_1962": {},
   "statute.sa_psl_m73": {},
   "table.column.awl": {},

@@ -65,6 +65,15 @@ DISTANT_KIN = MappingProxyType({
     'maternal_uncle': ('motherhood', 3),
     'maternal_aunt': ('motherhood', 3),
 })
+# The ranked classes of distant kin, nearest first (class 3, the descendants of siblings, is not reachable yet).
+DISTANT_CLASSES = MappingProxyType({
+    'son_of_daughter': 1,
+    'daughter_of_daughter': 1,
+    'maternal_grandfather': 2,
+    'paternal_aunt': 4,
+    'maternal_uncle': 4,
+    'maternal_aunt': 4,
+})
 DISTANT_PLACES = MappingProxyType({'descendants': 'daughter', 'fatherhood': 'father', 'motherhood': 'mother'})
 # The ordinary heirs other than the spouses: while one of them is unblocked, no distant relative inherits.
 ORDINARY_RELATIVES = (
@@ -125,13 +134,18 @@ def is_impossible(counts, gender=None):
     return counts.get('wife', 0) > MAX_WIVES
 
 
+def _gf_in_chain(rules, c):
+    """Whether a grandfather changes how the siblings classify: not when the rule reads the siblings first."""
+    return bool(c['grandfather']) and rules['grandfather_with_siblings'] != 'by_siblings_present'
+
+
 def _sisters_asaba(rules, c):
     """Whether the engine marks the full sisters as residuary (they exist and are not blocked)."""
     if not c['sister']:
         return False
     if c['male_desc'] or c['father'] or (c['grandfather'] and (rules['grandfather_with_siblings'] == 'blocks')):
         return False
-    return bool(c['grandfather'] or c['brother'] or c['female_desc'])
+    return bool(_gf_in_chain(rules, c) or c['brother'] or c['female_desc'])
 
 
 def _paternal_sisters_asaba(rules, c):
@@ -139,7 +153,7 @@ def _paternal_sisters_asaba(rules, c):
         return False
     if c['male_desc'] or c['father'] or (c['grandfather'] and (rules['grandfather_with_siblings'] == 'blocks')):
         return False
-    if c['grandfather']:
+    if _gf_in_chain(rules, c):
         return True
     if c['brother'] or _sisters_asaba(rules, c):
         return False
@@ -196,6 +210,8 @@ def _is_blocked(relationship, rules, c):
     if relationship in DISTANT_KIN:
         if any(c[name] and not _is_blocked(name, rules, c) for name in ORDINARY_RELATIVES):
             return True
+        if rules['distant_kin'] == 'ranked_classes':
+            return any(c[name] and DISTANT_CLASSES[name] < DISTANT_CLASSES[relationship] for name in DISTANT_KIN)
         if rules['distant_kin'] != 'tanzil_equal':
             return False
         place, degree = DISTANT_KIN[relationship]
@@ -209,13 +225,13 @@ def _is_blocked(relationship, rules, c):
     if relationship == 'paternal_brother':
         if siblings_blocked:
             return True
-        if grandfather:
+        if _gf_in_chain(rules, c):
             return _paternal_counted_out(c)
         return bool(c['brother'] or _sisters_asaba(rules, c))
     if relationship == 'paternal_sister':
         if siblings_blocked:
             return True
-        if grandfather:
+        if _gf_in_chain(rules, c):
             return _paternal_counted_out(c)
         if c['brother'] or _sisters_asaba(rules, c):
             return True

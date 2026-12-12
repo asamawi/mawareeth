@@ -14,10 +14,12 @@ from fractions import Fraction
 from typing import Dict, List, Optional, Tuple
 
 from . import proof
-from .kinship import DISTANT_KIN, DISTANT_PLACES
+from .kinship import DISTANT_CLASSES, DISTANT_KIN, DISTANT_PLACES
 
 ZERO = Fraction(0)
 ONE = Fraction(1)
+# The distant-kin methods the engine can apply; any other value refuses the estate.
+DISTANT_METHODS = ('tanzil_equal', 'ranked_classes')
 
 MALE = frozenset({
     'father', 'grandfather', 'husband', 'son', 'son_of_son', 'brother', 'paternal_brother', 'maternal_brother',
@@ -133,6 +135,10 @@ class Case:
     def grandfather_blocks_siblings(self):
         return self.rules['grandfather_with_siblings'] == 'blocks'
 
+    def siblings_read_first(self):
+        """The siblings classify as if there were no grandfather (the grandfather then decides by them)."""
+        return self.rules['grandfather_with_siblings'] == 'by_siblings_present'
+
     def father_blocks_his_mother(self):
         return self.rules['father_blocks_his_mother']
 
@@ -173,7 +179,10 @@ class Case:
                 and self.has('brother', 'sister', 'paternal_brother', 'paternal_sister'))
 
     def gf_shares_with_siblings(self):
-        return not self.grandfather_blocks_siblings() and self.gf_meets_siblings()
+        return self.rules['grandfather_with_siblings'] == 'shares' and self.gf_meets_siblings()
+
+    def gf_by_siblings_present(self):
+        return self.siblings_read_first() and self.gf_meets_siblings()
 
     def paternal_siblings_counted_out(self):
         paternal = self.has('paternal_brother', 'paternal_sister')
@@ -298,7 +307,7 @@ class Case:
             self.block(h, 'father')
         elif self.has('grandfather') and self.grandfather_blocks_siblings():
             self.block(h, 'grandfather')
-        elif self.has('grandfather'):
+        elif self.has('grandfather') and not self.siblings_read_first():
             h.asaba = True
             h.set_basis('residuary', 'with_grandfather')
         else:
@@ -312,7 +321,7 @@ class Case:
             self.block(h, 'father')
         elif self.has('grandfather') and self.grandfather_blocks_siblings():
             self.block(h, 'grandfather')
-        elif self.has('grandfather'):
+        elif self.has('grandfather') and not self.siblings_read_first():
             h.asaba = True
             h.set_basis('residuary', 'with_grandfather')
         elif self.has('brother'):
@@ -334,6 +343,8 @@ class Case:
         elif self.has_male_descendent():
             h.quote = Fraction(1, 6)
             h.set_basis('fixed', 'male_descendant')
+        elif self.gf_by_siblings_present():
+            h.set_basis(proof.GRANDFATHER_BY_SIBLINGS_PRESENT, 'with_siblings')
         elif self.gf_shares_with_siblings():
             h.set_basis('grandfather_best_option', 'with_siblings')
         elif self.has_female_descendent():
@@ -427,6 +438,13 @@ class Case:
         if any(not o.blocked and o.rel not in SPOUSES and o.rel not in DISTANT_KIN for o in self.heirs):
             self.block(h, 'heirs')
             return
+        if self.rules['distant_kin'] == 'ranked_classes':
+            klass = DISTANT_CLASSES[h.rel]
+            if any(o.rel in DISTANT_KIN and DISTANT_CLASSES[o.rel] < klass for o in self.heirs):
+                self.block(h, 'nearer_distant_kin')
+                return
+            h.set_basis(proof.DISTANT_KIN_RANKED, f'distant_class_{klass}')
+            return
         if self.rules['distant_kin'] == 'tanzil_equal':
             place, degree = DISTANT_KIN[h.rel]
             if any(o.rel in DISTANT_KIN and DISTANT_KIN[o.rel][0] == place and DISTANT_KIN[o.rel][1] < degree
@@ -457,6 +475,10 @@ class Case:
             for heir in members:
                 final[heir.id] = heir.quote / len(members)
             spouse_total += members[0].quote
+        if self.rules['distant_kin'] == 'ranked_classes':
+            self._share_ranked_classes(final, ONE - spouse_total)
+            base = lcm_list([f.denominator for f in final.values() if f > 0] or [1])
+            return final, None, {'base': base, 'awl': None, 'radd': None, 'correction': None, 'unallocated': None}
         members_by_place = {}
         for heir in heirs:
             if heir.rel in DISTANT_KIN and not heir.blocked:
@@ -474,6 +496,26 @@ class Case:
         base = lcm_list([f.denominator for f in final.values() if f > 0] or [1])
         return final, None, {'base': base, 'awl': None, 'radd': None, 'correction': None, 'unallocated': None}
 
+    def _share_ranked_classes(self, final, rest):
+        """Share `rest` among the lowest present class of distant kin: male double female by head. In the
+        fourth class the father's side (paternal aunts) takes two thirds and the mother's side one third;
+        a lone side takes all."""
+        kin = [h for h in self.heirs if h.rel in DISTANT_KIN and not h.blocked]
+        if not kin:
+            return
+        if DISTANT_CLASSES[kin[0].rel] == 4:
+            paternal = [h for h in kin if h.rel == 'paternal_aunt']
+            maternal = [h for h in kin if h.rel != 'paternal_aunt']
+            sides = [(paternal, Fraction(2, 3) if maternal else ONE), (maternal, Fraction(1, 3) if paternal else ONE)]
+        else:
+            sides = [(kin, ONE)]
+        for members, part in sides:
+            if not members:
+                continue
+            weights = [2 if h.is_male() else 1 for h in members]
+            for heir, weight in zip(members, weights):
+                final[heir.id] = rest * part * weight / sum(weights)
+
     def quote_paternal_sister(self, h):
         if self.has_male_descendent():
             self.block(h, 'male_descendant')
@@ -481,7 +523,7 @@ class Case:
             self.block(h, 'father')
         elif self.has('grandfather') and self.grandfather_blocks_siblings():
             self.block(h, 'grandfather')
-        elif self.has('grandfather'):
+        elif self.has('grandfather') and not self.siblings_read_first():
             h.asaba = True
             h.set_basis('residuary', 'with_grandfather')
         elif self.has('brother'):
@@ -514,7 +556,7 @@ class Case:
             self.block(h, 'father')
         elif self.has('grandfather') and self.grandfather_blocks_siblings():
             self.block(h, 'grandfather')
-        elif self.has('grandfather'):
+        elif self.has('grandfather') and not self.siblings_read_first():
             h.asaba = True
             h.set_basis('residuary', 'with_grandfather')
         elif self.has('brother'):
@@ -605,6 +647,7 @@ class Case:
         zero, one = ZERO, ONE
         live = [h for h in heirs if not h.blocked]
         gf_mode = self.gf_shares_with_siblings()
+        by_present = self.gf_by_siblings_present()
         sibs = [h for h in live if h.rel in ('brother', 'sister', 'paternal_brother', 'paternal_sister')] if gf_mode else []
         sib_ids = {h.id for h in sibs}
         mushtaraka = []
@@ -616,7 +659,8 @@ class Case:
         reasons_pending = []
         fixed = {}
         for heir in live:
-            if heir.asaba or heir.id in sib_ids or heir.id in mushtaraka_ids or (gf_mode and heir.rel == 'grandfather'):
+            if (heir.asaba or heir.id in sib_ids or heir.id in mushtaraka_ids
+                    or ((gf_mode or by_present) and heir.rel == 'grandfather')):
                 continue
             quote = heir.quote
             if quote <= 0:
@@ -648,7 +692,9 @@ class Case:
         # what each overridden reason rests on, for the proof: id -> (rule, condition, option)
         bases = {heir.id: (proof.MUSHTARAKA, None, None) for heir in reasons_pending}
         residual = zero
-        if gf_mode:
+        if by_present:
+            self._grandfather_by_siblings_present(live, groups, fixed_total, bases)
+        elif gf_mode:
             grandfather = next(h for h in live if h.rel == 'grandfather')
             left = max(zero, one - fixed_total)
             units = sum(2 if h.is_male() else 1 for h in sibs)
@@ -863,6 +909,37 @@ class Case:
         }
         return final, table, steps
 
+    def _grandfather_by_siblings_present(self, live, groups, fixed_total, bases):
+        """A grandfather who meets siblings, when the rule reads the siblings first. The siblings have
+        classified as if there were no grandfather, and blocked siblings count for nothing.
+
+        If a residuary sibling group exists, the grandfather joins it as one more brother and they share
+        what the fixed shares leave. Otherwise the sisters keep their fixed shares and he takes what is
+        left. Either way, an amount of nothing or under a sixth becomes a fixed sixth of the estate."""
+        zero = ZERO
+        grandfather = next(h for h in live if h.rel == 'grandfather')
+        left = max(zero, ONE - fixed_total)
+        residuary = [h for h in live if h.asaba and h.rel in SIBLINGS]
+        weights = [2 if h.is_male() else 1 for h in residuary]
+        if residuary:
+            amount, option = left * 2 / (2 + sum(weights)), 'muqasama'
+        else:
+            amount, option = left, 'residue_after_shares'
+        if amount < Fraction(1, 6):
+            amount, option = Fraction(1, 6), 'sixth_of_estate'
+        group = Group('grandfather', amount, kind='grandfather')
+        group.add(grandfather)
+        groups.append(group)
+        bases[grandfather.id] = (proof.GRANDFATHER_BY_SIBLINGS_PRESENT, 'with_siblings', option)
+        if residuary:
+            pool = max(zero, left - amount)
+            group = Group('siblings', pool, kind='siblings')
+            for heir, weight in zip(residuary, weights):
+                group.add(heir, weight)
+                bases[heir.id] = ((proof.RESIDUARY, 'with_grandfather', None) if pool > 0
+                                  else (proof.RESIDUARY, 'estate_exhausted', None))
+            groups.append(group)
+
     def _tag_school_rules(self, heirs, live, radd_members):
         """Name, on the heirs a school rule decided, the rule that applied. A heir keeps the first
         rule that tags it. The codes follow the rule values."""
@@ -870,7 +947,7 @@ class Case:
             for heir in members:
                 if heir.basis['school_rule'] is None:
                     heir.basis['school_rule'] = code
-        if self.gf_meets_siblings():
+        if self.gf_meets_siblings() and not self.siblings_read_first():
             tag([h for h in heirs if h.rel in ('grandfather', 'brother', 'sister', 'paternal_brother', 'paternal_sister')],
                 'grandfather_blocks_siblings' if self.grandfather_blocks_siblings()
                 else 'grandfather_shares_with_siblings')
@@ -905,7 +982,7 @@ def solve(entries, rules, places=None):
     case = Case([Heir(id, rel) for id, rel in entries], rules, places)
     heirs = case.classify()
     if any(h.rel in DISTANT_KIN and not h.blocked for h in heirs):
-        if rules['distant_kin'] != 'tanzil_equal':
+        if rules['distant_kin'] not in DISTANT_METHODS:
             raise Refused('distant_kin_unsupported')
         final, table, steps = case.distribute_distant_kin()
         return Solved(tuple(heirs), final, table, steps)

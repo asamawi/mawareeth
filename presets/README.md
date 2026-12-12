@@ -46,6 +46,15 @@ citation fix is a new version. CI runs `scripts/check_preset_immutability.py <ba
 `presets/sa/2022-06-18.checklist.toml`, lists every open blocker and has `registered = false`. The version stays off in
 production until the owner's checks pass and every blocker is closed.
 
+## Egypt
+
+`presets/eg/1946-08-01.toml` is the Egypt version (Inheritance Law 77/1943 and Wills Law 71/1946). Hanafi is the default
+School for gaps (Law 1/2000 art. 3). It uses two generic rule values, `grandfather_with_siblings = "by_siblings_present"`
+and `distant_kin = "ranked_classes"`, and the Obligatory bequest rules (arts. 76-79). Its checklist,
+`presets/eg/1946-08-01.checklist.toml`, lists every open blocker and has `registered = false`. Every `checked_on` is the
+research date, not an owner check. The version stays off in production until the owner's checks pass and every blocker is
+closed. Re-check art. 76 by 2027-01.
+
 ## Lebanon (Sunni)
 
 `presets/lb/2011-08-29.toml` is the Lebanon Sunni version (1962 Sharia courts law as amended by Law 177/2011, art. 242).

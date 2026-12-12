@@ -141,3 +141,27 @@ test("a living spouse of someone who died before or with the root may carry no r
     assert.throws(() => parseFamily(bad), (e: unknown) => e instanceof ContractError && e.code === "invalid_contract");
   }
 });
+
+test("the Egypt codes parse in a result allocation and in presented evidence", () => {
+  const blocked = readJson("fixtures/result/blocked.json");
+  const pairs: [string, string | null, string | null][] = [
+    ["grandfather_by_siblings_present", "with_siblings", "muqasama"],
+    ["grandfather_by_siblings_present", "with_siblings", "residue_after_shares"],
+    ["grandfather_by_siblings_present", "with_siblings", "sixth_of_estate"],
+    ["distant_kin_ranked", "distant_class_1", null],
+    ["distant_kin_ranked", "distant_class_2", null],
+    ["distant_kin_ranked", "distant_class_4", null],
+  ];
+  const presented = readJson("fixtures/presented_result/country-bequest-eg-ar.json");
+  for (const [rule, condition, option] of pairs) {
+    const copy = structuredClone(blocked);
+    Object.assign(copy.allocations[0], { kind: "residue", stage: null, rule, condition, option, blocked_by: null });
+    const parsed = parseResult(copy).allocations[0];
+    assert.deepEqual([parsed.rule, parsed.condition, parsed.option], [rule, condition, option]);
+    const shown = structuredClone(presented);
+    const heir = shown.evidence[0].heirs[0];
+    const label = (code: string | null) => (code === null ? null : { code, text: code });
+    Object.assign(heir, { rule: label(rule), condition: label(condition), option: label(option), blocked_by: null });
+    assert.equal(parsePresentedResult(shown).evidence[0].heirs[0].rule.code, rule);
+  }
+});

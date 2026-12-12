@@ -389,3 +389,74 @@ test.describe("Country facts in the mounted Interview", () => {
     await expect(sheet.getByRole("group", { name: en.countryFacts.legends.pregnancy })).toBeVisible();
   });
 });
+
+// Story 15.4: the Egypt preset's Arabic story family, from the presented fixture the real producer wrote.
+const egBlock = JSON.parse(readFileSync(join(process.cwd(), "..", "contracts", "fixtures", "presented_result", "country-bequest-eg-ar.json"), "utf8")) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+const EG_PIN = { kind: "country", preset_id: "eg", preset_version: "1946-08-01" };
+const EG_NAMES: Record<string, string> = { W: "وفاء", HS: "حسن", MO: "منى", G: "غادة", H: "حمزة" };
+const egCase = {
+  ...agree.case,
+  deceased: { gender: "male", estate: "36000" },
+  heirs: [["W", "wife", "female"], ["HS", "son", "male"], ["MO", "daughter", "female"], ["G", "son_of_son", "male"], ["H", "daughter_of_son", "female"]]
+    .map(([id, relationship, gender]) => ({ id, relationship, gender, name: EG_NAMES[id] })),
+};
+
+function egResponse() {
+  const body = agreeResponse as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  const heirs = (egCase.heirs as { id: string; relationship: string }[]).map(({ id, relationship }) => ({ id, relationship }));
+  return {
+    status: "available", madhab: null,
+    basis: { ...body.basis, madhab: null, heirs, estate: "36000", country: { preset_id: "eg", preset_version: "1946-08-01" } },
+    presented: egBlock,
+  };
+}
+
+test.describe("The Egypt preset on Full results in ar", () => {
+  const text = messages.ar.interview;
+
+  test("the story family shows the art. 76 group row, beneficiaries, remainder, steps, Beta and the pinned version", async ({ page, api }) => {
+    const block = egBlock.bequest;
+    api.set({
+      session: sessionAuthenticated,
+      getCase: json(200, { case: fullCase(egCase, { basis: EG_PIN }) }),
+      getPreview: json(200, egResponse()),
+      getPresets: json(200, { choices: [{ preset_id: "eg", preset_version: "1946-08-01", name: "مصر", version_label: "1 أغسطس 1946", beta: true }] }),
+      getNameSuggestion: json(200, { name: "Estate" }),
+      getInvites: json(200, { invites: [] }),
+    });
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto("/ar/results/");
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    // the pinned version and the Beta notice
+    await expect(page.getByText(egBlock.school_line.text)).toBeVisible();
+    await expect(page.locator("[data-notice=country_beta]")).toBeVisible();
+    // the separate cited group row: the label, the fraction, the amount, art. 76 and the beneficiaries
+    const group = page.locator("[data-bequest-group]");
+    await expect(group).toBeVisible();
+    await expect(group).toContainText(block.label);
+    await expect(group).toContainText(block.share.text);
+    await expect(group).toContainText(block.amount.text);
+    await expect(group).toContainText(block.sources[0].text);
+    expect(block.sources[0].text).toContain("76");
+    await expect(group.locator("bdi", { hasText: EG_NAMES.G })).toBeVisible();
+    await expect(group.locator("bdi", { hasText: EG_NAMES.H })).toBeVisible();
+    // the beneficiary note, the remainder line and the table note
+    await expect(page.locator("tbody [data-bequest-beneficiary]")).toHaveCount(2);
+    await expect(page.locator("tbody [data-bequest-beneficiary]").first()).toHaveText(text.bequest.beneficiaryNote);
+    await expect(page.locator("[data-bequest-remainder]")).toContainText(block.remainder.text);
+    await expect(page.locator("[data-bequest-remainder]")).toContainText(block.remainder.amount.text);
+    await expect(page.locator("[data-bequest-table-note]")).toHaveText(block.remainder.text);
+    // the proof steps open by keyboard, in order, each cited
+    const toggle = page.getByRole("button", { name: text.bequest.stepsToggle, exact: true });
+    await toggle.focus();
+    await page.keyboard.press("Enter");
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    const steps = page.locator("[data-bequest-step]");
+    await expect(steps).toHaveCount(block.steps.length);
+    expect(await steps.evaluateAll((items) => items.map((item) => item.getAttribute("data-bequest-step")))).toEqual(block.steps.map((step: { key: string }) => step.key));
+    for (let index = 0; index < block.steps.length; index += 1) await expect(steps.nth(index)).toContainText(block.steps[index].sources[0].text);
+    // no horizontal scroll at 320px
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    expect(await serious(page)).toEqual([]);
+  });
+});

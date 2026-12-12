@@ -14,14 +14,14 @@ from .contracts.preset import parse_preset as parse_preset_contract
 
 # rule key -> the values it accepts: a tuple of codes, or `bool`.
 RULE_SCHEMA = {
-    'grandfather_with_siblings': ('blocks', 'shares'),
+    'grandfather_with_siblings': ('blocks', 'shares', 'by_siblings_present'),
     'mushtaraka': bool,
     'father_blocks_his_mother': bool,
     'malikiyya_disputed': bool,
     'radd_position': ('radd', 'radd_later_scholars'),
     'akdariyya': bool,
     'spouse_radd': ('excluded', 'last'),
-    'distant_kin': ('refused', 'tanzil_equal'),
+    'distant_kin': ('refused', 'tanzil_equal', 'ranked_classes'),
 }
 # The optional Obligatory bequest keys: all of them or none. A rule set with none applies no bequest.
 # `DEPTH` is an int of 1 or more (a bool is not one), or `UNLIMITED`.

@@ -194,8 +194,8 @@ class CountrySourcesTests(unittest.TestCase):
 
 class UsedKeysTests(unittest.TestCase):
     class A:
-        def __init__(self, school_rule=None, rule='fixed', blocked_by=None):
-            self.school_rule, self.rule, self.blocked_by = school_rule, rule, blocked_by
+        def __init__(self, school_rule=None, rule='fixed', blocked_by=None, condition=None):
+            self.school_rule, self.rule, self.blocked_by, self.condition = school_rule, rule, blocked_by, condition
 
     def test_the_mapping(self):
         a = self.A
@@ -209,6 +209,9 @@ class UsedKeysTests(unittest.TestCase):
             (a('radd'), 'daughter', ['radd_position']), (a('radd_later_scholars'), 'husband', ['radd_position']),
             (a(rule='akdariyya'), 'x', ['akdariyya']), (a(rule='distant_kin'), 'x', ['distant_kin']),
             (a(blocked_by='nearer_distant_kin', rule='blocked'), 'x', ['distant_kin']),
+            (a(rule='distant_kin_ranked'), 'x', ['distant_kin']),
+            (a(rule='grandfather_by_siblings_present'), 'x', ['grandfather_with_siblings']),
+            (a(rule='residuary', condition='with_grandfather'), 'x', ['grandfather_with_siblings']),
             (a('mushtaraka', 'akdariyya'), 'x', ['mushtaraka', 'akdariyya']),
             (a(), 'x', []),
         ]
