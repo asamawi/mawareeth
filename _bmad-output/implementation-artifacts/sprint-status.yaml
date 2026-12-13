@@ -768,3 +768,11 @@ action_items:
     owner: "dev workflow"
     status: open
     ref: "_bmad-output/implementation-artifacts/epic-15-retro-2026-12-13.md"
+  - id: "epic-15-retro-item-81-process-stage-the-rollout-of-new-snapsho"
+    epic: 15
+    action: "Process: a story that adds snapshot writer content plans the two-step
+      SNAPSHOT_WRITE_EXTENDED rollout before merging to master, and CI flags a writer
+      the live rollback slot cannot read (P-4)"
+    owner: "dev workflow, then Ahmad"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-15-retro-2026-12-13.md"
