@@ -15,14 +15,19 @@ export const MAX_NAME_LENGTH = 100;
 export type FormName = "deceased" | "heir";
 
 /** What the visitor has typed: always strings, as the inputs hold them. */
-export type DeceasedValues = { gender: string; estate: string };
+export type DeceasedValues = {
+  gender: string;
+  estate: string;
+  /** The currency the visitor picked; absent until they do (a pick, even of the shown default, makes it explicit). */
+  currency?: string;
+};
 /** `same_as` is empty for a new person, else the id of the person a later-estate row stands for. */
 export type HeirValues = { relationship: string; name: string; same_as?: string };
 
 /** A field name to the code of its broken rule; the dictionary turns codes into text. */
 export type Errors = Record<string, string>;
 
-export const DECEASED_FIELDS = ["gender", "estate"] as const;
+export const DECEASED_FIELDS = ["gender", "estate", "currency"] as const;
 export const HEIR_FIELDS = ["relationship", "name"] as const;
 
 /** Screen order of the heir form's controls, for moving focus to the first invalid one. */
@@ -40,8 +45,12 @@ export function normalizeDigits(text: string): string {
   });
 }
 
-/** The estate to send, canonical: null when left out. `code` is set when it breaks a rule. */
-export function parseEstate(raw: string): { value: string | null; code: string | null } {
+/**
+ * The estate to send, canonical: null when left out. `code` is set when it breaks a rule.
+ * `minorDigits` is the minor digits of the currency in force (the server's list): with it, up to three decimals
+ * are read and more than the currency has is `currency_precision`; without it the legacy two-decimal rule applies.
+ */
+export function parseEstate(raw: string, minorDigits?: number): { value: string | null; code: string | null } {
   const text = normalizeDigits(raw.trim());
   if (text === "") return { value: null, code: null };
   const match = /^([0-9]+)(?:([.,])([0-9]+))?$/.exec(text);
@@ -52,7 +61,8 @@ export function parseEstate(raw: string): { value: string | null; code: string |
   if (separator === "," && fraction.length > 2) return { value: null, code: "invalid" };
   const whole = digits.replace(/^0+/, "") || "0";
   if (whole.length > 15) return { value: null, code: "too_large" };
-  if (fraction !== undefined && fraction.length > 2) return { value: null, code: "decimals" };
+  if (fraction !== undefined && fraction.length > (minorDigits === undefined ? 2 : 3)) return { value: null, code: "decimals" };
+  if (fraction !== undefined && minorDigits !== undefined && fraction.length > minorDigits) return { value: null, code: "currency_precision" };
   if (/^0*$/.test(whole) && /^0*$/.test(fraction ?? "")) return { value: null, code: "not_positive" };
   return { value: fraction === undefined ? whole : `${whole}.${fraction}`, code: null };
 }
@@ -112,14 +122,22 @@ export function parseName(raw: string): { value: string | null; code: string | n
 
 export type Checked<T> = { errors: Errors; fields: T | null };
 
-export function validateDeceased(values: DeceasedValues): Checked<DeceasedFields> {
+/** `digits` is the minor digits of the currency the estate will be in (see `parseEstate`); `currency` of the pick, if any. */
+export function validateDeceased(values: DeceasedValues, digits?: number): Checked<DeceasedFields> {
   const errors: Errors = {};
   const genderCode = validateGender(values.gender);
   if (genderCode) errors.gender = genderCode;
-  const estate = parseEstate(values.estate);
+  const estate = parseEstate(values.estate, digits);
   if (estate.code) errors.estate = estate.code;
   if (Object.keys(errors).length > 0 || !isGender(values.gender)) return { errors, fields: null };
-  return { errors, fields: { gender: values.gender, estate: estate.value } };
+  return {
+    errors,
+    fields: {
+      gender: values.gender,
+      estate: estate.value,
+      ...(values.currency === undefined || values.currency === "" ? {} : { currency: values.currency }),
+    },
+  };
 }
 
 export function validateHeir(values: HeirValues): Checked<HeirFields> {
@@ -144,10 +162,12 @@ export function validateField(
   form: FormName,
   field: string,
   values: Record<string, string>,
+  /** The minor digits of the estate currency in force, when the server's list is known (see `parseEstate`). */
+  digits?: number,
 ): string | null {
   if (form === "deceased") {
     if (field === "gender") return validateGender(values.gender ?? "");
-    if (field === "estate") return parseEstate(values.estate ?? "").code;
+    if (field === "estate") return parseEstate(values.estate ?? "", digits).code;
     return null;
   }
   if (field === "relationship") return validateRelationship(values.relationship ?? "");

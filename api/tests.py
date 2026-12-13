@@ -206,7 +206,9 @@ class CaseTests(TestCase):
         case = response.json()['case']
         self.assertEqual(
             set(case), {'id', 'revision', 'started_at', 'madhab', 'deceased', 'heirs', 'heir_options', 'deaths',
-                        'persons', 'edges', 'placement', 'snapshot', 'saved', 'basis'})
+                        'persons', 'edges', 'placement', 'snapshot', 'saved', 'basis', 'currency', 'currency_choice'})
+        self.assertEqual(case['currency'], {'code': 'SAR', 'explicit': True})
+        self.assertFalse(case['currency_choice'])
         self.assertIsNone(case['saved'])
         self.assertIsNone(case['madhab'])
         self.assertAlmostEqual(self.remaining(), 24 * 3600, delta=60)

@@ -524,6 +524,29 @@ test("Full results offers Recalculate beside a refusal of a pinned version when 
   assert.deepEqual(JSON.parse(patch?.body ?? "{}").basis, { kind: "country", preset_id: "zz", preset_version: "2026-06-01" });
 });
 
+test("Full results: a Recalculate refused for the currency says which amount to correct, not that the service is unreachable", async () => {
+  const pinned = { kind: "country", preset_id: "zz", preset_version: "2026-01-01" };
+  const base = fixture.response as { basis: object };
+  caseBody = { ...fixture.case, madhab: null, basis: pinned };
+  previewBody = {
+    status: "unavailable", madhab: null, reason: "preset_unavailable", presented: null,
+    basis: { ...base.basis, madhab: null, country: { preset_id: "zz", preset_version: "2026-01-01" } },
+    country_update: {
+      pinned: { preset_id: "zz", preset_version: "2026-01-01", version_label: "January 1, 2026" },
+      newer: { preset_id: "zz", preset_version: "2026-06-01", version_label: "June 1, 2026" },
+    },
+  };
+  patchRefusal = { status: 400, body: { detail: "Invalid input.", errors: { estate: "currency_precision" } } };
+  await act(async () => { root.render(<ResultsView messages={en} locale="en" />); });
+  await settle();
+  await act(async () => { container.querySelector<HTMLButtonElement>("[data-country-recalculate-button]")!.click(); });
+  await settle();
+  const text = container.querySelector("[data-country-recalculate]")!.textContent!;
+  assert.ok(text.includes(en.interview.fieldErrors.estate.currency_precision), text);
+  assert.ok(text.includes(en.interview.currencyFit));
+  assert.ok(!text.includes(en.interview.failed));
+});
+
 test("Full results asks the Country facts beside a facts_required refusal, with Contact us and the way back, and no shares; an answer sends one PATCH and reloads", async () => {
   document.cookie = "csrftoken=test-csrf-token";
   const pinned = previewFixture("Hanbali wife and son with an estate");

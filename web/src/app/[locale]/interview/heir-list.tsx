@@ -16,12 +16,15 @@ export function DeceasedSummary({
   messages,
   locale,
   deceased,
+  estateText,
   disabled,
   onEdit,
 }: {
   messages: Messages["interview"];
   locale: string;
   deceased: Deceased;
+  /** The estate as the server formats it with its currency; the amount alone is shown when the server sent none. */
+  estateText?: string;
   disabled: boolean;
   onEdit: () => void;
 }) {
@@ -36,7 +39,7 @@ export function DeceasedSummary({
         {deceased.estate === null ? (
           messages.estateNone
         ) : (
-          <bdi>{formatEstate(deceased.estate, locale)}</bdi>
+          <bdi>{estateText ?? formatEstate(deceased.estate, locale)}</bdi>
         )}
       </p>
       <div>

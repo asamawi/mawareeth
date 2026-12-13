@@ -233,7 +233,7 @@ export function useSharePreview({
   const factItems = askedNow ?? keptFacts?.items;
   const offsetItems = askedOffsets ?? keptFacts?.offsets;
   const facts: FactsView | undefined = factItems?.length || offsetItems
-    ? { items: factItems ?? [], labels, ...(offsetItems ? { offsets: { items: offsetItems.items, estateRequired: offsetItems.estate_required } } : {}) }
+    ? { items: factItems ?? [], labels, ...(kase.currency && !(kase.currency.code === "SAR" && kase.currency.explicit) ? { currency: kase.currency.code } : {}), ...(offsetItems ? { offsets: { items: offsetItems.items, estateRequired: offsetItems.estate_required } } : {}) }
     : undefined;
   const kept = (pending || (!online && outcome?.kind === "failed")) && last !== null && last.caseId === caseId ? last : null;
 

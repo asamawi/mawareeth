@@ -2,6 +2,7 @@ import type {
   AnswerResult,
   Basis,
   AnswerWriteResult,
+  BasisInvalid,
   BasisResult,
   CaseAnswer,
   FactValue,
@@ -21,7 +22,7 @@ import type {
   RelationshipId,
   StartResult,
 } from "../api/case.ts";
-import { EXPIRED, MAX_HEIRS, noHeirOptions } from "../api/case.ts";
+import { currencyFault, EXPIRED, MAX_HEIRS, minorDigitsOf, noHeirOptions } from "../api/case.ts";
 import {
   BLANK_HEIR,
   numberingGroup,
@@ -59,7 +60,8 @@ export type Action =
   | "undo";
 
 /** A write that did not go through, or a list that changed under the visitor. */
-export type Notice = "throttled" | "failed" | "heirGone" | "unavailable";
+/** `currency_estate` and `currency_offsets`: a Basis change refused because the new currency cannot hold the estate or an offset. */
+export type Notice = "throttled" | "failed" | "heirGone" | "unavailable" | "currency_estate" | "currency_offsets";
 
 /** What the screen-reader live region says; `seq` makes a repeat count as new. */
 export type Announcement = {
@@ -205,7 +207,7 @@ export type Deps = {
     signal: AbortSignal,
     options: { replace: boolean; caseId?: string; revision?: number | null },
   ) => Promise<StartResult>;
-  setMadhab: (signal: AbortSignal, madhab: MadhabId, caseId: string, revision: number | null) => Promise<MadhabResult>;
+  setMadhab: (signal: AbortSignal, madhab: MadhabId, caseId: string, revision: number | null) => Promise<MadhabResult | BasisInvalid>;
   setBasis: (signal: AbortSignal, basis: Basis, caseId: string, revision: number | null) => Promise<BasisResult>;
   /** Stores or clears (`value` null) one answer to a Country fact question. */
   setAnswer: (
@@ -577,6 +579,15 @@ export function remember(
   return { ...view, errors, notice: null };
 }
 
+/**
+ * The minor digits the estate must fit: those of the currency picked, else the one the server resolved, from the
+ * server's own list. Undefined when the chooser is off, so the legacy two-decimal rule stays.
+ */
+export function estateDigits(found: Case, picked: string | undefined): number | undefined {
+  if (!found.currencyChoice || !found.currencyOptions) return undefined;
+  return minorDigitsOf(found.currencyOptions, picked || found.currency?.code);
+}
+
 /** Validation on blur: shows or clears the field's message. */
 export function blurField(
   view: StartedView,
@@ -584,7 +595,7 @@ export function blurField(
   field: string,
   values: Record<string, string>,
 ): StartedView {
-  let code = validateField(form, field, values);
+  let code = validateField(form, field, values, form === "deceased" ? estateDigits(view.case, values.currency) : undefined);
   if (code === null && form === "heir" && field === "relationship") {
     code = relationshipIssue(editOptions(view), values.relationship ?? "");
   }
@@ -728,7 +739,7 @@ function refusedView(answer: Answer, from: StartedView, errors: Errors): Started
 export function precheck(answer: Answer): StartedView | null {
   if (answer.kind === "saveHeir" || answer.kind === "removeHeir" || answer.kind === "markDeath" || answer.kind === "unmarkDeath" || answer.kind === "undo") return null;
   if (answer.kind === "saveDeceased") {
-    const { errors } = validateDeceased(answer.values);
+    const { errors } = validateDeceased(answer.values, estateDigits(answer.from.case, answer.values.currency));
     return Object.keys(errors).length > 0 ? invalidView(answer.from, "deceased", errors) : null;
   }
   // The options are advice for blur only: the server decides every save.
@@ -912,6 +923,10 @@ async function choose(
           ? { ...from, notice: null, saving: false, offsetFault: { kind: offset.kind, person: offset.person, code } }
           : { ...from, notice: "failed", saving: false };
       }
+      if (result.kind === "invalid" && !answer && !offset && !dismissPrompt) {
+        // A Basis or School refused for its currency says which amount to correct; any other refusal reads as a failure.
+        return { ...from, notice: currencyFault("errors" in result ? (result.errors as Record<string, string>) : undefined) ?? "failed", saving: false };
+      }
       return { ...from, notice: result.kind === "invalid" ? "failed" : result.kind, saving: false };
   }
 }
@@ -921,7 +936,10 @@ function send(answer: Answer, signal: AbortSignal, deps: Deps): Promise<AnswerRe
   const revision = answer.from.case.revision;
   switch (answer.kind) {
     case "saveDeceased":
-      return deps.saveDeceased(signal, caseId, revision, validateDeceased(answer.values).fields as DeceasedFields);
+      return deps.saveDeceased(
+        signal, caseId, revision,
+        validateDeceased(answer.values, estateDigits(answer.from.case, answer.values.currency)).fields as DeceasedFields,
+      );
     case "addHeir": {
       const fields = validateHeir(answer.values).fields as HeirFields;
       if (isTree(answer)) {

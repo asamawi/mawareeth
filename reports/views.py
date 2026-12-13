@@ -12,7 +12,7 @@ from rest_framework.response import Response
 
 from api import anonymous_case, preview, sharing
 from api.throttling import ReportDraftThrottle, ShareViewThrottle
-from api.views import ApiView, ReceivedCaseMixin, SharedCaseMixin, _asked_language
+from api.views import ApiView, AskedLanguageMixin, ReceivedCaseMixin, SharedCaseMixin, _asked_language, _currency_fields
 from metrics.record import record
 from reports.report import render_pdf
 from reports.status import report_status
@@ -32,7 +32,7 @@ class DraftContentNegotiation(BaseContentNegotiation):
 
 
 @method_decorator(never_cache, name='dispatch')
-class DraftReportView(ApiView):
+class DraftReportView(AskedLanguageMixin, ApiView):
     renderer_classes = [JSONRenderer]
     content_negotiation_class = DraftContentNegotiation
     permission_classes = [AllowAny]
@@ -50,7 +50,7 @@ class DraftReportView(ApiView):
             return Response(body, status=404)
         if case['id'] != case_id:
             return Response({'detail': 'That case is no longer the current one.',
-                             'case': anonymous_case.decorate_case(case)}, status=409)
+                             'case': {**anonymous_case.decorate_case(case), **_currency_fields(case)}}, status=409)
         response = draft_pdf_response(request, case)
         if response.status_code == 200:
             record('pdf_downloaded', locale=_asked_language(request), request=request)

@@ -381,7 +381,7 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `messages:interview.countryFacts` | The Country fact questions (sect, pregnancy, killing, religion, death order) on Share preview and Full results | 26 strings; first: For {name}'s estate | 26 strings; first: لتركة {name} | 26 strings; first: Pour la succession de {name} | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `messages:interview.countryFacts` | The Country fact questions (sect, pregnancy, killing, religion, death order) on Share preview and Full results | 28 strings; first: For {name}'s estate | 28 strings; first: لتركة {name} | 28 strings; first: Pour la succession de {name} | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: Story 15.3 — Native and fiqh review of the Obligatory bequest label, method, step and remainder text
 

@@ -26,14 +26,15 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 import engine
-from calc.adapters import family_from_session
+from calc.adapters import family_from_session, session_currency
 from api import anonymous_case, case_commands, invites, preview, sharing
-from api.snapshots import (NAME_LIMIT, READ_VERSIONS, SnapshotError, decode, default_name, encode_v2, ensure_writable,
-                           grapheme_count, write_version, writer_content)
+from api.snapshots import (NAME_LIMIT, READ_VERSIONS, SnapshotError, currency_active, decode, default_name, encode_v2,
+                           ensure_writable, grapheme_count, write_version, writer_content)
 from engine.contracts import ContractError
 from engine.contracts.basis import CompareBasis, CountryBasis, SchoolBasis, parse_basis
 from presentation.countries import country_label
-from presentation.money import PresentationError
+from presentation import format_money, minor_units
+from presentation.money import PresentationError, currency_options
 from presets import registry
 from api.models import SavedCase, SavedCaseCreateRequest, ShareInvite, ShareLink
 from api.permissions import CsrfProtectedWrites
@@ -47,6 +48,17 @@ logger = logging.getLogger(__name__)
 # The largest decompressed restore snapshot accepted: a 50-Heir Case is about 42 KB raw, so this is
 # a generous ceiling that still stops a small `snapshot_gz` body from expanding without bound.
 MAX_SNAPSHOT_BYTES = 2 * 1024 * 1024
+
+
+class AskedLanguageMixin:
+    """Activate the language the web app asks for (Accept-Language, ahead of a legacy language cookie).
+
+    Only the case surface uses it: the Locale default of an implicit estate currency follows the page's
+    Locale. Every other API view keeps the language the middleware chose."""
+
+    def initial(self, request, *args, **kwargs):
+        translation.activate(_asked_language(request))
+        super().initial(request, *args, **kwargs)
 
 
 @method_decorator(login_not_required, name='dispatch')
@@ -75,7 +87,7 @@ class SessionView(ApiView):
 
 
 @method_decorator(never_cache, name='dispatch')
-class CaseView(ApiView):
+class CaseView(AskedLanguageMixin, ApiView):
     """Read or start the visitor's case, held in the session (no database case rows)."""
 
     permission_classes = [CsrfProtectedWrites]
@@ -246,7 +258,7 @@ class PresetsView(ApiView):
 
 
 @method_decorator(never_cache, name='dispatch')
-class CaseWriteView(ApiView):
+class CaseWriteView(AskedLanguageMixin, ApiView):
     """Base for the interview writes: each needs the case_id and answers with the whole case."""
 
     permission_classes = [CsrfProtectedWrites]
@@ -273,7 +285,23 @@ def _with_snapshot(case):
     """The live case for a response, with the server's own export as `snapshot` (never stored)."""
     if case is None:
         return None
-    return {**case, 'snapshot': anonymous_case.export_snapshot(case)}
+    return {**case, 'snapshot': anonymous_case.export_snapshot(case), **_currency_fields(case)}
+
+
+def _currency_fields(case):
+    """The effective estate currency of a case ({'code', 'explicit'}), whether the chooser is on, and the options."""
+    locale = translation.get_language() or 'en'
+    currency = session_currency(case, locale)
+    fields = {'currency': currency, 'currency_choice': currency_active()}
+    if fields['currency_choice']:
+        fields['currency_options'] = currency_options(locale)
+    estate = (case.get('deceased') or {}).get('estate')
+    if estate is not None:
+        try:
+            fields['estate_text'] = format_money(minor_units(str(estate), currency['code']), currency['code'], locale)
+        except PresentationError:
+            pass
+    return fields
 
 
 def conflict_response(case):
@@ -307,7 +335,7 @@ def respond_to_command(request, command, data, case_id, run, success=status.HTTP
         # one write the capacity gate's delete action still missed its budget on).
         return Response(
             {'error': 'cascade_unconfirmed', 'detail': 'This change needs confirmation.',
-             'impact': unconfirmed.impact, 'case': unconfirmed.case},
+             'impact': unconfirmed.impact, 'case': {**unconfirmed.case, **_currency_fields(unconfirmed.case)}},
             status=status.HTTP_409_CONFLICT)
     except case_commands.OverCapacity:
         return Response(
@@ -449,7 +477,7 @@ def _asked_language(request):
 
 
 @method_decorator(never_cache, name='dispatch')
-class PreviewView(ApiView):
+class PreviewView(AskedLanguageMixin, ApiView):
     """The shares of the visitor's case under its school, from the engine. Writes nothing.
 
     It reads the session and never touches it, so it does not refresh the expiry.
@@ -508,7 +536,7 @@ class DeathView(CaseWriteView):
 
 
 @method_decorator(never_cache, name='dispatch')
-class SavedCasesView(ApiView):
+class SavedCasesView(AskedLanguageMixin, ApiView):
     def get(self, request):
         # Only rows this version can open are listed, so one malformed row cannot break the list.
         rows = SavedCase.objects.filter(owner=request.user, schema_version__in=READ_VERSIONS).order_by('-updated_at', '-pk')
@@ -641,7 +669,7 @@ def _autosave_unavailable():
 
 
 @method_decorator(never_cache, name='dispatch')
-class SavedCaseAutosaveView(ApiView):
+class SavedCaseAutosaveView(AskedLanguageMixin, ApiView):
     """Update the linked, owned Saved case from the working copy. Update-only: it never creates a row.
 
     Runs inside the request's session lock (CaseWriteLockMiddleware holds it for saved-cases writes)."""
@@ -692,7 +720,7 @@ class SavedCaseAutosaveView(ApiView):
 
 
 @method_decorator(never_cache, name='dispatch')
-class SavedCaseCreateView(ApiView):
+class SavedCaseCreateView(AskedLanguageMixin, ApiView):
     """Save the working copy as a new Saved case after a save conflict. Create-only: it never updates a row.
 
     Runs inside the request's session lock (CaseWriteLockMiddleware holds it for saved-cases writes)."""
@@ -845,7 +873,7 @@ class SavedCaseNameSuggestionView(ApiView):
 
 
 @method_decorator(never_cache, name='dispatch')
-class OpenSavedCaseView(ApiView):
+class OpenSavedCaseView(AskedLanguageMixin, ApiView):
     def post(self, request, id):
         row = get_object_or_404(SavedCase, owner=request.user, pk=id)
         data = request.data if isinstance(request.data, dict) else {}
@@ -873,6 +901,9 @@ class OpenSavedCaseView(ApiView):
             case = anonymous_case.load_snapshot(request, anonymous_case.export_snapshot(decoded))
         except SnapshotError as error:
             return Response({'detail': 'This saved case version is unsupported.', 'code': error.code}, status=400)
+        except anonymous_case.FieldErrors as invalid:
+            # An implicit currency re-defaulted to one that cannot hold a saved amount: nothing is opened.
+            return Response({'detail': 'Invalid input.', 'errors': invalid.errors}, status=400)
         anonymous_case.set_saved_link(request, case['id'], row.pk, row.revision, case['revision'])
         # Read again: the answer carries the link's state.
         return Response({'case': _with_snapshot(anonymous_case.get(request))})
@@ -952,7 +983,8 @@ class SharedCaseMixin:
             return None, None, Response(
                 {'detail': 'Sign in to view this link.', 'code': 'sign_in_required'}, status=status.HTTP_403_FORBIDDEN)
         try:
-            case = decode(row.schema_version, row.snapshot, f'share-{share.pk}', row.updated_at.isoformat())
+            case = decode(row.schema_version, row.snapshot, f'share-{share.pk}', row.updated_at.isoformat(),
+                          frozen=True)
         except SnapshotError as error:
             return None, None, Response({'detail': 'This link is unavailable.', 'code': error.code}, status=404)
         return share, case, None
@@ -961,6 +993,20 @@ class SharedCaseMixin:
 def _without_dismissal(case):
     """A shared or received Case never carries the owner's prompt dismissal."""
     return {key: value for key, value in case.items() if key != 'bequest_prompt_dismissed'}
+
+
+def _read_only_case(case, locale):
+    """A shared or received Case body: without the owner's dismissal, and with the estate formatted by the server
+    in the viewer's Locale and the currency the SavedCase stored (never re-defaulted)."""
+    body = _without_dismissal(case)
+    estate = (case.get('deceased') or {}).get('estate')
+    if estate is not None:
+        code = session_currency(case, locale)['code']
+        try:
+            body['estate_text'] = format_money(minor_units(str(estate), code), code, locale)
+        except PresentationError:
+            pass
+    return body
 
 
 @method_decorator(never_cache, name='dispatch')
@@ -981,7 +1027,7 @@ class SharedViewView(SharedCaseMixin, ApiView):
             return Response({'detail': 'The preview is unavailable.'}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
         sharing.audit(share, request.user, 'viewed')
         return Response({'status': report_status(case), 'visibility': share.visibility,
-                         'case': _without_dismissal(case), 'preview': body})
+                         'case': _read_only_case(case, _asked_language(request)), 'preview': body})
 
 
 
@@ -1061,7 +1107,7 @@ class ReceivedCaseMixin:
             return None, None, Response({'detail': 'This link is unavailable.'}, status=404)
         row = invite.saved_case
         try:
-            case = decode(row.schema_version, row.snapshot, f'invite-{id}', row.updated_at.isoformat())
+            case = decode(row.schema_version, row.snapshot, f'invite-{id}', row.updated_at.isoformat(), frozen=True)
         except SnapshotError as error:
             return None, None, Response({'detail': 'This link is unavailable.', 'code': error.code}, status=404)
         return invite, case, None
@@ -1084,4 +1130,4 @@ class ReceivedViewView(ReceivedCaseMixin, ApiView):
             return Response({'detail': 'The preview is unavailable.'}, status=503)
         sharing.audit(invite, request.user, 'viewed', subject='invite')
         return Response({'status': report_status(case), 'owner': invite.saved_case.owner.get_username(),
-                         'case': _without_dismissal(case), 'preview': body})
+                         'case': _read_only_case(case, _asked_language(request)), 'preview': body})

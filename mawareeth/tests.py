@@ -362,7 +362,7 @@ class OpsEndpointTests(TestCase):
         from mawareeth.release_gates import BASELINE_RELATIONSHIPS
         body = self.client.get(reverse("ops-release"), secure=True).json()
         self.assertEqual(body["snapshot_relationships"], sorted(RELATIONSHIPS))
-        self.assertEqual(body["snapshot_features"], ["answers", "bequest_prompt_dismissal", "country_basis", "offsets"])
+        self.assertEqual(body["snapshot_features"], ["answers", "bequest_prompt_dismissal", "country_basis", "estate_currency", "offsets"])
         # Staged writer off (the default): only baseline content can be persisted.
         self.assertEqual(body["snapshot_writes_relationships"], sorted(BASELINE_RELATIONSHIPS))
         self.assertEqual(body["snapshot_writes_features"], [])

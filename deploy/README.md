@@ -1309,7 +1309,7 @@ and `snapshot_writes_relationships` and `snapshot_writes_features` (what its
 persisting writer can emit). `release.sh deploy` passes the active slot's reader
 advertisement as `--rollback-relationships` and `--rollback-features`, and
 `release_check` fails `rollback` when this image's writer can emit a relationship
-code or feature (`country_basis`, `answers`, `offsets`, `bequest_prompt_dismissal`) the rollback slot does not advertise.
+code or feature (`country_basis`, `answers`, `offsets`, `bequest_prompt_dismissal`, `estate_currency`) the rollback slot does not advertise.
 An image that advertises nothing, such as #128 (`68ec6dd4`), counts as the baseline:
 the 23 relationship codes it read and no features. A malformed advertisement is
 read the same way.
@@ -1334,6 +1334,10 @@ in `api/snapshots.py`, and a save that holds them is refused with `unsupported_c
 except a held `bequest_prompt_dismissal`, which the save drops (the prompt shows again),
 so that save still succeeds. A new feature must also be added to `FEATURE_FIELDS` (or
 dropped at save) so holding it is enforced; the gate's test checks this.
+`estate_currency` is held this way: this release only reads a stored estate currency. While it is held the currency
+chooser is off, a new case stays SAR, and a save that carries any other currency is refused with `unsupported_content`.
+A later release removes `estate_currency` from `WRITER_HELD_FEATURES` once the reader image is the active slot and
+recorded in `api/fixtures/snapshots/matrix.json`, then rolls out in stages (see above): that release turns the chooser on.
 Once that image is the active production slot, record its content: read the active
 slot's `/health/release/`, confirm its `commit` is the image's, and copy
 `snapshot_relationships`/`snapshot_features` into `reads_relationships`/`reads_features`

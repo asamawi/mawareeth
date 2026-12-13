@@ -163,6 +163,14 @@ export type Case = {
   offsets?: CaseOffset[];
   /** Where each person of the first estate can have a relative added; `root` is the deceased. */
   placement?: Placement;
+  /** The estate currency the server resolved (the chosen one, else the Law's or Locale's default). Absent from an older server. */
+  currency?: CaseCurrency;
+  /** True when the server offers the currency chooser (the feature is on). */
+  currencyChoice?: boolean;
+  /** The one shared list of offered currencies, as the server labels them in the page Locale. Empty from an older server. */
+  currencyOptions?: CurrencyOption[];
+  /** The estate as the server formats it in the page Locale with its currency; absent without an estate. */
+  estateText?: string;
   /** The server's own export of this case, kept opaque: it is what a restore sends back. Absent when not sent. */
   snapshot?: Record<string, unknown>;
   /**
@@ -173,6 +181,37 @@ export type Case = {
 };
 
 export type SavedState = { revision: number | null };
+
+export type CaseCurrency = { code: string; explicit: boolean };
+export type CurrencyOption = { code: string; label: string; minor_digits: number };
+
+const CURRENCY_CODE = /^[A-Z]{3}$/;
+
+function parseCurrency(value: unknown): CaseCurrency | undefined {
+  if (!isPlainObject(value) || typeof value.code !== "string" || !CURRENCY_CODE.test(value.code) || typeof value.explicit !== "boolean") {
+    return undefined;
+  }
+  return { code: value.code, explicit: value.explicit };
+}
+
+/** The offered currencies; one malformed entry reads as no list at all, so the chooser never offers a wrong digit count. */
+function parseCurrencyOptions(value: unknown): CurrencyOption[] {
+  if (!Array.isArray(value)) return [];
+  const options: CurrencyOption[] = [];
+  for (const item of value as unknown[]) {
+    if (!isPlainObject(item)) return [];
+    const { code, label, minor_digits } = item;
+    if (typeof code !== "string" || !CURRENCY_CODE.test(code) || typeof label !== "string" || label === "") return [];
+    if (typeof minor_digits !== "number" || !Number.isInteger(minor_digits) || minor_digits < 0 || minor_digits > 3) return [];
+    options.push({ code, label, minor_digits });
+  }
+  return options;
+}
+
+/** The decimals of a currency in the options list; 2 when the list does not hold it. */
+export function minorDigitsOf(options: readonly CurrencyOption[] | undefined, code: string | undefined): number {
+  return options?.find((option) => option.code === code)?.minor_digits ?? 2;
+}
 
 /** The notice's test: a linked Saved case that does not hold this Case revision. */
 export function savedBehind(value: Case | null): boolean {
@@ -314,6 +353,27 @@ export type MadhabResult =
   | { kind: "throttled" }
   | { kind: "failed" };
 
+/**
+ * A Basis or School change the server refused with field errors (400): the new law's currency cannot hold the estate
+ * or an offset as it is (`estate: currency_precision`, `currency: offsets_precision`). Nothing was written.
+ */
+export type BasisInvalid = { kind: "invalid"; errors: Record<string, string> };
+
+/** Which currency-fit field the refusal names: the estate first, else the offsets; null for any other refusal. */
+export function currencyFault(errors: Record<string, string> | undefined): "currency_estate" | "currency_offsets" | null {
+  if (errors?.estate === "currency_precision") return "currency_estate";
+  if (errors?.currency === "offsets_precision") return "currency_offsets";
+  return null;
+}
+
+/** The `errors` body of a 400, or null when it has none the page can name. */
+function fieldErrorsOf(body: unknown): BasisInvalid | null {
+  if (!isPlainObject(body) || !isPlainObject(body.errors)) return null;
+  const errors: Record<string, string> = {};
+  for (const [field, code] of Object.entries(body.errors)) if (typeof code === "string") errors[field] = code;
+  return Object.keys(errors).length === 0 ? null : { kind: "invalid", errors };
+}
+
 export type StartResult =
   | { kind: "started"; case: Case }
   /** A case already exists and the visitor has not chosen to replace it. */
@@ -340,6 +400,10 @@ type CaseBody = {
   placement?: unknown;
   answers?: unknown;
   offsets?: unknown;
+  currency?: unknown;
+  currency_choice?: unknown;
+  currency_options?: unknown;
+  estate_text?: unknown;
   snapshot?: unknown;
   saved?: unknown;
 };
@@ -353,7 +417,7 @@ function isCaseBody(value: unknown): value is CaseBody {
   );
 }
 
-const STORED_ESTATE = /^(0|[1-9][0-9]{0,14})(\.[0-9]{1,2})?$/;
+const STORED_ESTATE = /^(0|[1-9][0-9]{0,14})(\.[0-9]{1,3})?$/;
 
 function parseDeceased(value: unknown): Deceased | null {
   if (typeof value !== "object" || value === null) return null;
@@ -580,7 +644,7 @@ export function parseAnswers(value: unknown): CaseAnswer[] {
 
 const OFFSET_KINDS: readonly string[] = ["gift", "bequest"];
 // The server's canonical form: no leading zeros, at most 13 whole digits, and no trailing fractional zero.
-const OFFSET_AMOUNT = /^(0|[1-9][0-9]{0,12})(\.[0-9]?[1-9])?$/;
+const OFFSET_AMOUNT = /^(0|[1-9][0-9]{0,12})(\.[0-9]{0,2}[1-9])?$/;
 
 function isOffsetKind(value: unknown): value is OffsetKind {
   return typeof value === "string" && OFFSET_KINDS.includes(value);
@@ -628,6 +692,10 @@ export function parseCase(body: unknown): Case | null {
     placement: parsePlacement(value.placement),
     ...(parseAnswers(value.answers).length === 0 ? {} : { answers: parseAnswers(value.answers) }),
     ...(parseOffsets(value.offsets).length === 0 ? {} : { offsets: parseOffsets(value.offsets) }),
+    ...(parseCurrency(value.currency) === undefined ? {} : { currency: parseCurrency(value.currency) }),
+    ...(value.currency_choice === true ? { currencyChoice: true } : {}),
+    ...(parseCurrencyOptions(value.currency_options).length === 0 ? {} : { currencyOptions: parseCurrencyOptions(value.currency_options) }),
+    ...(typeof value.estate_text === "string" && value.estate_text !== "" ? { estateText: value.estate_text } : {}),
     ...(isPlainObject(value.snapshot) ? { snapshot: value.snapshot } : {}),
     ...(parseSaved(value.saved) === undefined ? {} : { saved: parseSaved(value.saved) }),
   };
@@ -646,6 +714,12 @@ function parseCaseBasis(value: unknown, madhab: MadhabId | null): Basis {
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** The page's Locale as the request's, so the server resolves a Locale-dependent default (the estate currency) for what is on screen. */
+function pageLanguage(): Record<string, string> {
+  const lang = typeof document === "undefined" ? "" : document.documentElement.lang;
+  return lang ? { "Accept-Language": lang } : {};
 }
 
 export function readCsrfToken(cookie: string = document.cookie): string | undefined {
@@ -680,7 +754,7 @@ export async function fetchCaseOrExpired(
   try {
     const response = await fetch(CASE_URL, {
       credentials: "same-origin",
-      headers: { Accept: "application/json" },
+      headers: { Accept: "application/json", ...pageLanguage() },
       signal: controller.signal,
     });
     if (!response.ok) {
@@ -729,6 +803,7 @@ export async function write<T>(
         Accept: "application/json",
         "Content-Type": "application/json",
         "X-CSRFToken": token,
+        ...pageLanguage(),
         ...init.headers,
       },
       body: init.body,
@@ -787,8 +862,8 @@ export async function setMadhab(
   /** The revision of that case this tab shows: the server refuses a write made on an older one. */
   revision: number | null,
   options: WriteOptions = {},
-): Promise<MadhabResult> {
-  const result = await write<MadhabResult>(
+): Promise<MadhabResult | BasisInvalid> {
+  const result = await write<MadhabResult | BasisInvalid>(
     signal,
     options,
     { method: "PATCH", body: JSON.stringify({ madhab, case_id: caseId, expected_revision: revision }) },
@@ -799,6 +874,7 @@ export async function setMadhab(
         const live = parseCase(await response.json());
         return live ? { kind: "replaced", case: live } : null;
       }
+      if (response.status === 400) return fieldErrorsOf(await response.json().catch(() => null));
       if (!response.ok) return null;
       const updated = parseCase(await response.json());
       return updated ? { kind: "updated", case: updated } : null;
@@ -809,6 +885,7 @@ export async function setMadhab(
 
 export type BasisResult =
   | MadhabResult
+  | BasisInvalid
   /** The Country version is no longer available (400 `preset_unavailable`): nothing was written. */
   | { kind: "unavailable" };
 
@@ -836,7 +913,8 @@ export async function setBasis(
       }
       if (response.status === 400) {
         const body: unknown = await response.json().catch(() => null);
-        return isPlainObject(body) && body.code === "preset_unavailable" ? { kind: "unavailable" } : null;
+        if (isPlainObject(body) && body.code === "preset_unavailable") return { kind: "unavailable" };
+        return fieldErrorsOf(body);
       }
       if (!response.ok) return null;
       const updated = parseCase(await response.json());
@@ -1106,7 +1184,8 @@ async function answer(
   return result ?? { kind: "failed" };
 }
 
-export type DeceasedFields = { gender: Gender; estate: string | null };
+/** `currency` is sent only when the visitor chose one: choosing (even the shown default) makes it explicit. */
+export type DeceasedFields = { gender: Gender; estate: string | null; currency?: string };
 export type HeirFields = {
   status?: "alive" | "died_before_or_with";
   relationship: RelationshipId;
@@ -1287,6 +1366,8 @@ export type PreviewBasis = {
   madhab: MadhabId | null;
   /** The Country version the numbers are for; present only under a Country Basis, and then `madhab` is null. */
   country?: CountryPin;
+  /** The estate currency's code; present only for a case whose currency is not the legacy SAR, explicit. */
+  currency?: string;
   gender: Gender;
   estate: string | null;
   heirs: { id: string; relationship: RelationshipId }[];
@@ -1380,6 +1461,11 @@ function parseBasis(value: unknown): PreviewBasis | null {
     list.push({ id, relationship });
   }
   const result: PreviewBasis = { madhab: madhab as MadhabId | null, gender, estate, heirs: list };
+  if (Object.hasOwn(value, "currency")) {
+    const currency = (value as Record<string, unknown>).currency;
+    if (typeof currency !== "string" || !CURRENCY_CODE.test(currency)) return null;
+    result.currency = currency;
+  }
   if (Object.hasOwn(value, "country")) {
     const country = (value as Record<string, unknown>).country;
     if (madhab !== null || !exact(country, ["preset_id", "preset_version"])) return null;

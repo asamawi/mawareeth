@@ -171,7 +171,8 @@ test("every locale names every relationship", () => {
 test("every error code the client or server can report has text in every locale", () => {
   const codes: Record<string, string[]> = {
     gender: ["required", "invalid", "has_husband", "has_wife", "has_both_spouses"],
-    estate: ["invalid", "not_positive", "too_large", "decimals"],
+    estate: ["invalid", "not_positive", "too_large", "decimals", "currency_precision"],
+    currency: ["invalid_currency", "offsets_precision"],
     relationship: [
       "required",
       "invalid",
@@ -410,6 +411,11 @@ test("the shared contract matches the relationship ids, their text and every err
     const text = messages[locale].interview;
     assert.deepEqual(Object.keys(text.relationships), [...RELATIONSHIP_IDS], locale);
     for (const [field, codes] of Object.entries(contract.errorCodes)) {
+      // An offset amount's codes read from the offsets control's own copy, not from a field of the interview forms.
+      if (field === "amount") {
+        for (const code of codes) assert.ok(text.countryFacts.offsets.errors[code as keyof typeof text.countryFacts.offsets.errors], `${locale} amount.${code}`);
+        continue;
+      }
       for (const code of codes) assert.ok(text.fieldErrors[field]?.[code], `${locale} ${field}.${code}`);
     }
     for (const [field, byCode] of Object.entries(text.fieldErrors)) {
@@ -552,4 +558,28 @@ test("an unnamed heir keeps its server number when another of its relationship i
   const mixed = [row("a", 2), row("b", 3), { ...row("s1"), relationship: "son" as const }, { ...row("s2"), relationship: "son" as const }];
   assert.equal(unnamedOrdinal(mixed, "a"), 2);
   assert.equal(unnamedOrdinal(mixed, "s2"), 2);
+});
+
+test("an estate is read against the minor digits of the currency in force", () => {
+  const table: [string, number | undefined, string | null, string | null][] = [
+    ["12.345", 3, "12.345", null],
+    ["12.34", 3, "12.34", null],
+    ["12.345", 2, null, "currency_precision"],
+    ["12.5", 0, null, "currency_precision"],
+    ["1250", 0, "1250", null],
+    ["12.3456", 3, null, "decimals"],
+    ["12.345", undefined, null, "decimals"],
+    ["1,2345", 3, null, "invalid"],
+  ];
+  for (const [raw, digits, value, code] of table) {
+    assert.deepEqual(parseEstate(raw, digits), { value, code }, `${raw} @ ${digits}`);
+  }
+});
+
+test("a deceased carries a currency only when the visitor picked one", () => {
+  const picked = validateDeceased({ gender: "male", estate: "12.345", currency: "JOD" }, 3);
+  assert.deepEqual(picked.fields, { gender: "male", estate: "12.345", currency: "JOD" });
+  const untouched = validateDeceased({ gender: "male", estate: "12.345" }, 3);
+  assert.deepEqual(untouched.fields, { gender: "male", estate: "12.345" });
+  assert.deepEqual(validateDeceased({ gender: "male", estate: "12.5", currency: "LBP" }, 0).errors, { estate: "currency_precision" });
 });

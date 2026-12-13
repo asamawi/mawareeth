@@ -201,10 +201,12 @@ class MatrixTests(unittest.TestCase):
     def test_explicit_and_defaulted_currency(self):
         fam = family(['son'], 100)
         self.assertEqual(run(fam, locale='ar', currency=Currency('EUR', True)).rows[0]['amount']['currency'], 'EUR')
-        for currency in (None, Currency('EUR', False)):
-            self.assertEqual(run(fam, locale='ar', currency=currency).rows[0]['amount']['currency'], 'SAR')
+        # The caller resolved the default: the code it gives is used whether or not it was chosen; none gives the Locale's.
+        self.assertEqual(run(fam, locale='ar', currency=Currency('EUR', False)).rows[0]['amount']['currency'], 'EUR')
+        self.assertEqual(run(fam, locale='ar', currency=None).rows[0]['amount']['currency'], 'SAR')
         self.assertEqual([p.default_currency(l) for l in LOCALES], ['SAR', 'USD', 'EUR'])
         self.assertEqual(p.default_currency('en', preset=type('P', (), {'default_currency': 'KWD'})()), 'KWD')
+        self.assertEqual(p.default_currency('en', preset={'default_currency': 'LBP'}), 'LBP')
 
     def test_unregistered_locale_falls_back(self):
         r = run(family(['son'], 100), locale='de')

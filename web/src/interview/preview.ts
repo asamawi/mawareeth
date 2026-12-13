@@ -11,6 +11,7 @@ export function previewKey(kase: Case): string {
   return keyOf(kase.id, {
     madhab: kase.madhab,
     ...(country ? { country } : {}),
+    ...(keyedCurrency(kase) ? { currency: keyedCurrency(kase) } : {}),
     gender: kase.deceased?.gender ?? null,
     estate: kase.deceased?.estate ?? null,
     heirs: kase.heirs,
@@ -23,6 +24,12 @@ export function previewKey(kase: Case): string {
   });
 }
 
+/** The currency the numbers are in, for a case whose currency is not the legacy SAR, explicit (the server says it the same way). */
+function keyedCurrency(kase: Case): string | undefined {
+  const currency = kase.currency;
+  return currency && !(currency.code === "SAR" && currency.explicit) ? currency.code : undefined;
+}
+
 /** The key of a case id and what its numbers depend on; the server's `basis` has the same shape. */
 function keyOf(
   caseId: string,
@@ -30,6 +37,8 @@ function keyOf(
     madhab: string | null;
     /** Present only under a Country Basis, so a case without one keeps exactly the key it always had. */
     country?: { preset_id: string; preset_version: string };
+    /** Present only for a case whose currency is not the legacy SAR, so a legacy case keeps its key. */
+    currency?: string;
     gender: string | null;
     estate: string | null;
     heirs: readonly { id: string; relationship: string }[];
@@ -48,6 +57,7 @@ function keyOf(
     basis.heirs.map((heir) => [heir.id, heir.relationship]),
   ];
   if (basis.country) key.push({ country: [basis.country.preset_id, basis.country.preset_version] });
+  if (basis.currency) key.push({ currency: basis.currency });
   // A case without deaths keeps exactly the key it always had.
   if (basis.deaths && basis.deaths.length > 0) {
     key.push(

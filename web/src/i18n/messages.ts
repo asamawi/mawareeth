@@ -76,6 +76,10 @@ export type Messages = {
     genderFemale: string;
     estateLabel: string;
     estateHint: string;
+    currencyLabel: string;
+    currencyHint: string;
+    /** The first, automatic option of the currency chooser; {label} is the currency it stands for. */
+    currencyAutomatic: string;
     deceasedSave: string;
     deceasedCancel: string;
     deceasedEdit: string;
@@ -219,6 +223,8 @@ export type Messages = {
     backToCases: string;
     throttled: string;
     failed: string;
+    /** Added after a Basis refusal for the currency: correct the estate amount or the offsets first. */
+    currencyFit: string;
     retry: string;
     recheck: string;
     previewHeading: string;
@@ -307,10 +313,12 @@ export type Messages = {
         none: string;
         amount: string;
         amountLabel: string;
+        /** The amount field's label for a case whose currency is not the legacy SAR; {currency} is its code. */
+        amountLabelCurrency: string;
         save: string;
         /** Asked when a stored amount is more than zero and the deceased has no estate amount. */
         estateRequired: string;
-        errors: { invalid: string; decimals: string; too_large: string; generic: string };
+        errors: { invalid: string; decimals: string; currency_precision: string; too_large: string; generic: string };
       };
     };
     /** The Saved case no longer follows autosave: the working Case moved to another Country version. */
@@ -494,6 +502,9 @@ export const messages: Record<Locale, Messages> = {
       genderFemale: "أنثى",
       estateLabel: "التركة القابلة للقسمة",
       estateHint: "اختياري، ويمكنك إضافته لاحقًا. أدخل المبلغ المتبقي بعد سداد الديون ونفقات التجهيز والدفن والوصايا. قد لا تكون الأموال المملوكة بالاشتراك أو التي حُدِّد لها مستفيد جزءًا من التركة.",
+      currencyLabel: "عملة التركة",
+      currencyHint: "اختر العملة التي أدخلت بها المبلغ. لا يُحوَّل المبلغ بين العملات أبدًا.",
+      currencyAutomatic: "تلقائي: {label}",
       deceasedSave: "حفظ ومتابعة",
       deceasedCancel: "إلغاء",
       deceasedEdit: "تعديل بيانات المتوفى",
@@ -626,6 +637,11 @@ export const messages: Record<Locale, Messages> = {
           not_positive: "يجب أن يكون المبلغ أكبر من صفر.",
           too_large: "المبلغ كبير جدًا. الحد الأقصى 15 رقمًا قبل الفاصلة.",
           decimals: "يُسمح بخانتين عشريتين على الأكثر.",
+          currency_precision: "لا تسمح هذه العملة بهذا العدد من الخانات العشرية. عدّل المبلغ أو اختر عملة أخرى.",
+        },
+        currency: {
+          invalid_currency: "اختر عملة من القائمة.",
+          offsets_precision: "في هدية أو وصية مسجّلة خانات عشرية أكثر مما تسمح به هذه العملة. عدّل تلك المبالغ أولًا.",
         },
         relationship: {
           // Native-language review pending.
@@ -683,6 +699,7 @@ export const messages: Record<Locale, Messages> = {
       backToCases: "العودة إلى حالاتي المحفوظة",
       throttled: "عدد المحاولات كبير جدًا. يرجى المحاولة لاحقًا.",
       failed: "تعذر الاتصال بالخدمة. يرجى المحاولة مرة أخرى.",
+      currencyFit: "لم يتغير شيء. صحّح مبلغ التركة أو مبالغ الهدايا والوصايا أولًا، ثم أعد المحاولة.",
       retry: "إعادة المحاولة",
       recheck: "التحقق مرة أخرى",
       previewHeading: "معاينة الأنصبة",
@@ -751,9 +768,10 @@ export const messages: Record<Locale, Messages> = {
           none: "لا شيء",
           amount: "مبلغ",
           amountLabel: "المبلغ بالريال السعودي",
+          amountLabelCurrency: "المبلغ بعملة {currency}",
           save: "حفظ",
           estateRequired: "المبلغ أكبر من صفر، لذلك يحتاج الحساب إلى مبلغ التركة. أضفه في بيانات المتوفى.",
-          errors: { invalid: "أدخل رقمًا مثل 1250 أو 1250.50.", decimals: "استخدم منزلتين عشريتين على الأكثر.", too_large: "هذا المبلغ كبير جدًا.", generic: "تعذر الحفظ. حاول مرة أخرى." },
+          errors: { invalid: "أدخل رقمًا مثل 1250 أو 1250.50.", decimals: "استخدم منزلتين عشريتين على الأكثر.", currency_precision: "هذا المبلغ فيه خانات عشرية أكثر مما تسمح به العملة المختارة.", too_large: "هذا المبلغ كبير جدًا.", generic: "تعذر الحفظ. حاول مرة أخرى." },
         },
       },
       autosavePinChanged: "احفظ للاحتفاظ بنسخة قانون البلد الجديدة في حالاتي.",
@@ -929,6 +947,9 @@ export const messages: Record<Locale, Messages> = {
       genderFemale: "Female",
       estateLabel: "Estate to divide",
       estateHint: "Optional; you can add it later. Enter the amount left after debts, funeral costs and bequests. Jointly owned assets and assets with a named beneficiary may not form part of the estate.",
+      currencyLabel: "Estate currency",
+      currencyHint: "The amount you enter is in this currency. It is never converted.",
+      currencyAutomatic: "Automatic: {label}",
       deceasedSave: "Save and continue",
       deceasedCancel: "Cancel",
       deceasedEdit: "Edit the deceased",
@@ -1061,6 +1082,11 @@ export const messages: Record<Locale, Messages> = {
           not_positive: "The amount must be greater than zero.",
           too_large: "The amount is too large. Use at most 15 digits before the decimal point.",
           decimals: "Use at most 2 decimal places.",
+          currency_precision: "This currency does not allow that many decimal places. Change the amount or choose another currency.",
+        },
+        currency: {
+          invalid_currency: "Choose a currency from the list.",
+          offsets_precision: "A saved gift or bequest has more decimal places than this currency allows. Change those amounts first.",
         },
         relationship: {
           gender_locked: "This person is linked or recorded as deceased, so their gender cannot change. Choose a relationship with the same gender.",
@@ -1119,6 +1145,7 @@ export const messages: Record<Locale, Messages> = {
       backToCases: "Back to My cases",
       throttled: "Too many attempts. Please try again later.",
       failed: "We could not reach the service. Please try again.",
+      currencyFit: "Nothing was changed. Correct the estate amount or the gift and bequest amounts first, then try again.",
       retry: "Try again",
       recheck: "Check again",
       previewHeading: "Share preview",
@@ -1187,9 +1214,10 @@ export const messages: Record<Locale, Messages> = {
           none: "None",
           amount: "An amount",
           amountLabel: "Amount in SAR",
+          amountLabelCurrency: "Amount in {currency}",
           save: "Save",
           estateRequired: "A gift or bequest is more than zero, so the calculation needs the estate amount. Add it in the deceased's details.",
-          errors: { invalid: "Enter a number such as 1250 or 1250.50.", decimals: "Use at most two decimals.", too_large: "That amount is too large.", generic: "That could not be saved. Try again." },
+          errors: { invalid: "Enter a number such as 1250 or 1250.50.", decimals: "Use at most two decimals.", currency_precision: "That amount has more decimal places than the chosen currency allows.", too_large: "That amount is too large.", generic: "That could not be saved. Try again." },
         },
       },
       autosavePinChanged: "Save to keep the new country law version in My cases.",
@@ -1365,6 +1393,9 @@ export const messages: Record<Locale, Messages> = {
       genderFemale: "Femme",
       estateLabel: "Succession à partager",
       estateHint: "Facultatif ; vous pourrez l'ajouter plus tard. Indiquez le montant restant après les dettes, les frais funéraires et les legs. Les biens détenus en commun et les biens attribués à un bénéficiaire désigné peuvent ne pas faire partie de la succession.",
+      currencyLabel: "Devise de la succession",
+      currencyHint: "Le montant saisi est dans cette devise. Il n'est jamais converti.",
+      currencyAutomatic: "Automatique : {label}",
       deceasedSave: "Enregistrer et continuer",
       deceasedCancel: "Annuler",
       deceasedEdit: "Modifier le défunt",
@@ -1497,6 +1528,11 @@ export const messages: Record<Locale, Messages> = {
           not_positive: "Le montant doit être supérieur à zéro.",
           too_large: "Le montant est trop grand. Utilisez au plus 15 chiffres avant la virgule.",
           decimals: "Utilisez au plus 2 décimales.",
+          currency_precision: "Cette devise n'admet pas autant de décimales. Modifiez le montant ou choisissez une autre devise.",
+        },
+        currency: {
+          invalid_currency: "Choisissez une devise dans la liste.",
+          offsets_precision: "Un don ou un legs enregistré a plus de décimales que cette devise n'en admet. Modifiez d'abord ces montants.",
         },
         relationship: {
           // Native-language review pending.
@@ -1557,6 +1593,7 @@ export const messages: Record<Locale, Messages> = {
       backToCases: "Retour à Mes cas",
       throttled: "Trop de tentatives. Veuillez réessayer plus tard.",
       failed: "Impossible de joindre le service. Veuillez réessayer.",
+      currencyFit: "Rien n'a été modifié. Corrigez d'abord le montant de la succession ou les montants des dons et legs, puis réessayez.",
       retry: "Réessayer",
       recheck: "Vérifier à nouveau",
       previewHeading: "Aperçu des parts",
@@ -1625,9 +1662,10 @@ export const messages: Record<Locale, Messages> = {
           none: "Aucun",
           amount: "Un montant",
           amountLabel: "Montant en SAR",
+          amountLabelCurrency: "Montant en {currency}",
           save: "Enregistrer",
           estateRequired: "Un don ou un legs dépasse zéro : le calcul a besoin du montant de la succession. Ajoutez-le dans les informations du défunt.",
-          errors: { invalid: "Saisissez un nombre comme 1250 ou 1250.50.", decimals: "Utilisez au plus deux décimales.", too_large: "Ce montant est trop grand.", generic: "L'enregistrement a échoué. Réessayez." },
+          errors: { invalid: "Saisissez un nombre comme 1250 ou 1250.50.", decimals: "Utilisez au plus deux décimales.", currency_precision: "Ce montant a plus de décimales que la devise choisie n'en admet.", too_large: "Ce montant est trop grand.", generic: "L'enregistrement a échoué. Réessayez." },
         },
       },
       autosavePinChanged: "Enregistrez pour conserver la nouvelle version du droit national dans Mes cas.",

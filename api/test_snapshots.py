@@ -208,7 +208,7 @@ class SnapshotTests(InterviewHelpers, TestCase):
             if mutate in ('gifts','bequests'):
                 family[mutate] = [{'branch':'root','amount_minor':1}]
             elif mutate == 'currency':
-                family['estate']['currency']['code'] = 'USD'
+                family['estate']['currency']['code'] = 'JPY'  # a currency the shared list does not offer
             elif mutate == 'answers':
                 family['answers'] = [{'question':'test', 'person':None, 'value':True}]
             elif mutate == 'root':
@@ -217,7 +217,7 @@ class SnapshotTests(InterviewHelpers, TestCase):
                 value['deceased'] = None
             else:
                 family['estate']['amount_minor'] = 0
-            yield 2, value, 'unsupported_content'
+            yield 2, value, 'invalid_snapshot' if mutate == 'currency' else 'unsupported_content'
 
     def lineage(self, name):
         return fixture(f'lineage-{name}', 2)
@@ -713,7 +713,7 @@ class ContentRolloutGateTests(TestCase):
         with patch.object(module, 'FEATURES', features):
             with self.assertRaises(AssertionError):
                 self.gate()
-            with patch.object(module, 'WRITER_HELD_FEATURES', frozenset({'new_feature'})):
+            with patch.object(module, 'WRITER_HELD_FEATURES', frozenset({*module.WRITER_HELD_FEATURES, 'new_feature'})):
                 self.gate()
 
     def test_new_relationship_must_be_held_from_the_writer(self):

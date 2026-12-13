@@ -10,6 +10,7 @@ import type { FormRecord } from "./answers.ts";
 import {
   askStartOver,
   blurField,
+  estateDigits,
   cancelChange,
   cancelEditDeceased,
   requestCardRemoval,
@@ -411,6 +412,18 @@ test("Choose: continuing with the pick already stored in the live case clears th
   assert.deepEqual(log.chooses, []);
 });
 
+test("Choose: a School or Basis refused for its currency keeps the case and names the amount to correct", async () => {
+  const { value } = deps({ choose: () => ({ kind: "invalid", errors: { estate: "currency_precision" } }) as never });
+  const from = startedOf(CASE, true, { changing: true });
+  const refused = (await runAction("choose", signal, value, CASE, { madhab: "hanafi", from })) as StartedView;
+  assert.equal(refused.notice, "currency_estate");
+  assert.equal(refused.case, from.case);
+  const offsets = deps({ choose: () => ({ kind: "invalid", errors: { currency: "offsets_precision" } }) as never });
+  assert.equal(((await runAction("choose", signal, offsets.value, CASE, { madhab: "hanafi", from })) as StartedView).notice, "currency_offsets");
+  const other = deps({ choose: () => ({ kind: "invalid", errors: { gender: "invalid" } }) as never });
+  assert.equal(((await runAction("choose", signal, other.value, CASE, { madhab: "hanafi", from })) as StartedView).notice, "failed");
+});
+
 test("Choose: throttled or failed keeps the selector with a notice and the record", async () => {
   for (const kind of ["throttled", "failed"] as const) {
     const { value, log } = deps({
@@ -575,6 +588,44 @@ test("Invalid deceased: nothing is sent, the first invalid field gets focus", as
   const second = precheck({ ...answer, from: view as StartedView, values: { gender: "male", estate: "0" } });
   assert.deepEqual(second?.focus, { target: "estate", seq: 2 });
   assert.equal(precheck({ ...answer, values: { gender: "male", estate: "" } }), null);
+});
+
+const OPTIONS = [
+  { code: "SAR", label: "Saudi Riyal (SAR)", minor_digits: 2 },
+  { code: "JOD", label: "Jordanian Dinar (JOD)", minor_digits: 3 },
+  { code: "LBP", label: "Lebanese Pound (LBP)", minor_digits: 0 },
+];
+
+test("Estate digits: with the chooser on, blur, precheck and submit read the estate against the picked or resolved currency", async () => {
+  const chooser: Case = { ...CHOSEN, currencyChoice: true, currencyOptions: OPTIONS, currency: { code: "SAR", explicit: false } };
+  assert.equal(estateDigits(chooser, "JOD"), 3);
+  assert.equal(estateDigits(chooser, undefined), 2);
+  assert.equal(estateDigits(chooser, ""), 2);
+  const from = startedOf(chooser, true);
+  // blur
+  assert.equal(blurField(from, "deceased", "estate", { gender: "male", estate: "12.345", currency: "JOD" }).errors, null);
+  assert.deepEqual(blurField(from, "deceased", "estate", { gender: "male", estate: "12.5", currency: "LBP" }).errors, { estate: "currency_precision" });
+  // precheck and submit
+  const jod: Answer = { kind: "saveDeceased", from, values: { gender: "male", estate: "12.345", currency: "JOD" } };
+  assert.equal(precheck(jod), null);
+  const lbp: Answer = { kind: "saveDeceased", from, values: { gender: "male", estate: "12.5", currency: "LBP" } };
+  assert.deepEqual(precheck(lbp)?.errors, { estate: "currency_precision" });
+  const { value, log } = deps({});
+  await runAction("saveDeceased", signal, value, chooser, undefined, jod);
+  assert.deepEqual(log.answers, [{ call: "saveDeceased", caseId: chooser.id, fields: { gender: "male", estate: "12.345", currency: "JOD" } }]);
+  const refused = deps({});
+  await runAction("saveDeceased", signal, refused.value, chooser, undefined, lbp);
+  assert.deepEqual(refused.log.answers, []);
+});
+
+test("Estate digits: with the chooser off, the legacy two-decimal rule applies", async () => {
+  assert.equal(estateDigits(CHOSEN, "JOD"), undefined);
+  assert.equal(estateDigits({ ...CHOSEN, currencyOptions: OPTIONS }, "JOD"), undefined);
+  const from = startedOf(CHOSEN, true);
+  assert.deepEqual(blurField(from, "deceased", "estate", { gender: "male", estate: "12.345" }).errors, { estate: "decimals" });
+  assert.equal(blurField(from, "deceased", "estate", { gender: "male", estate: "12.34" }).errors, null);
+  const answer: Answer = { kind: "saveDeceased", from, values: { gender: "male", estate: "12.345" } };
+  assert.deepEqual(precheck(answer)?.errors, { estate: "decimals" });
 });
 
 test("Server field errors keep the input, show the codes and focus the first invalid field", async () => {

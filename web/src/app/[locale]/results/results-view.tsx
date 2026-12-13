@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
-import { caseBasis, dismissBequestPrompt, downloadDraftReport, fetchCase, fetchPreview, setAnswer, setBasis, setMadhab, setOffset, type Basis, type Case, type CountryFact, type CountryOffsets, type CountryUpdate, type DraftReportResult, type PreviewResult, type SunniId, type Preview } from "@/api/case";
+import { caseBasis, currencyFault, dismissBequestPrompt, downloadDraftReport, fetchCase, fetchPreview, setAnswer, setBasis, setMadhab, setOffset, type Basis, type Case, type CountryFact, type CountryOffsets, type CountryUpdate, type DraftReportResult, type PreviewResult, type SunniId, type Preview } from "@/api/case";
 import type { Messages } from "@/i18n/messages";
 import { bequestLabels } from "@/interview/bequest";
 import { breadcrumb, layersOf, rowLabels } from "@/interview/layers";
@@ -261,7 +261,7 @@ function ResultsCountryLaw({
     const result = await send(own.signal);
     if (!mounted.current || own.signal.aborted) return;
     if (result.kind === "updated" || result.kind === "replaced" || result.kind === "gone") onChanged(focus);
-    else if (result.kind !== "fault") setFailed(result.kind === "invalid" ? "failed" : (result.kind as BasisFailure));
+    else if (result.kind !== "fault") setFailed(result.kind === "invalid" ? (currencyFault("errors" in result ? (result.errors as Record<string, string>) : undefined) ?? "failed") : (result.kind as BasisFailure));
     setSaving(false);
   }
   const choose = (basis: Basis) => write((signal) => setBasis(signal, basis, kase.id, kase.revision));
@@ -288,7 +288,7 @@ function ResultsCountryLaw({
       {((facts && facts.length > 0) || offsets) && (
         <CountryFacts
           messages={messages.interview}
-          facts={{ items: facts ?? [], labels, ...(offsets ? { offsets: { items: offsets.items, estateRequired: offsets.estate_required } } : {}) }}
+          facts={{ items: facts ?? [], labels, ...(kase.currency && !(kase.currency.code === "SAR" && kase.currency.explicit) ? { currency: kase.currency.code } : {}), ...(offsets ? { offsets: { items: offsets.items, estateRequired: offsets.estate_required } } : {}) }}
           saving={saving}
           failed={failed}
           onAnswer={(value) => void answer(value)}
@@ -358,7 +358,7 @@ function ResultsBequestPrompt({
     const result = await setBasis(own.signal, basis, kase.id, kase.revision);
     if (!mounted.current || own.signal.aborted) return;
     if (result.kind === "updated" || result.kind === "replaced" || result.kind === "gone") onChanged();
-    else setFailed(result.kind);
+    else setFailed(result.kind === "invalid" ? (currencyFault(result.errors) ?? "failed") : result.kind);
     setSaving(false);
   }
   async function dismiss(): Promise<boolean> {
@@ -414,7 +414,7 @@ function ChooseSchool({
   const interview = messages.interview;
   const online = useOnline();
   const [saving, setSaving] = useState(false);
-  const [failed, setFailed] = useState<"failed" | "throttled" | null>(null);
+  const [failed, setFailed] = useState<Exclude<BasisFailure, "unavailable">>(null);
   const labels = useMemo(
     () => rowLabels(kase, interview.relationships, interview.heirNumbered, interview.previewOf),
     [kase, interview.relationships, interview.heirNumbered, interview.previewOf],
@@ -437,7 +437,7 @@ function ChooseSchool({
     const result = await setMadhab(own.signal, madhab, kase.id, kase.revision);
     if (!mounted.current || own.signal.aborted) return;
     if (result.kind === "updated" || result.kind === "replaced" || result.kind === "gone") onChosen();
-    else setFailed(result.kind);
+    else setFailed(result.kind === "invalid" ? (currencyFault(result.errors) ?? "failed") : result.kind);
     setSaving(false);
   }
   return (

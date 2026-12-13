@@ -83,3 +83,8 @@ def formatter(locale):
 def format_datetime(value, locale):
     """A date and time as `yyyy-MM-dd HH:mm` (the PDF's stamp) in the Locale."""
     return dates.format_datetime(value, format=DATE_PATTERN, locale=formatter(locale).babel)
+
+
+def format_money(minor, code, locale):
+    """An amount in minor units of `code` as the Locale's currency text (the same text a presented amount carries)."""
+    return formatter(locale).money(minor, code)
