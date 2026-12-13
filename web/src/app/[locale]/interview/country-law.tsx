@@ -179,11 +179,10 @@ export function BequestPrompt({
   const [picked, setPicked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [dismissFailed, setDismissFailed] = useState(dismissFailedAtStart);
-  const [gone, setGone] = useState(false);
-  // A newly qualifying set is a new prompt: an earlier dismissal does not hide it.
+  // The set of laws a stored dismissal hid. A newly qualifying set is a new prompt: an earlier dismissal does not hide it.
   const pins = choices.map((choice) => `${choice.preset_id}@${choice.preset_version}`).join(",");
-  useEffect(() => { setGone(false); }, [pins]);
-  if (gone) return null;
+  const [goneFor, setGoneFor] = useState<string | null>(null);
+  if (goneFor === pins) return null;
   const failure = picked ? basisFailureText(messages, failed) : null;
   const dismiss = async () => {
     if (busy || saving) return;
@@ -198,7 +197,7 @@ export function BequestPrompt({
       setDismissFailed(true);
       return;
     }
-    setGone(true);
+    setGoneFor(pins);
     scope.querySelector<HTMLElement>("[data-country-law-link]")?.focus();
   };
   return (
