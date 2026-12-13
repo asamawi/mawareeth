@@ -11,12 +11,15 @@ from fractions import Fraction
 from math import lcm
 from types import MappingProxyType
 
+from .contracts.values import MAX_SAFE
 from .contracts.result import Param, Result, Step, Stage, Allocation
 from .kinship import is_impossible
 from .proof import fraction_body
 from .single import Refused, solve
 
 STEP = 'obligatory_bequest'
+# The rounding unit (1/OFFSET_UNIT of the estate) used when the exact gifts and bequests overflow the safe bound.
+OFFSET_UNIT = 10000
 # The offsets values that credit gifts and voluntary bequests and top up a shortfall; the second also refuses a
 # voluntary bequest above the beneficiary's part, because the heirs' approval of the excess is not modelled.
 OFFSETS = ('credit_and_top_up', 'credit_and_top_up_with_approval')
@@ -37,6 +40,10 @@ LINEAGE = {
 # The proof keys of the evidence, in order, with the `bequest_*` rule each rests on.
 PROOF_KEYS = (('eligibility', 'bequest_lines'), ('hypothetical_share', 'bequest_method'), ('cap', 'bequest_cap'),
               ('offset', 'bequest_offsets'), ('split', 'bequest_split'), ('remainder', 'bequest_competing'))
+
+
+class UnsafeBequestFraction(RuntimeError):
+    """The bequest numbers exceed the safe-integer bound even after rounding: an internal error, not a refusal."""
 
 
 def _invalid():
@@ -201,14 +208,18 @@ def _factor(family, people, root, children, rule_set, below=frozenset()):
     return sum((solved.final[child.id] for child in children), Fraction(0))
 
 
-def _amounts(family, amount):
-    """Gift and voluntary bequest fractions of the estate per person (nonzero entries only)."""
-    gifts, voluntary = {}, {}
-    for source, target in ((family.gifts, gifts), (family.bequests, voluntary)):
+def _amounts(family, amount, unit=None):
+    """Gift and voluntary bequest fractions of the estate per person (nonzero entries only). With `unit`, each
+    person's summed gift and summed bequest is rounded half up to the nearest 1/unit of the estate."""
+    sums = ({}, {})
+    for source, target in ((family.gifts, sums[0]), (family.bequests, sums[1])):
         for item in source:
             if item.amount_minor:
-                target[item.branch] = target.get(item.branch, Fraction(0)) + Fraction(item.amount_minor, amount)
-    return gifts, voluntary
+                target[item.branch] = target.get(item.branch, 0) + item.amount_minor
+    if unit is None:
+        return tuple({k: Fraction(v, amount) for k, v in target.items()} for target in sums)
+    return tuple({k: Fraction((2 * v * unit + amount) // (2 * amount), unit) for k, v in target.items()}
+                 for target in sums)
 
 
 def _discover(family, rule_set, non_blocked):
@@ -348,6 +359,50 @@ def apply(family, rule_set, ordinary, proof, places_for):
         if any((fact.kind, fact.person) not in answered for fact in _asked(branches)):
             raise Refused('facts_required')  # a missing entry is unknown, never zero
 
+    exact = _compute(rules, rule_set, heirs, branches, beneficiaries, excluded, family, people, ordinary, places_for,
+                     gifts, voluntary)
+    if _is_safe(*exact):
+        return exact[0], dict(proof, obligatory_bequest=exact[1])
+    if not nonzero:
+        raise UnsafeBequestFraction('the bequest fractions exceed the safe integer bound')
+    gifts, voluntary = _amounts(family, family.estate.amount_minor, OFFSET_UNIT)
+    result, evidence = _compute(rules, rule_set, heirs, branches, beneficiaries, excluded, family, people, ordinary,
+                                places_for, gifts, voluntary)
+    if not _is_safe(result, evidence):
+        raise UnsafeBequestFraction('the bequest fractions exceed the safe integer bound')
+    evidence['offsets_rounded'] = {'numerator': 1, 'denominator': OFFSET_UNIT}
+    return result, dict(proof, obligatory_bequest=evidence)
+
+
+def _numbers(value):
+    if isinstance(value, dict):
+        if set(value) == {'numerator', 'denominator'}:
+            yield value['numerator']
+            yield value['denominator']
+            return
+        value = value.values()
+    elif not isinstance(value, (list, tuple)):
+        return
+    for item in value:
+        yield from _numbers(item)
+
+
+def _is_safe(result, evidence):
+    """True when every number `apply` emits (allocation shares, base, bequest, remainder, unallocated and every
+    fraction body of the evidence) is within the contract's safe-integer bound."""
+    values = [result.unallocated, *(a.share for a in result.allocations)]
+    numbers = [n for v in values for n in (v.numerator, v.denominator)]
+    for param in result.steps[0].params.values():
+        if isinstance(param.value, Fraction):
+            numbers.extend((param.value.numerator, param.value.denominator))
+        elif isinstance(param.value, int):
+            numbers.append(param.value)
+    numbers.extend(_numbers(evidence))
+    return all(abs(n) <= MAX_SAFE for n in numbers)
+
+
+def _compute(rules, rule_set, heirs, branches, beneficiaries, excluded, family, people, ordinary, places_for,
+             gifts, voluntary):
     # the share each root would have inherited, if alive
     entries = heirs + [(root.id, root.relationship) for root, _ in branches]
     solved = solve(entries, rule_set.rules, places_for(entries))
@@ -432,7 +487,7 @@ def apply(family, rule_set, ordinary, proof, places_for):
                                        'remainder': Param('fraction', remainder)}))
     result = Result(ordinary.version, ordinary.school, 'calculated', None, tuple(allocations), unallocated,
                     (step, *ordinary.steps), ())
-    return result, dict(proof, obligatory_bequest=evidence)
+    return result, evidence
 
 
 def _bequest_row(person, share, base):

@@ -935,6 +935,13 @@
       "review": "pending",
       "text": "Aucune donation ni aucun legs volontaire n'est enregistré ; rien n'est imputé."
     },
+    "bequest.step.offsets_rounded": {
+      "placeholders": {
+        "unit": "code"
+      },
+      "review": "pending",
+      "text": "Les montants exacts des donations et des legs donnaient des nombres trop grands pour être calculés ; les donations et les legs volontaires de chaque personne ont donc été arrondis au {unit} de la succession le plus proche."
+    },
     "bequest.step.split_male_double": {
       "placeholders": {
         "amount": "code"

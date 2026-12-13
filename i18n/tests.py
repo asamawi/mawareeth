@@ -46,7 +46,7 @@ def required_keys():
             'statute.eg_inheritance_77_1943', 'statute.eg_wills_71_1946', 'statute.eg_law_1_2000', 'statute.ma_family_code_70_03',
             'bequest.label', 'bequest.method.two_pass', 'bequest.method.two_phase', 'bequest.step.eligibility', 'bequest.step.excluded_heirs',
             'bequest.step.hypothetical_share', 'bequest.step.hypothetical_share_factor', 'bequest.step.cap_within', 'bequest.step.cap_reduced',
-            'bequest.step.offset_root', 'bequest.step.offset_person', 'bequest.step.offset_none', 'bequest.step.split_male_double',
+            'bequest.step.offset_root', 'bequest.step.offset_person', 'bequest.step.offset_none', 'bequest.step.offsets_rounded', 'bequest.step.split_male_double',
             'bequest.step.split_equal', 'bequest.remainder', 'bequest.step.eligibility_none',
             'bequest.beneficiary_note', 'bequest.beneficiaries', 'bequest.steps_heading', 'bequest.steps_toggle', 'bequest.source']
 

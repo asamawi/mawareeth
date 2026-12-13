@@ -401,6 +401,12 @@ class RequireBequestTests(unittest.TestCase):
         refusing = replace(bare, answers=(Answer('killing', killing[0].person, True),))
         self.assertEqual(self.run_query(refusing, (self.bequest,)), ())
 
+    def test_an_unsafe_calculation_never_qualifies(self):
+        from unittest.mock import patch
+        from engine import bequest
+        with patch.object(bequest, 'apply', side_effect=bequest.UnsafeBequestFraction('x')):
+            self.assertEqual(self.run_query(self.family(), (self.bequest,)), ())
+
     def test_the_default_behaviour_is_unchanged(self):
         family = self.family()
         self.assertEqual(q.share_changing_presets(family, self.hanafi, (self.bequest,)),

@@ -91,6 +91,9 @@ def build(fmt, evidence, result, rows, money, rounding_minor, citations, rules):
                         [person['person']]))
         if not recorded:
             steps.append(step('offset', term('bequest.step.offset_none')))
+    if evidence.get('offsets_rounded'):
+        steps.append(step('offset', term('bequest.step.offsets_rounded').format(
+            unit=fmt.fraction(_value(evidence['offsets_rounded'])))))
     split = term('bequest.step.split_' + rules['bequest_split'])
     for branch in branches:
         members = [p['person'] for p in evidence['beneficiaries'] if p['branch'] == branch['root']]

@@ -271,7 +271,7 @@ def _answered(family, candidate):
 def _qualifies(family, candidate, baselines):
     try:
         result = calculate(_offset_family(family, candidate), candidate)
-    except ContractError:
+    except (ContractError, bequest.UnsafeBequestFraction):
         return False
     if result.status != 'calculated' or result.refusal is not None:
         return False

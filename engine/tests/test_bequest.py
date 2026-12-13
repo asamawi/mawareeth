@@ -3,6 +3,7 @@ import copy
 import itertools
 import random
 import unittest
+import unittest.mock
 from fractions import Fraction as F
 
 from engine import (RuleSet, calculate, evaluate, final_shares, offset_questions, parse_preset, required_offsets,
@@ -371,6 +372,59 @@ class OffsetTests(unittest.TestCase):
         self.assertEqual(refusal(cap_split(amount=900, gifts=[('W', 10)]), rules()), 'invalid_family')
         self.assertEqual(refusal(cap_split(amount=900, bequests=[('S', 10)]), rules()), 'invalid_family')
         self.assertEqual(refusal(cap_split(amount=900, gifts=[('root', 10)]), rules()), 'invalid_family')
+
+
+class UnsafeOffsetTests(unittest.TestCase):
+    KW = dict(amount=90000001, gifts=[('G', 1)], bequests=[('G', 40000001), ('H', 20000002)])
+    COMPETING = 'obligatory_first'
+
+    def numbers(self, result, found):
+        out = [n for a in result.allocations for n in (a.share.numerator, a.share.denominator)]
+        out += [result.unallocated.numerator, result.unallocated.denominator]
+        out += [p.value for p in result.steps[0].params.values() if isinstance(p.value, int)]
+
+        def walk(node):
+            if isinstance(node, dict):
+                if set(node) == {'numerator', 'denominator'}:
+                    out.extend(node.values())
+                else:
+                    for value in node.values():
+                        walk(value)
+            elif isinstance(node, list):
+                for value in node:
+                    walk(value)
+        walk(found)
+        return out
+
+    def test_the_review_example_is_rounded_to_safe_numbers(self):
+        rule_set = rules(bequest_competing=self.COMPETING)
+        found = evidence(cap_split(**self.KW), rule_set)
+        result = run(cap_split(**self.KW), rule_set)
+        self.assertEqual(found['offsets_rounded'], {'numerator': 1, 'denominator': 10000})
+        self.assertTrue(all(abs(n) <= c.values.MAX_SAFE for n in self.numbers(result, found)))
+        for person in found['beneficiaries']:
+            for key in ('credit', 'voluntary'):
+                self.assertEqual((F(person[key]['numerator'], person[key]['denominator']) * 10000).denominator, 1)
+
+    def test_a_gift_that_rounds_to_zero_credits_nothing(self):
+        found = evidence(cap_split(**self.KW), rules(bequest_competing=self.COMPETING))
+        g = next(p for p in found['beneficiaries'] if p['person'] == 'G')
+        # the gift of 1 minor unit is 0; the voluntary bequest 40000001/90000001 rounds to 4444/10000
+        self.assertEqual(F(g['voluntary']['numerator'], g['voluntary']['denominator']), F(4444, 10000))
+        self.assertEqual(F(g['credit']['numerator'], g['credit']['denominator']), F(4444, 10000))
+
+    def test_a_safe_family_is_not_rounded(self):
+        found = evidence(cap_split(amount=900, gifts=[('G', 300)]), rules())
+        self.assertNotIn('offsets_rounded', found)
+
+    def test_still_unsafe_after_rounding_raises(self):
+        from engine import bequest
+        with unittest.mock.patch.object(bequest, 'MAX_SAFE', 1000):
+            with self.assertRaises(bequest.UnsafeBequestFraction):
+                run(cap_split(**self.KW), rules(bequest_competing=self.COMPETING))
+        with unittest.mock.patch.object(bequest, 'MAX_SAFE', 5):  # no offsets: nothing to round
+            with self.assertRaises(bequest.UnsafeBequestFraction):
+                run(cap_split(), rules())
 
 
 class OffsetFactTests(unittest.TestCase):

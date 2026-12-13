@@ -115,6 +115,38 @@ class WorkedExampleTests(unittest.TestCase):
         self.assertEqual(by_person(shown)['G']['amount']['amount_minor'] + by_person(shown)['H']['amount']['amount_minor'],
                          shown.bequest['amount']['amount_minor'])
 
+    def test_rounded_offsets_give_a_rounding_step_before_the_split(self):
+        rule_set, _own = preset()
+        family = answer_all(c.parse_family(filled(cap_split(amount=90000, gifts=[('G', 5000)]), rule_set)), rule_set)
+        from engine import evaluate, thaw
+        proof = thaw(evaluate(family, rule_set).proof)
+        self.assertNotIn('offsets_rounded', proof['obligatory_bequest'])
+        for locale in LOCALES:
+            plain = country(cap_split(amount=90000, gifts=[('G', 5000)]), locale)
+            self.assertEqual(sum(s['key'] == 'offset' for s in plain.bequest['steps']), 1)
+        import presentation.bequest as pb
+        original = pb.evidence_of
+
+        def rounded(proof):
+            found = dict(original(proof))
+            found['offsets_rounded'] = {'numerator': 1, 'denominator': 10000}
+            return found
+        pb.evidence_of = rounded
+        try:
+            for locale in LOCALES:
+                with self.subTest(locale=locale):
+                    shown = country(cap_split(amount=90000, gifts=[('G', 5000)]), locale)
+                    keys = [s['key'] for s in shown.bequest['steps']]
+                    step = [s for s in shown.bequest['steps'] if s['key'] == 'offset'][-1]
+                    unit = p.formatting.formatter(locale).fraction(F(1, 10000))
+                    self.assertEqual(step['text'], i18n.term('bequest.step.offsets_rounded', locale).format(unit=unit))
+                    self.assertEqual(keys.index('offset', len(keys) - 1 - keys[::-1].index('offset')) + 1,
+                                     keys.index('split'))
+                    self.assertEqual(step['sources'][0]['kind'], 'statute')
+                    self.assertEqual(step['sources'][0]['key'], 'bequest_offsets')
+        finally:
+            pb.evidence_of = original
+
     def test_root_gift_gives_a_root_offset_step(self):
         shown = country(cap_split(amount=90000, gifts=[('S', 3000)]))
         offsets = [s for s in shown.bequest['steps'] if s['key'] == 'offset']

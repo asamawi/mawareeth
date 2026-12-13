@@ -2,15 +2,19 @@
 
 The fixture is `zy@2026-01-01` (unchecked, synthetic bequest rules), loaded only with PRESETS_ALLOW_UNCHECKED."""
 from dataclasses import replace
+from fractions import Fraction
 from unittest.mock import patch
 
 from django.test import override_settings
 
+import i18n
 from api import anonymous_case
 from api.snapshots import SnapshotError, decode, encode_v2, ensure_writable
 from api.test_country_basis import CASE_URL, CountryBase, SAVED_URL
 from api.tests import HEIRS_URL
+from engine import contracts as c
 from presets import registry
+from presentation.formatting import formatter
 
 RESTORE_URL = '/api/v1/case/restore/'
 
@@ -110,6 +114,34 @@ class PositiveOffsetTests(OffsetBase):
         self.assertEqual((g_gift['share']['fraction']['numerator'], g_gift['share']['fraction']['denominator'], g_gift['amount']['amount_minor']), (1, 9, 10000))
         # H's entitlement (100) has no gift against it, so her share is untouched.
         self.assertEqual(by(rows_zero)[self.h]['share'], by(rows_gift)[self.h]['share'])
+
+
+    def test_unsafe_exact_amounts_are_rounded_and_served_safely(self):
+        case = self.lineage()
+        self.all_none(case)
+        self.assertEqual(self.deceased(self.live(), estate='900000.01').status_code, 200)
+        self.assertEqual(self.offset(self.live(), 'gift', 'G', '0.01').status_code, 200)
+        self.assertEqual(self.offset(self.live(), 'bequest', 'G', '400000.01').status_code, 200)
+        self.assertEqual(self.offset(self.live(), 'bequest', 'H', '200000.02').status_code, 200)
+        body = self.body()
+        self.assertEqual(body['status'], 'available', body)
+        presented = c.parse_presented_result(body['presented'])
+        steps = presented.bequest['steps']
+        unit = formatter('en').fraction(Fraction(1, 10000))
+        expected = i18n.term('bequest.step.offsets_rounded', 'en').format(unit=unit)
+        self.assertTrue(any(s['key'] == 'offset' and s['text'] == expected for s in steps), steps)
+
+        def walk(node):
+            if isinstance(node, dict):
+                if set(node) == {'numerator', 'denominator'}:
+                    self.assertLessEqual(abs(node['numerator']), 2 ** 53 - 1)
+                    self.assertLessEqual(abs(node['denominator']), 2 ** 53 - 1)
+                for value in node.values():
+                    walk(value)
+            elif isinstance(node, list):
+                for value in node:
+                    walk(value)
+        walk(body)
 
 
 class SchoolIsolationTests(OffsetBase):

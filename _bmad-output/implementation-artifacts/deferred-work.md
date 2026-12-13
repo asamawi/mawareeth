@@ -959,6 +959,10 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-15-2-record-the-facts-needed-to-apply-bequest-offsets.md`
   summary: (high, before 15.4/15.5 go live) Offsets with odd cents can make the bequest step produce reduced fractions above the contract's safe-integer bound. In the review's example (estate SAR 900000.01, gift 0.01, voluntary bequests 400000.01 and 200000.02) one share was 16200001889999971/72900009720000099, and the preview, shared link, received view and PDF parsers reject it. Fix by rounding offsets to a declared base, bounding denominators, or a reviewed refusal.
   evidence: `engine/bequest.py` (`_amounts`, the offsets block), `engine/contracts/values.py:67-71`, `web/src/contracts/values.ts:52-56`.
+  resolved_by: `_bmad-output/implementation-artifacts/spec-deferred-15-2-unsafe-integer-bequest-offsets.md`
+- source_spec: `_bmad-output/implementation-artifacts/spec-deferred-15-2-unsafe-integer-bequest-offsets.md`
+  summary: Native and fiqh review of the new term `bequest.step.offsets_rounded` (all three drafts, `review: pending`, in the `catalog:bequest` group). en: "The exact gifts and bequests gave numbers too large to calculate, so each person's gifts and each person's voluntary bequests were rounded to the nearest {unit} of the estate." The fr and ar drafts follow the neighbouring `bequest.step.*` register. Handoff: the later-death layering outside the bequest step is not guarded against unsafe integers, and a result still unsafe after rounding raises `UnsafeBequestFraction`, which the existing preview and report error handlers log by type and traceback before serving HTTP 503.
+  evidence: `i18n/terms/{ar,en,fr}.json`, `engine/bequest.py` (`UnsafeBequestFraction`, `OFFSET_UNIT`), `presentation/bequest.py`.
 
 ## Story 15.3 (separate bequest row and cited proof)
 

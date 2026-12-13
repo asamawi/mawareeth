@@ -935,6 +935,13 @@
       "review": "pending",
       "text": "لا توجد هبات أو وصايا اختيارية مسجلة، فلا يُحتسب شيء."
     },
+    "bequest.step.offsets_rounded": {
+      "placeholders": {
+        "unit": "code"
+      },
+      "review": "pending",
+      "text": "أعطت الهبات والوصايا بقيمها الدقيقة أعدادًا أكبر من أن يمكن حسابها، فجرى تقريب هبات كل شخص ووصاياه الاختيارية إلى أقرب {unit} من التركة."
+    },
     "bequest.step.split_male_double": {
       "placeholders": {
         "amount": "code"

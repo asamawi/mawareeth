@@ -935,6 +935,13 @@
       "review": "pending",
       "text": "No gifts or voluntary bequests are recorded, so nothing is credited."
     },
+    "bequest.step.offsets_rounded": {
+      "placeholders": {
+        "unit": "code"
+      },
+      "review": "pending",
+      "text": "The exact gifts and bequests gave numbers too large to calculate, so each person's gifts and each person's voluntary bequests were rounded to the nearest {unit} of the estate."
+    },
     "bequest.step.split_male_double": {
       "placeholders": {
         "amount": "code"

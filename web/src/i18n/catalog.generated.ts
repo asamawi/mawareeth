@@ -74,6 +74,7 @@ export type TermKey =
   | "bequest.step.offset_none"
   | "bequest.step.offset_person"
   | "bequest.step.offset_root"
+  | "bequest.step.offsets_rounded"
   | "bequest.step.split_equal"
   | "bequest.step.split_male_double"
   | "bequest.steps_heading"
@@ -265,6 +266,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "bequest.step.offset_none": "لا توجد هبات أو وصايا اختيارية مسجلة، فلا يُحتسب شيء.",
     "bequest.step.offset_person": "تُحتسب الهبة أو الوصية الاختيارية التي تلقاها صاحبها: {credit} من التركة. ويُكمَّل نصيبه من الوصية بمقدار {top_up} من التركة.",
     "bequest.step.offset_root": "الهبة التي قُدمت للأصل في حياته تخصم من وصية هذا الفرع {offset} من التركة.",
+    "bequest.step.offsets_rounded": "أعطت الهبات والوصايا بقيمها الدقيقة أعدادًا أكبر من أن يمكن حسابها، فجرى تقريب هبات كل شخص ووصاياه الاختيارية إلى أقرب {unit} من التركة.",
     "bequest.step.split_equal": "يُقسم مقدار الفرع، وهو {amount} من التركة بعد الحد الأعلى وبعد أي هبة للأصل، بالتساوي.",
     "bequest.step.split_male_double": "يُقسم مقدار الفرع، وهو {amount} من التركة بعد الحد الأعلى وبعد أي هبة للأصل، بحيث يأخذ الذكر ضعف نصيب الأنثى.",
     "bequest.steps_heading": "كيف تُحسب الوصية الواجبة",
@@ -455,6 +457,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "bequest.step.offset_none": "No gifts or voluntary bequests are recorded, so nothing is credited.",
     "bequest.step.offset_person": "A gift or voluntary bequest already received is credited: {credit} of the estate. The bequest is topped up by {top_up} of the estate.",
     "bequest.step.offset_root": "A lifetime gift to the parent reduces this branch's bequest by {offset} of the estate.",
+    "bequest.step.offsets_rounded": "The exact gifts and bequests gave numbers too large to calculate, so each person's gifts and each person's voluntary bequests were rounded to the nearest {unit} of the estate.",
     "bequest.step.split_equal": "The branch's amount of {amount} of the estate, after the cap and any gift to the parent, is divided equally.",
     "bequest.step.split_male_double": "The branch's amount of {amount} of the estate, after the cap and any gift to the parent, is divided so that each male receives twice a female's share.",
     "bequest.steps_heading": "How the obligatory bequest is calculated",
@@ -645,6 +648,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "bequest.step.offset_none": "Aucune donation ni aucun legs volontaire n'est enregistré ; rien n'est imputé.",
     "bequest.step.offset_person": "Une donation ou un legs volontaire déjà reçu est imputé : {credit} de la succession. Le legs est complété de {top_up} de la succession.",
     "bequest.step.offset_root": "Une donation faite de son vivant au parent réduit le legs de cette branche de {offset} de la succession.",
+    "bequest.step.offsets_rounded": "Les montants exacts des donations et des legs donnaient des nombres trop grands pour être calculés ; les donations et les legs volontaires de chaque personne ont donc été arrondis au {unit} de la succession le plus proche.",
     "bequest.step.split_equal": "Le montant de la branche, soit {amount} de la succession après le plafonnement et toute donation au parent, est partagé à parts égales.",
     "bequest.step.split_male_double": "Le montant de la branche, soit {amount} de la succession après le plafonnement et toute donation au parent, est partagé de sorte que chaque homme reçoive le double de la part d'une femme.",
     "bequest.steps_heading": "Comment le legs obligatoire est calculé",
@@ -837,6 +841,7 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "bequest.step.offset_none": {},
   "bequest.step.offset_person": { "credit": "code", "top_up": "code" },
   "bequest.step.offset_root": { "offset": "code" },
+  "bequest.step.offsets_rounded": { "unit": "code" },
   "bequest.step.split_equal": { "amount": "code" },
   "bequest.step.split_male_double": { "amount": "code" },
   "bequest.steps_heading": {},
