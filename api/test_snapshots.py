@@ -355,7 +355,7 @@ class SnapshotTests(InterviewHelpers, TestCase):
 
     def test_matrix_has_the_lineage_image(self):
         matrix = json.loads((FIXTURES / 'matrix.json').read_text())
-        self.assertIn('9.1b', matrix[-1]['image'])
+        self.assertTrue(any('9.1b' in image['image'] for image in matrix))
 
     @override_settings(SNAPSHOT_WRITE_VERSION=2)
     def test_lineage_round_trips_through_session_saved_case_share_and_invite(self):
@@ -695,3 +695,90 @@ class SnapshotTests(InterviewHelpers, TestCase):
         with self.assertRaises(SnapshotError) as error:
             decode(2,value,'id','time')
         self.assertEqual(error.exception.code,'invalid_snapshot')
+
+
+class ContentRolloutGateTests(TestCase):
+    """Read first, write later: the snapshots gate against the latest released image, and the held writer."""
+
+    def gate(self):
+        from mawareeth.release_gates import snapshots
+        snapshots()
+
+    def test_passes_as_the_code_is_now(self):
+        self.gate()
+
+    def test_new_feature_must_be_held_from_the_writer(self):
+        from api import snapshots as module
+        features = (*module.FEATURES, 'new_feature')
+        with patch.object(module, 'FEATURES', features):
+            with self.assertRaises(AssertionError):
+                self.gate()
+            with patch.object(module, 'WRITER_HELD_FEATURES', frozenset({'new_feature'})):
+                self.gate()
+
+    def test_new_relationship_must_be_held_from_the_writer(self):
+        from api import snapshots as module
+        from engine.contracts import codes
+        with patch.object(codes, 'RELATIONSHIPS', (*codes.RELATIONSHIPS, 'new_relative')):
+            with self.assertRaises(AssertionError):
+                self.gate()
+            with patch.object(module, 'WRITER_HELD_RELATIONSHIPS', frozenset({'new_relative'})):
+                self.gate()
+
+    def test_code_must_read_what_the_released_image_wrote(self):
+        from api import snapshots as module
+        with patch.object(module, 'FEATURES', tuple(f for f in module.FEATURES if f != 'offsets')):
+            with self.assertRaises(AssertionError):
+                self.gate()
+
+    def test_every_feature_is_enforced_at_save_time(self):
+        from api.snapshots import FEATURE_FIELDS, FEATURES, SAVE_DROPPED_FEATURES
+        self.assertEqual(set(FEATURES), set(FEATURE_FIELDS) | SAVE_DROPPED_FEATURES)
+        self.assertFalse(set(FEATURE_FIELDS) & SAVE_DROPPED_FEATURES)
+
+    def test_content_gate_reads_what_any_recorded_image_wrote(self):
+        from mawareeth.release_gates import content_gate
+
+        def image(writes, reads=('x',)):
+            return {'content': {'reads_relationships': ['r'], 'reads_features': list(reads),
+                                'writes_relationships': ['r'], 'writes_features': list(writes)}}
+        matrix = [image(['x']), image([])]
+        content_gate(matrix, (['r'], []), (['r'], ['x']))
+        with self.assertRaises(AssertionError):
+            content_gate(matrix, (['r'], []), (['r'], []))
+        with self.assertRaises(AssertionError):
+            content_gate([{'reads': [1]}], (['r'], []), (['r'], ['x']))
+
+    @override_settings(SNAPSHOT_WRITE_VERSION=2, SNAPSHOT_WRITE_EXTENDED=True)
+    def test_held_dismissal_is_not_written(self):
+        from api import snapshots as module
+        from api.snapshots import ensure_writable, writer_content
+        with patch.object(module, 'WRITER_HELD_FEATURES', frozenset({'bequest_prompt_dismissal'})):
+            self.assertNotIn('bequest_prompt_dismissal', writer_content()[1])
+            ensure_writable({'heirs': []}, persist=True)  # _prepare_save drops the dismissal, so the save succeeds
+
+    @override_settings(SNAPSHOT_WRITE_VERSION=2, SNAPSHOT_WRITE_EXTENDED=True)
+    def test_held_feature_is_not_written_or_saved(self):
+        from api import snapshots as module
+        from api.snapshots import ensure_writable, writer_content
+        case = {'heirs': [], 'offsets': [{'kind': 'gift', 'person': 'h1', 'amount': '1'}]}
+        ensure_writable(case, persist=True)
+        self.assertIn('offsets', writer_content()[1])
+        with patch.object(module, 'WRITER_HELD_FEATURES', frozenset({'offsets'})):
+            self.assertNotIn('offsets', writer_content()[1])
+            ensure_writable(case)
+            with self.assertRaises(SnapshotError) as raised:
+                ensure_writable(case, persist=True)
+            self.assertEqual(raised.exception.code, 'unsupported_content')
+
+    @override_settings(SNAPSHOT_WRITE_VERSION=2, SNAPSHOT_WRITE_EXTENDED=True)
+    def test_held_relationship_is_not_saved(self):
+        from api import snapshots as module
+        from api.snapshots import ensure_writable
+        case = {'heirs': [{'id': 'h1', 'relationship': 'maternal_aunt'}]}
+        ensure_writable(case, persist=True)
+        with patch.object(module, 'WRITER_HELD_RELATIONSHIPS', frozenset({'maternal_aunt'})):
+            ensure_writable(case)
+            with self.assertRaises(SnapshotError) as raised:
+                ensure_writable(case, persist=True)
+            self.assertEqual(raised.exception.code, 'unsupported_content')

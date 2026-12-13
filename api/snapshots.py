@@ -8,6 +8,18 @@ from presets.registry import basis_presets
 
 READ_VERSIONS = (1, 2)
 WRITE_VERSION = 2
+FEATURES = ('answers', 'bequest_prompt_dismissal', 'country_basis', 'offsets')  # every feature this code reads
+# Every feature in FEATURES must be enforced at save time: listed here (feature -> the case key whose presence means
+# the save carries it), or dropped before saving (SAVE_DROPPED_FEATURES). A test checks the two cover FEATURES.
+FEATURE_FIELDS = {'answers': 'answers', 'country_basis': 'country', 'offsets': 'offsets'}
+# Features _prepare_save (api/views.py) removes from a save the writer cannot emit, rather than refusing it.
+SAVE_DROPPED_FEATURES = frozenset({'bequest_prompt_dismissal'})
+
+# Read first, write later: a release that adds a relationship code or feature to the readers lists it here so the
+# writer cannot emit it. A later release, deployed after the reader is the active production image and recorded
+# in api/fixtures/snapshots/matrix.json, removes it.
+WRITER_HELD_RELATIONSHIPS = frozenset()
+WRITER_HELD_FEATURES = frozenset()
 
 
 def write_version():
@@ -81,19 +93,20 @@ def ensure_writable(case, persist=False):
     when `persist`, a Country pin while it is 1 (AD-20: Country writes need every active and rollback image to
     read schema 2). The live session holds a pin under either writer, so only a save passes `persist`.
 
-    While SNAPSHOT_WRITE_EXTENDED is off, a save (`persist`) also refuses content outside the baseline the
-    rollback image reads: a relationship code outside BASELINE_RELATIONSHIPS, a Country pin or answers.
+    A save (`persist`) also refuses content outside `writer_content()`: a relationship code, a Country pin,
+    answers or offsets the writer does not emit (SNAPSHOT_WRITE_EXTENDED off, or content held back by
+    WRITER_HELD_RELATIONSHIPS / WRITER_HELD_FEATURES).
 
     Takes a session case, an exported snapshot or a Case; raises `unsupported_content` and writes nothing."""
     if write_version() == 1 and (case.get('edges') or case.get('died_before')
                                  or (persist and (case.get('country') or case.get('answers') or case.get('offsets')))):
         raise SnapshotError('unsupported_content', 'Snapshot cannot be represented losslessly.')
-    if persist and not write_extended():
-        from mawareeth.release_gates import BASELINE_RELATIONSHIPS
+    if persist:
+        relationships, features = writer_content()
         rows = [*(case.get('heirs') or ()), *(case.get('died_before') or ()),
                 *(heir for death in case.get('deaths') or () for heir in death.get('heirs') or ())]
-        if (case.get('country') or case.get('answers') or case.get('offsets')
-                or any(row.get('relationship') not in BASELINE_RELATIONSHIPS for row in rows)):
+        if (any(case.get(field) for feature, field in FEATURE_FIELDS.items() if feature not in features)
+                or any(row.get('relationship') not in relationships for row in rows)):
             raise SnapshotError('unsupported_content', 'Snapshot cannot be represented losslessly.')
 
 
@@ -102,19 +115,26 @@ def write_extended():
     return settings.SNAPSHOT_WRITE_EXTENDED
 
 
+def full_writer_content():
+    """(relationship codes, features) this code writes with SNAPSHOT_WRITE_VERSION=2 and SNAPSHOT_WRITE_EXTENDED on."""
+    from engine.contracts.codes import RELATIONSHIPS
+    return (tuple(sorted(set(RELATIONSHIPS) - set(WRITER_HELD_RELATIONSHIPS))),
+            tuple(feature for feature in FEATURES if feature not in WRITER_HELD_FEATURES))
+
+
 def writer_content():
     """(relationship codes, features) this image's persisting writer can emit; what the rollback image must read."""
-    from engine.contracts.codes import RELATIONSHIPS
     from mawareeth.release_gates import BASELINE_RELATIONSHIPS
     if not write_extended():
         return tuple(sorted(BASELINE_RELATIONSHIPS)), ()
-    return tuple(sorted(RELATIONSHIPS)), (('answers', 'bequest_prompt_dismissal', 'country_basis', 'offsets') if write_version() == 2 else ())
+    relationships, features = full_writer_content()
+    return relationships, (features if write_version() == 2 else ())
 
 
 def reader_content():
     """(relationship codes, features) this image's readers accept."""
     from engine.contracts.codes import RELATIONSHIPS
-    return tuple(sorted(RELATIONSHIPS)), ('answers', 'bequest_prompt_dismissal', 'country_basis', 'offsets')
+    return tuple(sorted(RELATIONSHIPS)), FEATURES
 
 
 def session_version(stored):
