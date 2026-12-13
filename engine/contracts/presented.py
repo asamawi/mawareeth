@@ -1,9 +1,10 @@
-"""PresentedResult v5. Nested values retain the wire shape; readers validate every key.
+"""PresentedResult v7. Nested values retain the wire shape; readers validate every key.
 
 This contract contains display strings, never calculation or localization policy.
 """
 from copy import deepcopy
 from dataclasses import dataclass
+from fractions import Fraction
 
 from . import codes
 from .basis import dump_basis, parse_basis
@@ -31,6 +32,7 @@ class PresentedResult:
     refusals: tuple
     notices: tuple
     table: object
+    bequest: object
 
 
 def _text(v, p, direction='ltr', empty=False):
@@ -195,10 +197,10 @@ def _group(v, p, rule):
         fail(p, 'only a fixed share can be shared in a group')
 
 
-def _sources(v, p):
+def _sources(v, p, empty=False):
     """The cited sources of a Country heir: a statute or a default-School gap, each with its text."""
     entries = array(v, p)
-    if not entries:
+    if not entries and not empty:
         fail(p, 'a Country heir has at least one source')
     for i, source in enumerate(entries):
         q = f'{p}[{i}]'
@@ -211,6 +213,58 @@ def _sources(v, p):
         nullable(string, source['context'], q + '.context', True)
         if source['context'] is not None and kind != 'gap':
             fail(q + '.context', 'only a gap source has context')
+
+
+BEQUEST_STEPS = ('eligibility', 'excluded_heirs', 'hypothetical_share', 'cap', 'offset', 'split', 'remainder')
+BEQUEST_METHODS = ('two_pass', 'two_phase')
+
+
+def _bequest(v, p, rows, evidence):
+    """The separate Obligatory bequest block of a Country answer: its group total, beneficiaries, remainder and steps."""
+    if not rows:
+        fail(p, 'a bequest block needs the rows it summarises')
+    obj(v, p, ('label', 'share', 'amount', 'beneficiaries', 'method', 'sources', 'remainder', 'steps'))
+    string(v['label'], p + '.label', True)
+    _fraction(v['share'], p + '.share')
+    _money(v['amount'], p + '.amount')
+    beneficiaries = array(v['beneficiaries'], p + '.beneficiaries')
+    for i, person in enumerate(beneficiaries):
+        ident(person, f'{p}.beneficiaries[{i}]')
+    unique(beneficiaries, p + '.beneficiaries', 'person')
+    _label(v['method'], p + '.method', BEQUEST_METHODS)
+    _sources(v['sources'], p + '.sources', True)
+    remainder = v['remainder']
+    obj(remainder, p + '.remainder', ('share', 'amount', 'text'))
+    _fraction(remainder['share'], p + '.remainder.share')
+    _money(remainder['amount'], p + '.remainder.amount')
+    string(remainder['text'], p + '.remainder.text', True)
+    steps = array(v['steps'], p + '.steps')
+    if not steps:
+        fail(p + '.steps', 'a bequest block explains its steps')
+    for i, step in enumerate(steps):
+        q = f'{p}.steps[{i}]'
+        obj(step, q, ('key', 'text', 'persons', 'sources'))
+        code(step['key'], q + '.key', BEQUEST_STEPS)
+        string(step['text'], q + '.text', True)
+        for j, person in enumerate(array(step['persons'], q + '.persons')):
+            ident(person, f'{q}.persons[{j}]')
+        _sources(step['sources'], q + '.sources')
+    share = fraction(v['share']['fraction'], p + '.share')
+    if beneficiaries != [r['person'] for r in rows if r['kind'] == 'bequest']:
+        fail(p + '.beneficiaries', 'the beneficiaries are exactly the bequest rows, in row order')
+    if len(evidence) == 1 and share != sum(
+            (fraction(r['share']['fraction'], p) for r in rows if r['kind'] == 'bequest'), Fraction(0)):
+        fail(p + '.share', 'the bequest share is the sum of the beneficiaries\' shares')
+    if fraction(remainder['share']['fraction'], p + '.remainder.share') != 1 - share:
+        fail(p + '.remainder.share', 'the remainder is one minus the bequest share')
+    if (v['amount'] is None) != (remainder['amount'] is None) or (v['amount'] is None) != (rows[0]['amount'] is None):
+        fail(p + '.amount', 'the bequest and remainder amounts are both present exactly when the rows have amounts')
+    for where, listed in [(p + '.sources', v['sources'])] + [(f'{p}.steps[{i}].sources', st['sources']) for i, st in enumerate(steps)]:
+        for source in listed:
+            if source['kind'] != 'statute' or not str(source['key']).startswith('bequest_'):
+                fail(where, 'a bequest source is a statute citation of a bequest rule')
+    if share > 0 and not v['sources']:
+        fail(p + '.sources', 'a bequest cites its sources')
 
 
 def _evidence(v, p):
@@ -316,6 +370,12 @@ def parse_presented_result(data):
         nullable(string, notice['text'], q + '.text', True)
     unique([n['code'] for n in notices], p + '.notices', 'notice')
     _table(data['table'], p + '.table')
+    if data['bequest'] is None and any(r['kind'] == 'bequest' for r in rows):
+        fail(p + '.bequest', 'bequest rows come with their bequest block')
+    if data['bequest'] is not None:
+        if basis.kind != 'country' or state != 'answer':
+            fail(p + '.bequest', 'only a Country answer has a bequest block')
+        _bequest(data['bequest'], p + '.bequest', rows, evidence)
     if state != 'answer' and data['table'] is not None:
         fail(p, 'only an answer has a table')
     if state == 'refused':

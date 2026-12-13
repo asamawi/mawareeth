@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-16-2026 21:00
-last_updated: "12-10-2026 22:29"
+last_updated: "12-13-2026 17:12"
 project: mawareeth
 project_key: NOKEY
 tracking_system: file-system
@@ -122,14 +122,14 @@ development_status:
   14-9-deliver-the-lebanon-sunni-preset-with-a-sect-boundary: done
   epic-14-retrospective: done
 
-  epic-15: backlog
-  15-1-calculate-a-shared-preset-driven-obligatory-bequest-before-i: backlog
-  15-2-record-the-facts-needed-to-apply-bequest-offsets: backlog
-  15-3-show-bequests-separately-with-cited-calculation-steps: backlog
-  15-4-add-the-egypt-preset-with-verified-bequest-examples: backlog
-  15-5-add-the-morocco-preset-with-its-two-phase-worked-example: backlog
-  15-6-offer-live-bequest-laws-when-a-school-result-omits-eligible: backlog
-  epic-15-retrospective: optional
+  epic-15: done
+  15-1-calculate-a-shared-preset-driven-obligatory-bequest-before-i: done
+  15-2-record-the-facts-needed-to-apply-bequest-offsets: done
+  15-3-show-bequests-separately-with-cited-calculation-steps: done
+  15-4-add-the-egypt-preset-with-verified-bequest-examples: done
+  15-5-add-the-morocco-preset-with-its-two-phase-worked-example: done
+  15-6-offer-live-bequest-laws-when-a-school-result-omits-eligible: done
+  epic-15-retrospective: done
 
   epic-16: backlog
   16-1-choose-and-retain-the-estate-currency: backlog
@@ -577,7 +577,7 @@ action_items:
       Country basis, answers) or hold the 14.3 codes back; test that a #128-image
       reader rejects son_of_son_of_son. Before next deploy (F-2)"
     owner: "dev, then Ahmad deploys"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-14-retro-2026-12-10.md"
   - id: "epic-14-retro-item-55-heir_options-and-placement-description-t"
     epic: 14
@@ -674,3 +674,97 @@ action_items:
     owner: "dev"
     status: open
     ref: "_bmad-output/implementation-artifacts/epic-14-retro-2026-12-10.md"
+  - id: "epic-14-retro-item-68-process-a-merge-to-master-deploys-to-pro"
+    epic: 14
+    action: "Process: a merge to master deploys to production automatically; a fix
+      that must precede a deploy is merged before the change it protects, or that
+      change is held back from master (P-5)"
+    owner: "Ahmad / dev workflow"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-14-retro-2026-12-10.md"
+  - id: "epic-15-retro-item-69-open-a-development-to-master-pr-and-get"
+    epic: 15
+    action: "Open a development-to-master PR and get a green CI run (including real-PDF
+      tests) on the Epic 15 range before it merges (P-2)"
+    owner: "Ahmad"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-15-retro-2026-12-13.md"
+  - id: "epic-15-retro-item-70-split-the-bequest-block-into-obligatory"
+    epic: 15
+    action: "Split the bequest block into obligatory and voluntary parts and show
+      gifts and voluntary bequests separately in the offset step. Before eg/ma go-live
+      (R-1)"
+    owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-15-retro-2026-12-13.md"
+  - id: "epic-15-retro-item-71-add-a-proof-step-for-bequests-reduced-to"
+    epic: 15
+    action: "Add a proof step for bequests reduced to fit the cap (paid > cap), citing
+      bequest_competing with each final share. Before eg/ma go-live (R-2)"
+    owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-15-retro-2026-12-13.md"
+  - id: "epic-15-retro-item-72-decide-approval-competing-refusals-on-ex"
+    epic: 15
+    action: "Decide approval/competing refusals on exact offsets and reuse them in
+      the rounded pass; no offset_none when rounding zeroed entered offsets (R-3)"
+    owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-15-retro-2026-12-13.md"
+  - id: "epic-15-retro-item-73-label-the-offsets-panel-through-bequestl"
+    epic: 15
+    action: "Label the offsets panel through bequestLabels, never a raw id, and confirm
+      in a live run (R-4)"
+    owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-15-retro-2026-12-13.md"
+  - id: "epic-15-retro-item-74-drive-amounts-and-the-offset-label-from"
+    epic: 15
+    action: "Drive amounts and the offset label from the preset default_currency instead
+      of hard-coded SAR. Before eg/ma go-live (A-4)"
+    owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-15-retro-2026-12-13.md"
+  - id: "epic-15-retro-item-75-add-an-interview-input-for-the-spouse-of"
+    epic: 15
+    action: "Add an Interview input for the spouse of a predeceased child and keep
+      it in the snapshot decoder. Before Morocco go-live (A-5)"
+    owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-15-retro-2026-12-13.md"
+  - id: "epic-15-retro-item-76-clear-typed-offset-text-when-the-stored"
+    epic: 15
+    action: "Clear typed offset text when the stored amount changes (R-5) and drop
+      the duplicate PDF table note (R-6)"
+    owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-15-retro-2026-12-13.md"
+  - id: "epic-15-retro-item-77-add-stale-refused-failed-offline-tests-f"
+    epic: 15
+    action: "Add stale/refused/failed/offline tests for the interview Not now dismissal
+      (R-10)"
+    owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-15-retro-2026-12-13.md"
+  - id: "epic-15-retro-item-78-before-the-first-bequest-preset-goes-liv"
+    epic: 15
+    action: "Before the first bequest preset goes live: reuse School baselines in
+      bequest_choices, guard country_offsets, add a bequest-prompt capacity workload
+      with Epic 14 item 58 (R-7)"
+    owner: "dev, then Ahmad"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-15-retro-2026-12-13.md"
+  - id: "epic-15-retro-item-79-spec-reconciliation-amend-stories-15-1-1"
+    epic: 15
+    action: "Spec reconciliation: amend Stories 15.1, 15.4, 15.5, 15.6 in epics.md
+      and regenerate epic-15-context.md (A-5)"
+    owner: "Ahmad"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-15-retro-2026-12-13.md"
+  - id: "epic-15-retro-item-80-process-copy-review-approves-per-term-so"
+    epic: 15
+    action: "Process: copy review approves per term so one new term does not reset
+      reviewed group copy (A-6)"
+    owner: "dev workflow"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-15-retro-2026-12-13.md"

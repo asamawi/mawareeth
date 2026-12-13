@@ -17,6 +17,7 @@ class Outcome:
     """A Family and the engine Evaluation of each School asked for, in order."""
     family: Family
     evaluations: tuple
+    rule_set: object = None
 
 
 def outcome(family, resolved_basis, rule_set=None):
@@ -29,7 +30,7 @@ def outcome(family, resolved_basis, rule_set=None):
     if kind == 'country':
         if rule_set is None:
             raise PresentationError('rule_set_required', 'a Country Basis is evaluated only with its preset RuleSet')
-        return Outcome(family, ((resolved_basis.school, evaluate(family, rule_set)),))
+        return Outcome(family, ((resolved_basis.school, evaluate(family, rule_set)),), rule_set)
     if kind == 'compare':
         schools = codes.SUNNI_SCHOOLS
     elif kind == 'school' and resolved_basis.school in codes.SUNNI_SCHOOLS:

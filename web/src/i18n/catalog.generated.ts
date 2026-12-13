@@ -57,12 +57,35 @@ export type TermKey =
   | "basis.country_newer"
   | "basis.country_stamp"
   | "basis.school"
+  | "bequest.beneficiaries"
+  | "bequest.beneficiary_note"
+  | "bequest.label"
+  | "bequest.method.two_pass"
+  | "bequest.method.two_phase"
+  | "bequest.remainder"
+  | "bequest.source"
+  | "bequest.step.cap_reduced"
+  | "bequest.step.cap_within"
+  | "bequest.step.eligibility"
+  | "bequest.step.eligibility_none"
+  | "bequest.step.excluded_heirs"
+  | "bequest.step.hypothetical_share"
+  | "bequest.step.hypothetical_share_factor"
+  | "bequest.step.offset_none"
+  | "bequest.step.offset_person"
+  | "bequest.step.offset_root"
+  | "bequest.step.offsets_rounded"
+  | "bequest.step.split_equal"
+  | "bequest.step.split_male_double"
+  | "bequest.steps_heading"
+  | "bequest.steps_toggle"
   | "citation.gap_provision"
   | "citation.gap_school"
   | "citation.statute"
   | "comparison.same_in_all_schools"
   | "notice.country_beta"
   | "notice.disclaimer"
+  | "notice.obligatory_bequest_prompt"
   | "notice.supplied_facts"
   | "notice.supplied_facts_no_amount"
   | "proof.blocked_by.brother"
@@ -74,6 +97,7 @@ export type TermKey =
   | "proof.blocked_by.male_descendant"
   | "proof.blocked_by.mother"
   | "proof.blocked_by.nearer_distant_kin"
+  | "proof.blocked_by.not_an_heir"
   | "proof.blocked_by.paternal_brother"
   | "proof.blocked_by.paternal_sister"
   | "proof.blocked_by.paternal_uncle"
@@ -85,6 +109,9 @@ export type TermKey =
   | "proof.blocked_by.son_of_uncle"
   | "proof.blocked_by.uncle"
   | "proof.condition.descendant"
+  | "proof.condition.distant_class_1"
+  | "proof.condition.distant_class_2"
+  | "proof.condition.distant_class_4"
   | "proof.condition.estate_exhausted"
   | "proof.condition.excluded_by_full_siblings"
   | "proof.condition.female_descendant"
@@ -112,15 +139,20 @@ export type TermKey =
   | "proof.condition.with_son_of_son_of_son"
   | "proof.group.shared"
   | "proof.option.muqasama"
+  | "proof.option.residue_after_shares"
   | "proof.option.sixth_of_estate"
   | "proof.option.third_of_remainder"
   | "proof.rule.akdariyya"
   | "proof.rule.blocked"
   | "proof.rule.distant_kin"
+  | "proof.rule.distant_kin_ranked"
   | "proof.rule.fixed"
   | "proof.rule.fixed_and_residuary"
   | "proof.rule.grandfather_best_option"
+  | "proof.rule.grandfather_by_siblings_present"
+  | "proof.rule.grandfather_malikiyya"
   | "proof.rule.mushtaraka"
+  | "proof.rule.obligatory_bequest"
   | "proof.rule.residuary"
   | "proof.school_rule.father_blocks_his_mother"
   | "proof.school_rule.grandfather_blocks_siblings"
@@ -133,6 +165,7 @@ export type TermKey =
   | "proof.step.awl"
   | "proof.step.base"
   | "proof.step.correction"
+  | "proof.step.obligatory_bequest"
   | "proof.step.radd"
   | "proof.step.unallocated"
   | "proof.verse.quran_4_11"
@@ -193,7 +226,11 @@ export type TermKey =
   | "school.maliki.description"
   | "school.shafii"
   | "school.shafii.description"
+  | "statute.eg_inheritance_77_1943"
+  | "statute.eg_law_1_2000"
+  | "statute.eg_wills_71_1946"
   | "statute.lb_sharia_courts_1962"
+  | "statute.ma_family_code_70_03"
   | "statute.sa_psl_m73"
   | "table.column.awl"
   | "table.column.base"
@@ -212,12 +249,35 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "basis.country_newer": "توجد نسخة أحدث: {date}. تستخدم هذه المسودة النسخة المعروضة أعلاه.",
     "basis.country_stamp": "الإصدار: {preset_id} {preset_version}",
     "basis.school": "مذهب واحد",
+    "bequest.beneficiaries": "المستفيدون",
+    "bequest.beneficiary_note": "يتلقى وصية واجبة وليس ميراثًا",
+    "bequest.label": "الوصية الواجبة",
+    "bequest.method.two_pass": "طريقة المرحلتين المتتاليتين: تُخرج الوصية أولًا ثم يُقسم باقي التركة",
+    "bequest.method.two_phase": "طريقة الطورين: تُحسب تركة الأصل الذي توفي أولًا لتحديد مقدار الوصية",
+    "bequest.remainder": "يتقاسم الورثة الباقي من التركة وهو {fraction}. وكسر كل شخص المعروض هو من التركة كاملة.",
+    "bequest.source": "المصدر",
+    "bequest.step.cap_reduced": "كان مجموع الوصايا سيبلغ {before} من التركة، وهو فوق الحد الأعلى {cap}. فيُخفَّض إلى {after}.",
+    "bequest.step.cap_within": "مجموع الوصايا {before} من التركة، وهو ضمن الحد الأعلى {cap}. وبعد الحد يبقى المجموع {after}.",
+    "bequest.step.eligibility": "يستحق هؤلاء الفروع الوصية الواجبة لأن والدهم توفي قبل المتوفى أو معه.",
+    "bequest.step.eligibility_none": "لا يستحق أي فرع وصية واجبة.",
+    "bequest.step.excluded_heirs": "هؤلاء الفروع يرثون أصلًا، فلا وصية لهم.",
+    "bequest.step.hypothetical_share": "لو كان الأصل حيًا لورث {fraction} من التركة.",
+    "bequest.step.hypothetical_share_factor": "لو كان الأصل حيًا لورث {fraction} من التركة. وتضرب طريقة الطورين هذا النصيب في {factor}.",
+    "bequest.step.offset_none": "لا توجد هبات أو وصايا اختيارية مسجلة، فلا يُحتسب شيء.",
+    "bequest.step.offset_person": "تُحتسب الهبة أو الوصية الاختيارية التي تلقاها صاحبها: {credit} من التركة. ويُكمَّل نصيبه من الوصية بمقدار {top_up} من التركة.",
+    "bequest.step.offset_root": "الهبة التي قُدمت للأصل في حياته تخصم من وصية هذا الفرع {offset} من التركة.",
+    "bequest.step.offsets_rounded": "أعطت الهبات والوصايا بقيمها الدقيقة أعدادًا أكبر من أن يمكن حسابها، فجرى تقريب هبات كل شخص ووصاياه الاختيارية إلى أقرب {unit} من التركة.",
+    "bequest.step.split_equal": "يُقسم مقدار الفرع، وهو {amount} من التركة بعد الحد الأعلى وبعد أي هبة للأصل، بالتساوي.",
+    "bequest.step.split_male_double": "يُقسم مقدار الفرع، وهو {amount} من التركة بعد الحد الأعلى وبعد أي هبة للأصل، بحيث يأخذ الذكر ضعف نصيب الأنثى.",
+    "bequest.steps_heading": "كيف تُحسب الوصية الواجبة",
+    "bequest.steps_toggle": "خطوات حساب الوصية الواجبة",
     "citation.gap_provision": "{statute}، المادة {article} تحيل ما لم تتناوله إلى المذهب الافتراضي، ولا تحدد هي نفسها هذا النصيب.",
     "citation.gap_school": "المذهب الافتراضي للمسائل غير المنصوص عليها: {school}",
     "citation.statute": "{statute}، المادة {article}",
     "comparison.same_in_all_schools": "النتيجة نفسها في المذاهب السنية الأربعة",
     "notice.country_beta": "تجريبي: لم يراجع عالم مؤهل هذه القواعد بعد.",
     "notice.disclaimer": "مواريث أداة مساعدة على الحساب وليست فتوى ولا استشارة قانونية.",
+    "notice.obligatory_bequest_prompt": "في قوانين بعض الدول يحصل هؤلاء الأحفاد على وصية واجبة: حصة إضافية تُخصَّص للأحفاد الذين توفي والدهم قبل المتوفى أو معه. هل تريد رؤية النتيجة وفق قانون دولة؟",
     "notice.supplied_facts": "أدخل المستخدم أفراد الأسرة ومبلغ التركة، ولم تتحقق منها مواريث.",
     "notice.supplied_facts_no_amount": "أدخل المستخدم أفراد الأسرة، ولم تتحقق منها مواريث. لم يُدخَل مبلغ للتركة، لذا تظهر الأنصبة دون مبالغ مالية.",
     "proof.blocked_by.brother": "محجوب بالأخ الشقيق",
@@ -229,6 +289,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.blocked_by.male_descendant": "محجوب بفرع وارث ذكر",
     "proof.blocked_by.mother": "محجوب بالأم",
     "proof.blocked_by.nearer_distant_kin": "محجوب بقريب أقرب منه من ذوي الأرحام في الصنف نفسه",
+    "proof.blocked_by.not_an_heir": "ليس وارثاً في هذا القانون: لا يرث ذوو الأرحام",
     "proof.blocked_by.paternal_brother": "محجوب بالأخ لأب",
     "proof.blocked_by.paternal_sister": "محجوب بالأخت لأب",
     "proof.blocked_by.paternal_uncle": "محجوب بالعم لأب",
@@ -240,6 +301,9 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.blocked_by.son_of_uncle": "محجوب بابن العم الشقيق",
     "proof.blocked_by.uncle": "محجوب بالعم الشقيق",
     "proof.condition.descendant": "لوجود فرع وارث",
+    "proof.condition.distant_class_1": "الصنف الأول: أولاد البنت",
+    "proof.condition.distant_class_2": "الصنف الثاني: الجدّ لأم",
+    "proof.condition.distant_class_4": "الصنف الرابع: العمّات والأخوال والخالات. يأخذ جانب الأب الثلثين وجانب الأم الثلث (وينفرد الجانب الوحيد بالكل)، ويأخذ الذكر ضعف الأنثى داخل الجانب الواحد",
     "proof.condition.estate_exhausted": "استغرقت الفروض التركة كلها",
     "proof.condition.excluded_by_full_siblings": "الإخوة الأشقاء يأخذون كل ما بقي",
     "proof.condition.female_descendant": "لوجود فرع وارث انثى وعدم وجود فرع وارث ذكر",
@@ -267,15 +331,20 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.condition.with_son_of_son_of_son": "مع ابن ابن الابن",
     "proof.group.shared": "يشترك {count} من الورثة في الفرض {fraction}، فلكل واحد منهم {share} قبل أي تعديل",
     "proof.option.muqasama": "المقاسمة مع الإخوة كأخ واحد منهم",
+    "proof.option.residue_after_shares": "ما بقي بعد الفروض، بما فيها فروض الأخوات",
     "proof.option.sixth_of_estate": "سدس التركة كلها",
     "proof.option.third_of_remainder": "ثلث الباقي بعد الفروض",
     "proof.rule.akdariyya": "الجدّ والأخت يجمعان نصيبيهما ويقتسمان مجموعهما للذكر مثل حظ الأنثيين",
     "proof.rule.blocked": "محجوب من الميراث",
     "proof.rule.distant_kin": "من ذوي الأرحام، ينزل منزلة من يُدلي به",
+    "proof.rule.distant_kin_ranked": "من ذوي الأرحام في أقرب صنف موجود، ويرث حين لا يوجد وارث غير الزوجين",
     "proof.rule.fixed": "فرض مقدّر",
     "proof.rule.fixed_and_residuary": "فرض مقدّر مع الباقي بالتعصيب",
     "proof.rule.grandfather_best_option": "الجدّ يأخذ الأفضل له من أحواله مع الإخوة",
+    "proof.rule.grandfather_by_siblings_present": "الجدّ يقاسم الإخوة العصبة كأخ منهم، أو يأخذ ما بقي بعد فروض الأخوات. فإن لم يبق له شيء أو بقي له أقل من السدس أخذ السدس فرضًا، ويُنقص مع الباقين إذا زادت الفروض عن التركة",
+    "proof.rule.grandfather_malikiyya": "يأخذ الزوج والأم أو الجدة فرضهما، ويأخذ الجد الباقي، ويحجب جميع الإخوة والأخوات",
     "proof.rule.mushtaraka": "يشارك الإخوة لأمّ في الثلث بالتساوي",
+    "proof.rule.obligatory_bequest": "وصية واجبة لأبناء ولد توفي قبل المتوفى",
     "proof.rule.residuary": "عاصب يأخذ ما بقي",
     "proof.school_rule.father_blocks_his_mother": "المذاهب الحنفي والمالكي والشافعي: الأب يحجب أمه، وهي الجدة لأب",
     "proof.school_rule.grandfather_blocks_siblings": "المذهب الحنفي: الجدّ يحجب الإخوة الأشقاء والإخوة لأب",
@@ -288,6 +357,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.step.awl": "العول: يُزاد الأصل لأن الفروض زادت عن التركة",
     "proof.step.base": "أصل المسألة المشترك للفروض",
     "proof.step.correction": "التصحيح: يُضرب الأصل ليأخذ كل وارث أجزاء صحيحة",
+    "proof.step.obligatory_bequest": "تُخرج الوصية الواجبة قبل قسمة باقي التركة",
     "proof.step.radd": "الردّ: تُعاد القسمة ليرجع الباقي على الورثة",
     "proof.step.unallocated": "الجزء من التركة الذي لا يأخذه أي وارث",
     "proof.verse.quran_4_11": "القرآن الكريم، سورة النساء، الآية 11",
@@ -348,7 +418,11 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "school.maliki.description": "مذهب سني ينتسب إلى الإمام مالك بن أنس",
     "school.shafii": "الشافعي",
     "school.shafii.description": "مذهب سني ينتسب إلى الإمام الشافعي",
+    "statute.eg_inheritance_77_1943": "قانون المواريث المصري رقم 77 لسنة 1943",
+    "statute.eg_law_1_2000": "القانون المصري رقم 1 لسنة 2000 (إجراءات التقاضي في مسائل الأحوال الشخصية)",
+    "statute.eg_wills_71_1946": "قانون الوصية المصري رقم 71 لسنة 1946",
     "statute.lb_sharia_courts_1962": "قانون تنظيم القضاء الشرعي السني والجعفري (1962، المعدّل بالقانون 177/2011)",
+    "statute.ma_family_code_70_03": "مدونة الأسرة المغربية (القانون رقم 70.03، 2004)",
     "statute.sa_psl_m73": "نظام الأحوال الشخصية السعودي (المرسوم الملكي م/73)",
     "table.column.awl": "العول",
     "table.column.base": "السهام",
@@ -366,12 +440,35 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "basis.country_newer": "A newer version exists: {date}. This draft uses the version shown above.",
     "basis.country_stamp": "Version: {preset_id} {preset_version}",
     "basis.school": "One school",
+    "bequest.beneficiaries": "Beneficiaries",
+    "bequest.beneficiary_note": "Receives a bequest, not an inheritance",
+    "bequest.label": "Obligatory bequest",
+    "bequest.method.two_pass": "Two-pass method: the bequest is set aside first, then the rest of the estate is divided",
+    "bequest.method.two_phase": "Two-phase method: the succession of the parent who died first is worked out to size the bequest",
+    "bequest.remainder": "The heirs share the remaining {fraction} of the estate. Each person's fraction shown is of the whole estate.",
+    "bequest.source": "Source",
+    "bequest.step.cap_reduced": "The bequests would total {before} of the estate, above the cap of {cap}. They are reduced to {after}.",
+    "bequest.step.cap_within": "The bequests total {before} of the estate, within the cap of {cap}. After the cap they total {after}.",
+    "bequest.step.eligibility": "These descendants of a child who died before or at the same time as the deceased qualify for the obligatory bequest.",
+    "bequest.step.eligibility_none": "No descendant qualifies for an obligatory bequest.",
+    "bequest.step.excluded_heirs": "These descendants already inherit, so they receive no bequest.",
+    "bequest.step.hypothetical_share": "Had the parent been alive, they would have inherited {fraction} of the estate.",
+    "bequest.step.hypothetical_share_factor": "Had the parent been alive, they would have inherited {fraction} of the estate. The two-phase method multiplies this by {factor}.",
+    "bequest.step.offset_none": "No gifts or voluntary bequests are recorded, so nothing is credited.",
+    "bequest.step.offset_person": "A gift or voluntary bequest already received is credited: {credit} of the estate. The bequest is topped up by {top_up} of the estate.",
+    "bequest.step.offset_root": "A lifetime gift to the parent reduces this branch's bequest by {offset} of the estate.",
+    "bequest.step.offsets_rounded": "The exact gifts and bequests gave numbers too large to calculate, so each person's gifts and each person's voluntary bequests were rounded to the nearest {unit} of the estate.",
+    "bequest.step.split_equal": "The branch's amount of {amount} of the estate, after the cap and any gift to the parent, is divided equally.",
+    "bequest.step.split_male_double": "The branch's amount of {amount} of the estate, after the cap and any gift to the parent, is divided so that each male receives twice a female's share.",
+    "bequest.steps_heading": "How the obligatory bequest is calculated",
+    "bequest.steps_toggle": "Steps of the obligatory bequest",
     "citation.gap_provision": "{statute}, art. {article} refers matters it does not address to the default School. It does not itself set this share.",
     "citation.gap_school": "Default School for gaps: {school}",
     "citation.statute": "{statute}, art. {article}",
     "comparison.same_in_all_schools": "Same result in all four Sunni schools",
     "notice.country_beta": "Beta: this country preset has not yet been reviewed by a qualified scholar.",
     "notice.disclaimer": "Mawareeth is a calculation aid, not a fatwa or legal advice.",
+    "notice.obligatory_bequest_prompt": "Some countries' laws give these grandchildren an Obligatory bequest: an extra share set aside for grandchildren whose parent died before or with the deceased. See the result under a country's law?",
     "notice.supplied_facts": "The family and the estate amount were entered by the user and have not been verified by Mawareeth.",
     "notice.supplied_facts_no_amount": "The family was entered by the user and has not been verified by Mawareeth. No estate amount was entered, so shares are shown without money amounts.",
     "proof.blocked_by.brother": "Blocked by a full brother",
@@ -383,6 +480,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.blocked_by.male_descendant": "Blocked by a male descendant",
     "proof.blocked_by.mother": "Blocked by the mother",
     "proof.blocked_by.nearer_distant_kin": "Blocked by a nearer distant relative of the same class",
+    "proof.blocked_by.not_an_heir": "Not an heir under this law: distant relatives do not inherit",
     "proof.blocked_by.paternal_brother": "Blocked by a paternal brother",
     "proof.blocked_by.paternal_sister": "Blocked by a paternal sister",
     "proof.blocked_by.paternal_uncle": "Blocked by a paternal uncle",
@@ -394,6 +492,9 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.blocked_by.son_of_uncle": "Blocked by a son of a full uncle",
     "proof.blocked_by.uncle": "Blocked by a full uncle",
     "proof.condition.descendant": "There is a descendant",
+    "proof.condition.distant_class_1": "First class: the children of a daughter",
+    "proof.condition.distant_class_2": "Second class: the maternal grandfather",
+    "proof.condition.distant_class_4": "Fourth class: the paternal aunts and the maternal uncles and aunts. The father's side takes two thirds and the mother's side one third (a lone side takes all), and males take double within a side",
     "proof.condition.estate_exhausted": "The fixed shares use up the whole estate",
     "proof.condition.excluded_by_full_siblings": "The full siblings take all that is left",
     "proof.condition.female_descendant": "There is a female descendant and no male descendant",
@@ -421,15 +522,20 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.condition.with_son_of_son_of_son": "Together with a son's son's son",
     "proof.group.shared": "{count} heirs share the prescribed {fraction} together: {share} each before any adjustment",
     "proof.option.muqasama": "Sharing the estate with the siblings as one more brother",
+    "proof.option.residue_after_shares": "What is left after the fixed shares, the sisters’ shares included",
     "proof.option.sixth_of_estate": "A sixth of the whole estate",
     "proof.option.third_of_remainder": "A third of what is left after the fixed shares",
     "proof.rule.akdariyya": "The grandfather and the sister pool their shares and split them two to one",
     "proof.rule.blocked": "Blocked from inheriting",
     "proof.rule.distant_kin": "Distant relative, who takes the place of the heir through whom they are related",
+    "proof.rule.distant_kin_ranked": "Distant relative of the nearest class present, who inherits only when no ordinary heir does",
     "proof.rule.fixed": "Fixed share",
     "proof.rule.fixed_and_residuary": "Fixed share plus the remainder",
     "proof.rule.grandfather_best_option": "The grandfather takes the best of his options with the siblings",
+    "proof.rule.grandfather_by_siblings_present": "The grandfather shares with the residuary siblings as one more brother, or takes what is left after the sisters' fixed shares. If that gives him nothing or less than a sixth, he takes a sixth as a fixed share, reduced with the others when the shares exceed the estate",
+    "proof.rule.grandfather_malikiyya": "The husband and the mother or grandmother take their shares and the grandfather takes the residue. He blocks every brother and sister",
     "proof.rule.mushtaraka": "Shares the maternal siblings' third equally",
+    "proof.rule.obligatory_bequest": "Obligatory bequest for the descendants of a child who died before the deceased",
     "proof.rule.residuary": "Residuary heir, who takes what is left",
     "proof.school_rule.father_blocks_his_mother": "Hanafi, Maliki and Shafi'i schools: the father blocks his own mother, the paternal grandmother",
     "proof.school_rule.grandfather_blocks_siblings": "Hanafi school: the grandfather blocks the full and paternal siblings",
@@ -442,6 +548,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.step.awl": "Awl: the base is raised because the fixed shares exceed the estate",
     "proof.step.base": "The common base of the fixed shares",
     "proof.step.correction": "Correction: the base is multiplied so that every heir gets whole parts",
+    "proof.step.obligatory_bequest": "The obligatory bequest is set aside before the rest of the estate is divided",
     "proof.step.radd": "Radd: the shares are recalculated so that the remainder returns to the heirs",
     "proof.step.unallocated": "The part of the estate that no heir takes",
     "proof.verse.quran_4_11": "Quran 4:11 (An-Nisa)",
@@ -502,7 +609,11 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "school.maliki.description": "Sunni school named after Imam Malik ibn Anas",
     "school.shafii": "Shafi'i",
     "school.shafii.description": "Sunni school named after Imam al-Shafi'i",
+    "statute.eg_inheritance_77_1943": "Egyptian Inheritance Law 77/1943",
+    "statute.eg_law_1_2000": "Egyptian Law 1/2000 (personal status procedure)",
+    "statute.eg_wills_71_1946": "Egyptian Wills Law 71/1946",
     "statute.lb_sharia_courts_1962": "Lebanese Law on the Organisation of Sunni and Ja'fari Sharia Courts (1962, as amended by Law 177/2011)",
+    "statute.ma_family_code_70_03": "Moroccan Family Code (Law 70-03, 2004)",
     "statute.sa_psl_m73": "Saudi Personal Status Law (Royal Decree M/73)",
     "table.column.awl": "Excess",
     "table.column.base": "Shares",
@@ -520,12 +631,35 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "basis.country_newer": "Une version plus récente existe : {date}. Ce brouillon utilise la version indiquée ci-dessus.",
     "basis.country_stamp": "Version : {preset_id} {preset_version}",
     "basis.school": "Une seule école",
+    "bequest.beneficiaries": "Bénéficiaires",
+    "bequest.beneficiary_note": "Reçoit un legs, et non un héritage",
+    "bequest.label": "Legs obligatoire",
+    "bequest.method.two_pass": "Méthode en deux passes : le legs est prélevé d'abord, puis le reste de la succession est partagé",
+    "bequest.method.two_phase": "Méthode en deux phases : la succession du parent décédé en premier est calculée pour fixer le legs",
+    "bequest.remainder": "Les héritiers se partagent les {fraction} restants de la succession. La fraction indiquée pour chaque personne est celle de la succession entière.",
+    "bequest.source": "Source citée",
+    "bequest.step.cap_reduced": "Les legs totaliseraient {before} de la succession, au-delà de la limite de {cap}. Ils sont ramenés à {after}.",
+    "bequest.step.cap_within": "Les legs totalisent {before} de la succession, dans la limite de {cap}. Après plafonnement, ils totalisent {after}.",
+    "bequest.step.eligibility": "Ces descendants d'un enfant décédé avant le défunt ou en même temps que lui ont droit au legs obligatoire.",
+    "bequest.step.eligibility_none": "Aucun descendant n'a droit à un legs obligatoire.",
+    "bequest.step.excluded_heirs": "Ces descendants héritent déjà ; ils ne reçoivent donc pas de legs.",
+    "bequest.step.hypothetical_share": "Si le parent avait été en vie, il aurait hérité de {fraction} de la succession.",
+    "bequest.step.hypothetical_share_factor": "Si le parent avait été en vie, il aurait hérité de {fraction} de la succession. La méthode en deux phases multiplie cette part par {factor}.",
+    "bequest.step.offset_none": "Aucune donation ni aucun legs volontaire n'est enregistré ; rien n'est imputé.",
+    "bequest.step.offset_person": "Une donation ou un legs volontaire déjà reçu est imputé : {credit} de la succession. Le legs est complété de {top_up} de la succession.",
+    "bequest.step.offset_root": "Une donation faite de son vivant au parent réduit le legs de cette branche de {offset} de la succession.",
+    "bequest.step.offsets_rounded": "Les montants exacts des donations et des legs donnaient des nombres trop grands pour être calculés ; les donations et les legs volontaires de chaque personne ont donc été arrondis au {unit} de la succession le plus proche.",
+    "bequest.step.split_equal": "Le montant de la branche, soit {amount} de la succession après le plafonnement et toute donation au parent, est partagé à parts égales.",
+    "bequest.step.split_male_double": "Le montant de la branche, soit {amount} de la succession après le plafonnement et toute donation au parent, est partagé de sorte que chaque homme reçoive le double de la part d'une femme.",
+    "bequest.steps_heading": "Comment le legs obligatoire est calculé",
+    "bequest.steps_toggle": "Étapes du legs obligatoire",
     "citation.gap_provision": "{statute}, art. {article} renvoie les questions qu'elle ne traite pas à l'école par défaut. Elle ne fixe pas elle-même cette part.",
     "citation.gap_school": "École par défaut pour les lacunes : {school}",
     "citation.statute": "{statute}, art. {article}",
     "comparison.same_in_all_schools": "Même résultat dans les quatre écoles sunnites",
     "notice.country_beta": "Bêta : ce paramétrage national n'a pas encore été relu par un savant qualifié.",
     "notice.disclaimer": "Mawareeth est une aide au calcul, pas une fatwa ni un conseil juridique.",
+    "notice.obligatory_bequest_prompt": "Selon la loi de certains pays, ces petits-enfants reçoivent un legs obligatoire : une part supplémentaire réservée aux petits-enfants dont le parent est décédé avant le défunt ou en même temps que lui. Voir le résultat selon la loi d'un pays ?",
     "notice.supplied_facts": "La famille et le montant de la succession ont été saisis par l'utilisateur et n'ont pas été vérifiés par Mawareeth.",
     "notice.supplied_facts_no_amount": "La famille a été saisie par l'utilisateur et n'a pas été vérifiée par Mawareeth. Aucun montant de succession n'a été saisi : les parts sont indiquées sans montants.",
     "proof.blocked_by.brother": "Exclu par un frère germain",
@@ -537,6 +671,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.blocked_by.male_descendant": "Exclu par un descendant masculin",
     "proof.blocked_by.mother": "Exclu par la mère",
     "proof.blocked_by.nearer_distant_kin": "Exclu par un parent éloigné plus proche de la même classe",
+    "proof.blocked_by.not_an_heir": "N'est pas héritier selon cette loi : les parents éloignés n'héritent pas",
     "proof.blocked_by.paternal_brother": "Exclu par un frère consanguin",
     "proof.blocked_by.paternal_sister": "Exclu par une sœur consanguine",
     "proof.blocked_by.paternal_uncle": "Exclu par un oncle paternel consanguin",
@@ -548,6 +683,9 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.blocked_by.son_of_uncle": "Exclu par un fils d'oncle paternel germain",
     "proof.blocked_by.uncle": "Exclu par un oncle paternel germain",
     "proof.condition.descendant": "Il y a un descendant",
+    "proof.condition.distant_class_1": "Première classe : les enfants d'une fille",
+    "proof.condition.distant_class_2": "Deuxième classe : le grand-père maternel",
+    "proof.condition.distant_class_4": "Quatrième classe : les tantes paternelles, les oncles et les tantes maternels. Le côté du père prend les deux tiers et le côté de la mère un tiers (un côté seul prend tout), et les hommes prennent le double au sein d'un côté",
     "proof.condition.estate_exhausted": "Les parts fixes épuisent toute la succession",
     "proof.condition.excluded_by_full_siblings": "Les frères et sœurs germains reçoivent tout ce qui reste",
     "proof.condition.female_descendant": "Il y a une descendante et aucun descendant masculin",
@@ -575,15 +713,20 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.condition.with_son_of_son_of_son": "Avec un fils du fils du fils",
     "proof.group.shared": "{count} héritiers se partagent la part prescrite de {fraction}, soit {share} chacun avant tout ajustement",
     "proof.option.muqasama": "Partage de la succession avec les frères et sœurs comme un frère de plus",
+    "proof.option.residue_after_shares": "Ce qui reste après les parts fixes, y compris celles des sœurs",
     "proof.option.sixth_of_estate": "Un sixième de toute la succession",
     "proof.option.third_of_remainder": "Le tiers de ce qui reste après les parts fixes",
     "proof.rule.akdariyya": "Le grand-père et la sœur mettent leurs parts en commun et les partagent à raison de deux pour un",
     "proof.rule.blocked": "Exclu de la succession",
     "proof.rule.distant_kin": "Parent éloigné, qui prend la place de l'héritier par lequel il se rattache",
+    "proof.rule.distant_kin_ranked": "Parent éloigné de la classe la plus proche présente, qui hérite seulement en l'absence de tout héritier ordinaire",
     "proof.rule.fixed": "Part fixe",
     "proof.rule.fixed_and_residuary": "Part fixe plus le reste",
     "proof.rule.grandfather_best_option": "Le grand-père prend la meilleure de ses options avec les frères et sœurs",
+    "proof.rule.grandfather_by_siblings_present": "Le grand-père partage avec les frères et sœurs résiduaires comme un frère de plus, ou prend ce qui reste après les parts fixes des sœurs. Si cela ne lui donne rien ou moins d'un sixième, il prend un sixième comme part fixe, réduite avec les autres lorsque les parts dépassent la succession",
+    "proof.rule.grandfather_malikiyya": "Le mari et la mère ou l'aïeule prennent leurs parts et le grand-père prend le reste. Il exclut tous les frères et sœurs",
     "proof.rule.mushtaraka": "Partage à parts égales le tiers des utérins",
+    "proof.rule.obligatory_bequest": "Legs obligatoire aux descendants d'un enfant décédé avant le défunt",
     "proof.rule.residuary": "Héritier résiduaire, qui reçoit ce qui reste",
     "proof.school_rule.father_blocks_his_mother": "Écoles hanafite, malikite et chafiite : le père exclut sa propre mère, la grand-mère paternelle",
     "proof.school_rule.grandfather_blocks_siblings": "École hanafite : le grand-père exclut les frères et sœurs germains et consanguins",
@@ -596,6 +739,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "proof.step.awl": "Awl : la base est augmentée car les parts fixes dépassent la succession",
     "proof.step.base": "La base commune des parts fixes",
     "proof.step.correction": "Correction : la base est multipliée pour que chaque héritier reçoive des parts entières",
+    "proof.step.obligatory_bequest": "Le legs obligatoire est prélevé avant le partage du reste de la succession",
     "proof.step.radd": "Radd : les parts sont recalculées pour que le reste revienne aux héritiers",
     "proof.step.unallocated": "La part de la succession qu'aucun héritier ne reçoit",
     "proof.verse.quran_4_11": "Coran 4:11 (An-Nisa)",
@@ -656,7 +800,11 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "school.maliki.description": "École sunnite nommée d'après l'imam Malik ibn Anas",
     "school.shafii": "Chaféite",
     "school.shafii.description": "École sunnite nommée d'après l'imam al-Shafi'i",
+    "statute.eg_inheritance_77_1943": "Loi égyptienne sur les successions n° 77/1943",
+    "statute.eg_law_1_2000": "Loi égyptienne n° 1/2000 (procédure en matière de statut personnel)",
+    "statute.eg_wills_71_1946": "Loi égyptienne sur les testaments n° 71/1946",
     "statute.lb_sharia_courts_1962": "Loi libanaise portant organisation de la justice charaïque sunnite et jaafarite (1962, modifiée par la loi 177/2011)",
+    "statute.ma_family_code_70_03": "Loi marocaine n° 70-03 portant Code de la famille (2004)",
     "statute.sa_psl_m73": "Loi saoudienne sur le statut personnel (décret royal M/73)",
     "table.column.awl": "Excès",
     "table.column.base": "Parts",
@@ -676,12 +824,35 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "basis.country_newer": { "date": "code" },
   "basis.country_stamp": { "preset_id": "code", "preset_version": "code" },
   "basis.school": {},
+  "bequest.beneficiaries": {},
+  "bequest.beneficiary_note": {},
+  "bequest.label": {},
+  "bequest.method.two_pass": {},
+  "bequest.method.two_phase": {},
+  "bequest.remainder": { "fraction": "code" },
+  "bequest.source": {},
+  "bequest.step.cap_reduced": { "after": "code", "before": "code", "cap": "code" },
+  "bequest.step.cap_within": { "after": "code", "before": "code", "cap": "code" },
+  "bequest.step.eligibility": {},
+  "bequest.step.eligibility_none": {},
+  "bequest.step.excluded_heirs": {},
+  "bequest.step.hypothetical_share": { "fraction": "code" },
+  "bequest.step.hypothetical_share_factor": { "factor": "code", "fraction": "code" },
+  "bequest.step.offset_none": {},
+  "bequest.step.offset_person": { "credit": "code", "top_up": "code" },
+  "bequest.step.offset_root": { "offset": "code" },
+  "bequest.step.offsets_rounded": { "unit": "code" },
+  "bequest.step.split_equal": { "amount": "code" },
+  "bequest.step.split_male_double": { "amount": "code" },
+  "bequest.steps_heading": {},
+  "bequest.steps_toggle": {},
   "citation.gap_provision": { "article": "code", "statute": "code" },
   "citation.gap_school": { "school": "code" },
   "citation.statute": { "article": "code", "statute": "code" },
   "comparison.same_in_all_schools": {},
   "notice.country_beta": {},
   "notice.disclaimer": {},
+  "notice.obligatory_bequest_prompt": {},
   "notice.supplied_facts": {},
   "notice.supplied_facts_no_amount": {},
   "proof.blocked_by.brother": {},
@@ -693,6 +864,7 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "proof.blocked_by.male_descendant": {},
   "proof.blocked_by.mother": {},
   "proof.blocked_by.nearer_distant_kin": {},
+  "proof.blocked_by.not_an_heir": {},
   "proof.blocked_by.paternal_brother": {},
   "proof.blocked_by.paternal_sister": {},
   "proof.blocked_by.paternal_uncle": {},
@@ -704,6 +876,9 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "proof.blocked_by.son_of_uncle": {},
   "proof.blocked_by.uncle": {},
   "proof.condition.descendant": {},
+  "proof.condition.distant_class_1": {},
+  "proof.condition.distant_class_2": {},
+  "proof.condition.distant_class_4": {},
   "proof.condition.estate_exhausted": {},
   "proof.condition.excluded_by_full_siblings": {},
   "proof.condition.female_descendant": {},
@@ -731,15 +906,20 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "proof.condition.with_son_of_son_of_son": {},
   "proof.group.shared": { "count": "int", "fraction": "fraction", "share": "fraction" },
   "proof.option.muqasama": {},
+  "proof.option.residue_after_shares": {},
   "proof.option.sixth_of_estate": {},
   "proof.option.third_of_remainder": {},
   "proof.rule.akdariyya": {},
   "proof.rule.blocked": {},
   "proof.rule.distant_kin": {},
+  "proof.rule.distant_kin_ranked": {},
   "proof.rule.fixed": {},
   "proof.rule.fixed_and_residuary": {},
   "proof.rule.grandfather_best_option": {},
+  "proof.rule.grandfather_by_siblings_present": {},
+  "proof.rule.grandfather_malikiyya": {},
   "proof.rule.mushtaraka": {},
+  "proof.rule.obligatory_bequest": {},
   "proof.rule.residuary": {},
   "proof.school_rule.father_blocks_his_mother": {},
   "proof.school_rule.grandfather_blocks_siblings": {},
@@ -752,6 +932,7 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "proof.step.awl": {},
   "proof.step.base": {},
   "proof.step.correction": {},
+  "proof.step.obligatory_bequest": {},
   "proof.step.radd": {},
   "proof.step.unallocated": {},
   "proof.verse.quran_4_11": {},
@@ -812,7 +993,11 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "school.maliki.description": {},
   "school.shafii": {},
   "school.shafii.description": {},
+  "statute.eg_inheritance_77_1943": {},
+  "statute.eg_law_1_2000": {},
+  "statute.eg_wills_71_1946": {},
   "statute.lb_sharia_courts_1962": {},
+  "statute.ma_family_code_70_03": {},
   "statute.sa_psl_m73": {},
   "table.column.awl": {},
   "table.column.base": {},

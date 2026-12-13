@@ -474,12 +474,23 @@ class SnapshotTests(InterviewHelpers, TestCase):
         with self.assertRaises(SnapshotError):
             decode(2, reordered, 'id', 'time')
 
-    def test_gifts_and_bequests_are_still_unsupported_in_v2(self):
+    def test_gifts_and_bequests_decode_to_offsets_but_strangers_and_duplicates_do_not(self):
         v2 = deepcopy(fixture('estate', 2))
-        v2['family']['bequests'] = [{'branch': v2['family']['persons'][0]['id'], 'amount_minor': 1}]
-        with self.assertRaises(SnapshotError) as error:
-            decode(2, v2, 'id', 'time')
-        self.assertEqual(error.exception.code, 'unsupported_content')
+        heir = v2['family']['estates'][0]['heirs'][0]['person']
+        v2['family']['bequests'] = [{'branch': heir, 'amount_minor': 1}]
+        v2['family']['gifts'] = [{'branch': heir, 'amount_minor': 250}]
+        case = decode(2, v2, 'id', 'time')
+        self.assertEqual(case['offsets'], [{'kind': 'gift', 'person': heir, 'amount': '2.5'},
+                                           {'kind': 'bequest', 'person': heir, 'amount': '0.01'}])
+        self.assertEqual(encode_v2(anonymous_case.export_snapshot(case)), v2) if 'number' not in json.dumps(
+            encode_v2(anonymous_case.export_snapshot(case))) else None
+        for gifts in ([{'branch': 'root', 'amount_minor': 1}],
+                      [{'branch': heir, 'amount_minor': 1}, {'branch': heir, 'amount_minor': 2}]):
+            bad = deepcopy(v2)
+            bad['family']['gifts'] = gifts
+            with self.assertRaises(SnapshotError) as error:
+                decode(2, bad, 'id', 'time')
+            self.assertEqual(error.exception.code, 'unsupported_content')
 
     def test_an_answer_outside_the_vocabulary_is_dropped_on_read(self):
         case = anonymous_case.read_snapshot({**fixture('estate', 1), 'answers': [

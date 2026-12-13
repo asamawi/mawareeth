@@ -358,7 +358,7 @@ class SharedGroupTests(unittest.TestCase):
 
     def test_version_four_is_unsupported(self):
         data = c.dump_presented_result(run(family(['wife', 'son']), self.HANBALI))
-        self.assertEqual(data['version'], 6)
+        self.assertEqual(data['version'], 7)
         data['version'] = 4
         with self.assertRaises(c.ContractError) as raised:
             c.parse_presented_result(data)
@@ -438,13 +438,15 @@ class NumberTests(unittest.TestCase):
 
 
 class NoticeTests(unittest.TestCase):
-    def notices(self, fam, basis, locale='en', enabled=None):
+    def notices(self, fam, basis, locale='en', enabled=None, prompt=False):
         resolved = c.resolve_basis(basis, {('sa', '2026-01-01'): 'hanbali'})
         out = p.Outcome(fam, ())
-        return p.select_notices(resolved, locale, out) if enabled is None else p.select_notices(resolved, locale, out, enabled)
+        if enabled is None:
+            return p.select_notices(resolved, locale, out, bequest_prompt=prompt)
+        return p.select_notices(resolved, locale, out, enabled, bequest_prompt=prompt)
 
-    def test_only_the_disclaimer_is_enabled(self):
-        self.assertEqual(p.ENABLED_NOTICES, frozenset({'disclaimer', 'country_beta'}))
+    def test_only_the_disclaimer_is_enabled_unless_the_caller_offers_the_prompt(self):
+        self.assertEqual(p.ENABLED_NOTICES, frozenset({'disclaimer', 'country_beta', 'obligatory_bequest_prompt'}))
         for basis in (COMPARE, {'kind': 'school', 'school': 'hanafi'}, {'kind': 'country', 'preset_id': 'sa', 'preset_version': '2026-01-01'}):
             self.assertEqual(self.notices(family(['son']), basis), ('disclaimer',))
         for locale in LOCALES:
@@ -454,6 +456,7 @@ class NoticeTests(unittest.TestCase):
         self.assertEqual([n['code'] for n in refused.notices], ['disclaimer'])
 
     def test_enabled_notices_follow_their_predicates(self):
+        from presentation.notices import notice_text
         everything = frozenset(('disclaimer', 'country_notice', 'citation', 'civil_law', 'obligatory_bequest_prompt', 'locale_beta'))
         edges = [{'kind': 'parent_of', 'from': 'd1', 'to': 'k1'}]
         fam = c.parse_family({**family_document(['son']), 'persons': [person('h0', 'son'), person('d1', 'son', 'died_before_or_with'), person('k1', 'son')],
@@ -465,13 +468,20 @@ class NoticeTests(unittest.TestCase):
         self.assertEqual(self.notices(plain, school, enabled=everything), ('disclaimer', 'civil_law', 'locale_beta'))
         self.assertEqual(self.notices(plain, country, enabled=everything),
                          ('disclaimer', 'country_notice', 'citation', 'locale_beta'))
+        # the family's shape no longer selects the notice: only the caller's engine answer does
         self.assertEqual(self.notices(fam, school, enabled=everything),
+                         ('disclaimer', 'civil_law', 'locale_beta'))
+        self.assertEqual(self.notices(fam, school, enabled=everything, prompt=True),
                          ('disclaimer', 'civil_law', 'obligatory_bequest_prompt', 'locale_beta'))
-        self.assertEqual(self.notices(fam, country, enabled=everything),
+        self.assertEqual(self.notices(fam, country, enabled=everything, prompt=True),
                          ('disclaimer', 'country_notice', 'citation', 'locale_beta'))
-        self.assertEqual(self.notices(fam, COMPARE, enabled=frozenset({'obligatory_bequest_prompt'})),
+        self.assertEqual(self.notices(plain, COMPARE, enabled=frozenset({'obligatory_bequest_prompt'}), prompt=True),
                          ('obligatory_bequest_prompt',))
-        self.assertEqual(self.notices(fam, school, enabled=frozenset()), ())
+        self.assertEqual(self.notices(fam, COMPARE, prompt=True), ('disclaimer', 'obligatory_bequest_prompt'))
+        self.assertEqual(self.notices(fam, COMPARE), ('disclaimer',))
+        self.assertEqual(self.notices(fam, school, enabled=frozenset(), prompt=True), ())
+        for locale in LOCALES:
+            self.assertEqual(notice_text('obligatory_bequest_prompt', locale), i18n.term('notice.obligatory_bequest_prompt', locale))
 
 
 class CountryAnswerTests(unittest.TestCase):

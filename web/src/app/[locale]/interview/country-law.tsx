@@ -143,6 +143,107 @@ export function CountryLawLink({
   );
 }
 
+/**
+ * The smart-prompt after the shares of a School or compare result: one 44px choice per live Country law that would
+ * award an Obligatory bequest, and "Not now". It never takes focus when it appears. Choosing asks the owner to change
+ * the Basis; "Not now" asks the owner to store the dismissal and resolves true only once it is stored, and then focus
+ * moves to the country-law link that stays. A failed dismissal keeps the prompt with an alert.
+ */
+export function BequestPrompt({
+  messages,
+  text,
+  choices,
+  saving,
+  failed,
+  onChoose,
+  onDismiss,
+  dismissFailedAtStart = false,
+}: {
+  messages: Messages["interview"];
+  /** The server's own notice text. */
+  text: string | null;
+  choices: CountryChoice[];
+  saving: boolean;
+  failed: BasisFailure;
+  onChoose: (basis: Basis) => void;
+  onDismiss: () => Promise<boolean>;
+  /** Show the dismiss-failure alert from the first render (a refused dismissal that reloaded the page). */
+  dismissFailedAtStart?: boolean;
+}) {
+  const root = useRef<HTMLElement>(null);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+  const [picked, setPicked] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [dismissFailed, setDismissFailed] = useState(dismissFailedAtStart);
+  // The set of laws a stored dismissal hid. A newly qualifying set is a new prompt: an earlier dismissal does not hide it.
+  const pins = choices.map((choice) => `${choice.preset_id}@${choice.preset_version}`).join(",");
+  const [goneFor, setGoneFor] = useState<string | null>(null);
+  if (goneFor === pins) return null;
+  const failure = picked ? basisFailureText(messages, failed) : null;
+  const dismiss = async () => {
+    if (busy || saving) return;
+    const scope = root.current?.closest("dialog") ?? document;
+    setBusy(true);
+    setDismissFailed(false);
+    setPicked(false);
+    const stored = await onDismiss();
+    if (!mounted.current) return;
+    setBusy(false);
+    if (!stored) {
+      setDismissFailed(true);
+      return;
+    }
+    setGoneFor(pins);
+    scope.querySelector<HTMLElement>("[data-country-law-link]")?.focus();
+  };
+  return (
+    <section
+      ref={root}
+      data-bequest-prompt
+      aria-label={messages.bequestPromptLabel}
+      className="flex flex-col gap-3 rounded-node border border-accent border-s-[5px] bg-accent-soft p-4"
+    >
+      {text && <p data-notice="obligatory_bequest_prompt" className="m-0">{text}</p>}
+      <ul className="m-0 flex list-none flex-col gap-2 p-0">
+        {choices.map((choice) => (
+          <li key={`${choice.preset_id}@${choice.preset_version}`}>
+            <button
+              type="button"
+              data-bequest-choice
+              aria-disabled={saving || busy}
+              onClick={() => {
+                if (saving || busy) return;
+                setPicked(true);
+                onChoose({ kind: "country", preset_id: choice.preset_id, preset_version: choice.preset_version });
+              }}
+              className="flex min-h-11 w-full cursor-pointer flex-wrap items-center gap-2 rounded-lg border border-accent bg-transparent px-3 py-2 text-start text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-disabled:opacity-60"
+            >
+              <bdi className="font-semibold">{choice.name}</bdi>
+              <small><bdi>{choice.version_label}</bdi></small>
+              {choice.beta && (
+                <span data-badge-beta className="rounded-full border border-accent bg-accent-soft px-2 text-badge font-semibold text-accent">
+                  {messages.countryLawBeta}
+                </span>
+              )}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div>
+        <button type="button" data-bequest-dismiss aria-disabled={saving || busy} className={textButton} onClick={() => void dismiss()}>
+          {messages.bequestPromptNotNow}
+        </button>
+      </div>
+      {failure && <p role="alert" className="m-0">{failure}</p>}
+      {dismissFailed && <p role="alert" className="m-0">{messages.bequestPromptDismissFailed}</p>}
+    </section>
+  );
+}
+
 type Loaded = { kind: "loading" } | { kind: "failed" } | { kind: "choices"; choices: CountryChoice[] };
 
 /**

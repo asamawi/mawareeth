@@ -178,3 +178,129 @@ test("the Interview preview: shares, then a refusing answer, shows the questions
     assert.equal(r.node.querySelectorAll("dialog ul > li").length, 0, "still no earlier shares");
   } finally { await r.done(); }
 });
+
+// Offsets: the gifts and voluntary bequests of the first estate.
+const OFFSET_ITEMS = [
+  { kind: "gift" as const, person: "s1", amount: null },
+  { kind: "gift" as const, person: "g1", amount: "0" },
+  { kind: "bequest" as const, person: "g1", amount: "1250.5" },
+];
+const offsetFacts = (over: Partial<{ estateRequired: boolean; items: typeof OFFSET_ITEMS }> = {}) => ({
+  items: [], labels: { s1: "Salem", g1: "Ghada" }, offsets: { items: over.items ?? OFFSET_ITEMS, estateRequired: over.estateRequired ?? false },
+});
+const setValue = async (input: HTMLInputElement, value: string) => {
+  const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), "value")!.set!;
+  await act(async () => {
+    input.focus();
+    setter.call(input, value);
+    for (const type of ["input", "keyup", "change"]) input.dispatchEvent(new dom.Event(type, { bubbles: true }) as unknown as Event);
+  });
+};
+
+test("offsets: one fieldset per fact under a heading per person, with None and An amount radios of 44px", async () => {
+  const r = await mount(<CountryFacts messages={en} facts={offsetFacts()} saving={false} failed={null} onAnswer={() => {}} onOffset={() => {}} />);
+  try {
+    assert.deepEqual([...r.node.querySelectorAll("[data-offsets-person] > h6")].map((h) => h.textContent), ["Salem", "Ghada"]);
+    const sets = [...r.node.querySelectorAll("fieldset")];
+    assert.deepEqual(sets.map((f) => f.querySelector("legend")?.textContent), ["Gift to \u2068Salem\u2069 during the deceased's life", "Gift to \u2068Ghada\u2069 during the deceased's life", "Voluntary bequest to \u2068Ghada\u2069"]);
+    for (const set of sets) {
+      assert.deepEqual([...set.querySelectorAll("label")].slice(0, 2).map((l) => l.textContent), ["None", "An amount"]);
+      for (const label of set.querySelectorAll("label")) if (label.querySelector("input[type=radio]")) assert.ok(label.className.includes("min-h-11") && label.className.includes("has-focus-visible:outline-2"));
+    }
+    // Unknown: neither radio checked and no field. None: the first radio. An amount: the second, with its field and Save.
+    const checked = sets.map((set) => [...set.querySelectorAll<HTMLInputElement>("input[type=radio]")].map((i) => i.checked));
+    assert.deepEqual(checked, [[false, false], [true, false], [false, true]]);
+    assert.equal(sets[0].querySelector("input[type=text]"), null);
+    assert.equal(sets[1].querySelector("input[type=text]"), null);
+    const field = sets[2].querySelector<HTMLInputElement>("input[type=text]")!;
+    assert.equal(field.value, "1250.5");
+    assert.equal(field.getAttribute("inputmode"), "decimal");
+    assert.equal(sets[2].querySelector(`label[for="${field.id}"]`)?.textContent, "Amount in SAR");
+    assert.ok(field.className.includes("min-h-11") && field.className.includes("focus-visible:outline-2"));
+    assert.equal(sets[2].querySelector("button")?.textContent, "Save");
+    assert.ok(r.node.querySelector("[data-offsets-note]")?.textContent?.includes("without deducting") === false);
+    assert.ok(r.node.querySelector("[data-offsets-note]")?.textContent?.includes("Do not deduct the Obligatory bequest"));
+    assert.equal(r.node.querySelector("[data-offsets-estate-required]"), null);
+  } finally { await r.done(); }
+});
+
+test("offsets: a person with no label falls back to the id, and the estate-required line shows", async () => {
+  const facts = { ...offsetFacts({ estateRequired: true }), labels: {} };
+  const r = await mount(<CountryFacts messages={en} facts={facts} saving={false} failed={null} onAnswer={() => {}} onOffset={() => {}} />);
+  try {
+    assert.deepEqual([...r.node.querySelectorAll("[data-offsets-person] > h6")].map((h) => h.textContent), ["s1", "g1"]);
+    assert.equal(r.node.querySelector("[data-offsets-estate-required]")?.textContent, en.countryFacts.offsets.estateRequired);
+  } finally { await r.done(); }
+});
+
+test("offsets: None stores \"0\"; An amount reveals the field and Save stores the typed text, by keyboard too", async () => {
+  const stored: unknown[] = [];
+  const r = await mount(<CountryFacts messages={en} facts={offsetFacts()} saving={false} failed={null} onAnswer={() => {}} onOffset={(o) => stored.push(o)} />);
+  try {
+    const first = r.node.querySelectorAll("fieldset")[0];
+    await act(async () => { first.querySelector<HTMLInputElement>("input[value=none]")!.click(); });
+    assert.deepEqual(stored, [{ kind: "gift", person: "s1", amount: "0" }]);
+    // Opening the field stores nothing; the radio shows the choice while nothing has been refused.
+    await act(async () => { first.querySelector<HTMLInputElement>("input[value=amount]")!.click(); });
+    assert.equal(stored.length, 1);
+    const field = first.querySelector<HTMLInputElement>("input[type=text]")!;
+    assert.ok(field);
+    await setValue(field, " 75,5 ");
+    await act(async () => { first.querySelector("button")!.click(); });
+    assert.deepEqual(stored[1], { kind: "gift", person: "s1", amount: "75,5" });
+    await act(async () => { field.dispatchEvent(new dom.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }) as unknown as Event); });
+    assert.equal(stored.length, 3);
+    // The stored None does not ask again.
+    const none = r.node.querySelectorAll("fieldset")[1].querySelector<HTMLInputElement>("input[value=none]")!;
+    await act(async () => { none.click(); });
+    assert.equal(stored.length, 3);
+  } finally { await r.done(); }
+});
+
+test("offsets: a refusal is tied to its field, keeps the typed text, and the radios still show the server's state", async () => {
+  const fault = { kind: "bequest" as const, person: "g1", code: "decimals" };
+  const r = await mount(<CountryFacts messages={en} facts={offsetFacts()} saving={false} failed={null} onAnswer={() => {}} onOffset={() => {}} offsetFault={fault} />);
+  try {
+    const set = r.node.querySelectorAll("fieldset")[2];
+    const field = set.querySelector<HTMLInputElement>("input[type=text]")!;
+    await setValue(field, "1.234");
+    const error = set.querySelector("[data-offset-error]")!;
+    assert.equal(error.textContent, "Use at most two decimals.");
+    assert.equal(field.getAttribute("aria-invalid"), "true");
+    assert.equal(field.getAttribute("aria-describedby"), error.id);
+    assert.equal(field.value, "1.234");
+    assert.deepEqual([...set.querySelectorAll<HTMLInputElement>("input[type=radio]")].map((i) => i.checked), [false, true]);
+    // A fact that was not refused shows no error.
+    assert.equal(r.node.querySelectorAll("[data-offset-error]").length, 1);
+    // An unknown fact that was refused stays open on its field, with neither radio checked.
+    const unknown = await mount(<CountryFacts messages={en} facts={offsetFacts()} saving={false} failed={null} onAnswer={() => {}} onOffset={() => {}} offsetFault={{ kind: "gift", person: "s1", code: "invalid" }} />);
+    try {
+      const own = unknown.node.querySelectorAll("fieldset")[0];
+      assert.ok(own.querySelector("input[type=text]"));
+      assert.deepEqual([...own.querySelectorAll<HTMLInputElement>("input[type=radio]")].map((i) => i.checked), [false, false]);
+      assert.equal(own.querySelector("[data-offset-error]")?.textContent, "Enter a number such as 1250 or 1250.50.");
+    } finally { await unknown.done(); }
+  } finally { await r.done(); }
+});
+
+test("offsets: saving blocks every control, and without onOffset nothing is drawn", async () => {
+  const stored: unknown[] = [];
+  const r = await mount(<CountryFacts messages={en} facts={offsetFacts()} saving failed={null} onAnswer={() => {}} onOffset={(o) => stored.push(o)} />);
+  try {
+    await act(async () => { r.node.querySelectorAll("fieldset")[0].querySelector<HTMLInputElement>("input[value=none]")!.click(); });
+    await act(async () => { r.node.querySelectorAll("fieldset")[2].querySelector("button")!.click(); });
+    assert.equal(stored.length, 0);
+  } finally { await r.done(); }
+  const none = await mount(<CountryFacts messages={en} facts={offsetFacts()} saving={false} failed={null} onAnswer={() => {}} />);
+  try { assert.equal(none.node.querySelector("[data-country-offsets]"), null); } finally { await none.done(); }
+});
+
+test("offsets: the copy exists in Arabic, English and French, and the status label names death at the same time", () => {
+  for (const locale of ["ar", "en", "fr"] as const) {
+    const text = messages[locale].interview.countryFacts.offsets;
+    for (const key of ["heading", "estateNote", "legendGift", "legendBequest", "none", "amount", "amountLabel", "save", "estateRequired"] as const) assert.ok(text[key].length > 0, `${locale} ${key}`);
+    assert.deepEqual(Object.keys(text.errors).sort(), ["decimals", "generic", "invalid", "too_large"]);
+    assert.ok(text.legendGift.includes("{name}") && text.legendBequest.includes("{name}"));
+  }
+  assert.equal(messages.en.interview.statusDiedBefore, "Died before or at the same time as the deceased");
+});

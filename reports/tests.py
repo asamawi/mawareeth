@@ -533,6 +533,84 @@ class CountryReportTests(SimpleTestCase):
                     if word.isascii() and word.strip(',').isalnum():
                         self.assertIn(word.strip(','), flat)
 
+    def test_real_bequest_pdf_text_has_the_group_fraction_amounts_and_remainder(self):
+        try:
+            import weasyprint  # noqa: F401
+        except (OSError, ImportError) as error:
+            self.skipTest(type(error).__name__ + ': WeasyPrint native libraries unavailable')
+        if not shutil.which('pdftotext'):
+            self.skipTest('pdftotext unavailable for PDF text extraction')
+        case, body = BequestReportTests('test_a_school_report_has_none_of_it').case_and_body()
+        block = body['presented']['bequest']
+        with translation.override('en'):
+            pdf = render_pdf(case, body)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'bequest.pdf'
+            path.write_bytes(pdf)
+            text = subprocess.run(['pdftotext', str(path), '-'], capture_output=True, check=True).stdout.decode()
+        flat = ' '.join(text.split())
+        amounts = {r['person']: r['amount']['text'] for r in body['presented']['rows']}
+        for expected in (block['label'], block['share']['text'], amounts['G'], amounts['H'], block['amount']['text'],
+                         block['remainder']['amount']['text'], block['remainder']['text'].split('.')[0]):
+            self.assertIn(expected, flat)
+
+    def test_real_french_morocco_pdf_text_has_the_group_amount_citation_remainder_stamp_and_beta(self):
+        try:
+            import weasyprint  # noqa: F401
+        except (OSError, ImportError) as error:
+            self.skipTest(type(error).__name__ + ': WeasyPrint native libraries unavailable')
+        if not shutil.which('pdftotext'):
+            self.skipTest('pdftotext unavailable for PDF text extraction')
+        presented = json.loads((Path(settings.BASE_DIR) / 'contracts/fixtures/presented_result/country-bequest-ma-fr.json').read_text('utf-8'))
+        rows = (('W', 'wife', 'female'), ('S1', 'son', 'male'), ('S2', 'son', 'male'), ('S3', 'son', 'male'),
+                ('S4', 'son', 'male'), ('T', 'daughter', 'female'), ('N1', 'son_of_daughter', 'male'),
+                ('N2', 'son_of_daughter', 'male'), ('M', 'daughter_of_daughter', 'female'))
+        heirs = [{'id': pid, 'relationship': relationship, 'gender': gender, 'name': None} for pid, relationship, gender in rows]
+        case = {'id': 'c1', 'deceased': {'gender': 'male', 'estate': '345600'}, 'heirs': heirs, 'deaths': [],
+                'country': {'preset_id': 'ma', 'preset_version': '2004-02-05'}}
+        body = {'presented': presented, 'basis': {'estate': '345600'}}
+        block = presented['bequest']
+        with translation.override('fr'):
+            pdf = render_pdf(case, body)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'morocco.pdf'
+            path.write_bytes(pdf)
+            text = subprocess.run(['pdftotext', str(path), '-'], capture_output=True, check=True).stdout.decode()
+        flat = ' '.join(text.split())
+        self.assertEqual((block['share']['fraction']['numerator'], block['share']['fraction']['denominator']), (49, 960))
+        for expected in (block['label'], block['share']['text'], 'ma 2004-02-05', i18n.term('basis.beta', 'fr'),
+                         '70-03', 'art. 369', 'art. 370'):
+            self.assertIn(expected, flat)
+
+    def test_real_arabic_egypt_pdf_text_has_the_group_amount_citation_remainder_stamp_and_beta(self):
+        try:
+            import weasyprint  # noqa: F401
+        except (OSError, ImportError) as error:
+            self.skipTest(type(error).__name__ + ': WeasyPrint native libraries unavailable')
+        if not shutil.which('pdftotext'):
+            self.skipTest('pdftotext unavailable for PDF text extraction')
+        presented = json.loads((Path(settings.BASE_DIR) / 'contracts/fixtures/presented_result/country-bequest-eg-ar.json').read_text('utf-8'))
+        heirs = [{'id': pid, 'relationship': relationship, 'gender': gender, 'name': None}
+                 for pid, relationship, gender in (('W', 'wife', 'female'), ('HS', 'son', 'male'), ('MO', 'daughter', 'female'),
+                                                   ('G', 'son_of_son', 'male'), ('H', 'daughter_of_son', 'female'))]
+        case = {'id': 'c1', 'deceased': {'gender': 'male', 'estate': '36000'}, 'heirs': heirs, 'deaths': [],
+                'country': {'preset_id': 'eg', 'preset_version': '1946-08-01'}}
+        body = {'presented': presented, 'basis': {'estate': '36000'}}
+        block = presented['bequest']
+        with translation.override('ar'):
+            pdf = render_pdf(case, body)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'egypt.pdf'
+            path.write_bytes(pdf)
+            text = subprocess.run(['pdftotext', str(path), '-'], capture_output=True, check=True).stdout.decode()
+        flat = ' '.join(text.split())
+        digits = lambda value: value.replace('\u200f', '').replace('\xa0', ' ').split(' ')[0]  # noqa: E731
+        for expected in (block['label'], block['share']['text'], digits(block['amount']['text']),
+                         digits(block['remainder']['amount']['text']), 'eg 1946-08-01', i18n.term('basis.beta', 'ar'),
+                         '71', '1946', '76'):
+            self.assertIn(expected, flat)
+        self.assertIn(block['remainder']['text'].split('.')[0].split()[0], flat)
+
     def test_the_country_header_replaces_the_school_label(self):
         with translation.override('en'):
             case, body = self.country_body('en')
@@ -690,3 +768,69 @@ class DraftEndpointTests(TransactionTestCase):
             response = self.get()
         self.assertEqual(response.status_code, 429)
         self.assertIn('Retry-After', response)
+
+
+class BequestReportTests(SimpleTestCase):
+    """Story 15.3: the draft PDF of a Country answer with an Obligatory bequest shows the presented block, not its own numbers."""
+
+    def case_and_body(self, mutate=None):
+        presented = json.loads((Path(settings.BASE_DIR) / 'contracts/fixtures/presented_result/country-bequest.json').read_text('utf-8'))
+        if mutate:
+            mutate(presented)
+        heirs = [{'id': pid, 'relationship': relationship, 'gender': gender, 'name': name}
+                 for pid, relationship, gender, name in (('W', 'wife', 'female', None), ('X', 'son', 'male', None),
+                                                         ('G', 'son_of_son', 'male', 'Ghada'), ('H', 'daughter_of_son', 'female', 'Hamza'))]
+        case = {'id': 'c1', 'deceased': {'gender': 'male', 'estate': '900'}, 'heirs': heirs, 'deaths': [],
+                'country': {'preset_id': 'zy', 'preset_version': '2026-01-01'}}
+        return case, {'presented': presented, 'basis': {'estate': '900'}}
+
+    def test_the_group_row_remainder_note_and_steps_carry_the_presented_texts(self):
+        from django.utils.html import escape
+        case, body = self.case_and_body()
+        block = body['presented']['bequest']
+        html = render_html(case, body)
+        for text in (block['label'], block['share']['text'], block['amount']['text'], block['remainder']['text'],
+                     block['remainder']['amount']['text'], block['sources'][0]['text'], i18n.term('bequest.beneficiary_note', 'en')):
+            self.assertIn(escape(text), html)
+        for step in block['steps']:
+            self.assertIn(escape(step['text']), html)
+            self.assertIn(escape(step['sources'][0]['text']), html)
+        self.assertEqual(html.count('data-bequest-group'), 1)
+        self.assertEqual(html.count('data-bequest-table-note') if body['presented']['table'] else 1, 1)
+        self.assertEqual(html.count(i18n.term('bequest.beneficiary_note', 'en')), 2)
+        # the group row's fraction and amount equal the presented ones, and every row amount is the presented amount
+        for row in body['presented']['rows']:
+            self.assertIn(escape(row['share']['text']), html)
+            self.assertIn(escape(row['amount']['text']), html)
+
+    def test_a_zero_bequest_has_no_group_row_but_keeps_its_steps(self):
+        def zero(presented):
+            presented['bequest']['share']['fraction'] = {'numerator': 0, 'denominator': 1}
+        case, body = self.case_and_body(zero)
+        html = render_html(case, body)
+        self.assertNotIn('data-bequest-group', html)
+        self.assertIn('data-bequest-steps', html)
+
+    def test_a_school_report_has_none_of_it(self):
+        case, body = self.case_and_body()
+        fixture = next(f for f in AVAILABLE if f['title'] == 'Hanbali wife and son with an estate')
+        school_case, school_body = fixture['case'], served(fixture)
+        html = render_html(school_case, school_body)
+        self.assertNotIn('data-bequest', html)
+        self.assertIsNone(build_context(school_case, school_body)['bequest'])
+
+    def test_a_named_predeceased_parent_is_named_on_the_steps(self):
+        case, body = self.case_and_body()
+        case['died_before'] = [{'id': 'S', 'gender': 'male', 'name': 'Salim', 'relationship': 'son'}]
+        context = build_context(case, body)
+        steps = context['bequest']['steps']
+        self.assertEqual([s['names'] for s in steps if s['key'] == 'hypothetical_share'], [['Salim']])
+        self.assertIn('Salim', render_html(case, body))
+
+    def test_a_zero_share_beneficiary_is_not_named_in_the_group_row(self):
+        def credit_g(presented):
+            rows = {r['person']: r for r in presented['rows']}
+            rows['G']['share'] = {'fraction': {'numerator': 0, 'denominator': 1}, 'text': '0/1', 'dir': 'ltr'}
+            rows['G']['blocked'] = True
+        case, body = self.case_and_body(credit_g)
+        self.assertEqual(build_context(case, body)['bequest']['beneficiaries'], ['Hamza'])

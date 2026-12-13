@@ -1,0 +1,65 @@
+# Go-live checklist for ma 2004-02-05. Not registered: the version stays off in production.
+# No owner check has happened. AI research never counts as one, so there are no [[checks]] here.
+registered = false
+recheck_by = "2027-01"
+recheck_trigger = "any adopted reform of the Moudawana (Family Code)"
+
+[[blockers]]
+id = "effective-date"
+status = "open"
+note = "The version date 2004-02-05 (publication in BO 5184) is an agent choice. Confirm the effective date against the official source."
+
+[[blockers]]
+id = "official-arabic-text"
+status = "open"
+note = "Read the official Arabic text against the French translation used so far. The source predates the 2021 edition."
+
+[[blockers]]
+id = "art-372-lineage"
+status = "open"
+note = "Art. 372 lineage: the son's line at any depth, the daughter's line at one generation, and the exclusion of the descendants of a daughter's children."
+
+[[blockers]]
+id = "phase-1-heir-mapping"
+status = "open"
+note = "Phase 1 of the two-phase method: the deceased's spouse is taken as the parent's parent, and the deceased's other children as full siblings of the parent. Both rest on the commentary."
+
+[[blockers]]
+id = "art-349-spouse-radd"
+status = "open"
+note = "Art. 349: spouses share in radd, and distant kin do not inherit. The spouse's share in radd comes from the commentary, not the article text."
+
+[[blockers]]
+id = "art-371-accounting-and-approval"
+status = "open"
+note = "Art. 371: the order of accounting for gifts and voluntary bequests, and the heirs' approval of a bequest above the part. Approval is not modelled: such a family is refused."
+
+[[blockers]]
+id = "arts-369-302-proportional-sharing"
+status = "open"
+note = "Arts. 369 and 302: bequests of the same rank above a third are reduced pro rata. Bequests to third parties are not modelled."
+
+[[blockers]]
+id = "simultaneous-deaths"
+status = "open"
+note = "Scope of died_before_or_with: a child who died together with the Deceased, or whose order of death is unknown."
+
+[[blockers]]
+id = "arts-362-363-reading"
+status = "open"
+note = "Arts. 362-363, the codified Malikiyya cases: confirm the family they cover and that the grandfather takes the residue and blocks every sibling."
+
+[[blockers]]
+id = "required-topics"
+status = "open"
+note = "Killer art. 333, difference of religion art. 332, live birth art. 331 and missing person art. 327 are to be checked. No article on apostasy was found."
+
+[[blockers]]
+id = "moudawana-reform-recheck"
+status = "open"
+note = "Recheck the Moudawana reform by 2027-01. Do not adopt proposals before they are law."
+
+[[blockers]]
+id = "commentary-examples-known-answer"
+status = "open"
+note = "The owner confirms the two commentary examples under art. 370: 13/144 (a female deceased) and 49/960 (a male deceased)."

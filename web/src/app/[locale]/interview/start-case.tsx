@@ -16,6 +16,8 @@ import {
   restoreCase,
   saveDeceased,
   setAnswer,
+  setOffset,
+  dismissBequestPrompt,
   setBasis,
   setMadhab,
   startCase,
@@ -108,6 +110,8 @@ const deps: Deps = {
   setMadhab: (signal, madhab, caseId, revision) => setMadhab(signal, madhab, caseId, revision),
   setBasis: (signal, basis, caseId, revision) => setBasis(signal, basis, caseId, revision),
   setAnswer: (signal, answer, caseId, revision) => setAnswer(signal, answer, caseId, revision),
+  setOffset: (signal, offset, caseId, revision) => setOffset(signal, offset, caseId, revision),
+  dismissBequestPrompt: (signal, caseId, revision) => dismissBequestPrompt(signal, caseId, revision),
   saveDeceased: (signal, caseId, revision, fields) => saveDeceased(signal, caseId, revision, fields),
   addHeir: (signal, caseId, revision, fields) => addHeir(signal, caseId, revision, fields),
   addHeirs,
@@ -165,6 +169,8 @@ export function StartCase({
   // The one polite status: what it says now, and a counter so an identical sentence is spoken again.
   const [spoken, setSpoken] = useState<{ text: string; seq: number }>({ text: "", seq: 0 });
   const [choiceFailed, setChoiceFailed] = useState(false);
+  // The case whose pinned law last asked offsets: the deceased form then repeats the estate-amount note.
+  const [offsetsAsked, setOffsetsAsked] = useState<string | null>(null);
   const [statusSlot, setStatusSlot] = useState<HTMLElement | null>(null);
   // Story 9.7: the relationship chip being dragged, and the alert of a drop the placement refuses.
   const [dragChip, setDragChip] = useState<RelationshipId | null>(null);
@@ -211,10 +217,22 @@ export function StartCase({
         setChoiceFailed(action === "choose");
         followAutosave(existing, next);
         setView(next);
+        return next;
       }
+      return null;
     },
     [],
   );
+
+  // "Not now" on the Obligatory-bequest prompt: true only once the server stored it. A refused, offline, stale or
+  // superseded attempt leaves the prompt up.
+  const dismissPrompt = useCallback(async (): Promise<boolean> => {
+    const from = latest.current;
+    if (from.name !== "started" || from.saving || !navigator.onLine) return false;
+    const next = await perform("choose", { dismissPrompt: true, from });
+    return next !== null && next.name === "started" && next.notice === null && !next.conflict
+      && next.case.id === from.case.id && next.case.revision !== from.case.revision;
+  }, [perform]);
 
   // A save is refused while another is in flight, and checked here before anything is sent.
   const submit = useCallback(
@@ -720,6 +738,7 @@ export function StartCase({
             notice={started.notice}
             saving={frozen}
             editing={started.case.deceased !== null}
+            offsetsNote={offsetsAsked === started.case.id}
             onChange={(values, field) =>
               track((current) => remember(current, "deceased", values, field, deps.forms))
             }
@@ -876,7 +895,11 @@ export function StartCase({
               failed={choiceFailed && (started.notice === "failed" || started.notice === "throttled" || started.notice === "unavailable") ? started.notice : null}
               onChooseSchool={(madhab) => void perform("choose", { madhab, from: started })}
               onChooseBasis={(basis) => void perform("choose", { basis, from: started })}
+              onDismissBequestPrompt={dismissPrompt}
               onAnswerFact={(answer) => void perform("choose", { answer, from: started })}
+              onOffset={(offset) => void perform("choose", { offset, from: started })}
+              offsetFault={started.offsetFault ?? null}
+              onOffsetsAsked={(asked) => setOffsetsAsked(asked ? started.case.id : null)}
               focusRoot={focusRoot}
               onStatusSlot={setStatusSlot}
               messages={messages}

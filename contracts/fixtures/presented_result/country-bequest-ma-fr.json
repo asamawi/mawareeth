@@ -1,0 +1,1147 @@
+{
+  "version": 7,
+  "locale": "fr",
+  "direction": "ltr",
+  "basis": {
+    "kind": "country",
+    "preset_id": "ma",
+    "preset_version": "2004-02-05"
+  },
+  "state": "answer",
+  "comparison_outcome": null,
+  "school_line": {
+    "code": "country",
+    "text": "Droit du pays : Maroc, version du 5 février 2004"
+  },
+  "rows": [
+    {
+      "person": "W",
+      "name": null,
+      "relationship": {
+        "translated": {
+          "text": "Épouse",
+          "lang": "fr",
+          "dir": "ltr"
+        },
+        "original": {
+          "text": "زوجة",
+          "lang": "ar",
+          "dir": "rtl"
+        }
+      },
+      "kind": "fixed",
+      "blocked": false,
+      "share": {
+        "fraction": {
+          "numerator": 911,
+          "denominator": 7680
+        },
+        "text": "911/7680",
+        "dir": "ltr"
+      },
+      "percent": {
+        "text": "11,9 %",
+        "dir": "ltr"
+      },
+      "kirat": {
+        "text": "2,85",
+        "dir": "ltr"
+      },
+      "amount": {
+        "amount_minor": 4099500,
+        "currency": "EUR",
+        "text": "40 995,00 €",
+        "dir": "auto"
+      }
+    },
+    {
+      "person": "S1",
+      "name": null,
+      "relationship": {
+        "translated": {
+          "text": "Fils",
+          "lang": "fr",
+          "dir": "ltr"
+        },
+        "original": {
+          "text": "ابن",
+          "lang": "ar",
+          "dir": "rtl"
+        }
+      },
+      "kind": "residue",
+      "blocked": false,
+      "share": {
+        "fraction": {
+          "numerator": 6377,
+          "denominator": 34560
+        },
+        "text": "6377/34560",
+        "dir": "ltr"
+      },
+      "percent": {
+        "text": "18,5 %",
+        "dir": "ltr"
+      },
+      "kirat": {
+        "text": "4,43",
+        "dir": "ltr"
+      },
+      "amount": {
+        "amount_minor": 6377000,
+        "currency": "EUR",
+        "text": "63 770,00 €",
+        "dir": "auto"
+      }
+    },
+    {
+      "person": "S2",
+      "name": null,
+      "relationship": {
+        "translated": {
+          "text": "Fils",
+          "lang": "fr",
+          "dir": "ltr"
+        },
+        "original": {
+          "text": "ابن",
+          "lang": "ar",
+          "dir": "rtl"
+        }
+      },
+      "kind": "residue",
+      "blocked": false,
+      "share": {
+        "fraction": {
+          "numerator": 6377,
+          "denominator": 34560
+        },
+        "text": "6377/34560",
+        "dir": "ltr"
+      },
+      "percent": {
+        "text": "18,5 %",
+        "dir": "ltr"
+      },
+      "kirat": {
+        "text": "4,43",
+        "dir": "ltr"
+      },
+      "amount": {
+        "amount_minor": 6377000,
+        "currency": "EUR",
+        "text": "63 770,00 €",
+        "dir": "auto"
+      }
+    },
+    {
+      "person": "S3",
+      "name": null,
+      "relationship": {
+        "translated": {
+          "text": "Fils",
+          "lang": "fr",
+          "dir": "ltr"
+        },
+        "original": {
+          "text": "ابن",
+          "lang": "ar",
+          "dir": "rtl"
+        }
+      },
+      "kind": "residue",
+      "blocked": false,
+      "share": {
+        "fraction": {
+          "numerator": 6377,
+          "denominator": 34560
+        },
+        "text": "6377/34560",
+        "dir": "ltr"
+      },
+      "percent": {
+        "text": "18,5 %",
+        "dir": "ltr"
+      },
+      "kirat": {
+        "text": "4,43",
+        "dir": "ltr"
+      },
+      "amount": {
+        "amount_minor": 6377000,
+        "currency": "EUR",
+        "text": "63 770,00 €",
+        "dir": "auto"
+      }
+    },
+    {
+      "person": "S4",
+      "name": null,
+      "relationship": {
+        "translated": {
+          "text": "Fils",
+          "lang": "fr",
+          "dir": "ltr"
+        },
+        "original": {
+          "text": "ابن",
+          "lang": "ar",
+          "dir": "rtl"
+        }
+      },
+      "kind": "residue",
+      "blocked": false,
+      "share": {
+        "fraction": {
+          "numerator": 6377,
+          "denominator": 34560
+        },
+        "text": "6377/34560",
+        "dir": "ltr"
+      },
+      "percent": {
+        "text": "18,5 %",
+        "dir": "ltr"
+      },
+      "kirat": {
+        "text": "4,43",
+        "dir": "ltr"
+      },
+      "amount": {
+        "amount_minor": 6377000,
+        "currency": "EUR",
+        "text": "63 770,00 €",
+        "dir": "auto"
+      }
+    },
+    {
+      "person": "T",
+      "name": null,
+      "relationship": {
+        "translated": {
+          "text": "Fille",
+          "lang": "fr",
+          "dir": "ltr"
+        },
+        "original": {
+          "text": "بنت",
+          "lang": "ar",
+          "dir": "rtl"
+        }
+      },
+      "kind": "residue",
+      "blocked": false,
+      "share": {
+        "fraction": {
+          "numerator": 6377,
+          "denominator": 69120
+        },
+        "text": "6377/69120",
+        "dir": "ltr"
+      },
+      "percent": {
+        "text": "9,2 %",
+        "dir": "ltr"
+      },
+      "kirat": {
+        "text": "2,21",
+        "dir": "ltr"
+      },
+      "amount": {
+        "amount_minor": 3188500,
+        "currency": "EUR",
+        "text": "31 885,00 €",
+        "dir": "auto"
+      }
+    },
+    {
+      "person": "N1",
+      "name": null,
+      "relationship": {
+        "translated": {
+          "text": "Fils de la fille",
+          "lang": "fr",
+          "dir": "ltr"
+        },
+        "original": {
+          "text": "ابن البنت",
+          "lang": "ar",
+          "dir": "rtl"
+        }
+      },
+      "kind": "bequest",
+      "blocked": false,
+      "share": {
+        "fraction": {
+          "numerator": 49,
+          "denominator": 2400
+        },
+        "text": "49/2400",
+        "dir": "ltr"
+      },
+      "percent": {
+        "text": "2,0 %",
+        "dir": "ltr"
+      },
+      "kirat": {
+        "text": "0,49",
+        "dir": "ltr"
+      },
+      "amount": {
+        "amount_minor": 705600,
+        "currency": "EUR",
+        "text": "7 056,00 €",
+        "dir": "auto"
+      }
+    },
+    {
+      "person": "N2",
+      "name": null,
+      "relationship": {
+        "translated": {
+          "text": "Fils de la fille",
+          "lang": "fr",
+          "dir": "ltr"
+        },
+        "original": {
+          "text": "ابن البنت",
+          "lang": "ar",
+          "dir": "rtl"
+        }
+      },
+      "kind": "bequest",
+      "blocked": false,
+      "share": {
+        "fraction": {
+          "numerator": 49,
+          "denominator": 2400
+        },
+        "text": "49/2400",
+        "dir": "ltr"
+      },
+      "percent": {
+        "text": "2,0 %",
+        "dir": "ltr"
+      },
+      "kirat": {
+        "text": "0,49",
+        "dir": "ltr"
+      },
+      "amount": {
+        "amount_minor": 705600,
+        "currency": "EUR",
+        "text": "7 056,00 €",
+        "dir": "auto"
+      }
+    },
+    {
+      "person": "M",
+      "name": null,
+      "relationship": {
+        "translated": {
+          "text": "Fille de la fille",
+          "lang": "fr",
+          "dir": "ltr"
+        },
+        "original": {
+          "text": "بنت البنت",
+          "lang": "ar",
+          "dir": "rtl"
+        }
+      },
+      "kind": "bequest",
+      "blocked": false,
+      "share": {
+        "fraction": {
+          "numerator": 49,
+          "denominator": 4800
+        },
+        "text": "49/4800",
+        "dir": "ltr"
+      },
+      "percent": {
+        "text": "1,0 %",
+        "dir": "ltr"
+      },
+      "kirat": {
+        "text": "0,25",
+        "dir": "ltr"
+      },
+      "amount": {
+        "amount_minor": 352800,
+        "currency": "EUR",
+        "text": "3 528,00 €",
+        "dir": "auto"
+      }
+    }
+  ],
+  "rounding": null,
+  "unallocated": null,
+  "comparison": null,
+  "evidence": [
+    {
+      "order": 1,
+      "deceased": null,
+      "inherited": null,
+      "heirs": [
+        {
+          "person": "W",
+          "stage": {
+            "step": "obligatory_bequest",
+            "base": 345600
+          },
+          "rule": {
+            "code": "fixed",
+            "text": "Part fixe"
+          },
+          "condition": {
+            "code": "descendant",
+            "text": "Il y a un descendant"
+          },
+          "blocked_by": null,
+          "school_rule": null,
+          "option": null,
+          "verses": [
+            {
+              "code": "quran_4_12",
+              "text": "Coran 4:12 (An-Nisa)"
+            }
+          ],
+          "group": null,
+          "sources": [
+            {
+              "key": null,
+              "kind": "gap",
+              "text": "École par défaut pour les lacunes : Malikite",
+              "context": "Loi marocaine n° 70-03 portant Code de la famille (2004), art. 400 renvoie les questions qu'elle ne traite pas à l'école par défaut. Elle ne fixe pas elle-même cette part."
+            }
+          ]
+        },
+        {
+          "person": "S1",
+          "stage": {
+            "step": "obligatory_bequest",
+            "base": 345600
+          },
+          "rule": {
+            "code": "residuary",
+            "text": "Héritier résiduaire, qui reçoit ce qui reste"
+          },
+          "condition": null,
+          "blocked_by": null,
+          "school_rule": null,
+          "option": null,
+          "verses": [
+            {
+              "code": "quran_4_11",
+              "text": "Coran 4:11 (An-Nisa)"
+            }
+          ],
+          "group": null,
+          "sources": [
+            {
+              "key": null,
+              "kind": "gap",
+              "text": "École par défaut pour les lacunes : Malikite",
+              "context": "Loi marocaine n° 70-03 portant Code de la famille (2004), art. 400 renvoie les questions qu'elle ne traite pas à l'école par défaut. Elle ne fixe pas elle-même cette part."
+            }
+          ]
+        },
+        {
+          "person": "S2",
+          "stage": {
+            "step": "obligatory_bequest",
+            "base": 345600
+          },
+          "rule": {
+            "code": "residuary",
+            "text": "Héritier résiduaire, qui reçoit ce qui reste"
+          },
+          "condition": null,
+          "blocked_by": null,
+          "school_rule": null,
+          "option": null,
+          "verses": [
+            {
+              "code": "quran_4_11",
+              "text": "Coran 4:11 (An-Nisa)"
+            }
+          ],
+          "group": null,
+          "sources": [
+            {
+              "key": null,
+              "kind": "gap",
+              "text": "École par défaut pour les lacunes : Malikite",
+              "context": "Loi marocaine n° 70-03 portant Code de la famille (2004), art. 400 renvoie les questions qu'elle ne traite pas à l'école par défaut. Elle ne fixe pas elle-même cette part."
+            }
+          ]
+        },
+        {
+          "person": "S3",
+          "stage": {
+            "step": "obligatory_bequest",
+            "base": 345600
+          },
+          "rule": {
+            "code": "residuary",
+            "text": "Héritier résiduaire, qui reçoit ce qui reste"
+          },
+          "condition": null,
+          "blocked_by": null,
+          "school_rule": null,
+          "option": null,
+          "verses": [
+            {
+              "code": "quran_4_11",
+              "text": "Coran 4:11 (An-Nisa)"
+            }
+          ],
+          "group": null,
+          "sources": [
+            {
+              "key": null,
+              "kind": "gap",
+              "text": "École par défaut pour les lacunes : Malikite",
+              "context": "Loi marocaine n° 70-03 portant Code de la famille (2004), art. 400 renvoie les questions qu'elle ne traite pas à l'école par défaut. Elle ne fixe pas elle-même cette part."
+            }
+          ]
+        },
+        {
+          "person": "S4",
+          "stage": {
+            "step": "obligatory_bequest",
+            "base": 345600
+          },
+          "rule": {
+            "code": "residuary",
+            "text": "Héritier résiduaire, qui reçoit ce qui reste"
+          },
+          "condition": null,
+          "blocked_by": null,
+          "school_rule": null,
+          "option": null,
+          "verses": [
+            {
+              "code": "quran_4_11",
+              "text": "Coran 4:11 (An-Nisa)"
+            }
+          ],
+          "group": null,
+          "sources": [
+            {
+              "key": null,
+              "kind": "gap",
+              "text": "École par défaut pour les lacunes : Malikite",
+              "context": "Loi marocaine n° 70-03 portant Code de la famille (2004), art. 400 renvoie les questions qu'elle ne traite pas à l'école par défaut. Elle ne fixe pas elle-même cette part."
+            }
+          ]
+        },
+        {
+          "person": "T",
+          "stage": {
+            "step": "obligatory_bequest",
+            "base": 345600
+          },
+          "rule": {
+            "code": "residuary",
+            "text": "Héritier résiduaire, qui reçoit ce qui reste"
+          },
+          "condition": {
+            "code": "with_son",
+            "text": "Avec un fils"
+          },
+          "blocked_by": null,
+          "school_rule": null,
+          "option": null,
+          "verses": [
+            {
+              "code": "quran_4_11",
+              "text": "Coran 4:11 (An-Nisa)"
+            }
+          ],
+          "group": null,
+          "sources": [
+            {
+              "key": null,
+              "kind": "gap",
+              "text": "École par défaut pour les lacunes : Malikite",
+              "context": "Loi marocaine n° 70-03 portant Code de la famille (2004), art. 400 renvoie les questions qu'elle ne traite pas à l'école par défaut. Elle ne fixe pas elle-même cette part."
+            }
+          ]
+        },
+        {
+          "person": "N1",
+          "stage": {
+            "step": "obligatory_bequest",
+            "base": 345600
+          },
+          "rule": {
+            "code": "obligatory_bequest",
+            "text": "Legs obligatoire aux descendants d'un enfant décédé avant le défunt"
+          },
+          "condition": null,
+          "blocked_by": null,
+          "school_rule": null,
+          "option": null,
+          "verses": [],
+          "group": null,
+          "sources": [
+            {
+              "key": "bequest_lines",
+              "kind": "statute",
+              "text": "Loi marocaine n° 70-03 portant Code de la famille (2004), art. 369",
+              "context": null
+            },
+            {
+              "key": "bequest_cap",
+              "kind": "statute",
+              "text": "Loi marocaine n° 70-03 portant Code de la famille (2004), art. 369",
+              "context": null
+            },
+            {
+              "key": "bequest_split",
+              "kind": "statute",
+              "text": "Loi marocaine n° 70-03 portant Code de la famille (2004), art. 372",
+              "context": null
+            }
+          ]
+        },
+        {
+          "person": "N2",
+          "stage": {
+            "step": "obligatory_bequest",
+            "base": 345600
+          },
+          "rule": {
+            "code": "obligatory_bequest",
+            "text": "Legs obligatoire aux descendants d'un enfant décédé avant le défunt"
+          },
+          "condition": null,
+          "blocked_by": null,
+          "school_rule": null,
+          "option": null,
+          "verses": [],
+          "group": null,
+          "sources": [
+            {
+              "key": "bequest_lines",
+              "kind": "statute",
+              "text": "Loi marocaine n° 70-03 portant Code de la famille (2004), art. 369",
+              "context": null
+            },
+            {
+              "key": "bequest_cap",
+              "kind": "statute",
+              "text": "Loi marocaine n° 70-03 portant Code de la famille (2004), art. 369",
+              "context": null
+            },
+            {
+              "key": "bequest_split",
+              "kind": "statute",
+              "text": "Loi marocaine n° 70-03 portant Code de la famille (2004), art. 372",
+              "context": null
+            }
+          ]
+        },
+        {
+          "person": "M",
+          "stage": {
+            "step": "obligatory_bequest",
+            "base": 345600
+          },
+          "rule": {
+            "code": "obligatory_bequest",
+            "text": "Legs obligatoire aux descendants d'un enfant décédé avant le défunt"
+          },
+          "condition": null,
+          "blocked_by": null,
+          "school_rule": null,
+          "option": null,
+          "verses": [],
+          "group": null,
+          "sources": [
+            {
+              "key": "bequest_lines",
+              "kind": "statute",
+              "text": "Loi marocaine n° 70-03 portant Code de la famille (2004), art. 369",
+              "context": null
+            },
+            {
+              "key": "bequest_cap",
+              "kind": "statute",
+              "text": "Loi marocaine n° 70-03 portant Code de la famille (2004), art. 369",
+              "context": null
+            },
+            {
+              "key": "bequest_split",
+              "kind": "statute",
+              "text": "Loi marocaine n° 70-03 portant Code de la famille (2004), art. 372",
+              "context": null
+            }
+          ]
+        }
+      ],
+      "school_rules": [],
+      "steps": [
+        {
+          "step": "obligatory_bequest",
+          "text": "Le legs obligatoire est prélevé avant le partage du reste de la succession",
+          "params": {
+            "base": {
+              "type": "int",
+              "value": 345600
+            },
+            "bequest": {
+              "type": "fraction",
+              "value": {
+                "numerator": 49,
+                "denominator": 960
+              }
+            },
+            "remainder": {
+              "type": "fraction",
+              "value": {
+                "numerator": 911,
+                "denominator": 960
+              }
+            }
+          }
+        },
+        {
+          "step": "base",
+          "text": "La base commune des parts fixes",
+          "params": {
+            "base": {
+              "type": "int",
+              "value": 8
+            }
+          }
+        },
+        {
+          "step": "correction",
+          "text": "Correction : la base est multipliée pour que chaque héritier reçoive des parts entières",
+          "params": {
+            "base": {
+              "type": "int",
+              "value": 72
+            }
+          }
+        }
+      ],
+      "unallocated": {
+        "fraction": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "text": "0/1",
+        "dir": "ltr"
+      }
+    }
+  ],
+  "refusals": [],
+  "notices": [
+    {
+      "code": "disclaimer",
+      "text": "Mawareeth est une aide au calcul, pas une fatwa ni un conseil juridique."
+    },
+    {
+      "code": "country_beta",
+      "text": "Bêta : ce paramétrage national n'a pas encore été relu par un savant qualifié."
+    }
+  ],
+  "table": {
+    "columns": [
+      {
+        "code": "base",
+        "label": "Parts",
+        "total": {
+          "value": 8,
+          "text": "8",
+          "dir": "ltr"
+        }
+      },
+      {
+        "code": "correction",
+        "label": "Correction",
+        "total": {
+          "value": 72,
+          "text": "72",
+          "dir": "ltr"
+        }
+      }
+    ],
+    "rows": [
+      {
+        "heir": "W",
+        "blocked": false,
+        "group_span": 1,
+        "prescribed": {
+          "value": {
+            "numerator": 1,
+            "denominator": 8
+          },
+          "text": "1/8",
+          "dir": "ltr"
+        },
+        "cells": [
+          {
+            "value": {
+              "value": 1,
+              "text": "1",
+              "dir": "ltr"
+            },
+            "span": 1
+          },
+          {
+            "value": {
+              "value": 9,
+              "text": "9",
+              "dir": "ltr"
+            },
+            "span": 1
+          }
+        ]
+      },
+      {
+        "heir": "S1",
+        "blocked": false,
+        "group_span": 5,
+        "prescribed": null,
+        "cells": [
+          {
+            "value": {
+              "value": 7,
+              "text": "7",
+              "dir": "ltr"
+            },
+            "span": 5
+          },
+          {
+            "value": {
+              "value": 14,
+              "text": "14",
+              "dir": "ltr"
+            },
+            "span": 1
+          }
+        ]
+      },
+      {
+        "heir": "S2",
+        "blocked": false,
+        "group_span": 0,
+        "prescribed": null,
+        "cells": [
+          {
+            "value": {
+              "value": 7,
+              "text": "7",
+              "dir": "ltr"
+            },
+            "span": 0
+          },
+          {
+            "value": {
+              "value": 14,
+              "text": "14",
+              "dir": "ltr"
+            },
+            "span": 1
+          }
+        ]
+      },
+      {
+        "heir": "S3",
+        "blocked": false,
+        "group_span": 0,
+        "prescribed": null,
+        "cells": [
+          {
+            "value": {
+              "value": 7,
+              "text": "7",
+              "dir": "ltr"
+            },
+            "span": 0
+          },
+          {
+            "value": {
+              "value": 14,
+              "text": "14",
+              "dir": "ltr"
+            },
+            "span": 1
+          }
+        ]
+      },
+      {
+        "heir": "S4",
+        "blocked": false,
+        "group_span": 0,
+        "prescribed": null,
+        "cells": [
+          {
+            "value": {
+              "value": 7,
+              "text": "7",
+              "dir": "ltr"
+            },
+            "span": 0
+          },
+          {
+            "value": {
+              "value": 14,
+              "text": "14",
+              "dir": "ltr"
+            },
+            "span": 1
+          }
+        ]
+      },
+      {
+        "heir": "T",
+        "blocked": false,
+        "group_span": 0,
+        "prescribed": null,
+        "cells": [
+          {
+            "value": {
+              "value": 7,
+              "text": "7",
+              "dir": "ltr"
+            },
+            "span": 0
+          },
+          {
+            "value": {
+              "value": 7,
+              "text": "7",
+              "dir": "ltr"
+            },
+            "span": 1
+          }
+        ]
+      },
+      {
+        "heir": "N1",
+        "blocked": true,
+        "group_span": 1,
+        "prescribed": null,
+        "cells": [
+          {
+            "value": null,
+            "span": 1
+          },
+          {
+            "value": null,
+            "span": 1
+          }
+        ]
+      },
+      {
+        "heir": "N2",
+        "blocked": true,
+        "group_span": 1,
+        "prescribed": null,
+        "cells": [
+          {
+            "value": null,
+            "span": 1
+          },
+          {
+            "value": null,
+            "span": 1
+          }
+        ]
+      },
+      {
+        "heir": "M",
+        "blocked": true,
+        "group_span": 1,
+        "prescribed": null,
+        "cells": [
+          {
+            "value": null,
+            "span": 1
+          },
+          {
+            "value": null,
+            "span": 1
+          }
+        ]
+      }
+    ]
+  },
+  "bequest": {
+    "label": "Legs obligatoire",
+    "share": {
+      "fraction": {
+        "numerator": 49,
+        "denominator": 960
+      },
+      "text": "49/960",
+      "dir": "ltr"
+    },
+    "amount": {
+      "amount_minor": 1764000,
+      "currency": "EUR",
+      "text": "17 640,00 €",
+      "dir": "auto"
+    },
+    "beneficiaries": [
+      "N1",
+      "N2",
+      "M"
+    ],
+    "method": {
+      "code": "two_phase",
+      "text": "Méthode en deux phases : la succession du parent décédé en premier est calculée pour fixer le legs"
+    },
+    "sources": [
+      {
+        "key": "bequest_lines",
+        "kind": "statute",
+        "text": "Loi marocaine n° 70-03 portant Code de la famille (2004), art. 369",
+        "context": null
+      },
+      {
+        "key": "bequest_method",
+        "kind": "statute",
+        "text": "Loi marocaine n° 70-03 portant Code de la famille (2004), art. 370",
+        "context": null
+      },
+      {
+        "key": "bequest_cap",
+        "kind": "statute",
+        "text": "Loi marocaine n° 70-03 portant Code de la famille (2004), art. 369",
+        "context": null
+      },
+      {
+        "key": "bequest_offsets",
+        "kind": "statute",
+        "text": "Loi marocaine n° 70-03 portant Code de la famille (2004), art. 371",
+        "context": null
+      },
+      {
+        "key": "bequest_split",
+        "kind": "statute",
+        "text": "Loi marocaine n° 70-03 portant Code de la famille (2004), art. 372",
+        "context": null
+      },
+      {
+        "key": "bequest_competing",
+        "kind": "statute",
+        "text": "Loi marocaine n° 70-03 portant Code de la famille (2004), art. 369",
+        "context": null
+      }
+    ],
+    "remainder": {
+      "share": {
+        "fraction": {
+          "numerator": 911,
+          "denominator": 960
+        },
+        "text": "911/960",
+        "dir": "ltr"
+      },
+      "amount": {
+        "amount_minor": 32796000,
+        "currency": "EUR",
+        "text": "327 960,00 €",
+        "dir": "auto"
+      },
+      "text": "Les héritiers se partagent les 911/960 restants de la succession. La fraction indiquée pour chaque personne est celle de la succession entière."
+    },
+    "steps": [
+      {
+        "key": "eligibility",
+        "text": "Ces descendants d'un enfant décédé avant le défunt ou en même temps que lui ont droit au legs obligatoire.",
+        "persons": [
+          "N1",
+          "N2",
+          "M"
+        ],
+        "sources": [
+          {
+            "key": "bequest_lines",
+            "kind": "statute",
+            "text": "Loi marocaine n° 70-03 portant Code de la famille (2004), art. 369",
+            "context": null
+          }
+        ]
+      },
+      {
+        "key": "hypothetical_share",
+        "text": "Si le parent avait été en vie, il aurait hérité de 7/80 de la succession. La méthode en deux phases multiplie cette part par 7/12.",
+        "persons": [
+          "D"
+        ],
+        "sources": [
+          {
+            "key": "bequest_method",
+            "kind": "statute",
+            "text": "Loi marocaine n° 70-03 portant Code de la famille (2004), art. 370",
+            "context": null
+          }
+        ]
+      },
+      {
+        "key": "cap",
+        "text": "Les legs totalisent 49/960 de la succession, dans la limite de 1/3. Après plafonnement, ils totalisent 49/960.",
+        "persons": [],
+        "sources": [
+          {
+            "key": "bequest_cap",
+            "kind": "statute",
+            "text": "Loi marocaine n° 70-03 portant Code de la famille (2004), art. 369",
+            "context": null
+          }
+        ]
+      },
+      {
+        "key": "offset",
+        "text": "Aucune donation ni aucun legs volontaire n'est enregistré ; rien n'est imputé.",
+        "persons": [],
+        "sources": [
+          {
+            "key": "bequest_offsets",
+            "kind": "statute",
+            "text": "Loi marocaine n° 70-03 portant Code de la famille (2004), art. 371",
+            "context": null
+          }
+        ]
+      },
+      {
+        "key": "split",
+        "text": "Le montant de la branche, soit 49/960 de la succession après le plafonnement et toute donation au parent, est partagé de sorte que chaque homme reçoive le double de la part d'une femme.",
+        "persons": [
+          "M",
+          "N1",
+          "N2"
+        ],
+        "sources": [
+          {
+            "key": "bequest_split",
+            "kind": "statute",
+            "text": "Loi marocaine n° 70-03 portant Code de la famille (2004), art. 372",
+            "context": null
+          }
+        ]
+      },
+      {
+        "key": "remainder",
+        "text": "Les héritiers se partagent les 911/960 restants de la succession. La fraction indiquée pour chaque personne est celle de la succession entière.",
+        "persons": [],
+        "sources": [
+          {
+            "key": "bequest_competing",
+            "kind": "statute",
+            "text": "Loi marocaine n° 70-03 portant Code de la famille (2004), art. 369",
+            "context": null
+          }
+        ]
+      }
+    ]
+  }
+}

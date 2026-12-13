@@ -107,24 +107,12 @@
       "follow_up": "story-12.3",
       "review": {
         "ar": {
-          "owner": "owner-reviewed",
-          "native": "native-reviewed",
-          "native_by": "Ahmad Samawi",
-          "native_on": "2026-11-30",
-          "native_sha": "da0981a52ba42c0ef890fe9b75155c774fb0aeee117a9f9b7ba268a0e6c3aeba",
-          "by": "owner",
-          "on": "2026-11-30",
-          "sha": "da0981a52ba42c0ef890fe9b75155c774fb0aeee117a9f9b7ba268a0e6c3aeba"
+          "owner": "pending",
+          "native": "pending"
         },
         "fr": {
-          "owner": "owner-reviewed",
-          "native": "native-reviewed",
-          "native_by": "Ahmad Samawi",
-          "native_on": "2026-11-30",
-          "native_sha": "f56fda8e0607deb2eef28e0770dd2e67c644f288183d85777e502e879efb5ed3",
-          "by": "owner",
-          "on": "2026-11-30",
-          "sha": "f56fda8e0607deb2eef28e0770dd2e67c644f288183d85777e502e879efb5ed3"
+          "owner": "pending",
+          "native": "pending"
         }
       }
     },
@@ -1417,6 +1405,28 @@
       "consumer": "Statute names cited as sources in the Full results proof and the draft PDF",
       "backlog": [
         "deferred-work.md: Story 14.5 — Native and fiqh review of the Country citation, statute and Beta badge text"
+      ],
+      "topics": [
+        "beta-law",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
+      "key": "catalog:bequest",
+      "consumer": "The Obligatory bequest group row, remainder line, table note and proof steps on the Share preview, Full results and the draft PDF",
+      "backlog": [
+        "deferred-work.md: Story 15.3 — Native and fiqh review of the Obligatory bequest label, method, step and remainder text"
       ],
       "topics": [
         "beta-law",
@@ -3412,15 +3422,26 @@
     },
     {
       "key": "catalog:notice.obligatory_bequest_prompt",
-      "status": "not-built",
-      "topics": [
-        "smart-prompt"
-      ],
+      "consumer": "Smart-prompt notice after the shares in Share preview and Full results when a live Country law would award an Obligatory bequest",
       "backlog": [
-        "EXPERIENCE.md Voice and Tone: Smart prompt",
-        "deferred-work.md: One presented answer (Story 8.6) — Notice slots with no copy yet"
+        "deferred-work.md: Story 15.6 — Native review of the Obligatory bequest prompt text",
+        "EXPERIENCE.md Voice and Tone: Smart prompt"
       ],
-      "evidence": "The notice slot `obligatory_bequest_prompt` is selected by presentation.select_notices but disabled in ENABLED_NOTICES, and no catalog key or string exists yet. FR-14."
+      "topics": [
+        "smart-prompt",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
     },
     {
       "key": "catalog:notice.citation",

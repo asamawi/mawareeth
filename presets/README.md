@@ -19,6 +19,22 @@ A version is listed and runnable only when its checklist has `registered = true`
 A registered version that fails a check shows up in `registry.problems` and fails the repo test. Owner checks never
 remove Beta; a qualified reviewer's `reviewed_by` and `reviewed_on` (set together) do.
 
+## Obligatory bequest rules
+
+A preset may add the `bequest_` rules to its `[rules]` table: all of them or none (a preset with none applies no
+bequest, and every built-in School has none). Each is cited and owner-checked like any other rule key, and a
+`gap_school` citation on a bequest key fails the gate, because the default School has no bequest.
+
+- `bequest_method`: `two_pass` or `two_phase`.
+- `bequest_lines`: `sons` or `sons_and_daughters` (which predeceased children head a branch).
+- `bequest_son_line_depth`, `bequest_daughter_line_depth`: an integer of 1 or more, or `unlimited` (generations below the predeceased child).
+- `bequest_ancestor_blocking`: `own_descendants`.
+- `bequest_excluded_if_heir`: `true` or `false`.
+- `bequest_cap`: `one_third`.
+- `bequest_split`: `male_double` or `equal`.
+- `bequest_offsets`: `none`, `credit_and_top_up`, or `credit_and_top_up_with_approval` (the same, and a voluntary bequest above the beneficiary's part is refused: the heirs' approval is not modelled).
+- `bequest_competing`: `refused`, `obligatory_first` or `proportional`.
+
 ## Immutability
 
 A merged version file is never edited or deleted, except for the paired `reviewed_by` / `reviewed_on` change. A number or
@@ -29,6 +45,26 @@ citation fix is a new version. CI runs `scripts/check_preset_immutability.py <ba
 `presets/sa/2022-06-18.toml` is the Saudi Arabia version (Royal Decree M/73). Its checklist,
 `presets/sa/2022-06-18.checklist.toml`, lists every open blocker and has `registered = false`. The version stays off in
 production until the owner's checks pass and every blocker is closed.
+
+## Egypt
+
+`presets/eg/1946-08-01.toml` is the Egypt version (Inheritance Law 77/1943 and Wills Law 71/1946). Hanafi is the default
+School for gaps (Law 1/2000 art. 3). It uses two generic rule values, `grandfather_with_siblings = "by_siblings_present"`
+and `distant_kin = "ranked_classes"`, and the Obligatory bequest rules (arts. 76-79). Its checklist,
+`presets/eg/1946-08-01.checklist.toml`, lists every open blocker and has `registered = false`. Every `checked_on` is the
+research date, not an owner check. The version stays off in production until the owner's checks pass and every blocker is
+closed. Re-check art. 76 by 2027-01.
+
+## Morocco
+
+`presets/ma/2004-02-05.toml` is the Morocco version (Family Code, Law 70-03, BO 5184). The version date is an agent
+choice that an open blocker confirms. Maliki is the default School for gaps (art. 400). It uses four generic rule
+values: `grandfather_with_siblings = "shares_with_malikiyya"` (arts. 354-361 plus the codified cases of arts. 362-363),
+`spouse_radd = "included"`, `distant_kin = "excluded"` and `bequest_offsets = "credit_and_top_up_with_approval"`, and the
+two-phase Obligatory bequest (arts. 369-372). The two-phase method, the spouse in radd and the daughter's line at one
+generation rest on the commentary, not on article text. Its checklist, `presets/ma/2004-02-05.checklist.toml`, lists
+every open blocker and has `registered = false`. Every `checked_on` is a research date, not an owner check. The version
+stays off in production until the owner's checks pass and every blocker is closed. Recheck the Moudawana reform by 2027-01.
 
 ## Lebanon (Sunni)
 

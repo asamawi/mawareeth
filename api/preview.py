@@ -23,7 +23,7 @@ from calc.models import (
     PaternalUncle, Sister, Son, SonOfBrother, SonOfPaternalBrother, SonOfPaternalUncle,
     SonOfSon, SonOfUncle, Uncle, Wife,
 )
-from engine.contracts import ContractError, dump_fresh_presented_result
+from engine.contracts import ContractError, codes, dump_fresh_presented_result
 from engine.contracts.basis import CountryBasis, ResolvedBasis
 from presentation import outcome as evaluate_outcome, present, refused_outcome
 from presentation.countries import country_label
@@ -264,13 +264,15 @@ def _differences(bodies):
 LEGACY_FIELDS = ('shares', 'unallocated', 'proof', 'table')
 
 
-def preview(case):
+def preview(case, offer_prompt=True):
     """The preview body for a session case, as served: `full_preview` without the fields no browser reads.
+
+    `offer_prompt=False` (the draft PDF, shared and received views) never offers the Obligatory-bequest prompt.
 
     The legacy fields are left out of a School's answer and `schools` out of a School choice.
     """
     item = _resolved(case)
-    body = full_preview(case, item)
+    body = full_preview(case, item, offer_prompt)
     served = {k: v for k, v in body.items() if k not in (*LEGACY_FIELDS, 'schools')}
     update = country_update(case)
     if update is not None:
@@ -280,6 +282,9 @@ def preview(case):
     if facts:
         # Outside PresentedResult, like `country_update`; a School or compare body never carries it.
         served['country_facts'] = facts
+    offsets = None if item is None else country_offsets(case, item)
+    if offsets:
+        served['country_offsets'] = offsets
     return served
 
 
@@ -305,6 +310,27 @@ def country_facts(case, item):
     return [{'question': fact.question, 'person': fact.person, 'options': list(fact.options),
              'value': engine.facts.valid_answer(family, fact)}
             for fact in engine.fact_questions(family, item.rule_set)]
+
+
+def asked_offsets(family, item):
+    """The (kind, person) pairs the pinned Country version asks of this family."""
+    return {(fact.kind, fact.person) for fact in engine.offset_questions(family, item.rule_set)}
+
+
+def country_offsets(case, item):
+    """The gift and voluntary-bequest facts the pinned version asks, with each stored amount (a string) or None.
+
+    `{items: [{kind, person, amount}], estate_required}`; None when nothing is asked. `estate_required` is
+    true when an asked stored amount is nonzero and the deceased's estate is empty. Amounts are never logged."""
+    family, _currency = family_from_session(case, names=False)
+    asked = engine.offset_questions(family, item.rule_set)
+    if not asked:
+        return None
+    stored = {(o['kind'], o['person']): o['amount'] for o in case.get('offsets') or ()}
+    items = [{'kind': fact.kind, 'person': fact.person, 'amount': stored.get((fact.kind, fact.person))}
+             for fact in asked]
+    nonzero = any(row['amount'] is not None and Decimal(row['amount']) != 0 for row in items)
+    return {'items': items, 'estate_required': nonzero and case['deceased'].get('estate') is None}
 
 
 def country_update(case):
@@ -337,6 +363,9 @@ def _country_preview(case, item=None):
         return {'status': 'unavailable', 'reason': 'preset_unavailable', 'madhab': None, 'basis': basis(case),
                 'presented': None}
     family, currency = family_from_session(case, names=False)
+    if case.get('offsets'):
+        # Only the offsets this version asks reach the engine; the rest stay stored.
+        family, currency = family_from_session(case, names=False, offsets=asked_offsets(family, item))
     resolved = ResolvedBasis(CountryBasis(pin['preset_id'], pin['preset_version']), item.rule_set.school)
     out = (refused_outcome(family, resolved, INVALID_FAMILY) if _impossible(case)
            else evaluate_outcome(family, resolved, item.rule_set))
@@ -357,7 +386,59 @@ def _country_preview(case, item=None):
     return {**_body(case, out.evaluations[0][1], family.estate.amount_minor), 'madhab': None, 'presented': shown}
 
 
-def full_preview(case, item=None):
+def _pins(choices):
+    return sorted((c['preset_id'], c['preset_version']) for c in choices)
+
+
+def bequest_choices(case):
+    """The live Country versions whose completed result would award this family's descendants an Obligatory
+    bequest and change per-person shares, as `[{preset_id, preset_version, name, version_label, beta}]`.
+
+    Empty when the case is not ready, is impossible, or is pinned to a Country version. The engine decides;
+    the baselines are the evaluated Schools (the chosen one, or all four under compare) on the family without
+    offsets. Never logged."""
+    if case.get('country') or not _ready(case) or _impossible(case):
+        return []
+    items = registry.choices()
+    if not items:
+        return []
+    family, _currency = family_from_session(case, names=False, offsets=True)
+    baselines = tuple(engine.school_rule_set(school) for school in (
+        (case['madhab'],) if case['madhab'] else codes.SUNNI_SCHOOLS))
+    found = engine.share_changing_presets(family, baselines, tuple(item.rule_set for item in items),
+                                          require_bequest=True)
+    locale = get_language() or 'en'
+    choices = []
+    for item in items:
+        if any(item.rule_set is rule_set for rule_set in found):
+            name, version_label = country_label(item.id, item.version, locale)
+            choices.append({'preset_id': item.id, 'preset_version': item.version, 'name': name,
+                            'version_label': version_label, 'beta': bool(item.beta)})
+    return choices
+
+
+def shown_bequest_choices(case):
+    """`bequest_choices` unless the family dismissed exactly this set."""
+    choices = bequest_choices(case)
+    stored = sorted((p['preset_id'], p['preset_version']) for p in case.get('bequest_prompt_dismissed') or ())
+    return choices if choices and _pins(choices) != stored else []
+
+
+def served_bequest_choices(case):
+    """What the served preview lists now: the shown choices, none when the Schools all refuse."""
+    if not _ready(case) or case.get('country'):
+        return []
+    family, _currency = family_from_session(case, names=False)
+    resolved = basis_from_madhab(case['madhab'])
+    out = (refused_outcome(family, resolved, INVALID_FAMILY) if _impossible(case)
+           else evaluate_outcome(family, resolved))
+    if all(e.result.status == 'refused' for school, e in out.evaluations
+           if case['madhab'] is None or school == resolved.school):
+        return []
+    return shown_bequest_choices(case)
+
+
+def full_preview(case, item=None, offer_prompt=True):
     """The preview body with its legacy fields: available, unavailable, choose_school or not ready.
 
     With a school it is that school's answer. Without one the four Sunni schools are compared:
@@ -374,18 +455,23 @@ def full_preview(case, item=None):
     resolved = basis_from_madhab(case['madhab'])
     out = (refused_outcome(family, resolved, INVALID_FAMILY) if _impossible(case)
            else evaluate_outcome(family, resolved))
-    shown = dump_fresh_presented_result(present(out, resolved, get_language() or 'en', currency))
+    asked = [evaluation for school, evaluation in out.evaluations if case['madhab'] is None or school == resolved.school]
+    # A prompt goes only with a result that has shares: its notice and `bequest_prompt` appear together or not at all.
+    choices = [] if not offer_prompt or all(e.result.status == 'refused' for e in asked) else shown_bequest_choices(case)
+    shown = dump_fresh_presented_result(present(out, resolved, get_language() or 'en', currency,
+                                                bequest_prompt=bool(choices)))
+    prompt = {'bequest_prompt': {'choices': choices}} if choices else {}
     estate = family.estate.amount_minor
     if case['madhab'] is not None:
-        return {**_body(case, dict(out.evaluations)[resolved.school], estate), 'presented': shown}
+        return {**_body(case, dict(out.evaluations)[resolved.school], estate), 'presented': shown, **prompt}
     # When the schools hold the same exact shares the shown body is the Hanbali one: build only it.
     agree = not _impossible(case) and _schools_agree(out)
     bodies = compare(case, family, out, schools.HANBALI) if agree else compare(case, family, out)
     if all(b['status'] == 'available' for b in bodies.values()) and (
             len({repr(_signature(b)) for b in bodies.values()}) == 1):
         return {**bodies[schools.HANBALI], 'madhab': None, 'basis': basis(case), 'agreement': 'all',
-                'presented': shown}
+                'presented': shown, **prompt}
     if all(b['status'] == 'unavailable' for b in bodies.values()):
         return {**bodies[schools.HANBALI], 'madhab': None, 'basis': basis(case), 'presented': shown}
     return {'status': 'choose_school', 'basis': basis(case), 'schools': bodies, 'rules': _differences(bodies),
-            'presented': shown}
+            'presented': shown, **prompt}

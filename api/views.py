@@ -25,9 +25,11 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+import engine
+from calc.adapters import family_from_session
 from api import anonymous_case, case_commands, invites, preview, sharing
 from api.snapshots import (NAME_LIMIT, READ_VERSIONS, SnapshotError, decode, default_name, encode_v2, ensure_writable,
-                           grapheme_count, write_version)
+                           grapheme_count, write_version, writer_content)
 from engine.contracts import ContractError
 from engine.contracts.basis import CompareBasis, CountryBasis, SchoolBasis, parse_basis
 from presentation.countries import country_label
@@ -128,6 +130,14 @@ class CaseView(ApiView):
         case_id = data.get('case_id')
         if case_id is not None and not isinstance(case_id, str):
             return Response({'detail': 'case_id must be a string.'}, status=status.HTTP_400_BAD_REQUEST)
+        if 'dismiss_bequest_prompt' in data:
+            if any(key in data for key in ('answer', 'basis', 'madhab', 'offset')) or data['dismiss_bequest_prompt'] is not True:
+                return Response({'detail': 'Send the dismissal on its own, as true.'}, status=status.HTTP_400_BAD_REQUEST)
+            return self._dismiss_bequest_prompt(request, data, case_id)
+        if 'offset' in data:
+            if any(key in data for key in ('answer', 'basis', 'madhab')):
+                return Response({'detail': 'Send an offset on its own.'}, status=status.HTTP_400_BAD_REQUEST)
+            return self._set_offset(request, data, case_id)
         if 'answer' in data and 'basis' in data:
             return Response({'detail': 'Send a basis or an answer, not both.', 'code': 'invalid_basis'},
                             status=status.HTTP_400_BAD_REQUEST)
@@ -161,6 +171,35 @@ class CaseView(ApiView):
             return anonymous_case.set_answer(request, body['question'], body['person'], body['value'], case_id)
 
         return respond_to_command(request, 'set_answer', data, case_id, run)
+
+    def _dismiss_bequest_prompt(self, request, data, case_id):
+        """The `dismiss_bequest_prompt` command: store the set of laws the prompt lists now. Logs no family data."""
+        def offered(case):
+            return [{'preset_id': c['preset_id'], 'preset_version': c['preset_version']}
+                    for c in preview.served_bequest_choices(case)]
+
+        return respond_to_command(
+            request, 'dismiss_bequest_prompt', data, case_id,
+            lambda: anonymous_case.dismiss_bequest_prompt(request, offered, case_id))
+
+    def _set_offset(self, request, data, case_id):
+        """The `set_offset` command: one gift or voluntary-bequest amount, stored or cleared (null). The amount
+        is never logged."""
+        body = data['offset']
+
+        def asked_of(case):
+            item = preview._resolved(case)
+            if item is None:
+                return set()
+            family, _currency = family_from_session(case, names=False)
+            return {(fact.kind, fact.person) for fact in engine.offset_questions(family, item.rule_set)}
+
+        def run():
+            if not isinstance(body, dict) or set(body) != {'kind', 'person', 'amount'}:
+                raise anonymous_case.FieldErrors({'offset': 'invalid'})
+            return anonymous_case.set_offset(request, body['kind'], body['person'], body['amount'], asked_of, case_id)
+
+        return respond_to_command(request, 'set_offset', data, case_id, run)
 
     def _set_basis(self, request, data, case_id):
         """The `set_basis` command with a Basis body: compare, a School, or a live Country version."""
@@ -283,6 +322,9 @@ def respond_to_command(request, command, data, case_id, run, success=status.HTTP
         return Response(
             {'error': 'invalid_snapshot', 'detail': 'That snapshot cannot be restored.'},
             status=status.HTTP_400_BAD_REQUEST)
+    except anonymous_case.PromptNotShown:
+        return Response({'detail': 'There is no prompt to dismiss.', 'code': 'prompt_not_shown'},
+                        status=status.HTTP_400_BAD_REQUEST)
     except anonymous_case.HeirNotFound as missing:
         return Response(
             {'detail': 'That heir no longer exists.', 'case': _with_snapshot(missing.case)},
@@ -554,6 +596,9 @@ def _prepare_save(case):
         return None, None, Response({'detail': 'Complete the case before saving.', 'code': 'case_incomplete'}, status=400)
     version = write_version()
     snapshot = anonymous_case.export_snapshot(case)
+    if 'bequest_prompt_dismissal' not in writer_content()[1]:
+        # A writer the rollback image may not read for it drops the dismissal: the prompt simply shows again.
+        snapshot.pop('bequest_prompt_dismissed', None)
     try:
         ensure_writable(snapshot, persist=True)
         if version == 2:
@@ -564,7 +609,7 @@ def _prepare_save(case):
     if not case['madhab'] and not case.get('country'):
         # No school is saveable only while all four Sunni schools give the same result.
         try:
-            needs_school = preview.preview(case)['status'] == 'choose_school'
+            needs_school = preview.preview(case, offer_prompt=False)['status'] == 'choose_school'
         except Exception as error:
             logger.error('Save comparison failed: %s\n%s', type(error).__name__,
                          ''.join(traceback.format_tb(error.__traceback__)))
@@ -913,6 +958,11 @@ class SharedCaseMixin:
         return share, case, None
 
 
+def _without_dismissal(case):
+    """A shared or received Case never carries the owner's prompt dismissal."""
+    return {key: value for key, value in case.items() if key != 'bequest_prompt_dismissed'}
+
+
 @method_decorator(never_cache, name='dispatch')
 class SharedViewView(SharedCaseMixin, ApiView):
     throttle_classes = [ShareViewThrottle]
@@ -923,7 +973,7 @@ class SharedViewView(SharedCaseMixin, ApiView):
             return error
         try:
             with translation.override(_asked_language(request)):
-                body = preview.preview(case)
+                body = preview.preview(case, offer_prompt=False)
         except Exception as failure:
             logger.error(
                 'Shared preview failed: %s\n%s', type(failure).__name__,
@@ -931,7 +981,7 @@ class SharedViewView(SharedCaseMixin, ApiView):
             return Response({'detail': 'The preview is unavailable.'}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
         sharing.audit(share, request.user, 'viewed')
         return Response({'status': report_status(case), 'visibility': share.visibility,
-                         'case': case, 'preview': body})
+                         'case': _without_dismissal(case), 'preview': body})
 
 
 
@@ -1027,11 +1077,11 @@ class ReceivedViewView(ReceivedCaseMixin, ApiView):
             return error
         try:
             with translation.override(_asked_language(request)):
-                body = preview.preview(case)
+                body = preview.preview(case, offer_prompt=False)
         except Exception as failure:
             logger.error('Received preview failed: %s\n%s', type(failure).__name__,
                          ''.join(traceback.format_tb(failure.__traceback__)))
             return Response({'detail': 'The preview is unavailable.'}, status=503)
         sharing.audit(invite, request.user, 'viewed', subject='invite')
         return Response({'status': report_status(case), 'owner': invite.saved_case.owner.get_username(),
-                         'case': case, 'preview': body})
+                         'case': _without_dismissal(case), 'preview': body})

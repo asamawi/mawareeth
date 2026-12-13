@@ -68,8 +68,10 @@ def citation_problems(preset):
     A setting declares what a Country covers (a refusal is not a legal position), so it may be cited but needs no
     citation."""
     citations = preset.get('citations', {})
-    known = (*engine_rules.RULE_SCHEMA, *engine_rules.SETTING_SCHEMA)
+    known = (*engine_rules.ALL_RULE_SCHEMA, *engine_rules.SETTING_SCHEMA)
     problems = [f'{key}: has no citation' for key in engine_rules.RULE_SCHEMA if key not in citations]
+    problems += [f'{key}: has no citation' for key in engine_rules.BEQUEST_SCHEMA
+                 if key in preset.get('rules', {}) and key not in citations]
     problems += [f'{key}: is not a rule or setting key' for key in citations if key not in known and key != GAP_PROVISION]
     provision = citations.get(GAP_PROVISION)
     if provision is not None and not (isinstance(provision, dict) and 'statute_id' in provision):
@@ -101,12 +103,14 @@ def _gate_failures(candidate, today):
 
     default_rules = engine_rules.school_rule_set(preset['default_school']).rules
     failures.extend(citation_problems(preset))
-    for key in (*engine_rules.RULE_SCHEMA, *engine_rules.SETTING_SCHEMA):
+    for key in (*engine_rules.ALL_RULE_SCHEMA, *engine_rules.SETTING_SCHEMA):
         citation = citations.get(key)
         if citation is None:
             continue
         elif 'gap_school' in citation:
-            if citation['gap_school'] != preset['default_school']:
+            if key in engine_rules.BEQUEST_SCHEMA:
+                failures.append(f'{key}: a bequest rule cannot rest on the default school, which has no bequest')
+            elif citation['gap_school'] != preset['default_school']:
                 failures.append(f'{key}: gap_school is not the default school')
             elif key in engine_rules.RULE_SCHEMA and candidate.version.rule_set.rules[key] != default_rules[key]:
                 failures.append(f'{key}: gap-cited value differs from the default school')

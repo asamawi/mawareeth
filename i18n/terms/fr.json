@@ -78,6 +78,26 @@
       "review": "pending",
       "text": "Loi libanaise portant organisation de la justice charaïque sunnite et jaafarite (1962, modifiée par la loi 177/2011)"
     },
+    "statute.eg_inheritance_77_1943": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Loi égyptienne sur les successions n° 77/1943"
+    },
+    "statute.eg_wills_71_1946": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Loi égyptienne sur les testaments n° 71/1946"
+    },
+    "statute.eg_law_1_2000": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Loi égyptienne n° 1/2000 (procédure en matière de statut personnel)"
+    },
+    "statute.ma_family_code_70_03": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Loi marocaine n° 70-03 portant Code de la famille (2004)"
+    },
     "proof.blocked_by.brother": {
       "placeholders": {},
       "review": "pending",
@@ -172,6 +192,11 @@
       "placeholders": {},
       "review": "pending",
       "text": "Exclu par un parent éloigné plus proche de la même classe"
+    },
+    "proof.blocked_by.not_an_heir": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "N'est pas héritier selon cette loi : les parents éloignés n'héritent pas"
     },
     "proof.condition.descendant": {
       "placeholders": {},
@@ -303,6 +328,21 @@
       "review": "pending",
       "text": "À la place de la mère"
     },
+    "proof.condition.distant_class_1": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Première classe : les enfants d'une fille"
+    },
+    "proof.condition.distant_class_2": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Deuxième classe : le grand-père maternel"
+    },
+    "proof.condition.distant_class_4": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Quatrième classe : les tantes paternelles, les oncles et les tantes maternels. Le côté du père prend les deux tiers et le côté de la mère un tiers (un côté seul prend tout), et les hommes prennent le double au sein d'un côté"
+    },
     "proof.group.shared": {
       "placeholders": {
         "count": "int",
@@ -326,6 +366,11 @@
       "placeholders": {},
       "review": "pending",
       "text": "Le tiers de ce qui reste après les parts fixes"
+    },
+    "proof.option.residue_after_shares": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ce qui reste après les parts fixes, y compris celles des sœurs"
     },
     "proof.rule.akdariyya": {
       "placeholders": {},
@@ -366,6 +411,26 @@
       "placeholders": {},
       "review": "pending",
       "text": "Parent éloigné, qui prend la place de l'héritier par lequel il se rattache"
+    },
+    "proof.rule.obligatory_bequest": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Legs obligatoire aux descendants d'un enfant décédé avant le défunt"
+    },
+    "proof.rule.grandfather_by_siblings_present": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Le grand-père partage avec les frères et sœurs résiduaires comme un frère de plus, ou prend ce qui reste après les parts fixes des sœurs. Si cela ne lui donne rien ou moins d'un sixième, il prend un sixième comme part fixe, réduite avec les autres lorsque les parts dépassent la succession"
+    },
+    "proof.rule.grandfather_malikiyya": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Le mari et la mère ou l'aïeule prennent leurs parts et le grand-père prend le reste. Il exclut tous les frères et sœurs"
+    },
+    "proof.rule.distant_kin_ranked": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Parent éloigné de la classe la plus proche présente, qui hérite seulement en l'absence de tout héritier ordinaire"
     },
     "proof.school_rule.father_blocks_his_mother": {
       "placeholders": {},
@@ -409,28 +474,33 @@
     },
     "proof.step.awl": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Awl : la base est augmentée car les parts fixes dépassent la succession"
     },
     "proof.step.base": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "La base commune des parts fixes"
     },
     "proof.step.correction": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Correction : la base est multipliée pour que chaque héritier reçoive des parts entières"
     },
     "proof.step.radd": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "Radd : les parts sont recalculées pour que le reste revienne aux héritiers"
     },
     "proof.step.unallocated": {
       "placeholders": {},
-      "review": "reviewed",
+      "review": "pending",
       "text": "La part de la succession qu'aucun héritier ne reçoit"
+    },
+    "proof.step.obligatory_bequest": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Le legs obligatoire est prélevé avant le partage du reste de la succession"
     },
     "proof.verse.quran_4_11": {
       "placeholders": {},
@@ -732,6 +802,11 @@
       "review": "pending",
       "text": "Bêta : ce paramétrage national n'a pas encore été relu par un savant qualifié."
     },
+    "notice.obligatory_bequest_prompt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Selon la loi de certains pays, ces petits-enfants reçoivent un legs obligatoire : une part supplémentaire réservée aux petits-enfants dont le parent est décédé avant le défunt ou en même temps que lui. Voir le résultat selon la loi d'un pays ?"
+    },
     "notice.supplied_facts": {
       "text": "La famille et le montant de la succession ont été saisis par l'utilisateur et n'ont pas été vérifiés par Mawareeth.",
       "review": "pending",
@@ -781,6 +856,142 @@
       "text": "Correction",
       "review": "pending",
       "placeholders": {}
+    },
+    "bequest.label": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Legs obligatoire"
+    },
+    "bequest.method.two_pass": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Méthode en deux passes : le legs est prélevé d'abord, puis le reste de la succession est partagé"
+    },
+    "bequest.method.two_phase": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Méthode en deux phases : la succession du parent décédé en premier est calculée pour fixer le legs"
+    },
+    "bequest.step.eligibility": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ces descendants d'un enfant décédé avant le défunt ou en même temps que lui ont droit au legs obligatoire."
+    },
+    "bequest.step.excluded_heirs": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ces descendants héritent déjà ; ils ne reçoivent donc pas de legs."
+    },
+    "bequest.step.hypothetical_share": {
+      "placeholders": {
+        "fraction": "code"
+      },
+      "review": "pending",
+      "text": "Si le parent avait été en vie, il aurait hérité de {fraction} de la succession."
+    },
+    "bequest.step.hypothetical_share_factor": {
+      "placeholders": {
+        "fraction": "code",
+        "factor": "code"
+      },
+      "review": "pending",
+      "text": "Si le parent avait été en vie, il aurait hérité de {fraction} de la succession. La méthode en deux phases multiplie cette part par {factor}."
+    },
+    "bequest.step.cap_within": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code",
+        "after": "code"
+      },
+      "review": "pending",
+      "text": "Les legs totalisent {before} de la succession, dans la limite de {cap}. Après plafonnement, ils totalisent {after}."
+    },
+    "bequest.step.cap_reduced": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code",
+        "after": "code"
+      },
+      "review": "pending",
+      "text": "Les legs totaliseraient {before} de la succession, au-delà de la limite de {cap}. Ils sont ramenés à {after}."
+    },
+    "bequest.step.offset_root": {
+      "placeholders": {
+        "offset": "code"
+      },
+      "review": "pending",
+      "text": "Une donation faite de son vivant au parent réduit le legs de cette branche de {offset} de la succession."
+    },
+    "bequest.step.offset_person": {
+      "placeholders": {
+        "credit": "code",
+        "top_up": "code"
+      },
+      "review": "pending",
+      "text": "Une donation ou un legs volontaire déjà reçu est imputé : {credit} de la succession. Le legs est complété de {top_up} de la succession."
+    },
+    "bequest.step.offset_none": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Aucune donation ni aucun legs volontaire n'est enregistré ; rien n'est imputé."
+    },
+    "bequest.step.offsets_rounded": {
+      "placeholders": {
+        "unit": "code"
+      },
+      "review": "pending",
+      "text": "Les montants exacts des donations et des legs donnaient des nombres trop grands pour être calculés ; les donations et les legs volontaires de chaque personne ont donc été arrondis au {unit} de la succession le plus proche."
+    },
+    "bequest.step.split_male_double": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "Le montant de la branche, soit {amount} de la succession après le plafonnement et toute donation au parent, est partagé de sorte que chaque homme reçoive le double de la part d'une femme."
+    },
+    "bequest.step.split_equal": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "Le montant de la branche, soit {amount} de la succession après le plafonnement et toute donation au parent, est partagé à parts égales."
+    },
+    "bequest.remainder": {
+      "placeholders": {
+        "fraction": "code"
+      },
+      "review": "pending",
+      "text": "Les héritiers se partagent les {fraction} restants de la succession. La fraction indiquée pour chaque personne est celle de la succession entière."
+    },
+    "bequest.beneficiary_note": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Reçoit un legs, et non un héritage"
+    },
+    "bequest.beneficiaries": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bénéficiaires"
+    },
+    "bequest.steps_heading": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Comment le legs obligatoire est calculé"
+    },
+    "bequest.steps_toggle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Étapes du legs obligatoire"
+    },
+    "bequest.source": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Source citée"
+    },
+    "bequest.step.eligibility_none": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Aucun descendant n'a droit à un legs obligatoire."
     }
   }
 }

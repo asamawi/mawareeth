@@ -1,0 +1,769 @@
+{
+  "version": 7,
+  "locale": "ar",
+  "direction": "rtl",
+  "basis": {
+    "kind": "country",
+    "preset_id": "eg",
+    "preset_version": "1946-08-01"
+  },
+  "state": "answer",
+  "comparison_outcome": null,
+  "school_line": {
+    "code": "country",
+    "text": "قانون البلد: مصر، إصدار 1 أغسطس 1946"
+  },
+  "rows": [
+    {
+      "person": "W",
+      "name": null,
+      "relationship": {
+        "translated": {
+          "text": "زوجة",
+          "lang": "ar",
+          "dir": "rtl"
+        },
+        "original": {
+          "text": "زوجة",
+          "lang": "ar",
+          "dir": "rtl"
+        }
+      },
+      "kind": "fixed",
+      "blocked": false,
+      "share": {
+        "fraction": {
+          "numerator": 1,
+          "denominator": 12
+        },
+        "text": "1/12",
+        "dir": "ltr"
+      },
+      "percent": {
+        "text": "8.3%",
+        "dir": "ltr"
+      },
+      "kirat": {
+        "text": "2.00",
+        "dir": "ltr"
+      },
+      "amount": {
+        "amount_minor": 300000,
+        "currency": "SAR",
+        "text": "‏3,000.00 ر.س.‏",
+        "dir": "auto"
+      }
+    },
+    {
+      "person": "HS",
+      "name": null,
+      "relationship": {
+        "translated": {
+          "text": "ابن",
+          "lang": "ar",
+          "dir": "rtl"
+        },
+        "original": {
+          "text": "ابن",
+          "lang": "ar",
+          "dir": "rtl"
+        }
+      },
+      "kind": "residue",
+      "blocked": false,
+      "share": {
+        "fraction": {
+          "numerator": 7,
+          "denominator": 18
+        },
+        "text": "7/18",
+        "dir": "ltr"
+      },
+      "percent": {
+        "text": "38.9%",
+        "dir": "ltr"
+      },
+      "kirat": {
+        "text": "9.33",
+        "dir": "ltr"
+      },
+      "amount": {
+        "amount_minor": 1400000,
+        "currency": "SAR",
+        "text": "‏14,000.00 ر.س.‏",
+        "dir": "auto"
+      }
+    },
+    {
+      "person": "MO",
+      "name": null,
+      "relationship": {
+        "translated": {
+          "text": "بنت",
+          "lang": "ar",
+          "dir": "rtl"
+        },
+        "original": {
+          "text": "بنت",
+          "lang": "ar",
+          "dir": "rtl"
+        }
+      },
+      "kind": "residue",
+      "blocked": false,
+      "share": {
+        "fraction": {
+          "numerator": 7,
+          "denominator": 36
+        },
+        "text": "7/36",
+        "dir": "ltr"
+      },
+      "percent": {
+        "text": "19.4%",
+        "dir": "ltr"
+      },
+      "kirat": {
+        "text": "4.67",
+        "dir": "ltr"
+      },
+      "amount": {
+        "amount_minor": 700000,
+        "currency": "SAR",
+        "text": "‏7,000.00 ر.س.‏",
+        "dir": "auto"
+      }
+    },
+    {
+      "person": "G",
+      "name": null,
+      "relationship": {
+        "translated": {
+          "text": "ابن الابن",
+          "lang": "ar",
+          "dir": "rtl"
+        },
+        "original": {
+          "text": "ابن الابن",
+          "lang": "ar",
+          "dir": "rtl"
+        }
+      },
+      "kind": "bequest",
+      "blocked": false,
+      "share": {
+        "fraction": {
+          "numerator": 2,
+          "denominator": 9
+        },
+        "text": "2/9",
+        "dir": "ltr"
+      },
+      "percent": {
+        "text": "22.2%",
+        "dir": "ltr"
+      },
+      "kirat": {
+        "text": "5.33",
+        "dir": "ltr"
+      },
+      "amount": {
+        "amount_minor": 800000,
+        "currency": "SAR",
+        "text": "‏8,000.00 ر.س.‏",
+        "dir": "auto"
+      }
+    },
+    {
+      "person": "H",
+      "name": null,
+      "relationship": {
+        "translated": {
+          "text": "بنت الابن",
+          "lang": "ar",
+          "dir": "rtl"
+        },
+        "original": {
+          "text": "بنت الابن",
+          "lang": "ar",
+          "dir": "rtl"
+        }
+      },
+      "kind": "bequest",
+      "blocked": false,
+      "share": {
+        "fraction": {
+          "numerator": 1,
+          "denominator": 9
+        },
+        "text": "1/9",
+        "dir": "ltr"
+      },
+      "percent": {
+        "text": "11.1%",
+        "dir": "ltr"
+      },
+      "kirat": {
+        "text": "2.67",
+        "dir": "ltr"
+      },
+      "amount": {
+        "amount_minor": 400000,
+        "currency": "SAR",
+        "text": "‏4,000.00 ر.س.‏",
+        "dir": "auto"
+      }
+    }
+  ],
+  "rounding": null,
+  "unallocated": null,
+  "comparison": null,
+  "evidence": [
+    {
+      "order": 1,
+      "deceased": null,
+      "inherited": null,
+      "heirs": [
+        {
+          "person": "W",
+          "stage": {
+            "step": "obligatory_bequest",
+            "base": 36
+          },
+          "rule": {
+            "code": "fixed",
+            "text": "فرض مقدّر"
+          },
+          "condition": {
+            "code": "descendant",
+            "text": "لوجود فرع وارث"
+          },
+          "blocked_by": null,
+          "school_rule": null,
+          "option": null,
+          "verses": [
+            {
+              "code": "quran_4_12",
+              "text": "القرآن الكريم، سورة النساء، الآية 12"
+            }
+          ],
+          "group": null,
+          "sources": [
+            {
+              "key": null,
+              "kind": "gap",
+              "text": "المذهب الافتراضي للمسائل غير المنصوص عليها: الحنفي",
+              "context": "القانون المصري رقم 1 لسنة 2000 (إجراءات التقاضي في مسائل الأحوال الشخصية)، المادة 3 تحيل ما لم تتناوله إلى المذهب الافتراضي، ولا تحدد هي نفسها هذا النصيب."
+            }
+          ]
+        },
+        {
+          "person": "HS",
+          "stage": {
+            "step": "obligatory_bequest",
+            "base": 36
+          },
+          "rule": {
+            "code": "residuary",
+            "text": "عاصب يأخذ ما بقي"
+          },
+          "condition": null,
+          "blocked_by": null,
+          "school_rule": null,
+          "option": null,
+          "verses": [
+            {
+              "code": "quran_4_11",
+              "text": "القرآن الكريم، سورة النساء، الآية 11"
+            }
+          ],
+          "group": null,
+          "sources": [
+            {
+              "key": null,
+              "kind": "gap",
+              "text": "المذهب الافتراضي للمسائل غير المنصوص عليها: الحنفي",
+              "context": "القانون المصري رقم 1 لسنة 2000 (إجراءات التقاضي في مسائل الأحوال الشخصية)، المادة 3 تحيل ما لم تتناوله إلى المذهب الافتراضي، ولا تحدد هي نفسها هذا النصيب."
+            }
+          ]
+        },
+        {
+          "person": "MO",
+          "stage": {
+            "step": "obligatory_bequest",
+            "base": 36
+          },
+          "rule": {
+            "code": "residuary",
+            "text": "عاصب يأخذ ما بقي"
+          },
+          "condition": {
+            "code": "with_son",
+            "text": "مع الابن"
+          },
+          "blocked_by": null,
+          "school_rule": null,
+          "option": null,
+          "verses": [
+            {
+              "code": "quran_4_11",
+              "text": "القرآن الكريم، سورة النساء، الآية 11"
+            }
+          ],
+          "group": null,
+          "sources": [
+            {
+              "key": null,
+              "kind": "gap",
+              "text": "المذهب الافتراضي للمسائل غير المنصوص عليها: الحنفي",
+              "context": "القانون المصري رقم 1 لسنة 2000 (إجراءات التقاضي في مسائل الأحوال الشخصية)، المادة 3 تحيل ما لم تتناوله إلى المذهب الافتراضي، ولا تحدد هي نفسها هذا النصيب."
+            }
+          ]
+        },
+        {
+          "person": "G",
+          "stage": {
+            "step": "obligatory_bequest",
+            "base": 36
+          },
+          "rule": {
+            "code": "obligatory_bequest",
+            "text": "وصية واجبة لأبناء ولد توفي قبل المتوفى"
+          },
+          "condition": null,
+          "blocked_by": null,
+          "school_rule": null,
+          "option": null,
+          "verses": [],
+          "group": null,
+          "sources": [
+            {
+              "key": "bequest_lines",
+              "kind": "statute",
+              "text": "قانون الوصية المصري رقم 71 لسنة 1946، المادة 76",
+              "context": null
+            },
+            {
+              "key": "bequest_cap",
+              "kind": "statute",
+              "text": "قانون الوصية المصري رقم 71 لسنة 1946، المادة 76",
+              "context": null
+            },
+            {
+              "key": "bequest_split",
+              "kind": "statute",
+              "text": "قانون الوصية المصري رقم 71 لسنة 1946، المادة 76",
+              "context": null
+            }
+          ]
+        },
+        {
+          "person": "H",
+          "stage": {
+            "step": "obligatory_bequest",
+            "base": 36
+          },
+          "rule": {
+            "code": "obligatory_bequest",
+            "text": "وصية واجبة لأبناء ولد توفي قبل المتوفى"
+          },
+          "condition": null,
+          "blocked_by": null,
+          "school_rule": null,
+          "option": null,
+          "verses": [],
+          "group": null,
+          "sources": [
+            {
+              "key": "bequest_lines",
+              "kind": "statute",
+              "text": "قانون الوصية المصري رقم 71 لسنة 1946، المادة 76",
+              "context": null
+            },
+            {
+              "key": "bequest_cap",
+              "kind": "statute",
+              "text": "قانون الوصية المصري رقم 71 لسنة 1946، المادة 76",
+              "context": null
+            },
+            {
+              "key": "bequest_split",
+              "kind": "statute",
+              "text": "قانون الوصية المصري رقم 71 لسنة 1946، المادة 76",
+              "context": null
+            }
+          ]
+        }
+      ],
+      "school_rules": [],
+      "steps": [
+        {
+          "step": "obligatory_bequest",
+          "text": "تُخرج الوصية الواجبة قبل قسمة باقي التركة",
+          "params": {
+            "base": {
+              "type": "int",
+              "value": 36
+            },
+            "bequest": {
+              "type": "fraction",
+              "value": {
+                "numerator": 1,
+                "denominator": 3
+              }
+            },
+            "remainder": {
+              "type": "fraction",
+              "value": {
+                "numerator": 2,
+                "denominator": 3
+              }
+            }
+          }
+        },
+        {
+          "step": "base",
+          "text": "أصل المسألة المشترك للفروض",
+          "params": {
+            "base": {
+              "type": "int",
+              "value": 8
+            }
+          }
+        },
+        {
+          "step": "correction",
+          "text": "التصحيح: يُضرب الأصل ليأخذ كل وارث أجزاء صحيحة",
+          "params": {
+            "base": {
+              "type": "int",
+              "value": 24
+            }
+          }
+        }
+      ],
+      "unallocated": {
+        "fraction": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "text": "0/1",
+        "dir": "ltr"
+      }
+    }
+  ],
+  "refusals": [],
+  "notices": [
+    {
+      "code": "disclaimer",
+      "text": "مواريث أداة مساعدة على الحساب وليست فتوى ولا استشارة قانونية."
+    },
+    {
+      "code": "country_beta",
+      "text": "تجريبي: لم يراجع عالم مؤهل هذه القواعد بعد."
+    }
+  ],
+  "table": {
+    "columns": [
+      {
+        "code": "base",
+        "label": "السهام",
+        "total": {
+          "value": 8,
+          "text": "8",
+          "dir": "ltr"
+        }
+      },
+      {
+        "code": "correction",
+        "label": "التصحيح",
+        "total": {
+          "value": 24,
+          "text": "24",
+          "dir": "ltr"
+        }
+      }
+    ],
+    "rows": [
+      {
+        "heir": "W",
+        "blocked": false,
+        "group_span": 1,
+        "prescribed": {
+          "value": {
+            "numerator": 1,
+            "denominator": 8
+          },
+          "text": "1/8",
+          "dir": "ltr"
+        },
+        "cells": [
+          {
+            "value": {
+              "value": 1,
+              "text": "1",
+              "dir": "ltr"
+            },
+            "span": 1
+          },
+          {
+            "value": {
+              "value": 3,
+              "text": "3",
+              "dir": "ltr"
+            },
+            "span": 1
+          }
+        ]
+      },
+      {
+        "heir": "HS",
+        "blocked": false,
+        "group_span": 2,
+        "prescribed": null,
+        "cells": [
+          {
+            "value": {
+              "value": 7,
+              "text": "7",
+              "dir": "ltr"
+            },
+            "span": 2
+          },
+          {
+            "value": {
+              "value": 14,
+              "text": "14",
+              "dir": "ltr"
+            },
+            "span": 1
+          }
+        ]
+      },
+      {
+        "heir": "MO",
+        "blocked": false,
+        "group_span": 0,
+        "prescribed": null,
+        "cells": [
+          {
+            "value": {
+              "value": 7,
+              "text": "7",
+              "dir": "ltr"
+            },
+            "span": 0
+          },
+          {
+            "value": {
+              "value": 7,
+              "text": "7",
+              "dir": "ltr"
+            },
+            "span": 1
+          }
+        ]
+      },
+      {
+        "heir": "G",
+        "blocked": true,
+        "group_span": 1,
+        "prescribed": null,
+        "cells": [
+          {
+            "value": null,
+            "span": 1
+          },
+          {
+            "value": null,
+            "span": 1
+          }
+        ]
+      },
+      {
+        "heir": "H",
+        "blocked": true,
+        "group_span": 1,
+        "prescribed": null,
+        "cells": [
+          {
+            "value": null,
+            "span": 1
+          },
+          {
+            "value": null,
+            "span": 1
+          }
+        ]
+      }
+    ]
+  },
+  "bequest": {
+    "label": "الوصية الواجبة",
+    "share": {
+      "fraction": {
+        "numerator": 1,
+        "denominator": 3
+      },
+      "text": "1/3",
+      "dir": "ltr"
+    },
+    "amount": {
+      "amount_minor": 1200000,
+      "currency": "SAR",
+      "text": "‏12,000.00 ر.س.‏",
+      "dir": "auto"
+    },
+    "beneficiaries": [
+      "G",
+      "H"
+    ],
+    "method": {
+      "code": "two_pass",
+      "text": "طريقة المرحلتين المتتاليتين: تُخرج الوصية أولًا ثم يُقسم باقي التركة"
+    },
+    "sources": [
+      {
+        "key": "bequest_lines",
+        "kind": "statute",
+        "text": "قانون الوصية المصري رقم 71 لسنة 1946، المادة 76",
+        "context": null
+      },
+      {
+        "key": "bequest_method",
+        "kind": "statute",
+        "text": "قانون الوصية المصري رقم 71 لسنة 1946، المادة 76",
+        "context": null
+      },
+      {
+        "key": "bequest_cap",
+        "kind": "statute",
+        "text": "قانون الوصية المصري رقم 71 لسنة 1946، المادة 76",
+        "context": null
+      },
+      {
+        "key": "bequest_offsets",
+        "kind": "statute",
+        "text": "قانون الوصية المصري رقم 71 لسنة 1946، المادة 77",
+        "context": null
+      },
+      {
+        "key": "bequest_split",
+        "kind": "statute",
+        "text": "قانون الوصية المصري رقم 71 لسنة 1946، المادة 76",
+        "context": null
+      },
+      {
+        "key": "bequest_competing",
+        "kind": "statute",
+        "text": "قانون الوصية المصري رقم 71 لسنة 1946، المادة 78",
+        "context": null
+      }
+    ],
+    "remainder": {
+      "share": {
+        "fraction": {
+          "numerator": 2,
+          "denominator": 3
+        },
+        "text": "2/3",
+        "dir": "ltr"
+      },
+      "amount": {
+        "amount_minor": 2400000,
+        "currency": "SAR",
+        "text": "‏24,000.00 ر.س.‏",
+        "dir": "auto"
+      },
+      "text": "يتقاسم الورثة الباقي من التركة وهو 2/3. وكسر كل شخص المعروض هو من التركة كاملة."
+    },
+    "steps": [
+      {
+        "key": "eligibility",
+        "text": "يستحق هؤلاء الفروع الوصية الواجبة لأن والدهم توفي قبل المتوفى أو معه.",
+        "persons": [
+          "G",
+          "H"
+        ],
+        "sources": [
+          {
+            "key": "bequest_lines",
+            "kind": "statute",
+            "text": "قانون الوصية المصري رقم 71 لسنة 1946، المادة 76",
+            "context": null
+          }
+        ]
+      },
+      {
+        "key": "hypothetical_share",
+        "text": "لو كان الأصل حيًا لورث 7/20 من التركة.",
+        "persons": [
+          "K"
+        ],
+        "sources": [
+          {
+            "key": "bequest_method",
+            "kind": "statute",
+            "text": "قانون الوصية المصري رقم 71 لسنة 1946، المادة 76",
+            "context": null
+          }
+        ]
+      },
+      {
+        "key": "cap",
+        "text": "كان مجموع الوصايا سيبلغ 7/20 من التركة، وهو فوق الحد الأعلى 1/3. فيُخفَّض إلى 1/3.",
+        "persons": [],
+        "sources": [
+          {
+            "key": "bequest_cap",
+            "kind": "statute",
+            "text": "قانون الوصية المصري رقم 71 لسنة 1946، المادة 76",
+            "context": null
+          }
+        ]
+      },
+      {
+        "key": "offset",
+        "text": "لا توجد هبات أو وصايا اختيارية مسجلة، فلا يُحتسب شيء.",
+        "persons": [],
+        "sources": [
+          {
+            "key": "bequest_offsets",
+            "kind": "statute",
+            "text": "قانون الوصية المصري رقم 71 لسنة 1946، المادة 77",
+            "context": null
+          }
+        ]
+      },
+      {
+        "key": "split",
+        "text": "يُقسم مقدار الفرع، وهو 1/3 من التركة بعد الحد الأعلى وبعد أي هبة للأصل، بحيث يأخذ الذكر ضعف نصيب الأنثى.",
+        "persons": [
+          "G",
+          "H"
+        ],
+        "sources": [
+          {
+            "key": "bequest_split",
+            "kind": "statute",
+            "text": "قانون الوصية المصري رقم 71 لسنة 1946، المادة 76",
+            "context": null
+          }
+        ]
+      },
+      {
+        "key": "remainder",
+        "text": "يتقاسم الورثة الباقي من التركة وهو 2/3. وكسر كل شخص المعروض هو من التركة كاملة.",
+        "persons": [],
+        "sources": [
+          {
+            "key": "bequest_competing",
+            "kind": "statute",
+            "text": "قانون الوصية المصري رقم 71 لسنة 1946، المادة 78",
+            "context": null
+          }
+        ]
+      }
+    ]
+  }
+}

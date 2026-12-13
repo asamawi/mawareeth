@@ -282,6 +282,13 @@ export type Messages = {
     countryLawGone: string;
     /** A Country version cannot cite a rule this family needs, so no shares are shown. */
     countryLawUncited: string;
+    /** Accessible name of the Obligatory-bequest prompt, which shows after the shares. */
+    bequestPromptLabel: string;
+    /** Dismisses the prompt for this case until the laws it lists change. */
+    bequestPromptNotNow: string;
+    /** The dismissal was not saved; the prompt stays. */
+    bequestPromptDismissFailed: string;
+    bequest: { beneficiaryNote: string; beneficiaries: string; stepsHeading: string; stepsToggle: string; source: string };
     /** The questions a Country's law needs answered; shown with the refusal. `{name}` is a person's name in the estate heading. */
     countryFacts: {
       heading: string;
@@ -290,6 +297,21 @@ export type Messages = {
       yes: string;
       no: string;
       sect: { sunni: string; shia: string; other_religion: string; unknown: string };
+      /** Gifts and voluntary bequests the Country's law sets against a bequest. `{name}` is a person's name. */
+      offsets: {
+        heading: string;
+        /** What the estate amount means: no deduction of the bequests, which the calculation sets aside itself. */
+        estateNote: string;
+        legendGift: string;
+        legendBequest: string;
+        none: string;
+        amount: string;
+        amountLabel: string;
+        save: string;
+        /** Asked when a stored amount is more than zero and the deceased has no estate amount. */
+        estateRequired: string;
+        errors: { invalid: string; decimals: string; too_large: string; generic: string };
+      };
     };
     /** The Saved case no longer follows autosave: the working Case moved to another Country version. */
     autosavePinChanged: string;
@@ -522,7 +544,7 @@ export const messages: Record<Locale, Messages> = {
       editClose: "إغلاق",
       statusLegend: "الحالة عند الوفاة",
       statusAlive: "على قيد الحياة عند الوفاة",
-      statusDiedBefore: "توفي قبل المتوفى",
+      statusDiedBefore: "توفي قبل المتوفى أو في الوقت نفسه معه",
       statusDiedLater: "توفي بعد المتوفى وقبل القسمة",
       laterDeathLimit: "يمكن أن تتضمن الحالة وفاتين لاحقتين على الأكثر.",
       openOwnEstate: "افتح التركة المستقلة: {heir}",
@@ -704,6 +726,16 @@ export const messages: Record<Locale, Messages> = {
       countryLawBetaNote: "تجريبي: لم يراجع عالم مؤهل هذه القواعد بعد.",
       countryLawGone: "قانون هذا البلد لم يعد متاحًا.",
       countryLawUncited: "لا يستطيع قانون هذا البلد الاستشهاد بقاعدة تحتاجها هذه الأسرة، لذلك لا تُعرض أي أنصبة.",
+      bequestPromptLabel: "الوصية الواجبة وفق قانون بلد",
+      bequestPromptNotNow: "ليس الآن",
+      bequestPromptDismissFailed: "تعذّر حفظ هذا الاختيار، وما زال الاقتراح ظاهرًا. حاول مرة أخرى.",
+      bequest: {
+        beneficiaryNote: term("ar", "bequest.beneficiary_note"),
+        beneficiaries: term("ar", "bequest.beneficiaries"),
+        stepsHeading: term("ar", "bequest.steps_heading"),
+        stepsToggle: term("ar", "bequest.steps_toggle"),
+        source: term("ar", "bequest.source"),
+      },
       countryFacts: {
         heading: "أسئلة يحتاج إليها قانون هذا البلد",
         estateHeading: "لتركة {name}",
@@ -711,6 +743,18 @@ export const messages: Record<Locale, Messages> = {
         yes: "نعم",
         no: "لا",
         sect: { sunni: "سني", shia: "شيعي", other_religion: "دين آخر", unknown: "غير معروف" },
+        offsets: {
+          heading: "الهبات والوصايا السابقة",
+          estateNote: "أدخل مبلغ التركة بعد خصم الديون وتكاليف الدفن، ولا تخصم الوصية الواجبة ولا الوصايا الاختيارية المذكورة هنا، لأن الحساب يستبعدها بنفسه.",
+          legendGift: "هبة لـ{name} في حياة المتوفى",
+          legendBequest: "وصية اختيارية لـ{name}",
+          none: "لا شيء",
+          amount: "مبلغ",
+          amountLabel: "المبلغ بالريال السعودي",
+          save: "حفظ",
+          estateRequired: "المبلغ أكبر من صفر، لذلك يحتاج الحساب إلى مبلغ التركة. أضفه في بيانات المتوفى.",
+          errors: { invalid: "أدخل رقمًا مثل 1250 أو 1250.50.", decimals: "استخدم منزلتين عشريتين على الأكثر.", too_large: "هذا المبلغ كبير جدًا.", generic: "تعذر الحفظ. حاول مرة أخرى." },
+        },
       },
       autosavePinChanged: "احفظ للاحتفاظ بنسخة قانون البلد الجديدة في حالاتي.",
       countryRecalcNotice: "توجد نسخة أحدث من قانون {country} ({newer}). تستخدم هذه الحالة نسخة {pinned}. هل تريد إعادة الحساب؟",
@@ -935,7 +979,7 @@ export const messages: Record<Locale, Messages> = {
       editClose: "Close",
       statusLegend: "Status at the death",
       statusAlive: "Alive at death",
-      statusDiedBefore: "Died before the deceased",
+      statusDiedBefore: "Died before or at the same time as the deceased",
       statusDiedLater: "Died after the deceased, before division",
       laterDeathLimit: "A case can hold up to two later deaths.",
       openOwnEstate: "Open own estate: {heir}",
@@ -1118,6 +1162,16 @@ export const messages: Record<Locale, Messages> = {
       countryLawBetaNote: "Beta: this country preset has not yet been reviewed by a qualified scholar.",
       countryLawGone: "This country law is no longer available.",
       countryLawUncited: "This country law cannot cite a rule this family needs, so no shares are shown.",
+      bequestPromptLabel: "Obligatory bequest under a country's law",
+      bequestPromptNotNow: "Not now",
+      bequestPromptDismissFailed: "We could not save that choice, so the suggestion stays. Try again.",
+      bequest: {
+        beneficiaryNote: term("en", "bequest.beneficiary_note"),
+        beneficiaries: term("en", "bequest.beneficiaries"),
+        stepsHeading: term("en", "bequest.steps_heading"),
+        stepsToggle: term("en", "bequest.steps_toggle"),
+        source: term("en", "bequest.source"),
+      },
       countryFacts: {
         heading: "Questions this country's law needs answered",
         estateHeading: "For {name}'s estate",
@@ -1125,6 +1179,18 @@ export const messages: Record<Locale, Messages> = {
         yes: "Yes",
         no: "No",
         sect: { sunni: "Sunni", shia: "Shia", other_religion: "Another religion", unknown: "Not known" },
+        offsets: {
+          heading: "Gifts and bequests already made",
+          estateNote: "Enter the estate amount as what is left after debts and funeral costs. Do not deduct the Obligatory bequest or the voluntary bequests listed here, because the calculation sets them aside itself.",
+          legendGift: "Gift to {name} during the deceased's life",
+          legendBequest: "Voluntary bequest to {name}",
+          none: "None",
+          amount: "An amount",
+          amountLabel: "Amount in SAR",
+          save: "Save",
+          estateRequired: "A gift or bequest is more than zero, so the calculation needs the estate amount. Add it in the deceased's details.",
+          errors: { invalid: "Enter a number such as 1250 or 1250.50.", decimals: "Use at most two decimals.", too_large: "That amount is too large.", generic: "That could not be saved. Try again." },
+        },
       },
       autosavePinChanged: "Save to keep the new country law version in My cases.",
       countryRecalcNotice: "A newer version of {country} law exists ({newer}). This case uses the version of {pinned}. Recalculate?",
@@ -1349,7 +1415,7 @@ export const messages: Record<Locale, Messages> = {
       editClose: "Fermer",
       statusLegend: "Situation au décès",
       statusAlive: "En vie au décès",
-      statusDiedBefore: "Décédé avant le défunt",
+      statusDiedBefore: "Décédé avant le défunt ou en même temps que lui",
       statusDiedLater: "Décédé après le défunt, avant le partage",
       laterDeathLimit: "Un dossier peut comporter au plus deux décès ultérieurs.",
       openOwnEstate: "Ouvrir la succession propre : {heir}",
@@ -1534,6 +1600,16 @@ export const messages: Record<Locale, Messages> = {
       countryLawBetaNote: "Bêta : ce paramétrage national n'a pas encore été relu par un savant qualifié.",
       countryLawGone: "Ce droit national n'est plus disponible.",
       countryLawUncited: "Ce droit national ne peut pas citer une règle dont cette famille a besoin, donc aucune part n'est affichée.",
+      bequestPromptLabel: "Legs obligatoire selon la loi d'un pays",
+      bequestPromptNotNow: "Pas maintenant",
+      bequestPromptDismissFailed: "Nous n'avons pas pu enregistrer ce choix, la suggestion reste affichée. Réessayez.",
+      bequest: {
+        beneficiaryNote: term("fr", "bequest.beneficiary_note"),
+        beneficiaries: term("fr", "bequest.beneficiaries"),
+        stepsHeading: term("fr", "bequest.steps_heading"),
+        stepsToggle: term("fr", "bequest.steps_toggle"),
+        source: term("fr", "bequest.source"),
+      },
       countryFacts: {
         heading: "Questions dont le droit de ce pays a besoin",
         estateHeading: "Pour la succession de {name}",
@@ -1541,6 +1617,18 @@ export const messages: Record<Locale, Messages> = {
         yes: "Oui",
         no: "Non",
         sect: { sunni: "Sunnite", shia: "Chiite", other_religion: "Autre religion", unknown: "Inconnu" },
+        offsets: {
+          heading: "Dons et legs déjà consentis",
+          estateNote: "Saisissez le montant de la succession après déduction des dettes et des frais d'obsèques. Ne déduisez pas le legs obligatoire ni les legs volontaires indiqués ici, car le calcul les met de côté lui-même.",
+          legendGift: "Don fait à {name} du vivant du défunt",
+          legendBequest: "Legs volontaire à {name}",
+          none: "Aucun",
+          amount: "Un montant",
+          amountLabel: "Montant en SAR",
+          save: "Enregistrer",
+          estateRequired: "Un don ou un legs dépasse zéro : le calcul a besoin du montant de la succession. Ajoutez-le dans les informations du défunt.",
+          errors: { invalid: "Saisissez un nombre comme 1250 ou 1250.50.", decimals: "Utilisez au plus deux décimales.", too_large: "Ce montant est trop grand.", generic: "L'enregistrement a échoué. Réessayez." },
+        },
       },
       autosavePinChanged: "Enregistrez pour conserver la nouvelle version du droit national dans Mes cas.",
       countryRecalcNotice: "Une version plus récente du droit {country} existe ({newer}). Ce cas utilise la version du {pinned}. Recalculer ?",

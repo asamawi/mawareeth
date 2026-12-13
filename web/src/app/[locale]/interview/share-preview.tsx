@@ -4,7 +4,7 @@ import type { PresentedResult } from "@/contracts/presented";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 
-import { caseBasis, fetchPreview, type Basis, type Case, type CountryFact, type CountryUpdate, type Preview, type PreviewResult, type SunniId } from "@/api/case";
+import { caseBasis, fetchPreview, type Basis, type Case, type CountryFact, type CountryOffsets, type CountryUpdate, type Preview, type PreviewResult, type SunniId } from "@/api/case";
 import type { Messages } from "@/i18n/messages";
 import type { AnnounceKind } from "@/interview/announce";
 import { noticeText } from "@/interview/notices";
@@ -25,8 +25,10 @@ import { primaryButton } from "../ui";
 import { buttonClass } from "./form-bits";
 import { useOnline } from "./online";
 import { CountryFacts, type FactAnswer, type FactsView } from "./country-facts";
-import { CountryLawHost, CountryLawLink, CountryRecalculate, CountryLawList, heldBasis, useSheetCountryChoice, type BasisFailure } from "./country-law";
+import type { OffsetFault, OffsetInput } from "@/interview/flow";
+import { BequestPrompt, CountryLawHost, CountryLawLink, CountryRecalculate, CountryLawList, heldBasis, useSheetCountryChoice, type BasisFailure } from "./country-law";
 import { RelationshipText } from "./relationship-text";
+import { BeneficiaryNote, BequestGroup, BequestRemainder } from "../results/bequest";
 import { SchoolChoice } from "./school-choice";
 
 type Available = Extract<Preview, { status: "available" }>;
@@ -124,7 +126,7 @@ export function useSharePreview({
   // The last answer with shares, kept on screen (muted) while the next one is awaited.
   const [last, setLast] = useState<Last | null>(null);
   // The Country questions last asked, kept while the next answer is awaited so the radios (and focus) stay put.
-  const [lastFacts, setLastFacts] = useState<{ caseId: string; items: CountryFact[] } | null>(null);
+  const [lastFacts, setLastFacts] = useState<{ caseId: string; items: CountryFact[]; offsets?: CountryOffsets } | null>(null);
   // Which request the slow status belongs to, and how far along it is.
   const [slow, setSlow] = useState<{ id: string; level: 1 | 2 } | null>(null);
   const [reserve, setReserve] = useState(0);
@@ -186,7 +188,8 @@ export function useSharePreview({
       }
       if (reconciled.kind === "preview") {
         const items = "country_facts" in reconciled.preview ? reconciled.preview.country_facts : undefined;
-        setLastFacts(items ? { caseId, items } : null);
+        const offsets = "country_offsets" in reconciled.preview ? reconciled.preview.country_offsets : undefined;
+        setLastFacts(items || offsets ? { caseId, items: items ?? [], ...(offsets ? { offsets } : {}) } : null);
       }
       const { messages: text, heirCount: count, post: speak } = latest.current;
       if (reconciled.kind === "failed" && !navigator.onLine) {
@@ -225,8 +228,13 @@ export function useSharePreview({
   useEffect(() => { names.current = { labels }; });
   const basisNow = caseBasis(kase);
   const askedNow = preview !== null && "country_facts" in preview ? preview.country_facts : undefined;
-  const factItems = askedNow ?? (basisNow.kind === "country" && lastFacts !== null && lastFacts.caseId === caseId && outcome?.kind !== "preview" ? lastFacts.items : undefined);
-  const facts: FactsView | undefined = factItems ? { items: factItems, labels } : undefined;
+  const askedOffsets = preview !== null && "country_offsets" in preview ? preview.country_offsets : undefined;
+  const keptFacts = basisNow.kind === "country" && lastFacts !== null && lastFacts.caseId === caseId && outcome?.kind !== "preview" ? lastFacts : null;
+  const factItems = askedNow ?? keptFacts?.items;
+  const offsetItems = askedOffsets ?? keptFacts?.offsets;
+  const facts: FactsView | undefined = factItems?.length || offsetItems
+    ? { items: factItems ?? [], labels, ...(offsetItems ? { offsets: { items: offsetItems.items, estateRequired: offsetItems.estate_required } } : {}) }
+    : undefined;
   const kept = (pending || (!online && outcome?.kind === "failed")) && last !== null && last.caseId === caseId ? last : null;
 
   const slowLevel: 0 | 1 | 2 = pending && online && slow?.id === requestId ? slow.level : 0;
@@ -305,7 +313,10 @@ export function SharePreviewBody({
   onChooseSchool,
   onChooseBasis,
   onOpenCountryLaw,
+  onDismissBequestPrompt,
   onAnswerFact,
+  onOffset,
+  offsetFault,
   basis,
   facts,
   retry,
@@ -325,8 +336,14 @@ export function SharePreviewBody({
   onChooseBasis?: (basis: Basis) => void;
   /** The hosting sheet shows the Country list in place of this body: the link only asks it to. */
   onOpenCountryLaw?: () => void;
+  /** Stores the dismissal of the Obligatory-bequest prompt and resolves true once it is stored; without it (a recipient's view) no prompt is drawn. */
+  onDismissBequestPrompt?: () => Promise<boolean>;
   /** Stores an answer to a Country fact question; without it (a recipient's view) no controls are drawn. */
   onAnswerFact?: (answer: FactAnswer) => void;
+  /** Stores a gift or voluntary-bequest amount; without it (a recipient's view) no offset controls are drawn. */
+  onOffset?: (offset: OffsetInput) => void;
+  /** The server's refusal of the last offset, shown beside its field. */
+  offsetFault?: OffsetFault | null;
 }) {
   let body: React.ReactNode = null;
   if (content.kind === "prompt") {
@@ -402,6 +419,8 @@ export function SharePreviewBody({
   const offer = offerSource?.newer ? offerSource : null;
   const box = "rounded-[6px] border border-current/60 p-3";
   const offerCountryLaw = content.kind !== "waiting" && content.kind !== "none";
+  // Only a School or compare answer with shares carries it, and only an owner (who can choose a Basis) is offered it.
+  const bequestPrompt = content.kind === "available" || content.kind === "choose" ? content.preview.bequest_prompt : undefined;
   return (
     <section data-wide aria-labelledby="preview-heading" aria-busy={pending} className="flex w-full flex-col gap-3 bg-surface p-6">
       {!hideHeading && (
@@ -421,6 +440,17 @@ export function SharePreviewBody({
       >
         {body}
       </div>
+      {bequestPrompt && onChooseBasis && onDismissBequestPrompt && (
+        <BequestPrompt
+          messages={messages}
+          text={noticeText(presented, "obligatory_bequest_prompt", locale)}
+          choices={bequestPrompt.choices}
+          saving={saving}
+          failed={failed}
+          onChoose={onChooseBasis}
+          onDismiss={onDismissBequestPrompt}
+        />
+      )}
       {disclaimer && <p data-notice="disclaimer" className={`${box} font-semibold`}>{disclaimer}</p>}
       {countryBeta && (
         <p data-notice="country_beta" className={`${box} flex flex-wrap items-baseline gap-2`}>
@@ -432,7 +462,7 @@ export function SharePreviewBody({
       )}
       {beta && <p data-notice="locale_beta" className={box}>{beta}</p>}
       {facts && onAnswerFact && (
-        <CountryFacts messages={messages} facts={facts} saving={saving} failed={failed} onAnswer={onAnswerFact} />
+        <CountryFacts messages={messages} facts={facts} saving={saving} failed={failed} onAnswer={onAnswerFact} onOffset={onOffset} offsetFault={offsetFault} />
       )}
       {offer && onChooseBasis && (
         <CountryRecalculate messages={messages} locale={locale} update={offer} saving={saving} failed={failed} onRecalculate={onChooseBasis} />
@@ -460,13 +490,14 @@ function AvailableShares({
   preview: Available;
   labels: Record<string, string>;
 }) {
-  const { rows, unallocated, rounding } = previewRows(preview);
+  const { rows, unallocated, rounding, bequest } = previewRows(preview);
   const presented = preview.presented;
   return (
     <>
       {presented?.school_line?.code === "same_in_all_schools" && (
         <p data-school-agreement className="font-semibold text-accent">{presented.school_line.text}</p>
       )}
+      {bequest && <BequestGroup bequest={bequest} labels={labels} messages={messages} />}
       <ul aria-label={messages.previewHeading} className="flex flex-col">
         {rows.map((row) => {
           const blocked = row.blocked || row.fraction === null || row.percent === null;
@@ -479,6 +510,7 @@ function AvailableShares({
               <span className={`flex min-w-0 flex-col ${blocked ? "text-muted" : ""}`}>
                 <bdi>{labels[row.heirId] ?? row.heirId}</bdi>
                 <small className="text-muted"><RelationshipText relationship={row.relationship} /></small>
+                {row.bequest && !blocked && <BeneficiaryNote messages={messages} />}
               </span>
               {blocked ? (
                 <span className="text-sm text-muted">{messages.treeNoShare}</span>
@@ -504,6 +536,7 @@ function AvailableShares({
           {messages.previewRounding}: <bdi dir="auto">{rounding}</bdi>
         </p>
       )}
+      {bequest && <BequestRemainder bequest={bequest} />}
       {presented?.school_line?.code === "country" && (
         <p data-school-line="country" className="font-semibold text-accent">{presented.school_line.text}</p>
       )}
@@ -682,7 +715,10 @@ export function SharePreviewSummary({
   showBar,
   onChooseSchool,
   onChooseBasis,
+  onDismissBequestPrompt,
   onAnswerFact,
+  onOffset,
+  offsetFault,
   saving = false,
   failed = null,
   focusRoot,
@@ -696,8 +732,13 @@ export function SharePreviewSummary({
   onChooseSchool?: (madhab: SunniId) => void;
   /** Chooses a Basis from the Country list inside the sheet. */
   onChooseBasis?: (basis: Basis) => void;
+  /** Stores the dismissal of the Obligatory-bequest prompt; true once it is stored. */
+  onDismissBequestPrompt?: () => Promise<boolean>;
   /** Stores an answer to a Country fact question. */
   onAnswerFact?: (answer: FactAnswer) => void;
+  /** Stores a gift or voluntary-bequest amount. */
+  onOffset?: (offset: OffsetInput) => void;
+  offsetFault?: OffsetFault | null;
   saving?: boolean;
   failed?: BasisFailure;
   /** Where focus goes when the chevron is gone at close. */
@@ -894,7 +935,10 @@ export function SharePreviewSummary({
                   failed={failed}
                   onChooseSchool={onChooseSchool}
                   onChooseBasis={onChooseBasis}
+                  onDismissBequestPrompt={onDismissBequestPrompt}
                   onAnswerFact={onAnswerFact}
+                  onOffset={onOffset}
+                  offsetFault={offsetFault}
                   onOpenCountryLaw={() => setMode("countries")}
                 />
               )}
@@ -915,7 +959,11 @@ export function SharePreviewController({
   showBar,
   onChooseSchool,
   onChooseBasis,
+  onDismissBequestPrompt,
   onAnswerFact,
+  onOffset,
+  offsetFault,
+  onOffsetsAsked,
   saving,
   failed,
   focusRoot,
@@ -926,13 +974,20 @@ export function SharePreviewController({
   showBar: boolean;
   onChooseSchool?: (madhab: SunniId) => void;
   onChooseBasis?: (basis: Basis) => void;
+  onDismissBequestPrompt?: () => Promise<boolean>;
   onAnswerFact?: (answer: FactAnswer) => void;
+  onOffset?: (offset: OffsetInput) => void;
+  offsetFault?: OffsetFault | null;
+  /** Reports whether the pinned law asks offsets for this case, so the deceased form can explain the estate amount. */
+  onOffsetsAsked?: (asked: boolean) => void;
   saving?: boolean;
   failed?: BasisFailure;
   focusRoot?: () => void;
   onStatusSlot?: (slot: HTMLElement | null) => void;
 }) {
   const view = useSharePreview(options);
+  const offsetsAsked = Boolean(view.facts?.offsets);
+  useEffect(() => { onOffsetsAsked?.(offsetsAsked); }, [onOffsetsAsked, offsetsAsked]);
   const { state, revision } = view;
   useEffect(() => { onSignal({ state, revision }); }, [onSignal, state, revision]);
   useEffect(() => () => onSignal({ state: "idle", revision: null }), [onSignal]);
@@ -944,7 +999,10 @@ export function SharePreviewController({
       showBar={showBar}
       onChooseSchool={onChooseSchool}
       onChooseBasis={onChooseBasis}
+      onDismissBequestPrompt={onDismissBequestPrompt}
       onAnswerFact={onAnswerFact}
+      onOffset={onOffset}
+      offsetFault={offsetFault}
       saving={saving}
       failed={failed}
       focusRoot={focusRoot}

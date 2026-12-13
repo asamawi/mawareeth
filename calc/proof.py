@@ -26,7 +26,8 @@ GRANDFATHER_BEST_OPTION = 'grandfather_best_option'
 MUSHTARAKA = 'mushtaraka'
 AKDARIYYA = 'akdariyya'
 DISTANT_KIN = 'distant_kin'
-RULES = (FIXED, FIXED_AND_RESIDUARY, RESIDUARY, BLOCKED, GRANDFATHER_BEST_OPTION, MUSHTARAKA, AKDARIYYA, DISTANT_KIN)
+RULES = (FIXED, FIXED_AND_RESIDUARY, RESIDUARY, BLOCKED, GRANDFATHER_BEST_OPTION, MUSHTARAKA, AKDARIYYA, DISTANT_KIN, 'obligatory_bequest',
+         'grandfather_by_siblings_present', 'distant_kin_ranked', 'grandfather_malikiyya')
 # The rules that carry a prescribed fraction.
 FRACTION_RULES = (FIXED, FIXED_AND_RESIDUARY)
 # The rules a verse can stand behind: the heir's own entitlement, not a pooled or blocked one.
@@ -38,20 +39,20 @@ CONDITIONS = (
     'with_brother', 'with_paternal_brother', 'with_grandfather', 'with_siblings', 'with_sister',
     'with_maternal_siblings', 'no_mother', 'single', 'several', 'estate_exhausted',
     'excluded_by_full_siblings', 'with_daughter_of_son', 'with_son_of_son_of_son', 'in_place_of_daughter',
-    'in_place_of_father', 'in_place_of_mother',
+    'in_place_of_father', 'in_place_of_mother', 'distant_class_1', 'distant_class_2', 'distant_class_4',
 )
 
 BLOCKED_BY = (
     'male_descendant', 'descendant', 'father', 'grandfather', 'mother', 'son', 'daughters', 'brother',
     'sisters', 'paternal_brother', 'paternal_sister', 'son_of_brother', 'son_of_paternal_brother',
-    'uncle', 'paternal_uncle', 'son_of_uncle', 'son_of_son', 'heirs', 'nearer_distant_kin',
+    'uncle', 'paternal_uncle', 'son_of_uncle', 'son_of_son', 'heirs', 'nearer_distant_kin', 'not_an_heir',
 )
 
-OPTIONS = ('muqasama', 'third_of_remainder', 'sixth_of_estate')
+OPTIONS = ('muqasama', 'third_of_remainder', 'sixth_of_estate', 'residue_after_shares')
 
 SCHOOL_RULES = schools.SCHOOL_RULES
 
-STEPS = ('base', 'awl', 'radd', 'correction', 'unallocated')
+STEPS = ('base', 'awl', 'radd', 'correction', 'unallocated', 'obligatory_bequest')
 
 VERSES = {
     'father': '4:11', 'mother': '4:11', 'son': '4:11', 'daughter': '4:11',

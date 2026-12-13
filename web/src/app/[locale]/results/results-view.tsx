@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
-import { caseBasis, downloadDraftReport, fetchCase, fetchPreview, setAnswer, setBasis, setMadhab, type Basis, type Case, type CountryFact, type CountryUpdate, type DraftReportResult, type PreviewResult, type SunniId } from "@/api/case";
+import { caseBasis, dismissBequestPrompt, downloadDraftReport, fetchCase, fetchPreview, setAnswer, setBasis, setMadhab, setOffset, type Basis, type Case, type CountryFact, type CountryOffsets, type CountryUpdate, type DraftReportResult, type PreviewResult, type SunniId, type Preview } from "@/api/case";
 import type { Messages } from "@/i18n/messages";
+import { bequestLabels } from "@/interview/bequest";
 import { breadcrumb, layersOf, rowLabels } from "@/interview/layers";
 import { previewForCase, previewReady } from "@/interview/preview";
 import { evidenceNotes, relationsOf, tableOf, tableView } from "@/interview/table";
@@ -27,10 +28,12 @@ import { primaryButton } from "../ui";
 import { RelationshipText } from "../interview/relationship-text";
 import { useOnline } from "../interview/online";
 import { CountryFacts, type FactAnswer } from "../interview/country-facts";
-import { CountryLawHost, CountryRecalculate, type BasisFailure } from "../interview/country-law";
+import type { OffsetFault, OffsetInput } from "@/interview/flow";
+import { BequestPrompt, CountryLawHost, CountryRecalculate, type BasisFailure } from "../interview/country-law";
 import { SchoolChoice } from "../interview/school-choice";
 import { AuthGate } from "./auth-gate";
 import { nextSeq } from "./auth-gate-state";
+import { BeneficiaryNote, BequestGroup, BequestRemainder, BequestSteps } from "./bequest";
 import { InheritanceTable, ProofList } from "./inheritance-table";
 
 type Loaded =
@@ -38,6 +41,9 @@ type Loaded =
   | { kind: "failed" };
 
 const linkClass = "underline underline-offset-4";
+
+/** Where focus goes after a reload: an answered fact's or offset's control, or (`link`) the country-law link. */
+type Refocus = { question: string; person: string | null; kind?: string; link?: boolean; dismissConflict?: boolean };
 
 /**
  * The full results of the session case: every heir's share with its derivation, the calculation
@@ -71,18 +77,31 @@ export function ResultsView({ messages, locale }: { messages: Messages; locale: 
   const current = loaded && loaded.attempt === attempt ? loaded.value : null;
   const interview = messages.interview;
   // Stable, so the gate's save and share callbacks are not rebuilt on every render.
-  const reload = useCallback(() => setAttempt((count) => count + 1), []);
+  // A dismissal that lost to a newer revision: the refreshed prompt keeps its alert (nothing was stored).
+  const [dismissConflict, setDismissConflict] = useState(false);
+  const reload = useCallback(() => {
+    setDismissConflict(false);
+    setAttempt((count) => count + 1);
+  }, []);
   // The question just answered: after the reload, focus returns to its radio so a keyboard visitor keeps their place.
-  const refocus = useRef<{ question: string; person: string | null } | null>(null);
-  const reloadAfter = useCallback((focus?: { question: string; person: string | null }) => {
-    refocus.current = focus ?? null;
+  const refocus = useRef<Refocus | null>(null);
+  const reloadAfter = useCallback((focus?: Refocus) => {
+    refocus.current = focus?.dismissConflict ? null : focus ?? null;
+    setDismissConflict(focus?.dismissConflict === true);
     setAttempt((count) => count + 1);
   }, []);
   useEffect(() => {
     const target = refocus.current;
     if (current === null || !target) return;
     refocus.current = null;
-    const group = document.querySelector(`[data-fact="${target.question}"][data-fact-person="${target.person ?? ""}"]`);
+    if (target.link) {
+      document.querySelector<HTMLElement>("[data-country-law-link]")?.focus();
+      return;
+    }
+    // An offset names its fact by kind and person; a fact question by question and estate.
+    const group = target.kind
+      ? document.querySelector(`[data-offset="${target.kind}"][data-offset-person="${target.person ?? ""}"]`)
+      : document.querySelector(`[data-fact="${target.question}"][data-fact-person="${target.person ?? ""}"]`);
     group?.querySelector<HTMLInputElement>("input:checked, input")?.focus();
   }, [current]);
   const back = (
@@ -131,7 +150,7 @@ export function ResultsView({ messages, locale }: { messages: Messages; locale: 
   // The link is offered in every state that has a case to change, except one with no live case behind it.
   const countryLaw =
     kase !== null && state.kind !== "empty" && state.kind !== "loading" && !(state.kind === "error" && state.error === "gone") ? (
-      <ResultsCountryLaw key={kase.id} messages={messages} locale={locale} kase={kase} update={state.kind === "unavailable" ? state.update : undefined} facts={state.kind === "unavailable" ? state.facts : undefined} onChanged={reloadAfter} />
+      <ResultsCountryLaw key={kase.id} messages={messages} locale={locale} kase={kase} update={state.kind === "unavailable" ? state.update : undefined} facts={state.kind === "unavailable" ? state.facts : undefined} offsets={state.kind === "unavailable" ? state.offsets : undefined} onChanged={reloadAfter} />
     ) : null;
 
   if (state.kind === "available" && kase !== null) {
@@ -145,6 +164,7 @@ export function ResultsView({ messages, locale }: { messages: Messages; locale: 
         onSchoolRequired={reload}
         onReplaced={reload}
         onBasisChanged={reloadAfter}
+        dismissConflict={dismissConflict}
       />
     );
   }
@@ -154,10 +174,12 @@ export function ResultsView({ messages, locale }: { messages: Messages; locale: 
       <ChooseSchool
         key={kase.id}
         messages={messages}
+        locale={locale}
         kase={kase}
         preview={state.preview}
         back={back}
-        onChosen={reload}
+        onChosen={reloadAfter}
+        dismissConflict={dismissConflict}
         countryLaw={countryLaw}
       />
     );
@@ -200,6 +222,7 @@ function ResultsCountryLaw({
   kase,
   update,
   facts,
+  offsets,
   onChanged,
 }: {
   messages: Messages;
@@ -209,10 +232,13 @@ function ResultsCountryLaw({
   update?: CountryUpdate | null;
   /** The questions the pinned Country law asks, for an owner: any status. */
   facts?: CountryFact[] | null;
-  onChanged: (focus?: { question: string; person: string | null }) => void;
+  /** The gifts and voluntary bequests the pinned law asks, for an owner: any status. */
+  offsets?: CountryOffsets | null;
+  onChanged: (focus?: Refocus) => void;
 }) {
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState<BasisFailure>(null);
+  const [fault, setFault] = useState<OffsetFault | null>(null);
   const request = useRef<AbortController | null>(null);
   const mounted = useRef(true);
   useEffect(() => {
@@ -222,7 +248,7 @@ function ResultsCountryLaw({
       request.current?.abort();
     };
   }, []);
-  async function write(send: (signal: AbortSignal) => Promise<{ kind: string }>, focus?: { question: string; person: string | null }) {
+  async function write(send: (signal: AbortSignal) => Promise<{ kind: string }>, focus?: Refocus) {
     if (saving) return;
     if (!navigator.onLine) {
       setFailed("failed");
@@ -235,20 +261,40 @@ function ResultsCountryLaw({
     const result = await send(own.signal);
     if (!mounted.current || own.signal.aborted) return;
     if (result.kind === "updated" || result.kind === "replaced" || result.kind === "gone") onChanged(focus);
-    else setFailed(result.kind === "invalid" ? "failed" : (result.kind as BasisFailure));
+    else if (result.kind !== "fault") setFailed(result.kind === "invalid" ? "failed" : (result.kind as BasisFailure));
     setSaving(false);
   }
   const choose = (basis: Basis) => write((signal) => setBasis(signal, basis, kase.id, kase.revision));
   // A stored answer reloads the case and its results, so no earlier shares stay on screen.
   const answer = (value: FactAnswer) => write((signal) => setAnswer(signal, value, kase.id, kase.revision), { question: value.question, person: value.person });
+  // A refused amount keeps its field's code beside the field; nothing was written.
+  const offset = (value: OffsetInput) => {
+    setFault(null);
+    return write(async (signal) => {
+      const result = await setOffset(signal, value, kase.id, kase.revision);
+      if (result.kind !== "invalid") return result;
+      const code = result.errors.amount ?? (Object.keys(result.errors).length > 0 ? "generic" : undefined);
+      if (!code) return result;
+      setFault({ kind: value.kind, person: value.person, code });
+      return { kind: "fault" };
+    }, { question: "offset", person: value.person, kind: value.kind });
+  };
   const labels = useMemo(
     () => rowLabels(kase, messages.interview.relationships, messages.interview.heirNumbered, messages.interview.previewOf),
     [kase, messages.interview.relationships, messages.interview.heirNumbered, messages.interview.previewOf],
   );
   return (
     <>
-      {facts && facts.length > 0 && (
-        <CountryFacts messages={messages.interview} facts={{ items: facts, labels }} saving={saving} failed={failed} onAnswer={(value) => void answer(value)} />
+      {((facts && facts.length > 0) || offsets) && (
+        <CountryFacts
+          messages={messages.interview}
+          facts={{ items: facts ?? [], labels, ...(offsets ? { offsets: { items: offsets.items, estateRequired: offsets.estate_required } } : {}) }}
+          saving={saving}
+          failed={failed}
+          onAnswer={(value) => void answer(value)}
+          onOffset={(value) => void offset(value)}
+          offsetFault={fault}
+        />
       )}
       {update?.newer && (
         <CountryRecalculate messages={messages.interview} locale={locale} update={update} saving={saving} failed={failed} onRecalculate={(basis) => void choose(basis)} />
@@ -265,20 +311,104 @@ function ResultsCountryLaw({
   );
 }
 
+/**
+ * The Obligatory-bequest prompt on Full results, with its two writes: a Basis change to the chosen law, and "Not now".
+ * An accepted, replaced or expired write reloads the page; a refused, offline or unavailable one leaves the prompt up
+ * with its message. After a stored dismissal the reload returns focus to the country-law link.
+ */
+function ResultsBequestPrompt({
+  messages,
+  locale,
+  kase,
+  preview,
+  onChanged,
+  conflict = false,
+}: {
+  messages: Messages;
+  locale: string;
+  kase: Case;
+  preview: Preview;
+  onChanged: (focus?: Refocus) => void;
+  conflict?: boolean;
+}) {
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState<BasisFailure>(null);
+  const request = useRef<AbortController | null>(null);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      request.current?.abort();
+    };
+  }, []);
+  const prompt = preview.bequest_prompt;
+  if (!prompt) return null;
+  const presented = "presented" in preview ? preview.presented ?? undefined : undefined;
+  async function choose(basis: Basis) {
+    if (saving) return;
+    if (!navigator.onLine) {
+      setFailed("failed");
+      return;
+    }
+    const own = new AbortController();
+    request.current = own;
+    setSaving(true);
+    setFailed(null);
+    const result = await setBasis(own.signal, basis, kase.id, kase.revision);
+    if (!mounted.current || own.signal.aborted) return;
+    if (result.kind === "updated" || result.kind === "replaced" || result.kind === "gone") onChanged();
+    else setFailed(result.kind);
+    setSaving(false);
+  }
+  async function dismiss(): Promise<boolean> {
+    if (saving || !navigator.onLine) return false;
+    const own = new AbortController();
+    request.current = own;
+    setSaving(true);
+    const result = await dismissBequestPrompt(own.signal, kase.id, kase.revision);
+    if (!mounted.current || own.signal.aborted) return false;
+    setSaving(false);
+    if (result.kind === "updated") {
+      onChanged({ question: "", person: null, link: true });
+      return true;
+    }
+    // A replaced or expired case reloads with whatever the server now says; nothing was stored for this one.
+    if (result.kind === "replaced" || result.kind === "gone") onChanged({ question: "", person: null, dismissConflict: true });
+    return false;
+  }
+  return (
+    <BequestPrompt
+      messages={messages.interview}
+      text={noticeText(presented, "obligatory_bequest_prompt", locale)}
+      choices={prompt.choices}
+      saving={saving}
+      failed={failed}
+      onChoose={(basis) => void choose(basis)}
+      onDismiss={dismiss}
+      dismissFailedAtStart={conflict}
+    />
+  );
+}
+
 /** The schools differ for this family and none is chosen: the visitor chooses, and then sees the results. */
 function ChooseSchool({
   messages,
+  locale,
   kase,
   preview,
   back,
   onChosen,
+  dismissConflict = false,
   countryLaw,
 }: {
   messages: Messages;
+  locale: string;
   kase: Case;
   preview: ChoosePreview;
   back: React.ReactNode;
-  onChosen: () => void;
+  onChosen: (focus?: Refocus) => void;
+  dismissConflict?: boolean;
   countryLaw?: React.ReactNode;
 }) {
   const interview = messages.interview;
@@ -321,6 +451,7 @@ function ChooseSchool({
         failed={failed}
         onChoose={(madhab) => void choose(madhab)}
       />
+      {preview.bequest_prompt && <ResultsBequestPrompt messages={messages} locale={locale} kase={kase} preview={preview} onChanged={onChosen} conflict={dismissConflict} />}
       {countryLaw}
       {back}
     </div>
@@ -339,6 +470,7 @@ export function Available({
   onSchoolRequired,
   onReplaced,
   onBasisChanged,
+  dismissConflict = false,
 }: {
   messages: Messages;
   locale: string;
@@ -352,18 +484,21 @@ export function Available({
   /** The working copy was replaced by the stored version: load it again. */
   onReplaced?: () => void;
   /** A Basis change was made from the Country list: load the case and its results again. Without it the link is not offered. */
-  onBasisChanged?: (focus?: { question: string; person: string | null }) => void;
+  onBasisChanged?: (focus?: Refocus) => void;
+  /** The last "Not now" lost to a newer revision: the prompt keeps its alert. */
+  dismissConflict?: boolean;
 }) {
   const text = messages.results;
   const interview = messages.interview;
   const [pdf, setPdf] = useState<{ text: string | null; seq: number } | undefined>(undefined);
   const reportPdf = useCallback((line: string | null) => setPdf({ text: line, seq: nextSeq() }), []);
-  const { entries, unallocated, rounding } = useMemo(() => resultEntries(preview), [preview]);
+  const { entries, unallocated, rounding, bequest } = useMemo(() => resultEntries(preview), [preview]);
   const layered = isLayeredPreview(preview);
   const labels = useMemo(
     () => rowLabels(kase, interview.relationships, interview.heirNumbered, interview.previewOf),
     [kase, interview.relationships, interview.heirNumbered, interview.previewOf],
   );
+  const bequestNames = useMemo(() => bequestLabels(kase, labels, interview.relationships), [kase, labels, interview.relationships]);
   const crumbs = useMemo(
     () => breadcrumb(kase, interview.relationships, interview.heirNumbered),
     [kase, interview.relationships, interview.heirNumbered],
@@ -392,7 +527,7 @@ export function Available({
   return (
     <div className="mx-auto flex w-full flex-col gap-6">
       <p>{schoolLine?.code === "school" ? text.school.split("{school}").join(schoolLine.text) : schoolLine?.text}</p>
-      {gate && onBasisChanged && <ResultsCountryLaw key={kase.id} messages={messages} locale={locale} kase={kase} update={preview.country_update} facts={preview.country_facts} onChanged={onBasisChanged} />}
+      {gate && onBasisChanged && <ResultsCountryLaw key={kase.id} messages={messages} locale={locale} kase={kase} update={preview.country_update} facts={preview.country_facts} offsets={preview.country_offsets} onChanged={onBasisChanged} />}
       {gate && disclaimer && <p data-notice="disclaimer" className="rounded-[6px] border border-current/60 p-3 font-semibold">{disclaimer}</p>}
       {countryBeta && (
         <p data-notice="country_beta" className="flex flex-wrap items-baseline gap-2 rounded-[6px] border border-current/60 p-3">
@@ -410,6 +545,7 @@ export function Available({
           {text.sharesHeading}
         </h2>
         {layered && <p>{text.layeredNote}</p>}
+        {bequest && <BequestGroup bequest={bequest} labels={bequestNames} messages={interview} />}
         {table ? (
           <InheritanceTable
             text={text}
@@ -419,6 +555,7 @@ export function Available({
             relations={relations}
             segments={segments}
             proofs={proofs}
+            bequest={bequest ? { note: interview.bequest.beneficiaryNote, remainder: bequest.remainder.text, beneficiaries: new Set(bequest.beneficiaries) } : null}
           />
         ) : (
           <ul className="flex flex-col gap-3">
@@ -428,6 +565,7 @@ export function Available({
                 messages={messages}
                 entry={entry}
                 label={labels[entry.row.heirId] ?? entry.row.heirId}
+                bequestNote={bequest !== null && entry.row.bequest}
               />
             ))}
           </ul>
@@ -443,7 +581,14 @@ export function Available({
             {interview.previewRounding}: <bdi dir="auto">{rounding}</bdi>
           </p>
         )}
+        {bequest && <BequestRemainder bequest={bequest} />}
       </section>
+
+      {gate && onBasisChanged && preview.bequest_prompt && (
+        <ResultsBequestPrompt key={kase.id} messages={messages} locale={locale} kase={kase} preview={preview} onChanged={onBasisChanged} conflict={dismissConflict} />
+      )}
+
+      {bequest && <BequestSteps bequest={bequest} labels={bequestNames} messages={interview} />}
 
       {single && (
         <section aria-labelledby="results-steps" className="flex flex-col gap-3">
@@ -499,10 +644,12 @@ function HeirCard({
   messages,
   entry,
   label,
+  bequestNote = false,
 }: {
   messages: Messages;
   entry: ResultEntry;
   label: string;
+  bequestNote?: boolean;
 }) {
   const text = messages.results;
   const [open, setOpen] = useState(false);
@@ -517,6 +664,7 @@ function HeirCard({
         {" "}
         <small className="font-normal"><RelationshipText relationship={row.relationship} /></small>
       </strong>
+      {bequestNote && hasShare && <BeneficiaryNote messages={messages.interview} />}
       {hasShare ? (
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
           <dt>{text.share}</dt>

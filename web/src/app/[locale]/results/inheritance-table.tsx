@@ -96,6 +96,7 @@ export function InheritanceTable({
   relations,
   segments,
   proofs,
+  bequest = null,
 }: {
   text: Messages["results"];
   relationships: Record<string, string>;
@@ -108,6 +109,8 @@ export function InheritanceTable({
   segments: Record<string, PreviewRow["relationship"] | undefined>;
   /** The proof entry of each heir, by session id. */
   proofs: Record<string, ProofText | undefined>;
+  /** An Obligatory bequest: the beneficiaries' note and the server's sentence saying the table divides the remainder. */
+  bequest?: { note: string; remainder: string; beneficiaries: ReadonlySet<string> } | null;
 }) {
   const t = text.table;
   const [raw, dispatch] = useReducer(noteReducer, NO_NOTE);
@@ -198,7 +201,10 @@ export function InheritanceTable({
               <bdi>{label}</bdi>
             )}
           </th>
-          <td className={cellClass}>{segments[id] ? <RelationshipText relationship={segments[id]} /> : relationships[relations[id] ?? ""] ?? ""}</td>
+          <td className={cellClass}>
+            {segments[id] ? <RelationshipText relationship={segments[id]} /> : relationships[relations[id] ?? ""] ?? ""}
+            {bequest?.beneficiaries.has(id) && row.percent !== null && <small data-bequest-beneficiary className="block text-muted">{bequest.note}</small>}
+          </td>
           {!view.groups && row.prescribedSpan > 0 && (
             <td className={cellClass} rowSpan={row.prescribedSpan}>
               {row.prescribed.kind === "fraction" ? (
@@ -239,6 +245,7 @@ export function InheritanceTable({
   return (
     <div className="flex flex-col gap-2">
       <p className="text-sm">{t.noteHint}</p>
+      {bequest && <p data-bequest-table-note className="text-sm">{bequest.remainder}</p>}
       {/* The note floats under its row and takes no room of its own; the table keeps the full width. */}
       <div ref={frame} className="relative">
         <div

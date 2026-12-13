@@ -1,14 +1,14 @@
 """Pure family-action queries. Answers contain codes and stable identities only."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from types import MappingProxyType
 from typing import Mapping
 
 from .contracts import codes
 from .contracts.errors import ContractError
-from .contracts.family import Family
+from .contracts.family import Amount, Answer, Family
 from .core import calculate, final_shares
 from .rule_set import RuleSet
-from . import facts, kinship
+from . import bequest, facts, kinship
 from .placement import ANCHORS, ROOT
 
 
@@ -214,14 +214,97 @@ def required_facts(family, rule_set):
     return facts.missing_facts(family, rule_set)
 
 
-def share_changing_presets(family, rule_set, presets):
+def offset_questions(family, rule_set):
+    """Every gift and voluntary-bequest fact the rule set asks of the family. Empty without bequest offsets."""
     _rules(family, rule_set)
+    return bequest.offset_facts(family, rule_set)
+
+
+def required_offsets(family, rule_set):
+    """The asked offset facts with no entry. A stored 0 is an answer; an absent entry is unknown."""
+    asked = offset_questions(family, rule_set)
+    answered = ({('gift', item.branch) for item in family.gifts}
+                | {('bequest', item.branch) for item in family.bequests})
+    return tuple(fact for fact in asked if (fact.kind, fact.person) not in answered)
+
+
+def _baselines(rule_set):
+    if isinstance(rule_set, RuleSet):
+        return (rule_set,)
+    if isinstance(rule_set, tuple) and rule_set and all(isinstance(item, RuleSet) for item in rule_set):
+        return rule_set
+    _invalid()
+
+
+def _has_branch(family):
+    """Whether someone who died before or with the Deceased has a child."""
+    dead = {p.id for p in family.persons if p.status == 'died_before_or_with'}
+    return any(edge.kind == 'parent_of' and edge.from_ in dead for edge in family.edges)
+
+
+def _bare(family):
+    return replace(family, gifts=(), bequests=())
+
+
+def _offset_family(family, candidate):
+    """The family with only the offsets the candidate asks; an asked offset with no entry is taken as 0."""
+    bare = _bare(family)
+    gifts = {item.branch: item for item in family.gifts}
+    bequests = {item.branch: item for item in family.bequests}
+    kept = {'gift': [], 'bequest': []}
+    for fact in bequest.offset_facts(bare, candidate):
+        found = (gifts if fact.kind == 'gift' else bequests).get(fact.person)
+        kept[fact.kind].append(found if found is not None else Amount(fact.person, 0))
+    return replace(bare, gifts=tuple(kept['gift']), bequests=tuple(kept['bequest']), answers=_answered(bare, candidate))
+
+
+def _answered(family, candidate):
+    """The stored answers, plus the non-refusing answer for each asked fact with no valid one. An answered
+    refusing value is kept, so it still refuses."""
+    answers = list(family.answers)
+    for fact in facts.asked_facts(family, candidate):
+        if not facts.answered(family, fact):
+            answers.append(Answer(fact.question, fact.person, 'sunni' if fact.question == 'sect' else False))
+    return tuple(answers)
+
+
+def _qualifies(family, candidate, baselines):
+    try:
+        result = calculate(_offset_family(family, candidate), candidate)
+    except (ContractError, bequest.UnsafeBequestFraction):
+        return False
+    if result.status != 'calculated' or result.refusal is not None:
+        return False
+    if not any(a.kind == 'bequest' and a.share > 0 for a in result.allocations):
+        return False
+    final = final_shares(result)
+    return all(final != shares for shares in baselines)
+
+
+def share_changing_presets(family, rule_set, presets, require_bequest=False):
+    """The candidate RuleSets that change per-person shares from the baseline.
+
+    With `require_bequest`, `rule_set` may be a tuple of baselines, and a candidate is kept only when its own
+    completed result awards a positive Obligatory bequest and differs from every baseline. The baselines
+    are calculated without offsets; a candidate gets the offsets it asks, an unanswered one taken as 0, and
+    an unanswered Country fact is taken as its non-refusing answer."""
+    if require_bequest:
+        _family(family)
+        baselines = _baselines(rule_set)
+    else:
+        _rules(family, rule_set)
     try:
         candidates = tuple(presets)
     except TypeError:
         _invalid()
     if any(not isinstance(preset, RuleSet) for preset in candidates):
         _invalid()
+    if require_bequest:
+        if not _has_branch(family) or not any(c.bequest is not None for c in candidates):
+            return ()
+        bare = _bare(family)
+        shares = tuple(final_shares(calculate(bare, base)) for base in baselines)
+        return tuple(c for c in candidates if c.bequest is not None and _qualifies(family, c, shares))
     result = calculate(family, rule_set)
     signature = (final_shares(result), result.refusal)
     changed = []

@@ -9,7 +9,7 @@ import i18n
 import presentation as p
 from engine import calculate, contracts as c, parse_preset
 from engine.contracts import codes
-from engine.rule_set import RULE_SCHEMA
+from engine.rule_set import ALL_RULE_SCHEMA, RULE_SCHEMA
 from engine.tests.test_core import answer_all
 from presentation.citations import used_keys
 from presentation.money import PresentationError
@@ -188,14 +188,14 @@ class CountrySourcesTests(unittest.TestCase):
         result = calculate(family(['wife', 'son_of_daughter']), preset[0])
         self.assertEqual(result.status, 'refused')
 
-    def test_the_citation_vocabulary_is_the_rule_schema(self):
-        self.assertEqual(codes.CITATION_KEYS, tuple(RULE_SCHEMA))
+    def test_the_citation_vocabulary_is_every_rule_key(self):
+        self.assertEqual(codes.CITATION_KEYS, tuple(ALL_RULE_SCHEMA))
 
 
 class UsedKeysTests(unittest.TestCase):
     class A:
-        def __init__(self, school_rule=None, rule='fixed', blocked_by=None):
-            self.school_rule, self.rule, self.blocked_by = school_rule, rule, blocked_by
+        def __init__(self, school_rule=None, rule='fixed', blocked_by=None, condition=None):
+            self.school_rule, self.rule, self.blocked_by, self.condition = school_rule, rule, blocked_by, condition
 
     def test_the_mapping(self):
         a = self.A
@@ -209,6 +209,11 @@ class UsedKeysTests(unittest.TestCase):
             (a('radd'), 'daughter', ['radd_position']), (a('radd_later_scholars'), 'husband', ['radd_position']),
             (a(rule='akdariyya'), 'x', ['akdariyya']), (a(rule='distant_kin'), 'x', ['distant_kin']),
             (a(blocked_by='nearer_distant_kin', rule='blocked'), 'x', ['distant_kin']),
+            (a(rule='distant_kin_ranked'), 'x', ['distant_kin']),
+            (a(rule='grandfather_by_siblings_present'), 'x', ['grandfather_with_siblings']),
+            (a(rule='grandfather_malikiyya'), 'x', ['malikiyya_disputed']),
+            (a(blocked_by='not_an_heir', rule='blocked'), 'x', ['distant_kin']),
+            (a(rule='residuary', condition='with_grandfather'), 'x', ['grandfather_with_siblings']),
             (a('mushtaraka', 'akdariyya'), 'x', ['mushtaraka', 'akdariyya']),
             (a(), 'x', []),
         ]

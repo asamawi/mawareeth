@@ -123,3 +123,65 @@ test("a died-before person's number is optional, a whole number from 1, refused 
   delete died(plain).number;
   assert.equal(parseFamily(plain).persons.find((p) => p.status === "died_before_or_with")?.number, undefined);
 });
+
+test("a living spouse of someone who died before or with the root may carry no relationship", () => {
+  const document = (kind: string, status = "alive") => ({
+    version: 1, root: "root",
+    persons: [
+      { id: "S", gender: "male", name: null, relationship: "son", status: "died_before_or_with", death_order: null },
+      { id: "W", gender: "female", name: null, relationship: null, status, death_order: null },
+    ],
+    edges: [{ kind, from: "W", to: "S" }],
+    estates: [{ order: 1, deceased: "root", heirs: [] }], answers: [], gifts: [], bequests: [],
+    estate: { amount_minor: null, currency: null },
+  });
+  assert.equal(parseFamily(document("spouse_of")).persons[1].relationship, null);
+  assert.deepEqual(dumpFamily(parseFamily(document("spouse_of"))), document("spouse_of"));
+  for (const bad of [document("parent_of"), document("spouse_of", "died_before_or_with")]) {
+    assert.throws(() => parseFamily(bad), (e: unknown) => e instanceof ContractError && e.code === "invalid_contract");
+  }
+});
+
+test("the Egypt codes parse in a result allocation and in presented evidence", () => {
+  const blocked = readJson("fixtures/result/blocked.json");
+  const pairs: [string, string | null, string | null][] = [
+    ["grandfather_by_siblings_present", "with_siblings", "muqasama"],
+    ["grandfather_by_siblings_present", "with_siblings", "residue_after_shares"],
+    ["grandfather_by_siblings_present", "with_siblings", "sixth_of_estate"],
+    ["distant_kin_ranked", "distant_class_1", null],
+    ["distant_kin_ranked", "distant_class_2", null],
+    ["distant_kin_ranked", "distant_class_4", null],
+  ];
+  const presented = readJson("fixtures/presented_result/country-bequest-eg-ar.json");
+  for (const [rule, condition, option] of pairs) {
+    const copy = structuredClone(blocked);
+    Object.assign(copy.allocations[0], { kind: "residue", stage: null, rule, condition, option, blocked_by: null });
+    const parsed = parseResult(copy).allocations[0];
+    assert.deepEqual([parsed.rule, parsed.condition, parsed.option], [rule, condition, option]);
+    const shown = structuredClone(presented);
+    const heir = shown.evidence[0].heirs[0];
+    const label = (code: string | null) => (code === null ? null : { code, text: code });
+    Object.assign(heir, { rule: label(rule), condition: label(condition), option: label(option), blocked_by: null });
+    assert.equal(parsePresentedResult(shown).evidence[0].heirs[0].rule.code, rule);
+  }
+});
+
+test("the Morocco codes parse in a result allocation, in blocked rows and in presented evidence", () => {
+  const blocked = readJson("fixtures/result/blocked.json");
+  const presented = readJson("fixtures/presented_result/country-bequest-ma-fr.json");
+  const rows: [string, string | null, string | null, string | null, string, number][] = [
+    ["grandfather_malikiyya", "with_siblings", "residue_after_shares", null, "residue", 0],
+    ["blocked", null, null, "not_an_heir", "blocked", 2],
+  ];
+  for (const [rule, condition, option, blockedBy, kind, index] of rows) {
+    const copy = structuredClone(blocked);
+    Object.assign(copy.allocations[index], { kind, stage: null, rule, condition, option, blocked_by: blockedBy });
+    const parsed = parseResult(copy).allocations[index];
+    assert.deepEqual([parsed.rule, parsed.condition, parsed.option, parsed.blocked_by], [rule, condition, option, blockedBy]);
+    const shown = structuredClone(presented);
+    const heir = shown.evidence[0].heirs[0];
+    const label = (code: string | null) => (code === null ? null : { code, text: code });
+    Object.assign(heir, { rule: label(rule), condition: label(condition), option: label(option), blocked_by: label(blockedBy) });
+    assert.equal(parsePresentedResult(shown).evidence[0].heirs[0].rule.code, rule);
+  }
+});

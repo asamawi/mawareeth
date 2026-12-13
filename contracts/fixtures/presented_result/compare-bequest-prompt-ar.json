@@ -1,0 +1,492 @@
+{
+  "version": 7,
+  "locale": "ar",
+  "direction": "rtl",
+  "basis": {
+    "kind": "compare"
+  },
+  "state": "answer",
+  "comparison_outcome": "agreement",
+  "school_line": {
+    "code": "same_in_all_schools",
+    "text": "النتيجة نفسها في المذاهب السنية الأربعة"
+  },
+  "rows": [
+    {
+      "person": "W",
+      "name": null,
+      "relationship": {
+        "translated": {
+          "text": "زوجة",
+          "lang": "ar",
+          "dir": "rtl"
+        },
+        "original": {
+          "text": "زوجة",
+          "lang": "ar",
+          "dir": "rtl"
+        }
+      },
+      "kind": "fixed",
+      "blocked": false,
+      "share": {
+        "fraction": {
+          "numerator": 1,
+          "denominator": 8
+        },
+        "text": "1/8",
+        "dir": "ltr"
+      },
+      "percent": {
+        "text": "12.5%",
+        "dir": "ltr"
+      },
+      "kirat": {
+        "text": "3.00",
+        "dir": "ltr"
+      },
+      "amount": null
+    },
+    {
+      "person": "S",
+      "name": null,
+      "relationship": {
+        "translated": {
+          "text": "ابن",
+          "lang": "ar",
+          "dir": "rtl"
+        },
+        "original": {
+          "text": "ابن",
+          "lang": "ar",
+          "dir": "rtl"
+        }
+      },
+      "kind": "residue",
+      "blocked": false,
+      "share": {
+        "fraction": {
+          "numerator": 7,
+          "denominator": 12
+        },
+        "text": "7/12",
+        "dir": "ltr"
+      },
+      "percent": {
+        "text": "58.3%",
+        "dir": "ltr"
+      },
+      "kirat": {
+        "text": "14.00",
+        "dir": "ltr"
+      },
+      "amount": null
+    },
+    {
+      "person": "D",
+      "name": null,
+      "relationship": {
+        "translated": {
+          "text": "بنت",
+          "lang": "ar",
+          "dir": "rtl"
+        },
+        "original": {
+          "text": "بنت",
+          "lang": "ar",
+          "dir": "rtl"
+        }
+      },
+      "kind": "residue",
+      "blocked": false,
+      "share": {
+        "fraction": {
+          "numerator": 7,
+          "denominator": 24
+        },
+        "text": "7/24",
+        "dir": "ltr"
+      },
+      "percent": {
+        "text": "29.2%",
+        "dir": "ltr"
+      },
+      "kirat": {
+        "text": "7.00",
+        "dir": "ltr"
+      },
+      "amount": null
+    },
+    {
+      "person": "G",
+      "name": null,
+      "relationship": {
+        "translated": {
+          "text": "ابن الابن",
+          "lang": "ar",
+          "dir": "rtl"
+        },
+        "original": {
+          "text": "ابن الابن",
+          "lang": "ar",
+          "dir": "rtl"
+        }
+      },
+      "kind": "blocked",
+      "blocked": true,
+      "share": {
+        "fraction": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "text": "0/1",
+        "dir": "ltr"
+      },
+      "percent": {
+        "text": "0.0%",
+        "dir": "ltr"
+      },
+      "kirat": {
+        "text": "0.00",
+        "dir": "ltr"
+      },
+      "amount": null
+    },
+    {
+      "person": "H",
+      "name": null,
+      "relationship": {
+        "translated": {
+          "text": "بنت الابن",
+          "lang": "ar",
+          "dir": "rtl"
+        },
+        "original": {
+          "text": "بنت الابن",
+          "lang": "ar",
+          "dir": "rtl"
+        }
+      },
+      "kind": "blocked",
+      "blocked": true,
+      "share": {
+        "fraction": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "text": "0/1",
+        "dir": "ltr"
+      },
+      "percent": {
+        "text": "0.0%",
+        "dir": "ltr"
+      },
+      "kirat": {
+        "text": "0.00",
+        "dir": "ltr"
+      },
+      "amount": null
+    }
+  ],
+  "rounding": null,
+  "unallocated": null,
+  "comparison": null,
+  "evidence": [
+    {
+      "order": 1,
+      "deceased": null,
+      "inherited": null,
+      "heirs": [
+        {
+          "person": "W",
+          "stage": {
+            "step": "correction",
+            "base": 24
+          },
+          "rule": {
+            "code": "fixed",
+            "text": "فرض مقدّر"
+          },
+          "condition": {
+            "code": "descendant",
+            "text": "لوجود فرع وارث"
+          },
+          "blocked_by": null,
+          "school_rule": null,
+          "option": null,
+          "verses": [
+            {
+              "code": "quran_4_12",
+              "text": "القرآن الكريم، سورة النساء، الآية 12"
+            }
+          ],
+          "group": null,
+          "sources": null
+        },
+        {
+          "person": "S",
+          "stage": {
+            "step": "correction",
+            "base": 24
+          },
+          "rule": {
+            "code": "residuary",
+            "text": "عاصب يأخذ ما بقي"
+          },
+          "condition": null,
+          "blocked_by": null,
+          "school_rule": null,
+          "option": null,
+          "verses": [
+            {
+              "code": "quran_4_11",
+              "text": "القرآن الكريم، سورة النساء، الآية 11"
+            }
+          ],
+          "group": null,
+          "sources": null
+        },
+        {
+          "person": "D",
+          "stage": {
+            "step": "correction",
+            "base": 24
+          },
+          "rule": {
+            "code": "residuary",
+            "text": "عاصب يأخذ ما بقي"
+          },
+          "condition": {
+            "code": "with_son",
+            "text": "مع الابن"
+          },
+          "blocked_by": null,
+          "school_rule": null,
+          "option": null,
+          "verses": [
+            {
+              "code": "quran_4_11",
+              "text": "القرآن الكريم، سورة النساء، الآية 11"
+            }
+          ],
+          "group": null,
+          "sources": null
+        },
+        {
+          "person": "G",
+          "stage": null,
+          "rule": {
+            "code": "blocked",
+            "text": "محجوب من الميراث"
+          },
+          "condition": null,
+          "blocked_by": {
+            "code": "son",
+            "text": "محجوب بالابن"
+          },
+          "school_rule": null,
+          "option": null,
+          "verses": [],
+          "group": null,
+          "sources": null
+        },
+        {
+          "person": "H",
+          "stage": null,
+          "rule": {
+            "code": "blocked",
+            "text": "محجوب من الميراث"
+          },
+          "condition": null,
+          "blocked_by": {
+            "code": "son",
+            "text": "محجوب بالابن"
+          },
+          "school_rule": null,
+          "option": null,
+          "verses": [],
+          "group": null,
+          "sources": null
+        }
+      ],
+      "school_rules": [],
+      "steps": [
+        {
+          "step": "base",
+          "text": "أصل المسألة المشترك للفروض",
+          "params": {
+            "base": {
+              "type": "int",
+              "value": 8
+            }
+          }
+        },
+        {
+          "step": "correction",
+          "text": "التصحيح: يُضرب الأصل ليأخذ كل وارث أجزاء صحيحة",
+          "params": {
+            "base": {
+              "type": "int",
+              "value": 24
+            }
+          }
+        }
+      ],
+      "unallocated": {
+        "fraction": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "text": "0/1",
+        "dir": "ltr"
+      }
+    }
+  ],
+  "refusals": [],
+  "notices": [
+    {
+      "code": "disclaimer",
+      "text": "مواريث أداة مساعدة على الحساب وليست فتوى ولا استشارة قانونية."
+    },
+    {
+      "code": "obligatory_bequest_prompt",
+      "text": "في قوانين بعض الدول يحصل هؤلاء الأحفاد على وصية واجبة: حصة إضافية تُخصَّص للأحفاد الذين توفي والدهم قبل المتوفى أو معه. هل تريد رؤية النتيجة وفق قانون دولة؟"
+    }
+  ],
+  "table": {
+    "columns": [
+      {
+        "code": "base",
+        "label": "السهام",
+        "total": {
+          "value": 8,
+          "text": "8",
+          "dir": "ltr"
+        }
+      },
+      {
+        "code": "correction",
+        "label": "التصحيح",
+        "total": {
+          "value": 24,
+          "text": "24",
+          "dir": "ltr"
+        }
+      }
+    ],
+    "rows": [
+      {
+        "heir": "W",
+        "blocked": false,
+        "group_span": 1,
+        "prescribed": {
+          "value": {
+            "numerator": 1,
+            "denominator": 8
+          },
+          "text": "1/8",
+          "dir": "ltr"
+        },
+        "cells": [
+          {
+            "value": {
+              "value": 1,
+              "text": "1",
+              "dir": "ltr"
+            },
+            "span": 1
+          },
+          {
+            "value": {
+              "value": 3,
+              "text": "3",
+              "dir": "ltr"
+            },
+            "span": 1
+          }
+        ]
+      },
+      {
+        "heir": "S",
+        "blocked": false,
+        "group_span": 2,
+        "prescribed": null,
+        "cells": [
+          {
+            "value": {
+              "value": 7,
+              "text": "7",
+              "dir": "ltr"
+            },
+            "span": 2
+          },
+          {
+            "value": {
+              "value": 14,
+              "text": "14",
+              "dir": "ltr"
+            },
+            "span": 1
+          }
+        ]
+      },
+      {
+        "heir": "D",
+        "blocked": false,
+        "group_span": 0,
+        "prescribed": null,
+        "cells": [
+          {
+            "value": {
+              "value": 7,
+              "text": "7",
+              "dir": "ltr"
+            },
+            "span": 0
+          },
+          {
+            "value": {
+              "value": 7,
+              "text": "7",
+              "dir": "ltr"
+            },
+            "span": 1
+          }
+        ]
+      },
+      {
+        "heir": "G",
+        "blocked": true,
+        "group_span": 1,
+        "prescribed": null,
+        "cells": [
+          {
+            "value": null,
+            "span": 1
+          },
+          {
+            "value": null,
+            "span": 1
+          }
+        ]
+      },
+      {
+        "heir": "H",
+        "blocked": true,
+        "group_span": 1,
+        "prescribed": null,
+        "cells": [
+          {
+            "value": null,
+            "span": 1
+          },
+          {
+            "value": null,
+            "span": 1
+          }
+        ]
+      }
+    ]
+  },
+  "bequest": null
+}

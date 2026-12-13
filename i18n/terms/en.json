@@ -78,6 +78,26 @@
       "review": "pending",
       "text": "Lebanese Law on the Organisation of Sunni and Ja'fari Sharia Courts (1962, as amended by Law 177/2011)"
     },
+    "statute.eg_inheritance_77_1943": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Egyptian Inheritance Law 77/1943"
+    },
+    "statute.eg_wills_71_1946": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Egyptian Wills Law 71/1946"
+    },
+    "statute.eg_law_1_2000": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Egyptian Law 1/2000 (personal status procedure)"
+    },
+    "statute.ma_family_code_70_03": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Moroccan Family Code (Law 70-03, 2004)"
+    },
     "proof.blocked_by.brother": {
       "placeholders": {},
       "review": "pending",
@@ -172,6 +192,11 @@
       "placeholders": {},
       "review": "pending",
       "text": "Blocked by a nearer distant relative of the same class"
+    },
+    "proof.blocked_by.not_an_heir": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Not an heir under this law: distant relatives do not inherit"
     },
     "proof.condition.descendant": {
       "placeholders": {},
@@ -303,6 +328,21 @@
       "review": "pending",
       "text": "In the place of the mother"
     },
+    "proof.condition.distant_class_1": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "First class: the children of a daughter"
+    },
+    "proof.condition.distant_class_2": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Second class: the maternal grandfather"
+    },
+    "proof.condition.distant_class_4": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Fourth class: the paternal aunts and the maternal uncles and aunts. The father's side takes two thirds and the mother's side one third (a lone side takes all), and males take double within a side"
+    },
     "proof.group.shared": {
       "placeholders": {
         "count": "int",
@@ -326,6 +366,11 @@
       "placeholders": {},
       "review": "pending",
       "text": "A third of what is left after the fixed shares"
+    },
+    "proof.option.residue_after_shares": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "What is left after the fixed shares, the sisters’ shares included"
     },
     "proof.rule.akdariyya": {
       "placeholders": {},
@@ -366,6 +411,26 @@
       "placeholders": {},
       "review": "pending",
       "text": "Distant relative, who takes the place of the heir through whom they are related"
+    },
+    "proof.rule.obligatory_bequest": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Obligatory bequest for the descendants of a child who died before the deceased"
+    },
+    "proof.rule.grandfather_by_siblings_present": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "The grandfather shares with the residuary siblings as one more brother, or takes what is left after the sisters' fixed shares. If that gives him nothing or less than a sixth, he takes a sixth as a fixed share, reduced with the others when the shares exceed the estate"
+    },
+    "proof.rule.grandfather_malikiyya": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "The husband and the mother or grandmother take their shares and the grandfather takes the residue. He blocks every brother and sister"
+    },
+    "proof.rule.distant_kin_ranked": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Distant relative of the nearest class present, who inherits only when no ordinary heir does"
     },
     "proof.school_rule.father_blocks_his_mother": {
       "placeholders": {},
@@ -431,6 +496,11 @@
       "placeholders": {},
       "review": "pending",
       "text": "The part of the estate that no heir takes"
+    },
+    "proof.step.obligatory_bequest": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "The obligatory bequest is set aside before the rest of the estate is divided"
     },
     "proof.verse.quran_4_11": {
       "placeholders": {},
@@ -732,6 +802,11 @@
       "review": "pending",
       "text": "Beta: this country preset has not yet been reviewed by a qualified scholar."
     },
+    "notice.obligatory_bequest_prompt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Some countries' laws give these grandchildren an Obligatory bequest: an extra share set aside for grandchildren whose parent died before or with the deceased. See the result under a country's law?"
+    },
     "notice.supplied_facts": {
       "text": "The family and the estate amount were entered by the user and have not been verified by Mawareeth.",
       "review": "pending",
@@ -781,6 +856,142 @@
       "text": "Correction",
       "review": "pending",
       "placeholders": {}
+    },
+    "bequest.label": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Obligatory bequest"
+    },
+    "bequest.method.two_pass": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Two-pass method: the bequest is set aside first, then the rest of the estate is divided"
+    },
+    "bequest.method.two_phase": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Two-phase method: the succession of the parent who died first is worked out to size the bequest"
+    },
+    "bequest.step.eligibility": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "These descendants of a child who died before or at the same time as the deceased qualify for the obligatory bequest."
+    },
+    "bequest.step.excluded_heirs": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "These descendants already inherit, so they receive no bequest."
+    },
+    "bequest.step.hypothetical_share": {
+      "placeholders": {
+        "fraction": "code"
+      },
+      "review": "pending",
+      "text": "Had the parent been alive, they would have inherited {fraction} of the estate."
+    },
+    "bequest.step.hypothetical_share_factor": {
+      "placeholders": {
+        "fraction": "code",
+        "factor": "code"
+      },
+      "review": "pending",
+      "text": "Had the parent been alive, they would have inherited {fraction} of the estate. The two-phase method multiplies this by {factor}."
+    },
+    "bequest.step.cap_within": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code",
+        "after": "code"
+      },
+      "review": "pending",
+      "text": "The bequests total {before} of the estate, within the cap of {cap}. After the cap they total {after}."
+    },
+    "bequest.step.cap_reduced": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code",
+        "after": "code"
+      },
+      "review": "pending",
+      "text": "The bequests would total {before} of the estate, above the cap of {cap}. They are reduced to {after}."
+    },
+    "bequest.step.offset_root": {
+      "placeholders": {
+        "offset": "code"
+      },
+      "review": "pending",
+      "text": "A lifetime gift to the parent reduces this branch's bequest by {offset} of the estate."
+    },
+    "bequest.step.offset_person": {
+      "placeholders": {
+        "credit": "code",
+        "top_up": "code"
+      },
+      "review": "pending",
+      "text": "A gift or voluntary bequest already received is credited: {credit} of the estate. The bequest is topped up by {top_up} of the estate."
+    },
+    "bequest.step.offset_none": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "No gifts or voluntary bequests are recorded, so nothing is credited."
+    },
+    "bequest.step.offsets_rounded": {
+      "placeholders": {
+        "unit": "code"
+      },
+      "review": "pending",
+      "text": "The exact gifts and bequests gave numbers too large to calculate, so each person's gifts and each person's voluntary bequests were rounded to the nearest {unit} of the estate."
+    },
+    "bequest.step.split_male_double": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "The branch's amount of {amount} of the estate, after the cap and any gift to the parent, is divided so that each male receives twice a female's share."
+    },
+    "bequest.step.split_equal": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "The branch's amount of {amount} of the estate, after the cap and any gift to the parent, is divided equally."
+    },
+    "bequest.remainder": {
+      "placeholders": {
+        "fraction": "code"
+      },
+      "review": "pending",
+      "text": "The heirs share the remaining {fraction} of the estate. Each person's fraction shown is of the whole estate."
+    },
+    "bequest.beneficiary_note": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Receives a bequest, not an inheritance"
+    },
+    "bequest.beneficiaries": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Beneficiaries"
+    },
+    "bequest.steps_heading": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "How the obligatory bequest is calculated"
+    },
+    "bequest.steps_toggle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Steps of the obligatory bequest"
+    },
+    "bequest.source": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Source"
+    },
+    "bequest.step.eligibility_none": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "No descendant qualifies for an obligatory bequest."
     }
   }
 }

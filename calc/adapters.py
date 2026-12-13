@@ -16,10 +16,31 @@ def basis_from_madhab(madhab):
                          {'kind': 'school', 'school': madhab}, basis_presets())
 
 
-def family_from_session(case, names=True):
+def _minor(text):
+    """A stored offset amount (canonical decimal string, at most 2 decimals) as SAR minor units. 0 is allowed."""
+    whole, _dot, decimals = text.partition('.')
+    return int(whole + decimals.ljust(2, '0'))
+
+
+def _offset_amounts(case, offsets):
+    """The Family's gifts and bequests from the stored offsets: all of them with `offsets=True`, else only those
+    whose (kind, person) is in `offsets`. None or empty gives none: a School never receives an offset."""
+    if not offsets or not case.get('offsets'):
+        return [], []
+    found = {'gift': [], 'bequest': []}
+    for item in case['offsets']:
+        if offsets is True or (item['kind'], item['person']) in offsets:
+            found[item['kind']].append({'branch': item['person'], 'amount_minor': _minor(item['amount'])})
+    return found['gift'], found['bequest']
+
+
+def family_from_session(case, names=True, offsets=None):
     """Preserve session identities, including aliases across successive estates.
 
-    `names=False` leaves every person unnamed: the preview computes from relationships and genders only."""
+    `names=False` leaves every person unnamed: the preview computes from relationships and genders only.
+    `offsets` opts in to the stored gifts and voluntary bequests: True for all of them (the lossless snapshot),
+    or a set of (kind, person) to include (what a Country version asks). Left out, the Family has none."""
+    gifts, bequests = _offset_amounts(case, offsets)
     people, aliases, estates = {}, {}, []
 
     def identity(key):
@@ -52,7 +73,7 @@ def family_from_session(case, names=True):
                          'edges': [dict(edge) for edge in case.get('edges') or ()], 'estates': estates,
                          'answers': [{'question': a['question'], 'person': a['person'], 'value': a['value']}
                                      for a in case.get('answers') or ()],
-                         'gifts': [], 'bequests': [],
+                         'gifts': gifts, 'bequests': bequests,
                          'estate': {'amount_minor': None if estate is None else minor_units(str(estate), 'SAR'),
                                     'currency': None if currency is None else {'code': 'SAR', 'explicit': True}}}), currency
 
