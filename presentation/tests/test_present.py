@@ -3,7 +3,7 @@ import ast
 import json
 import math
 import unittest
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
 from fractions import Fraction as F
 from pathlib import Path
@@ -435,8 +435,11 @@ class NumberTests(unittest.TestCase):
         walk(c.dump_presented_result(r))
 
     def test_format_datetime(self):
-        stamp = datetime(2026, 11, 17, 9, 5)
-        self.assertEqual([p.format_datetime(stamp, l) for l in LOCALES], ['2026-11-17 09:05'] * 3)
+        stamp = datetime(2026, 11, 17, 9, 5, tzinfo=timezone.utc)
+        self.assertEqual(p.format_datetime(stamp, 'en'), 'Nov 17, 2026, 9:05\u202fAM UTC')
+        self.assertEqual(p.format_datetime(stamp, 'fr'), '17 nov. 2026, 09:05 TU')
+        with self.assertRaises(ValueError):
+            p.format_datetime(datetime(2026, 11, 17, 9, 5), 'en')
 
 
 class NoticeTests(unittest.TestCase):

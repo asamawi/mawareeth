@@ -12,7 +12,6 @@ import {
   deceasedValues,
   fill,
   firstInvalid,
-  formatEstate,
   formFor,
   formStore,
   heirLabel,
@@ -142,18 +141,6 @@ test("the first invalid field follows screen order", () => {
   assert.equal(firstInvalid("deceased", { estate: "invalid", gender: "required" }), "gender");
   assert.equal(firstInvalid("heir", { name: "too_long", relationship: "required" }), "relationship");
   assert.equal(firstInvalid("heir", { heirs: "limit" }), null);
-});
-
-test("estate formatting is an amount for the language: no currency, percentage or kirat", () => {
-  assert.equal(formatEstate("1250000", "en"), "1,250,000");
-  assert.equal(formatEstate("1250000.5", "en"), "1,250,000.50");
-  assert.equal(formatEstate("999999999999999.99", "en"), "999,999,999,999,999.99");
-  for (const locale of locales) {
-    const text = formatEstate("1234.5", locale);
-    assert.ok(text.length > 0);
-    assert.ok(!/[%€$]|kirat|قيراط/.test(text), locale);
-  }
-  assert.notEqual(formatEstate("1234.5", "en"), formatEstate("1234.5", "fr"));
 });
 
 test("an unnamed heir is labelled by relationship", () => {
@@ -352,15 +339,6 @@ test("unnamed heirs of the same relationship are numbered only when needed, in e
     assert.equal(labels.d, text.relationships.wife);
   }
   assert.equal(heirLabels(heirs, messages.en.interview.relationships, "{heir} {n}").a, "Son 1");
-});
-
-test("estate formatting is exact and uses the language's own decimal separator", () => {
-  assert.equal(formatEstate("999999999999999.99", "en"), "999,999,999,999,999.99");
-  assert.equal(formatEstate("12.5", "en"), "12.50");
-  assert.equal(formatEstate("0.05", "en"), "0.05");
-  assert.equal(formatEstate("7", "en"), "7");
-  assert.ok(formatEstate("1250.5", "fr").includes(","), "French uses a comma");
-  assert.equal(formatEstate("1250.5", "en"), "1,250.50");
 });
 
 test("the form store keeps the record in memory when storage is blocked", () => {

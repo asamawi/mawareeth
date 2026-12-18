@@ -304,6 +304,72 @@ class ReportContentTests(SimpleTestCase):
                     self.assertIn(escape(row['relationship']['translated']['text']), html)
                 self.assertIn('dir="auto"', html)
 
+    def test_screen_and_pdf_cells_are_identical_under_en_and_the_arabic_indic_fixture(self):
+        import datetime
+        from api import preview as preview_module
+        from presentation import format_datetime
+        from presentation.tests.test_locale_formatting import ARAB, ARABIC_INDIC, ASCII, Patched, digits_of
+        by = {f['title']: f for f in AVAILABLE}
+        rounded = by['Two wives and a son, rounded half up']
+        wife = by['Wife alone leaves an unallocated remainder']
+        wife_case = copy.deepcopy(wife['case'])
+        wife_case['deceased']['estate'] = '0.06'
+        stamp = datetime.datetime(2026, 11, 17, 9, 5, tzinfo=datetime.timezone.utc)
+        for lang, changes in (('en', {}), ('ar', ARAB)):
+            for title, case, base, with_unallocated in (('rounded', rounded['case'], rounded['response'], False),
+                                                        ('unallocated', wife_case, wife['response'], True)):
+                with self.subTest(lang=lang, title=title), Patched(**changes), translation.override(lang):
+                    presented = preview_module.preview(case)['presented']
+                    body = {**copy.deepcopy(base), 'presented': presented}
+                    self.assertIsNotNone(presented['rounding'])
+                    self.assertEqual(presented['unallocated'] is not None, with_unallocated)
+                    with mock.patch('reports.report.timezone.now', return_value=stamp):
+                        context = build_context(case, body)
+                        html = render_html(case, body)
+                    self.assertEqual(context['generated'], format_datetime(stamp, lang))
+                    table = RenderedReport(html).tables[0]
+                    rows = presented['rows']
+                    texts = []
+                    for cells, row in zip(table[1:1 + len(rows)], rows, strict=True):
+                        if row['blocked']:
+                            continue
+                        expected = [row['share']['text'], row['percent']['text'], row['kirat']['text'], row['amount']['text']]
+                        self.assertEqual([c[1].strip() for c in cells[2:]], expected)
+                        texts += expected
+                    tail = table[1 + len(rows):]
+                    if with_unallocated:
+                        un = presented['unallocated']
+                        self.assertEqual([tail[0][1][1].strip(), tail[0][-1][1].strip()], [un['text'], un['amount']['text']])
+                        texts += [un['text'], un['amount']['text']]
+                        tail = tail[1:]
+                    self.assertEqual(tail[0][-1][1].strip(), presented['rounding']['text'])
+                    texts += [presented['rounding']['text'], context['generated']]
+                    for text in texts:
+                        self.assertTrue(digits_of(text), text)
+                        if changes:
+                            self.assertFalse(digits_of(text) & ASCII, text)
+                            self.assertTrue(digits_of(text) <= ARABIC_INDIC, text)
+
+    def test_the_urdu_fixture_page_is_rtl_with_extended_digits(self):
+        from presentation.tests.test_locale_formatting import EXTENDED, URDU, Patched, digits_of
+        fixture = next(f for f in AVAILABLE if f['response']['basis']['estate'] and not f['case'].get('deaths'))
+        with Patched(**URDU), translation.override('ur'):
+            body = served(fixture, 'ur')
+            stamp = timezone.now()
+            with mock.patch('reports.report.timezone.now', return_value=stamp):
+                context = build_context(fixture['case'], body)
+                html = render_html(fixture['case'], body)
+        self.assertIn('lang="ur"', html)
+        self.assertIn('dir="rtl"', html)
+        for text in (context['generated'], context['estate']):
+            self.assertTrue(digits_of(text))
+            self.assertTrue(digits_of(text) <= EXTENDED)
+
+    def test_the_css_no_longer_forces_auto_names_to_ltr(self):
+        html = render_html(AVAILABLE[0]['case'], served(AVAILABLE[0]))
+        self.assertIn('bdi[dir="ltr"] { direction: ltr; }', html)
+        self.assertNotIn('bdi { direction: ltr; }', html)
+
     def test_the_proof_states_a_shared_group_for_two_wives_and_not_for_one(self):
         by = {f['title']: f for f in AVAILABLE}
         two, one = by['Two wives and a son, rounded half up'], by['Hanbali wife and son with an estate']
@@ -430,6 +496,31 @@ class ReportContentTests(SimpleTestCase):
             letters = ''.join(page.split())
             self.assertTrue('DRAFT' in letters or 'TFARD' in letters, page)
 
+
+    def test_real_pdf_text_keeps_arabic_indic_fraction_order_and_amounts(self):
+        try:
+            import weasyprint  # noqa: F401
+        except (OSError, ImportError) as error:
+            self.skipTest(type(error).__name__ + ': WeasyPrint native libraries unavailable')
+        if not shutil.which('pdftotext'):
+            self.skipTest('pdftotext unavailable for PDF text extraction')
+        from presentation.tests.test_locale_formatting import ARAB, Patched
+        f = next(f for f in AVAILABLE if f['response']['basis']['estate'] and not f['case'].get('deaths'))
+        with Patched(**ARAB), translation.override('ar'):
+            body = served(f, 'ar')
+            pdf = render_pdf(f['case'], body)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'draft.pdf'
+            path.write_bytes(pdf)
+            text = subprocess.run(['pdftotext', str(path), '-'], capture_output=True, check=True).stdout.decode()
+        marks = '\u200e\u200f\u202a\u202b\u202c\u2066\u2067\u2068\u2069'
+        flat = ''.join(char for char in text if char not in '\u200e\u200f\u202a\u202b\u202c\u2066\u2067\u2068\u2069')
+        for row in body['presented']['rows']:
+            if row['blocked']:
+                continue
+            for shown in (row['share']['text'], row['amount']['text']):
+                expected = ''.join(char for char in shown if char not in marks).strip()
+                self.assertIn(expected, flat)
 
 class CountryReportTests(SimpleTestCase):
     """Story 14.5: a pinned Country PDF names the law, its Beta status and each heir's sources."""

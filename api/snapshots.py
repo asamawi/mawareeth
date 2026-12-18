@@ -54,6 +54,7 @@ def default_name(created_at, language=None):
     from django.utils import timezone, translation
     from django.utils.translation import gettext
     from i18n import locale_config
+    from presentation.formatting import formatter
     code = language or settings.LANGUAGE_CODE
     try:
         config = locale_config(code)
@@ -63,6 +64,7 @@ def default_name(created_at, language=None):
     with translation.override(code):
         date = format_date(timezone.localtime(created_at, ZoneInfo(settings.TIME_ZONE)).date(), format='long',
                            locale=config['babel_locale'])
+        date = formatter(code).digits(date)
         return cut_graphemes(gettext('Estate of %(deceased)s, %(date)s') % {
             'deceased': gettext('the deceased'), 'date': date})
 

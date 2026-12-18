@@ -340,6 +340,8 @@ class SaveAsNewCaseCases:
         self.assertEqual(response.status_code, 201)
         new = response.json()
         self.assertEqual((new['name'], new['revision']), ('Copy of it', 1))
+        from presentation import format_datetime
+        self.assertEqual(new['updated_at_text'], format_datetime(SavedCase.objects.get(pk=new['id']).updated_at, 'ar'))
         self.assertNotEqual(new['id'], self.row.pk)
         self.row.refresh_from_db()
         self.assertEqual((self.row.snapshot, self.row.revision), (original, 3))
@@ -404,6 +406,9 @@ class SaveAsNewCaseCases:
             again = self.send('post', self.url, self.body(name='Another', request_key=key))
             self.assertEqual(again.status_code, 200)
             self.assertEqual((again.json()['id'], again.json()['name']), (first.json()['id'], 'Copy'))
+            from presentation import format_datetime
+            self.assertEqual(again.json()['updated_at_text'],
+                             format_datetime(SavedCase.objects.get(pk=first.json()['id']).updated_at, 'ar'))
         self.assertEqual(SavedCase.objects.count(), count)
         self.assertEqual(SavedCaseCreateRequest.objects.count(), 1)
 

@@ -91,7 +91,7 @@ for (const locale of ["en", "ar"] as const) {
         session: sessionAuthenticated,
         getCase: noCase,
         getSavedCases: json(200, { cases: [] }),
-        getReceived: json(200, { received: [{ id: 9, owner: "Case Owner", updated_at: "2026-11-01T00:00:00Z", expires_at: "2026-12-01T00:00:00Z" }] }),
+        getReceived: json(200, { received: [{ id: 9, owner: "Case Owner", updated_at: "2026-11-01T00:00:00Z", updated_at_text: "text 2026-11-01T00:00:00Z", expires_at: "2026-12-01T00:00:00Z", expires_at_text: "text 2026-12-01T00:00:00Z" }] }),
         postReceivedView: json(200, { status: "draft", owner: "Case Owner", case: named(), preview: schoolResponse }),
       });
       await page.goto(`/${locale}/cases/`);

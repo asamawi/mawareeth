@@ -209,26 +209,6 @@ export function firstInvalid(form: FormName, errors: Errors): string | null {
   return order.find((field) => errors[field] !== undefined) ?? null;
 }
 
-/**
- * The estate as an amount for the language, with no currency, percentage or kirat. The whole
- * part goes through BigInt and the fraction is joined with the language's own separator, so
- * nothing is ever rounded through a double.
- */
-export function formatEstate(estate: string, locale: string): string {
-  const [whole, fraction] = estate.split(".");
-  const wholeText = new Intl.NumberFormat(locale).format(BigInt(whole));
-  if (fraction === undefined) return wholeText;
-  const separator =
-    new Intl.NumberFormat(locale).formatToParts(1.1).find((part) => part.type === "decimal")?.value ?? ".";
-  // Two digits when the amount has a fraction at all, so 12.5 reads 12.50.
-  const digits = fraction.padEnd(2, "0");
-  const fractionText = new Intl.NumberFormat(locale, {
-    useGrouping: false,
-    minimumIntegerDigits: digits.length,
-  }).format(BigInt(digits));
-  return `${wholeText}${separator}${fractionText}`;
-}
-
 /** Puts the heir into a template. A replacer-free split, so "$&" in a name stays as typed. */
 export function fill(template: string, heir: string): string {
   return template.split("{heir}").join(heir);

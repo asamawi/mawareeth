@@ -3,9 +3,11 @@
 `check` is pure. The CLI resolves the font families with fontconfig and reads their character
 maps with fontTools, and exits 1 on any gap or missing family.
 """
+import datetime
 import subprocess
 import sys
 import unicodedata
+from fractions import Fraction
 from pathlib import Path
 
 import i18n
@@ -57,9 +59,26 @@ def _po_msgstrs(code):
     return texts
 
 
+def format_samples(code):
+    """The formatted numbers and dates a Locale prints, under `format:` keys: an amount of every offered
+    currency, a fraction, a percent, a kirat, a date and a datetime. Together they use every digit."""
+    from presentation.formatting import formatter  # imported here: presentation imports i18n
+    fmt = formatter(code)
+    stamp = datetime.datetime(2026, 12, 19, 15, 4, tzinfo=datetime.timezone.utc)
+    samples = {f'format:money:{currency}': fmt.money(1234567890, currency) for currency in i18n.currencies()}
+    samples.update({
+        'format:fraction': fmt.fraction(Fraction(1234567890, 9876543211)),
+        'format:percent': fmt.percent(Fraction(5678, 9999)),
+        'format:kirat': fmt.kirat(Fraction(4567, 9999)),
+        'format:date': fmt.date(stamp.date()),
+        'format:datetime': fmt.datetime(stamp),
+    })
+    return samples
+
+
 def texts_of(code):
     terms = {key: term.text for key, term in i18n.catalog(code).terms.items()}
-    return {**terms, **_po_msgstrs(code)}
+    return {**terms, **_po_msgstrs(code), **format_samples(code)}
 
 
 def installed_fonts():

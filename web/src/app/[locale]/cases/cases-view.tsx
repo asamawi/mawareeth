@@ -86,12 +86,12 @@ export function CasesView({ locale, text }: { locale: string; text: Messages }) 
   useEffect(() => {
     if (auth !== "authenticated") return;
     const controller = new AbortController();
-    listReceived(controller.signal).then(
+    listReceived(controller.signal, locale).then(
       (value) => { if (!controller.signal.aborted) setReceived(value); },
       () => { if (!controller.signal.aborted) setError(true); },
     );
     return () => controller.abort();
-  }, [auth]);
+  }, [auth, locale]);
   useEffect(() => {
     if (auth !== "authenticated") return;
     const controller = new AbortController();
@@ -147,7 +147,7 @@ export function CasesView({ locale, text }: { locale: string; text: Messages }) 
     }
     if (result && typeof result === "object") {
       const done = result;
-      setRows((all) => all && all.map((item) => (item.id === row.id ? { ...item, name: done.name, revision: done.revision, updated_at: done.updated_at } : item)));
+      setRows((all) => all && all.map((item) => (item.id === row.id ? { ...item, name: done.name, revision: done.revision, updated_at: done.updated_at, updated_at_text: done.updated_at_text } : item)));
       // Only an editor that still belongs to this row is closed; another row's text is never discarded.
       if (editingId.current === row.id) refocusRename.current = row.id;
       setEditing((now) => (now && now.id === row.id ? null : now));
@@ -327,7 +327,7 @@ export function CasesView({ locale, text }: { locale: string; text: Messages }) 
                   </div>
                 </form>
               )}
-              <span id={`saved-${row.id}`}>{text.cases.updated}: {new Date(row.updated_at).toLocaleString(locale)}</span>
+              <span id={`saved-${row.id}`}>{text.cases.updated}: <bdi>{row.updated_at_text}</bdi></span>
             </div>
             <span>{row.country ? `${countryName(locale, row.country.preset_id)} ${row.country.version_label}` : row.madhab ? text.interview.madhabs[row.madhab].name : text.interview.schoolsAgree}</span>
             <span>{text.cases.heirs}: {row.heir_count}</span>
@@ -376,8 +376,8 @@ export function CasesView({ locale, text }: { locale: string; text: Messages }) 
       {received?.length === 0 && <p>{text.invites.empty}</p>}
       <ul className="flex flex-col gap-4">{received?.map((row) => <li key={row.id} className="flex flex-wrap items-center gap-4 rounded border p-4">
         <span>{text.invites.owner}: <bdi>{row.owner}</bdi></span>
-        <span>{text.cases.updated}: {new Date(row.updated_at).toLocaleString(locale)}</span>
-        <span>{text.invites.expires}: {new Date(row.expires_at).toLocaleDateString(locale)}</span>
+        <span>{text.cases.updated}: <bdi>{row.updated_at_text}</bdi></span>
+        <span>{text.invites.expires}: <bdi>{row.expires_at_text}</bdi></span>
         <span>{text.cases.draft}</span><a href={receivedPath(locale, row.id)} className={buttonClass}>{text.invites.open}</a>
       </li>)}</ul>
     </>

@@ -33,7 +33,7 @@ from api.snapshots import (NAME_LIMIT, READ_VERSIONS, SnapshotError, currency_ac
 from engine.contracts import ContractError
 from engine.contracts.basis import CompareBasis, CountryBasis, SchoolBasis, parse_basis
 from presentation.countries import country_label
-from presentation import format_money, minor_units
+from presentation import format_date, format_datetime, format_money, minor_units
 from presentation.money import PresentationError, currency_options
 from presets import registry
 from api.models import SavedCase, SavedCaseCreateRequest, ShareInvite, ShareLink
@@ -462,6 +462,14 @@ class NotFoundView(ApiView):
         raise NotFound()
 
 
+def _date_texts(request, **values):
+    """`<field>_text` for each given instant: `updated_at` as a datetime, every other field as a date,
+    both formatted once here in the asked Locale (UTC, the Locale's own digits)."""
+    locale = _asked_language(request)
+    return {f'{name}_text': (format_datetime if name == 'updated_at' else format_date)(value, locale)
+            for name, value in values.items()}
+
+
 def _asked_language(request):
     """The language the client asks for in Accept-Language, ahead of a language cookie.
 
@@ -552,7 +560,7 @@ class SavedCasesView(AskedLanguageMixin, ApiView):
             if pin:
                 version_label = country_label(pin['preset_id'], pin['preset_version'], locale)[1]
                 country = {'preset_id': pin['preset_id'], 'preset_version': pin['preset_version'], 'version_label': version_label}
-            cases.append({'id': row.pk, 'name': row.name, 'updated_at': row.updated_at, 'revision': row.revision, 'madhab': case['madhab'],
+            cases.append({'id': row.pk, 'name': row.name, 'updated_at': row.updated_at, **_date_texts(request, updated_at=row.updated_at), 'revision': row.revision, 'madhab': case['madhab'],
                           'country': country, 'heir_count': len(case['heirs']), 'status': report_status(case)})
         return Response({'cases': cases})
 
@@ -599,7 +607,7 @@ class SavedCasesView(AskedLanguageMixin, ApiView):
             raise
         anonymous_case.set_saved_link(request, case['id'], row.pk, row.revision, case['revision'])
         record('case_saved', locale=_asked_language(request), request=request)
-        return Response({'id': row.pk, 'name': row.name, 'updated_at': row.updated_at, 'revision': row.revision},
+        return Response({'id': row.pk, 'name': row.name, 'updated_at': row.updated_at, **_date_texts(request, updated_at=row.updated_at), 'revision': row.revision},
                         status=201 if created else 200)
 
 
@@ -715,7 +723,7 @@ class SavedCaseAutosaveView(AskedLanguageMixin, ApiView):
                 return busy_response()
             raise
         anonymous_case.set_saved_link(request, case['id'], row.pk, row.revision, case['revision'])
-        return Response({'id': row.pk, 'name': row.name, 'updated_at': row.updated_at, 'revision': row.revision,
+        return Response({'id': row.pk, 'name': row.name, 'updated_at': row.updated_at, **_date_texts(request, updated_at=row.updated_at), 'revision': row.revision,
                          'case_revision': case['revision']})
 
 
@@ -762,7 +770,7 @@ class SavedCaseCreateView(AskedLanguageMixin, ApiView):
         if current is not None and current['id'] == case_id:
             # The revisions the create recorded, not the row's current one: later edits stay unseen.
             anonymous_case.set_saved_link(request, case_id, row.pk, recorded.saved_revision, recorded.case_revision)
-        return Response({'id': row.pk, 'name': row.name, 'updated_at': row.updated_at,
+        return Response({'id': row.pk, 'name': row.name, 'updated_at': row.updated_at, **_date_texts(request, updated_at=row.updated_at),
                          'revision': recorded.saved_revision})
 
     def _create(self, request, data, key, case_id, expected, saved_id, saved_revision):
@@ -803,7 +811,7 @@ class SavedCaseCreateView(AskedLanguageMixin, ApiView):
             return replay
         anonymous_case.set_saved_link(request, case['id'], row.pk, row.revision, case['revision'])
         record('case_saved', locale=_asked_language(request), request=request)
-        return Response({'id': row.pk, 'name': row.name, 'updated_at': row.updated_at, 'revision': row.revision},
+        return Response({'id': row.pk, 'name': row.name, 'updated_at': row.updated_at, **_date_texts(request, updated_at=row.updated_at), 'revision': row.revision},
                         status=201)
 
 
@@ -842,7 +850,7 @@ class SavedCaseRenameView(ApiView):
         if (isinstance(link, dict) and link.get('saved_id') == row.pk and link.get('base_revision', 1) == expected
                 and isinstance(link.get('case_id'), str)):
             anonymous_case.set_saved_link(request, link['case_id'], row.pk, row.revision, link.get('case_revision'))
-        return Response({'id': row.pk, 'name': row.name, 'updated_at': row.updated_at, 'revision': row.revision})
+        return Response({'id': row.pk, 'name': row.name, 'updated_at': row.updated_at, **_date_texts(request, updated_at=row.updated_at), 'revision': row.revision})
 
 
 @method_decorator(never_cache, name='dispatch')
@@ -921,9 +929,9 @@ def _visibility(data, creating):
     return visibility, None
 
 
-def _share_body(share):
+def _share_body(request, share):
     return {'id': share.pk, 'visibility': share.visibility, 'created_at': share.created_at,
-            'expires_at': share.expires_at, 'expired': share.expires_at <= timezone.now()}
+            'expires_at': share.expires_at, **_date_texts(request, created_at=share.created_at, expires_at=share.expires_at), 'expired': share.expires_at <= timezone.now()}
 
 
 @method_decorator(never_cache, name='dispatch')
@@ -931,7 +939,7 @@ class SavedCaseSharesView(ApiView):
     def get(self, request, id):
         row = get_object_or_404(SavedCase, owner=request.user, pk=id)
         shares = row.shares.filter(revoked_at__isnull=True).order_by('-created_at', '-pk')
-        return Response({'shares': [_share_body(share) for share in shares]})
+        return Response({'shares': [_share_body(request, share) for share in shares]})
 
     def post(self, request, id):
         row = get_object_or_404(SavedCase, owner=request.user, pk=id)
@@ -939,7 +947,7 @@ class SavedCaseSharesView(ApiView):
         if error:
             return error
         share, token = sharing.issue(row, visibility, request.user)
-        return Response({**_share_body(share), 'token': token}, status=status.HTTP_201_CREATED)
+        return Response({**_share_body(request, share), 'token': token}, status=status.HTTP_201_CREATED)
 
 
 @method_decorator(never_cache, name='dispatch')
@@ -956,7 +964,7 @@ class ShareView(ApiView):
             return error
         if share.visibility != visibility:
             sharing.change_visibility(share, visibility, request.user)
-        return Response(_share_body(share))
+        return Response(_share_body(request, share))
 
     def delete(self, request, id):
         share = self._share(request, id)
@@ -1031,11 +1039,12 @@ class SharedViewView(SharedCaseMixin, ApiView):
 
 
 
-def _invite_body(invite):
+def _invite_body(request, invite):
     state = 'expired' if invite.expires_at <= timezone.now() else ('accepted' if invite.accepted_at else 'pending')
     return {'id': invite.pk, 'email': invite.email, 'status': state,
             'accepted_by': invite.accepted_by.get_username() if invite.accepted_by else None,
-            'created_at': invite.created_at, 'expires_at': invite.expires_at}
+            'created_at': invite.created_at, 'expires_at': invite.expires_at,
+            **_date_texts(request, created_at=invite.created_at, expires_at=invite.expires_at)}
 
 
 @method_decorator(never_cache, name='dispatch')
@@ -1046,7 +1055,7 @@ class SavedCaseInvitesView(ApiView):
     def get(self, request, id):
         row = get_object_or_404(SavedCase, owner=request.user, pk=id)
         rows = row.invites.filter(revoked_at__isnull=True).select_related('accepted_by').order_by('-created_at', '-pk')
-        return Response({'invites': [_invite_body(invite) for invite in rows]})
+        return Response({'invites': [_invite_body(request, invite) for invite in rows]})
 
     def post(self, request, id):
         row = get_object_or_404(SavedCase, owner=request.user, pk=id)
@@ -1062,7 +1071,8 @@ class SavedCaseInvitesView(ApiView):
         except invites.DeliveryError:
             return Response({'detail': 'The invitation could not be sent.'}, status=503)
         return Response({'id': invite.pk, 'email': invite.email, 'status': 'pending',
-                         'expires_at': invite.expires_at}, status=201)
+                         'created_at': invite.created_at, 'expires_at': invite.expires_at,
+                         **_date_texts(request, created_at=invite.created_at, expires_at=invite.expires_at)}, status=201)
 
 
 @method_decorator(never_cache, name='dispatch')
@@ -1093,7 +1103,8 @@ class ReceivedListView(ApiView):
     def get(self, request):
         rows = invites.live().filter(accepted_by=request.user).select_related('saved_case__owner').order_by('-created_at', '-pk')
         return Response({'received': [{'id': row.pk, 'owner': row.saved_case.owner.get_username(),
-                         'updated_at': row.saved_case.updated_at, 'expires_at': row.expires_at} for row in rows]})
+                         'updated_at': row.saved_case.updated_at, 'expires_at': row.expires_at,
+                         **_date_texts(request, updated_at=row.saved_case.updated_at, expires_at=row.expires_at)} for row in rows]})
 
 
 class ReceivedCaseMixin:

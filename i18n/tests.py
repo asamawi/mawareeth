@@ -148,6 +148,41 @@ class GlyphCheckTests(SimpleTestCase):
         for part in ('en', 'proof.step.base', 'U+007A'):
             self.assertIn(part, errors[0])
 
+    def test_format_samples_cover_every_offered_currency_and_the_date_kinds(self):
+        from presentation.formatting import DIGITS
+        for code in i18n.published_codes():
+            texts = glyphs.texts_of(code)
+            for currency in i18n.currencies():
+                self.assertIn(f'format:money:{currency}', texts)
+            for key in ('format:fraction', 'format:percent', 'format:kirat', 'format:date', 'format:datetime'):
+                self.assertIn(key, texts)
+            self.assertIn(i18n.locale_config(code)['numbering_system'], DIGITS)
+
+    def test_every_registry_numbering_system_has_a_digit_set(self):
+        from presentation.formatting import DIGITS
+        for entry in i18n.registry()['locales']:
+            self.assertIn(entry['numbering_system'], DIGITS, entry['code'])
+
+    def test_a_missing_digit_code_point_is_named_under_its_format_key(self):
+        samples = {'ar': {'format:money:SAR': '\u0661\u0662'}}
+        fonts = {'A': {ord('\u0661')}}
+        errors = glyphs.check({'ar': ['A']}, samples, fonts.get)
+        self.assertEqual(len(errors), 1)
+        for part in ('ar', 'format:money:SAR', 'U+0662'):
+            self.assertIn(part, errors[0])
+
+    def test_the_real_format_samples_report_uncovered_digits_separators_and_currency_signs(self):
+        from presentation.tests.test_locale_formatting import ARAB, Patched
+        with Patched(**ARAB):
+            samples = {k: v for k, v in glyphs.texts_of('ar').items() if k.startswith('format:')}
+        covered = {ord(char) for text in samples.values() for char in text}
+        sar = next(char for char in samples['format:money:SAR'] if not char.isdigit() and not char.isspace()
+                   and char not in '\u066b\u066c\u200f\u200e')
+        missing = {'\u0663', '\u066b', sar}
+        errors = glyphs.check({'ar': ['A']}, {'ar': samples}, {'A': covered - {ord(char) for char in missing}}.get)
+        for char in missing:
+            self.assertTrue(any(f'U+{ord(char):04X}' in error and 'format:' in error for error in errors), (char, errors))
+
     def test_an_absent_family_is_an_error(self):
         errors = self.run_check(['A', 'Missing'], {'k': 'a'})
         self.assertEqual(len(errors), 1)

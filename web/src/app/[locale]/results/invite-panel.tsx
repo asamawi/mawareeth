@@ -17,12 +17,12 @@ export function InvitePanel({ savedId, locale }: { savedId: number; locale: stri
     const controller = new AbortController();
     listRequest.current = controller;
     try {
-      const rows = await listInvites(controller.signal, savedId);
+      const rows = await listInvites(controller.signal, savedId, locale);
       if (!controller.signal.aborted) setRows(rows);
     } catch {
       if (!controller.signal.aborted) setNotice("error");
     }
-  }, [savedId]);
+  }, [savedId, locale]);
   useEffect(() => {
     const timer = window.setTimeout(() => void refresh(), 0);
     return () => { window.clearTimeout(timer); listRequest.current?.abort(); };
@@ -51,7 +51,7 @@ export function InvitePanel({ savedId, locale }: { savedId: number; locale: stri
     </form>
     <p role={notice === "error" ? "alert" : "status"}>{notice ? text[notice] : ""}</p>
     <ul className="flex flex-col gap-2">{rows.map((row) => <li key={row.id} className="flex flex-wrap items-center gap-3">
-      <bdi>{row.email}</bdi><strong>{text[row.status]}</strong><span>{text.expires} {new Date(row.expires_at).toLocaleDateString(locale)}</span>
+      <bdi>{row.email}</bdi><strong>{text[row.status]}</strong><span>{text.expires} <bdi>{row.expires_at_text}</bdi></span>
       <button type="button" className={buttonClass} disabled={busy} onClick={() => void revoke(row.id)}>{text.revoke}</button>
     </li>)}</ul>
   </section>;

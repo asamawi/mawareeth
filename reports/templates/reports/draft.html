@@ -11,7 +11,7 @@ h1 { font-size: 20pt; } h2 { font-size: 14pt; break-after: avoid; }
 table { width: 100%; border-collapse: collapse; margin: 3mm 0 6mm; table-layout: auto; }
 th, td { border: 1px solid #94a3b8; padding: 1.5mm; overflow-wrap: anywhere; }
 thead { display: table-header-group; } tr { break-inside: avoid; }
-bdi { direction: ltr; } .proof { break-inside: avoid; }
+bdi[dir="ltr"] { direction: ltr; } .proof { break-inside: avoid; }
 .beta { border: 1px solid #475569; padding: 0 1.5mm; }
 .bequest-group { break-inside: avoid; border: 1px solid #475569; padding: 2mm; margin: 2mm 0; } .bequest-group p { margin: 0 0 1mm; } .bequest-group small { display: block; }
 .combination { margin: 2mm 0; break-inside: avoid; } .combination dt, .combination dd { display: inline; margin: 0; } .combination dt { font-weight: bold; } .combination dd { margin-inline-end: 5mm; } .combination dt::after { content: ": "; }

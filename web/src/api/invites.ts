@@ -1,7 +1,7 @@
 import { write, parseCase, parseServedPreview, CASE_TIMEOUT_MS, type Case, type Preview, type DraftReportResult, type WriteOptions } from "./case.ts";
 
-export type Invite = { id: number; email: string; status: "pending" | "accepted" | "expired"; expires_at: string; created_at?: string; accepted_by?: string | null };
-export type Received = { id: number; owner: string; updated_at: string; expires_at: string };
+export type Invite = { id: number; email: string; status: "pending" | "accepted" | "expired"; expires_at: string; expires_at_text: string; created_at?: string; created_at_text?: string; accepted_by?: string | null };
+export type Received = { id: number; owner: string; updated_at: string; updated_at_text: string; expires_at: string; expires_at_text: string };
 export type ReceivedView = { status: string; owner: string; kase: Case; preview: Preview };
 type Failure = { kind: "sign_in" | "unavailable" | "throttled" | "failed" };
 export type ReceivedResult = Failure | { kind: "view"; view: ReceivedView };
@@ -12,18 +12,18 @@ const validId = (id: unknown): id is number => Number.isSafeInteger(id) && (id a
 function parseInvite(body: unknown): Invite | null {
   if (!body || typeof body !== "object") return null;
   const row = body as Record<string, unknown>;
-  if (!validId(row.id) || typeof row.email !== "string" || typeof row.expires_at !== "string" || !["pending", "accepted", "expired"].includes(row.status as string)) return null;
+  if (!validId(row.id) || typeof row.email !== "string" || typeof row.expires_at !== "string" || typeof row.expires_at_text !== "string" || row.expires_at_text === "" || !["pending", "accepted", "expired"].includes(row.status as string)) return null;
   return row as Invite;
 }
 
-async function getRows<T>(signal: AbortSignal, url: string, key: string, parse: (value: unknown) => T | null): Promise<T[]> {
+async function getRows<T>(signal: AbortSignal, url: string, key: string, parse: (value: unknown) => T | null, locale?: string): Promise<T[]> {
   const controller = new AbortController();
   const abort = () => controller.abort();
   signal.addEventListener("abort", abort, { once: true });
   if (signal.aborted) abort();
   const timer = setTimeout(abort, CASE_TIMEOUT_MS);
   try {
-    const response = await fetch(base + url, { credentials: "same-origin", cache: "no-store", signal: controller.signal, headers: { Accept: "application/json" } });
+    const response = await fetch(base + url, { credentials: "same-origin", cache: "no-store", signal: controller.signal, headers: { Accept: "application/json", ...(locale ? { "Accept-Language": locale } : {}) } });
     if (!response.ok) throw new Error("Invitations unavailable");
     const body = await response.json();
     if (!Array.isArray(body[key])) throw new Error("Invalid invitations");
@@ -36,8 +36,8 @@ async function getRows<T>(signal: AbortSignal, url: string, key: string, parse: 
   }
 }
 
-export function listInvites(signal: AbortSignal, savedId: number): Promise<Invite[]> {
-  return getRows(signal, `saved-cases/${savedId}/invites/`, "invites", parseInvite);
+export function listInvites(signal: AbortSignal, savedId: number, locale?: string): Promise<Invite[]> {
+  return getRows(signal, `saved-cases/${savedId}/invites/`, "invites", parseInvite, locale);
 }
 export async function createInvite(signal: AbortSignal, savedId: number, email: string, locale: string, options: WriteOptions = {}): Promise<Invite | null> {
   if (!validId(savedId)) return null;
@@ -64,12 +64,12 @@ export async function acceptInvite(signal: AbortSignal, token: string, options: 
     return validId(body.id) ? { kind: "accepted", id: body.id } : { kind: "failed" };
   })) ?? { kind: "failed" };
 }
-export function listReceived(signal: AbortSignal): Promise<Received[]> {
+export function listReceived(signal: AbortSignal, locale?: string): Promise<Received[]> {
   return getRows(signal, "received/", "received", (value) => {
     if (!value || typeof value !== "object") return null;
     const row = value as Record<string, unknown>;
-    return validId(row.id) && typeof row.owner === "string" && typeof row.updated_at === "string" && typeof row.expires_at === "string" ? row as Received : null;
-  });
+    return validId(row.id) && typeof row.owner === "string" && typeof row.updated_at === "string" && typeof row.updated_at_text === "string" && row.updated_at_text !== "" && typeof row.expires_at === "string" && typeof row.expires_at_text === "string" && row.expires_at_text !== "" ? row as Received : null;
+  }, locale);
 }
 export async function viewReceived(signal: AbortSignal, id: number, locale: string, options: WriteOptions = {}): Promise<ReceivedResult> {
   if (!validId(id)) return { kind: "unavailable" };

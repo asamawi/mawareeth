@@ -29,7 +29,7 @@ function echoSave(stored: { name: string }) {
   return (route: Route) => {
     const sent = JSON.parse(route.request().postData() ?? "{}") as { name?: string };
     stored.name = sent.name || SUGGESTION;
-    return json(201, { id: 42, name: stored.name, updated_at: "2026-11-26T00:00:00Z", revision: 1 })(route);
+    return json(201, { id: 42, name: stored.name, updated_at: "2026-11-26T00:00:00Z", updated_at_text: "text 2026-11-26T00:00:00Z", revision: 1 })(route);
   };
 }
 
@@ -75,7 +75,7 @@ for (const locale of ["en", "ar"] as const) {
       const stored = { name: "" };
       stubResults(api, {
         postSaved: echoSave(stored),
-        getSavedCases: (route) => json(200, { cases: [{ id: 42, name: stored.name, updated_at: "2026-11-26T00:00:00Z", madhab: "hanafi", heir_count: 3, status: "draft" }] })(route),
+        getSavedCases: (route) => json(200, { cases: [{ id: 42, name: stored.name, updated_at: "2026-11-26T00:00:00Z", updated_at_text: "text 2026-11-26T00:00:00Z", madhab: "hanafi", heir_count: 3, status: "draft" }] })(route),
         getReceived: json(200, { received: [] }),
       });
       await page.goto(`/${locale}/results/`);
@@ -88,7 +88,7 @@ for (const locale of ["en", "ar"] as const) {
       await expect(dialog(page)).toHaveCount(0);
       // My cases lists the case under the stored name.
       await page.goto(`/${locale}/cases/`);
-      await expect(page.locator("li bdi")).toHaveText("Mother's estate");
+      await expect(page.locator("li bdi").first()).toHaveText("Mother's estate");
     });
 
     test("a name of 101 characters is blocked and 100 is accepted", async ({ page, api }) => {
@@ -115,7 +115,7 @@ for (const locale of ["en", "ar"] as const) {
       stubResults(api, {
         postSaved: (route) => {
           attempts += 1;
-          return attempts === 1 ? route.fulfill({ status: 503, contentType: "application/json", body: "{}" }) : json(201, { id: 42, name: "Mine", updated_at: "2026-11-26T00:00:00Z", revision: 1 })(route);
+          return attempts === 1 ? route.fulfill({ status: 503, contentType: "application/json", body: "{}" }) : json(201, { id: 42, name: "Mine", updated_at: "2026-11-26T00:00:00Z", updated_at_text: "text 2026-11-26T00:00:00Z", revision: 1 })(route);
         },
       });
       await page.goto(`/${locale}/results/`);
@@ -171,7 +171,7 @@ for (const locale of ["en", "ar"] as const) {
     });
 
     test("Save as a new case names the copy and links the working copy to it", async ({ page, api }) => {
-      stubResults(api, { ...conflicted, postCreate: json(201, { id: 43, name: "Copy", updated_at: "2026-11-26T00:00:00Z", revision: 1 }) });
+      stubResults(api, { ...conflicted, postCreate: json(201, { id: 43, name: "Copy", updated_at: "2026-11-26T00:00:00Z", updated_at_text: "text 2026-11-26T00:00:00Z", revision: 1 }) });
       await page.goto(`/${locale}/results/`);
       await saveButton(page).click();
       await saveAsNew(page).click();
@@ -186,9 +186,9 @@ for (const locale of ["en", "ar"] as const) {
 
     test("Share then Copy reports created then copied in the same status line as Save", async ({ page, api, context }) => {
       await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-      const row = { id: 7, visibility: "private", created_at: "2026-11-26T00:00:00Z", expires_at: "2026-12-26T00:00:00Z", expired: false };
+      const row = { id: 7, visibility: "private", created_at: "2026-11-26T00:00:00Z", created_at_text: "text 2026-11-26T00:00:00Z", expires_at: "2026-12-26T00:00:00Z", expires_at_text: "text 2026-12-26T00:00:00Z", expired: false };
       stubResults(api, {
-        postSaved: json(201, { id: 42, name: SUGGESTION, updated_at: "2026-11-26T00:00:00Z", revision: 1 }),
+        postSaved: json(201, { id: 42, name: SUGGESTION, updated_at: "2026-11-26T00:00:00Z", updated_at_text: "text 2026-11-26T00:00:00Z", revision: 1 }),
         postShareCreate: json(201, { ...row, token: "tok123" }),
         getShares: json(200, { shares: [row] }),
       });
@@ -204,10 +204,10 @@ for (const locale of ["en", "ar"] as const) {
       // Retro item 3 (story 11.5): sign in through the login form, not a faked `?resume=` session.
       await context.grantPermissions(["clipboard-read", "clipboard-write"]);
       const state = { signedIn: false };
-      const row = { id: 7, visibility: "private", created_at: "2026-11-26T00:00:00Z", expires_at: "2026-12-26T00:00:00Z", expired: false };
+      const row = { id: 7, visibility: "private", created_at: "2026-11-26T00:00:00Z", created_at_text: "text 2026-11-26T00:00:00Z", expires_at: "2026-12-26T00:00:00Z", expires_at_text: "text 2026-12-26T00:00:00Z", expired: false };
       stubResults(api, {
         session: (route) => (state.signedIn ? sessionAuthenticated : sessionAnonymous)(route),
-        postSaved: json(201, { id: 42, name: SUGGESTION, updated_at: "2026-11-26T00:00:00Z", revision: 1 }),
+        postSaved: json(201, { id: 42, name: SUGGESTION, updated_at: "2026-11-26T00:00:00Z", updated_at_text: "text 2026-11-26T00:00:00Z", revision: 1 }),
         postShareCreate: json(201, { ...row, token: "tok123" }),
         getShares: json(200, { shares: [row] }),
       });
@@ -357,7 +357,7 @@ for (const locale of ["en", "ar", "fr"] as const) {
 
     test("guest: Save opens sign-in, Close sends nothing and returns focus to Save", async ({ page, api }) => {
       let posts = 0;
-      stubResults(api, { session: sessionAnonymous, postSaved: (route) => { posts += 1; return json(201, { id: 42, name: "x", updated_at: "2026-11-26T00:00:00Z", revision: 1 })(route); } });
+      stubResults(api, { session: sessionAnonymous, postSaved: (route) => { posts += 1; return json(201, { id: 42, name: "x", updated_at: "2026-11-26T00:00:00Z", updated_at_text: "text 2026-11-26T00:00:00Z", revision: 1 })(route); } });
       await page.goto(`/${locale}/results/`);
       await action(page, text.save).click();
       await expect(page.locator("dialog[open]")).toBeVisible();

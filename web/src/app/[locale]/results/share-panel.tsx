@@ -26,24 +26,23 @@ export function SharePanel({ savedId, created, locale, text, onStatus }: { saved
   // A revoked or expired new link takes its notice off the status line.
   useEffect(() => { if (!live) report.current?.("cleared"); }, [live]);
   const url = shareUrl(window.location.origin, locale, created.token);
-  const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
 
   const refresh = useCallback(async (signal: AbortSignal) => {
     try {
-      const value = await listShares(signal, savedId);
+      const value = await listShares(signal, savedId, locale);
       if (!signal.aborted) setRows(value);
     } catch {
       if (!signal.aborted) setError(true);
     }
-  }, [savedId]);
+  }, [savedId, locale]);
   useEffect(() => {
     const controller = new AbortController();
-    listShares(controller.signal, savedId).then(
+    listShares(controller.signal, savedId, locale).then(
       (value) => { if (!controller.signal.aborted) setRows(value); },
       () => { if (!controller.signal.aborted) setError(true); },
     );
     return () => controller.abort();
-  }, [savedId]);
+  }, [savedId, locale]);
   useEffect(() => {
     if (warning !== null && !dialog.current?.open) dialog.current?.showModal();
   }, [warning]);
@@ -71,7 +70,7 @@ export function SharePanel({ savedId, created, locale, text, onStatus }: { saved
   function confirmPublic() {
     const id = warning;
     dialog.current?.close();
-    if (id !== null) void act(async () => (await updateShare(new AbortController().signal, id, "public", true)) !== null);
+    if (id !== null) void act(async () => (await updateShare(new AbortController().signal, id, "public", true, { locale })) !== null);
   }
 
   return (
@@ -90,11 +89,11 @@ export function SharePanel({ savedId, created, locale, text, onStatus }: { saved
         {(rows ?? []).map((row) => (
           <li key={row.id} className="flex flex-wrap items-center gap-3">
             <strong>{row.visibility === "public" ? text.publicBadge : text.privateBadge}</strong>
-            <span>{row.expired ? text.expired : `${text.expires} ${dateFormat.format(new Date(row.expires_at))}`}</span>
+            <span>{row.expired ? text.expired : <>{text.expires} <bdi>{row.expires_at_text}</bdi></>}</span>
             {row.visibility === "private" ? (
               <button type="button" disabled={busy} className={buttonClass} onClick={(event) => { trigger.current = event.currentTarget; setWarning(row.id); }}>{text.makePublic}</button>
             ) : (
-              <button type="button" disabled={busy} className={buttonClass} onClick={() => void act(async () => (await updateShare(new AbortController().signal, row.id, "private")) !== null)}>{text.makePrivate}</button>
+              <button type="button" disabled={busy} className={buttonClass} onClick={() => void act(async () => (await updateShare(new AbortController().signal, row.id, "private", false, { locale })) !== null)}>{text.makePrivate}</button>
             )}
             <button type="button" disabled={busy} className={buttonClass} onClick={() => void act(() => revokeShare(new AbortController().signal, row.id))}>{text.revoke}</button>
           </li>

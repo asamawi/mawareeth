@@ -17,12 +17,12 @@ const created: CreatedShare = {
   id: 1,
   token: "tok123",
   visibility: "private",
-  created_at: "2026-11-01T00:00:00Z",
-  expires_at: "2026-12-01T00:00:00Z",
+  created_at: "2026-11-01T00:00:00Z", created_at_text: "text 2026-11-01T00:00:00Z",
+  expires_at: "2026-12-01T00:00:00Z", expires_at_text: "text 2026-12-01T00:00:00Z",
   expired: false,
 };
 
-const shareRow = { id: 1, visibility: "private", created_at: "2026-11-01T00:00:00Z", expires_at: "2026-12-01T00:00:00Z", expired: false };
+const shareRow = { id: 1, visibility: "private", created_at: "2026-11-01T00:00:00Z", created_at_text: "text 2026-11-01T00:00:00Z", expires_at: "2026-12-01T00:00:00Z", expires_at_text: "text 2026-12-01T00:00:00Z", expired: false };
 
 before(() => {
   dom = installDom("http://localhost/en/results/");
@@ -142,7 +142,7 @@ test("email invitation form sends and revokes an invite", async () => {
   let active = false;
   globalThis.fetch = async (url, init) => {
     calls.push(`${init?.method ?? "GET"} ${url}`);
-    const row = { id: 9, email: "friend@example.com", status: "pending", expires_at: "2026-12-01" };
+    const row = { id: 9, email: "friend@example.com", status: "pending", expires_at: "2026-12-01", expires_at_text: "text 2026-12-01" };
     if (init?.method === "POST") { bodies.push(JSON.parse(String(init.body))); active = true; return Response.json(row, { status: 201 }); }
     if (init?.method === "DELETE") { active = false; return new Response(null, { status: 204 }); }
     return Response.json({ invites: active ? [row] : [] });
@@ -175,7 +175,7 @@ test("a stale initial invite list cannot overwrite the list refreshed after send
   let resolveInitial!: (response: Response) => void;
   let initialSignal: AbortSignal | null | undefined;
   let reads = 0;
-  const row = { id: 9, email: "friend@example.com", status: "pending", expires_at: "2026-12-01" };
+  const row = { id: 9, email: "friend@example.com", status: "pending", expires_at: "2026-12-01", expires_at_text: "INVITE-EXPIRES-SENTINEL" };
   globalThis.fetch = async (_url, init) => {
     if (init?.method === "POST") return Response.json(row, { status: 201 });
     if (++reads === 1) {
@@ -197,6 +197,7 @@ test("a stale initial invite list cannot overwrite the list refreshed after send
   await act(async () => resolveInitial(Response.json({ invites: [] })));
   await settle();
   assert.ok(container.textContent?.includes(row.email));
+  assert.ok(container.textContent?.includes("INVITE-EXPIRES-SENTINEL"));
 });
 
 test("a revoked new link reports a cleared event so its notice leaves the status line", async () => {
@@ -207,4 +208,17 @@ test("a revoked new link reports a cleared event so its notice leaves the status
   });
   await settle();
   assert.deepEqual(events, ["created", "cleared"]);
+});
+
+test("the share list shows the server's date text verbatim and no browser date formatting remains", async () => {
+  const row = { ...shareRow, expires_at_text: "19 déc. 2026" };
+  (globalThis as Record<string, unknown>).fetch = () => Promise.resolve(listSharesResp([row]));
+  await act(() => { root.render(<SharePanel savedId={1} created={created} locale="fr" text={text} />); });
+  await settle();
+  assert.ok(container.textContent!.includes("19 déc. 2026"));
+  const { readFileSync } = await import("node:fs");
+  for (const file of ["share-panel.tsx", "invite-panel.tsx", "../cases/cases-view.tsx"]) {
+    const source = readFileSync(new URL(file, import.meta.url), "utf8");
+    assert.ok(!/Intl\.DateTimeFormat|toLocaleString|toLocaleDateString/.test(source), file);
+  }
 });

@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 
 import type { Deceased, Heir } from "@/api/case";
 import type { Messages } from "@/i18n/messages";
-import { formatEstate } from "@/interview/answers";
 import type { treeDescription } from "@/interview/tree";
 import { personOf } from "@/interview/layers";
 
@@ -14,7 +13,6 @@ import { UndoButton } from "./undo-toast";
 /** The saved deceased, with the amount for the language and a button to correct it. */
 export function DeceasedSummary({
   messages,
-  locale,
   deceased,
   estateText,
   disabled,
@@ -39,7 +37,7 @@ export function DeceasedSummary({
         {deceased.estate === null ? (
           messages.estateNone
         ) : (
-          <bdi>{estateText ?? formatEstate(deceased.estate, locale)}</bdi>
+          <bdi dir="ltr">{estateText ?? deceased.estate}</bdi>
         )}
       </p>
       <div>
