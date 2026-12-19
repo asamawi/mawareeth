@@ -29,6 +29,7 @@ SA = preset(grandfather_with_siblings='blocks', mushtaraka=False, akdariyya=Fals
             distant_kin='tanzil_equal')
 # a Hanafi-default (Lebanon-shaped) rule set: every arithmetic override off, distant kin as the School has them
 LB = preset('hanafi', distant_kin='refused')
+JO = preset('hanafi', spouse_radd='before_distant_kin', distant_kin='ranked_classes')
 
 
 def shares(rule_set, rels):
@@ -225,7 +226,7 @@ class KinshipMirrorTests(unittest.TestCase):
         families = [(r,) for r in pool] + [tuple(rng.choices(pool, k=n)) for n in range(2, 5) for _ in range(250)]
         families += [tuple(rng.choices(DISTANT + ('wife', 'husband', 'mother', 'daughter'), k=n))
                      for n in range(1, 5) for _ in range(120)]
-        for rules in (school_rule_set('hanbali'), school_rule_set('hanafi'), SA, LB):
+        for rules in (school_rule_set('hanbali'), school_rule_set('hanafi'), SA, LB, JO):
             for rels in families:
                 options = q.relationship_options(family(rels), rules)
                 for rel in pool:

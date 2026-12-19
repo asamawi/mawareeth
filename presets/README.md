@@ -35,6 +35,39 @@ bequest, and every built-in School has none). Each is cited and owner-checked li
 - `bequest_offsets`: `none`, `credit_and_top_up`, or `credit_and_top_up_with_approval` (the same, and a voluntary bequest above the beneficiary's part is refused: the heirs' approval is not modelled).
 - `bequest_competing`: `refused`, `obligatory_first` or `proportional`.
 
+## Radd and distant-kin values
+
+`spouse_radd` accepts:
+
+- `excluded`: a spouse never takes the radd (School default).
+- `last`: a spouse takes the radd only when no other heir remains; distant kin beside a spouse share the rest.
+- `included`: a spouse shares the radd with the other heirs.
+- `before_distant_kin`: unless `distant_kin = "excluded"`, an unblocked spouse excludes every distant relative (`blocked_by = "heirs"`). When distant kin are excluded, `blocked_by = "not_an_heir"` takes precedence. A lone spouse takes the remainder. Jordan art. 312, [TO CONFIRM] (research [11][12], medium confidence).
+
+## Jordan, UAE and Algeria value matrix
+
+Derived from the addendum section A digests, never published examples. Mirrored by `VALUE_MATRIX` in `engine/tests/test_jordan_uae_algeria_rules.py`.
+
+| Country | Setting | Value | Status |
+|---|---|---|---|
+| Jordan | `bequest_lines`, `bequest_son_line_depth` | `sons`, `unlimited` | supported |
+| UAE | `bequest_lines`, `bequest_daughter_line_depth` | `sons_and_daughters`, `unlimited` | supported |
+| Algeria | `bequest_lines`, `bequest_daughter_line_depth` | `sons_and_daughters`, `1` (integer depth from retrieved text in 17.4) | supported |
+| All | `person_status` (family document) | `died_before_or_with` (death before or with the grandparent) | supported |
+| All | `bequest_cap`, `bequest_split`, `bequest_offsets`, `bequest_excluded_if_heir`, `bequest_competing`, `bequest_method` | `one_third`, `male_double`, `credit_and_top_up`, `true`, `obligatory_first`, `two_pass` (the parent's-share reading, proven by fixture) | supported |
+| Jordan, UAE | `distant_kin` | `ranked_classes` (Jordan four-class 2:1; UAE pending) | supported |
+| UAE | distant kin beside a sole spouse (art. 236) | existing behaviour | supported |
+| UAE | `spouse_radd` (art. 233) | `excluded` | supported |
+| Algeria | `spouse_radd` (art. 167) | `last` | supported |
+| Jordan | `grandfather_with_siblings` (art. 290) | `shares` (requires `akdariyya=true`, a 17.2 question) | supported |
+| Jordan | `mushtaraka` (art. 296(d)) | `true` | supported |
+| Jordan | `spouse_radd` (art. 312) | `before_distant_kin` | new, [TO CONFIRM] |
+| UAE | art. 240 mushtaraka male-double split | no value (the tradition is equal) | open, [TO CONFIRM] |
+| UAE | distant-kin class order and 2:1 | none | open, [TO CONFIRM] |
+| UAE | `distant_kin_spouse_radd_interaction` (art. 236) | none | open, [TO CONFIRM] |
+| UAE, Algeria | grandfather, mushtaraka, akdariyya articles | none | open, [TO CONFIRM] |
+| All | no-heir waqf/treasury, unborn reserve, simultaneous deaths | Story 14.7 refusals | open, [TO CONFIRM] |
+
 ## Immutability
 
 A merged version file is never edited or deleted, except for the paired `reviewed_by` / `reviewed_on` change. A number or

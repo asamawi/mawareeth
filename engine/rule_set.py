@@ -20,7 +20,7 @@ RULE_SCHEMA = {
     'malikiyya_disputed': bool,
     'radd_position': ('radd', 'radd_later_scholars'),
     'akdariyya': bool,
-    'spouse_radd': ('excluded', 'last', 'included'),
+    'spouse_radd': ('excluded', 'last', 'included', 'before_distant_kin'),
     'distant_kin': ('refused', 'tanzil_equal', 'ranked_classes', 'excluded'),
 }
 # The optional Obligatory bequest keys: all of them or none. A rule set with none applies no bequest.

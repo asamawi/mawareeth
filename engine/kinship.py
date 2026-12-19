@@ -228,6 +228,8 @@ def _is_blocked(relationship, rules, c):
     if relationship in DISTANT_KIN:
         if rules['distant_kin'] == 'excluded':
             return True
+        if rules['spouse_radd'] == 'before_distant_kin' and (c['husband'] or c['wife']):
+            return True
         if any(c[name] and not _is_blocked(name, rules, c) for name in ORDINARY_RELATIVES):
             return True
         if rules['distant_kin'] == 'ranked_classes':
