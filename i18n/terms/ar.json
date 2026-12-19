@@ -93,6 +93,11 @@
       "review": "pending",
       "text": "القانون المصري رقم 1 لسنة 2000 (إجراءات التقاضي في مسائل الأحوال الشخصية)"
     },
+    "statute.jo_personal_status_15_2019": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "قانون الأحوال الشخصية الأردني رقم 15 لسنة 2019"
+    },
     "statute.ma_family_code_70_03": {
       "placeholders": {},
       "review": "pending",
@@ -1007,6 +1012,11 @@
       "placeholders": {},
       "review": "pending",
       "text": "أُفيد بوجود طعن دستوري في المادة الخاصة بالوصية."
+    },
+    "preset.jo.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "قانون الأحوال الشخصية رقم 15 لسنة 2019؛ وفيما لا نص فيه تطبق المحكمة الراجح من مذهب أبي حنيفة."
     },
     "preset.ma.notice": {
       "placeholders": {},

@@ -1056,3 +1056,12 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-deferred-16-1-flaky-undo-toast-obstruction-e2e.md`
   summary: The obstruction e2e test (interview.spec.ts, Story 9.11) once failed in CI at its final poll (registered obstruction ≤ the bar's box) after the toast had gone, a variant not reproduced locally in 160+ runs.
   evidence: maybe-false (if true: medium, unverified). Master CI run 50528201214 failed at that poll. Every local failure was the hovered-toast dismissal fixed by this spec. A recurrence's trace (the registered obstruction, the bar's box and the preview state) would settle it.
+
+## Story 17.2 (Jordan preset)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-17-2-deliver-the-jordan-preset-with-statute-backed-tests.md`
+  summary: Owner decision (2026-12-20): art. 290 uses the Egypt case reading, `grandfather_with_siblings = "by_siblings_present"`, not "better of" as the epic wording says. An open blocker confirms it against the Official Gazette text. The version date 2019-06-02 is the researched Official Gazette no. 5578 publication date (Refworld, an archived gazette copy), not an owner check, and an open blocker confirms the effective date. Every `checked_on` is 2026-11-16, the research digest's access date (unofficial source). `jo@2019-06-02` stays unregistered with 15 open blockers (article numbering, art. 281(c) apostate wording, art. 279(b), the art. 312 ordering, the art. 279(d) daughter's-line exclusion, class membership of arts. 301-310, mushtaraka, akdariyya and art. 325 gaps, required topics, derived fixtures, son's-line depth vocabulary, notice review). Recheck by 2027-06.
+  evidence: `presets/jo/2019-06-02.toml`, `presets/jo/2019-06-02.checklist.toml`, `presets/test_jordan.py`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-17-2-deliver-the-jordan-preset-with-statute-backed-tests.md`
+  summary: Native and fiqh review wanted for the new pending catalog terms `statute.jo_personal_status_15_2019` and `preset.jo.notice` in ar, en and fr (all three AI-drafted; no certified or court-approved claim). Supplying the copy does not activate the preset.
+  evidence: `i18n/terms/{ar,en,fr}.json`, `i18n/copy-review.json` (`catalog:statute`, `catalog:preset`).

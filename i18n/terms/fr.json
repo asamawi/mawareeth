@@ -93,6 +93,11 @@
       "review": "pending",
       "text": "Loi égyptienne n° 1/2000 (procédure en matière de statut personnel)"
     },
+    "statute.jo_personal_status_15_2019": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Loi jordanienne sur le statut personnel n° 15/2019"
+    },
     "statute.ma_family_code_70_03": {
       "placeholders": {},
       "review": "pending",
@@ -1007,6 +1012,11 @@
       "placeholders": {},
       "review": "pending",
       "text": "Une contestation constitutionnelle de l'article sur le legs a été signalée."
+    },
+    "preset.jo.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Loi sur le statut personnel n° 15 de 2019 ; en son silence, le tribunal applique l'opinion prépondérante de l'école hanafite."
     },
     "preset.ma.notice": {
       "placeholders": {},

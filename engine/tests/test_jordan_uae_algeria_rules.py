@@ -43,7 +43,7 @@ VALUE_MATRIX = (
     ('ae', 'distant_kin', 'ranked_classes', SUPPORTED),
     ('ae', 'spouse_radd', 'excluded', SUPPORTED),
     ('dz', 'spouse_radd', 'last', SUPPORTED),
-    ('jo', 'grandfather_with_siblings', 'shares', SUPPORTED),
+    ('jo', 'grandfather_with_siblings', 'by_siblings_present', SUPPORTED),
     ('jo', 'mushtaraka', True, SUPPORTED),
     ('jo', 'spouse_radd', 'before_distant_kin', NEW),
     ('ae', 'mushtaraka_split', 'male_double (art. 240)', OPEN),
@@ -83,7 +83,7 @@ class ValueMatrixTests(unittest.TestCase):
                           'bequest_competing': 'obligatory_first', key: value}
                 bequest_rules('hanafi', **values)
             else:
-                extra = {'akdariyya': True} if key == 'grandfather_with_siblings' else {}
+                extra = {'akdariyya': True} if value == 'shares' else {}
                 preset('hanafi', **{key: value}, **extra)
 
     def test_open_items_are_recorded_only(self):

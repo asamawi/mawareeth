@@ -367,7 +367,7 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `catalog:citation` | Statute and default-School sources under each heir in the Full results proof and the draft PDF | 3 strings; first: {statute}, art. {article} refers matters it does not address to the default Scho… | 3 strings; first: {statute}، المادة {article} تحيل ما لم تتناوله إلى المذهب الافتراضي، ولا تحدد هي… | 3 strings; first: {statute}, art. {article} renvoie les questions qu'elle ne traite pas à l'école … | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
-| `catalog:statute` | Statute names cited as sources in the Full results proof and the draft PDF | 6 strings; first: Egyptian Inheritance Law 77/1943 | 6 strings; first: قانون المواريث المصري رقم 77 لسنة 1943 | 6 strings; first: Loi égyptienne sur les successions n° 77/1943 | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `catalog:statute` | Statute names cited as sources in the Full results proof and the draft PDF | 7 strings; first: Egyptian Inheritance Law 77/1943 | 7 strings; first: قانون المواريث المصري رقم 77 لسنة 1943 | 7 strings; first: Loi égyptienne sur les successions n° 77/1943 | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 | `catalog:basis.beta` | Beta badge in the draft PDF header of a Country result | Beta | تجريبي | Bêta | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: Story 14.6 — Native review of the pinned-version PDF lines and the recalculation copy
@@ -399,7 +399,7 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `catalog:preset` | Country notice on the Share preview, the summary sheet, Full results and the draft PDF | 5 strings; first: Non-Muslims may follow a separate civil law. | 5 strings; first: قد يخضع غير المسلمين لقانون مدني منفصل. | 5 strings; first: Les non-musulmans peuvent relever d'un droit civil distinct. | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `catalog:preset` | Country notice on the Share preview, the summary sheet, Full results and the draft PDF | 6 strings; first: Non-Muslims may follow a separate civil law. | 6 strings; first: قد يخضع غير المسلمين لقانون مدني منفصل. | 6 strings; first: Les non-musulmans peuvent relever d'un droit civil distinct. | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: Story 16.4 — Native and fiqh review of the civil-law notice text
 

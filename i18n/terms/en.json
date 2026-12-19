@@ -93,6 +93,11 @@
       "review": "pending",
       "text": "Egyptian Law 1/2000 (personal status procedure)"
     },
+    "statute.jo_personal_status_15_2019": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Jordanian Personal Status Law 15/2019"
+    },
     "statute.ma_family_code_70_03": {
       "placeholders": {},
       "review": "pending",
@@ -1007,6 +1012,11 @@
       "placeholders": {},
       "review": "pending",
       "text": "A constitutional challenge to the bequest article has been reported."
+    },
+    "preset.jo.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Personal Status Law 15 of 2019; where it is silent, the court applies the preferred Hanafi opinion."
     },
     "preset.ma.notice": {
       "placeholders": {},

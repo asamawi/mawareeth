@@ -59,7 +59,7 @@ Derived from the addendum section A digests, never published examples. Mirrored 
 | UAE | distant kin beside a sole spouse (art. 236) | existing behaviour | supported |
 | UAE | `spouse_radd` (art. 233) | `excluded` | supported |
 | Algeria | `spouse_radd` (art. 167) | `last` | supported |
-| Jordan | `grandfather_with_siblings` (art. 290) | `shares` (requires `akdariyya=true`, a 17.2 question) | supported |
+| Jordan | `grandfather_with_siblings` (art. 290) | `by_siblings_present` (Egypt case reading, owner decision 2026-12-20; akdariyya is a Hanafi gap) | supported |
 | Jordan | `mushtaraka` (art. 296(d)) | `true` | supported |
 | Jordan | `spouse_radd` (art. 312) | `before_distant_kin` | new, [TO CONFIRM] |
 | UAE | art. 240 mushtaraka male-double split | no value (the tradition is equal) | open, [TO CONFIRM] |
@@ -87,6 +87,10 @@ and `distant_kin = "ranked_classes"`, and the Obligatory bequest rules (arts. 76
 `presets/eg/1946-08-01.checklist.toml`, lists every open blocker and has `registered = false`. Every `checked_on` is the
 research date, not an owner check. The version stays off in production until the owner's checks pass and every blocker is
 closed. Re-check art. 76 by 2027-01.
+
+## Jordan
+
+`presets/jo/2019-06-02.toml` is the Jordan version (Personal Status Law 15/2019). Hanafi is the default School for gaps (art. 325), and akdariyya is such a gap (not found in the statute). It uses only existing rule values, including `spouse_radd = "before_distant_kin"` (art. 312) and a son's-line-only Obligatory bequest (art. 279). Art. 290 uses the Egypt case reading, `grandfather_with_siblings = "by_siblings_present"` (owner decision, 2026-12-20). The version date 2019-06-02 is the Official Gazette no. 5578 publication date, a researched date. Its checklist, `presets/jo/2019-06-02.checklist.toml`, lists every open blocker and has `registered = false`. Every `checked_on` is the research date, not an owner check. The version stays off in production until the owner's checks pass and every blocker is closed. Recheck by 2027-06.
 
 ## Morocco
 

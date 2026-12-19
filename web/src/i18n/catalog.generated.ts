@@ -91,6 +91,7 @@ export type TermKey =
   | "notice.supplied_facts_no_amount"
   | "preset.ae.notice"
   | "preset.eg.notice"
+  | "preset.jo.notice"
   | "preset.lb.notice"
   | "preset.ma.notice"
   | "preset.sa.notice"
@@ -235,6 +236,7 @@ export type TermKey =
   | "statute.eg_inheritance_77_1943"
   | "statute.eg_law_1_2000"
   | "statute.eg_wills_71_1946"
+  | "statute.jo_personal_status_15_2019"
   | "statute.lb_sharia_courts_1962"
   | "statute.ma_family_code_70_03"
   | "statute.sa_psl_m73"
@@ -289,6 +291,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "notice.supplied_facts_no_amount": "أدخل المستخدم أفراد الأسرة، ولم تتحقق منها مواريث. لم يُدخَل مبلغ للتركة، لذا تظهر الأنصبة دون مبالغ مالية.",
     "preset.ae.notice": "قد يخضع غير المسلمين لقانون مدني منفصل.",
     "preset.eg.notice": "أُفيد بوجود طعن دستوري في المادة الخاصة بالوصية.",
+    "preset.jo.notice": "قانون الأحوال الشخصية رقم 15 لسنة 2019؛ وفيما لا نص فيه تطبق المحكمة الراجح من مذهب أبي حنيفة.",
     "preset.lb.notice": "تطبّق المحاكم السنية اللبنانية أحكام المذهب الحنفي؛ وتتبع الأسر الشيعية المحاكم الجعفرية؛ وتغيير الطائفة يغيّر القانون المنطبق.",
     "preset.ma.notice": "مدونة الأسرة لعام 2004؛ وهناك إصلاح قيد النظر.",
     "preset.sa.notice": "نظام الأحوال الشخصية لعام 2022 (المرسوم الملكي م/73)؛ وحيث يسكت النظام، تطبّق المحكمة أحكام الشريعة الإسلامية.",
@@ -433,6 +436,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "statute.eg_inheritance_77_1943": "قانون المواريث المصري رقم 77 لسنة 1943",
     "statute.eg_law_1_2000": "القانون المصري رقم 1 لسنة 2000 (إجراءات التقاضي في مسائل الأحوال الشخصية)",
     "statute.eg_wills_71_1946": "قانون الوصية المصري رقم 71 لسنة 1946",
+    "statute.jo_personal_status_15_2019": "قانون الأحوال الشخصية الأردني رقم 15 لسنة 2019",
     "statute.lb_sharia_courts_1962": "قانون تنظيم القضاء الشرعي السني والجعفري (1962، المعدّل بالقانون 177/2011)",
     "statute.ma_family_code_70_03": "مدونة الأسرة المغربية (القانون رقم 70.03، 2004)",
     "statute.sa_psl_m73": "نظام الأحوال الشخصية السعودي (المرسوم الملكي م/73)",
@@ -486,6 +490,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "notice.supplied_facts_no_amount": "The family was entered by the user and has not been verified by Mawareeth. No estate amount was entered, so shares are shown without money amounts.",
     "preset.ae.notice": "Non-Muslims may follow a separate civil law.",
     "preset.eg.notice": "A constitutional challenge to the bequest article has been reported.",
+    "preset.jo.notice": "Personal Status Law 15 of 2019; where it is silent, the court applies the preferred Hanafi opinion.",
     "preset.lb.notice": "Lebanese Sunni courts apply Hanafi rules; Shia families follow Ja'fari courts; changing sect changes the applicable law.",
     "preset.ma.notice": "Family Code of 2004; a reform is pending.",
     "preset.sa.notice": "Personal Status Law of 2022 (Royal Decree M/73); where it is silent, the court applies Islamic law.",
@@ -630,6 +635,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "statute.eg_inheritance_77_1943": "Egyptian Inheritance Law 77/1943",
     "statute.eg_law_1_2000": "Egyptian Law 1/2000 (personal status procedure)",
     "statute.eg_wills_71_1946": "Egyptian Wills Law 71/1946",
+    "statute.jo_personal_status_15_2019": "Jordanian Personal Status Law 15/2019",
     "statute.lb_sharia_courts_1962": "Lebanese Law on the Organisation of Sunni and Ja'fari Sharia Courts (1962, as amended by Law 177/2011)",
     "statute.ma_family_code_70_03": "Moroccan Family Code (Law 70-03, 2004)",
     "statute.sa_psl_m73": "Saudi Personal Status Law (Royal Decree M/73)",
@@ -683,6 +689,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "notice.supplied_facts_no_amount": "La famille a été saisie par l'utilisateur et n'a pas été vérifiée par Mawareeth. Aucun montant de succession n'a été saisi : les parts sont indiquées sans montants.",
     "preset.ae.notice": "Les non-musulmans peuvent relever d'un droit civil distinct.",
     "preset.eg.notice": "Une contestation constitutionnelle de l'article sur le legs a été signalée.",
+    "preset.jo.notice": "Loi sur le statut personnel n° 15 de 2019 ; en son silence, le tribunal applique l'opinion prépondérante de l'école hanafite.",
     "preset.lb.notice": "Les tribunaux sunnites libanais appliquent les règles hanafites ; les familles chiites relèvent des tribunaux ja'farites ; changer de confession change la loi applicable.",
     "preset.ma.notice": "Code de la famille de 2004 ; une réforme est en attente.",
     "preset.sa.notice": "Loi sur le statut personnel de 2022 (décret royal M/73) ; lorsqu'elle est silencieuse, le tribunal applique le droit islamique.",
@@ -827,6 +834,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "statute.eg_inheritance_77_1943": "Loi égyptienne sur les successions n° 77/1943",
     "statute.eg_law_1_2000": "Loi égyptienne n° 1/2000 (procédure en matière de statut personnel)",
     "statute.eg_wills_71_1946": "Loi égyptienne sur les testaments n° 71/1946",
+    "statute.jo_personal_status_15_2019": "Loi jordanienne sur le statut personnel n° 15/2019",
     "statute.lb_sharia_courts_1962": "Loi libanaise portant organisation de la justice charaïque sunnite et jaafarite (1962, modifiée par la loi 177/2011)",
     "statute.ma_family_code_70_03": "Loi marocaine n° 70-03 portant Code de la famille (2004)",
     "statute.sa_psl_m73": "Loi saoudienne sur le statut personnel (décret royal M/73)",
@@ -882,6 +890,7 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "notice.supplied_facts_no_amount": {},
   "preset.ae.notice": {},
   "preset.eg.notice": {},
+  "preset.jo.notice": {},
   "preset.lb.notice": {},
   "preset.ma.notice": {},
   "preset.sa.notice": {},
@@ -1026,6 +1035,7 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "statute.eg_inheritance_77_1943": {},
   "statute.eg_law_1_2000": {},
   "statute.eg_wills_71_1946": {},
+  "statute.jo_personal_status_15_2019": {},
   "statute.lb_sharia_courts_1962": {},
   "statute.ma_family_code_70_03": {},
   "statute.sa_psl_m73": {},
