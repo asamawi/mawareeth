@@ -181,3 +181,29 @@ test("a received refused Country result shows its served notice once", async () 
     assert.equal(node.querySelector("[data-notice=country_notice]")?.textContent, "Lebanese notice.");
   } finally { await act(async () => root.unmount()); await teardownDom(dom); }
 });
+
+test("a received refused result shows its served civil-law notice once, and none without it", async () => {
+  for (const served of [true, false]) {
+  const dom = installDom("http://localhost/en/received/#7");
+  document.cookie = "csrftoken=test";
+  const base = AVAILABLE as { basis: Record<string, unknown>; presented: Record<string, unknown> };
+  const refused = {
+    status: "unavailable", madhab: null, reason: "invalid_family",
+    basis: { ...base.basis, madhab: null },
+    presented: {
+      ...base.presented, state: "refused", comparison_outcome: null, school_line: null, rows: [], rounding: null, unallocated: null, evidence: [], table: null,
+      notices: served ? [{ code: "disclaimer", text: "d" }, { code: "civil_law", text: "Ask a local lawyer." }] : [{ code: "disclaimer", text: "d" }],
+      refusals: [{ school: "hanbali", reason: "invalid_family", text: "This family cannot be calculated." }],
+    },
+  };
+  globalThis.fetch = async () => Response.json({ status: "available", owner: "Owner", case: { id: "invite-7", started_at: "2026-11-01", madhab: null, deceased: { gender: "male", estate: "8000" }, heirs: SERVED.case.heirs }, preview: refused });
+  const node = document.createElement("div"); document.body.append(node);
+  const root = createRoot(node);
+  try {
+    await act(async () => root.render(<ReceivedView messages={messages.en} locale="en" />));
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+    assert.equal(node.querySelectorAll("[data-notice=civil_law]").length, served ? 1 : 0);
+    if (served) assert.equal(node.querySelector("[data-notice=civil_law]")?.textContent, "Ask a local lawyer.");
+  } finally { await act(async () => root.unmount()); await teardownDom(dom); }
+  }
+});

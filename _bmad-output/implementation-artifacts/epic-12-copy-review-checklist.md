@@ -8,9 +8,9 @@ To review and edit the text, run `npm run i18n:review-ui` in `web/`. It opens a 
 
 ## Summary
 
-- Active entries: 170. Obsolete: 6. Not built yet: 4. Owner questions: 1.
-- Arabic: owner-reviewed 0, native-reviewed 0, awaiting scholar 44.
-- French: owner-reviewed 0, native-reviewed 0, awaiting scholar 44.
+- Active entries: 171. Obsolete: 6. Not built yet: 3. Owner questions: 1.
+- Arabic: owner-reviewed 0, native-reviewed 0, awaiting scholar 45.
+- French: owner-reviewed 0, native-reviewed 0, awaiting scholar 45.
 - The legal pages (`public:terms`, `public:privacy`) are reviewed section by section in `epic-12-legal-review-checklist.md`. The rows here record the page-level state.
 
 ## Rows by backlog reference
@@ -401,6 +401,12 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `catalog:preset` | Country notice on the Share preview, the summary sheet, Full results and the draft PDF | 5 strings; first: Non-Muslims may follow a separate civil law. | 5 strings; first: قد يخضع غير المسلمين لقانون مدني منفصل. | 5 strings; first: Les non-musulmans peuvent relever d'un droit civil distinct. | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
+### deferred-work.md: Story 16.4 — Native and fiqh review of the civil-law notice text
+
+| Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `catalog:notice.civil_law` | Civil-law notice under a School or compare Basis on the Share preview, the summary sheet, Full results, shared and received pages and the draft PDF | Local civil law may decide what forms the estate and who may claim from it. Ask a local lawyer to confirm before anything is divided. | قد يحدد القانون المدني المحلي ما تتكون منه التركة ومن يحق له المطالبة بها. اطلب من محامٍ محلي التأكيد قبل أي قسمة. | Le droit civil local peut déterminer ce qui compose la succession et qui peut y prétendre. Faites confirmer par un avocat local avant tout partage. | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+
 ### deferred-work.md: Story 8.10 — The new name msgids need native review
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
@@ -574,7 +580,6 @@ Copy with no key yet. These rows are never checked against the sources.
 | --- | --- | --- | --- |
 | `catalog:notice.locale_beta` | beta-translation | The notice slot `locale_beta` is selected by presentation.select_notices but disabled in ENABLED_NOTICES, and no catalog key or string exists yet. | EXPERIENCE.md Voice and Tone: Beta (language); deferred-work.md: One presented answer (Story 8.6) — Notice slots with no copy yet |
 | `catalog:notice.citation` | proof | The notice slot `citation` is selected by presentation.select_notices but disabled in ENABLED_NOTICES, and no catalog key or string exists yet. | deferred-work.md: One presented answer (Story 8.6) — Notice slots with no copy yet |
-| `catalog:notice.civil_law` | fiqh | The notice slot `civil_law` is selected by presentation.select_notices but disabled in ENABLED_NOTICES, and no catalog key or string exists yet. | deferred-work.md: One presented answer (Story 8.6) — Notice slots with no copy yet |
 | `po:The case is busy. Try again.` | busy | Still used: calc/views.py:37 and mawareeth/middleware.py:141 (the 503 busy body), but `git grep -n "case is busy" -- locale` finds no msgid in any .po, so ar and fr show English. Needs a translation before it can be reviewed. | deferred-work.md: Existing consumers switched after full parity (Story 8.7) — Two new gettext msgids have no ar or fr translation yet |
 
 ## Obsolete

@@ -21,7 +21,7 @@ bdi[dir="ltr"] { direction: ltr; } .proof { break-inside: avoid; }
 <h1>{% translate "Draft inheritance report" %}</h1>
 <p>{% translate "Generation date" %}: <bdi dir="ltr">{{ generated }}</bdi></p>
 <div class="notice"><p class="notice-disclaimer">{{ disclaimer }}</p><p>{{ supplied_facts }}</p></div>
-{% if country %}<p>{{ country.line }}{% if country.beta %} <strong class="beta">{{ country.beta_label }}</strong>{% endif %}</p><p>{{ country.stamp }}</p>{% if country.beta %}<p>{{ country.beta }}</p>{% endif %}{% if country.notice %}<div class="notice" data-notice="country_notice"><p>{{ country.notice }}</p></div>{% endif %}{% if country.newer %}<p>{{ country.newer.before }}<bdi dir="{{ country.newer.dir }}">{{ country.newer.date }}</bdi>{{ country.newer.after }}</p>{% endif %}{% else %}<p>{% translate "School" %}: {{ school }}</p>{% endif %}
+{% if country %}<p>{{ country.line }}{% if country.beta %} <strong class="beta">{{ country.beta_label }}</strong>{% endif %}</p><p>{{ country.stamp }}</p>{% if country.beta %}<p>{{ country.beta }}</p>{% endif %}{% if country.notice %}<div class="notice" data-notice="country_notice"><p>{{ country.notice }}</p></div>{% endif %}{% if country.newer %}<p>{{ country.newer.before }}<bdi dir="{{ country.newer.dir }}">{{ country.newer.date }}</bdi>{{ country.newer.after }}</p>{% endif %}{% else %}<p>{% translate "School" %}: {{ school }}</p>{% if civil_law %}<div class="notice" data-notice="civil_law"><p>{{ civil_law }}</p></div>{% endif %}{% endif %}
 {% if agreement %}<p>{{ agreement }}</p>{% endif %}
 <h2>{% translate "Deceased and estate" %}</h2>
 <p><bdi>{{ deceased }}</bdi>{% if with_amount %} · {% translate "Estate" %}: <bdi dir="ltr">{{ estate }}</bdi>{% endif %}</p>

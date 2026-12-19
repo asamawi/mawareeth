@@ -434,6 +434,7 @@ test.describe("The Egypt preset in the Interview summary sheet in ar", () => {
     await expect(notice).toBeVisible();
     await expect(notice).toHaveText(EG_NOTICE);
     await expect(notice.locator("button")).toHaveCount(0);
+    await expect(sheet.locator("[data-notice=civil_law]")).toHaveCount(0);
   });
 });
 

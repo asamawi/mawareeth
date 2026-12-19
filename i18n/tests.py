@@ -41,7 +41,7 @@ def required_keys():
         keys += [f'proof.{kind}.{c}' for c in vocabulary]
     keys += ['proof.verse.quran_4_11', 'proof.verse.quran_4_12', 'proof.verse.quran_4_176']
     keys += [f'table.column.{c}' for c in ('base', 'awl', 'radd', 'remainder', 'radd_calc', 'radd_union', 'correction')]
-    return keys + ['notice.disclaimer', 'notice.country_beta', 'basis.country_line', 'notice.supplied_facts', 'notice.supplied_facts_no_amount', 'notice.obligatory_bequest_prompt', 'comparison.same_in_all_schools', 'proof.group.shared',
+    return keys + ['notice.disclaimer', 'notice.country_beta', 'notice.civil_law', 'basis.country_line', 'notice.supplied_facts', 'notice.supplied_facts_no_amount', 'notice.obligatory_bequest_prompt', 'comparison.same_in_all_schools', 'proof.group.shared',
             'basis.beta', 'basis.country_stamp', 'basis.country_newer', 'citation.statute', 'citation.gap_school', 'citation.gap_provision', 'statute.sa_psl_m73', 'statute.lb_sharia_courts_1962',
             'statute.eg_inheritance_77_1943', 'statute.eg_wills_71_1946', 'statute.eg_law_1_2000', 'statute.ma_family_code_70_03',
             'bequest.label', 'bequest.method.two_pass', 'bequest.method.two_phase', 'bequest.step.eligibility', 'bequest.step.excluded_heirs',
@@ -99,6 +99,13 @@ class ConsumerTests(SimpleTestCase):
             with self.subTest(code):
                 self.assertEqual(sorted(set(required_keys()) - set(terms)), [])
                 self.assertTrue(all(t.text.strip() for t in terms.values()))
+
+    def test_the_civil_law_notice_is_a_required_key_in_every_catalog(self):
+        self.assertIn('notice.civil_law', required_keys())
+        for code in i18n.published_codes():
+            with self.subTest(code):
+                missing = sorted(set(required_keys()) - (set(i18n.catalog(code).terms) - {'notice.civil_law'}))
+                self.assertEqual(missing, ['notice.civil_law'])
 
     def test_proof_labels_equal_the_catalog(self):
         for lang in i18n.published_codes():

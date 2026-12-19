@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { caseBasis, fetchPreview, type Basis, type Case, type CountryFact, type CountryOffsets, type CountryUpdate, type Preview, type PreviewResult, type SunniId } from "@/api/case";
 import type { Messages } from "@/i18n/messages";
 import type { AnnounceKind } from "@/interview/announce";
-import { noticeText, servedCountryNotice } from "@/interview/notices";
+import { noticeText, servedCivilLawNotice, servedCountryNotice } from "@/interview/notices";
 import { rowLabels } from "@/interview/layers";
 import { barFits, useObstruction, useObstructionHeight } from "@/interview/obstruction";
 import {
@@ -43,7 +43,7 @@ export type PreviewContent =
   | { kind: "none" }
   | { kind: "available"; preview: Available; labels: Record<string, string> }
   | { kind: "choose"; preview: Extract<Preview, { status: "choose_school" }>; labels: Record<string, string> }
-  | { kind: "refused"; reason: string | null; refusals?: string[]; update?: CountryUpdate; countryNotice?: string }
+  | { kind: "refused"; reason: string | null; refusals?: string[]; update?: CountryUpdate; countryNotice?: string; civilLaw?: string }
   | { kind: "error"; text: string; retry: boolean };
 
 /** Everything `SharePreviewBody` needs from the lifecycle; 11.3 renders `<SharePreviewBody {...view} />`. */
@@ -94,11 +94,13 @@ export function refusedContent(
   if (preview.reason === "citation_missing" && uncited) return { kind: "refused", reason: uncited, ...update };
   const refusals = [...new Set((preview.presented?.refusals ?? []).map((refusal) => refusal.text))];
   const countryNotice = servedCountryNotice(preview.presented);
+  const civilLaw = servedCivilLawNotice(preview.presented);
   return {
     kind: "refused",
     reason: (reasons as Record<string, string | undefined>)[preview.reason] ?? null,
     ...(refusals.length > 0 ? { refusals } : {}),
     ...(countryNotice ? { countryNotice } : {}),
+    ...(civilLaw ? { civilLaw } : {}),
     ...update,
   };
 }
@@ -427,6 +429,7 @@ export function SharePreviewBody({
   // Kept content answers the previous Basis: its notice shows only while the current Basis is the same one.
   const sameBasis = !kept || sameBasisOf(presented?.basis as Basis | undefined, basis);
   const countryNotice = content.kind === "refused" ? content.countryNotice ?? null : sameBasis && presented?.notices.some((notice) => notice.code === "country_notice") ? noticeText(presented, "country_notice", locale) : null;
+  const civilLaw = content.kind === "refused" ? content.civilLaw ?? null : sameBasis && presented?.notices.some((notice) => notice.code === "civil_law") ? noticeText(presented, "civil_law", locale) : null;
   // A Country result's Beta notice and badge are shown together, and neither can be dismissed.
   const countryBeta = presented?.notices.some((notice) => notice.code === "country_beta") ? noticeText(presented, "country_beta", locale) : null;
   // The offer shows beside an available result and beside any refusal of a pinned version, never otherwise.
@@ -468,6 +471,7 @@ export function SharePreviewBody({
       )}
       {disclaimer && <p data-notice="disclaimer" className={`${box} font-semibold`}>{disclaimer}</p>}
       {countryNotice && <p data-notice="country_notice" className="rounded-[6px] border border-current/60 p-3">{countryNotice}</p>}
+      {civilLaw && <p data-notice="civil_law" className="rounded-[6px] border border-current/60 p-3">{civilLaw}</p>}
       {countryBeta && (
         <p data-notice="country_beta" className={`${box} flex flex-wrap items-baseline gap-2`}>
           <span data-badge-beta className="rounded-full border border-accent bg-accent-soft px-2 text-badge font-semibold text-accent">

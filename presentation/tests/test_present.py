@@ -451,16 +451,17 @@ class NoticeTests(unittest.TestCase):
         return p.select_notices(resolved, locale, out, enabled, bequest_prompt=prompt)
 
     def test_only_the_disclaimer_is_enabled_unless_the_caller_offers_the_prompt(self):
-        self.assertEqual(p.ENABLED_NOTICES, frozenset({'disclaimer', 'country_notice', 'country_beta', 'obligatory_bequest_prompt'}))
+        self.assertEqual(p.ENABLED_NOTICES, frozenset({'disclaimer', 'country_notice', 'country_beta', 'obligatory_bequest_prompt', 'civil_law'}))
         for basis in (COMPARE, {'kind': 'school', 'school': 'hanafi'}):
-            self.assertEqual(self.notices(family(['son']), basis), ('disclaimer',))
+            self.assertEqual(self.notices(family(['son']), basis), ('disclaimer', 'civil_law'))
         self.assertEqual(self.notices(family(['son']), {'kind': 'country', 'preset_id': 'sa', 'preset_version': '2026-01-01'}),
                          ('disclaimer', 'country_notice'))
         for locale in LOCALES:
             r = run(family(['son']), locale=locale)
-            self.assertEqual(r.notices, ({'code': 'disclaimer', 'text': i18n.term('notice.disclaimer', locale)},))
+            self.assertEqual(r.notices, ({'code': 'disclaimer', 'text': i18n.term('notice.disclaimer', locale)},
+                                         {'code': 'civil_law', 'text': i18n.term('notice.civil_law', locale)}))
         refused = run(family(['father', 'father']))
-        self.assertEqual([n['code'] for n in refused.notices], ['disclaimer'])
+        self.assertEqual([n['code'] for n in refused.notices], ['disclaimer', 'civil_law'])
 
     def test_enabled_notices_follow_their_predicates(self):
         from presentation.notices import notice_text
@@ -471,7 +472,7 @@ class NoticeTests(unittest.TestCase):
         plain = family(['son'])
         country = {'kind': 'country', 'preset_id': 'sa', 'preset_version': '2026-01-01'}
         school = {'kind': 'school', 'school': 'hanafi'}
-        self.assertEqual(self.notices(plain, COMPARE, enabled=everything), ('disclaimer', 'locale_beta'))
+        self.assertEqual(self.notices(plain, COMPARE, enabled=everything), ('disclaimer', 'civil_law', 'locale_beta'))
         self.assertEqual(self.notices(plain, school, enabled=everything), ('disclaimer', 'civil_law', 'locale_beta'))
         self.assertEqual(self.notices(plain, country, enabled=everything),
                          ('disclaimer', 'country_notice', 'citation', 'locale_beta'))
@@ -484,8 +485,8 @@ class NoticeTests(unittest.TestCase):
                          ('disclaimer', 'country_notice', 'citation', 'locale_beta'))
         self.assertEqual(self.notices(plain, COMPARE, enabled=frozenset({'obligatory_bequest_prompt'}), prompt=True),
                          ('obligatory_bequest_prompt',))
-        self.assertEqual(self.notices(fam, COMPARE, prompt=True), ('disclaimer', 'obligatory_bequest_prompt'))
-        self.assertEqual(self.notices(fam, COMPARE), ('disclaimer',))
+        self.assertEqual(self.notices(fam, COMPARE, prompt=True), ('disclaimer', 'civil_law', 'obligatory_bequest_prompt'))
+        self.assertEqual(self.notices(fam, COMPARE), ('disclaimer', 'civil_law'))
         self.assertEqual(self.notices(fam, school, enabled=frozenset(), prompt=True), ())
         for locale in LOCALES:
             self.assertEqual(notice_text('obligatory_bequest_prompt', locale), i18n.term('notice.obligatory_bequest_prompt', locale))

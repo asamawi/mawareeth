@@ -83,6 +83,7 @@ export type TermKey =
   | "citation.gap_school"
   | "citation.statute"
   | "comparison.same_in_all_schools"
+  | "notice.civil_law"
   | "notice.country_beta"
   | "notice.disclaimer"
   | "notice.obligatory_bequest_prompt"
@@ -280,6 +281,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "citation.gap_school": "المذهب الافتراضي للمسائل غير المنصوص عليها: {school}",
     "citation.statute": "{statute}، المادة {article}",
     "comparison.same_in_all_schools": "النتيجة نفسها في المذاهب السنية الأربعة",
+    "notice.civil_law": "قد يحدد القانون المدني المحلي ما تتكون منه التركة ومن يحق له المطالبة بها. اطلب من محامٍ محلي التأكيد قبل أي قسمة.",
     "notice.country_beta": "تجريبي: لم يراجع عالم مؤهل هذه القواعد بعد.",
     "notice.disclaimer": "مواريث أداة مساعدة على الحساب وليست فتوى ولا استشارة قانونية.",
     "notice.obligatory_bequest_prompt": "في قوانين بعض الدول يحصل هؤلاء الأحفاد على وصية واجبة: حصة إضافية تُخصَّص للأحفاد الذين توفي والدهم قبل المتوفى أو معه. هل تريد رؤية النتيجة وفق قانون دولة؟",
@@ -476,6 +478,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "citation.gap_school": "Default School for gaps: {school}",
     "citation.statute": "{statute}, art. {article}",
     "comparison.same_in_all_schools": "Same result in all four Sunni schools",
+    "notice.civil_law": "Local civil law may decide what forms the estate and who may claim from it. Ask a local lawyer to confirm before anything is divided.",
     "notice.country_beta": "Beta: this country preset has not yet been reviewed by a qualified scholar.",
     "notice.disclaimer": "Mawareeth is a calculation aid, not a fatwa or legal advice.",
     "notice.obligatory_bequest_prompt": "Some countries' laws give these grandchildren an Obligatory bequest: an extra share set aside for grandchildren whose parent died before or with the deceased. See the result under a country's law?",
@@ -672,6 +675,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "citation.gap_school": "École par défaut pour les lacunes : {school}",
     "citation.statute": "{statute}, art. {article}",
     "comparison.same_in_all_schools": "Même résultat dans les quatre écoles sunnites",
+    "notice.civil_law": "Le droit civil local peut déterminer ce qui compose la succession et qui peut y prétendre. Faites confirmer par un avocat local avant tout partage.",
     "notice.country_beta": "Bêta : ce paramétrage national n'a pas encore été relu par un savant qualifié.",
     "notice.disclaimer": "Mawareeth est une aide au calcul, pas une fatwa ni un conseil juridique.",
     "notice.obligatory_bequest_prompt": "Selon la loi de certains pays, ces petits-enfants reçoivent un legs obligatoire : une part supplémentaire réservée aux petits-enfants dont le parent est décédé avant le défunt ou en même temps que lui. Voir le résultat selon la loi d'un pays ?",
@@ -870,6 +874,7 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "citation.gap_school": { "school": "code" },
   "citation.statute": { "article": "code", "statute": "code" },
   "comparison.same_in_all_schools": {},
+  "notice.civil_law": {},
   "notice.country_beta": {},
   "notice.disclaimer": {},
   "notice.obligatory_bequest_prompt": {},

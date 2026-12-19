@@ -1047,3 +1047,9 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-16-3-show-the-selected-country-law-s-notice-in-every-locale.md`
   summary: Native and fiqh review wanted for the five new catalog terms `preset.{sa,eg,ma,lb,ae}.notice` in ar and fr (all `review: pending`; the en texts for eg, ma, ae and lb are the PRD's own, the ar and fr drafts are agent-written). The Saudi notice has no PRD text: all three Locales are AI-drafted and need owner review before `sa` goes live. Supplying the copy does not activate any preset.
   evidence: `i18n/terms/{ar,en,fr}.json`, `i18n/copy-review.json` (`catalog:preset`).
+
+## Story 16.4 (Civil-law notice)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-16-4-explain-civil-law-limits-under-every-school-in-every-locale.md`
+  summary: Native and fiqh review wanted for the new catalog term `notice.civil_law` in ar and fr (`review: pending`, AI-drafted in all three Locales). It is shown under every School and compare Basis and never under a Country Basis. UK-specific wording (UJ-4's Birmingham example) is an open content decision; the shipped text is generic advice about the applicable local civil law.
+  evidence: `i18n/terms/{ar,en,fr}.json`, `i18n/copy-review.json` (`catalog:notice.civil_law`).

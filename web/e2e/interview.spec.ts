@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
 import { messages, locales, directionOf } from "../src/i18n/messages";
+import { terms } from "../src/i18n/catalog.generated";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
@@ -289,6 +290,26 @@ test.describe("the school of law, asked only when it matters", () => {
     await expect(page.getByRole("radio", { name: en.madhabs.hanafi.name })).toHaveCount(0);
     await expect(page.getByText(`${en.madhabLabel}:`)).toHaveCount(0);
     expect(api.casePatches).toHaveLength(0);
+  });
+
+  test("the served civil-law notice shows once in the summary sheet at 320px in ar, with no button", async ({ page, api }) => {
+    const agree = fixture("Agree: wife, son and daughter in every school");
+    const arText = terms.ar["notice.civil_law"];
+    expect(arText).toBeTruthy();
+    const arPresented = { ...agree.response.presented, notices: agree.response.presented.notices.map((notice: { code: string }) => (notice.code === "civil_law" ? { ...notice, text: arText } : notice)) };
+    api.set({ session: sessionAnonymous, getCase: json(200, { case: fullCase(agree.case) }), getPreview: json(200, { ...agree.response, presented: arPresented }) });
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto("/ar/interview/");
+    await page.getByRole("button", { name: messages.ar.interview.resume }).click();
+    await expect(page.locator("[data-summary-bar]")).toBeVisible();
+    const sheet = await openPreview(page);
+    const notice = sheet.locator("[data-notice=civil_law]");
+    await expect(notice).toHaveCount(1);
+    await expect(notice).toBeVisible();
+    await expect(notice).toHaveText(arText);
+    await expect(notice.locator("button")).toHaveCount(0);
+    const box = (await notice.boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(320);
   });
 
   test("schools that differ show the rules and each result, and choosing one saves the school", async ({ page, api }) => {

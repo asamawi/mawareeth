@@ -586,6 +586,15 @@ class CountryReportTests(SimpleTestCase):
                 school = served(self.fixture, language)
                 self.assertNotIn('data-notice="country_notice"', render_html(self.fixture['case'], school))
 
+    def test_a_country_body_has_no_civil_law_notice(self):
+        for language in ('en', 'ar', 'fr'):
+            with self.subTest(language=language), translation.override(language):
+                case, body = self.country_body(language)
+                self.assertNotIn('civil_law', [n['code'] for n in body['presented']['notices']])
+                html = render_html(case, body)
+                self.assertNotIn('data-notice="civil_law"', html)
+                self.assertIn('class="notice-disclaimer"', html)
+
     def test_a_newer_version_adds_an_informational_line(self):
         from django.utils.html import escape
         case, body = self.country_body('en')
@@ -947,3 +956,48 @@ class BequestReportTests(SimpleTestCase):
             rows['G']['blocked'] = True
         case, body = self.case_and_body(credit_g)
         self.assertEqual(build_context(case, body)['bequest']['beneficiaries'], ['Hamza'])
+
+
+class CivilLawReportTests(SimpleTestCase):
+    """Story 16.4: the draft PDF shows the served civil-law notice once, after the School line."""
+
+    def test_a_school_body_has_the_served_notice_once_in_ar_and_fr(self):
+        from django.utils.html import escape
+        fixture = next(f for f in AVAILABLE if f['title'] == 'Hanbali wife and son with an estate')
+        for language in ('ar', 'fr'):
+            with self.subTest(language=language):
+                body = served(fixture, language)
+                text = i18n.term('notice.civil_law', language)
+                self.assertIn({'code': 'civil_law', 'text': text}, body['presented']['notices'])
+                html = render_html(fixture['case'], body)
+                self.assertEqual(html.count('data-notice="civil_law"'), 1)
+                self.assertIn(f'<div class="notice" data-notice="civil_law"><p>{escape(text)}</p></div>', html)
+                self.assertIn('class="notice-disclaimer"', html)
+                self.assertEqual(build_context(fixture['case'], body)['civil_law'], text)
+
+    def test_a_compare_all_four_agreement_body_has_the_notice_once_and_keeps_the_agreement_line(self):
+        from django.utils.html import escape
+        fixture = next(f for f in AVAILABLE if f['title'] == 'Agree: wife, son and daughter in every school')
+        body = served(fixture, 'fr')
+        text = i18n.term('notice.civil_law', 'fr')
+        html = render_html(fixture['case'], body)
+        self.assertEqual(html.count('data-notice="civil_law"'), 1)
+        self.assertIn(f'<div class="notice" data-notice="civil_law"><p>{escape(text)}</p></div>', html)
+        self.assertIn(escape(body['presented']['school_line']['text']), html)
+
+    def test_a_body_without_an_estate_still_has_it(self):
+        fixture = next(f for f in AVAILABLE if not f['response']['basis']['estate'])
+        body = served(fixture, 'fr')
+        self.assertEqual(render_html(fixture['case'], body).count('data-notice="civil_law"'), 1)
+
+    def test_the_urdu_fixture_carries_the_served_text(self):
+        from django.utils.html import escape
+        from presentation.tests.test_locale_formatting import URDU, Patched
+        fixture = next(f for f in AVAILABLE if f['response']['basis']['estate'] and not f['case'].get('deaths'))
+        with Patched(**URDU), translation.override('ur'):
+            body = served(fixture, 'ur')
+            html = render_html(fixture['case'], body)
+        text = next(n['text'] for n in body['presented']['notices'] if n['code'] == 'civil_law')
+        self.assertIn('lang="ur"', html)
+        self.assertIn('dir="rtl"', html)
+        self.assertIn(f'data-notice="civil_law"><p>{escape(text)}</p>', html)

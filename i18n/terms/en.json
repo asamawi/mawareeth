@@ -802,6 +802,11 @@
       "review": "pending",
       "text": "Beta: this country preset has not yet been reviewed by a qualified scholar."
     },
+    "notice.civil_law": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Local civil law may decide what forms the estate and who may claim from it. Ask a local lawyer to confirm before anything is divided."
+    },
     "notice.obligatory_bequest_prompt": {
       "placeholders": {},
       "review": "pending",

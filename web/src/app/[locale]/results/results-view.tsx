@@ -22,7 +22,7 @@ import {
 import { estateModel } from "@/interview/tree";
 import { FamilyTree } from "../interview/family-tree";
 import { crumbTextOf } from "../interview/death-breadcrumb";
-import { noticeText, suppliedFactsText } from "@/interview/notices";
+import { noticeText, servedCivilLawNotice, suppliedFactsText } from "@/interview/notices";
 import { buttonClass } from "../interview/form-bits";
 import { primaryButton } from "../ui";
 import { RelationshipText } from "../interview/relationship-text";
@@ -197,6 +197,7 @@ export function ResultsView({ messages, locale }: { messages: Messages; locale: 
       <>
         {countryLaw}
         {state.countryNotice && <p data-notice="country_notice" className="rounded-[6px] border border-current/60 p-3">{state.countryNotice}</p>}
+        {state.civilLaw && <p data-notice="civil_law" className="rounded-[6px] border border-current/60 p-3">{state.civilLaw}</p>}
         {back}
         <p>
           <Link href={`/${locale}/contact/`} prefetch={false} className={linkClass}>
@@ -452,6 +453,7 @@ function ChooseSchool({
         failed={failed}
         onChoose={(madhab) => void choose(madhab)}
       />
+      {servedCivilLawNotice(preview.presented) && <p data-notice="civil_law" className="rounded-[6px] border border-current/60 p-3">{servedCivilLawNotice(preview.presented)}</p>}
       {preview.bequest_prompt && <ResultsBequestPrompt messages={messages} locale={locale} kase={kase} preview={preview} onChanged={onChosen} conflict={dismissConflict} />}
       {countryLaw}
       {back}
@@ -508,6 +510,7 @@ export function Available({
   const presented = preview.presented;
   const disclaimer = noticeText(presented, "disclaimer", locale);
   const countryNotice = presented?.notices.some((notice) => notice.code === "country_notice") ? noticeText(presented, "country_notice", locale) : null;
+  const civilLaw = presented?.notices.some((notice) => notice.code === "civil_law") ? noticeText(presented, "civil_law", locale) : null;
   const countryBeta = presented?.notices.some((notice) => notice.code === "country_beta") ? noticeText(presented, "country_beta", locale) : null;
   const supplied = suppliedFactsText(locale, kase.deceased?.estate != null);
   const schoolLine = presented?.school_line ?? null;
@@ -532,6 +535,7 @@ export function Available({
       {gate && onBasisChanged && <ResultsCountryLaw key={kase.id} messages={messages} locale={locale} kase={kase} update={preview.country_update} facts={preview.country_facts} offsets={preview.country_offsets} onChanged={onBasisChanged} />}
       {gate && disclaimer && <p data-notice="disclaimer" className="rounded-[6px] border border-current/60 p-3 font-semibold">{disclaimer}</p>}
       {countryNotice && <p data-notice="country_notice" className="rounded-[6px] border border-current/60 p-3">{countryNotice}</p>}
+      {civilLaw && <p data-notice="civil_law" className="rounded-[6px] border border-current/60 p-3">{civilLaw}</p>}
       {countryBeta && (
         <p data-notice="country_beta" className="flex flex-wrap items-baseline gap-2 rounded-[6px] border border-current/60 p-3">
           <span data-badge-beta className="rounded-full border border-accent bg-accent-soft px-2 text-badge font-semibold text-accent">

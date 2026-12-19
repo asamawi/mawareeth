@@ -18,7 +18,7 @@ const realFetch = globalThis.fetch;
 afterEach(() => { globalThis.fetch = realFetch; });
 
 const { BequestPrompt, CountryLawHost, CountryLawList } = await import("./country-law.tsx");
-const { SharePreviewBody, SharePreviewSummary } = await import("./share-preview.tsx");
+const { SharePreviewBody, SharePreviewSummary, refusedContent } = await import("./share-preview.tsx");
 const en = messages.en.interview;
 
 const ZZ = { preset_id: "zz", preset_version: "2026-01-01", name: "Zedland", version_label: "January 1, 2026", beta: true };
@@ -582,4 +582,56 @@ test("a kept Country notice shows only while the current Basis is the kept one",
   }
   const same = await mount(<SharePreviewBody {...view(content, { basis: EG_PIN, kept: true, pending: true })} messages={en} locale="en" />);
   try { assert.equal(same.node.querySelectorAll("[data-notice=country_notice]").length, 1); } finally { await same.done(); }
+});
+
+test("the served civil-law notice shows in the preview body (available and choose), follows the Basis and hides when kept for another one", async () => {
+  const base = available();
+  const text = "Ask a local lawyer.";
+  const withCode = (notices: unknown[], basis: unknown = { kind: "school", school: "hanafi" }) => ({ ...base, presented: { ...base.presented!, basis, notices } }) as unknown as Available;
+  const school = withCode([{ code: "disclaimer", text: "d" }, { code: "civil_law", text }]);
+  const r = await mount(<SharePreviewBody {...view({ kind: "available", preview: school, labels: labelsOf(school) }, { basis: { kind: "school", school: "hanafi" } as Basis })} messages={en} locale="en" />);
+  try {
+    const notice = r.node.querySelectorAll("[data-notice=civil_law]");
+    assert.equal(notice.length, 1);
+    assert.equal(notice[0].textContent, text);
+    assert.ok(notice[0].className.includes("border-current/60") && notice[0].className.includes("rounded-[6px]") && notice[0].className.includes("p-3"));
+    assert.equal(notice[0].querySelector("button"), null);
+    assert.equal(notice[0].previousElementSibling?.getAttribute("data-notice"), "disclaimer");
+    const country = withCode([{ code: "disclaimer", text: "d" }], EG_PIN);
+    await r.draw(<SharePreviewBody {...view({ kind: "available", preview: country, labels: labelsOf(country) }, { basis: EG_PIN })} messages={en} locale="en" />);
+    assert.equal(r.node.querySelector("[data-notice=civil_law]"), null);
+  } finally { await r.done(); }
+  const content = { kind: "available", preview: school, labels: labelsOf(school) } as const;
+  const kept = await mount(<SharePreviewBody {...view(content, { basis: MA_PIN, kept: true, pending: true })} messages={en} locale="en" />);
+  try { assert.equal(kept.node.querySelector("[data-notice=civil_law]"), null); } finally { await kept.done(); }
+  const same = await mount(<SharePreviewBody {...view(content, { basis: { kind: "school", school: "hanafi" } as Basis, kept: true, pending: true })} messages={en} locale="en" />);
+  try { assert.equal(same.node.querySelectorAll("[data-notice=civil_law]").length, 1); } finally { await same.done(); }
+});
+
+test("a refused preview shows its served civil-law notice once, and none without it", async () => {
+  globalThis.fetch = (() => Promise.resolve(Response.json({ choices: [] }))) as typeof fetch;
+  const refusals = [{ text: "This family cannot be calculated." }];
+  const withNotice = refusedContent({ reason: "invalid_family", presented: { refusals, notices: [{ code: "disclaimer", text: "d" }, { code: "civil_law", text: "Ask a local lawyer." }] } }, en.previewReasons);
+  const r = await mount(<SharePreviewBody {...view(withNotice)} messages={en} locale="en" />);
+  try {
+    assert.equal(r.node.querySelectorAll("[data-notice=civil_law]").length, 1);
+    assert.equal(r.node.querySelector("[data-notice=civil_law]")?.textContent, "Ask a local lawyer.");
+    const without = refusedContent({ reason: "invalid_family", presented: { refusals, notices: [{ code: "disclaimer", text: "d" }] } }, en.previewReasons);
+    await r.draw(<SharePreviewBody {...view(without)} messages={en} locale="en" />);
+    assert.equal(r.node.querySelector("[data-notice=civil_law]"), null);
+  } finally { await r.done(); }
+});
+
+test("a compare answer whose Schools differ (choose) shows the served civil-law notice once", async () => {
+  stubChoices(() => Response.json({ choices: [] }));
+  const choose = parsePreview(previewFixture("Differ: grandfather and full brother").response) as Extract<Preview, { status: "choose_school" }>;
+  const served = choose.presented!.notices.find((notice) => notice.code === "civil_law")?.text;
+  assert.ok(served, "the bridge fixture serves the civil-law notice under compare");
+  const r = await mount(<SharePreviewBody {...view({ kind: "choose", preview: choose, labels: {} })} messages={en} locale="en" />);
+  try {
+    const shown = r.node.querySelectorAll("[data-notice=civil_law]");
+    assert.equal(shown.length, 1);
+    assert.equal(shown[0].textContent, served);
+    assert.equal(shown[0].querySelector("button"), null);
+  } finally { await r.done(); }
 });

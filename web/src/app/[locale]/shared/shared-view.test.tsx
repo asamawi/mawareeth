@@ -248,3 +248,27 @@ test("a shared refused Country result shows its served notice once, and none wit
     assert.equal(without.container.querySelector("[data-notice=country_notice]"), null);
   } finally { await without.done(); }
 });
+
+test("a shared refused result shows its served civil-law notice once, and none without it", async () => {
+  const answer = previewFixture("Hanbali wife and son with an estate").response as { presented: Record<string, unknown>; basis: Record<string, unknown> };
+  const refused = (notices: unknown[]) => ({
+    status: "unavailable", madhab: null, reason: "invalid_family",
+    basis: { ...answer.basis, madhab: null },
+    presented: {
+      ...answer.presented, state: "refused", comparison_outcome: null, school_line: null, rows: [],
+      rounding: null, unallocated: null, evidence: [], table: null, notices,
+      refusals: [{ school: "hanbali", reason: "invalid_family", text: "This family cannot be calculated." }],
+    },
+  });
+  const withNotice = await renderShared(() => ok({ status: "ok", visibility: "private", case: fixture.case, preview: refused([{ code: "disclaimer", text: "d" }, { code: "civil_law", text: "Ask a local lawyer." }]) }));
+  try {
+    const shown = withNotice.container.querySelectorAll("[data-notice=civil_law]");
+    assert.equal(shown.length, 1);
+    assert.equal(shown[0].textContent, "Ask a local lawyer.");
+    assert.ok(shown[0].className.includes("border-current/60") && shown[0].className.includes("rounded-[6px]"));
+  } finally { await withNotice.done(); }
+  const without = await renderShared(() => ok({ status: "ok", visibility: "private", case: fixture.case, preview: refused([{ code: "disclaimer", text: "d" }]) }));
+  try {
+    assert.equal(without.container.querySelector("[data-notice=civil_law]"), null);
+  } finally { await without.done(); }
+});

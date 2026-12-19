@@ -357,7 +357,10 @@ test("Full results: the supplied-facts notice follows the disclaimer and precede
   assert.equal(notice.querySelector("button"), null);
   assert.ok(!notice.className.includes("font-semibold"));
   const disclaimer = container.querySelector("[data-notice=disclaimer]")!;
-  assert.equal(disclaimer.nextElementSibling, notice);
+  // The civil-law notice, when served, sits between the disclaimer and the supplied-facts notice.
+  const between = disclaimer.nextElementSibling;
+  assert.ok(between === notice || between?.getAttribute("data-notice") === "civil_law");
+  if (between !== notice) assert.equal(between!.nextElementSibling, notice);
   const pdf = [...container.querySelectorAll("button")].find((b) => b.textContent === en.results.pdfDownload)!;
   assert.ok(notice.compareDocumentPosition(pdf) & 4);
 });
@@ -772,4 +775,73 @@ test("Full results: a refused Country result shows its served notice once, and n
   await act(async () => { root.render(<ResultsView key="again" messages={en} locale="en" />); });
   await settle();
   assert.equal(container.querySelector("[data-notice=country_notice]"), null);
+});
+
+test("Full results: the served civil-law notice shows in a bordered notice, a Country result removes it, and none without the code", async () => {
+  const text = "Le droit civil local peut déterminer ce qui compose la succession.";
+  const served = (notices: unknown[]) => ({ ...availablePreview, presented: { ...availablePreview.presented!, notices } }) as typeof availablePreview;
+  const withNotice = served([{ code: "disclaimer", text: "d" }, { code: "civil_law", text }]);
+  for (const gate of [true, false]) {
+    await act(() => { root.render(<Available messages={en} locale="en" kase={hanafiCase()} preview={withNotice} back={null} gate={gate} download={() => Promise.resolve({ kind: "failed" } as never)} />); });
+    await settle();
+    const shown = container.querySelectorAll("[data-notice=civil_law]");
+    assert.equal(shown.length, 1, `gate ${gate}`);
+    assert.equal(shown[0].textContent, text);
+    assert.ok(shown[0].className.includes("border-current/60") && shown[0].className.includes("p-3"));
+    assert.equal(shown[0].querySelector("button"), null);
+  }
+  const country = served([{ code: "disclaimer", text: "d" }, { code: "country_notice", text: "Country." }]);
+  for (const preview of [country, served([{ code: "disclaimer", text: "d" }])]) {
+    await act(() => { root.render(<Available messages={en} locale="en" kase={hanafiCase()} preview={preview} back={null} gate download={() => Promise.resolve({ kind: "failed" } as never)} />); });
+    await settle();
+    assert.equal(container.querySelector("[data-notice=civil_law]"), null);
+  }
+});
+
+test("Full results: a refused result shows its served civil-law notice once, and none without it", async () => {
+  const pinned = previewFixture("Hanbali wife and son with an estate");
+  const answer = pinned.response as { basis: object; presented: Record<string, unknown> };
+  const served = (notices: unknown[]) => ({
+    status: "unavailable", madhab: null, reason: "invalid_family", revision: 3,
+    basis: { ...answer.basis, madhab: null },
+    presented: {
+      ...answer.presented, state: "refused", comparison_outcome: null, school_line: null, rows: [], rounding: null, unallocated: null, evidence: [], table: null,
+      notices, refusals: [{ school: "hanbali", reason: "invalid_family", text: "This family cannot be calculated." }],
+    },
+  });
+  caseBody = { ...(pinned.case as object), madhab: null, revision: 3 };
+  previewBody = served([{ code: "disclaimer", text: "d" }, { code: "civil_law", text: "Ask a local lawyer." }]);
+  await act(async () => { root.render(<ResultsView messages={en} locale="en" />); });
+  await settle();
+  const shown = container.querySelectorAll("[data-notice=civil_law]");
+  assert.equal(shown.length, 1);
+  assert.equal(shown[0].textContent, "Ask a local lawyer.");
+  previewBody = served([{ code: "disclaimer", text: "d" }]);
+  await act(async () => { root.render(<ResultsView key="again" messages={en} locale="en" />); });
+  await settle();
+  assert.equal(container.querySelector("[data-notice=civil_law]"), null);
+});
+
+test("Full results: the choose-school screen shows the served civil-law notice once", async () => {
+  const served = (fixture.response as { presented: { notices: { code: string; text: string }[] } }).presented.notices.find((n) => n.code === "civil_law")!.text;
+  assert.ok(served);
+  await act(async () => { root.render(<ResultsView messages={en} locale="en" />); });
+  await settle();
+  assert.ok(container.querySelector("[data-school-choice]"));
+  const shown = container.querySelectorAll("[data-notice=civil_law]");
+  assert.equal(shown.length, 1);
+  assert.equal(shown[0].textContent, served);
+});
+
+test("Full results: a compare all-four-agreement result shows the civil-law notice once and keeps the agreement line", async () => {
+  const agree = previewFixture("Agree: wife, son and daughter in every school");
+  const presented = (agree.response as { presented: { school_line: { text: string }; notices: { code: string; text: string }[] } }).presented;
+  const served = presented.notices.find((n) => n.code === "civil_law")!.text;
+  const preview = parseServedPreview(agree.response) as Parameters<typeof Available>[0]["preview"];
+  await act(() => { root.render(<Available messages={en} locale="en" kase={parseCase({ case: agree.case })!} preview={preview} back={null} gate download={() => Promise.resolve({ kind: "failed" } as never)} />); });
+  await settle();
+  const shown = container.querySelectorAll("[data-notice=civil_law]");
+  assert.equal(shown.length, 1);
+  assert.equal(shown[0].textContent, served);
+  assert.ok(container.textContent?.includes(presented.school_line.text));
 });

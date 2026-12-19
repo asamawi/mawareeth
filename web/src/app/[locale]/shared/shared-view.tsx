@@ -9,7 +9,7 @@ import { loginHref, sharedPath, signupHref } from "@/i18n/paths";
 
 import { buttonClass } from "../interview/form-bits";
 import { countryName, fill } from "../interview/country-law";
-import { recipientCountryNotice, recipientRefusalLines } from "@/interview/results";
+import { recipientCivilLawNotice, recipientCountryNotice, recipientRefusalLines } from "@/interview/results";
 import { Available } from "../results/results-view";
 
 const STORAGE_KEY = "mawareeth.share-token";
@@ -106,7 +106,7 @@ export function SharedView({ messages, locale }: { messages: Messages; locale: s
   );
   if (view.preview.status !== "available") {
     const lines = recipientRefusalLines(view.preview, messages.interview);
-    return <>{banner}<div role="alert" className={`${shell}`}>{(lines ?? [text.error]).map((line) => <p key={line}>{line}</p>)}{recipientCountryNotice(view.preview) && <p data-notice="country_notice" className="rounded-[6px] border border-current/60 p-3">{recipientCountryNotice(view.preview)}</p>}{lines && <p><Link href={`/${locale}/contact/`} prefetch={false} className="underline underline-offset-4">{messages.interview.contactHelp}</Link></p>}</div></>;
+    return <>{banner}<div role="alert" className={`${shell}`}>{(lines ?? [text.error]).map((line) => <p key={line}>{line}</p>)}{recipientCountryNotice(view.preview) && <p data-notice="country_notice" className="rounded-[6px] border border-current/60 p-3">{recipientCountryNotice(view.preview)}</p>}{recipientCivilLawNotice(view.preview) && <p data-notice="civil_law" className="rounded-[6px] border border-current/60 p-3">{recipientCivilLawNotice(view.preview)}</p>}{lines && <p><Link href={`/${locale}/contact/`} prefetch={false} className="underline underline-offset-4">{messages.interview.contactHelp}</Link></p>}</div></>;
   }
   return (
     <>

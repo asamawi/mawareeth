@@ -802,6 +802,11 @@
       "review": "pending",
       "text": "Bêta : ce paramétrage national n'a pas encore été relu par un savant qualifié."
     },
+    "notice.civil_law": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Le droit civil local peut déterminer ce qui compose la succession et qui peut y prétendre. Faites confirmer par un avocat local avant tout partage."
+    },
     "notice.obligatory_bequest_prompt": {
       "placeholders": {},
       "review": "pending",

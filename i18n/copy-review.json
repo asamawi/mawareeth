@@ -3475,15 +3475,24 @@
     },
     {
       "key": "catalog:notice.civil_law",
-      "status": "not-built",
+      "consumer": "Civil-law notice under a School or compare Basis on the Share preview, the summary sheet, Full results, shared and received pages and the draft PDF",
+      "backlog": [
+        "deferred-work.md: Story 16.4 — Native and fiqh review of the civil-law notice text"
+      ],
       "topics": [
         "fiqh"
       ],
-      "backlog": [
-        "deferred-work.md: One presented answer (Story 8.6) — Notice slots with no copy yet"
-      ],
-      "evidence": "The notice slot `civil_law` is selected by presentation.select_notices but disabled in ENABLED_NOTICES, and no catalog key or string exists yet.",
-      "follow_up": "story-12.3"
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
     },
     {
       "key": "po:The case is busy. Try again.",
