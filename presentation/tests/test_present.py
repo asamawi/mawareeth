@@ -3,7 +3,7 @@ import ast
 import json
 import math
 import unittest
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
 from fractions import Fraction as F
 from pathlib import Path
@@ -201,10 +201,12 @@ class MatrixTests(unittest.TestCase):
     def test_explicit_and_defaulted_currency(self):
         fam = family(['son'], 100)
         self.assertEqual(run(fam, locale='ar', currency=Currency('EUR', True)).rows[0]['amount']['currency'], 'EUR')
-        for currency in (None, Currency('EUR', False)):
-            self.assertEqual(run(fam, locale='ar', currency=currency).rows[0]['amount']['currency'], 'SAR')
+        # The caller resolved the default: the code it gives is used whether or not it was chosen; none gives the Locale's.
+        self.assertEqual(run(fam, locale='ar', currency=Currency('EUR', False)).rows[0]['amount']['currency'], 'EUR')
+        self.assertEqual(run(fam, locale='ar', currency=None).rows[0]['amount']['currency'], 'SAR')
         self.assertEqual([p.default_currency(l) for l in LOCALES], ['SAR', 'USD', 'EUR'])
         self.assertEqual(p.default_currency('en', preset=type('P', (), {'default_currency': 'KWD'})()), 'KWD')
+        self.assertEqual(p.default_currency('en', preset={'default_currency': 'LBP'}), 'LBP')
 
     def test_unregistered_locale_falls_back(self):
         r = run(family(['son'], 100), locale='de')
@@ -433,8 +435,11 @@ class NumberTests(unittest.TestCase):
         walk(c.dump_presented_result(r))
 
     def test_format_datetime(self):
-        stamp = datetime(2026, 11, 17, 9, 5)
-        self.assertEqual([p.format_datetime(stamp, l) for l in LOCALES], ['2026-11-17 09:05'] * 3)
+        stamp = datetime(2026, 11, 17, 9, 5, tzinfo=timezone.utc)
+        self.assertEqual(p.format_datetime(stamp, 'en'), 'Nov 17, 2026, 9:05\u202fAM UTC')
+        self.assertEqual(p.format_datetime(stamp, 'fr'), '17 nov. 2026, 09:05 TU')
+        with self.assertRaises(ValueError):
+            p.format_datetime(datetime(2026, 11, 17, 9, 5), 'en')
 
 
 class NoticeTests(unittest.TestCase):
@@ -446,14 +451,17 @@ class NoticeTests(unittest.TestCase):
         return p.select_notices(resolved, locale, out, enabled, bequest_prompt=prompt)
 
     def test_only_the_disclaimer_is_enabled_unless_the_caller_offers_the_prompt(self):
-        self.assertEqual(p.ENABLED_NOTICES, frozenset({'disclaimer', 'country_beta', 'obligatory_bequest_prompt'}))
-        for basis in (COMPARE, {'kind': 'school', 'school': 'hanafi'}, {'kind': 'country', 'preset_id': 'sa', 'preset_version': '2026-01-01'}):
-            self.assertEqual(self.notices(family(['son']), basis), ('disclaimer',))
+        self.assertEqual(p.ENABLED_NOTICES, frozenset({'disclaimer', 'country_notice', 'country_beta', 'obligatory_bequest_prompt', 'civil_law'}))
+        for basis in (COMPARE, {'kind': 'school', 'school': 'hanafi'}):
+            self.assertEqual(self.notices(family(['son']), basis), ('disclaimer', 'civil_law'))
+        self.assertEqual(self.notices(family(['son']), {'kind': 'country', 'preset_id': 'sa', 'preset_version': '2026-01-01'}),
+                         ('disclaimer', 'country_notice'))
         for locale in LOCALES:
             r = run(family(['son']), locale=locale)
-            self.assertEqual(r.notices, ({'code': 'disclaimer', 'text': i18n.term('notice.disclaimer', locale)},))
+            self.assertEqual(r.notices, ({'code': 'disclaimer', 'text': i18n.term('notice.disclaimer', locale)},
+                                         {'code': 'civil_law', 'text': i18n.term('notice.civil_law', locale)}))
         refused = run(family(['father', 'father']))
-        self.assertEqual([n['code'] for n in refused.notices], ['disclaimer'])
+        self.assertEqual([n['code'] for n in refused.notices], ['disclaimer', 'civil_law'])
 
     def test_enabled_notices_follow_their_predicates(self):
         from presentation.notices import notice_text
@@ -464,7 +472,7 @@ class NoticeTests(unittest.TestCase):
         plain = family(['son'])
         country = {'kind': 'country', 'preset_id': 'sa', 'preset_version': '2026-01-01'}
         school = {'kind': 'school', 'school': 'hanafi'}
-        self.assertEqual(self.notices(plain, COMPARE, enabled=everything), ('disclaimer', 'locale_beta'))
+        self.assertEqual(self.notices(plain, COMPARE, enabled=everything), ('disclaimer', 'civil_law', 'locale_beta'))
         self.assertEqual(self.notices(plain, school, enabled=everything), ('disclaimer', 'civil_law', 'locale_beta'))
         self.assertEqual(self.notices(plain, country, enabled=everything),
                          ('disclaimer', 'country_notice', 'citation', 'locale_beta'))
@@ -477,8 +485,8 @@ class NoticeTests(unittest.TestCase):
                          ('disclaimer', 'country_notice', 'citation', 'locale_beta'))
         self.assertEqual(self.notices(plain, COMPARE, enabled=frozenset({'obligatory_bequest_prompt'}), prompt=True),
                          ('obligatory_bequest_prompt',))
-        self.assertEqual(self.notices(fam, COMPARE, prompt=True), ('disclaimer', 'obligatory_bequest_prompt'))
-        self.assertEqual(self.notices(fam, COMPARE), ('disclaimer',))
+        self.assertEqual(self.notices(fam, COMPARE, prompt=True), ('disclaimer', 'civil_law', 'obligatory_bequest_prompt'))
+        self.assertEqual(self.notices(fam, COMPARE), ('disclaimer', 'civil_law'))
         self.assertEqual(self.notices(fam, school, enabled=frozenset(), prompt=True), ())
         for locale in LOCALES:
             self.assertEqual(notice_text('obligatory_bequest_prompt', locale), i18n.term('notice.obligatory_bequest_prompt', locale))

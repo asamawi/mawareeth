@@ -206,7 +206,9 @@ class CaseTests(TestCase):
         case = response.json()['case']
         self.assertEqual(
             set(case), {'id', 'revision', 'started_at', 'madhab', 'deceased', 'heirs', 'heir_options', 'deaths',
-                        'persons', 'edges', 'placement', 'snapshot', 'saved', 'basis'})
+                        'persons', 'edges', 'placement', 'snapshot', 'saved', 'basis', 'currency', 'currency_choice'})
+        self.assertEqual(case['currency'], {'code': 'SAR', 'explicit': True})
+        self.assertFalse(case['currency_choice'])
         self.assertIsNone(case['saved'])
         self.assertIsNone(case['madhab'])
         self.assertAlmostEqual(self.remaining(), 24 * 3600, delta=60)
@@ -3795,6 +3797,41 @@ class SavedCaseTests(InterviewBase):
         listed = self.client.get(self.url, secure=True).json()['cases']
         self.assertEqual((listed[0]['id'], listed[0]['revision'], listed[0]['name']), (row.pk, row.revision, 'أسرة'))
 
+    def test_the_list_save_and_rename_carry_updated_at_text_in_the_asked_language(self):
+        from presentation import format_datetime
+        row = self.saved_row()
+        for language in ('en', 'fr'):
+            asked = {'Accept-Language': language}
+            listed = self.client.get(self.url, secure=True, headers=asked).json()['cases'][0]
+            self.assertEqual(listed['updated_at_text'], format_datetime(row.updated_at, language))
+            renamed = self.client.post(f'{self.url}{row.pk}/rename/', {'name': f'N {language}', 'expected_revision': row.revision},
+                                       format='json', secure=True, headers={**self.csrf(self.client), **asked})
+            self.assertEqual(renamed.status_code, 200)
+            row.refresh_from_db()
+            self.assertEqual(renamed.json()['updated_at_text'], format_datetime(row.updated_at, language))
+        self.assertNotEqual(format_datetime(row.updated_at, 'en'), format_datetime(row.updated_at, 'fr'))
+
+    def test_save_responses_carry_updated_at_text_of_the_persisted_instant(self):
+        from presentation import format_datetime
+        self.client.force_login(self.owner)
+        case = self.complete()
+        for expected in (201, 200):
+            response = self.client.post(self.url, {'case_id': case['id']}, format='json', secure=True,
+                                        headers={**self.csrf(self.client), 'Accept-Language': 'fr'})
+            self.assertEqual(response.status_code, expected)
+            row = SavedCase.objects.get(pk=response.json()['id'])
+            self.assertEqual(response.json()['updated_at_text'], format_datetime(row.updated_at, 'fr'))
+
+    def test_the_suggested_name_date_uses_the_locale_digits(self):
+        from datetime import datetime, timezone
+        from presentation.tests.test_locale_formatting import ARAB, ARABIC_INDIC, ASCII, Patched, digits_of
+        stamp = datetime(2026, 12, 19, 12, 0, tzinfo=timezone.utc)
+        with Patched(**ARAB):
+            name = default_name(stamp, 'ar')
+        self.assertFalse(digits_of(name) & ASCII, name)
+        self.assertTrue(digits_of(name) and digits_of(name) <= ARABIC_INDIC, name)
+        self.assertTrue(digits_of(default_name(stamp, 'en')) <= ASCII)
+
     def test_rename_blank_uses_the_default_name_in_the_asked_language(self):
         row = self.saved_row()
         response = self.rename(row.pk, {'name': '   ', 'expected_revision': row.revision}, language='fr')
@@ -4183,6 +4220,16 @@ class SavedCaseAutosaveTests(InterviewBase):
         self.assertEqual((link['base_revision'], link['case_revision']), (2, case['revision']))
         self.assertEqual(self.autosave().status_code, 200)
 
+    def test_the_autosave_response_carries_updated_at_text(self):
+        from presentation import format_datetime
+        self.heir(self.live(), 'daughter')
+        case = self.live()
+        response = self.client.post(self.url, {'case_id': case['id'], 'case_revision': case['revision']}, format='json',
+                                    secure=True, headers={**self.csrf(self.client), 'Accept-Language': 'fr'})
+        self.assertEqual(response.status_code, 200)
+        row = SavedCase.objects.get()
+        self.assertEqual(response.json()['updated_at_text'], format_datetime(row.updated_at, 'fr'))
+
     def test_a_stale_revision_writes_nothing(self):
         case = self.live()
         self.heir(case, 'daughter')
@@ -4304,6 +4351,29 @@ class ShareTests(InterviewBase):
 
     def public(self):
         return self.create(visibility='public', accept_public_warning=True).json()
+
+    def test_the_share_list_and_create_carry_date_texts_in_the_asked_language(self):
+        from presentation import format_date
+        self.create()
+        share = ShareLink.objects.get()
+        for language in ('en', 'fr'):
+            listed = self.client.get(self.shares_url, secure=True, headers={'Accept-Language': language}).json()['shares'][0]
+            self.assertEqual(listed['created_at_text'], format_date(share.created_at, language))
+            self.assertEqual(listed['expires_at_text'], format_date(share.expires_at, language))
+        created = self.client.post(self.shares_url, {}, format='json', secure=True,
+                                   headers={**self.csrf(self.client), 'Accept-Language': 'fr'}).json()
+        self.assertEqual(created['expires_at_text'], format_date(ShareLink.objects.get(pk=created['id']).expires_at, 'fr'))
+
+    def test_the_visibility_patch_carries_date_texts_of_the_stored_instants(self):
+        from presentation import format_date
+        created = self.create().json()
+        share = ShareLink.objects.get(pk=created['id'])
+        response = self.client.patch(f'/api/v1/shares/{share.pk}/', {'visibility': 'public', 'accept_public_warning': True},
+                                     format='json', secure=True, headers={**self.csrf(self.client), 'Accept-Language': 'fr'})
+        self.assertEqual(response.status_code, 200)
+        share.refresh_from_db()
+        self.assertEqual(response.json()['created_at_text'], format_date(share.created_at, 'fr'))
+        self.assertEqual(response.json()['expires_at_text'], format_date(share.expires_at, 'fr'))
 
     def test_create_stores_only_the_hash_and_defaults_to_private(self):
         response = self.create()
@@ -4569,6 +4639,21 @@ class InviteTests(InterviewBase):
 
     def report(self, id):
         return self.send('post', f'/api/v1/received/{id}/report/', {})
+
+    def test_the_invitation_and_received_lists_carry_date_texts_in_the_asked_language(self):
+        from presentation import format_date, format_datetime
+        row, token, created = self.issue()
+        self.assertEqual(created.json()['expires_at_text'], format_date(row.expires_at, 'ar'))
+        for language in ('en', 'fr'):
+            listed = self.client.get(self.url, secure=True, headers={'Accept-Language': language}).json()['invites'][0]
+            self.assertEqual(listed['created_at_text'], format_date(row.created_at, language))
+            self.assertEqual(listed['expires_at_text'], format_date(row.expires_at, language))
+        self.client.force_login(self.other)
+        self.assertEqual(self.accept(token).status_code, 200)
+        for language in ('en', 'fr'):
+            received = self.client.get('/api/v1/received/', secure=True, headers={'Accept-Language': language}).json()['received'][0]
+            self.assertEqual(received['expires_at_text'], format_date(row.expires_at, language))
+            self.assertEqual(received['updated_at_text'], format_datetime(row.saved_case.updated_at, language))
 
     def test_hash_email_and_owner_scoping(self):
         from django.core import mail

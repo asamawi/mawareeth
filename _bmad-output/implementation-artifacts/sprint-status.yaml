@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-16-2026 21:00
-last_updated: "12-13-2026 17:12"
+last_updated: "12-19-2026 19:31"
 project: mawareeth
 project_key: NOKEY
 tracking_system: file-system
@@ -131,12 +131,12 @@ development_status:
   15-6-offer-live-bequest-laws-when-a-school-result-omits-eligible: done
   epic-15-retrospective: done
 
-  epic-16: backlog
-  16-1-choose-and-retain-the-estate-currency: backlog
-  16-2-read-matching-locale-numbers-and-dates-on-screen-and-pdf: backlog
-  16-3-show-the-selected-country-law-s-notice-in-every-locale: backlog
-  16-4-explain-civil-law-limits-under-every-school-in-every-locale: backlog
-  epic-16-retrospective: optional
+  epic-16: done
+  16-1-choose-and-retain-the-estate-currency: done
+  16-2-read-matching-locale-numbers-and-dates-on-screen-and-pdf: done
+  16-3-show-the-selected-country-law-s-notice-in-every-locale: done
+  16-4-explain-civil-law-limits-under-every-school-in-every-locale: done
+  epic-16-retrospective: done
 
   epic-17: backlog
   17-1-add-the-radd-distant-kin-and-parent-s-share-settings-jordan: backlog
@@ -687,7 +687,7 @@ action_items:
     action: "Open a development-to-master PR and get a green CI run (including real-PDF
       tests) on the Epic 15 range before it merges (P-2)"
     owner: "Ahmad"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-15-retro-2026-12-13.md"
   - id: "epic-15-retro-item-70-split-the-bequest-block-into-obligatory"
     epic: 15
@@ -723,7 +723,7 @@ action_items:
     action: "Drive amounts and the offset label from the preset default_currency instead
       of hard-coded SAR. Before eg/ma go-live (A-4)"
     owner: "dev"
-    status: open
+    status: in-progress
     ref: "_bmad-output/implementation-artifacts/epic-15-retro-2026-12-13.md"
   - id: "epic-15-retro-item-75-add-an-interview-input-for-the-spouse-of"
     epic: 15
@@ -768,3 +768,64 @@ action_items:
     owner: "dev workflow"
     status: open
     ref: "_bmad-output/implementation-artifacts/epic-15-retro-2026-12-13.md"
+  - id: "epic-15-retro-item-81-process-stage-the-rollout-of-new-snapsho"
+    epic: 15
+    action: "Process: a story that adds snapshot writer content plans the two-step
+      SNAPSHOT_WRITE_EXTENDED rollout before merging to master, and CI flags a writer
+      the live rollback slot cannot read (P-4)"
+    owner: "dev workflow, then Ahmad"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-15-retro-2026-12-13.md"
+  - id: "epic-16-retro-item-82-show-the-disclaimer-on-shared-received-a"
+    epic: 16
+    action: "Show the disclaimer on shared, received and refused results views wherever
+      a served notice or shares appear, with a test per view (A-1)"
+    owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-16-retro-2026-12-19.md"
+  - id: "epic-16-retro-item-83-create-a-story-for-the-estate_currency-w"
+    epic: 16
+    action: "Create a story for the estate_currency writer release: lift the hold
+      once the reader image is active and recorded in matrix.json, staged SNAPSHOT_WRITE_EXTENDED
+      rollout, and a chooser test with the hold lifted (A-2)"
+    owner: "Ahmad (schedule), then dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-16-retro-2026-12-19.md"
+  - id: "epic-16-retro-item-84-pass-enc-utf-8-to-every-pdftotext-call-i"
+    epic: 16
+    action: "Pass -enc UTF-8 to every pdftotext call in reports/tests.py and api/test_snapshots.py,
+      and run real-PDF tests locally with WEASYPRINT_DLL_DIRECTORIES before marking
+      a PDF-changing story done (P-3)"
+    owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-16-retro-2026-12-19.md"
+  - id: "epic-16-retro-item-85-open-a-development-to-master-pr-for-the"
+    epic: 16
+    action: "Open a development-to-master PR for the Epic 16 range with green CI before
+      merge; release note lists UTC dates, new PDF stamp and currency-formatted estate
+      heading (P-2)"
+    owner: "Ahmad"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-16-retro-2026-12-19.md"
+  - id: "epic-16-retro-item-86-run-the-outstanding-follow-up-reviews-fo"
+    epic: 16
+    action: "Run the outstanding follow-up reviews for 16.1 and 16.2 over their named
+      risks, then clear followup_review_recommended (P-1)"
+    owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-16-retro-2026-12-19.md"
+  - id: "epic-16-retro-item-87-before-the-next-notice-code-gets-text-ex"
+    epic: 16
+    action: "Before the next notice code gets text, extract one NoticeBlock and one
+      servedNotice(presented, code) on the web and one notice lookup in reports/report.py
+      (A-3)"
+    owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-16-retro-2026-12-19.md"
+  - id: "epic-16-retro-item-88-process-a-spec-that-changes-the-presente"
+    epic: 16
+    action: "Process: a spec that changes the presented result lists every rendering
+      state (available, choose, refused, kept, recipient, PDF) in its I/O matrix (P-4)"
+    owner: "dev workflow"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-16-retro-2026-12-19.md"

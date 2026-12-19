@@ -6,6 +6,7 @@ import { SUNNI_IDS, type SunniId } from "@/api/case";
 import type { Messages } from "@/i18n/messages";
 import type { ChoosePreview } from "@/interview/results";
 
+import { basisFailureText } from "./country-law";
 import { buttonClass } from "./form-bits";
 
 /**
@@ -27,7 +28,7 @@ export function SchoolChoice({
   labels: Record<string, string>;
   /** A save is in flight: the button does nothing. */
   disabled: boolean;
-  failed: "failed" | "throttled" | null;
+  failed: "failed" | "throttled" | "currency_estate" | "currency_offsets" | null;
   onChoose: (madhab: SunniId) => void;
 }) {
   const [picked, setPicked] = useState<SunniId | null>(null);
@@ -104,7 +105,7 @@ export function SchoolChoice({
         </fieldset>
         {prompt && picked === null && <p role="alert">{messages.chooseSchool}</p>}
         {failed && (
-          <p role="alert">{failed === "throttled" ? messages.throttled : messages.failed}</p>
+          <p role="alert">{basisFailureText(messages, failed)}</p>
         )}
         <div>
           <button type="submit" className={buttonClass} aria-disabled={disabled}>

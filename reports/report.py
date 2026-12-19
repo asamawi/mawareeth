@@ -10,7 +10,7 @@ from django.utils.translation import gettext as _, gettext_noop
 
 import i18n
 from api import anonymous_case
-from presentation import format_datetime
+from presentation import format_datetime, format_money, minor_units
 
 
 COMBINATION_RELATIONS = {
@@ -109,6 +109,11 @@ def build_context(case, body):
                 'unallocated_cells': layer.get('unallocated_cells', []),
             })
     estate = body['basis']['estate']
+    # The heading shows the estate in the preview's effective currency (SAR for a legacy case), in the Locale's own format.
+    estate_text = estate
+    code = body['basis'].get('currency') or 'SAR'
+    if estate is not None:
+        estate_text = format_money(minor_units(str(estate), code), code, locale)
     # A chosen School whose shares match the other three still names that School; the agreement is said
     # on its own line (Epic 11 follow-up review). With no School chosen, the agreement is the School line.
     line = presented['school_line']
@@ -120,7 +125,9 @@ def build_context(case, body):
     country = None
     if basis.get('kind') == 'country':
         beta = next((n['text'] for n in presented['notices'] if n['code'] == 'country_beta'), None)
-        country = {'line': line['text'], 'beta': beta, 'beta_label': i18n.term('basis.beta', locale) if beta else None}
+        notice = next((n['text'] for n in presented['notices'] if n['code'] == 'country_notice'), None)
+        country = {'line': line['text'], 'beta': beta, 'beta_label': i18n.term('basis.beta', locale) if beta else None,
+                   'notice': notice}
         # The pin is stamped raw (id and ISO date); a newer current version is said for information only.
         update = body.get('country_update')
         pinned = case['country']
@@ -138,14 +145,15 @@ def build_context(case, body):
             country['newer'] = None
     disclaimer = next((n['text'] for n in presented['notices'] if n['code'] == 'disclaimer'), None) \
         or i18n.term('notice.disclaimer', locale)
+    civil_law = next((n['text'] for n in presented['notices'] if n['code'] == 'civil_law'), None)
     supplied_facts = i18n.term('notice.supplied_facts' if estate is not None else 'notice.supplied_facts_no_amount', locale)
     font_family = mark_safe(', '.join([f'"{family}"' for family in config['pdf_font_stack']] + ['sans-serif']))
     return {'locale': locale, 'direction': config['direction'], 'font_family': font_family,
             'generated': format_datetime(timezone.now(), locale),
             'school': school, 'agreement': agreement, 'country': country,
             'deceased': _('Male') if case['deceased']['gender'] == 'male' else _('Female'),
-            'estate': estate, 'with_amount': estate is not None,
-            'disclaimer': disclaimer, 'supplied_facts': supplied_facts,
+            'estate': estate_text, 'with_amount': estate is not None,
+            'disclaimer': disclaimer, 'civil_law': civil_law, 'supplied_facts': supplied_facts,
             'shares': shares, 'evidence': evidence, 'tables': tables, 'bequest': bequest,
             'rounding': presented['rounding'], 'unallocated': presented['unallocated']}
 

@@ -1029,3 +1029,27 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-15-6-offer-live-bequest-laws-when-a-school-result-omits-eligible-descendants.md`
   summary: Production lists no country (eg and ma are unregistered), so no `bequest_prompt` is served and `presented` is byte-identical to before this story until a preset is registered. The new fixture `contracts/fixtures/presented_result/compare-bequest-prompt-ar.json` was produced with the real presentation layer for the story family (compare, ar, prompt on) and locked. `api/test_offsets.py` (`SchoolIsolationTests`) now compares a School preview without the prompt and its notice, because the prompt legitimately follows stored offsets.
   evidence: `contracts/fixtures/presented_result/compare-bequest-prompt-ar.json`, `contracts/fixtures.lock.json`, `api/test_offsets.py`.
+
+## Story 16.1 (Choose and retain the estate currency)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-16-1-choose-and-retain-the-estate-currency.md`
+  summary: New UI strings for native review, in ar/en/fr (agent-written, all unreviewed): `interview.currencyLabel` (en "Estate currency"), `interview.currencyHint` (en "The amount you enter is in this currency. It is never converted."), `interview.fieldErrors.estate.currency_precision` (en "This currency does not allow that many decimal places. Change the amount or choose another currency."), `interview.fieldErrors.currency.offsets_precision` (en "A saved gift or bequest has more decimal places than this currency allows. Change those amounts first.") `interview.fieldErrors.currency.invalid_currency` (en "Choose a currency from the list."), `interview.currencyAutomatic` (en "Automatic: {label}"), `interview.currencyFit` (en "Nothing was changed. Correct the estate amount or the gift and bequest amounts first, then try again.") `interview.countryFacts.offsets.amountLabelCurrency` (en "Amount in {currency}", used when the case currency is not the legacy SAR; the existing `amountLabel` is unchanged) and `interview.countryFacts.offsets.errors.currency_precision` (en "That amount has more decimal places than the chosen currency allows."). Currency names in the chooser are Babel's, in the page Locale.
+  evidence: `web/src/i18n/messages.ts`, `api/contracts/interview.json`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-16-1-choose-and-retain-the-estate-currency.md`
+  summary: Writer-release follow-up: this release only adds the reader. `estate_currency` is in `WRITER_HELD_FEATURES`, so the chooser is off, a new case stays SAR and a save carrying another currency is refused with `unsupported_content`. A later release removes `estate_currency` from `WRITER_HELD_FEATURES` once this reader image is the active production slot and its content is recorded in `api/fixtures/snapshots/matrix.json`, with the staged rollout described in `deploy/README.md` (Read first, write later; then `SNAPSHOT_WRITE_EXTENDED=1` by a `--rotate-config` deploy whose rollback slot advertises `estate_currency`).
+  evidence: `api/snapshots.py` (`WRITER_HELD_FEATURES`, `currency_active`), `deploy/README.md`, `api/test_estate_currency.py`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-16-1-choose-and-retain-the-estate-currency.md`
+  summary: A Basis or School change refused because it would re-default an implicit currency below the estate's or an offset's decimals returns 400 `{estate: currency_precision}` or `{currency: offsets_precision}`; the browser shows that field's message plus `currencyFit` in the existing Basis-change failure notice and leaves the case unchanged. SAR, explicit and a missing key are the same legacy Case: a chosen SAR reads, exports and saves as a Case without the key. Open follow-up (unverified): a Case pinned to a Country version that later becomes unavailable falls back to the Locale default currency (see the spec's `deferred` entry).
+  evidence: `api/anonymous_case.py` (`_check_redefault`, `_read_currency`), `web/src/interview/flow.ts` (`choose`), `web/src/api/case.ts` (`currencyFault`).
+
+## Story 16.3 (Country notice in every Locale)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-16-3-show-the-selected-country-law-s-notice-in-every-locale.md`
+  summary: Native and fiqh review wanted for the five new catalog terms `preset.{sa,eg,ma,lb,ae}.notice` in ar and fr (all `review: pending`; the en texts for eg, ma, ae and lb are the PRD's own, the ar and fr drafts are agent-written). The Saudi notice has no PRD text: all three Locales are AI-drafted and need owner review before `sa` goes live. Supplying the copy does not activate any preset.
+  evidence: `i18n/terms/{ar,en,fr}.json`, `i18n/copy-review.json` (`catalog:preset`).
+
+## Story 16.4 (Civil-law notice)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-16-4-explain-civil-law-limits-under-every-school-in-every-locale.md`
+  summary: Native and fiqh review wanted for the new catalog term `notice.civil_law` in ar and fr (`review: pending`, AI-drafted in all three Locales). It is shown under every School and compare Basis and never under a Country Basis. UK-specific wording (UJ-4's Birmingham example) is an open content decision; the shipped text is generic advice about the applicable local civil law.
+  evidence: `i18n/terms/{ar,en,fr}.json`, `i18n/copy-review.json` (`catalog:notice.civil_law`).

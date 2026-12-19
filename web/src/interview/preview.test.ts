@@ -306,3 +306,15 @@ test("previewRows exposes the served Obligatory bequest block and marks only its
   assert.deepEqual(bequest.steps.map((step) => step.key), block.bequest.steps.map((step: { key: string }) => step.key));
   assert.ok(bequest.steps.every((step) => step.sources.length > 0));
 });
+
+test("the preview key names the currency of a case that has one of its own, and a legacy SAR case keeps its key", () => {
+  const legacy = previewKey(BASE);
+  assert.equal(previewKey({ ...BASE, currency: { code: "SAR", explicit: true } }), legacy);
+  const euro = previewKey({ ...BASE, currency: { code: "EUR", explicit: false } });
+  assert.notEqual(euro, legacy);
+  assert.notEqual(previewKey({ ...BASE, currency: { code: "USD", explicit: false } }), euro);
+  assert.notEqual(previewKey({ ...BASE, currency: { code: "SAR", explicit: false } }), legacy);
+  // The server's basis says the same code, so a preview for this currency reconciles with the case.
+  assert.equal(basisKey(BASE.id, { madhab: BASE.madhab, gender: "male", estate: null, heirs: [], currency: "EUR" }),
+    previewKey({ ...BASE, deceased: { gender: "male", estate: null }, heirs: [], currency: { code: "EUR", explicit: false } }));
+});

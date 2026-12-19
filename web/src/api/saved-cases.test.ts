@@ -14,9 +14,9 @@ test("save submits only case id using shared CSRF transport and accepts create/u
       assert.equal(init?.body, JSON.stringify({ case_id: "live" }));
       assert.equal((init?.headers as Record<string, string>)["X-CSRFToken"], "token");
       assert.equal(init?.credentials, "same-origin");
-      return Response.json({ id: 42, name: "Estate", updated_at: "2026-11-11" }, { status });
+      return Response.json({ id: 42, name: "Estate", updated_at: "2026-11-11", updated_at_text: "text 2026-11-11" }, { status });
     };
-    assert.deepEqual(await saveCase(signal(), "live", options), { id: 42, name: "Estate", updated_at: "2026-11-11" });
+    assert.deepEqual(await saveCase(signal(), "live", options), { id: 42, name: "Estate", updated_at: "2026-11-11", updated_at_text: "text 2026-11-11" });
   }
 });
 test("save failures allow explicit retries and never retry silently", async () => {
@@ -32,7 +32,7 @@ test("save failures allow explicit retries and never retry silently", async () =
   assert.equal(await saveCase(signal(), "live", options), null);
 });
 test("a 200 without the stored name is not a success", async () => {
-  globalThis.fetch = async () => Response.json({ id: 42, updated_at: "2026-11-11" });
+  globalThis.fetch = async () => Response.json({ id: 42, updated_at: "2026-11-11", updated_at_text: "text 2026-11-11" });
   assert.equal(await saveCase(signal(), "live", options), null);
 });
 test("save sends the name and tells a conflict and a missing school apart", async () => {
@@ -60,12 +60,12 @@ test("grapheme count matches the shared fixture the server also tests", () => {
   for (const row of rows) assert.equal(graphemeCount(row.name, "en"), row.count, row.name.slice(0, 12));
 });
 test("a legal stored empty name is still a success", async () => {
-  globalThis.fetch = async () => Response.json({ id: 42, name: "", updated_at: "2026-11-11" }, { status: 200 });
-  assert.deepEqual(await saveCase(signal(), "live", options), { id: 42, name: "", updated_at: "2026-11-11" });
+  globalThis.fetch = async () => Response.json({ id: 42, name: "", updated_at: "2026-11-11", updated_at_text: "text 2026-11-11" }, { status: 200 });
+  assert.deepEqual(await saveCase(signal(), "live", options), { id: 42, name: "", updated_at: "2026-11-11", updated_at_text: "text 2026-11-11" });
 });
 test("the save POST carries the page Locale as Accept-Language", async () => {
   let language: string | undefined;
-  globalThis.fetch = async (_url, init) => { language = (init?.headers as Record<string, string>)["Accept-Language"]; return Response.json({ id: 1, name: "n", updated_at: "x" }, { status: 201 }); };
+  globalThis.fetch = async (_url, init) => { language = (init?.headers as Record<string, string>)["Accept-Language"]; return Response.json({ id: 1, name: "n", updated_at: "x", updated_at_text: "text x" }, { status: 201 }); };
   await saveCase(signal(), "live", { ...options, name: "", locale: "fr" });
   assert.equal(language, "fr");
 });
@@ -86,8 +86,8 @@ test("without Intl.Segmenter the count falls back to code points", () => {
   }
 });
 test("list handles own summaries, empty, malformed and forbidden responses", async () => {
-  const row = { id: 1, name: "Mother's estate", updated_at: "2026-11-11", madhab: "hanafi", heir_count: 2, status: "draft" };
-  const old = { id: 2, updated_at: "2026-11-11", madhab: "hanafi", heir_count: 2, status: "draft" };
+  const row = { id: 1, name: "Mother's estate", updated_at: "2026-11-11", updated_at_text: "text 2026-11-11", madhab: "hanafi", heir_count: 2, status: "draft" };
+  const old = { id: 2, updated_at: "2026-11-11", updated_at_text: "text 2026-11-11", madhab: "hanafi", heir_count: 2, status: "draft" };
   for (const cases of [[], [row], [old]]) {
     globalThis.fetch = async () => Response.json({ cases });
     assert.deepEqual(await listSavedCases(signal()), cases);
@@ -157,8 +157,8 @@ test("a 409 missing or mistyping any field is the text-only sentinel", async () 
 const args = { caseId: "live", expectedRevision: 2, savedId: 123, savedRevision: 5, requestKey: "3f2b8a5e-9d41-4c3a-8d0e-6a1b7c9d2e10" };
 test("create sends the checked arguments and the request key to the create-only route", async () => {
   let seen: { url: string; init?: RequestInit } | null = null;
-  globalThis.fetch = async (url, init) => { seen = { url: String(url), init }; return Response.json({ id: 9, name: "Copy", updated_at: "2026-11-26", revision: 1 }, { status: 201 }); };
-  assert.deepEqual(await createSavedCase(signal(), { ...args, name: "Copy", locale: "fr" }, options), { id: 9, name: "Copy", updated_at: "2026-11-26", revision: 1 });
+  globalThis.fetch = async (url, init) => { seen = { url: String(url), init }; return Response.json({ id: 9, name: "Copy", updated_at: "2026-11-26", updated_at_text: "text 2026-11-26", revision: 1 }, { status: 201 }); };
+  assert.deepEqual(await createSavedCase(signal(), { ...args, name: "Copy", locale: "fr" }, options), { id: 9, name: "Copy", updated_at: "2026-11-26", updated_at_text: "text 2026-11-26", revision: 1 });
   assert.equal(seen!.url, "/api/v1/saved-cases/create/");
   assert.equal(seen!.init?.method, "POST");
   assert.deepEqual(JSON.parse(String(seen!.init?.body)), { case_id: "live", expected_revision: 2, saved_id: 123, saved_revision: 5, request_key: args.requestKey, name: "Copy" });
@@ -167,7 +167,7 @@ test("create sends the checked arguments and the request key to the create-only 
 });
 test("create omits an absent name, and a 200 replay is a success", async () => {
   let sent = "";
-  globalThis.fetch = async (_url, init) => { sent = String(init?.body); return Response.json({ id: 9, name: "Copy", updated_at: "2026-11-26", revision: 1 }); };
+  globalThis.fetch = async (_url, init) => { sent = String(init?.body); return Response.json({ id: 9, name: "Copy", updated_at: "2026-11-26", updated_at_text: "text 2026-11-26", revision: 1 }); };
   assert.equal(((await createSavedCase(signal(), args, options)) as { id: number }).id, 9);
   assert.equal("name" in JSON.parse(sent), false);
 });
@@ -190,7 +190,7 @@ test("create tells every outcome apart", async () => {
   answer(409, { detail: "something else" });
   assert.equal(await createSavedCase(signal(), args, options), null);
   for (const status of [404, 422, 503]) { answer(status, {}); assert.equal(await createSavedCase(signal(), args, options), null); }
-  answer(201, { id: 9, name: "Copy", updated_at: "x" });
+  answer(201, { id: 9, name: "Copy", updated_at: "x", updated_at_text: "text x" });
   assert.equal(await createSavedCase(signal(), args, options), null, "a success without the new revision is not a success");
   globalThis.fetch = async () => { throw new Error("offline"); };
   assert.equal(await createSavedCase(signal(), args, options), null);
@@ -211,7 +211,7 @@ test("cutGraphemes cuts by user-perceived characters", () => {
 });
 
 test("list accepts a positive integer revision and drops any other", async () => {
-  const base = { id: 1, name: "A", updated_at: "2026-11-11", madhab: "hanafi", heir_count: 2, status: "draft" };
+  const base = { id: 1, name: "A", updated_at: "2026-11-11", updated_at_text: "text 2026-11-11", madhab: "hanafi", heir_count: 2, status: "draft" };
   globalThis.fetch = async () => Response.json({ cases: [{ ...base, revision: 4 }, { ...base, id: 2 }, { ...base, id: 3, revision: 0 }, { ...base, id: 4, revision: "5" }, { ...base, id: 5, revision: 1.5 }] });
   const rows = await listSavedCases(signal());
   assert.deepEqual(rows.map((row) => row.revision), [4, undefined, undefined, undefined, undefined]);
@@ -223,9 +223,9 @@ test("rename posts the name and revision with the page Locale and returns the st
     assert.deepEqual(JSON.parse(String(init?.body)), { name: "أسرة", expected_revision: 3 });
     assert.equal((init?.headers as Record<string, string>)["Accept-Language"], "ar");
     assert.equal((init?.headers as Record<string, string>)["X-CSRFToken"], "token");
-    return Response.json({ id: 7, name: "أسرة", updated_at: "2026-11-12", revision: 4 });
+    return Response.json({ id: 7, name: "أسرة", updated_at: "2026-11-12", updated_at_text: "text 2026-11-12", revision: 4 });
   };
-  assert.deepEqual(await renameSavedCase(signal(), 7, { name: "أسرة", expectedRevision: 3, locale: "ar" }, options), { id: 7, name: "أسرة", updated_at: "2026-11-12", revision: 4 });
+  assert.deepEqual(await renameSavedCase(signal(), 7, { name: "أسرة", expectedRevision: 3, locale: "ar" }, options), { id: 7, name: "أسرة", updated_at: "2026-11-12", updated_at_text: "text 2026-11-12", revision: 4 });
 });
 test("rename tells every outcome apart", async () => {
   const run = (response: () => Response) => { globalThis.fetch = async () => response(); return renameSavedCase(signal(), 7, { name: "x", expectedRevision: 3 }, options); };
@@ -236,7 +236,7 @@ test("rename tells every outcome apart", async () => {
   assert.equal(await run(() => Response.json({ code: "other" }, { status: 409 })), null);
   assert.equal(await run(() => Response.json({ code: "rename_conflict", revision: 0, name: "S" }, { status: 409 })), null);
   for (const status of [403, 404, 500]) assert.equal(await run(() => new Response("", { status })), null);
-  assert.equal(await run(() => Response.json({ id: 7, updated_at: "x" })), null);
+  assert.equal(await run(() => Response.json({ id: 7, updated_at: "x", updated_at_text: "text x" })), null);
   globalThis.fetch = async () => { throw new Error("offline"); };
   assert.equal(await renameSavedCase(signal(), 7, { name: "x", expectedRevision: 3 }, options), null);
   assert.equal(await renameSavedCase(signal(), 0, { name: "x", expectedRevision: 3 }, options), null);
@@ -251,8 +251,8 @@ test("autosave sends the case id and revision and decodes every answer", async (
     return body === undefined ? new Response("", { status }) : Response.json(body, { status });
   }; };
   const run = () => autosaveCase(signal(), "live", 8, options);
-  answer(200, { id: 4, name: "x", updated_at: "t", revision: 3, case_revision: 8 });
-  assert.deepEqual(await run(), { kind: "saved", caseRevision: 8, revision: 3 });
+  answer(200, { id: 4, name: "x", updated_at: "t", updated_at_text: "text t", revision: 3, case_revision: 8 });
+  assert.deepEqual(await run(), { kind: "saved", caseRevision: 8, revision: 3, updatedAt: "t", updatedAtText: "text t" });
   answer(200, { id: 4, revision: 3 });
   assert.deepEqual(await run(), { kind: "failed" });
   answer(409, { code: "case_revision_stale", case_revision: 9 });
@@ -312,4 +312,12 @@ test("delete failures and bad ids give null without retrying", async () => {
 test("autosave maps a pin_changed refusal to its own result", async () => {
   globalThis.fetch = async () => Response.json({ code: "pin_changed" }, { status: 409 });
   assert.deepEqual(await autosaveCase(signal(), "live", 8, options), { kind: "pinChanged" });
+});
+
+test("a saved or listed case without its server updated_at_text is rejected", async () => {
+  const bare = { id: 42, name: "Estate", updated_at: "2026-11-11" };
+  globalThis.fetch = async () => Response.json(bare);
+  assert.equal(await saveCase(signal(), "live", options), null);
+  globalThis.fetch = async () => Response.json({ cases: [{ id: 1, updated_at: "x", madhab: "hanafi", heir_count: 1, status: "draft" }] });
+  await assert.rejects(listSavedCases(signal()));
 });

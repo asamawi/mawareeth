@@ -456,6 +456,8 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
                 self.assertEqual((body['status'], body['reason']), ('unavailable', reason))
                 self.assertEqual(body['presented']['rows'], [])
                 self.assertNotIn('shares', body)
+                notice = {'code': 'country_notice', 'text': i18n.term('preset.lb.notice', 'en')}
+                self.assertEqual(body['presented']['notices'].count(notice), 1)
                 self.assertEqual(self.live()['basis'], PIN)
         self.answer(case, 'sect', 'sunni')
         self.assertEqual(self.fractions(self.preview(case).json()), [(1, 1), (0, 1)])

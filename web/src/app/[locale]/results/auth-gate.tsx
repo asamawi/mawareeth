@@ -111,7 +111,7 @@ export function AuthGate({ locale, text, share: shareText, caseId, linked = fals
     }
     const savedCase = typeof saved === "object" && saved !== null && !isConflict(saved) ? saved : null;
     if (savedCase) setSavedId(savedCase.id);
-    const created = savedCase ? await createShare(signal, savedCase.id) : null;
+    const created = savedCase ? await createShare(signal, savedCase.id, "private", false, { locale }) : null;
     setShareState(savedCase && created ? { status: "ready", savedId: savedCase.id, created, via } : { status: "error" });
     if (!(savedCase && created)) say(shareText.createError);
     saving.current = false;
@@ -187,7 +187,7 @@ export function AuthGate({ locale, text, share: shareText, caseId, linked = fals
       // An interrupted Share or WhatsApp continues with the new case.
       setShareState({ status: "creating" });
       say(shareText.preparing);
-      const created = await createShare(signal, result.id);
+      const created = await createShare(signal, result.id, "private", false, { locale });
       setShareState(created ? { status: "ready", savedId: result.id, created, via: current.source === "whatsapp" ? "whatsapp" : "share" } : { status: "error" });
       if (!created) say(shareText.createError);
       saving.current = false;

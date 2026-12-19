@@ -5,6 +5,7 @@ import { parsePreview, type Case, type Preview, type PreviewResult } from "../ap
 import { mixedRefusalFixture, previewFixtures as fixtures } from "../test/preview-fixtures.ts";
 import { previewForCase, previewKey, reconcile } from "./preview.ts";
 import { isLayeredPreview, presentationOf, resultEntries, resultsState } from "./results.ts";
+import { servedCivilLawNotice } from "./notices.ts";
 const by = (title: string) => {
   const fixture = fixtures.find((item) => item.title === title);
   assert.ok(fixture, title);
@@ -35,6 +36,7 @@ test("failures map to their own state and unsupported keeps its reason", () => {
     kind: "unavailable",
     reason: "school_not_supported",
     refusals: servedTexts(refused.preview),
+    civilLaw: servedCivilLawNotice((refused.preview as { presented?: never }).presented),
   });
   // A "not ready" answer for a ready case means the family changed.
   assert.deepEqual(resultsState(kase, { kind: "preview", preview: { status: "not_ready" } }), {
@@ -180,7 +182,7 @@ test("all four Schools refusing for different reasons shows every distinct prese
   const served1 = servedTexts(single.preview);
   assert.equal(served1?.length, 1);
   const one = resultsState(single.kase, { kind: "preview", preview: single.preview });
-  assert.deepEqual(one, { kind: "unavailable", reason: "invalid_family", refusals: served1 });
+  assert.deepEqual(one, { kind: "unavailable", reason: "invalid_family", refusals: served1, civilLaw: servedCivilLawNotice((single.preview as { presented?: never }).presented) });
   assert.ok(one.kind === "unavailable");
   assert.deepEqual(presentationOf(one).texts, [
     { from: "interview", key: "previewUnavailable" },

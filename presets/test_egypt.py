@@ -532,8 +532,11 @@ class CitationTests(SimpleTestCase):
 
 class FixtureTests(SimpleTestCase):
     def test_the_arabic_fixture_equals_the_producer_output(self):
+        produced = json.loads(json.dumps(dump_presented_result(presented_story('ar'))))
+        notice = produced['notices'].pop(1)
+        self.assertEqual(notice, {'code': 'country_notice', 'text': i18n.term('preset.eg.notice', 'ar')})
+        self.assertEqual(json.loads(FIXTURE_PATH.read_text(encoding='utf-8')), produced)
         produced = dump_presented_result(presented_story('ar'))
-        self.assertEqual(json.loads(FIXTURE_PATH.read_text(encoding='utf-8')), json.loads(json.dumps(produced)))
         self.assertEqual(c.parse_presented_result(produced), presented_story('ar'))
 
     def test_the_fixture_shows_the_story_family(self):
@@ -711,6 +714,13 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
                                  [('eg', '1946-08-01', True)])
                 self.assertTrue(choices[0]['name'])
 
+    def test_the_served_preview_carries_the_country_notice(self):
+        case = self.story_case()
+        for locale in ('ar', 'fr'):
+            with self.subTest(locale=locale):
+                notices = self.preview(case, locale).json()['presented']['notices']
+                self.assertEqual(notices[1], {'code': 'country_notice', 'text': i18n.term('preset.eg.notice', locale)})
+
     def test_unknown_offsets_give_no_numbers(self):
         case = self.story_case(offsets=False)
         body = self.preview(case, 'en').json()
@@ -776,6 +786,10 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
             self.assertIn(escape(row['amount']['text']), html)
         for step in block['steps']:
             self.assertIn(escape(step['text']), html)
+        served = next(n['text'] for n in body['presented']['notices'] if n['code'] == 'country_notice')
+        self.assertEqual(served, i18n.term('preset.eg.notice', locale))
+        self.assertEqual(html.count('data-notice="country_notice"'), 1)
+        self.assertIn(f'<div class="notice" data-notice="country_notice"><p>{escape(served)}</p></div>', html)
 
     def test_the_draft_and_shared_pdf_html_show_the_same_story(self):
         from api import sharing

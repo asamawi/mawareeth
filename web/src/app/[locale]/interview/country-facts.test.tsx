@@ -233,6 +233,18 @@ test("offsets: a person with no label falls back to the id, and the estate-requi
   } finally { await r.done(); }
 });
 
+test("offsets: the amount label names the case currency when it is not the legacy SAR", async () => {
+  for (const [currency, expected] of [[undefined, en.countryFacts.offsets.amountLabel], ["JOD", "Amount in JOD"]] as const) {
+    const facts = { ...offsetFacts(), ...(currency ? { currency } : {}) };
+    const r = await mount(<CountryFacts messages={en} facts={facts} saving={false} failed={null} onAnswer={() => {}} onOffset={() => {}} />);
+    try {
+      const first = r.node.querySelectorAll("fieldset")[0];
+      await act(async () => { first.querySelector<HTMLInputElement>("input[value=amount]")!.click(); });
+      assert.equal(first.querySelector("label[for$=-amount]")!.textContent!.replace(/[\u2068\u2069]/g, ""), expected);
+    } finally { await r.done(); }
+  }
+});
+
 test("offsets: None stores \"0\"; An amount reveals the field and Save stores the typed text, by keyboard too", async () => {
   const stored: unknown[] = [];
   const r = await mount(<CountryFacts messages={en} facts={offsetFacts()} saving={false} failed={null} onAnswer={() => {}} onOffset={(o) => stored.push(o)} />);
@@ -299,8 +311,25 @@ test("offsets: the copy exists in Arabic, English and French, and the status lab
   for (const locale of ["ar", "en", "fr"] as const) {
     const text = messages[locale].interview.countryFacts.offsets;
     for (const key of ["heading", "estateNote", "legendGift", "legendBequest", "none", "amount", "amountLabel", "save", "estateRequired"] as const) assert.ok(text[key].length > 0, `${locale} ${key}`);
-    assert.deepEqual(Object.keys(text.errors).sort(), ["decimals", "generic", "invalid", "too_large"]);
+    assert.deepEqual(Object.keys(text.errors).sort(), ["currency_precision", "decimals", "generic", "invalid", "too_large"]);
     assert.ok(text.legendGift.includes("{name}") && text.legendBequest.includes("{name}"));
   }
   assert.equal(messages.en.interview.statusDiedBefore, "Died before or at the same time as the deceased");
+});
+
+test("a refused Country result shows its served notice once, and none without it", async () => {
+  globalThis.fetch = (() => Promise.resolve(Response.json({ choices: [] }))) as typeof fetch;
+  const text = "A constitutional challenge to the bequest article has been reported.";
+  const refusals = [{ text: "This country's law needs a few answers about this family before shares can be shown." }];
+  const withNotice = refusedContent({ reason: "facts_required", presented: { refusals, notices: [{ code: "disclaimer", text: "d" }, { code: "country_notice", text }] } }, en.previewReasons);
+  const r = await mount(<SharePreviewBody {...view(withNotice)} messages={en} locale="en" />);
+  try {
+    const shown = r.node.querySelectorAll("[data-notice=country_notice]");
+    assert.equal(shown.length, 1);
+    assert.equal(shown[0].textContent, text);
+    assert.ok(shown[0].className.includes("border-current/60") && shown[0].className.includes("rounded-[6px]"));
+    const without = refusedContent({ reason: "facts_required", presented: { refusals, notices: [{ code: "disclaimer", text: "d" }] } }, en.previewReasons);
+    await r.draw(<SharePreviewBody {...view(without)} messages={en} locale="en" />);
+    assert.equal(r.node.querySelector("[data-notice=country_notice]"), null);
+  } finally { await r.done(); }
 });

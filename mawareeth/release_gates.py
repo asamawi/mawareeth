@@ -30,7 +30,7 @@ def suite(*names):
 
 
 def snapshots():
-    from api.snapshots import READ_VERSIONS, WRITE_VERSION, decode, encode_v2
+    from api.snapshots import READ_VERSIONS, WRITE_VERSION, decode, encode_v2, full_writer_content, reader_content
     from api.anonymous_case import export_snapshot
     root = Path(__file__).resolve().parents[1] / "api/fixtures/snapshots"
     matrix = json.loads((root / "matrix.json").read_text())
@@ -50,6 +50,21 @@ def snapshots():
         assert encode_v2(export_snapshot(decode(2, encoded, "id", "time", backfill=False))) == encoded
         for version in READ_VERSIONS:
             decode(version, json.loads(path.with_name(f"v{version}-" + path.name[3:]).read_text(encoding="utf-8")), "id", "time")
+    # Content fields are recorded only for an image once it is the active production slot, so the last entry that
+    # has them is the rollback target of the next deploy. Read first, write later: this code's full writer must be
+    # readable by that image, and this code must read what every recorded image stored.
+    content_gate(matrix, full_writer_content(), reader_content())
+
+
+def content_gate(matrix, writer, reader):
+    """The content check of `snapshots`; `writer` and `reader` are (relationships, features) pairs."""
+    released = [image["content"] for image in matrix if "content" in image]
+    assert released
+    latest = released[-1]
+    assert set(writer[0]) <= set(latest["reads_relationships"]) and set(writer[1]) <= set(latest["reads_features"])
+    # This code must read what every recorded image stored, since its snapshots stay in the database.
+    assert set().union(*(image["writes_relationships"] for image in released)) <= set(reader[0])
+    assert set().union(*(image["writes_features"] for image in released)) <= set(reader[1])
 
 
 # The relationship codes the production image read at 68ec6dd4 (#128): RELATIONSHIPS before Epic 14 added the

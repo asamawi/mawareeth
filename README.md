@@ -41,6 +41,12 @@ npm run dev                              # site on http://localhost:3000
 
 Open <http://localhost:3000/>. In development the Next server forwards `/api/` to Django, so the browser sees one origin. See [`web/README.md`](web/README.md) for the frontend.
 
+PDF reports use WeasyPrint, which needs the Pango and GObject libraries. On Windows, if a PDF download fails with "The draft could not be downloaded" and the Django log shows an `OSError` from `weasyprint`, point WeasyPrint at a folder that holds `libgobject-2.0-0.dll` and `libpango-1.0-0.dll`: an MSYS2 `ucrt64\bin` folder, a GTK3 runtime, or an app that ships them, such as GIMP 3. Set the variable before starting Django:
+
+```bash
+WEASYPRINT_DLL_DIRECTORIES="C:/Program Files/GIMP 3/bin" uv run python manage.py runserver
+```
+
 ## Tests
 
 The Django tests need PostgreSQL. For a quick local run, keep the test database between runs and skip the exhaustive engine sweeps:

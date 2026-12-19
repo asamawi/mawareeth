@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
-import { caseBasis, dismissBequestPrompt, downloadDraftReport, fetchCase, fetchPreview, setAnswer, setBasis, setMadhab, setOffset, type Basis, type Case, type CountryFact, type CountryOffsets, type CountryUpdate, type DraftReportResult, type PreviewResult, type SunniId, type Preview } from "@/api/case";
+import { caseBasis, currencyFault, dismissBequestPrompt, downloadDraftReport, fetchCase, fetchPreview, setAnswer, setBasis, setMadhab, setOffset, type Basis, type Case, type CountryFact, type CountryOffsets, type CountryUpdate, type DraftReportResult, type PreviewResult, type SunniId, type Preview } from "@/api/case";
 import type { Messages } from "@/i18n/messages";
 import { bequestLabels } from "@/interview/bequest";
 import { breadcrumb, layersOf, rowLabels } from "@/interview/layers";
@@ -22,7 +22,7 @@ import {
 import { estateModel } from "@/interview/tree";
 import { FamilyTree } from "../interview/family-tree";
 import { crumbTextOf } from "../interview/death-breadcrumb";
-import { noticeText, suppliedFactsText } from "@/interview/notices";
+import { noticeText, servedCivilLawNotice, suppliedFactsText } from "@/interview/notices";
 import { buttonClass } from "../interview/form-bits";
 import { primaryButton } from "../ui";
 import { RelationshipText } from "../interview/relationship-text";
@@ -196,6 +196,8 @@ export function ResultsView({ messages, locale }: { messages: Messages; locale: 
     ) : state.kind === "unavailable" ? (
       <>
         {countryLaw}
+        {state.countryNotice && <p data-notice="country_notice" className="rounded-[6px] border border-current/60 p-3">{state.countryNotice}</p>}
+        {state.civilLaw && <p data-notice="civil_law" className="rounded-[6px] border border-current/60 p-3">{state.civilLaw}</p>}
         {back}
         <p>
           <Link href={`/${locale}/contact/`} prefetch={false} className={linkClass}>
@@ -261,7 +263,7 @@ function ResultsCountryLaw({
     const result = await send(own.signal);
     if (!mounted.current || own.signal.aborted) return;
     if (result.kind === "updated" || result.kind === "replaced" || result.kind === "gone") onChanged(focus);
-    else if (result.kind !== "fault") setFailed(result.kind === "invalid" ? "failed" : (result.kind as BasisFailure));
+    else if (result.kind !== "fault") setFailed(result.kind === "invalid" ? (currencyFault("errors" in result ? (result.errors as Record<string, string>) : undefined) ?? "failed") : (result.kind as BasisFailure));
     setSaving(false);
   }
   const choose = (basis: Basis) => write((signal) => setBasis(signal, basis, kase.id, kase.revision));
@@ -288,7 +290,7 @@ function ResultsCountryLaw({
       {((facts && facts.length > 0) || offsets) && (
         <CountryFacts
           messages={messages.interview}
-          facts={{ items: facts ?? [], labels, ...(offsets ? { offsets: { items: offsets.items, estateRequired: offsets.estate_required } } : {}) }}
+          facts={{ items: facts ?? [], labels, ...(kase.currency && !(kase.currency.code === "SAR" && kase.currency.explicit) ? { currency: kase.currency.code } : {}), ...(offsets ? { offsets: { items: offsets.items, estateRequired: offsets.estate_required } } : {}) }}
           saving={saving}
           failed={failed}
           onAnswer={(value) => void answer(value)}
@@ -358,7 +360,7 @@ function ResultsBequestPrompt({
     const result = await setBasis(own.signal, basis, kase.id, kase.revision);
     if (!mounted.current || own.signal.aborted) return;
     if (result.kind === "updated" || result.kind === "replaced" || result.kind === "gone") onChanged();
-    else setFailed(result.kind);
+    else setFailed(result.kind === "invalid" ? (currencyFault(result.errors) ?? "failed") : result.kind);
     setSaving(false);
   }
   async function dismiss(): Promise<boolean> {
@@ -414,7 +416,7 @@ function ChooseSchool({
   const interview = messages.interview;
   const online = useOnline();
   const [saving, setSaving] = useState(false);
-  const [failed, setFailed] = useState<"failed" | "throttled" | null>(null);
+  const [failed, setFailed] = useState<Exclude<BasisFailure, "unavailable">>(null);
   const labels = useMemo(
     () => rowLabels(kase, interview.relationships, interview.heirNumbered, interview.previewOf),
     [kase, interview.relationships, interview.heirNumbered, interview.previewOf],
@@ -437,7 +439,7 @@ function ChooseSchool({
     const result = await setMadhab(own.signal, madhab, kase.id, kase.revision);
     if (!mounted.current || own.signal.aborted) return;
     if (result.kind === "updated" || result.kind === "replaced" || result.kind === "gone") onChosen();
-    else setFailed(result.kind);
+    else setFailed(result.kind === "invalid" ? (currencyFault(result.errors) ?? "failed") : result.kind);
     setSaving(false);
   }
   return (
@@ -451,6 +453,7 @@ function ChooseSchool({
         failed={failed}
         onChoose={(madhab) => void choose(madhab)}
       />
+      {servedCivilLawNotice(preview.presented) && <p data-notice="civil_law" className="rounded-[6px] border border-current/60 p-3">{servedCivilLawNotice(preview.presented)}</p>}
       {preview.bequest_prompt && <ResultsBequestPrompt messages={messages} locale={locale} kase={kase} preview={preview} onChanged={onChosen} conflict={dismissConflict} />}
       {countryLaw}
       {back}
@@ -506,6 +509,8 @@ export function Available({
   const layers = layersOf(kase);
   const presented = preview.presented;
   const disclaimer = noticeText(presented, "disclaimer", locale);
+  const countryNotice = presented?.notices.some((notice) => notice.code === "country_notice") ? noticeText(presented, "country_notice", locale) : null;
+  const civilLaw = presented?.notices.some((notice) => notice.code === "civil_law") ? noticeText(presented, "civil_law", locale) : null;
   const countryBeta = presented?.notices.some((notice) => notice.code === "country_beta") ? noticeText(presented, "country_beta", locale) : null;
   const supplied = suppliedFactsText(locale, kase.deceased?.estate != null);
   const schoolLine = presented?.school_line ?? null;
@@ -529,6 +534,8 @@ export function Available({
       <p>{schoolLine?.code === "school" ? text.school.split("{school}").join(schoolLine.text) : schoolLine?.text}</p>
       {gate && onBasisChanged && <ResultsCountryLaw key={kase.id} messages={messages} locale={locale} kase={kase} update={preview.country_update} facts={preview.country_facts} offsets={preview.country_offsets} onChanged={onBasisChanged} />}
       {gate && disclaimer && <p data-notice="disclaimer" className="rounded-[6px] border border-current/60 p-3 font-semibold">{disclaimer}</p>}
+      {countryNotice && <p data-notice="country_notice" className="rounded-[6px] border border-current/60 p-3">{countryNotice}</p>}
+      {civilLaw && <p data-notice="civil_law" className="rounded-[6px] border border-current/60 p-3">{civilLaw}</p>}
       {countryBeta && (
         <p data-notice="country_beta" className="flex flex-wrap items-baseline gap-2 rounded-[6px] border border-current/60 p-3">
           <span data-badge-beta className="rounded-full border border-accent bg-accent-soft px-2 text-badge font-semibold text-accent">

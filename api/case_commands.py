@@ -204,6 +204,10 @@ def restore(request, snapshot, case_id):
         raise InvalidSnapshot()
     if not same:
         raise InvalidSnapshot()
+    # Amounts finer than the snapshot's own currency would make the preview raise: refuse, writing nothing.
+    errors = anonymous_case._precision_errors(value)
+    if errors:
+        raise anonymous_case.FieldErrors(errors)
     # An absent key means no lineage: replace, never merge with what the case holds.
     value.setdefault('died_before', [])
     try:

@@ -45,7 +45,7 @@ function sessionResp(authenticated: boolean) {
 }
 
 function savedCaseResp() {
-  return new Response(JSON.stringify({ id: 42, name: "Estate", updated_at: "2026-11-01T00:00:00Z" }), { status: 200, headers: { "Content-Type": "application/json" } });
+  return new Response(JSON.stringify({ id: 42, name: "Estate", updated_at: "2026-11-01T00:00:00Z", updated_at_text: "text 2026-11-01T00:00:00Z" }), { status: 200, headers: { "Content-Type": "application/json" } });
 }
 
 type FetchMock = ((input: RequestInfo | URL, init?: RequestInit) => Promise<Response>) & { calls: { url: string; method: string; body?: string; headers?: HeadersInit }[] };
@@ -107,7 +107,7 @@ test("anonymous click Save opens dialog", async () => {
 });
 
 test("successful Save shows one invite form without creating a share link", async () => {
-  const fetch = makeFetch(true, { "/api/v1/saved-cases/": { status: 200, body: { id: 42, name: "Estate", updated_at: "2026-11-01T00:00:00Z" } } });
+  const fetch = makeFetch(true, { "/api/v1/saved-cases/": { status: 200, body: { id: 42, name: "Estate", updated_at: "2026-11-01T00:00:00Z", updated_at_text: "text 2026-11-01T00:00:00Z" } } });
   (globalThis as Record<string, unknown>).fetch = fetch;
 
   await act(() => {
@@ -167,7 +167,7 @@ test("?resume=save with authenticated calls saveCase and strips param", async ()
   document.body.appendChild(container);
   root = createRoot(container);
 
-  const fetch = makeFetch(true, { "/api/v1/saved-cases/": { status: 200, body: { id: 42, name: "Estate", updated_at: "2026-11-01T00:00:00Z" } } });
+  const fetch = makeFetch(true, { "/api/v1/saved-cases/": { status: 200, body: { id: 42, name: "Estate", updated_at: "2026-11-01T00:00:00Z", updated_at_text: "text 2026-11-01T00:00:00Z" } } });
   (globalThis as Record<string, unknown>).fetch = fetch;
 
   const replaceStateCalls: string[] = [];
@@ -235,7 +235,7 @@ test("dialog close after auth resolves as authenticated triggers runSave", async
     calls.push({ url, method, body: typeof init?.body === "string" ? init.body : undefined });
     if (url.includes("/api/v1/session/")) return sessionPromise;
     if (url.includes("/api/v1/saved-cases/")) {
-      return Promise.resolve(new Response(JSON.stringify({ id: 7, name: "Estate", updated_at: "2026-11-01T00:00:00Z" }), { status: 200, headers: { "Content-Type": "application/json" } }));
+      return Promise.resolve(new Response(JSON.stringify({ id: 7, name: "Estate", updated_at: "2026-11-01T00:00:00Z", updated_at_text: "text 2026-11-01T00:00:00Z" }), { status: 200, headers: { "Content-Type": "application/json" } }));
     }
     return Promise.resolve(new Response("{}", { status: 200 }));
   };
@@ -265,8 +265,8 @@ test("dialog close after auth resolves as authenticated triggers runSave", async
   assert.ok(postCall, "saveCase POST should fire after naming");
 });
 
-const shareBody = { id: 7, token: "tok123", visibility: "private", created_at: "2026-11-01T00:00:00Z", expires_at: "2026-12-01T00:00:00Z", expired: false };
-const authedHandlers = { "/api/v1/saved-cases/42/invites/": { status: 200, body: { invites: [] } }, "/api/v1/saved-cases/42/shares/": { status: 201, body: shareBody }, "/api/v1/saved-cases/": { status: 200, body: { id: 42, name: "Estate", updated_at: "2026-11-01T00:00:00Z" } } };
+const shareBody = { id: 7, token: "tok123", visibility: "private", created_at: "2026-11-01T00:00:00Z", created_at_text: "text 2026-11-01T00:00:00Z", expires_at: "2026-12-01T00:00:00Z", expires_at_text: "text 2026-12-01T00:00:00Z", expired: false };
+const authedHandlers = { "/api/v1/saved-cases/42/invites/": { status: 200, body: { invites: [] } }, "/api/v1/saved-cases/42/shares/": { status: 201, body: shareBody }, "/api/v1/saved-cases/": { status: 200, body: { id: 42, name: "Estate", updated_at: "2026-11-01T00:00:00Z", updated_at_text: "text 2026-11-01T00:00:00Z" } } };
 
 function button(label: string) {
   return [...container.querySelectorAll<HTMLButtonElement>("button")].find((b) => b.textContent === label);
@@ -344,7 +344,7 @@ test("the Share button shows no WhatsApp panel", async () => {
 });
 
 test("a create failure shows createError and no WhatsApp panel", async () => {
-  (globalThis as Record<string, unknown>).fetch = makeFetch(true, { "/api/v1/saved-cases/42/invites/": { status: 200, body: { invites: [] } }, "/api/v1/saved-cases/42/shares/": { status: 500, body: {} }, "/api/v1/saved-cases/": { status: 200, body: { id: 42, name: "Estate", updated_at: "2026-11-01T00:00:00Z" } } });
+  (globalThis as Record<string, unknown>).fetch = makeFetch(true, { "/api/v1/saved-cases/42/invites/": { status: 200, body: { invites: [] } }, "/api/v1/saved-cases/42/shares/": { status: 500, body: {} }, "/api/v1/saved-cases/": { status: 200, body: { id: 42, name: "Estate", updated_at: "2026-11-01T00:00:00Z", updated_at_text: "text 2026-11-01T00:00:00Z" } } });
   await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" />); });
   await settle();
   await act(() => { button(text.whatsappAction)!.click(); });
@@ -375,7 +375,7 @@ test("?resume=whatsapp with authenticated prepares the share and strips the para
   document.cookie = "csrftoken=test-csrf-token";
 });
 
-const savedHandlers = { "/api/v1/saved-cases/name-suggestion/": { status: 200, body: { name: "Estate of the deceased, 1 January 2026" } }, "/api/v1/saved-cases/": { status: 201, body: { id: 42, name: "Mother's estate", updated_at: "2026-11-01T00:00:00Z" } } };
+const savedHandlers = { "/api/v1/saved-cases/name-suggestion/": { status: 200, body: { name: "Estate of the deceased, 1 January 2026" } }, "/api/v1/saved-cases/": { status: 201, body: { id: 42, name: "Mother's estate", updated_at: "2026-11-01T00:00:00Z", updated_at_text: "text 2026-11-01T00:00:00Z" } } };
 
 test("a first Save asks for a name prefilled with the suggestion and sends the edited trimmed name", async () => {
   const fetch = makeFetch(true, savedHandlers);
@@ -428,7 +428,7 @@ test("cancelling the naming dialog claims nothing and returns focus to Save", as
 });
 
 test("a linked case saves without asking for a name", async () => {
-  const fetch = makeFetch(true, { "/api/v1/saved-cases/": { status: 200, body: { id: 42, name: "Kept", updated_at: "2026-11-01T00:00:00Z" } } });
+  const fetch = makeFetch(true, { "/api/v1/saved-cases/": { status: 200, body: { id: 42, name: "Kept", updated_at: "2026-11-01T00:00:00Z", updated_at_text: "text 2026-11-01T00:00:00Z" } } });
   (globalThis as Record<string, unknown>).fetch = fetch;
   await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" linked />); });
   await settle();
@@ -472,7 +472,7 @@ test("a conflict says so, offers no Retry and claims nothing", async () => {
 });
 
 test("a success answer without the stored name is a failure", async () => {
-  const fetch = makeFetch(true, { "/api/v1/saved-cases/": { status: 201, body: { id: 42, updated_at: "2026-11-01T00:00:00Z" } } });
+  const fetch = makeFetch(true, { "/api/v1/saved-cases/": { status: 201, body: { id: 42, updated_at: "2026-11-01T00:00:00Z", updated_at_text: "text 2026-11-01T00:00:00Z" } } });
   (globalThis as Record<string, unknown>).fetch = fetch;
   await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" linked />); });
   await settle();
@@ -531,7 +531,7 @@ test("Retry resends exactly the failed request, not the name of an earlier save"
     if (url === "/api/v1/saved-cases/" && init?.method === "POST") {
       bodies.push(String(init.body));
       post += 1;
-      return Promise.resolve(post === 2 ? new Response("{}", { status: 503 }) : new Response(JSON.stringify({ id: 42, name: "A", updated_at: "x" }), { status: post === 1 ? 201 : 200 }));
+      return Promise.resolve(post === 2 ? new Response("{}", { status: 503 }) : new Response(JSON.stringify({ id: 42, name: "A", updated_at: "x", updated_at_text: "text x" }), { status: post === 1 ? 201 : 200 }));
     }
     return Promise.resolve(new Response(JSON.stringify({ invites: [] }), { status: 200 }));
   };
@@ -561,9 +561,9 @@ function deferredSaves() {
     if (url === "/api/v1/saved-cases/" && init?.method === "POST") {
       posts.push(String(init.body));
       await gate;
-      return new Response(JSON.stringify({ id: 42, name: "N", updated_at: "x" }), { status: 200 });
+      return new Response(JSON.stringify({ id: 42, name: "N", updated_at: "x", updated_at_text: "text x" }), { status: 200 });
     }
-    if (url.includes("/shares/")) return new Response(JSON.stringify({ id: 7, token: "tok", visibility: "private", created_at: "2026-11-01T00:00:00Z", expires_at: "2026-12-01T00:00:00Z", expired: false }), { status: 201 });
+    if (url.includes("/shares/")) return new Response(JSON.stringify({ id: 7, token: "tok", visibility: "private", created_at: "2026-11-01T00:00:00Z", created_at_text: "text 2026-11-01T00:00:00Z", expires_at: "2026-12-01T00:00:00Z", expires_at_text: "text 2026-12-01T00:00:00Z", expired: false }), { status: 201 });
     return new Response(JSON.stringify({ invites: [] }), { status: 200 });
   };
   return { posts, release };
@@ -597,7 +597,7 @@ test("Save during a pending Share does not write a second time", async () => {
 
 // Save conflict choices (story 10.1 part B).
 const CONFLICT = { error: "conflict", code: "saved_case_conflict", detail: "changed", revision: 4, saved_id: 42, saved_name: "Mother's estate", working_case_id: "c1", working_revision: 2 };
-const NEW_ROW = { id: 43, name: "Copy", updated_at: "2026-11-02T00:00:00Z", revision: 1 };
+const NEW_ROW = { id: 43, name: "Copy", updated_at: "2026-11-02T00:00:00Z", updated_at_text: "text 2026-11-02T00:00:00Z", revision: 1 };
 const FRESH = { case: { id: "fresh", revision: 1, started_at: "now", madhab: "hanafi", heirs: [] } };
 type Call = { url: string; method: string; body: string };
 
@@ -830,7 +830,7 @@ test("a stale open that names a different case closes the prompt and asks the pa
 test("a Share panel from an earlier share is cleared when the visitor switches to the copy", async () => {
   let shares = 0;
   scripted(answers((call) => {
-    if (call.url === "/api/v1/saved-cases/") return shares === 0 ? reply(200, { id: 42, name: "Estate", updated_at: "2026-11-01T00:00:00Z" }) : reply(409, CONFLICT);
+    if (call.url === "/api/v1/saved-cases/") return shares === 0 ? reply(200, { id: 42, name: "Estate", updated_at: "2026-11-01T00:00:00Z", updated_at_text: "text 2026-11-01T00:00:00Z" }) : reply(409, CONFLICT);
     if (call.url.endsWith("/shares/") && call.method === "POST") { shares += 1; return reply(201, shareBody); }
     if (call.url.endsWith("/create/")) return reply(201, NEW_ROW);
     return undefined;

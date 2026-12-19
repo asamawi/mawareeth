@@ -9,7 +9,7 @@ import { CASE, expect, fullCase, json, noCase, sessionAnonymous, sessionAuthenti
 const agree = (JSON.parse(readFileSync(join(process.cwd(), "..", "api", "contracts", "preview-fixtures.json"), "utf8")) as { fixtures: { title: string; case: Record<string, unknown>; response: Record<string, unknown> }[] })
   .fixtures.find((item) => item.title === "Agree: wife, son and daughter in every school")!;
 
-const ROW = { id: 7, name: "Mother's estate", updated_at: "2026-11-01T00:00:00Z", revision: 3, madhab: "hanafi", heir_count: 2, status: "draft" };
+const ROW = { id: 7, name: "Mother's estate", updated_at: "2026-11-01T00:00:00Z", updated_at_text: "text 2026-11-01T00:00:00Z", revision: 3, madhab: "hanafi", heir_count: 2, status: "draft" };
 const working = (saved: unknown, revision = 3) => json(200, { case: { ...CASE, id: "work-1", revision, deceased: { gender: "male", estate: null }, heirs: [], ...(saved === undefined ? {} : { saved }) } });
 const opened = json(200, { case: { ...CASE, id: "opened-1", revision: 1, saved: { revision: 1 } } });
 
@@ -231,9 +231,9 @@ test("an edit that cannot be saved stays in the Interview after the prompt is ca
 for (const locale of ["en", "ar"] as const) {
   const text = messages[locale].cases;
   const rows = [
-    { ...ROW, id: 1, name: "b", updated_at: "2026-11-01T00:00:00Z", revision: 2 },
-    { ...ROW, id: 2, name: "a", updated_at: "2026-11-03T00:00:00Z", revision: 4 },
-    { ...ROW, id: 3, name: "c", updated_at: "2026-11-02T00:00:00Z", revision: 1 },
+    { ...ROW, id: 1, name: "b", updated_at: "2026-11-01T00:00:00Z", updated_at_text: "text 2026-11-01T00:00:00Z", revision: 2 },
+    { ...ROW, id: 2, name: "a", updated_at: "2026-11-03T00:00:00Z", updated_at_text: "text 2026-11-03T00:00:00Z", revision: 4 },
+    { ...ROW, id: 3, name: "c", updated_at: "2026-11-02T00:00:00Z", updated_at_text: "text 2026-11-02T00:00:00Z", revision: 1 },
   ];
   const names = (page: Page) => page.locator("li > div > span.font-semibold");
   const renameButton = (page: Page, name: string) => page.getByRole("button", { name: text.rename.replace("{name}", name), exact: true });
@@ -306,7 +306,7 @@ for (const locale of ["en", "ar"] as const) {
     test("renames a case and shows the new name", async ({ page, api }) => {
       api.set({
         session: sessionAuthenticated, getCase: json(200, { case: null }), getSavedCases: json(200, { cases: rows }), getReceived: json(200, { received: [] }),
-        postRename: json(200, { id: 2, name: "Renamed", updated_at: "2026-11-09T00:00:00Z", revision: 5 }),
+        postRename: json(200, { id: 2, name: "Renamed", updated_at: "2026-11-09T00:00:00Z", updated_at_text: "text 2026-11-09T00:00:00Z", revision: 5 }),
       });
       await page.goto(`/${locale}/cases/`);
       await renameButton(page, "a").click();
@@ -557,7 +557,7 @@ for (const locale of ["en", "ar"] as const) {
   const line = (page: Page) => page.locator("[data-autosave-state]");
   const addSon = (page: Page) => page.locator("[data-focus='add:son']").click();
   const ready = async (page: Page) => { await page.goto(`/${locale}/interview/`); await page.locator("section[aria-labelledby='add-relatives-heading']").waitFor(); };
-  const saved = (revision: number) => json(200, { id: 7, name: "Mother's estate", updated_at: "2026-11-02T00:00:00Z", revision: 4, case_revision: revision });
+  const saved = (revision: number) => json(200, { id: 7, name: "Mother's estate", updated_at: "2026-11-02T00:00:00Z", updated_at_text: "text 2026-11-02T00:00:00Z", revision: 4, case_revision: revision });
   const logoutButton = (page: Page) => page.getByRole("navigation", { name: text.nav.label }).getByRole("button", { name: text.auth.logout });
   async function stubLogout(page: Page, api: Api) {
     const posts: string[] = [];

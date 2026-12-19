@@ -18,6 +18,13 @@ def registry():
         return json.load(handle)
 
 
+@lru_cache(maxsize=None)
+def currencies():
+    """The estate currency codes a Case may use, in display order: the one shared list (i18n/currencies.json)."""
+    with open(ROOT / 'currencies.json', encoding='utf-8') as handle:
+        return tuple(json.load(handle)['currencies'])
+
+
 def published_codes():
     return [entry['code'] for entry in registry()['locales'] if entry['published']]
 

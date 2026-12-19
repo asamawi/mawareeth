@@ -5,13 +5,13 @@
 @page { size: A4; margin: 32mm 15mm 20mm; }
 body { font-family: {{ font_family }}; font-size: 10pt; color: #18212b; }
 .disclaimer { position: fixed; top: -25mm; left: 0; right: 0; border: 2px solid #475569; padding: 3mm; text-align: center; font-weight: bold; font-size: 13pt; }
-.notice { break-inside: avoid; border: 1px solid #475569; padding: 3mm; margin: 3mm 0; } .notice p { margin: 0 0 2mm; } .notice p:last-child { margin-bottom: 0; } .notice .notice-disclaimer { font-weight: bold; }
+.notice { break-inside: avoid; border: 1px solid #475569; border-radius: 6px; padding: 3mm; margin: 3mm 0; } .notice p { margin: 0 0 2mm; } .notice p:last-child { margin-bottom: 0; } .notice .notice-disclaimer { font-weight: bold; }
 .watermark { position: fixed; top: 105mm; left: 20mm; transform: rotate(-35deg); font-size: 90pt; color: rgba(90,100,115,.10); z-index: -1; }
 h1 { font-size: 20pt; } h2 { font-size: 14pt; break-after: avoid; }
 table { width: 100%; border-collapse: collapse; margin: 3mm 0 6mm; table-layout: auto; }
 th, td { border: 1px solid #94a3b8; padding: 1.5mm; overflow-wrap: anywhere; }
 thead { display: table-header-group; } tr { break-inside: avoid; }
-bdi { direction: ltr; } .proof { break-inside: avoid; }
+bdi[dir="ltr"] { direction: ltr; } .proof { break-inside: avoid; }
 .beta { border: 1px solid #475569; padding: 0 1.5mm; }
 .bequest-group { break-inside: avoid; border: 1px solid #475569; padding: 2mm; margin: 2mm 0; } .bequest-group p { margin: 0 0 1mm; } .bequest-group small { display: block; }
 .combination { margin: 2mm 0; break-inside: avoid; } .combination dt, .combination dd { display: inline; margin: 0; } .combination dt { font-weight: bold; } .combination dd { margin-inline-end: 5mm; } .combination dt::after { content: ": "; }
@@ -21,7 +21,7 @@ bdi { direction: ltr; } .proof { break-inside: avoid; }
 <h1>{% translate "Draft inheritance report" %}</h1>
 <p>{% translate "Generation date" %}: <bdi dir="ltr">{{ generated }}</bdi></p>
 <div class="notice"><p class="notice-disclaimer">{{ disclaimer }}</p><p>{{ supplied_facts }}</p></div>
-{% if country %}<p>{{ country.line }}{% if country.beta %} <strong class="beta">{{ country.beta_label }}</strong>{% endif %}</p><p>{{ country.stamp }}</p>{% if country.beta %}<p>{{ country.beta }}</p>{% endif %}{% if country.newer %}<p>{{ country.newer.before }}<bdi dir="{{ country.newer.dir }}">{{ country.newer.date }}</bdi>{{ country.newer.after }}</p>{% endif %}{% else %}<p>{% translate "School" %}: {{ school }}</p>{% endif %}
+{% if country %}<p>{{ country.line }}{% if country.beta %} <strong class="beta">{{ country.beta_label }}</strong>{% endif %}</p><p>{{ country.stamp }}</p>{% if country.beta %}<p>{{ country.beta }}</p>{% endif %}{% if country.notice %}<div class="notice" data-notice="country_notice"><p>{{ country.notice }}</p></div>{% endif %}{% if country.newer %}<p>{{ country.newer.before }}<bdi dir="{{ country.newer.dir }}">{{ country.newer.date }}</bdi>{{ country.newer.after }}</p>{% endif %}{% else %}<p>{% translate "School" %}: {{ school }}</p>{% if civil_law %}<div class="notice" data-notice="civil_law"><p>{{ civil_law }}</p></div>{% endif %}{% endif %}
 {% if agreement %}<p>{{ agreement }}</p>{% endif %}
 <h2>{% translate "Deceased and estate" %}</h2>
 <p><bdi>{{ deceased }}</bdi>{% if with_amount %} · {% translate "Estate" %}: <bdi dir="ltr">{{ estate }}</bdi>{% endif %}</p>

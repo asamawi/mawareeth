@@ -64,7 +64,7 @@ test("required keys come from the code vocabularies", () => {
   assert.deepEqual(requiredKeys(codes), [
     "basis.beta", "basis.compare", "basis.country_line", "basis.country_newer", "basis.country_stamp",
     "bequest.beneficiaries", "bequest.beneficiary_note", "bequest.label", "bequest.method.two_pass", "bequest.method.two_phase", "bequest.remainder", "bequest.source", "bequest.step.cap_reduced", "bequest.step.cap_within", "bequest.step.eligibility", "bequest.step.eligibility_none", "bequest.step.excluded_heirs", "bequest.step.hypothetical_share", "bequest.step.hypothetical_share_factor", "bequest.step.offset_none", "bequest.step.offset_person", "bequest.step.offset_root", "bequest.step.offsets_rounded", "bequest.step.split_equal", "bequest.step.split_male_double", "bequest.steps_heading", "bequest.steps_toggle",
-    "citation.gap_provision", "citation.gap_school", "citation.statute", "comparison.same_in_all_schools", "notice.country_beta", "notice.disclaimer", "notice.obligatory_bequest_prompt", "notice.supplied_facts", "notice.supplied_facts_no_amount", "proof.group.shared", "proof.rule.fixed", "proof.step.base", "proof.verse.quran_4_11", "proof.verse.quran_4_12",
+    "citation.gap_provision", "citation.gap_school", "citation.statute", "comparison.same_in_all_schools", "notice.civil_law", "notice.country_beta", "notice.disclaimer", "notice.obligatory_bequest_prompt", "notice.supplied_facts", "notice.supplied_facts_no_amount", "preset.ae.notice", "preset.eg.notice", "preset.lb.notice", "preset.ma.notice", "preset.sa.notice", "proof.group.shared", "proof.rule.fixed", "proof.step.base", "proof.verse.quran_4_11", "proof.verse.quran_4_12",
     "proof.verse.quran_4_176", "refusal.invalid_family", "relationship.father", "relationship.uncle",
     "school.hanafi", "school.hanafi.description", "statute.eg_inheritance_77_1943", "statute.eg_law_1_2000", "statute.eg_wills_71_1946", "statute.lb_sharia_courts_1962", "statute.ma_family_code_70_03", "statute.sa_psl_m73", "table.column.awl", "table.column.base", "table.column.correction",
     "table.column.radd", "table.column.radd_calc", "table.column.radd_union", "table.column.remainder",
@@ -75,6 +75,12 @@ test("a missing catalog key names the file, locale and key", () => {
   const c = catalogs();
   delete c.fr.terms["relationship.uncle"];
   assert.deepEqual(check(c), ["i18n/terms/fr.json: fr: missing key relationship.uncle"]);
+});
+
+test("a catalog missing the civil-law notice names the key", () => {
+  const c = catalogs();
+  delete c.ar.terms["notice.civil_law"];
+  assert.deepEqual(check(c), ["i18n/terms/ar.json: ar: missing key notice.civil_law"]);
 });
 
 test("an extra catalog key is an error", () => {
@@ -411,4 +417,10 @@ test("changing only the English text leaves an ar owner review valid", () => {
   const reviewed = checklist(active("messages:interview.heading", { review: { ar: ownerState(sha), fr: { ...pending } } }));
   sources.messages.en.set("interview.heading", "changed english");
   assert.deepEqual(run(reviewed, sources), []);
+});
+
+test("a catalog missing preset.eg.notice fails, naming the key", () => {
+  const broken = catalogs();
+  delete broken.fr.terms["preset.eg.notice"];
+  assert.ok(check(broken).some((error) => error.includes("preset.eg.notice")));
 });

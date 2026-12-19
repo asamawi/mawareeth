@@ -21,6 +21,7 @@ import {
   hasEntries,
   isPreviewReason,
   parseHeirOptions,
+  currencyFault,
   parsePreview,
   parseServedPreview,
   parseQuestions,
@@ -549,7 +550,7 @@ test("startCase names the case being replaced, and only when replacing", async (
 
 test("parseCase drops an estate that is not a stored amount, so it never renders as NaN", async () => {
   for (const [estate, expected] of [
-    ["NaN", null], ["1e5", null], ["007", null], ["-5", null], ["1.234", null], ["", null],
+    ["NaN", null], ["1e5", null], ["007", null], ["-5", null], ["1.2345", null], ["1.234", "1.234"], ["", null],
     ["1234567890123456", null], ["0.50", "0.50"], ["7", "7"], ["999999999999999.99", "999999999999999.99"],
   ] as const) {
     stubFetch(async () => Response.json({ case: { ...CASE, deceased: { gender: "male", estate } } }));
@@ -1480,7 +1481,7 @@ test("a pinned preview carries country_offsets, parsed strictly, beside or witho
   for (const bad of [null, [], {}, { items: OFFSETS.items }, { ...OFFSETS, extra: 1 }, { ...OFFSETS, items: [] }, { ...OFFSETS, estate_required: "yes" },
     { ...OFFSETS, items: [{ ...first, extra: 1 }] }, { ...OFFSETS, items: [{ ...first, kind: "loan" }] }, { ...OFFSETS, items: [{ ...first, person: "" }] },
     { ...OFFSETS, items: [{ ...first, person: 3 }] }, { ...OFFSETS, items: [{ ...first, amount: 5 }] }, { ...OFFSETS, items: [{ ...first, amount: "-5" }] },
-    { ...OFFSETS, items: [{ ...first, amount: "1.234" }] }, { ...OFFSETS, items: [{ ...first, amount: "007" }] },
+    { ...OFFSETS, items: [{ ...first, amount: "1.2345" }] }, { ...OFFSETS, items: [{ ...first, amount: "007" }] },
     { ...OFFSETS, items: [{ ...first, amount: "0.00" }] }, { ...OFFSETS, items: [{ ...first, amount: "1.50" }] }, { ...OFFSETS, items: [{ ...first, amount: "1.0" }] },
     { ...OFFSETS, items: [{ ...first, amount: "12345678901234" }] }, { ...OFFSETS, items: [first, first] }]) {
     assert.equal(parsePreview(refusedCountryBody({ country_offsets: bad })), null, JSON.stringify(bad));
@@ -1491,7 +1492,7 @@ test("parseCase keeps valid offsets and drops the rest", () => {
   const offsets = [{ kind: "gift", person: "h1", amount: "0" }, { kind: "bequest", person: "h1", amount: "12.5" }];
   assert.deepEqual(parseCase({ case: { ...CASE, offsets } })?.offsets, offsets);
   assert.deepEqual(parseCase({ case: { ...CASE, offsets: [{ kind: "gift", person: "h1", amount: "0.05" }, { kind: "gift", person: "h2", amount: "1234567890123" }] } })?.offsets?.length, 2);
-  const bad = [{ kind: "gift", person: "h1", amount: "0.00" }, { kind: "gift", person: "h1", amount: "1.50" }, { kind: "gift", person: "h1", amount: "12345678901234" }, { kind: "loan", person: "h1", amount: "1" }, { kind: "gift", person: "h1", amount: "1.234" }, { kind: "gift", person: 1, amount: "1" }, { kind: "gift", person: "h1" }];
+  const bad = [{ kind: "gift", person: "h1", amount: "0.00" }, { kind: "gift", person: "h1", amount: "1.50" }, { kind: "gift", person: "h1", amount: "12345678901234" }, { kind: "loan", person: "h1", amount: "1" }, { kind: "gift", person: "h1", amount: "1.2345" }, { kind: "gift", person: 1, amount: "1" }, { kind: "gift", person: "h1" }];
   assert.deepEqual(parseCase({ case: { ...CASE, offsets: [...offsets, ...bad] } })?.offsets, offsets);
   assert.equal(parseCase({ case: CASE })?.offsets, undefined);
 });
@@ -1613,4 +1614,70 @@ test("dismissBequestPrompt patches the dismissal with the case id and revision, 
   assert.deepEqual(await dismissBequestPrompt(signal(), "abc123", 4, withToken), { kind: "failed" });
   stubFetch(async () => { throw new Error("offline"); });
   assert.deepEqual(await dismissBequestPrompt(signal(), "abc123", 4, withToken), { kind: "failed" });
+});
+
+test("parseCase reads the effective currency, the chooser flag, the options and the estate text, and drops malformed ones", () => {
+  const options = [{ code: "SAR", label: "Saudi Riyal (SAR)", minor_digits: 2 }, { code: "JOD", label: "Jordanian Dinar (JOD)", minor_digits: 3 }];
+  const served = parseCase({ case: { ...CASE, currency: { code: "JOD", explicit: false }, currency_choice: true, currency_options: options, estate_text: "JOD 12.345" } });
+  assert.deepEqual(served?.currency, { code: "JOD", explicit: false });
+  assert.equal(served?.currencyChoice, true);
+  assert.deepEqual(served?.currencyOptions, options);
+  assert.equal(served?.estateText, "JOD 12.345");
+  const older = parseCase({ case: CASE });
+  assert.equal(older?.currency, undefined);
+  assert.equal(older?.currencyChoice, undefined);
+  assert.equal(older?.currencyOptions, undefined);
+  const broken = parseCase({ case: { ...CASE, currency: { code: "jod", explicit: 1 }, currency_choice: "yes", currency_options: [{ code: "JOD", label: "x", minor_digits: 9 }] } });
+  assert.equal(broken?.currency, undefined);
+  assert.equal(broken?.currencyChoice, undefined);
+  assert.equal(broken?.currencyOptions, undefined);
+});
+
+test("a deceased save sends the currency only when one was chosen, and the page's language with every case request", async () => {
+  const holder = globalThis as unknown as { document?: unknown };
+  const before = holder.document;
+  holder.document = { documentElement: { lang: "fr" }, cookie: "csrftoken=t" };
+  try {
+    const calls = stubFetch(async () => Response.json({ case: CASE }));
+    await fetchCase(signal());
+    assert.equal(header(calls[0], "Accept-Language"), "fr");
+    await saveDeceased(signal(), "abc123", 4, { gender: "male", estate: "12.345", currency: "JOD" }, withToken);
+    const sent = calls.at(-1)!;
+    assert.equal(header(sent, "Accept-Language"), "fr");
+    assert.deepEqual(JSON.parse(String(sent.init?.body)), { gender: "male", estate: "12.345", currency: "JOD", case_id: "abc123", expected_revision: 4 });
+  } finally {
+    holder.document = before;
+  }
+});
+
+test("parsePreview accepts an available and a choose_school body whose basis names a currency, and rejects a malformed one", () => {
+  const choice = previewFixture("Differ: grandfather and full brother").response as Record<string, unknown>;
+  const choiceBasis = choice.basis as Record<string, unknown>;
+  const available = { ...AVAILABLE, basis: { ...BASIS, currency: "EUR" } };
+  assert.equal(parsePreview(available)?.status, "available");
+  assert.equal((parsePreview(available) as { basis: { currency?: string } }).basis.currency, "EUR");
+  const school = { ...choice, basis: { ...choiceBasis, currency: "EUR" } };
+  assert.equal(parsePreview(school)?.status, "choose_school");
+  assert.equal((parsePreview(school) as { basis: { currency?: string } }).basis.currency, "EUR");
+  for (const currency of ["eur", "EURO", 5, null, ""]) {
+    assert.equal(parsePreview({ ...available, basis: { ...BASIS, currency } }), null, JSON.stringify(currency));
+    assert.equal(parsePreview({ ...choice, basis: { ...choiceBasis, currency } }), null, JSON.stringify(currency));
+  }
+});
+
+test("setBasis and setMadhab turn a 400 errors body into a typed invalid result, and anything else stays failed", async () => {
+  const errors = { estate: "currency_precision" };
+  stubFetch(async () => Response.json({ detail: "Invalid input.", errors }, { status: 400 }));
+  assert.deepEqual(await setBasis(signal(), PIN, "abc123", 4, withToken), { kind: "invalid", errors });
+  assert.deepEqual(await setMadhab(signal(), "hanafi", "abc123", 4, withToken), { kind: "invalid", errors });
+  stubFetch(async () => Response.json({ errors: { currency: "offsets_precision" } }, { status: 400 }));
+  assert.deepEqual(await setBasis(signal(), { kind: "compare" }, "abc123", 4, withToken), { kind: "invalid", errors: { currency: "offsets_precision" } });
+  assert.equal(currencyFault({ currency: "offsets_precision" }), "currency_offsets");
+  assert.equal(currencyFault(errors), "currency_estate");
+  assert.equal(currencyFault({ gender: "invalid" }), null);
+  for (const body of [{ errors: {} }, { errors: [] }, { errors: "x" }, { detail: "no" }]) {
+    stubFetch(async () => Response.json(body, { status: 400 }));
+    assert.deepEqual(await setBasis(signal(), PIN, "abc123", 4, withToken), { kind: "failed" });
+    assert.deepEqual(await setMadhab(signal(), "hanafi", "abc123", 4, withToken), { kind: "failed" });
+  }
 });

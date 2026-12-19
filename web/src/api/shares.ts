@@ -1,7 +1,7 @@
 import { write, parseCase, parseServedPreview, CASE_TIMEOUT_MS, type Case, type Preview, type DraftReportResult, type WriteOptions } from "./case.ts";
 
 export type Visibility = "private" | "public";
-export type Share = { id: number; visibility: Visibility; created_at: string; expires_at: string; expired: boolean };
+export type Share = { id: number; visibility: Visibility; created_at: string; created_at_text: string; expires_at: string; expires_at_text: string; expired: boolean };
 export type CreatedShare = Share & { token: string };
 export type SharedView = { status: string; visibility: Visibility; kase: Case; preview: Preview };
 export type SharedViewResult =
@@ -17,17 +17,18 @@ function parseShare(body: unknown): Share | null {
   const visibility = value.visibility;
   if (!Number.isInteger(value.id) || (value.id as number) < 1) return null;
   if (visibility !== "private" && visibility !== "public") return null;
-  if (typeof value.created_at !== "string" || typeof value.expires_at !== "string" || typeof value.expired !== "boolean") return null;
-  return { id: value.id as number, visibility, created_at: value.created_at, expires_at: value.expires_at, expired: value.expired };
+  if (typeof value.created_at !== "string" || typeof value.expires_at !== "string" || typeof value.created_at_text !== "string" || value.created_at_text === "" || typeof value.expires_at_text !== "string" || value.expires_at_text === "" || typeof value.expired !== "boolean") return null;
+  return { id: value.id as number, visibility, created_at: value.created_at, created_at_text: value.created_at_text, expires_at: value.expires_at, expires_at_text: value.expires_at_text, expired: value.expired };
 }
 
 const consent = (visibility: Visibility, accepted: boolean) =>
   JSON.stringify(visibility === "public" ? { visibility, accept_public_warning: accepted } : { visibility });
 
 /** The owner creates a link for a saved case. The raw token is in this answer only. */
-export async function createShare(signal: AbortSignal, savedId: number, visibility: Visibility = "private", accepted = false, options: WriteOptions = {}): Promise<CreatedShare | null> {
+export async function createShare(signal: AbortSignal, savedId: number, visibility: Visibility = "private", accepted = false, options: WriteOptions & { locale?: string } = {}): Promise<CreatedShare | null> {
+  const { locale, ...rest } = options;
   if (!Number.isInteger(savedId) || savedId < 1) return null;
-  return write(signal, options, { method: "POST", url: `${saved}${savedId}/shares/`, body: consent(visibility, accepted) }, async (response) => {
+  return write(signal, rest, { method: "POST", url: `${saved}${savedId}/shares/`, body: consent(visibility, accepted), ...(locale ? { headers: { "Accept-Language": locale } } : {}) }, async (response) => {
     if (!response.ok) return null;
     const body = await response.json();
     const share = parseShare(body);
@@ -35,14 +36,14 @@ export async function createShare(signal: AbortSignal, savedId: number, visibili
   });
 }
 
-export async function listShares(signal: AbortSignal, savedId: number): Promise<Share[]> {
+export async function listShares(signal: AbortSignal, savedId: number, locale?: string): Promise<Share[]> {
   const controller = new AbortController();
   const abort = () => controller.abort();
   signal.addEventListener("abort", abort, { once: true });
   if (signal.aborted) controller.abort();
   const timer = setTimeout(abort, CASE_TIMEOUT_MS);
   try {
-    const response = await fetch(`${saved}${savedId}/shares/`, { credentials: "same-origin", cache: "no-store", signal: controller.signal, headers: { Accept: "application/json" } });
+    const response = await fetch(`${saved}${savedId}/shares/`, { credentials: "same-origin", cache: "no-store", signal: controller.signal, headers: { Accept: "application/json", ...(locale ? { "Accept-Language": locale } : {}) } });
     if (!response.ok) throw new Error("Shares unavailable");
     const body = await response.json();
     const rows = Array.isArray(body.shares) ? body.shares.map(parseShare) : null;
@@ -55,9 +56,10 @@ export async function listShares(signal: AbortSignal, savedId: number): Promise<
 }
 
 /** Change visibility. Public needs `accepted`, the owner's explicit consent to the warning. */
-export async function updateShare(signal: AbortSignal, id: number, visibility: Visibility, accepted = false, options: WriteOptions = {}): Promise<Share | null> {
+export async function updateShare(signal: AbortSignal, id: number, visibility: Visibility, accepted = false, options: WriteOptions & { locale?: string } = {}): Promise<Share | null> {
   if (!Number.isInteger(id) || id < 1) return null;
-  return write(signal, options, { method: "PATCH", url: `${shares}${id}/`, body: consent(visibility, accepted) }, async (response) => response.ok ? parseShare(await response.json()) : null);
+  const { locale, ...rest } = options;
+  return write(signal, rest, { method: "PATCH", url: `${shares}${id}/`, body: consent(visibility, accepted), ...(locale ? { headers: { "Accept-Language": locale } } : {}) }, async (response) => response.ok ? parseShare(await response.json()) : null);
 }
 
 export async function revokeShare(signal: AbortSignal, id: number, options: WriteOptions = {}): Promise<boolean> {

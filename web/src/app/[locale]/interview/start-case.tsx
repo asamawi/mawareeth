@@ -739,6 +739,9 @@ export function StartCase({
             saving={frozen}
             editing={started.case.deceased !== null}
             offsetsNote={offsetsAsked === started.case.id}
+            currencyOptions={started.case.currencyChoice ? started.case.currencyOptions : undefined}
+            currentCurrency={started.case.currency?.code}
+            currentExplicit={started.case.currency?.explicit === true}
             onChange={(values, field) =>
               track((current) => remember(current, "deceased", values, field, deps.forms))
             }
@@ -758,6 +761,7 @@ export function StartCase({
             messages={messages}
             locale={locale}
             deceased={started.case.deceased}
+            estateText={started.case.estateText}
             disabled={frozen}
             onEdit={() => edit((current) => startEditDeceased(current, deps))}
           />
@@ -892,7 +896,7 @@ export function StartCase({
             <SharePreviewController
               showBar={layer?.id === null}
               saving={frozen}
-              failed={choiceFailed && (started.notice === "failed" || started.notice === "throttled" || started.notice === "unavailable") ? started.notice : null}
+              failed={choiceFailed && (started.notice === "failed" || started.notice === "throttled" || started.notice === "unavailable" || started.notice === "currency_estate" || started.notice === "currency_offsets") ? started.notice : null}
               onChooseSchool={(madhab) => void perform("choose", { madhab, from: started })}
               onChooseBasis={(basis) => void perform("choose", { basis, from: started })}
               onDismissBequestPrompt={dismissPrompt}

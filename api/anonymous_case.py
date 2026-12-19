@@ -24,6 +24,7 @@ from engine.contracts.values import ID_RE, MAX_SAFE
 from engine.placement import ANCHORS
 from engine.queries import placement_options
 from engine.rule_set import school_rule_set
+from presentation.money import LEGACY_CURRENCY, is_offered, precision
 from presets import registry
 
 SESSION_KEY = 'anonymous_case'
@@ -105,8 +106,11 @@ class HeirNotFound(Exception):
         self.case = decorate_case(case)
 
 
-def _clean_amount(text, field, zero_ok, digits=15):
-    """A trimmed, digit-normalized amount as a canonical string (no leading zeros). Raises FieldErrors on `field`."""
+def _clean_amount(text, field, zero_ok, digits=15, decimals=2):
+    """A trimmed, digit-normalized amount as a canonical string (no leading zeros). Raises FieldErrors on `field`.
+
+    `decimals` is the most fraction digits read (2, or 3 for a Case that carries a currency, whose own minor
+    digits are checked against the effective currency afterwards)."""
     match = ESTATE_PATTERN.match(text)
     if match is None:
         raise FieldErrors({field: 'invalid'})
@@ -118,14 +122,14 @@ def _clean_amount(text, field, zero_ok, digits=15):
     whole = whole.lstrip('0') or '0'
     if len(whole) > digits:
         raise FieldErrors({field: 'too_large'})
-    if fraction is not None and len(fraction) > 2:
+    if fraction is not None and len(fraction) > decimals:
         raise FieldErrors({field: 'decimals'})
     if not zero_ok and Decimal(whole + '.' + (fraction or '0')) <= 0:
         raise FieldErrors({field: 'not_positive'})
     return whole if fraction is None else f'{whole}.{fraction}'
 
 
-def clean_estate(value):
+def clean_estate(value, decimals=2):
     """The estate as a canonical string (no leading zeros), or None when it is left out."""
     if value is None:
         return None
@@ -134,7 +138,7 @@ def clean_estate(value):
     text = value.strip().translate(DIGITS)
     if text == '':
         return None
-    return _clean_amount(text, 'estate', False)
+    return _clean_amount(text, 'estate', False, decimals=decimals)
 
 
 # Whole digits an offset may have: its minor units stay below the contract's largest safe integer.
@@ -142,8 +146,8 @@ OFFSET_DIGITS = 13
 GROUPED_AMOUNT = re.compile(r'^[0-9]{1,3}(?:,[0-9]{3})+(\.[0-9]+)$')
 
 
-def clean_offset_amount(value):
-    """An offset amount (SAR) as a canonical string: "0" means none. Raises FieldErrors on `amount`.
+def clean_offset_amount(value, decimals=2):
+    """An offset amount as a canonical string: "0" means none. Raises FieldErrors on `amount`.
 
     Parsed as the estate is, and a thousands-grouped amount with a decimal point ("1,250.5") is read as well."""
     if not isinstance(value, str):
@@ -153,11 +157,11 @@ def clean_offset_amount(value):
         text = text.replace(',', '')
     if text == '':
         raise FieldErrors({'amount': 'invalid'})
-    cleaned = _clean_amount(text, 'amount', True, OFFSET_DIGITS)
+    cleaned = _clean_amount(text, 'amount', True, OFFSET_DIGITS, decimals)
     return cleaned.rstrip('0').rstrip('.') if '.' in cleaned else cleaned
 
 
-def clean_deceased(data):
+def clean_deceased(data, decimals=2):
     """The deceased as {'gender', 'estate'}. Raises FieldErrors."""
     errors = {}
     gender = data.get('gender')
@@ -167,7 +171,7 @@ def clean_deceased(data):
         errors['gender'] = 'invalid'
     estate = None
     try:
-        estate = clean_estate(data.get('estate'))
+        estate = clean_estate(data.get('estate'), decimals)
     except FieldErrors as error:
         errors.update(error.errors)
     if errors:
@@ -225,11 +229,11 @@ def clean_heir(data):
     return {'relationship': relationship, 'name': name}
 
 
-def _read_deceased(value):
+def _read_deceased(value, decimals=2):
     if not isinstance(value, dict):
         return None
     try:
-        return clean_deceased(value)
+        return clean_deceased(value, decimals)
     except FieldErrors:
         return None
 
@@ -522,6 +526,23 @@ def case_school(case):
     return None
 
 
+def _decimals_read(case):
+    """The most decimals an amount is read with: 3 for a Case that carries a currency of its own (implicit, or
+    explicit and not SAR), else 2: a legacy Case, and an explicit SAR one, read exactly as they always have."""
+    if not isinstance(case, dict) or 'currency' not in case:
+        return 2
+    return 2 if _read_currency(case['currency']) == LEGACY_CURRENCY else 3
+
+
+def _read_currency(value):
+    """A stored Case currency: None (implicit) or {'code', 'explicit'} with a code of the shared list. A malformed
+    value reads as implicit."""
+    if (isinstance(value, dict) and set(value) == {'code', 'explicit'} and type(value['explicit']) is bool
+            and is_offered(value['code'])):
+        return {'code': value['code'], 'explicit': value['explicit']}
+    return None
+
+
 def read_snapshot(snapshot, case_id, started_at, decorate=True, backfill=True):
     """Parse stored case data (a session case or a saved snapshot) into the case dict `get` returns.
 
@@ -535,7 +556,9 @@ def read_snapshot(snapshot, case_id, started_at, decorate=True, backfill=True):
     country = _read_country(snapshot.get('country'))
     if country is not None:
         madhab = None
-    deceased = _read_deceased(snapshot.get('deceased'))
+    # A Case that carries a currency may hold three decimals (its own minor digits are checked against the
+    # effective currency); a legacy Case reads two, as it always has.
+    deceased = _read_deceased(snapshot.get('deceased'), _decimals_read(snapshot))
     heirs = _read_heirs(snapshot.get('heirs'))
     result = {
         'id': case_id,
@@ -545,6 +568,11 @@ def read_snapshot(snapshot, case_id, started_at, decorate=True, backfill=True):
         'heirs': heirs,
         'deaths': [],
     }
+    if 'currency' in snapshot:
+        currency = _read_currency(snapshot['currency'])
+        # SAR, explicit is what a Case without the key already is: it reads and exports as legacy.
+        if currency != LEGACY_CURRENCY:
+            result['currency'] = currency
     if country is not None:
         result['country'] = country
     result['basis'] = case_basis(result)
@@ -616,7 +644,7 @@ def _clean_offsets(case, value):
         if not isinstance(kind, str) or kind not in OFFSET_KINDS or not isinstance(person, str) or person not in people:
             continue
         try:
-            amount = clean_offset_amount(item['amount'])
+            amount = clean_offset_amount(item['amount'], _decimals_read(case))
         except FieldErrors:
             continue
         kept.setdefault((person, kind), {'kind': kind, 'person': person, 'amount': amount})
@@ -635,6 +663,10 @@ def start(request):
     clear_saved_link(request)
     now = timezone.now().isoformat()
     case = {'id': uuid.uuid4().hex, 'started_at': now, 'revision': 1, 'changed_at': now}
+    from api.snapshots import currency_active
+    if currency_active():
+        # An implicit currency; while the feature is held no key is written and the Case is legacy SAR.
+        case['currency'] = None
     request.session[SESSION_KEY] = case
     touch(request)
     return get(request)
@@ -670,6 +702,9 @@ def _save(request, _base=None, **changes):
     if not stored.get('country'):
         stored.pop('country', None)
     stored.pop('saved', None)
+    if stored.get('currency') == LEGACY_CURRENCY:
+        # SAR, explicit is a legacy Case: it is stored without the key.
+        stored.pop('currency')
     stored.pop('persons', None)
     stored.pop('placement', None)
     # An answer belongs to the estate it was given for: one that lost its estate goes with it.
@@ -697,6 +732,34 @@ def _save(request, _base=None, **changes):
     return _decode(request)
 
 
+def _decimals_of(amount):
+    return len(amount.partition('.')[2])
+
+
+def _precision_errors(case):
+    """The field errors of a would-be Case whose amounts do not fit its effective currency: `estate` as
+    `currency_precision` and `currency` as `offsets_precision`. A legacy Case (no `currency` key) is SAR, two
+    decimals."""
+    from calc.adapters import session_currency
+    digits = precision(session_currency(case)['code'])
+    errors = {}
+    estate = (case.get('deceased') or {}).get('estate')
+    if estate is not None and _decimals_of(estate) > digits:
+        errors['estate'] = 'currency_precision'
+    if any(_decimals_of(offset['amount']) > digits for offset in case.get('offsets') or ()):
+        errors['currency'] = 'offsets_precision'
+    return errors
+
+
+def _check_redefault(current, changes):
+    """A Basis change re-defaults an implicit currency (the pinned Country's, else the Locale's): refuse it,
+    writing nothing, when the estate or an offset has more decimals than the new currency allows."""
+    if 'currency' in current and current['currency'] is None:
+        errors = _precision_errors({**current, **changes})
+        if errors:
+            raise FieldErrors(errors)
+
+
 def set_madhab(request, madhab, case_id=None):
     """Store the madhab on the live case and return the case, or None when there is none.
 
@@ -708,6 +771,7 @@ def set_madhab(request, madhab, case_id=None):
     current = _live(request, case_id)
     if current is None:
         return None
+    _check_redefault(current, {'madhab': madhab, 'country': None})
     return _save(request, _base=current, madhab=madhab, country=None)
 
 
@@ -729,6 +793,7 @@ def set_basis(request, basis, case_id=None):
     current = _live(request, case_id)
     if current is None:
         return None
+    _check_redefault(current, changes)
     return _save(request, _base=current, **changes)
 
 
@@ -775,9 +840,13 @@ def set_offset(request, kind, person, amount, asked_of, case_id=None):
     cleaned = None
     if amount is not None:
         try:
-            cleaned = clean_offset_amount(amount)
+            cleaned = clean_offset_amount(amount, _decimals_read(current))
         except FieldErrors as invalid:
             errors.update(invalid.errors)
+        if cleaned is not None and 'currency' in current:
+            from calc.adapters import session_currency
+            if _decimals_of(cleaned) > precision(session_currency(current)['code']):
+                errors['amount'] = 'currency_precision'
     if errors:
         raise FieldErrors(errors)
     kept = [o for o in current.get('offsets', []) if (o['kind'], o['person']) != (kind, person)]
@@ -809,10 +878,20 @@ def set_deceased(request, data, case_id):
     current = _live(request, case_id)
     if current is None:
         return None
+    from api.snapshots import currency_active
     errors = {}
     deceased = None
+    choice = data.get('currency')
+    chosen = None
+    if choice is not None:
+        # Choosing a currency (even the one shown as the default) makes it explicit.
+        if currency_active() and is_offered(choice):
+            chosen = {'code': choice, 'explicit': True}
+        else:
+            errors['currency'] = 'invalid_currency'
+    carries = chosen is not None or 'currency' in current
     try:
-        deceased = clean_deceased(data)
+        deceased = clean_deceased(data, 3 if carries else 2)
     except FieldErrors as invalid:
         errors.update(invalid.errors)
     gender = data.get('gender')
@@ -820,8 +899,14 @@ def set_deceased(request, data, case_id):
         conflict = heir_rules.gender_conflict(gender, heir_rules.counts(current['heirs']))
         if conflict is not None:
             errors['gender'] = conflict
+    if deceased is not None and not errors:
+        # The amounts must fit the currency the Case will have: nothing is rounded or rescaled.
+        trial = {**current, 'deceased': deceased, **({'currency': chosen} if chosen is not None else {})}
+        errors.update(_precision_errors(trial))
     if errors:
         raise FieldErrors(errors)
+    if chosen is not None:
+        return _save(request, _base=current, deceased=deceased, heirs=current['heirs'], currency=chosen)
     return _save(request, _base=current, deceased=deceased, heirs=current['heirs'])
 
 
@@ -1507,6 +1592,10 @@ def export_snapshot(case):
     # A Country pin and lineage are exported only when there is some, so a case without them exports exactly as before.
     if case.get('country'):
         exported['country'] = {key: case['country'][key] for key in ('preset_id', 'preset_version')}
+    if 'currency' in case and case['currency'] != LEGACY_CURRENCY:
+        # None is implicit; a Case without the key (or SAR, explicit) is legacy and exports exactly as before.
+        exported['currency'] = None if case['currency'] is None else {
+            key: case['currency'][key] for key in ('code', 'explicit')}
     if case.get('answers'):
         exported['answers'] = [{key: answer[key] for key in ('question', 'person', 'value')} for answer in case['answers']]
     if case.get('offsets'):
@@ -1549,5 +1638,14 @@ def load_snapshot(request, snapshot):
     from api.snapshots import ensure_writable
     # Before start() replaces the session case: a refused snapshot leaves the session as it was.
     ensure_writable(snapshot)
+    # Amounts finer than the snapshot's own currency would make a preview raise: refuse them, writing nothing.
+    errors = _precision_errors(snapshot)
+    if errors:
+        raise FieldErrors(errors)
     start(request)
+    if 'currency' not in snapshot:
+        # A legacy snapshot is SAR, explicit: it must not take the implicit currency `start` wrote.
+        started = request.session[SESSION_KEY]
+        started.pop('currency', None)
+        request.session[SESSION_KEY] = started
     return _save(request, **snapshot)

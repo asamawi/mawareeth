@@ -16,7 +16,7 @@ from django.utils.translation import get_language, gettext as _
 import engine
 from api import anonymous_case, heir_rules
 from calc import proof as proof_codes, schools
-from calc.adapters import basis_from_madhab, family_from_session
+from calc.adapters import basis_from_madhab, family_from_session, session_currency
 from calc.models import (
     Brother, Daughter, DaughterOfSon, Father, GrandFather, GrandMother,
     Husband, MaternalBrother, MaternalGrandMother, MaternalSister, Mother, PaternalBrother, PaternalSister,
@@ -27,7 +27,7 @@ from engine.contracts import ContractError, codes, dump_fresh_presented_result
 from engine.contracts.basis import CountryBasis, ResolvedBasis
 from presentation import outcome as evaluate_outcome, present, refused_outcome
 from presentation.countries import country_label
-from presentation.money import PresentationError, round_minor
+from presentation.money import LEGACY_CURRENCY, PresentationError, precision, round_minor
 from presets import registry
 
 # Relationship id to the engine's class for it. Every id in anonymous_case.RELATIONSHIPS is here.
@@ -76,6 +76,10 @@ def basis(case):
     }
     if case.get('country'):
         result['country'] = dict(case['country'])
+    currency = session_currency(case)
+    if currency != LEGACY_CURRENCY:
+        # Only a case with a currency of its own says so, so a legacy case keeps exactly the basis it always had.
+        result['currency'] = currency['code']
     if case.get('deaths'):
         result['deaths'] = [
             {'heir_id': d['heir_id'], 'order': d['order'],
@@ -173,7 +177,13 @@ def _impossible(case):
         d['gender'], heir_rules.counts(d['heirs'])) for d in case.get('deaths', []))
 
 
-def _body(case, evaluation, estate_minor):
+def _digits(family):
+    """The minor digits of the family's estate currency (2 when it has none)."""
+    currency = family.estate.currency
+    return 2 if currency is None else precision(currency.code)
+
+
+def _body(case, evaluation, estate_minor, digits=2):
     """The legacy body of a ready case under the school it holds, from the core's evaluation of it."""
     madhab = case['madhab']
     invalid = _impossible(case)
@@ -187,7 +197,7 @@ def _body(case, evaluation, estate_minor):
         **_fraction(final[heir_id]),
         'blocked': final[heir_id] == 0,
         'amount': None if estate_minor is None else
-        f'{Decimal(round_minor(estate_minor, final[heir_id])).scaleb(-2):.2f}',
+        f'{Decimal(round_minor(estate_minor, final[heir_id])).scaleb(-digits):.{digits}f}',
     } for heir_id in _session_rows(case) if heir_id in final]
     left = 1 - sum(final.values(), Fraction(0))
     return {
@@ -206,7 +216,7 @@ def _single(case):
     school = case['madhab'] or schools.HANBALI
     family, _currency = family_from_session(case, names=False)
     out = evaluate_outcome(family, basis_from_madhab(school))
-    return _body(case, out.evaluations[0][1], family.estate.amount_minor)
+    return _body(case, out.evaluations[0][1], family.estate.amount_minor, _digits(family))
 
 
 def compare(case, family=None, out=None, only=None):
@@ -216,7 +226,7 @@ def compare(case, family=None, out=None, only=None):
     if out is None:
         family, _currency = family_from_session(case, names=False)
         out = evaluate_outcome(family, basis_from_madhab(None))
-    return {school: _body({**case, 'madhab': school}, evaluation, family.estate.amount_minor)
+    return {school: _body({**case, 'madhab': school}, evaluation, family.estate.amount_minor, _digits(family))
             for school, evaluation in out.evaluations if only is None or school == only}
 
 
@@ -383,7 +393,8 @@ def _country_preview(case, item=None):
         return {'status': 'unavailable', 'reason': 'citation_missing', 'madhab': None, 'basis': basis(case),
                 'presented': None}
     shown = dump_fresh_presented_result(presented)
-    return {**_body(case, out.evaluations[0][1], family.estate.amount_minor), 'madhab': None, 'presented': shown}
+    return {**_body(case, out.evaluations[0][1], family.estate.amount_minor, _digits(family)), 'madhab': None,
+            'presented': shown}
 
 
 def _pins(choices):
@@ -463,7 +474,7 @@ def full_preview(case, item=None, offer_prompt=True):
     prompt = {'bequest_prompt': {'choices': choices}} if choices else {}
     estate = family.estate.amount_minor
     if case['madhab'] is not None:
-        return {**_body(case, dict(out.evaluations)[resolved.school], estate), 'presented': shown, **prompt}
+        return {**_body(case, dict(out.evaluations)[resolved.school], estate, _digits(family)), 'presented': shown, **prompt}
     # When the schools hold the same exact shares the shown body is the Hanbali one: build only it.
     agree = not _impossible(case) and _schools_agree(out)
     bodies = compare(case, family, out, schools.HANBALI) if agree else compare(case, family, out)

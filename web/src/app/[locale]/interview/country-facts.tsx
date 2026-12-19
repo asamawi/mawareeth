@@ -15,7 +15,10 @@ export type FactAnswer = { question: FactQuestion; person: string | null; value:
 export type OffsetsView = { items: CountryOffset[]; estateRequired: boolean };
 
 /** The facts one view asks, with the names of the people whose estates they are about. `offsets` are the gifts and voluntary bequests of the first estate. */
-export type FactsView = { items: CountryFact[]; labels: Record<string, string>; offsets?: OffsetsView };
+export type FactsView = { items: CountryFact[]; labels: Record<string, string>; offsets?: OffsetsView;
+  /** The case's currency code when it is not the legacy SAR: the amount label then names it (the stored text keeps no currency). */
+  currency?: string;
+};
 
 function optionLabel(messages: Messages["interview"]["countryFacts"], fact: CountryFact, option: FactValue): string {
   if (fact.question === "sect") return messages.sect[option as keyof typeof messages.sect];
@@ -95,7 +98,7 @@ export function CountryFacts({
         </div>
       ))}
       {facts.offsets && onOffset && (
-        <CountryOffsets messages={messages} offsets={facts.offsets} labels={facts.labels} saving={saving} fault={offsetFault} onOffset={onOffset} />
+        <CountryOffsets messages={messages} offsets={facts.offsets} labels={facts.labels} currency={facts.currency} saving={saving} fault={offsetFault} onOffset={onOffset} />
       )}
       {failure && <p role="alert">{failure}</p>}
     </section>
@@ -119,6 +122,7 @@ function CountryOffsets({
   messages,
   offsets,
   labels,
+  currency,
   saving,
   fault,
   onOffset,
@@ -126,6 +130,7 @@ function CountryOffsets({
   messages: Messages["interview"];
   offsets: OffsetsView;
   labels: Record<string, string>;
+  currency?: string;
   saving: boolean;
   fault: OffsetFault | null;
   onOffset: (offset: OffsetInput) => void;
@@ -204,7 +209,7 @@ function CountryOffsets({
                   {open && (
                     <div className="flex flex-wrap items-start gap-3">
                       <div className="flex min-w-0 flex-col gap-1">
-                        <label htmlFor={`${radio}-amount`} className="font-medium">{text.amountLabel}</label>
+                        <label htmlFor={`${radio}-amount`} className="font-medium">{currency ? fill(text.amountLabelCurrency, { currency }) : text.amountLabel}</label>
                         <input
                           id={`${radio}-amount`}
                           type="text"

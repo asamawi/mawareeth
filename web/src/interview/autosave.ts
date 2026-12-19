@@ -243,7 +243,7 @@ export class Autosave {
 
 /** The one coordinator of the page, shared by the Interview, My cases, Full results and the site navigation. */
 export const autosave = new Autosave({
-  send: (caseId, revision) => autosaveCase(new AbortController().signal, caseId, revision),
+  send: (caseId, revision) => autosaveCase(new AbortController().signal, caseId, revision, { locale: typeof document === "undefined" ? undefined : document.documentElement.lang || undefined }),
   signedOut: async () => {
     try { return !(await fetchSession(AbortSignal.timeout(PROBE_TIMEOUT_MS))).authenticated; } catch { return false; }
   },

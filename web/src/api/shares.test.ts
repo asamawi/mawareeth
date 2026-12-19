@@ -6,7 +6,7 @@ const original = globalThis.fetch;
 afterEach(() => { globalThis.fetch = original; });
 const signal = () => new AbortController().signal;
 const options = { cookie: () => "csrftoken=token" };
-const share = { id: 7, visibility: "private", created_at: "t", expires_at: "u", expired: false };
+const share = { id: 7, visibility: "private", created_at: "t", created_at_text: "text t", expires_at: "u", expires_at_text: "text u", expired: false };
 const CASE = { id: "share-7", started_at: "t", madhab: null, deceased: null, heirs: [], heir_options: { blocked: [], invalid: {}, room: {} }, deaths: [] };
 
 test("create posts to the saved case, private by default, and returns the token once", async () => {
@@ -40,6 +40,8 @@ test("public carries the accepted warning flag; update and revoke hit the share"
 test("list reads shares and rejects malformed rows", async () => {
   globalThis.fetch = async () => Response.json({ shares: [share] });
   assert.deepEqual(await listShares(signal(), 5), [share]);
+  globalThis.fetch = async (_url, init) => { assert.equal((init?.headers as Record<string, string>)["Accept-Language"], "fr"); return Response.json({ shares: [share] }); };
+  assert.deepEqual(await listShares(signal(), 5, "fr"), [share]);
   globalThis.fetch = async () => Response.json({ shares: [{ id: "x" }] });
   await assert.rejects(listShares(signal(), 5));
   globalThis.fetch = async () => new Response("", { status: 404 });
@@ -69,5 +71,14 @@ test("shared PDF download maps statuses", async () => {
   for (const [status, kind] of [[404, "gone"], [409, "unavailable"], [429, "throttled"], [503, "failed"]] as const) {
     globalThis.fetch = async () => new Response("", { status });
     assert.equal((await downloadSharedReport("tok", "en", options)).kind, kind);
+  }
+});
+
+test("a share row without its server date text is rejected", async () => {
+  const { created_at_text: _a, ...noCreated } = share;
+  const { expires_at_text: _b, ...noExpires } = share;
+  for (const bad of [noCreated, noExpires, { ...share, expires_at_text: "" }]) {
+    globalThis.fetch = async () => Response.json({ shares: [bad] });
+    await assert.rejects(listShares(signal(), 5));
   }
 });

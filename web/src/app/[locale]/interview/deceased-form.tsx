@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 
+import type { CurrencyOption } from "@/api/case";
 import type { Messages } from "@/i18n/messages";
 import type { DeceasedValues, Errors } from "@/interview/answers";
 import type { Notice } from "@/interview/flow";
@@ -23,6 +24,12 @@ type Props = {
   onCancel: () => void;
   /** The pinned law asks offsets: say that the estate amount is not reduced by the bequests it sets aside itself. */
   offsetsNote?: boolean;
+  /** The server's list of offered currencies, present only when it offers the chooser (the feature is on). */
+  currencyOptions?: CurrencyOption[];
+  /** The currency the server resolved for the case: shown selected until the visitor picks one. */
+  currentCurrency?: string;
+  /** True once a currency was chosen: there is then no automatic option. While false, the shown one is the default. */
+  currentExplicit?: boolean;
 };
 
 export function DeceasedForm({
@@ -37,10 +44,19 @@ export function DeceasedForm({
   onSubmit,
   onCancel,
   offsetsNote = false,
+  currencyOptions,
+  currentCurrency,
+  currentExplicit = false,
 }: Props) {
   const [values, setValues] = useState(initial);
   const genderError = errorText(messages, "gender", errors);
   const estateError = errorText(messages, "estate", errors);
+  const currencyError = errorText(messages, "currency", errors);
+  const chooser = currencyOptions !== undefined && currencyOptions.length > 0;
+  // While the currency is implicit, a first "Automatic" option stands for the default, so that choosing the very
+  // code the default shows is still a change (a native select emits none for the option already selected).
+  const automatic = chooser && !currentExplicit;
+  const automaticLabel = currencyOptions?.find((option) => option.code === currentCurrency)?.label ?? currentCurrency ?? "";
 
   function change(field: keyof DeceasedValues, value: string) {
     // Read-only while saving: what is typed now would be wiped when the save finishes.
@@ -48,6 +64,8 @@ export function DeceasedForm({
     const next = { ...values, [field]: value };
     setValues(next);
     onChange(next, field);
+    // A currency with other decimals can make the estate typed so far invalid (or valid again).
+    if (field === "currency") onBlur("estate", next);
   }
 
   function submit(event: FormEvent) {
@@ -93,34 +111,66 @@ export function DeceasedForm({
         <FieldError id="deceased-gender-error" text={genderError} />
       </fieldset>
 
-      <div className="flex flex-col gap-1">
-        <label htmlFor="deceased-estate" className="font-medium">
-          {messages.estateLabel}
-        </label>
-        <input
-          id="deceased-estate"
-          name="estate"
-          type="text"
-          inputMode="decimal"
-          autoComplete="off"
-          dir="auto"
-          value={values.estate}
-          readOnly={saving}
-          data-focus="estate"
-          aria-invalid={estateError !== null}
-          aria-describedby={`deceased-estate-hint${offsetsNote ? " deceased-estate-offsets-note" : ""} deceased-estate-error`}
-          onChange={(event) => change("estate", event.target.value)}
-          onBlur={() => onBlur("estate", values)}
-          className={inputClass}
-        />
-        <p id="deceased-estate-hint" className="text-sm">
-          {messages.estateHint}
-        </p>
-        {offsetsNote && <p id="deceased-estate-offsets-note" data-offsets-note className="text-sm">{messages.countryFacts.offsets.estateNote}</p>}
-        <FieldError id="deceased-estate-error" text={estateError} />
+      <div className="flex flex-wrap items-start gap-4">
+        <div className="flex min-w-48 flex-1 flex-col gap-1">
+          <label htmlFor="deceased-estate" className="font-medium">
+            {messages.estateLabel}
+          </label>
+          <input
+            id="deceased-estate"
+            name="estate"
+            type="text"
+            inputMode="decimal"
+            autoComplete="off"
+            dir="auto"
+            value={values.estate}
+            readOnly={saving}
+            data-focus="estate"
+            aria-invalid={estateError !== null}
+            aria-describedby={`deceased-estate-hint${offsetsNote ? " deceased-estate-offsets-note" : ""} deceased-estate-error`}
+            onChange={(event) => change("estate", event.target.value)}
+            onBlur={() => onBlur("estate", values)}
+            className={inputClass}
+          />
+          <p id="deceased-estate-hint" className="text-sm">
+            {messages.estateHint}
+          </p>
+          {offsetsNote && <p id="deceased-estate-offsets-note" data-offsets-note className="text-sm">{messages.countryFacts.offsets.estateNote}</p>}
+          <FieldError id="deceased-estate-error" text={estateError} />
+        </div>
+
+        {chooser && (
+          <div className="flex min-w-48 flex-col gap-1">
+            <label htmlFor="deceased-currency" className="font-medium">
+              {messages.currencyLabel}
+            </label>
+            <select
+              id="deceased-currency"
+              name="currency"
+              value={values.currency ?? (automatic ? "" : (currentCurrency ?? ""))}
+              disabled={saving}
+              data-focus="currency"
+              aria-invalid={currencyError !== null}
+              aria-describedby="deceased-currency-hint deceased-currency-error"
+              onChange={(event) => change("currency", event.target.value)}
+              className={inputClass}
+            >
+              {automatic && <option value="">{messages.currencyAutomatic.replace("{label}", automaticLabel)}</option>}
+              {currencyOptions.map((option) => (
+                <option key={option.code} value={option.code}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+            <p id="deceased-currency-hint" className="text-sm">
+              {messages.currencyHint}
+            </p>
+            <FieldError id="deceased-currency-error" text={currencyError} />
+          </div>
+        )}
       </div>
 
-      <FormError messages={messages} errors={errors} fields={["gender", "estate"]} />
+      <FormError messages={messages} errors={errors} fields={["gender", "estate", "currency"]} />
       <SaveNotice messages={messages} notice={notice} saving={saving} />
 
       <div className="flex flex-wrap gap-3">

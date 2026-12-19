@@ -3,13 +3,14 @@ import { write, parseCase, isMadhabId, CASE_TIMEOUT_MS, type Case, type MadhabId
 /** `madhab` is null for a case saved with no school, because all four Sunni schools agree. */
 /** The Country version a row is pinned to; null for a School or compare row. */
 export type SavedCountry = { preset_id: string; preset_version: string; version_label: string };
-export type SavedCase = { id: number; name?: string; updated_at: string; revision?: number; madhab: MadhabId | null; country?: SavedCountry | null; heir_count: number; status: string };
+export type SavedCase = { id: number; name?: string; updated_at: string; updated_at_text: string; revision?: number; madhab: MadhabId | null; country?: SavedCountry | null; heir_count: number; status: string };
 const url = "/api/v1/saved-cases/";
 /** `school_required`: the schools differ for this family and none is chosen, so it cannot be saved yet. */
 export const SCHOOL_REQUIRED = "school_required";
 /** `saved_case_conflict`: the linked Saved case changed elsewhere, so nothing was written. */
 export const SAVE_CONFLICT = "saved_case_conflict";
-export type Saved = { id: number; name: string; updated_at: string };
+/** `updated_at_text` is the server's own text of `updated_at` in the page Locale; the page shows it as it is. */
+export type Saved = { id: number; name: string; updated_at: string; updated_at_text: string };
 /** The server refused the name (400 `errors.name`); nothing was stored and retrying the same name cannot work. */
 export const NAME_TOO_LONG = "name_too_long";
 export const NAME_INVALID = "name_invalid";
@@ -53,12 +54,12 @@ export async function saveCase(signal: AbortSignal, caseId: string, options: Wri
     }
     if (response.status !== 200 && response.status !== 201) return null;
     const body = await response.json();
-    return Number.isInteger(body.id) && body.id > 0 && typeof body.updated_at === "string" && typeof body.name === "string" ? { id: body.id, name: body.name, updated_at: body.updated_at } : null;
+    return Number.isInteger(body.id) && body.id > 0 && typeof body.updated_at === "string" && typeof body.updated_at_text === "string" && body.updated_at_text !== "" && typeof body.name === "string" ? { id: body.id, name: body.name, updated_at: body.updated_at, updated_at_text: body.updated_at_text } : null;
   });
 }
 /** What an autosave request settled as. `failed` is any outcome that says nothing was saved and nothing more (network, timeout, 5xx, 429, a malformed answer). */
 export type AutosaveResult =
-  | { kind: "saved"; caseRevision: number; revision: number }
+  | { kind: "saved"; caseRevision: number; revision: number; updatedAt?: string; updatedAtText?: string }
   | { kind: "stale"; caseRevision: number | null }
   | { kind: "unavailable" }
   /** The working Case holds another Country version than the Saved case: only an explicit Save moves it. */
@@ -70,9 +71,10 @@ export type AutosaveResult =
   | { kind: "failed" };
 const whole = (value: unknown): value is number => typeof value === "number" && Number.isInteger(value) && value >= 1;
 /** Updates the linked Saved case from the working copy at `caseRevision`. Update-only: the server never creates a row here. One attempt, never throws. */
-export async function autosaveCase(signal: AbortSignal, caseId: string, caseRevision: number, options: WriteOptions = {}): Promise<AutosaveResult> {
+export async function autosaveCase(signal: AbortSignal, caseId: string, caseRevision: number, options: WriteOptions & { locale?: string } = {}): Promise<AutosaveResult> {
+  const { locale, ...rest } = options;
   const body = JSON.stringify({ case_id: caseId, case_revision: caseRevision });
-  const result = await write<AutosaveResult>(signal, options, { method: "POST", url: `${url}autosave/`, body }, async (response) => {
+  const result = await write<AutosaveResult>(signal, rest, { method: "POST", url: `${url}autosave/`, body, ...(locale ? { headers: { "Accept-Language": locale } } : {}) }, async (response) => {
     if (response.status === 403) return { kind: "forbidden" };
     if (response.status === 404) {
       const refused = await response.json().catch(() => null);
@@ -92,7 +94,7 @@ export async function autosaveCase(signal: AbortSignal, caseId: string, caseRevi
     }
     if (response.status !== 200) return { kind: "failed" };
     const saved = await response.json().catch(() => null);
-    return whole(saved?.case_revision) && whole(saved?.revision) ? { kind: "saved", caseRevision: saved.case_revision, revision: saved.revision } : { kind: "failed" };
+    return whole(saved?.case_revision) && whole(saved?.revision) ? { kind: "saved", caseRevision: saved.case_revision, revision: saved.revision, ...(typeof saved.updated_at === "string" && typeof saved.updated_at_text === "string" && saved.updated_at_text !== "" ? { updatedAt: saved.updated_at, updatedAtText: saved.updated_at_text } : {}) } : { kind: "failed" };
   });
   return result ?? { kind: "failed" };
 }
@@ -116,7 +118,7 @@ export async function createSavedCase(signal: AbortSignal, args: { caseId: strin
     }
     if (response.status !== 200 && response.status !== 201) return null;
     const saved = await response.json().catch(() => null);
-    return saved && Number.isInteger(saved.id) && saved.id > 0 && Number.isInteger(saved.revision) && saved.revision >= 1 && typeof saved.updated_at === "string" && typeof saved.name === "string" ? { id: saved.id, name: saved.name, updated_at: saved.updated_at, revision: saved.revision } : null;
+    return saved && Number.isInteger(saved.id) && saved.id > 0 && Number.isInteger(saved.revision) && saved.revision >= 1 && typeof saved.updated_at === "string" && typeof saved.updated_at_text === "string" && saved.updated_at_text !== "" && typeof saved.name === "string" ? { id: saved.id, name: saved.name, updated_at: saved.updated_at, updated_at_text: saved.updated_at_text, revision: saved.revision } : null;
   });
 }
 /** The suggested name for a first save, in the page's Locale; null when it cannot be read. */
@@ -159,7 +161,7 @@ export async function renameSavedCase(signal: AbortSignal, id: number, args: { n
     }
     if (response.status !== 200) return null;
     const saved = await response.json().catch(() => null);
-    return saved && Number.isInteger(saved.id) && saved.id > 0 && Number.isInteger(saved.revision) && saved.revision >= 1 && typeof saved.updated_at === "string" && typeof saved.name === "string" ? { id: saved.id, name: saved.name, updated_at: saved.updated_at, revision: saved.revision } : null;
+    return saved && Number.isInteger(saved.id) && saved.id > 0 && Number.isInteger(saved.revision) && saved.revision >= 1 && typeof saved.updated_at === "string" && typeof saved.updated_at_text === "string" && saved.updated_at_text !== "" && typeof saved.name === "string" ? { id: saved.id, name: saved.name, updated_at: saved.updated_at, updated_at_text: saved.updated_at_text, revision: saved.revision } : null;
   });
 }
 /** Deletes a Saved case permanently. A 404 counts as deleted (it is gone either way); anything else, including a network error, is null. */
@@ -203,7 +205,7 @@ export async function listSavedCases(signal: AbortSignal, locale?: string): Prom
     const response = await fetch(url, { credentials: "same-origin", cache: "no-store", signal: controller.signal, headers: { Accept: "application/json", ...(locale ? { "Accept-Language": locale } : {}) } });
     if (!response.ok) throw new Error("Saved cases unavailable");
     const body = await response.json();
-    if (!Array.isArray(body.cases) || !body.cases.every((row: SavedCase) => row && Number.isInteger(row.id) && row.id > 0 && typeof row.updated_at === "string" && (row.name === undefined || typeof row.name === "string") && (row.madhab === null || isMadhabId(row.madhab)) && (row.country === undefined || row.country === null || isSavedCountry(row.country)) && Number.isInteger(row.heir_count) && row.heir_count >= 0 && typeof row.status === "string")) throw new Error("Invalid saved cases");
+    if (!Array.isArray(body.cases) || !body.cases.every((row: SavedCase) => row && Number.isInteger(row.id) && row.id > 0 && typeof row.updated_at === "string" && typeof row.updated_at_text === "string" && row.updated_at_text !== "" && (row.name === undefined || typeof row.name === "string") && (row.madhab === null || isMadhabId(row.madhab)) && (row.country === undefined || row.country === null || isSavedCountry(row.country)) && Number.isInteger(row.heir_count) && row.heir_count >= 0 && typeof row.status === "string")) throw new Error("Invalid saved cases");
     // A revision counts only as a positive integer; without one the row cannot be renamed (an older server).
     return body.cases.map((row: SavedCase) => {
       const { revision, ...rest } = row;

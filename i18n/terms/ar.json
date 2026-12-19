@@ -802,6 +802,11 @@
       "review": "pending",
       "text": "تجريبي: لم يراجع عالم مؤهل هذه القواعد بعد."
     },
+    "notice.civil_law": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "قد يحدد القانون المدني المحلي ما تتكون منه التركة ومن يحق له المطالبة بها. اطلب من محامٍ محلي التأكيد قبل أي قسمة."
+    },
     "notice.obligatory_bequest_prompt": {
       "placeholders": {},
       "review": "pending",
@@ -992,6 +997,31 @@
       "placeholders": {},
       "review": "pending",
       "text": "لا يستحق أي فرع وصية واجبة."
+    },
+    "preset.sa.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "نظام الأحوال الشخصية لعام 2022 (المرسوم الملكي م/73)؛ وحيث يسكت النظام، تطبّق المحكمة أحكام الشريعة الإسلامية."
+    },
+    "preset.eg.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "أُفيد بوجود طعن دستوري في المادة الخاصة بالوصية."
+    },
+    "preset.ma.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "مدونة الأسرة لعام 2004؛ وهناك إصلاح قيد النظر."
+    },
+    "preset.lb.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "تطبّق المحاكم السنية اللبنانية أحكام المذهب الحنفي؛ وتتبع الأسر الشيعية المحاكم الجعفرية؛ وتغيير الطائفة يغيّر القانون المنطبق."
+    },
+    "preset.ae.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "قد يخضع غير المسلمين لقانون مدني منفصل."
     }
   }
 }

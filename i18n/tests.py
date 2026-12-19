@@ -41,14 +41,27 @@ def required_keys():
         keys += [f'proof.{kind}.{c}' for c in vocabulary]
     keys += ['proof.verse.quran_4_11', 'proof.verse.quran_4_12', 'proof.verse.quran_4_176']
     keys += [f'table.column.{c}' for c in ('base', 'awl', 'radd', 'remainder', 'radd_calc', 'radd_union', 'correction')]
-    return keys + ['notice.disclaimer', 'notice.country_beta', 'basis.country_line', 'notice.supplied_facts', 'notice.supplied_facts_no_amount', 'notice.obligatory_bequest_prompt', 'comparison.same_in_all_schools', 'proof.group.shared',
+    return keys + ['notice.disclaimer', 'notice.country_beta', 'notice.civil_law', 'basis.country_line', 'notice.supplied_facts', 'notice.supplied_facts_no_amount', 'notice.obligatory_bequest_prompt', 'comparison.same_in_all_schools', 'proof.group.shared',
             'basis.beta', 'basis.country_stamp', 'basis.country_newer', 'citation.statute', 'citation.gap_school', 'citation.gap_provision', 'statute.sa_psl_m73', 'statute.lb_sharia_courts_1962',
             'statute.eg_inheritance_77_1943', 'statute.eg_wills_71_1946', 'statute.eg_law_1_2000', 'statute.ma_family_code_70_03',
             'bequest.label', 'bequest.method.two_pass', 'bequest.method.two_phase', 'bequest.step.eligibility', 'bequest.step.excluded_heirs',
             'bequest.step.hypothetical_share', 'bequest.step.hypothetical_share_factor', 'bequest.step.cap_within', 'bequest.step.cap_reduced',
             'bequest.step.offset_root', 'bequest.step.offset_person', 'bequest.step.offset_none', 'bequest.step.offsets_rounded', 'bequest.step.split_male_double',
             'bequest.step.split_equal', 'bequest.remainder', 'bequest.step.eligibility_none',
-            'bequest.beneficiary_note', 'bequest.beneficiaries', 'bequest.steps_heading', 'bequest.steps_toggle', 'bequest.source']
+            'bequest.beneficiary_note', 'bequest.beneficiaries', 'bequest.steps_heading', 'bequest.steps_toggle', 'bequest.source'] + [
+            f'preset.{c}.notice' for c in ('sa', 'eg', 'ma', 'lb', 'ae')]
+
+
+class PresetNoticeCoverageTests(SimpleTestCase):
+    def test_every_preset_directory_has_a_notice_in_every_published_catalog(self):
+        presets = Path(settings.BASE_DIR) / 'presets'
+        ids = sorted(d.name for d in presets.iterdir() if d.is_dir() and d.name not in ('testing', '__pycache__'))
+        self.assertTrue(ids)
+        for code in i18n.published_codes():
+            for preset_id in ids:
+                with self.subTest(locale=code, preset=preset_id):
+                    entry = i18n.catalog(code).terms.get(f'preset.{preset_id}.notice')
+                    self.assertTrue(entry and entry.text.strip(), f'preset.{preset_id}.notice')
 
 
 class LookupTests(SimpleTestCase):
@@ -86,6 +99,13 @@ class ConsumerTests(SimpleTestCase):
             with self.subTest(code):
                 self.assertEqual(sorted(set(required_keys()) - set(terms)), [])
                 self.assertTrue(all(t.text.strip() for t in terms.values()))
+
+    def test_the_civil_law_notice_is_a_required_key_in_every_catalog(self):
+        self.assertIn('notice.civil_law', required_keys())
+        for code in i18n.published_codes():
+            with self.subTest(code):
+                missing = sorted(set(required_keys()) - (set(i18n.catalog(code).terms) - {'notice.civil_law'}))
+                self.assertEqual(missing, ['notice.civil_law'])
 
     def test_proof_labels_equal_the_catalog(self):
         for lang in i18n.published_codes():
@@ -147,6 +167,41 @@ class GlyphCheckTests(SimpleTestCase):
         self.assertEqual(len(errors), 1)
         for part in ('en', 'proof.step.base', 'U+007A'):
             self.assertIn(part, errors[0])
+
+    def test_format_samples_cover_every_offered_currency_and_the_date_kinds(self):
+        from presentation.formatting import DIGITS
+        for code in i18n.published_codes():
+            texts = glyphs.texts_of(code)
+            for currency in i18n.currencies():
+                self.assertIn(f'format:money:{currency}', texts)
+            for key in ('format:fraction', 'format:percent', 'format:kirat', 'format:date', 'format:datetime'):
+                self.assertIn(key, texts)
+            self.assertIn(i18n.locale_config(code)['numbering_system'], DIGITS)
+
+    def test_every_registry_numbering_system_has_a_digit_set(self):
+        from presentation.formatting import DIGITS
+        for entry in i18n.registry()['locales']:
+            self.assertIn(entry['numbering_system'], DIGITS, entry['code'])
+
+    def test_a_missing_digit_code_point_is_named_under_its_format_key(self):
+        samples = {'ar': {'format:money:SAR': '\u0661\u0662'}}
+        fonts = {'A': {ord('\u0661')}}
+        errors = glyphs.check({'ar': ['A']}, samples, fonts.get)
+        self.assertEqual(len(errors), 1)
+        for part in ('ar', 'format:money:SAR', 'U+0662'):
+            self.assertIn(part, errors[0])
+
+    def test_the_real_format_samples_report_uncovered_digits_separators_and_currency_signs(self):
+        from presentation.tests.test_locale_formatting import ARAB, Patched
+        with Patched(**ARAB):
+            samples = {k: v for k, v in glyphs.texts_of('ar').items() if k.startswith('format:')}
+        covered = {ord(char) for text in samples.values() for char in text}
+        sar = next(char for char in samples['format:money:SAR'] if not char.isdigit() and not char.isspace()
+                   and char not in '\u066b\u066c\u200f\u200e')
+        missing = {'\u0663', '\u066b', sar}
+        errors = glyphs.check({'ar': ['A']}, {'ar': samples}, {'A': covered - {ord(char) for char in missing}}.get)
+        for char in missing:
+            self.assertTrue(any(f'U+{ord(char):04X}' in error and 'format:' in error for error in errors), (char, errors))
 
     def test_an_absent_family_is_an_error(self):
         errors = self.run_check(['A', 'Missing'], {'k': 'a'})

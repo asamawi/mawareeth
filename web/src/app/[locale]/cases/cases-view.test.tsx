@@ -40,7 +40,7 @@ async function settle() {
   });
 }
 
-const savedRow = { id: 1, name: "Mother's estate", updated_at: "2026-11-01T00:00:00Z", madhab: "hanbali", heir_count: 2, status: "draft" };
+const savedRow = { id: 1, name: "Mother's estate", updated_at: "2026-11-01T00:00:00Z", updated_at_text: "text 2026-11-01T00:00:00Z", madhab: "hanbali", heir_count: 2, status: "draft" };
 
 // Minimal valid case body for openSavedCase (parseCase needs body.case.{id,started_at})
 const caseBody = { case: { id: "case-1", started_at: "2026-11-01T00:00:00Z" } };
@@ -134,12 +134,14 @@ test("Shared with me links to the account-bound read-only view", async () => {
   globalThis.fetch = async (input) => {
     const url = String(input);
     if (url.includes("session/")) return Response.json({ authenticated: true });
-    if (url.includes("received/")) return Response.json({ received: [{ id: 9, owner: "Case Owner", updated_at: "2026-11-01", expires_at: "2026-12-01" }] });
+    if (url.includes("received/")) return Response.json({ received: [{ id: 9, owner: "Case Owner", updated_at: "2026-11-01", updated_at_text: "UPDATED-SENTINEL", expires_at: "2026-12-01", expires_at_text: "EXPIRES-SENTINEL" }] });
     return Response.json({ cases: [] });
   };
   await act(async () => root.render(<CasesView locale="en" text={text} />));
   await settle(); await settle();
   assert.ok(container.textContent?.includes("Shared with me"));
+  assert.ok(container.textContent?.includes(`${text.cases.updated}: UPDATED-SENTINEL`));
+  assert.ok(container.textContent?.includes(`${text.invites.expires}: EXPIRES-SENTINEL`));
   assert.ok(container.textContent?.includes("Case Owner"));
   assert.equal(container.querySelector('a[href="/en/received/#9"]')?.textContent, "View draft");
   const item = container.querySelector('a[href="/en/received/#9"]')!.closest("li")!;
@@ -308,7 +310,7 @@ test("a pending autosave is tried first, and one that fails asks even when the s
 
 // ---- Story 10.2: names, sort, rename, skeleton and retry ----
 type Row = Record<string, unknown>;
-const row = (id: number, name: string | undefined, updated: string, revision: number | null = 1): Row => ({ id, ...(name === undefined ? {} : { name }), updated_at: updated, ...(revision === null ? {} : { revision }), madhab: "hanafi", heir_count: 1, status: "draft" });
+const row = (id: number, name: string | undefined, updated: string, revision: number | null = 1): Row => ({ id, ...(name === undefined ? {} : { name }), updated_at: updated, updated_at_text: `text ${updated}`, ...(revision === null ? {} : { revision }), madhab: "hanafi", heir_count: 1, status: "draft" });
 type Listing = { list?: () => Response | Promise<Response>; rename?: (body: Record<string, unknown>) => Response | Promise<Response>; remove?: (id: number) => Response | Promise<Response>; locale?: string };
 async function mountList(rows: Row[], extra: Listing = {}) {
   const renames: Record<string, unknown>[] = [];
@@ -406,7 +408,7 @@ test("rename success shows the new name only after the 200 and sends the revisio
   assert.ok(container.textContent!.includes(text.cases.renameSaving));
   await submitForm();
   assert.equal(run.renames.length, 1, "a second press while saving sends nothing");
-  release(ok({ id: 1, name: "New name", updated_at: "2026-11-09T00:00:00Z", revision: 4 }));
+  release(ok({ id: 1, name: "New name", updated_at: "2026-11-09T00:00:00Z", updated_at_text: "text 2026-11-09T00:00:00Z", revision: 4 }));
   await settle();
   assert.deepEqual(labels(), ["New name"]);
   assert.equal(field(), null);
@@ -414,7 +416,7 @@ test("rename success shows the new name only after the 200 and sends the revisio
 });
 
 test("a later rename uses the revision the first one returned", async () => {
-  const run = await mountList([row(1, "Old", "2026-11-01T00:00:00Z", 3)], { rename: (body) => ok({ id: 1, name: String(body.name), updated_at: "2026-11-09T00:00:00Z", revision: Number(body.expected_revision) + 1 }) });
+  const run = await mountList([row(1, "Old", "2026-11-01T00:00:00Z", 3)], { rename: (body) => ok({ id: 1, name: String(body.name), updated_at: "2026-11-09T00:00:00Z", updated_at_text: "text 2026-11-09T00:00:00Z", revision: Number(body.expected_revision) + 1 }) });
   for (const name of ["One", "Two"]) {
     await act(() => { container.querySelector<HTMLButtonElement>("[id^=rename-]")!.click(); });
     await type(name);
@@ -510,7 +512,7 @@ test("while a rename saves, other rows cannot start one and Cancel and Escape do
   assert.equal(cancel.disabled, true);
   await act(async () => { field()!.dispatchEvent(new dom.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }) as unknown as Event); });
   assert.ok(field(), "Escape is ignored while saving");
-  release(ok({ id: 1, name: "A new", updated_at: "2026-11-09T00:00:00Z", revision: 4 }));
+  release(ok({ id: 1, name: "A new", updated_at: "2026-11-09T00:00:00Z", updated_at_text: "text 2026-11-09T00:00:00Z", revision: 4 }));
   await settle();
   assert.equal(field(), null);
   assert.equal(run.renames.length, 1);
@@ -521,14 +523,14 @@ test("while a rename saves, other rows cannot start one and Cancel and Escape do
 });
 
 test("renaming the oldest row moves it first in Last changed order and updates its date", async () => {
-  await mountList([row(1, "Oldest", "2026-11-01T00:00:00Z", 1), row(2, "Mid", "2026-11-02T00:00:00Z", 1), row(3, "New", "2026-11-03T00:00:00Z", 1)], { rename: () => ok({ id: 1, name: "Oldest 2", updated_at: "2026-11-09T12:00:00Z", revision: 2 }) });
+  await mountList([row(1, "Oldest", "2026-11-01T00:00:00Z", 1), row(2, "Mid", "2026-11-02T00:00:00Z", 1), row(3, "New", "2026-11-03T00:00:00Z", 1)], { rename: () => ok({ id: 1, name: "Oldest 2", updated_at: "2026-11-09T12:00:00Z", updated_at_text: "text 2026-11-09T12:00:00Z", revision: 2 }) });
   assert.deepEqual(labels(), ["New", "Mid", "Oldest"]);
   await act(() => { renameButton("Oldest").click(); });
   await type("Oldest 2");
   await submitForm();
   await settle();
   assert.deepEqual(labels(), ["Oldest 2", "New", "Mid"]);
-  assert.ok(container.querySelector("#saved-1")!.textContent!.includes(new Date("2026-11-09T12:00:00Z").toLocaleString("en")));
+  assert.ok(container.querySelector("#saved-1")!.textContent!.includes("text 2026-11-09T12:00:00Z"));
 });
 
 test("Escape from the Cancel button closes the editor", async () => {
@@ -807,4 +809,9 @@ test("a Country-pinned row shows the country and its version, never the schools-
   const row = container.querySelector("li")!.textContent!;
   assert.ok(row.includes("January 1, 2026"));
   assert.ok(!row.includes(text.interview.schoolsAgree));
+});
+
+test("a saved row shows the server's date text verbatim, whatever the browser would format", async () => {
+  await mountList([{ ...row(1, "Only", "2026-11-01T00:00:00Z"), updated_at_text: "1 nov. 2026, 00:00 TU" }], { locale: "en" });
+  assert.ok(container.querySelector("#saved-1")!.textContent!.includes("1 nov. 2026, 00:00 TU"));
 });
