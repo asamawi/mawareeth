@@ -125,7 +125,9 @@ def build_context(case, body):
     country = None
     if basis.get('kind') == 'country':
         beta = next((n['text'] for n in presented['notices'] if n['code'] == 'country_beta'), None)
-        country = {'line': line['text'], 'beta': beta, 'beta_label': i18n.term('basis.beta', locale) if beta else None}
+        notice = next((n['text'] for n in presented['notices'] if n['code'] == 'country_notice'), None)
+        country = {'line': line['text'], 'beta': beta, 'beta_label': i18n.term('basis.beta', locale) if beta else None,
+                   'notice': notice}
         # The pin is stamped raw (id and ISO date); a newer current version is said for information only.
         update = body.get('country_update')
         pinned = case['country']

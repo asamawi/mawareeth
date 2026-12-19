@@ -224,3 +224,27 @@ test("a shared case that needs Country facts shows the refusal sentence and no c
     assert.equal(contact?.textContent, view.all.interview.contactHelp, "Contact us stays");
   } finally { await view.done(); }
 });
+
+test("a shared refused Country result shows its served notice once, and none without it", async () => {
+  const answer = previewFixture("Hanbali wife and son with an estate").response as { presented: Record<string, unknown>; basis: Record<string, unknown> };
+  const refused = (notices: unknown[]) => ({
+    status: "unavailable", madhab: null, reason: "facts_required",
+    basis: { ...answer.basis, madhab: null, country: { preset_id: "zz", preset_version: "2026-01-01" } },
+    presented: {
+      ...answer.presented, basis: { kind: "country", preset_id: "zz", preset_version: "2026-01-01" }, state: "refused", comparison_outcome: null, school_line: null, rows: [],
+      rounding: null, unallocated: null, evidence: [], table: null, notices,
+      refusals: [{ school: "hanbali", reason: "facts_required", text: "This country's law needs a few answers about this family before shares can be shown." }],
+    },
+  });
+  const withNotice = await renderShared(() => ok({ status: "ok", visibility: "private", case: fixture.case, preview: refused([{ code: "disclaimer", text: "d" }, { code: "country_notice", text: "Lebanese notice." }]) }));
+  try {
+    const shown = withNotice.container.querySelectorAll("[data-notice=country_notice]");
+    assert.equal(shown.length, 1);
+    assert.equal(shown[0].textContent, "Lebanese notice.");
+    assert.ok(shown[0].className.includes("border-current/60") && shown[0].className.includes("rounded-[6px]"));
+  } finally { await withNotice.done(); }
+  const without = await renderShared(() => ok({ status: "ok", visibility: "private", case: fixture.case, preview: refused([{ code: "disclaimer", text: "d" }]) }));
+  try {
+    assert.equal(without.container.querySelector("[data-notice=country_notice]"), null);
+  } finally { await without.done(); }
+});

@@ -451,9 +451,11 @@ class NoticeTests(unittest.TestCase):
         return p.select_notices(resolved, locale, out, enabled, bequest_prompt=prompt)
 
     def test_only_the_disclaimer_is_enabled_unless_the_caller_offers_the_prompt(self):
-        self.assertEqual(p.ENABLED_NOTICES, frozenset({'disclaimer', 'country_beta', 'obligatory_bequest_prompt'}))
-        for basis in (COMPARE, {'kind': 'school', 'school': 'hanafi'}, {'kind': 'country', 'preset_id': 'sa', 'preset_version': '2026-01-01'}):
+        self.assertEqual(p.ENABLED_NOTICES, frozenset({'disclaimer', 'country_notice', 'country_beta', 'obligatory_bequest_prompt'}))
+        for basis in (COMPARE, {'kind': 'school', 'school': 'hanafi'}):
             self.assertEqual(self.notices(family(['son']), basis), ('disclaimer',))
+        self.assertEqual(self.notices(family(['son']), {'kind': 'country', 'preset_id': 'sa', 'preset_version': '2026-01-01'}),
+                         ('disclaimer', 'country_notice'))
         for locale in LOCALES:
             r = run(family(['son']), locale=locale)
             self.assertEqual(r.notices, ({'code': 'disclaimer', 'text': i18n.term('notice.disclaimer', locale)},))

@@ -221,7 +221,7 @@ def present(out, basis, locale, currency, country=None, bequest_prompt=False):
     code = default_currency(fmt.locale) if currency is None else currency.code
     precision(code)
     family = out.family
-    notices = tuple({'code': c, 'text': notice_text(c, fmt.locale)}
+    notices = tuple({'code': c, 'text': notice_text(c, fmt.locale, basis)}
                     for c in select_notices(basis, fmt.locale, out, country=country, bequest_prompt=bequest_prompt))
     shown = {'rows': (), 'rounding': None, 'unallocated': None, 'comparison': None, 'evidence': (),
              'school_line': None, 'refusals': (), 'comparison_outcome': None, 'bequest': None}

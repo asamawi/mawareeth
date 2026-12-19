@@ -196,6 +196,7 @@ export function ResultsView({ messages, locale }: { messages: Messages; locale: 
     ) : state.kind === "unavailable" ? (
       <>
         {countryLaw}
+        {state.countryNotice && <p data-notice="country_notice" className="rounded-[6px] border border-current/60 p-3">{state.countryNotice}</p>}
         {back}
         <p>
           <Link href={`/${locale}/contact/`} prefetch={false} className={linkClass}>
@@ -506,6 +507,7 @@ export function Available({
   const layers = layersOf(kase);
   const presented = preview.presented;
   const disclaimer = noticeText(presented, "disclaimer", locale);
+  const countryNotice = presented?.notices.some((notice) => notice.code === "country_notice") ? noticeText(presented, "country_notice", locale) : null;
   const countryBeta = presented?.notices.some((notice) => notice.code === "country_beta") ? noticeText(presented, "country_beta", locale) : null;
   const supplied = suppliedFactsText(locale, kase.deceased?.estate != null);
   const schoolLine = presented?.school_line ?? null;
@@ -529,6 +531,7 @@ export function Available({
       <p>{schoolLine?.code === "school" ? text.school.split("{school}").join(schoolLine.text) : schoolLine?.text}</p>
       {gate && onBasisChanged && <ResultsCountryLaw key={kase.id} messages={messages} locale={locale} kase={kase} update={preview.country_update} facts={preview.country_facts} offsets={preview.country_offsets} onChanged={onBasisChanged} />}
       {gate && disclaimer && <p data-notice="disclaimer" className="rounded-[6px] border border-current/60 p-3 font-semibold">{disclaimer}</p>}
+      {countryNotice && <p data-notice="country_notice" className="rounded-[6px] border border-current/60 p-3">{countryNotice}</p>}
       {countryBeta && (
         <p data-notice="country_beta" className="flex flex-wrap items-baseline gap-2 rounded-[6px] border border-current/60 p-3">
           <span data-badge-beta className="rounded-full border border-accent bg-accent-soft px-2 text-badge font-semibold text-accent">

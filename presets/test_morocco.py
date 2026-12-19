@@ -511,8 +511,11 @@ class CitationTests(SimpleTestCase):
 
 class FixtureTests(SimpleTestCase):
     def test_the_french_fixture_equals_the_producer_output(self):
+        produced = json.loads(json.dumps(dump_presented_result(presented(ex2(amount=EX2_TOTAL * 100), 'fr'))))
+        notice = produced['notices'].pop(1)
+        self.assertEqual(notice, {'code': 'country_notice', 'text': i18n.term('preset.ma.notice', 'fr')})
+        self.assertEqual(json.loads(FIXTURE_PATH.read_text(encoding='utf-8')), produced)
         produced = dump_presented_result(presented(ex2(amount=EX2_TOTAL * 100), 'fr'))
-        self.assertEqual(json.loads(FIXTURE_PATH.read_text(encoding='utf-8')), json.loads(json.dumps(produced)))
         self.assertEqual(c.parse_presented_result(produced), presented(ex2(amount=EX2_TOTAL * 100), 'fr'))
 
     def test_the_fixture_shows_commentary_ex_2(self):

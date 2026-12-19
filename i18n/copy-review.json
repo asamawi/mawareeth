@@ -1423,6 +1423,28 @@
       }
     },
     {
+      "key": "catalog:preset",
+      "consumer": "Country notice on the Share preview, the summary sheet, Full results and the draft PDF",
+      "backlog": [
+        "deferred-work.md: Story 16.3 — Native and fiqh review of the Country notice text"
+      ],
+      "topics": [
+        "beta-law",
+        "fiqh"
+      ],
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "awaiting-scholar",
+          "native": "pending"
+        }
+      }
+    },
+    {
       "key": "catalog:bequest",
       "consumer": "The Obligatory bequest group row, remainder line, table note and proof steps on the Share preview, Full results and the draft PDF",
       "backlog": [
@@ -3398,15 +3420,11 @@
     },
     {
       "key": "catalog:notice.country_notice",
-      "status": "not-built",
-      "topics": [
-        "beta-law"
-      ],
+      "status": "obsolete",
       "backlog": [
-        "EXPERIENCE.md Voice and Tone: Beta (law)",
-        "deferred-work.md: One presented answer (Story 8.6) — Notice slots with no copy yet"
+        "deferred-work.md: Story 16.3 — Native and fiqh review of the Country notice text"
       ],
-      "evidence": "The notice slot `country_notice` is selected by presentation.select_notices but disabled in ENABLED_NOTICES, and no catalog key or string exists yet. The Country Basis has no production path yet."
+      "evidence": "Retired by Story 16.3: the Country notice copy lives in the `preset.<id>.notice` catalog terms, reviewed under `catalog:preset`."
     },
     {
       "key": "catalog:notice.locale_beta",

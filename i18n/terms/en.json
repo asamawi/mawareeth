@@ -992,6 +992,31 @@
       "placeholders": {},
       "review": "pending",
       "text": "No descendant qualifies for an obligatory bequest."
+    },
+    "preset.sa.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Personal Status Law of 2022 (Royal Decree M/73); where it is silent, the court applies Islamic law."
+    },
+    "preset.eg.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "A constitutional challenge to the bequest article has been reported."
+    },
+    "preset.ma.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Family Code of 2004; a reform is pending."
+    },
+    "preset.lb.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Lebanese Sunni courts apply Hanafi rules; Shia families follow Ja'fari courts; changing sect changes the applicable law."
+    },
+    "preset.ae.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Non-Muslims may follow a separate civil law."
     }
   }
 }

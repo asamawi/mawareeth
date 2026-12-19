@@ -1041,3 +1041,9 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-16-1-choose-and-retain-the-estate-currency.md`
   summary: A Basis or School change refused because it would re-default an implicit currency below the estate's or an offset's decimals returns 400 `{estate: currency_precision}` or `{currency: offsets_precision}`; the browser shows that field's message plus `currencyFit` in the existing Basis-change failure notice and leaves the case unchanged. SAR, explicit and a missing key are the same legacy Case: a chosen SAR reads, exports and saves as a Case without the key. Open follow-up (unverified): a Case pinned to a Country version that later becomes unavailable falls back to the Locale default currency (see the spec's `deferred` entry).
   evidence: `api/anonymous_case.py` (`_check_redefault`, `_read_currency`), `web/src/interview/flow.ts` (`choose`), `web/src/api/case.ts` (`currencyFault`).
+
+## Story 16.3 (Country notice in every Locale)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-16-3-show-the-selected-country-law-s-notice-in-every-locale.md`
+  summary: Native and fiqh review wanted for the five new catalog terms `preset.{sa,eg,ma,lb,ae}.notice` in ar and fr (all `review: pending`; the en texts for eg, ma, ae and lb are the PRD's own, the ar and fr drafts are agent-written). The Saudi notice has no PRD text: all three Locales are AI-drafted and need owner review before `sa` goes live. Supplying the copy does not activate any preset.
+  evidence: `i18n/terms/{ar,en,fr}.json`, `i18n/copy-review.json` (`catalog:preset`).

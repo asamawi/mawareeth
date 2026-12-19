@@ -316,3 +316,20 @@ test("offsets: the copy exists in Arabic, English and French, and the status lab
   }
   assert.equal(messages.en.interview.statusDiedBefore, "Died before or at the same time as the deceased");
 });
+
+test("a refused Country result shows its served notice once, and none without it", async () => {
+  globalThis.fetch = (() => Promise.resolve(Response.json({ choices: [] }))) as typeof fetch;
+  const text = "A constitutional challenge to the bequest article has been reported.";
+  const refusals = [{ text: "This country's law needs a few answers about this family before shares can be shown." }];
+  const withNotice = refusedContent({ reason: "facts_required", presented: { refusals, notices: [{ code: "disclaimer", text: "d" }, { code: "country_notice", text }] } }, en.previewReasons);
+  const r = await mount(<SharePreviewBody {...view(withNotice)} messages={en} locale="en" />);
+  try {
+    const shown = r.node.querySelectorAll("[data-notice=country_notice]");
+    assert.equal(shown.length, 1);
+    assert.equal(shown[0].textContent, text);
+    assert.ok(shown[0].className.includes("border-current/60") && shown[0].className.includes("rounded-[6px]"));
+    const without = refusedContent({ reason: "facts_required", presented: { refusals, notices: [{ code: "disclaimer", text: "d" }] } }, en.previewReasons);
+    await r.draw(<SharePreviewBody {...view(without)} messages={en} locale="en" />);
+    assert.equal(r.node.querySelector("[data-notice=country_notice]"), null);
+  } finally { await r.done(); }
+});

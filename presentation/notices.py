@@ -3,7 +3,7 @@ import i18n
 
 NOTICE_CODES = ('disclaimer', 'country_notice', 'citation', 'civil_law', 'obligatory_bequest_prompt', 'locale_beta',
                 'country_beta')
-ENABLED_NOTICES = frozenset({'disclaimer', 'country_beta', 'obligatory_bequest_prompt'})
+ENABLED_NOTICES = frozenset({'disclaimer', 'country_notice', 'country_beta', 'obligatory_bequest_prompt'})
 
 
 def select_notices(resolved_basis, locale, outcome, enabled=ENABLED_NOTICES, country=None, bequest_prompt=False):
@@ -11,7 +11,7 @@ def select_notices(resolved_basis, locale, outcome, enabled=ENABLED_NOTICES, cou
     kind = resolved_basis.basis.kind
     applies = {
         'disclaimer': True,
-        'country_notice': kind == 'country',
+        'country_notice': kind == 'country' and bool(_country_notice(resolved_basis, locale)),
         'citation': kind == 'country',
         'civil_law': kind == 'school',
         'obligatory_bequest_prompt': bool(bequest_prompt) and kind in ('school', 'compare'),
@@ -21,6 +21,19 @@ def select_notices(resolved_basis, locale, outcome, enabled=ENABLED_NOTICES, cou
     return tuple(code for code in NOTICE_CODES if code in enabled and applies[code])
 
 
-def notice_text(code, locale):
-    """The disclaimer, the Country Beta notice and the bequest prompt have copy; every other notice is still without text."""
+def _country_notice(resolved_basis, locale):
+    """The Locale's `preset.<id>.notice` of the resolved Country Basis, or '' when there is none."""
+    if resolved_basis is None:
+        return ''
+    basis = resolved_basis.basis
+    if basis.kind != 'country':
+        return ''
+    entry = i18n.catalog(i18n.resolve_locale(locale)).terms.get(f'preset.{basis.preset_id}.notice')
+    return entry.text if entry else ''
+
+
+def notice_text(code, locale, resolved_basis=None):
+    """The disclaimer, the Country notice, the Country Beta notice and the bequest prompt have copy; every other notice is still without text."""
+    if code == 'country_notice':
+        return _country_notice(resolved_basis, locale)
     return i18n.term(f'notice.{code}', locale) if code in ('disclaimer', 'country_beta', 'obligatory_bequest_prompt') else None

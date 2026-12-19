@@ -40,6 +40,7 @@ function countryResponse(version = "2026-01-01", line = LINE) {
 }
 
 const bequestBlock = JSON.parse(readFileSync(join(process.cwd(), "..", "contracts", "fixtures", "presented_result", "country-bequest.json"), "utf8")) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+const EG_NOTICE = (JSON.parse(readFileSync(join(process.cwd(), "..", "i18n", "terms", "ar.json"), "utf8")) as { terms: Record<string, { text: string }> }).terms["preset.eg.notice"].text;
 const NAMES: Record<string, string> = { W: "Wafa", X: "Xavier", G: "Ghada", H: "Hamza" };
 const bequestCase = {
   ...agree.case,
@@ -407,9 +408,34 @@ function egResponse() {
   return {
     status: "available", madhab: null,
     basis: { ...body.basis, madhab: null, heirs, estate: "36000", country: { preset_id: "eg", preset_version: "1946-08-01" } },
-    presented: egBlock,
+    presented: { ...egBlock, notices: [egBlock.notices[0], { code: "country_notice", text: EG_NOTICE }, ...egBlock.notices.slice(1)] },
   };
 }
+
+test.describe("The Egypt preset in the Interview summary sheet in ar", () => {
+  test("the served Country notice shows once in the sheet at 320px, with no button", async ({ page, api }) => {
+    const ar = messages.ar.interview;
+    api.set({
+      session: sessionAuthenticated,
+      getCase: json(200, { case: fullCase(egCase, { basis: EG_PIN }) }),
+      getPreview: json(200, egResponse()),
+      getPresets: json(200, { choices: [{ preset_id: "eg", preset_version: "1946-08-01", name: "مصر", version_label: "1 أغسطس 1946", beta: true }] }),
+      getNameSuggestion: json(200, { name: "Estate" }),
+      getInvites: json(200, { invites: [] }),
+    });
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto("/ar/interview/");
+    await page.getByRole("button", { name: ar.resume }).click();
+    await expect(page.locator("[data-summary-bar]")).toBeVisible();
+    await page.locator("[data-summary-expand], [data-summary-open]").first().click();
+    const sheet = page.locator("dialog[open]");
+    const notice = sheet.locator("[data-notice=country_notice]");
+    await expect(notice).toHaveCount(1);
+    await expect(notice).toBeVisible();
+    await expect(notice).toHaveText(EG_NOTICE);
+    await expect(notice.locator("button")).toHaveCount(0);
+  });
+});
 
 test.describe("The Egypt preset on Full results in ar", () => {
   const text = messages.ar.interview;
@@ -430,6 +456,11 @@ test.describe("The Egypt preset on Full results in ar", () => {
     // the pinned version and the Beta notice
     await expect(page.getByText(egBlock.school_line.text)).toBeVisible();
     await expect(page.locator("[data-notice=country_beta]")).toBeVisible();
+    // the served Country notice, readable at 320px and not dismissible
+    const notice = page.locator("[data-notice=country_notice]");
+    await expect(notice).toBeVisible();
+    await expect(notice).toHaveText(EG_NOTICE);
+    await expect(notice.locator("button")).toHaveCount(0);
     // the separate cited group row: the label, the fraction, the amount, art. 76 and the beneficiaries
     const group = page.locator("[data-bequest-group]");
     await expect(group).toBeVisible();

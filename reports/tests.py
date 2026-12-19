@@ -554,7 +554,7 @@ class CountryReportTests(SimpleTestCase):
                 beta = next(n['text'] for n in presented['notices'] if n['code'] == 'country_beta')
                 stamp = i18n.term('basis.country_stamp', language).format(**self.PIN)
                 self.assertEqual(context['country'], {'line': line, 'beta': beta, 'beta_label': i18n.term('basis.beta', language),
-                                                      'stamp': stamp, 'newer': None})
+                                                      'stamp': stamp, 'newer': None, 'notice': None})
                 html = render_html(case, body)
                 self.assertIn(escape(stamp), html)
                 self.assertNotIn(escape(i18n.term('basis.country_newer', language).format(date='')[:8]), html)
@@ -568,6 +568,23 @@ class CountryReportTests(SimpleTestCase):
                     for heir in layer['heirs']:
                         self.assertTrue(heir['sources'])
                 self.assertEqual(context['direction'], 'rtl' if language == 'ar' else 'ltr')
+
+    def test_the_served_country_notice_is_a_bordered_block_and_a_school_body_has_none(self):
+        from django.utils.html import escape
+        for language in ('ar', 'fr'):
+            with self.subTest(language=language), translation.override(language):
+                case, body = self.country_body(language)
+                text = i18n.term('preset.eg.notice', language)
+                notices = body['presented']['notices']
+                body['presented']['notices'] = [notices[0], {'code': 'country_notice', 'text': text}, *notices[1:]]
+                html = render_html(case, body)
+                self.assertEqual(html.count('data-notice="country_notice"'), 1)
+                self.assertIn(f'<div class="notice" data-notice="country_notice"><p>{escape(text)}</p></div>', html)
+                self.assertIn('border-radius: 6px', html)
+                self.assertIn(escape(i18n.term('notice.disclaimer', language)), html)
+                self.assertIn('class="notice-disclaimer"', html)
+                school = served(self.fixture, language)
+                self.assertNotIn('data-notice="country_notice"', render_html(self.fixture['case'], school))
 
     def test_a_newer_version_adds_an_informational_line(self):
         from django.utils.html import escape
@@ -686,6 +703,8 @@ class CountryReportTests(SimpleTestCase):
                                                    ('G', 'son_of_son', 'male'), ('H', 'daughter_of_son', 'female'))]
         case = {'id': 'c1', 'deceased': {'gender': 'male', 'estate': '36000'}, 'heirs': heirs, 'deaths': [],
                 'country': {'preset_id': 'eg', 'preset_version': '1946-08-01'}}
+        notice = i18n.term('preset.eg.notice', 'ar')
+        presented['notices'].insert(1, {'code': 'country_notice', 'text': notice})
         body = {'presented': presented, 'basis': {'estate': '36000'}}
         block = presented['bequest']
         with translation.override('ar'):
@@ -701,6 +720,9 @@ class CountryReportTests(SimpleTestCase):
                          '71', '1946', '76'):
             self.assertIn(expected, flat)
         self.assertIn(block['remainder']['text'].split('.')[0].split()[0], flat)
+        # pdftotext may break a whole Arabic sentence, so one distinctive undiacritised word of the notice stands for it.
+        self.assertIn('دستوري', notice)
+        self.assertEqual(flat.count('دستوري'), 1)
 
     def test_the_country_header_replaces_the_school_label(self):
         with translation.override('en'):

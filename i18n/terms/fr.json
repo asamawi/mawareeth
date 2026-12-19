@@ -992,6 +992,31 @@
       "placeholders": {},
       "review": "pending",
       "text": "Aucun descendant n'a droit à un legs obligatoire."
+    },
+    "preset.sa.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Loi sur le statut personnel de 2022 (décret royal M/73) ; lorsqu'elle est silencieuse, le tribunal applique le droit islamique."
+    },
+    "preset.eg.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Une contestation constitutionnelle de l'article sur le legs a été signalée."
+    },
+    "preset.ma.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Code de la famille de 2004 ; une réforme est en attente."
+    },
+    "preset.lb.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Les tribunaux sunnites libanais appliquent les règles hanafites ; les familles chiites relèvent des tribunaux ja'farites ; changer de confession change la loi applicable."
+    },
+    "preset.ae.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Les non-musulmans peuvent relever d'un droit civil distinct."
     }
   }
 }

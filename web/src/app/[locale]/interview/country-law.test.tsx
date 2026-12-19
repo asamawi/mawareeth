@@ -529,3 +529,57 @@ test("Share preview shows no prompt when the answer carries none", async () => {
   const r = await mount(<SharePreviewBody {...view({ kind: "available", preview, labels: labelsOf(preview) })} messages={en} locale="en" onChooseBasis={() => {}} onDismissBequestPrompt={async () => true} />);
   try { assert.equal(r.node.querySelector("[data-bequest-prompt]"), null); } finally { await r.done(); }
 });
+
+test("the served Country notice shows in the preview body, and a School result removes it", async () => {
+  const base = available();
+  const text = "Family Code of 2004; a reform is pending.";
+  const country = { ...base.presented!, basis: PIN, school_line: { code: "country", text: "Country law" },
+    notices: [{ code: "disclaimer", text: "d" }, { code: "country_notice", text }, { code: "country_beta", text: null }] } as unknown as Available["presented"];
+  const preview: Available = { ...base, presented: country };
+  const r = await mount(<SharePreviewBody {...view({ kind: "available", preview, labels: labelsOf(preview) }, { basis: PIN })} messages={en} locale="en" />);
+  try {
+    const notice = r.node.querySelectorAll("[data-notice=country_notice]");
+    assert.equal(notice.length, 1);
+    assert.equal(notice[0].textContent, text);
+    assert.ok(notice[0].className.includes("border-current/60") && notice[0].className.includes("rounded-[6px]") && notice[0].className.includes("p-3"));
+    assert.equal(notice[0].querySelector("button"), null);
+    assert.equal(notice[0].previousElementSibling?.getAttribute("data-notice"), "disclaimer");
+    const school = { ...country!, basis: { kind: "school", school: "hanafi" }, notices: [{ code: "disclaimer", text: "d" }] } as unknown as Available["presented"];
+    const next: Available = { ...base, presented: school };
+    await r.draw(<SharePreviewBody {...view({ kind: "available", preview: next, labels: labelsOf(next) }, {})} messages={en} locale="en" />);
+    assert.equal(r.node.querySelector("[data-notice=country_notice]"), null);
+  } finally { await r.done(); }
+});
+
+const EG_PIN = { kind: "country", preset_id: "eg", preset_version: "1946-08-01" } as const;
+const MA_PIN = { kind: "country", preset_id: "ma", preset_version: "2004-02-05" } as const;
+
+test("a change to another Country shows only the new Country's served notice", async () => {
+  const base = available();
+  const shaped = (pin: Basis, text: string) => ({ ...base.presented!, basis: pin, school_line: { code: "country", text: "Country law" },
+    notices: [{ code: "disclaimer", text: "d" }, { code: "country_notice", text }] }) as unknown as Available["presented"];
+  const egypt: Available = { ...base, presented: shaped(EG_PIN, "A constitutional challenge to the bequest article has been reported.") };
+  const morocco: Available = { ...base, presented: shaped(MA_PIN, "Family Code of 2004; a reform is pending.") };
+  const r = await mount(<SharePreviewBody {...view({ kind: "available", preview: egypt, labels: labelsOf(egypt) }, { basis: EG_PIN })} messages={en} locale="en" />);
+  try {
+    await r.draw(<SharePreviewBody {...view({ kind: "available", preview: morocco, labels: labelsOf(morocco) }, { basis: MA_PIN })} messages={en} locale="en" />);
+    const shown = r.node.querySelectorAll("[data-notice=country_notice]");
+    assert.equal(shown.length, 1);
+    assert.equal(shown[0].textContent, "Family Code of 2004; a reform is pending.");
+    assert.ok(!r.node.textContent?.includes("constitutional challenge"));
+  } finally { await r.done(); }
+});
+
+test("a kept Country notice shows only while the current Basis is the kept one", async () => {
+  const base = available();
+  const text = "A constitutional challenge to the bequest article has been reported.";
+  const kept: Available = { ...base, presented: { ...base.presented!, basis: EG_PIN, school_line: { code: "country", text: "Country law" },
+    notices: [{ code: "disclaimer", text: "d" }, { code: "country_notice", text }] } as unknown as Available["presented"] };
+  const content = { kind: "available", preview: kept, labels: labelsOf(kept) } as const;
+  for (const other of [{ kind: "school", school: "hanafi" } as Basis, MA_PIN]) {
+    const r = await mount(<SharePreviewBody {...view(content, { basis: other, kept: true, pending: true })} messages={en} locale="en" />);
+    try { assert.equal(r.node.querySelector("[data-notice=country_notice]"), null); } finally { await r.done(); }
+  }
+  const same = await mount(<SharePreviewBody {...view(content, { basis: EG_PIN, kept: true, pending: true })} messages={en} locale="en" />);
+  try { assert.equal(same.node.querySelectorAll("[data-notice=country_notice]").length, 1); } finally { await same.done(); }
+});

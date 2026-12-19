@@ -8,9 +8,9 @@ To review and edit the text, run `npm run i18n:review-ui` in `web/`. It opens a 
 
 ## Summary
 
-- Active entries: 169. Obsolete: 5. Not built yet: 5. Owner questions: 1.
-- Arabic: owner-reviewed 0, native-reviewed 0, awaiting scholar 43.
-- French: owner-reviewed 0, native-reviewed 0, awaiting scholar 43.
+- Active entries: 170. Obsolete: 6. Not built yet: 4. Owner questions: 1.
+- Arabic: owner-reviewed 0, native-reviewed 0, awaiting scholar 44.
+- French: owner-reviewed 0, native-reviewed 0, awaiting scholar 44.
 - The legal pages (`public:terms`, `public:privacy`) are reviewed section by section in `epic-12-legal-review-checklist.md`. The rows here record the page-level state.
 
 ## Rows by backlog reference
@@ -395,6 +395,12 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `catalog:notice.obligatory_bequest_prompt` | Smart-prompt notice after the shares in Share preview and Full results when a live Country law would award an Obligatory bequest | Some countries' laws give these grandchildren an Obligatory bequest: an extra share set aside for grandchildren whose parent died before or with the deceased. See the result under a country's law? | في قوانين بعض الدول يحصل هؤلاء الأحفاد على وصية واجبة: حصة إضافية تُخصَّص للأحفاد الذين توفي والدهم قبل المتوفى أو معه. هل تريد رؤية النتيجة وفق قانون دولة؟ | Selon la loi de certains pays, ces petits-enfants reçoivent un legs obligatoire : une part supplémentaire réservée aux petits-enfants dont le parent est décédé avant le défunt ou en même temps que lui. Voir le résultat selon la loi d'un pays ? | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
+### deferred-work.md: Story 16.3 — Native and fiqh review of the Country notice text
+
+| Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `catalog:preset` | Country notice on the Share preview, the summary sheet, Full results and the draft PDF | 5 strings; first: Non-Muslims may follow a separate civil law. | 5 strings; first: قد يخضع غير المسلمين لقانون مدني منفصل. | 5 strings; first: Les non-musulmans peuvent relever d'un droit civil distinct. | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+
 ### deferred-work.md: Story 8.10 — The new name msgids need native review
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
@@ -566,7 +572,6 @@ Copy with no key yet. These rows are never checked against the sources.
 
 | Key | Topics | Evidence | Backlog |
 | --- | --- | --- | --- |
-| `catalog:notice.country_notice` | beta-law | The notice slot `country_notice` is selected by presentation.select_notices but disabled in ENABLED_NOTICES, and no catalog key or string exists yet. The Country Basis has no production path yet. | EXPERIENCE.md Voice and Tone: Beta (law); deferred-work.md: One presented answer (Story 8.6) — Notice slots with no copy yet |
 | `catalog:notice.locale_beta` | beta-translation | The notice slot `locale_beta` is selected by presentation.select_notices but disabled in ENABLED_NOTICES, and no catalog key or string exists yet. | EXPERIENCE.md Voice and Tone: Beta (language); deferred-work.md: One presented answer (Story 8.6) — Notice slots with no copy yet |
 | `catalog:notice.citation` | proof | The notice slot `citation` is selected by presentation.select_notices but disabled in ENABLED_NOTICES, and no catalog key or string exists yet. | deferred-work.md: One presented answer (Story 8.6) — Notice slots with no copy yet |
 | `catalog:notice.civil_law` | fiqh | The notice slot `civil_law` is selected by presentation.select_notices but disabled in ENABLED_NOTICES, and no catalog key or string exists yet. | deferred-work.md: One presented answer (Story 8.6) — Notice slots with no copy yet |
@@ -582,4 +587,5 @@ Keys that no longer exist in any source. The checker fails if one comes back.
 | `po:Improve, personalize, and expand our webste` | Retired with the Django privacy page (Story 12.1). Removed from locale/{ar,en,fr} by spec-deferred-12-small-cleanups; `git grep -n -i webste -- locale i18n` now finds only these obsolete copy-review entries. | deferred-work.md: Epic 11 follow-up review (retro action item 3, 2026-11-28) — The `locale/*/LC_MESSAGES/django.po` files still hold old |
 | `po:Understand and analyze how you use our webste` | Retired with the Django privacy page (Story 12.1). Removed from locale/{ar,en,fr} by spec-deferred-12-small-cleanups; `git grep -n -i webste -- locale i18n` now finds only these obsolete copy-review entries. | deferred-work.md: Epic 11 follow-up review (retro action item 3, 2026-11-28) — The `locale/*/LC_MESSAGES/django.po` files still hold old |
 | `po:Communicate with you, either directly or through one of our partners, including for customer service, to provide you with updates and other information relating to the webste, and for marketing and promotional purposes` | Retired with the Django privacy page (Story 12.1). Removed from locale/{ar,en,fr} by spec-deferred-12-small-cleanups; `git grep -n -i webste -- locale i18n` now finds only these obsolete copy-review entries. | deferred-work.md: Epic 11 follow-up review (retro action item 3, 2026-11-28) — The `locale/*/LC_MESSAGES/django.po` files still hold old |
+| `catalog:notice.country_notice` | Retired by Story 16.3: the Country notice copy lives in the `preset.<id>.notice` catalog terms, reviewed under `catalog:preset`. | deferred-work.md: Story 16.3 — Native and fiqh review of the Country notice text |
 | `po:Rounding` | Replaced by the msgid "Rounding adjustment" (Story 11.7). `git grep -n "Rounding" -- '*.py' '*.html' '*.po'` finds only "Rounding adjustment", and no msgid "Rounding" is in locale/{ar,en,fr}. | deferred-work.md: Existing consumers switched after full parity (Story 8.7) — Two new gettext msgids have no ar or fr translation yet |

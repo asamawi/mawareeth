@@ -9,7 +9,7 @@ import { loginHref, receivedPath, signupHref } from "@/i18n/paths";
 
 import { buttonClass } from "../interview/form-bits";
 import { countryName, fill } from "../interview/country-law";
-import { recipientRefusalLines } from "@/interview/results";
+import { recipientCountryNotice, recipientRefusalLines } from "@/interview/results";
 import { Available } from "../results/results-view";
 
 type State = { kind: "loading" } | { kind: "sign_in" | "unavailable" | "throttled" | "failed" } | { kind: "view"; view: View };
@@ -87,7 +87,7 @@ export function ReceivedView({ messages, locale }: { messages: Messages; locale:
   );
   if (view.preview.status !== "available") {
     const lines = recipientRefusalLines(view.preview, messages.interview);
-    return <>{banner}<div role="alert" className={`${shell}`}>{(lines ?? [text.error]).map((line) => <p key={line}>{line}</p>)}{lines && <p><Link href={`/${locale}/contact/`} prefetch={false} className="underline underline-offset-4">{messages.interview.contactHelp}</Link></p>}</div></>;
+    return <>{banner}<div role="alert" className={`${shell}`}>{(lines ?? [text.error]).map((line) => <p key={line}>{line}</p>)}{recipientCountryNotice(view.preview) && <p data-notice="country_notice" className="rounded-[6px] border border-current/60 p-3">{recipientCountryNotice(view.preview)}</p>}{lines && <p><Link href={`/${locale}/contact/`} prefetch={false} className="underline underline-offset-4">{messages.interview.contactHelp}</Link></p>}</div></>;
   }
   return (
     <>

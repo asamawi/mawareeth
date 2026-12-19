@@ -149,8 +149,35 @@ test("a received case that needs Country facts shows the refusal sentence and Co
     await act(async () => root.render(<ReceivedView messages={messages.en} locale="en" />));
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
     assert.ok(node.querySelector("[role=alert]")?.textContent?.includes("needs a few answers"));
+    assert.equal(node.querySelector("[data-notice=country_notice]"), null);
     assert.equal(node.querySelector("input, fieldset, [data-country-facts], button, li, table"), null);
     const contact = Array.from(node.querySelectorAll("a")).find((a) => a.getAttribute("href") === "/en/contact/");
     assert.equal(contact?.textContent, messages.en.interview.contactHelp);
+  } finally { await act(async () => root.unmount()); await teardownDom(dom); }
+});
+
+test("a received refused Country result shows its served notice once", async () => {
+  const dom = installDom("http://localhost/en/received/#7");
+  document.cookie = "csrftoken=test";
+  const pin = { kind: "country", preset_id: "zz", preset_version: "2026-01-01" };
+  const base = AVAILABLE as { basis: Record<string, unknown>; presented: Record<string, unknown> };
+  const refused = {
+    status: "unavailable", madhab: null, reason: "facts_required",
+    basis: { ...base.basis, madhab: null, country: { preset_id: "zz", preset_version: "2026-01-01" } },
+    presented: {
+      ...base.presented, basis: pin, state: "refused", comparison_outcome: null, school_line: null, rows: [], rounding: null, unallocated: null, evidence: [], table: null,
+      notices: [{ code: "disclaimer", text: "d" }, { code: "country_notice", text: "Lebanese notice." }],
+      refusals: [{ school: "hanbali", reason: "facts_required", text: "This country's law needs a few answers about this family before shares can be shown." }],
+    },
+    country_facts: ["pregnancy", "killing", "mixed_religion", "unknown_death_order"].map((question) => ({ question, person: null, options: [true, false], value: null })),
+  };
+  globalThis.fetch = async () => Response.json({ status: "available", owner: "Owner", case: { id: "invite-7", started_at: "2026-11-01", madhab: null, deceased: { gender: "male", estate: "8000" }, heirs: SERVED.case.heirs }, preview: refused });
+  const node = document.createElement("div"); document.body.append(node);
+  const root = createRoot(node);
+  try {
+    await act(async () => root.render(<ReceivedView messages={messages.en} locale="en" />));
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+    assert.equal(node.querySelectorAll("[data-notice=country_notice]").length, 1);
+    assert.equal(node.querySelector("[data-notice=country_notice]")?.textContent, "Lebanese notice.");
   } finally { await act(async () => root.unmount()); await teardownDom(dom); }
 });

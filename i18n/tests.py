@@ -48,7 +48,20 @@ def required_keys():
             'bequest.step.hypothetical_share', 'bequest.step.hypothetical_share_factor', 'bequest.step.cap_within', 'bequest.step.cap_reduced',
             'bequest.step.offset_root', 'bequest.step.offset_person', 'bequest.step.offset_none', 'bequest.step.offsets_rounded', 'bequest.step.split_male_double',
             'bequest.step.split_equal', 'bequest.remainder', 'bequest.step.eligibility_none',
-            'bequest.beneficiary_note', 'bequest.beneficiaries', 'bequest.steps_heading', 'bequest.steps_toggle', 'bequest.source']
+            'bequest.beneficiary_note', 'bequest.beneficiaries', 'bequest.steps_heading', 'bequest.steps_toggle', 'bequest.source'] + [
+            f'preset.{c}.notice' for c in ('sa', 'eg', 'ma', 'lb', 'ae')]
+
+
+class PresetNoticeCoverageTests(SimpleTestCase):
+    def test_every_preset_directory_has_a_notice_in_every_published_catalog(self):
+        presets = Path(settings.BASE_DIR) / 'presets'
+        ids = sorted(d.name for d in presets.iterdir() if d.is_dir() and d.name not in ('testing', '__pycache__'))
+        self.assertTrue(ids)
+        for code in i18n.published_codes():
+            for preset_id in ids:
+                with self.subTest(locale=code, preset=preset_id):
+                    entry = i18n.catalog(code).terms.get(f'preset.{preset_id}.notice')
+                    self.assertTrue(entry and entry.text.strip(), f'preset.{preset_id}.notice')
 
 
 class LookupTests(SimpleTestCase):
