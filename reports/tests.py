@@ -514,13 +514,17 @@ class ReportContentTests(SimpleTestCase):
             path.write_bytes(pdf)
             text = subprocess.run(['pdftotext', str(path), '-'], capture_output=True, check=True).stdout.decode()
         marks = '\u200e\u200f\u202a\u202b\u202c\u2066\u2067\u2068\u2069'
-        flat = ''.join(char for char in text if char not in '\u200e\u200f\u202a\u202b\u202c\u2066\u2067\u2068\u2069')
+        # pdftotext moves the no-break space before the currency symbol to the start of an RTL amount run
+        # ("\u0661\u066c\u0660\u0660\u0660\u066b\u0660\u0660 \u0631.\u0633." renders correctly but extracts as " \u0661\u066c\u0660\u0660\u0660\u066b\u0660\u0660\u0631.\u0633."), so whitespace is compared
+        # out of both sides: digits, their order, the separators and the symbol's adjacency are still checked.
+        def flatten(value):
+            return ''.join(char for char in value if char not in marks and not char.isspace())
+        flat = flatten(text)
         for row in body['presented']['rows']:
             if row['blocked']:
                 continue
             for shown in (row['share']['text'], row['amount']['text']):
-                expected = ''.join(char for char in shown if char not in marks).strip()
-                self.assertIn(expected, flat)
+                self.assertIn(flatten(shown), flat)
 
 class CountryReportTests(SimpleTestCase):
     """Story 14.5: a pinned Country PDF names the law, its Beta status and each heir's sources."""
