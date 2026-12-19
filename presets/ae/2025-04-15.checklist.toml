@@ -1,0 +1,70 @@
+# Go-live checklist for ae 2025-04-15. Not registered: the version stays off in production.
+# No owner check has happened. AI research never counts as one, so there are no [[checks]] here.
+registered = false
+recheck_by = "2027-06"
+recheck_trigger = "any amendment to Federal Decree-Law 41/2024 or an official gazette correction of its article numbering"
+
+[[blockers]]
+id = "effective-date-2025-04-15"
+status = "open"
+note = "The version date 2025-04-15 is the in-force date given in the research digest. Confirm the effective date."
+
+[[blockers]]
+id = "official-gazette-text"
+status = "open"
+note = "Every article comes from an unofficial translation (uae.shushin.io) and the official portals could not be read. Check the article numbers and wording against the official gazette text."
+
+[[blockers]]
+id = "maliki-default-art-1"
+status = "open"
+note = "Art. 1 names only \"Islamic Sharia\" for gaps, with no school. Maliki as the default School is an assumption. Confirm with the owner."
+
+[[blockers]]
+id = "art-240-mushtaraka-split"
+status = "open"
+note = "Art. 240 mushtaraka: the summary says males double, the tradition and this file say equal. The engine has no 2:1 value. Confirm."
+
+[[blockers]]
+id = "grandfather-with-siblings-article"
+status = "open"
+note = "No article on the grandfather with siblings was found. The value is a Maliki gap. Confirm."
+
+[[blockers]]
+id = "art-179-offset-wording"
+status = "open"
+note = "Art. 179 \"or were given the amount in life\" offset wording: confirm it means credit and top-up."
+
+[[blockers]]
+id = "arts-234-238-distant-kin-order"
+status = "open"
+note = "Arts. 234-238: the distant-kin class order and 2:1 treatment. Only classes 1, 2 and 4 are supported. Confirm."
+
+[[blockers]]
+id = "non-muslim-and-home-law-refusal"
+status = "open"
+note = "Owner decision 2026-12-20, deferred: a non-Muslim deceased or a home-country-law election must be refused with UAE-neutral copy. That needs a religion/election question that does not exist yet."
+
+[[blockers]]
+id = "shia-refusal"
+status = "open"
+note = "Owner decision 2026-12-20, deferred with the non-Muslim refusal: a Shia deceased is refused under the UAE preset. sect = \"sunni_only\" would serve Lebanon's text for other_religion, so a follow-up story delivers it."
+
+[[blockers]]
+id = "required-topics"
+status = "open"
+note = "Killer and religion (art. 203) and simultaneous deaths (art. 205) are refused for now. Unborn (art. 243) is refused: the medical-report reserve is not modelled. No heir goes to a charitable waqf (art. 241) and is refused (no_heirs_unsupported). Apostate (art. 179) and missing person (art. 242) are not modelled: no question exists yet."
+
+[[blockers]]
+id = "derived-fixtures"
+status = "open"
+note = "Every expected answer in the UAE tests is derived from the research digest, not a published example. Check them at go-live."
+
+[[blockers]]
+id = "daughter-line-depth-vocabulary"
+status = "open"
+note = "The daughter's line is unlimited by law but limited by the relationship vocabulary, which ends at son_of_daughter and daughter_of_daughter."
+
+[[blockers]]
+id = "statute-name-owner-review"
+status = "open"
+note = "The statute name is AI-drafted in ar, en and fr (pending). Native and owner review wanted."

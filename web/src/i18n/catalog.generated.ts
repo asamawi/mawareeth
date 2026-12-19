@@ -233,6 +233,7 @@ export type TermKey =
   | "school.maliki.description"
   | "school.shafii"
   | "school.shafii.description"
+  | "statute.ae_personal_status_41_2024"
   | "statute.eg_inheritance_77_1943"
   | "statute.eg_law_1_2000"
   | "statute.eg_wills_71_1946"
@@ -433,6 +434,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "school.maliki.description": "مذهب سني ينتسب إلى الإمام مالك بن أنس",
     "school.shafii": "الشافعي",
     "school.shafii.description": "مذهب سني ينتسب إلى الإمام الشافعي",
+    "statute.ae_personal_status_41_2024": "المرسوم بقانون اتحادي رقم 41 لسنة 2024 في شأن الأحوال الشخصية",
     "statute.eg_inheritance_77_1943": "قانون المواريث المصري رقم 77 لسنة 1943",
     "statute.eg_law_1_2000": "القانون المصري رقم 1 لسنة 2000 (إجراءات التقاضي في مسائل الأحوال الشخصية)",
     "statute.eg_wills_71_1946": "قانون الوصية المصري رقم 71 لسنة 1946",
@@ -632,6 +634,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "school.maliki.description": "Sunni school named after Imam Malik ibn Anas",
     "school.shafii": "Shafi'i",
     "school.shafii.description": "Sunni school named after Imam al-Shafi'i",
+    "statute.ae_personal_status_41_2024": "UAE Federal Decree-Law 41/2024 on Personal Status",
     "statute.eg_inheritance_77_1943": "Egyptian Inheritance Law 77/1943",
     "statute.eg_law_1_2000": "Egyptian Law 1/2000 (personal status procedure)",
     "statute.eg_wills_71_1946": "Egyptian Wills Law 71/1946",
@@ -831,6 +834,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "school.maliki.description": "École sunnite nommée d'après l'imam Malik ibn Anas",
     "school.shafii": "Chaféite",
     "school.shafii.description": "École sunnite nommée d'après l'imam al-Shafi'i",
+    "statute.ae_personal_status_41_2024": "Décret-loi fédéral n° 41/2024 sur le statut personnel (Émirats arabes unis)",
     "statute.eg_inheritance_77_1943": "Loi égyptienne sur les successions n° 77/1943",
     "statute.eg_law_1_2000": "Loi égyptienne n° 1/2000 (procédure en matière de statut personnel)",
     "statute.eg_wills_71_1946": "Loi égyptienne sur les testaments n° 71/1946",
@@ -1032,6 +1036,7 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "school.maliki.description": {},
   "school.shafii": {},
   "school.shafii.description": {},
+  "statute.ae_personal_status_41_2024": {},
   "statute.eg_inheritance_77_1943": {},
   "statute.eg_law_1_2000": {},
   "statute.eg_wills_71_1946": {},

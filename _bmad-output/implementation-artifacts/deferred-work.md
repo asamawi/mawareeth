@@ -1065,3 +1065,18 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-17-2-deliver-the-jordan-preset-with-statute-backed-tests.md`
   summary: Native and fiqh review wanted for the new pending catalog terms `statute.jo_personal_status_15_2019` and `preset.jo.notice` in ar, en and fr (all three AI-drafted; no certified or court-approved claim). Supplying the copy does not activate the preset.
   evidence: `i18n/terms/{ar,en,fr}.json`, `i18n/copy-review.json` (`catalog:statute`, `catalog:preset`).
+
+## Story 17.3 (UAE preset)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-17-3-deliver-the-uae-preset-with-statute-backed-tests.md`
+  summary: `ae@2025-04-15` (Federal Decree-Law 41/2024) stays unregistered with 13 open blockers (effective date, official gazette text, the Maliki default under art. 1, the art. 240 mushtaraka split, the grandfather article, the art. 179 offset wording, the arts. 234-238 distant-kin order, the non-Muslim and home-country-law refusal, the Shia refusal, required topics, derived fixtures, daughter's-line depth vocabulary, statute-name review). Every `checked_on` is 2026-11-16, the research access date (unofficial translation), not an owner check. Recheck by 2027-06.
+  evidence: `presets/ae/2025-04-15.toml`, `presets/ae/2025-04-15.checklist.toml`, `presets/test_uae.py`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-17-3-deliver-the-uae-preset-with-statute-backed-tests.md`
+  summary: Follow-up story needed (owner decision 2026-12-20). Add a UAE religion/election question with a non-Muslim refusal, a home-country-law refusal and a Shia refusal, each with UAE-neutral copy. The only existing religion refusal text names Lebanon's 1959 law, and `sect = "sunni_only"` would serve it for `other_religion`. Until then `[settings]` stays empty and both refusals are open go-live blockers.
+  evidence: `presets/ae/2025-04-15.checklist.toml` (`non-muslim-and-home-law-refusal`, `shia-refusal`).
+- source_spec: `_bmad-output/implementation-artifacts/spec-17-3-deliver-the-uae-preset-with-statute-backed-tests.md`
+  summary: Art. 240 mushtaraka: if the owner confirms males double, the engine needs a 2:1 mushtaraka value. The file uses equal shares (the tradition) until then.
+  evidence: `presets/ae/2025-04-15.checklist.toml` (`art-240-mushtaraka-split`).
+- source_spec: `_bmad-output/implementation-artifacts/spec-17-3-deliver-the-uae-preset-with-statute-backed-tests.md`
+  summary: Native and fiqh review wanted for the new pending catalog term `statute.ae_personal_status_41_2024` in ar, en and fr (AI-drafted). `preset.ae.notice` already existed (16.3) and is unchanged. Supplying the copy does not activate the preset.
+  evidence: `i18n/terms/{ar,en,fr}.json`, `i18n/copy-review.json` (`catalog:statute`).

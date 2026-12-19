@@ -55,7 +55,7 @@ Derived from the addendum section A digests, never published examples. Mirrored 
 | Algeria | `bequest_lines`, `bequest_daughter_line_depth` | `sons_and_daughters`, `1` (integer depth from retrieved text in 17.4) | supported |
 | All | `person_status` (family document) | `died_before_or_with` (death before or with the grandparent) | supported |
 | All | `bequest_cap`, `bequest_split`, `bequest_offsets`, `bequest_excluded_if_heir`, `bequest_competing`, `bequest_method` | `one_third`, `male_double`, `credit_and_top_up`, `true`, `obligatory_first`, `two_pass` (the parent's-share reading, proven by fixture) | supported |
-| Jordan, UAE | `distant_kin` | `ranked_classes` (Jordan four-class 2:1; UAE pending) | supported |
+| Jordan, UAE | `distant_kin` | `ranked_classes` (Jordan four-class 2:1; UAE arts. 234-238, [TO CONFIRM]) | supported |
 | UAE | distant kin beside a sole spouse (art. 236) | existing behaviour | supported |
 | UAE | `spouse_radd` (art. 233) | `excluded` | supported |
 | Algeria | `spouse_radd` (art. 167) | `last` | supported |
@@ -91,6 +91,10 @@ closed. Re-check art. 76 by 2027-01.
 ## Jordan
 
 `presets/jo/2019-06-02.toml` is the Jordan version (Personal Status Law 15/2019). Hanafi is the default School for gaps (art. 325), and akdariyya is such a gap (not found in the statute). It uses only existing rule values, including `spouse_radd = "before_distant_kin"` (art. 312) and a son's-line-only Obligatory bequest (art. 279). Art. 290 uses the Egypt case reading, `grandfather_with_siblings = "by_siblings_present"` (owner decision, 2026-12-20). The version date 2019-06-02 is the Official Gazette no. 5578 publication date, a researched date. Its checklist, `presets/jo/2019-06-02.checklist.toml`, lists every open blocker and has `registered = false`. Every `checked_on` is the research date, not an owner check. The version stays off in production until the owner's checks pass and every blocker is closed. Recheck by 2027-06.
+
+## UAE
+
+`presets/ae/2025-04-15.toml` is the UAE version (Federal Decree-Law 41/2024). Art. 1 names only "Islamic Sharia" for gaps, so Maliki is the default School: an assumption an open blocker confirms. It uses only existing rule values: a sons'-and-daughters'-line Obligatory bequest at any depth (art. 179), `spouse_radd = "excluded"` and `radd_position = "radd"` (art. 233), `distant_kin = "ranked_classes"` (arts. 234-238, art. 236 beside a sole spouse), akdariyya (art. 239) and mushtaraka with equal shares (art. 240, [TO CONFIRM]). The relationship vocabulary limits the daughter's line to `son_of_daughter` and `daughter_of_daughter`, an open checklist blocker. Refusing a non-Muslim deceased, a home-country-law election and a Shia deceased is an owner decision (2026-12-20) deferred to a follow-up story, so `[settings]` is empty and both are open blockers. Its checklist, `presets/ae/2025-04-15.checklist.toml`, has `registered = false`. Every `checked_on` is the research date (an unofficial translation), not an owner check. The version stays off in production until the owner's checks pass and every blocker is closed. Recheck by 2027-06.
 
 ## Morocco
 
