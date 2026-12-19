@@ -1053,3 +1053,6 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-16-4-explain-civil-law-limits-under-every-school-in-every-locale.md`
   summary: Native and fiqh review wanted for the new catalog term `notice.civil_law` in ar and fr (`review: pending`, AI-drafted in all three Locales). It is shown under every School and compare Basis and never under a Country Basis. UK-specific wording (UJ-4's Birmingham example) is an open content decision; the shipped text is generic advice about the applicable local civil law.
   evidence: `i18n/terms/{ar,en,fr}.json`, `i18n/copy-review.json` (`catalog:notice.civil_law`).
+- source_spec: `_bmad-output/implementation-artifacts/spec-deferred-16-1-flaky-undo-toast-obstruction-e2e.md`
+  summary: The obstruction e2e test (interview.spec.ts, Story 9.11) once failed in CI at its final poll (registered obstruction ≤ the bar's box) after the toast had gone, a variant not reproduced locally in 160+ runs.
+  evidence: maybe-false (if true: medium, unverified). Master CI run 50528201214 failed at that poll. Every local failure was the hovered-toast dismissal fixed by this spec. A recurrence's trace (the registered obstruction, the bar's box and the preview state) would settle it.
