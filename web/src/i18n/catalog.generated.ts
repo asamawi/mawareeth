@@ -27,7 +27,7 @@ export const localeConfig: Record<Locale, LocaleConfig> = {
     babelLocale: "ar",
     defaultCurrency: "SAR",
     published: true,
-    review: "pending",
+    review: "reviewed",
   },
   "en": {
     direction: "ltr",
@@ -36,7 +36,7 @@ export const localeConfig: Record<Locale, LocaleConfig> = {
     babelLocale: "en",
     defaultCurrency: "USD",
     published: true,
-    review: "pending",
+    review: "reviewed",
   },
   "fr": {
     direction: "ltr",
@@ -45,7 +45,7 @@ export const localeConfig: Record<Locale, LocaleConfig> = {
     babelLocale: "fr",
     defaultCurrency: "EUR",
     published: true,
-    review: "pending",
+    review: "reviewed",
   },
 };
 

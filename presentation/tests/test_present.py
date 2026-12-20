@@ -3,6 +3,7 @@ import ast
 import json
 import math
 import unittest
+from unittest import mock
 from datetime import datetime, timezone
 from decimal import Decimal
 from fractions import Fraction as F
@@ -472,6 +473,12 @@ class NoticeTests(unittest.TestCase):
         plain = family(['son'])
         country = {'kind': 'country', 'preset_id': 'sa', 'preset_version': '2026-01-01'}
         school = {'kind': 'school', 'school': 'hanafi'}
+        # ar, en and fr are reviewed Locales: no Locale Beta notice even when it is enabled
+        self.assertEqual(self.notices(plain, COMPARE, enabled=everything), ('disclaimer', 'civil_law'))
+        unreviewed = {**i18n.locale_config('en'), 'review': 'pending'}
+        patcher = mock.patch('presentation.notices.i18n.locale_config', return_value=unreviewed)
+        patcher.start()
+        self.addCleanup(patcher.stop)
         self.assertEqual(self.notices(plain, COMPARE, enabled=everything), ('disclaimer', 'civil_law', 'locale_beta'))
         self.assertEqual(self.notices(plain, school, enabled=everything), ('disclaimer', 'civil_law', 'locale_beta'))
         self.assertEqual(self.notices(plain, country, enabled=everything),

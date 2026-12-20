@@ -13,7 +13,7 @@
         "Noto Sans"
       ],
       "published": true,
-      "review": "pending",
+      "review": "reviewed",
       "default_currency": "SAR"
     },
     {
@@ -27,7 +27,7 @@
         "Noto Sans"
       ],
       "published": true,
-      "review": "pending",
+      "review": "reviewed",
       "default_currency": "USD"
     },
     {
@@ -41,7 +41,7 @@
         "Noto Sans"
       ],
       "published": true,
-      "review": "pending",
+      "review": "reviewed",
       "default_currency": "EUR"
     }
   ],

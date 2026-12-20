@@ -337,6 +337,7 @@ Completed and obsolete items are removed; their history is in git.
 - source_spec: `_bmad-output/implementation-artifacts/spec-8-5-keep-terms-and-locale-settings-consistent-across-consumers.md`
   summary: The Locale `review` state for ar, en and fr in `i18n/locales.json` stays `pending` until Epic 12/18 decides how a Locale becomes reviewed.
   evidence: Nothing in this story marks any Locale or term reviewed. `numbering_system` is `latn` for all three, matching today's Latin digits in the PDF.
+  resolution: Resolved 2026-12-20 by owner decision (Epic 18, Story 18.1 planning): ar, en and fr are `reviewed` in `i18n/locales.json`, so the FR-29 Locale Beta label applies only to new Locales. Term-level `review` in `i18n/terms/*.json` is unchanged.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-8-5-keep-terms-and-locale-settings-consistent-across-consumers.md`
   summary: Confirm the PDF glyph check (`python -m i18n.glyphs`) passes on CI with `fonts-noto-core`.
