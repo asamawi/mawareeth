@@ -2,6 +2,7 @@
 
 :root {
   --line-height-body-ur: 1.7;
+  --line-height-body-hi: 1.6;
   --background: #ffffff;
   --foreground: #171717;
   --muted: #4b5563;
@@ -114,6 +115,20 @@ body {
 html[lang="ur"] body {
   font-family: "Noto Naskh Arabic", "Segoe UI", Tahoma, "Geeza Pro", system-ui, sans-serif;
   line-height: var(--line-height-body-ur);
+  font-synthesis: none;
+}
+
+/*
+ * The Hindi terms and the Beta publication are the owner decision of 2026-12-20 (Story 18.3). The font stack
+ * is the recommended default, adopted pending owner confirmation: Noto Sans Devanagari first with the system
+ * faces after it, and a body-hi line height of 1.6. Reason: Noto Sans Devanagari is the face the CI glyph check
+ * can install and the PDF can embed with full shaping (conjuncts and matras); the others are the system faces of
+ * Windows, macOS and older Windows. 1.6 clears the matras that stack above and below the line. No web font is
+ * loaded, and font synthesis is off so no fake bold or italic is drawn.
+ */
+html[lang="hi"] body {
+  font-family: "Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari", "Mangal", system-ui, sans-serif;
+  line-height: var(--line-height-body-hi);
   font-synthesis: none;
 }
 

@@ -57,7 +57,7 @@ test("a guest is sent to sign in with next set to Account", async () => {
   } finally { await ui.close(); }
 });
 
-for (const locale of ["ar", "en", "fr", "ur"] as const) {
+for (const locale of ["ar", "en", "fr", "ur", "hi"] as const) {
   test(`${locale} renders the username field, read-only email, Contact and password links`, async () => {
     const ui = await mount(locale);
     try {

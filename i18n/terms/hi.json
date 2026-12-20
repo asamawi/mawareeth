@@ -1,0 +1,1057 @@
+{
+  "locale": "hi",
+  "schema_version": 1,
+  "terms": {
+    "basis.compare": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "चारों सुन्नी मसलकों की तुलना करें"
+    },
+    "basis.country": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "देश का कानून"
+    },
+    "basis.country_line": {
+      "placeholders": {
+        "country": "code",
+        "date": "code"
+      },
+      "review": "pending",
+      "text": "देश का कानून: {country}, {date} का संस्करण"
+    },
+    "basis.school": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "एक मसलक"
+    },
+    "basis.beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "बीटा"
+    },
+    "basis.country_stamp": {
+      "placeholders": {
+        "preset_id": "code",
+        "preset_version": "code"
+      },
+      "review": "pending",
+      "text": "संस्करण: {preset_id} {preset_version}"
+    },
+    "basis.country_newer": {
+      "placeholders": {
+        "date": "code"
+      },
+      "review": "pending",
+      "text": "नया संस्करण मौजूद है: {date}। यह ड्राफ़्ट ऊपर दिखाए गए संस्करण का इस्तेमाल करता है।"
+    },
+    "citation.gap_provision": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, धारा {article} जिन मामलों पर कुछ नहीं कहती, उन्हें डिफ़ॉल्ट मसलक पर छोड़ देती है। यह धारा खुद यह हिस्सा तय नहीं करती।"
+    },
+    "citation.gap_school": {
+      "placeholders": {
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "कमी की स्थिति के लिए डिफ़ॉल्ट मसलक: {school}"
+    },
+    "citation.statute": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, धारा {article}"
+    },
+    "statute.sa_psl_m73": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "सऊदी व्यक्तिगत स्थिति कानून (शाही फ़रमान M/73)"
+    },
+    "statute.lb_sharia_courts_1962": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "सुन्नी और जाफ़री शरिया अदालतों के संगठन का लेबनानी कानून (1962, कानून 177/2011 द्वारा संशोधित)"
+    },
+    "statute.eg_inheritance_77_1943": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "मिस्र का विरासत कानून 77/1943"
+    },
+    "statute.eg_wills_71_1946": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "मिस्र का वसीयत कानून 71/1946"
+    },
+    "statute.eg_law_1_2000": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "मिस्र का कानून 1/2000 (व्यक्तिगत स्थिति की प्रक्रिया)"
+    },
+    "statute.jo_personal_status_15_2019": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "जॉर्डन का व्यक्तिगत स्थिति कानून 15/2019"
+    },
+    "statute.ae_personal_status_41_2024": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "व्यक्तिगत स्थिति पर यूएई का संघीय डिक्री-कानून 41/2024"
+    },
+    "statute.dz_family_code_84_11": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "अल्जीरिया की पारिवारिक संहिता (कानून 84-11, 2005 में संशोधित)"
+    },
+    "statute.ma_family_code_70_03": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "मोरक्को की पारिवारिक संहिता (कानून 70-03, 2004)"
+    },
+    "proof.blocked_by.brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "सगे भाई के कारण वंचित"
+    },
+    "proof.blocked_by.daughters": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "दो या अधिक बेटियों के कारण वंचित"
+    },
+    "proof.blocked_by.descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "संतान के कारण वंचित"
+    },
+    "proof.blocked_by.father": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "पिता के कारण वंचित"
+    },
+    "proof.blocked_by.grandfather": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "दादा के कारण वंचित"
+    },
+    "proof.blocked_by.male_descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "पुरुष संतान के कारण वंचित"
+    },
+    "proof.blocked_by.mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "माता के कारण वंचित"
+    },
+    "proof.blocked_by.paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "पिता की ओर से भाई के कारण वंचित"
+    },
+    "proof.blocked_by.paternal_sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "पिता की ओर से बहन के कारण वंचित"
+    },
+    "proof.blocked_by.paternal_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "पिता की ओर से चाचा के कारण वंचित"
+    },
+    "proof.blocked_by.sisters": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "सगी बहनों के कारण वंचित"
+    },
+    "proof.blocked_by.son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "बेटे के कारण वंचित"
+    },
+    "proof.blocked_by.son_of_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "सगे भतीजे के कारण वंचित"
+    },
+    "proof.blocked_by.son_of_paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "पिता की ओर से भाई के बेटे के कारण वंचित"
+    },
+    "proof.blocked_by.son_of_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "सगे चाचा के बेटे के कारण वंचित"
+    },
+    "proof.blocked_by.uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "सगे चाचा के कारण वंचित"
+    },
+    "proof.blocked_by.son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "पोते के कारण वंचित"
+    },
+    "proof.blocked_by.heirs": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "किसी सामान्य वारिस के कारण वंचित"
+    },
+    "proof.blocked_by.nearer_distant_kin": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "उसी वर्ग के किसी निकटतर दूर के रिश्तेदार के कारण वंचित"
+    },
+    "proof.blocked_by.not_an_heir": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "इस कानून के तहत वारिस नहीं: दूर के रिश्तेदार वारिस नहीं बनते"
+    },
+    "proof.condition.descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "संतान मौजूद है"
+    },
+    "proof.condition.estate_exhausted": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "निर्धारित हिस्से पूरी संपत्ति खत्म कर देते हैं"
+    },
+    "proof.condition.excluded_by_full_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "सगे भाई-बहन बचा हुआ सब कुछ ले लेते हैं"
+    },
+    "proof.condition.female_descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "स्त्री संतान है और पुरुष संतान नहीं है"
+    },
+    "proof.condition.male_descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "पुरुष संतान है"
+    },
+    "proof.condition.no_descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "कोई संतान नहीं है"
+    },
+    "proof.condition.no_descendant_or_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "कोई संतान नहीं है और दो से कम भाई-बहन हैं"
+    },
+    "proof.condition.no_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "माता नहीं है"
+    },
+    "proof.condition.several": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "इस प्रकार के कई वारिस एक ही निर्धारित हिस्सा साझा करते हैं"
+    },
+    "proof.condition.siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "दो या अधिक भाई-बहन हैं"
+    },
+    "proof.condition.single": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "इस प्रकार का केवल एक वारिस"
+    },
+    "proof.condition.spouse_and_father": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "जीवनसाथी और पिता मौजूद हैं, इसलिए वह शेष का एक तिहाई लेती है"
+    },
+    "proof.condition.with_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "सगे भाई के साथ"
+    },
+    "proof.condition.with_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "एक बेटी के साथ"
+    },
+    "proof.condition.with_grandfather": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "दादा के साथ"
+    },
+    "proof.condition.with_maternal_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "माता की ओर से भाई-बहन एक तिहाई साझा करते हैं"
+    },
+    "proof.condition.with_paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "पिता की ओर से भाई के साथ"
+    },
+    "proof.condition.with_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "सगे भाई-बहनों या पिता की ओर से भाई-बहनों के साथ"
+    },
+    "proof.condition.with_sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "एक सगी बहन के साथ"
+    },
+    "proof.condition.with_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "बेटे के साथ"
+    },
+    "proof.condition.with_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "पोते के साथ"
+    },
+    "proof.condition.with_daughter_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "एक पोती के साथ"
+    },
+    "proof.condition.with_son_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "परपोते के साथ"
+    },
+    "proof.condition.in_place_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "उस बेटी की जगह जिससे वे जुड़े हैं"
+    },
+    "proof.condition.in_place_of_father": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "पिता की जगह"
+    },
+    "proof.condition.in_place_of_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "माता की जगह"
+    },
+    "proof.condition.distant_class_1": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "पहला वर्ग: बेटी की संतान"
+    },
+    "proof.condition.distant_class_2": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "दूसरा वर्ग: नाना"
+    },
+    "proof.condition.distant_class_4": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "चौथा वर्ग: बुआ, मामा और मौसी। पिता की ओर वाला पक्ष दो तिहाई और माता की ओर वाला पक्ष एक तिहाई लेता है (अकेला पक्ष सब कुछ लेता है), और एक पक्ष के भीतर पुरुष दोगुना लेते हैं"
+    },
+    "proof.group.shared": {
+      "placeholders": {
+        "count": "int",
+        "fraction": "fraction",
+        "share": "fraction"
+      },
+      "review": "pending",
+      "text": "{count} वारिस निर्धारित {fraction} मिलकर साझा करते हैं: किसी भी समायोजन से पहले हर एक को {share}"
+    },
+    "proof.option.muqasama": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "संपत्ति को भाई-बहनों के साथ एक और भाई की तरह बाँटना"
+    },
+    "proof.option.sixth_of_estate": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "पूरी संपत्ति का छठा हिस्सा"
+    },
+    "proof.option.third_of_remainder": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "निर्धारित हिस्सों के बाद बचे का एक तिहाई"
+    },
+    "proof.option.residue_after_shares": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "निर्धारित हिस्सों के बाद जो बचे, बहनों के हिस्से मिलाकर"
+    },
+    "proof.rule.akdariyya": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "दादा और बहन अपने हिस्से मिलाकर उन्हें दो-एक के अनुपात में बाँटते हैं"
+    },
+    "proof.rule.blocked": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "विरासत से वंचित"
+    },
+    "proof.rule.fixed": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "निर्धारित हिस्सा"
+    },
+    "proof.rule.fixed_and_residuary": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "निर्धारित हिस्सा और साथ में बचा हुआ भाग"
+    },
+    "proof.rule.grandfather_best_option": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "दादा भाई-बहनों के साथ अपने विकल्पों में से सबसे अच्छा विकल्प लेते हैं"
+    },
+    "proof.rule.mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "माता की ओर से भाई-बहनों का एक तिहाई बराबर साझा करता है"
+    },
+    "proof.rule.residuary": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "असबा वारिस, जो बचा हुआ लेता है"
+    },
+    "proof.rule.distant_kin": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "दूर का रिश्तेदार, जो उस वारिस की जगह लेता है जिसके ज़रिए वह जुड़ा है"
+    },
+    "proof.rule.obligatory_bequest": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "मृतक से पहले गुज़र चुकी संतान की औलाद के लिए अनिवार्य वसीयत"
+    },
+    "proof.rule.grandfather_by_siblings_present": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "दादा शेषभोगी भाई-बहनों के साथ एक और भाई की तरह साझा करते हैं, या बहनों के निर्धारित हिस्सों के बाद जो बचे वह लेते हैं। यदि इससे उन्हें कुछ न मिले या छठे हिस्से से कम मिले, तो वे निर्धारित हिस्से के रूप में छठा हिस्सा लेते हैं, और जब हिस्से संपत्ति से अधिक हों तो दूसरों के साथ उसमें कटौती होती है"
+    },
+    "proof.rule.grandfather_malikiyya": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "पति और माता या दादी अपने हिस्से लेते हैं और दादा बचा हुआ लेते हैं। वे हर भाई और बहन को वंचित कर देते हैं"
+    },
+    "proof.rule.distant_kin_ranked": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "मौजूद सबसे निकट वर्ग का दूर का रिश्तेदार, जो तभी वारिस बनता है जब कोई सामान्य वारिस न हो"
+    },
+    "proof.school_rule.father_blocks_his_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "हनफ़ी, मालिकी और शाफ़ई मसलक: पिता अपनी माता, यानी दादी, को वंचित कर देते हैं"
+    },
+    "proof.school_rule.grandfather_blocks_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "हनफ़ी मसलक: दादा सगे भाई-बहनों और पिता की ओर से भाई-बहनों को वंचित कर देते हैं"
+    },
+    "proof.school_rule.grandfather_shares_with_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "हंबली, मालिकी और शाफ़ई मसलक: दादा संपत्ति को सगे भाई-बहनों और पिता की ओर से भाई-बहनों के साथ साझा करते हैं"
+    },
+    "proof.school_rule.grandmother_inherits_with_her_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "हंबली मसलक: दादी वारिस बनती हैं, भले ही उनके बेटे, यानी पिता, जीवित हों"
+    },
+    "proof.school_rule.mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "मालिकी और शाफ़ई मसलक: सगे भाई-बहन माता की ओर से भाई-बहनों के तिहाई में शामिल हो जाते हैं"
+    },
+    "proof.school_rule.no_mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "हनफ़ी और हंबली मसलक: सगे भाई-बहन असबा वारिस ही रहते हैं और माता की ओर से भाई-बहनों के तिहाई में शामिल नहीं होते"
+    },
+    "proof.school_rule.radd": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "शेष-वापसी: बचा हुआ भाग वारिसों को उनके हिस्सों के अनुपात में लौटाया जाता है"
+    },
+    "proof.school_rule.radd_later_scholars": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "बाद के मालिकी और शाफ़ई विद्वान: शेष-वापसी में बचा हुआ भाग जीवनसाथी को छोड़कर बाकी वारिसों को उनके हिस्सों के अनुपात में लौटाया जाता है"
+    },
+    "proof.step.awl": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "औल: आधार बढ़ा दिया जाता है क्योंकि निर्धारित हिस्से संपत्ति से अधिक हैं"
+    },
+    "proof.step.base": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "निर्धारित हिस्सों का साझा आधार"
+    },
+    "proof.step.correction": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "सुधार: आधार को गुणा किया जाता है ताकि हर वारिस को पूरे भाग मिलें"
+    },
+    "proof.step.radd": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "शेष-वापसी: हिस्सों की फिर से गणना की जाती है ताकि बचा हुआ भाग वारिसों को लौट जाए"
+    },
+    "proof.step.unallocated": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "संपत्ति का वह भाग जिसे कोई वारिस नहीं लेता"
+    },
+    "proof.step.obligatory_bequest": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "बाकी संपत्ति बाँटने से पहले अनिवार्य वसीयत अलग रख दी जाती है"
+    },
+    "proof.verse.quran_4_11": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "क़ुरआन 4:11 (अन-निसा)"
+    },
+    "proof.verse.quran_4_12": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "क़ुरआन 4:12 (अन-निसा)"
+    },
+    "proof.verse.quran_4_176": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "क़ुरआन 4:176 (अन-निसा)"
+    },
+    "refusal.invalid_family": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "ये रिश्तेदार सब एक साथ मौजूद नहीं हो सकते (जैसे दो पिता, या पुरुष मृतक का पति), इसलिए कोई हिस्सा नहीं दिखाया गया। जो रिश्तेदार मेल नहीं खाता उसे बदलने या हटाने पर हिस्से दिखेंगे।"
+    },
+    "refusal.malikiyya_disputed": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "इस खास परिवार (पति, माता या दादी, दादा, दो या अधिक माता की ओर से भाई-बहन और पिता की ओर का एक भाई) के लिए मालिकी विद्वानों के जवाब अलग-अलग हैं, इसलिए मवारीस उनमें से चुनाव नहीं करता और कोई हिस्सा नहीं दिखाता।"
+    },
+    "refusal.manasikhat_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "क्रमिक मृत्युओं का पूर्वावलोकन इस केस के लिए समर्थित नहीं है। ब्योरा जाँचें और विरासत की किसी योग्य समीक्षा की मदद लें।"
+    },
+    "refusal.school_not_supported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "जाफ़री मसलक अभी समर्थित नहीं है, इसलिए कोई हिस्सा नहीं दिखाया गया।"
+    },
+    "refusal.distant_kin_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "इस परिवार में दूर के रिश्तेदार (ज़विल-अरहाम) हैं जो वारिस बनते, और इस आधार में उनके लिए कोई नियम नहीं है, इसलिए कोई हिस्सा नहीं दिखाया गया। ब्योरा जाँचें और विरासत की किसी योग्य समीक्षा की मदद लें।"
+    },
+    "refusal.facts_required": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "इस देश के कानून को हिस्से दिखाने से पहले इस परिवार के बारे में कुछ जवाब चाहिए।"
+    },
+    "refusal.sect_shia_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "जाफ़री अदालतें ऐसे नियम लागू करती हैं जिन्हें मवारीस अभी समर्थित नहीं करता, इसलिए कोई हिस्सा नहीं दिखाया गया।"
+    },
+    "refusal.sect_other_religion": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "किसी दूसरे धर्म के व्यक्ति की विरासत गैर-मुसलमानों के 1959 के कानून के तहत आती है, जिसे मवारीस कवर नहीं करता, इसलिए कोई हिस्सा नहीं दिखाया गया।"
+    },
+    "refusal.sect_unknown": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "यह जाने बिना कि मृतक सुन्नी था या नहीं, मवारीस नहीं बता सकता कि कौन-से नियम लागू होते हैं, इसलिए कोई हिस्सा नहीं दिखाया गया।"
+    },
+    "refusal.pregnancy_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "गर्भ संपत्ति के बँटवारे को बदल देता है, और मवारीस अभी इसे समर्थित नहीं करता, इसलिए कोई हिस्सा नहीं दिखाया गया।"
+    },
+    "refusal.killing_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "किसी वारिस द्वारा हत्या से यह बदल सकता है कि कौन वारिस बनेगा, और मवारीस अभी इसे समर्थित नहीं करता, इसलिए कोई हिस्सा नहीं दिखाया गया।"
+    },
+    "refusal.mixed_religion_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "अलग-अलग धर्मों के वारिस यह बदल सकते हैं कि कौन वारिस बनेगा, और मवारीस अभी इसे समर्थित नहीं करता, इसलिए कोई हिस्सा नहीं दिखाया गया।"
+    },
+    "refusal.unknown_death_order_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "जब यह पता न हो कि पहले कौन गुज़रा, तो मवारीस नहीं बता सकता कि कौन वारिस बनेगा, इसलिए कोई हिस्सा नहीं दिखाया गया।"
+    },
+    "refusal.no_heirs_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "इस कानून के तहत संपत्ति के एक भाग का कोई वारिस नहीं होगा, और मवारीस अभी इस नतीजे को समर्थित नहीं करता, इसलिए कोई हिस्सा नहीं दिखाया गया।"
+    },
+    "relationship.brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "सगा भाई"
+    },
+    "relationship.daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "बेटी"
+    },
+    "relationship.daughter_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "पोती"
+    },
+    "relationship.father": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "पिता"
+    },
+    "relationship.grandfather": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "दादा"
+    },
+    "relationship.husband": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "पति"
+    },
+    "relationship.maternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "माता की ओर से भाई"
+    },
+    "relationship.maternal_grandmother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "नानी"
+    },
+    "relationship.maternal_sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "माता की ओर से बहन"
+    },
+    "relationship.mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "माता"
+    },
+    "relationship.paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "पिता की ओर से भाई"
+    },
+    "relationship.paternal_grandmother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "दादी"
+    },
+    "relationship.paternal_sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "पिता की ओर से बहन"
+    },
+    "relationship.paternal_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "दादा की ओर से चाचा"
+    },
+    "relationship.sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "सगी बहन"
+    },
+    "relationship.son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "बेटा"
+    },
+    "relationship.son_of_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "सगा भतीजा"
+    },
+    "relationship.son_of_paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "पिता की ओर से भाई का बेटा"
+    },
+    "relationship.son_of_paternal_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "दादा की ओर से चाचा का बेटा"
+    },
+    "relationship.son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "पोता"
+    },
+    "relationship.son_of_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "सगे चाचा का बेटा"
+    },
+    "relationship.uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "सगा चाचा"
+    },
+    "relationship.wife": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "पत्नी"
+    },
+    "relationship.maternal_grandfather": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "नाना"
+    },
+    "relationship.son_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "नाती"
+    },
+    "relationship.daughter_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "नातिन"
+    },
+    "relationship.son_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "परपोता"
+    },
+    "relationship.daughter_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "परपोती"
+    },
+    "relationship.paternal_aunt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "बुआ"
+    },
+    "relationship.maternal_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "मामा"
+    },
+    "relationship.maternal_aunt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "मौसी"
+    },
+    "school.hanafi": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "हनफ़ी"
+    },
+    "school.hanafi.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "इमाम अबू हनीफ़ा के नाम पर रखा गया सुन्नी मसलक"
+    },
+    "school.hanbali": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "हंबली"
+    },
+    "school.hanbali.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "इमाम अहमद इब्न हंबल के नाम पर रखा गया सुन्नी मसलक"
+    },
+    "school.jafari": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "जाफ़री"
+    },
+    "school.jafari.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "इमाम जाफ़र अल-सादिक़ के नाम पर रखा गया शिया मसलक"
+    },
+    "school.maliki": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "मालिकी"
+    },
+    "school.maliki.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "इमाम मालिक इब्न अनस के नाम पर रखा गया सुन्नी मसलक"
+    },
+    "school.shafii": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "शाफ़ई"
+    },
+    "school.shafii.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "इमाम अल-शाफ़ई के नाम पर रखा गया सुन्नी मसलक"
+    },
+    "notice.disclaimer": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "मवारीस एक गणना-सहायक है, फ़तवा या कानूनी सलाह नहीं।"
+    },
+    "notice.country_beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "बीटा: इस देश की प्रीसेट की अभी किसी योग्य विद्वान ने समीक्षा नहीं की है।"
+    },
+    "notice.civil_law": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "स्थानीय दीवानी कानून तय कर सकता है कि संपत्ति में क्या शामिल है और उस पर कौन दावा कर सकता है। कुछ भी बाँटने से पहले किसी स्थानीय वकील से पुष्टि करवाएँ।"
+    },
+    "notice.locale_beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "इस अनुवाद की अभी किसी मूल हिन्दी भाषी ने समीक्षा नहीं की है"
+    },
+    "notice.obligatory_bequest_prompt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "कुछ देशों के कानून इन पोते-पोतियों और नाती-नातिनों को अनिवार्य वसीयत देते हैं: उन बच्चों के लिए अलग रखा गया अतिरिक्त हिस्सा जिनके माता या पिता मृतक से पहले या उसके साथ गुज़र गए। क्या परिणाम किसी देश के कानून के तहत देखना चाहेंगे?"
+    },
+    "notice.supplied_facts": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "परिवार और संपत्ति की रकम उपयोगकर्ता ने दर्ज की है और मवारीस ने उनकी पुष्टि नहीं की है।"
+    },
+    "notice.supplied_facts_no_amount": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "परिवार की जानकारी उपयोगकर्ता ने दर्ज की है और मवारीस ने उसकी पुष्टि नहीं की है। संपत्ति की कोई रकम दर्ज नहीं की गई, इसलिए हिस्से रकम के बिना दिखाए गए हैं।"
+    },
+    "comparison.same_in_all_schools": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "चारों सुन्नी मसलकों में एक ही परिणाम"
+    },
+    "table.column.base": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "हिस्से"
+    },
+    "table.column.awl": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "अधिकता"
+    },
+    "table.column.radd": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "शेष-वापसी"
+    },
+    "table.column.remainder": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "शेष"
+    },
+    "table.column.radd_calc": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "शेष-वापसी की गणना"
+    },
+    "table.column.radd_union": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "संयुक्त गणना"
+    },
+    "table.column.correction": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "सुधार"
+    },
+    "bequest.label": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "अनिवार्य वसीयत"
+    },
+    "bequest.method.two_pass": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "दो-चरण विधि: पहले वसीयत अलग रखी जाती है, फिर बाकी संपत्ति बाँटी जाती है"
+    },
+    "bequest.method.two_phase": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "दो-चरण (क्रमिक) विधि: वसीयत का आकार तय करने के लिए पहले गुज़रे माता या पिता की विरासत निकाली जाती है"
+    },
+    "bequest.step.eligibility": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "मृतक से पहले या उसी समय गुज़र चुकी संतान की ये औलादें अनिवार्य वसीयत की हक़दार हैं।"
+    },
+    "bequest.step.excluded_heirs": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "ये औलादें पहले से वारिस हैं, इसलिए उन्हें वसीयत नहीं मिलती।"
+    },
+    "bequest.step.hypothetical_share": {
+      "placeholders": {
+        "fraction": "code"
+      },
+      "review": "pending",
+      "text": "यदि माता या पिता जीवित होते, तो उन्हें संपत्ति का {fraction} मिलता।"
+    },
+    "bequest.step.hypothetical_share_factor": {
+      "placeholders": {
+        "fraction": "code",
+        "factor": "code"
+      },
+      "review": "pending",
+      "text": "यदि माता या पिता जीवित होते, तो उन्हें संपत्ति का {fraction} मिलता। दो-चरण विधि इसे {factor} से गुणा करती है।"
+    },
+    "bequest.step.cap_within": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code",
+        "after": "code"
+      },
+      "review": "pending",
+      "text": "वसीयतें कुल मिलाकर संपत्ति का {before} हैं, जो {cap} की सीमा के भीतर है। सीमा लगने के बाद वे कुल {after} हैं।"
+    },
+    "bequest.step.cap_reduced": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code",
+        "after": "code"
+      },
+      "review": "pending",
+      "text": "वसीयतें कुल मिलाकर संपत्ति का {before} होतीं, जो {cap} की सीमा से अधिक है। उन्हें घटाकर {after} कर दिया गया है।"
+    },
+    "bequest.step.offset_root": {
+      "placeholders": {
+        "offset": "code"
+      },
+      "review": "pending",
+      "text": "माता या पिता को जीवनकाल में दिया गया उपहार इस शाखा की वसीयत को संपत्ति के {offset} से घटा देता है।"
+    },
+    "bequest.step.offset_person": {
+      "placeholders": {
+        "credit": "code",
+        "top_up": "code"
+      },
+      "review": "pending",
+      "text": "पहले मिला उपहार या स्वैच्छिक वसीयत जमा की जाती है: संपत्ति का {credit}। वसीयत में संपत्ति का {top_up} जोड़ा जाता है।"
+    },
+    "bequest.step.offset_none": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "कोई उपहार या स्वैच्छिक वसीयत दर्ज नहीं है, इसलिए कुछ भी जमा नहीं किया गया।"
+    },
+    "bequest.step.offsets_rounded": {
+      "placeholders": {
+        "unit": "code"
+      },
+      "review": "pending",
+      "text": "उपहारों और वसीयतों की सही रकमें गणना के लिहाज़ से बहुत बड़ी संख्याएँ बन गईं, इसलिए हर व्यक्ति के उपहार और हर व्यक्ति की स्वैच्छिक वसीयतें संपत्ति के निकटतम {unit} तक पूर्णांकित की गईं।"
+    },
+    "bequest.step.split_male_double": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "सीमा और माता या पिता को दिए किसी भी उपहार के बाद, शाखा की संपत्ति के {amount} की रकम इस तरह बाँटी जाती है कि हर पुरुष को स्त्री से दोगुना मिले।"
+    },
+    "bequest.step.split_equal": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "सीमा और माता या पिता को दिए किसी भी उपहार के बाद, शाखा की संपत्ति के {amount} की रकम बराबर बाँटी जाती है।"
+    },
+    "bequest.remainder": {
+      "placeholders": {
+        "fraction": "code"
+      },
+      "review": "pending",
+      "text": "वारिस संपत्ति का बाकी {fraction} साझा करते हैं। हर व्यक्ति का दिखाया गया अंश पूरी संपत्ति का है।"
+    },
+    "bequest.beneficiary_note": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "वसीयत पाता है, विरासत नहीं"
+    },
+    "bequest.beneficiaries": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "लाभार्थी"
+    },
+    "bequest.steps_heading": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "अनिवार्य वसीयत की गणना कैसे होती है"
+    },
+    "bequest.steps_toggle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "अनिवार्य वसीयत के चरण"
+    },
+    "bequest.source": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "स्रोत"
+    },
+    "bequest.step.eligibility_none": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "कोई संतान अनिवार्य वसीयत की हक़दार नहीं है।"
+    },
+    "preset.sa.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "व्यक्तिगत स्थिति कानून 2022 (शाही फ़रमान M/73); जहाँ वह चुप है, वहाँ अदालत इस्लामी कानून लागू करती है।"
+    },
+    "preset.eg.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "वसीयत की धारा को संवैधानिक चुनौती दिए जाने की सूचना है।"
+    },
+    "preset.jo.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "व्यक्तिगत स्थिति कानून 15, 2019; जहाँ वह चुप है, वहाँ अदालत हनफ़ी मसलक की तरजीह प्राप्त राय लागू करती है।"
+    },
+    "preset.ma.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "2004 की पारिवारिक संहिता; सुधार लंबित है।"
+    },
+    "preset.lb.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "लेबनान की सुन्नी अदालतें हनफ़ी नियम लागू करती हैं; शिया परिवार जाफ़री अदालतों का अनुसरण करते हैं; मसलक बदलने से लागू कानून बदल जाता है।"
+    },
+    "preset.ae.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "गैर-मुसलमान किसी अलग दीवानी कानून का पालन कर सकते हैं।"
+    },
+    "preset.dz.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "1984 की पारिवारिक संहिता, 2005 में संशोधित; जहाँ वह चुप है, वहाँ इस्लामी शरिया लागू होती है। बेटी की संतान प्रतिस्थापन (तनज़ील) से वारिस बनती है या नहीं, यह तय नहीं है।"
+    }
+  }
+}

@@ -102,12 +102,16 @@ class LookupTests(SimpleTestCase):
             self.assertEqual(i18n.resolve_locale('qaa'), 'en')
 
     def test_registry_values(self):
-        self.assertEqual(i18n.published_codes(), ['ar', 'en', 'fr', 'ur'])
+        self.assertEqual(i18n.published_codes(), ['ar', 'en', 'fr', 'ur', 'hi'])
         self.assertEqual((i18n.default_locale(), i18n.fallback_locale()), ('ar', 'en'))
         self.assertEqual(i18n.locale_config('ar')['direction'], 'rtl')
         self.assertEqual((i18n.locale_config('ur')['direction'], i18n.locale_config('ur')['review']), ('rtl', 'pending'))
+        hindi = i18n.locale_config('hi')
+        self.assertEqual((hindi['direction'], hindi['review'], hindi['numbering_system'], hindi['babel_locale'], hindi['own_name']),
+                         ('ltr', 'pending', 'latn', 'hi', 'हिन्दी'))
+        self.assertEqual(hindi['pdf_font_stack'], ['Noto Sans Devanagari', 'Noto Sans', 'Noto Naskh Arabic'])
         self.assertEqual({c: i18n.locale_config(c)['default_currency'] for c in i18n.published_codes()},
-                         {'ar': 'SAR', 'en': 'USD', 'fr': 'EUR', 'ur': 'PKR'})
+                         {'ar': 'SAR', 'en': 'USD', 'fr': 'EUR', 'ur': 'PKR', 'hi': 'INR'})
         from babel import numbers
         for code in i18n.published_codes():
             self.assertIn(i18n.locale_config(code)['default_currency'], numbers.list_currencies())

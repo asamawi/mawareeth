@@ -1130,3 +1130,24 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-18-2-use-mawareeth-in-urdu-right-to-left.md`
   summary: The Urdu draft PDF could not be generated on the dev machine (WeasyPrint native libraries unavailable, no Noto fonts); the PDF-bytes test and `uv run python -m i18n.glyphs` need a CI run to confirm. The `django.mo` for `ur` was written by a stand-in script because GNU gettext is not installed; regenerate it with `compilemessages -l ur` where gettext exists.
   evidence: `reports/tests.py` (`UrduReportTests`), `locale/ur/LC_MESSAGES/django.mo`.
+
+## Story 18.3 (Hindi Locale)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-3-use-mawareeth-in-hindi.md`
+  summary: Native Hindi review of all AI-drafted Hindi text: the term catalog, web messages, public pages, the `.po` (server messages, emails, PDF labels). The Hindi `hi` Locale is published with `review: "pending"` and every term `review: "pending"`. Wording outside the owner-confirmed fiqh terms (proof steps, refusals, statute names, Quran references, notices, `.po` terms such as तमासुल, कीरात, जामिआ, औल, मुश्तरका, अकदरिय्या, असबा) was drafted by the model.
+  evidence: `i18n/terms/hi.json`, `web/src/i18n/messages.ts`, `web/src/i18n/public-pages.ts`, `locale/hi/LC_MESSAGES/django.po`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-3-use-mawareeth-in-hindi.md`
+  summary: Owner confirmation of the Hindi fiqh terms was recorded on 2026-12-20 in the build-auto result for Story 18.3 (the Proposed Hindi column: relationship terms, अनिवार्य वसीयत, शेष-वापसी, the School names, मसलक and the agreement line). It is deliberately not entered in `i18n/copy-review.json` and no Locale or term is marked reviewed.
+  evidence: `_bmad-output/implementation-artifacts/bmad-build-auto-result-18-3-use-mawareeth-in-hindi.md`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-3-use-mawareeth-in-hindi.md`
+  summary: Native wording of the Hindi `basis.beta` pill. "Beta" is written बीटा (a transliteration); a native speaker should confirm the pill word. The same word is used for `countryLawBeta` and `notice.country_beta`.
+  evidence: `i18n/terms/hi.json` (`basis.beta`), `web/src/i18n/messages.ts` (`countryLawBeta`).
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-3-use-mawareeth-in-hindi.md`
+  summary: The Hindi screen and PDF font stack was taken as the recommended default (Q2 was not answered separately by the owner): Noto Sans Devanagari first, then Nirmala UI, Kohinoor Devanagari, Mangal on screen, and `["Noto Sans Devanagari", "Noto Sans", "Noto Naskh Arabic"]` in the PDF. Naskh stays in the PDF stack for the Arabic term beside each relationship. No web font. Confirm or change.
+  evidence: `web/src/app/[locale]/globals.css`, `i18n/locales.json`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-3-use-mawareeth-in-hindi.md`
+  summary: The Hindi draft PDF could not be generated on the dev machine (WeasyPrint native libraries unavailable, no Noto fonts); the PDF-bytes and text-extraction tests, the conjunct and matra shaping check, and `uv run python -m i18n.glyphs` need a CI run to confirm. The `django.mo` for `hi` was written with Babel because GNU gettext is not installed; regenerate it with `compilemessages -l hi` where gettext exists.
+  evidence: `reports/tests.py` (`HindiReportTests`), `locale/hi/LC_MESSAGES/django.mo`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-3-use-mawareeth-in-hindi.md`
+  summary: Deferrals from 18.2 that also touch Hindi stay open: the Interview add buttons and rows show no Arabic term, the PDF proof summary shows no Arabic term, and the PDF watermark is the English word DRAFT. The legacy terms and privacy paragraphs in the `.po` were translated faithfully from the old English boilerplate and need the same native review.
+  evidence: `web/src/app/[locale]/interview/relationship-text.tsx`, `reports/templates/reports/draft.html`, `locale/hi/LC_MESSAGES/django.po`.

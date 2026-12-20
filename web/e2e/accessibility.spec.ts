@@ -22,7 +22,7 @@ async function serious(page: Page) {
 }
 
 test.describe("axe", () => {
-  for (const locale of ["ar", "en", "fr", "ur"] as const) {
+  for (const locale of ["ar", "en", "fr", "ur", "hi"] as const) {
     test(`landing /${locale}/ has no serious or critical violations`, async ({ page, api }) => {
       api.set({ session: sessionAnonymous });
       await page.goto(`/${locale}/`);
@@ -55,7 +55,7 @@ test.describe("axe", () => {
   }
 });
 
-for (const locale of ["en", "ar", "fr", "ur"] as const) for (const kind of ["lineage", "empty"] as const) {
+for (const locale of ["en", "ar", "fr", "ur", "hi"] as const) for (const kind of ["lineage", "empty"] as const) {
   test(`${kind} canvas in ${locale} has no serious or critical axe violations`, async ({ page, api }) => {
     await openCanvasFixture(page, api, locale, kind);
     expect(await serious(page)).toEqual([]);
@@ -121,7 +121,7 @@ for (const locale of ["en", "ar", "ur"] as const) {
   });
 }
 
-for (const locale of ["ar", "en", "fr", "ur"] as const) {
+for (const locale of ["ar", "en", "fr", "ur", "hi"] as const) {
   test(`the removal confirmation in ${locale} has no serious or critical axe violations`, async ({ page, api }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await openCanvasFixture(page, api, locale);
@@ -132,7 +132,7 @@ for (const locale of ["ar", "en", "fr", "ur"] as const) {
   });
 }
 
-for (const locale of ["en", "ar", "fr", "ur"] as const) {
+for (const locale of ["en", "ar", "fr", "ur", "hi"] as const) {
   test(`the pending preview in ${locale} has no serious or critical axe violations`, async ({ page, api }) => {
     const kase = fullCase(agree.case) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     const options = { blocked: [], invalid: {} };
@@ -166,7 +166,7 @@ for (const locale of ["en", "ar", "fr", "ur"] as const) {
     await openHeirsScreen(page, api, locale);
     await openPreview(page);
     await expect(sheetOf(page).locator("[data-notice='disclaimer']")).toBeVisible();
-    if (locale === "ur") await expect(sheetOf(page).locator("[data-notice='locale_beta']")).toContainText(terms.ur["notice.locale_beta"]);
+    if (locale === "ur" || locale === "hi") await expect(sheetOf(page).locator("[data-notice='locale_beta']")).toContainText(terms[locale]["notice.locale_beta"]);
     expect(await serious(page)).toEqual([]);
   });
 

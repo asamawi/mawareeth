@@ -46,6 +46,16 @@ test("Urdu: Naskh-first stack, the body-ur line height 1.7, 0.9rem card text, no
   assert.ok(!/nastaliq|jameel noori/i.test(css));
 });
 
+test("Hindi: Devanagari-first stack, the body-hi line height 1.6, font synthesis off, no web font", () => {
+  assert.match(css, /--line-height-body-hi:\s*1\.6;/);
+  const body = /html\[lang="hi"\] body \{([^}]*)\}/.exec(css);
+  assert.ok(body, "a Hindi body rule");
+  assert.ok(body[1].includes('font-family: "Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari", "Mangal", system-ui, sans-serif'));
+  assert.ok(body[1].includes("line-height: var(--line-height-body-hi)"));
+  assert.ok(body[1].includes("font-synthesis: none"));
+  assert.ok(!css.includes("@font-face"));
+});
+
 function luminance(hex: string): number {
   const channels = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
   return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];

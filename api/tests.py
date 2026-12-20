@@ -1543,6 +1543,49 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
         self.assertTrue(re.search(r'\d', shown))
         self.assertIsNone(re.search('[\u0660-\u0669\u06f0-\u06f9]', json.dumps(presented, ensure_ascii=False)))
 
+    def test_hindi_presented_fixtures_are_the_bridge_output(self):
+        """The Hindi PresentedResult fixtures the e2e journey serves are the bridge's own Hindi output, never hand-edited."""
+        from django.utils import translation
+        from api import preview
+        stored = json.loads((Path(__file__).parent / 'contracts' / 'preview-presented-fixtures.hi.json')
+                            .read_text(encoding='utf-8'))
+        by_title = {fixture['title']: fixture for fixture in PREVIEW_FIXTURES}
+        agree, differ = 'Agree: wife, son and daughter in every school', 'Differ: grandfather and full brother'
+        with translation.override('hi'):
+            made = {title: preview.preview(by_title[title]['case'])['presented'] for title in (agree, differ)}
+            chosen = {differ: {school: preview.preview({**by_title[differ]['case'], 'madhab': school})['presented']
+                               for school in schools.SUNNI}}
+        self.assertEqual(stored['presented'], made)
+        self.assertEqual(stored['chosen'], chosen)
+
+    def test_the_hindi_presented_result_agrees_in_hindi_with_the_notices_and_the_arabic_original(self):
+        import re
+        from django.utils import translation
+        from api import preview
+        import i18n
+        case = next(f['case'] for f in PREVIEW_FIXTURES if f['title'] == 'Agree: wife, son and daughter in every school')
+        with translation.override('hi'):
+            presented = preview.preview(case)['presented']
+        self.assertEqual((presented['locale'], presented['direction']), ('hi', 'ltr'))
+        self.assertEqual(presented['comparison_outcome'], 'agreement')
+        self.assertEqual(presented['school_line'], {'code': 'same_in_all_schools', 'text': 'चारों सुन्नी मसलकों में एक ही परिणाम'})
+        self.assertNotIn('Calculated under', json.dumps(presented, ensure_ascii=False))
+        notices = {notice['code']: notice['text'] for notice in presented['notices']}
+        self.assertEqual(notices['civil_law'], i18n.term('notice.civil_law', 'hi'))
+        self.assertEqual(notices['locale_beta'], i18n.term('notice.locale_beta', 'hi'))
+        for row in presented['rows']:
+            relationship = row['relationship']
+            self.assertEqual(relationship['translated']['lang'], 'hi')
+            self.assertEqual(relationship['translated']['dir'], 'ltr')
+            self.assertEqual(relationship['original']['lang'], 'ar')
+            self.assertEqual(relationship['original']['dir'], 'rtl')
+        self.assertEqual({row['relationship']['translated']['text'] for row in presented['rows']}, {'पत्नी', 'बेटा', 'बेटी'})
+        self.assertEqual({row['relationship']['original']['text'] for row in presented['rows']}, {'زوجة', 'ابن', 'بنت'})
+        shown = ' '.join([row['share']['text'] + row['percent']['text'] + (row['amount'] or {}).get('text', '')
+                          for row in presented['rows']])
+        self.assertTrue(re.search(r'[0-9]', shown))
+        self.assertIsNone(re.search('[\u0660-\u0669\u06f0-\u06f9\u0966-\u096f]', json.dumps(presented, ensure_ascii=False)))
+
     def test_presented_states_follow_the_legacy_status(self):
         from decimal import Decimal
         from django.utils import translation

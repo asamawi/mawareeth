@@ -13,16 +13,17 @@ const served = JSON.parse(readFileSync(join(contracts, "preview-presented-fixtur
   presented: Record<string, unknown>;
 };
 const servedUrdu = JSON.parse(readFileSync(join(contracts, "preview-presented-fixtures.ur.json"), "utf8")) as { presented: Record<string, unknown> };
+const servedHindi = JSON.parse(readFileSync(join(contracts, "preview-presented-fixtures.hi.json"), "utf8")) as { presented: Record<string, unknown> };
 const agree = (JSON.parse(readFileSync(join(contracts, "preview-fixtures.json"), "utf8")) as { fixtures: Fixture[] }).fixtures.find(
   (item) => item.title === "Agree: wife, son and daughter in every school",
 )!;
 
 /** Opens the heirs screen: a saved deceased with heirs, resumed from an existing case. */
-export async function openHeirsScreen(page: Page, api: Api, locale: "en" | "ar" | "fr" | "ur"): Promise<void> {
+export async function openHeirsScreen(page: Page, api: Api, locale: "en" | "ar" | "fr" | "ur" | "hi"): Promise<void> {
   api.set({
     session: sessionAnonymous,
     getCase: json(200, { case: fullCase(agree.case) }),
-    getPreview: json(200, { ...agree.response, presented: (locale === "ur" ? servedUrdu : served).presented[agree.title] }),
+    getPreview: json(200, { ...agree.response, presented: (locale === "ur" ? servedUrdu : locale === "hi" ? servedHindi : served).presented[agree.title] }),
   });
   await page.goto(`/${locale}/interview/`);
   await page.getByRole("button", { name: messages[locale].interview.resume }).click();
@@ -61,7 +62,7 @@ export async function openPreviewAnywhere(page: Page): Promise<Locator> {
 }
 
 /** Closes the sheet with its Close button; focus returns to the chevron. */
-export async function closePreview(page: Page, locale: "en" | "ar" | "fr" | "ur" = "en"): Promise<void> {
+export async function closePreview(page: Page, locale: "en" | "ar" | "fr" | "ur" | "hi" = "en"): Promise<void> {
   await sheetOf(page).getByRole("button", { name: messages[locale].interview.editClose, exact: true }).click();
   await sheetOf(page).waitFor({ state: "hidden" });
 }
@@ -96,7 +97,7 @@ export function lineageFixture() {
     edges: [{ kind: "parent_of", from: "before", to: "s2" }], placement: {},
   }), response };
 }
-export async function openCanvasFixture(page: Page, api: Api, locale: "en" | "ar" | "fr" | "ur", kind: "lineage" | "empty" | "many" = "lineage") {
+export async function openCanvasFixture(page: Page, api: Api, locale: "en" | "ar" | "fr" | "ur" | "hi", kind: "lineage" | "empty" | "many" = "lineage") {
   const fixture = lineageFixture();
   const options = { blocked: [], invalid: {}, room: {} };
   const kase = kind === "lineage" ? fixture.kase : fullCase(agree.case, {
@@ -137,7 +138,7 @@ export function fiftyHeirFixture() {
 }
 
 /** Opens the 50-Heir Case with the summary bar showing its ready preview. */
-export async function openFiftyHeirs(page: Page, api: Api, locale: "en" | "ar" | "fr" | "ur", kase?: Record<string, unknown>) {
+export async function openFiftyHeirs(page: Page, api: Api, locale: "en" | "ar" | "fr" | "ur" | "hi", kase?: Record<string, unknown>) {
   const fixture = fiftyHeirFixture();
   api.set({ session: sessionAnonymous, getCase: json(200, { case: kase ?? fixture.kase }), getPreview: json(200, fixture.response) });
   await page.goto(`/${locale}/interview/`);

@@ -57,6 +57,21 @@
       "published": true,
       "review": "pending",
       "default_currency": "PKR"
+    },
+    {
+      "babel_locale": "hi",
+      "code": "hi",
+      "direction": "ltr",
+      "numbering_system": "latn",
+      "own_name": "हिन्दी",
+      "pdf_font_stack": [
+        "Noto Sans Devanagari",
+        "Noto Sans",
+        "Noto Naskh Arabic"
+      ],
+      "published": true,
+      "review": "pending",
+      "default_currency": "INR"
     }
   ],
   "schema_version": 1
