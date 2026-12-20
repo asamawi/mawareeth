@@ -9,7 +9,7 @@
 - Shows a step-by-step proof for each share, with the rules cited.
 - Produces a draft PDF report of the case and its results.
 - Works without an account. With an account, cases can be saved and shared by link, email invitation or WhatsApp.
-- Available in Arabic, English and French.
+- Available in Arabic, English, French and Urdu.
 
 ## What Mawareeth does not do
 
@@ -35,6 +35,12 @@
 - [À propos](https://www.mawareeth.com/fr/about/)
 - [Termes et conditions](https://www.mawareeth.com/fr/terms/)
 - [Politique de confidentialité](https://www.mawareeth.com/fr/privacy/)
+
+### Urdu (اردو)
+- [ہوم](https://www.mawareeth.com/ur/)
+- [مواریث کے بارے میں](https://www.mawareeth.com/ur/about/)
+- [شرائط و ضوابط](https://www.mawareeth.com/ur/terms/)
+- [رازداری کی پالیسی](https://www.mawareeth.com/ur/privacy/)
 
 ## Source code
 

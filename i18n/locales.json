@@ -43,6 +43,20 @@
       "published": true,
       "review": "reviewed",
       "default_currency": "EUR"
+    },
+    {
+      "babel_locale": "ur",
+      "code": "ur",
+      "direction": "rtl",
+      "numbering_system": "latn",
+      "own_name": "اردو",
+      "pdf_font_stack": [
+        "Noto Naskh Arabic",
+        "Noto Sans"
+      ],
+      "published": true,
+      "review": "pending",
+      "default_currency": "PKR"
     }
   ],
   "schema_version": 1

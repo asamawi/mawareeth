@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
+import { terms } from "../src/i18n/catalog.generated";
 import { messages } from "../src/i18n/messages";
 import { lineageFixture, openCanvasFixture, openFiftyHeirs, openHeirsScreen, openPreview, sheetOf } from "./family";
 import { readFileSync } from "node:fs";
@@ -21,7 +22,7 @@ async function serious(page: Page) {
 }
 
 test.describe("axe", () => {
-  for (const locale of ["ar", "en", "fr"] as const) {
+  for (const locale of ["ar", "en", "fr", "ur"] as const) {
     test(`landing /${locale}/ has no serious or critical violations`, async ({ page, api }) => {
       api.set({ session: sessionAnonymous });
       await page.goto(`/${locale}/`);
@@ -37,7 +38,7 @@ test.describe("axe", () => {
     });
 
     test(`edit surface in ${locale} has no serious or critical violations`, async ({ page, api }) => {
-      await page.setViewportSize({ width: locale === "ar" ? 375 : 1280, height: 800 });
+      await page.setViewportSize({ width: locale === "ar" || locale === "ur" ? 375 : 1280, height: 800 });
       await openHeirsScreen(page, api, locale);
       await page.locator('[data-state="normal"]').first().click();
       await expect(page.locator("[data-edit-sheet] input[name='edit-status']").first()).toBeVisible();
@@ -54,14 +55,14 @@ test.describe("axe", () => {
   }
 });
 
-for (const locale of ["en", "ar", "fr"] as const) for (const kind of ["lineage", "empty"] as const) {
+for (const locale of ["en", "ar", "fr", "ur"] as const) for (const kind of ["lineage", "empty"] as const) {
   test(`${kind} canvas in ${locale} has no serious or critical axe violations`, async ({ page, api }) => {
     await openCanvasFixture(page, api, locale, kind);
     expect(await serious(page)).toEqual([]);
   });
 }
 
-for (const locale of ["en", "ar"] as const) {
+for (const locale of ["en", "ar", "ur"] as const) {
   test(`undo controls and toast in ${locale} have no serious or critical axe violations`, async ({ page, api }) => {
     const kase = fullCase(agree.case, { revision: 5, snapshot: { at: 5 } }) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     const options = { blocked: [], invalid: {} };
@@ -82,7 +83,7 @@ for (const locale of ["en", "ar"] as const) {
   });
 }
 
-for (const locale of ["en", "ar"] as const) {
+for (const locale of ["en", "ar", "ur"] as const) {
   test(`the expanded Add relative here chooser in ${locale} has no serious or critical axe violations`, async ({ page, api }) => {
     const kase = fullCase(agree.case) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     const entry = (relationship: string, link: string, gender: string) => ({ relationship, link, blocked: false, gender });
@@ -98,7 +99,7 @@ for (const locale of ["en", "ar"] as const) {
   });
 }
 
-for (const locale of ["en", "ar"] as const) {
+for (const locale of ["en", "ar", "ur"] as const) {
   test(`an open later estate with the breadcrumb in ${locale} has no serious or critical axe violations`, async ({ page, api }) => {
     const all = (JSON.parse(readFileSync(join(process.cwd(), "..", "api", "contracts", "preview-fixtures.json"), "utf8")) as { fixtures: { title: string; case: Record<string, unknown>; response: Record<string, unknown> }[] }).fixtures;
     const layered = all.find((item) => item.title === "Agree layered: wife and two sons, a son dies")!;
@@ -120,7 +121,7 @@ for (const locale of ["en", "ar"] as const) {
   });
 }
 
-for (const locale of ["ar", "en", "fr"] as const) {
+for (const locale of ["ar", "en", "fr", "ur"] as const) {
   test(`the removal confirmation in ${locale} has no serious or critical axe violations`, async ({ page, api }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await openCanvasFixture(page, api, locale);
@@ -131,7 +132,7 @@ for (const locale of ["ar", "en", "fr"] as const) {
   });
 }
 
-for (const locale of ["en", "ar", "fr"] as const) {
+for (const locale of ["en", "ar", "fr", "ur"] as const) {
   test(`the pending preview in ${locale} has no serious or critical axe violations`, async ({ page, api }) => {
     const kase = fullCase(agree.case) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     const options = { blocked: [], invalid: {} };
@@ -165,6 +166,7 @@ for (const locale of ["en", "ar", "fr"] as const) {
     await openHeirsScreen(page, api, locale);
     await openPreview(page);
     await expect(sheetOf(page).locator("[data-notice='disclaimer']")).toBeVisible();
+    if (locale === "ur") await expect(sheetOf(page).locator("[data-notice='locale_beta']")).toContainText(terms.ur["notice.locale_beta"]);
     expect(await serious(page)).toEqual([]);
   });
 
@@ -210,7 +212,7 @@ for (const locale of ["en", "ar", "fr"] as const) {
 
 const spacing = "* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }";
 
-for (const locale of ["en", "ar"] as const) {
+for (const locale of ["en", "ar", "ur"] as const) {
   test(`the lineage canvas at 320px with text spacing in ${locale} has no serious or critical axe violations`, async ({ page, api }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     await openCanvasFixture(page, api, locale);
@@ -232,7 +234,7 @@ for (const locale of ["en", "ar"] as const) {
   }
 }
 
-for (const locale of ["en", "ar"] as const) {
+for (const locale of ["en", "ar", "ur"] as const) {
   test(`the Same person as field open in ${locale} has no serious or critical axe violations`, async ({ page, api }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     const layered = (JSON.parse(readFileSync(join(process.cwd(), "..", "api", "contracts", "preview-fixtures.json"), "utf8")) as { fixtures: { title: string; case: Record<string, unknown> }[] })
@@ -256,7 +258,7 @@ for (const locale of ["en", "ar"] as const) {
 }
 
 // Story 9.12: the full 50-Heir Case, with the summary bar showing its ready preview.
-for (const locale of ["en", "ar"] as const) for (const width of [375, 1280]) for (const scheme of ["light", "dark"] as const) {
+for (const locale of ["en", "ar", "ur"] as const) for (const width of [375, 1280]) for (const scheme of ["light", "dark"] as const) {
   test(`the 50-Heir Case at ${width}px in ${locale} ${scheme} mode has no serious or critical axe violations`, async ({ page, api }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ colorScheme: scheme });

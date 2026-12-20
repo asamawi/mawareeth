@@ -102,11 +102,12 @@ class LookupTests(SimpleTestCase):
             self.assertEqual(i18n.resolve_locale('qaa'), 'en')
 
     def test_registry_values(self):
-        self.assertEqual(i18n.published_codes(), ['ar', 'en', 'fr'])
+        self.assertEqual(i18n.published_codes(), ['ar', 'en', 'fr', 'ur'])
         self.assertEqual((i18n.default_locale(), i18n.fallback_locale()), ('ar', 'en'))
         self.assertEqual(i18n.locale_config('ar')['direction'], 'rtl')
+        self.assertEqual((i18n.locale_config('ur')['direction'], i18n.locale_config('ur')['review']), ('rtl', 'pending'))
         self.assertEqual({c: i18n.locale_config(c)['default_currency'] for c in i18n.published_codes()},
-                         {'ar': 'SAR', 'en': 'USD', 'fr': 'EUR'})
+                         {'ar': 'SAR', 'en': 'USD', 'fr': 'EUR', 'ur': 'PKR'})
         from babel import numbers
         for code in i18n.published_codes():
             self.assertIn(i18n.locale_config(code)['default_currency'], numbers.list_currencies())
@@ -168,9 +169,9 @@ class ConsumerTests(SimpleTestCase):
             self.assertEqual(context['school'], i18n.term('school.hanafi', lang))
             self.assertEqual(context['agreement'], body['presented']['school_line']['text'])
 
-    def test_non_arabic_catalogs_have_no_arabic_script(self):
+    def test_ltr_catalogs_have_no_arabic_script(self):
         for code in i18n.published_codes():
-            if code == 'ar':
+            if i18n.locale_config(code)['direction'] == 'rtl':
                 continue
             for key, term in i18n.catalog(code).terms.items():
                 self.assertFalse(any('ARABIC' in unicodedata.name(c, '') for c in term.text), (code, key))

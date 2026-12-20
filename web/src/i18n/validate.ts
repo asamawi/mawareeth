@@ -153,7 +153,7 @@ export function validateCatalogs(catalogs: Record<string, unknown>, registry: Re
   const required = requiredKeys(codes);
   const requiredSet = new Set(required);
   const parsed: Record<string, Record<string, Term>> = {};
-  for (const { code, published } of registry.locales) {
+  for (const { code, published, direction } of registry.locales) {
     if (!published) continue;
     const file = catalogFile(code);
     const add = (message: string) => errors.push(`${file}: ${code}: ${message}`);
@@ -192,7 +192,7 @@ export function validateCatalogs(catalogs: Record<string, unknown>, registry: Re
       if (!sameSet(placeholdersOf(text), new Set(Object.keys(placeholders)))) {
         add(`key ${key}: the {placeholders} in the text ${fmt(placeholdersOf(text))} must equal the declared ${fmt(Object.keys(placeholders))}`);
       }
-      if (code !== "ar" && ARABIC_SCRIPT.test(text)) add(`key ${key}: Arabic script in a non-Arabic catalog`);
+      if (direction !== "rtl" && ARABIC_SCRIPT.test(text)) add(`key ${key}: Arabic script in a non-Arabic catalog`);
       terms[key] = { text, review: review as string, placeholders: placeholders as Record<string, string> };
     }
     for (const key of required) if (!(key in terms) && !(key in catalog.terms)) add(`missing key ${key}`);

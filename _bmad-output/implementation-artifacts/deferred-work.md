@@ -1109,3 +1109,24 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-18-1-publish-a-locale-through-the-registry-with-beta-label-switcher-and-discoverable-pages.md`
   summary: `validateCatalogs` rejects Arabic script in any non-`ar` catalog, which would block an Urdu (`ur`) catalog. Story 18.2 must make that check direction- or script-aware. The RTL fixture `qab` therefore carries Latin test text.
   evidence: `web/src/i18n/validate.ts` (`ARABIC_SCRIPT` check), `web/src/i18n/fixtures/terms/qab.json`.
+
+## Story 18.2 (Urdu Locale)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-2-use-mawareeth-in-urdu-right-to-left.md`
+  summary: Native Urdu review of all AI-drafted Urdu text: the term catalog, web messages, public pages, the `.po` (server messages, emails, PDF labels). The Urdu `ur` Locale is published with `review: "pending"` and every term `review: "pending"`. Wording outside the owner-confirmed fiqh terms (proof steps, refusals, statute names, Quran references, notices, `.po` terms such as جدہ, قیراط, عاد اعظم, اکدریہ, مشترکہ) was drafted by the model.
+  evidence: `i18n/terms/ur.json`, `web/src/i18n/messages.ts`, `web/src/i18n/public-pages.ts`, `locale/ur/LC_MESSAGES/django.po`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-2-use-mawareeth-in-urdu-right-to-left.md`
+  summary: Owner confirmation of the Urdu fiqh terms was recorded on 2026-12-20 in the build-auto result for Story 18.2 (relationship terms, وصیتِ واجبہ, رد, the School names and the agreement line). It is deliberately not entered in `i18n/copy-review.json` and no Locale or term is marked reviewed.
+  evidence: `_bmad-output/implementation-artifacts/bmad-build-auto-result-18-2-use-mawareeth-in-urdu-right-to-left.md`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-2-use-mawareeth-in-urdu-right-to-left.md`
+  summary: Native wording of the Urdu `basis.beta` pill. "Beta" is written تجرباتی (experimental) because بیٹا is also the Urdu word for "son"; a native speaker should confirm the pill word. The same word is used for `countryLawBeta` and `notice.country_beta`.
+  evidence: `i18n/terms/ur.json` (`basis.beta`), `web/src/i18n/messages.ts` (`countryLawBeta`).
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-2-use-mawareeth-in-urdu-right-to-left.md`
+  summary: Server-side `lang="en"` marking beyond relationship labels stays open (from 18.1). Story 18.2 marks only the presented relationship label (`translated.lang`) with the Locale it was read from; PDF and email fallback text still carries no per-string `lang`. No Urdu key can fall back, because the validator makes every `ur` key mandatory.
+  evidence: `i18n/__init__.py` (`term_with_locale`), `presentation/present.py`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-2-use-mawareeth-in-urdu-right-to-left.md`
+  summary: The Interview add buttons and heirs list show the Urdu relationship term only; the Arabic original is shown beside it in the Share preview, Full results and the draft PDF (the PDF now lists it for every Locale). Decide whether the Interview should show it too.
+  evidence: `web/src/app/[locale]/interview/add-relatives.tsx`, `web/src/app/[locale]/interview/relationship-text.tsx`, `reports/templates/reports/draft.html`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-2-use-mawareeth-in-urdu-right-to-left.md`
+  summary: The Urdu draft PDF could not be generated on the dev machine (WeasyPrint native libraries unavailable, no Noto fonts); the PDF-bytes test and `uv run python -m i18n.glyphs` need a CI run to confirm. The `django.mo` for `ur` was written by a stand-in script because GNU gettext is not installed; regenerate it with `compilemessages -l ur` where gettext exists.
+  evidence: `reports/tests.py` (`UrduReportTests`), `locale/ur/LC_MESSAGES/django.mo`.

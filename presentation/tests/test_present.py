@@ -214,6 +214,22 @@ class MatrixTests(unittest.TestCase):
         self.assertEqual(r.locale, 'en')
         self.assertEqual(r.rows[0]['relationship']['translated']['text'], i18n.term('relationship.son', 'en'))
 
+    def test_a_relationship_term_missing_in_the_locale_reads_in_english_marked_en(self):
+        self.assertEqual(i18n.term_with_locale('relationship.son', 'ur'), (i18n.term('relationship.son', 'ur'), 'ur'))
+        real = {code: i18n.catalog(code) for code in i18n.published_codes()}
+        gap = type('Gap', (), {'terms': {key: entry for key, entry in real['ur'].terms.items() if key != 'relationship.son'}})()
+        i18n.term.cache_clear()
+        try:
+            with mock.patch.object(i18n, 'catalog', side_effect=lambda code: gap if code == 'ur' else real[code]):
+                self.assertEqual(i18n.term_with_locale('relationship.son', 'ur'), (i18n.term('relationship.son', 'en'), 'en'))
+                translated = run(family(['son'], 100), locale='ur').rows[0]['relationship']['translated']
+        finally:
+                i18n.term.cache_clear()
+        self.assertEqual(translated, {'text': i18n.term('relationship.son', 'en'), 'lang': 'en', 'dir': 'ltr'})
+        present_ur = run(family(['son'], 100), locale='ur').rows[0]['relationship']['translated']
+        self.assertEqual(present_ur['lang'], 'ur')
+        self.assertEqual(present_ur['dir'], 'rtl')
+
     def test_a_person_in_two_estates_keeps_the_first_estate_relationship(self):
         fam = c.parse_family(later_deaths_document(second_heirs=(('h1', 'mother'),)))
         r = run(fam, {'kind': 'school', 'school': 'hanbali'})

@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  --line-height-body-ur: 1.7;
   --background: #ffffff;
   --foreground: #171717;
   --muted: #4b5563;
@@ -102,9 +103,28 @@ body {
 }
 
 /*
- * [ASSUMPTION] Arabic and Urdu share the body-rtl stack. Urdu needs a Nastaliq or
- * Naskh-capable fallback and a line height of about 1.7; neither is chosen, so neither is set.
+ * Owner decision 2026-11-16 (Story 18.2): Urdu uses a Naskh face only, and a body-ur
+ * line height of 1.7. Arabic keeps the stack below. No web font is loaded: the Naskh face comes
+ * from the reader's system (the PDF embeds Noto Naskh Arabic).
  */
 [dir="rtl"] body {
   font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Geeza Pro", system-ui, sans-serif;
+}
+
+html[lang="ur"] body {
+  font-family: "Noto Naskh Arabic", "Segoe UI", Tahoma, "Geeza Pro", system-ui, sans-serif;
+  line-height: var(--line-height-body-ur);
+  font-synthesis: none;
+}
+
+/*
+ * The Tailwind theme is "inline", so the type tokens are copied into the utilities and a variable
+ * override would do nothing. These selectors win over the utilities and keep Urdu card text at
+ * 0.9rem or more; cards grow with it, they do not clip.
+ */
+html[lang="ur"] .text-node-name,
+html[lang="ur"] .text-node-meta,
+html[lang="ur"] .text-badge,
+html[lang="ur"] small {
+  font-size: 0.9rem;
 }

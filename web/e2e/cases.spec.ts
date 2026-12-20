@@ -728,3 +728,24 @@ for (const locale of ["en", "ar"] as const) {
     });
   });
 }
+
+// Story 18.2: the account and My cases pages in Urdu, right to left.
+test("My cases in Urdu, with its discard prompt open, has no serious or critical axe violations", async ({ page, api }) => {
+  const text = messages.ur.cases;
+  stubCases(api, working({ revision: 2 }));
+  await page.goto("/ur/cases/");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  expect(await serious(page)).toEqual([]);
+  await page.getByRole("button", { name: text.open, exact: true }).click();
+  await expect(page.locator("dialog[open]")).toBeVisible();
+  expect(await serious(page)).toEqual([]);
+});
+
+test("the Urdu account page has no serious or critical axe violations", async ({ page, api }) => {
+  api.set({ session: sessionAuthenticated });
+  await page.route("**/api/v1/account/", (route) => json(200, { username: "sam", email: "sam@example.com", has_password: true })(route));
+  await page.goto("/ur/account/");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByRole("heading", { name: messages.ur.account.heading })).toBeVisible();
+  expect(await serious(page)).toEqual([]);
+});

@@ -1,0 +1,1510 @@
+{
+ "presented": {
+  "Agree: wife, son and daughter in every school": {
+   "version": 7,
+   "locale": "ur",
+   "direction": "rtl",
+   "basis": {
+    "kind": "compare"
+   },
+   "state": "answer",
+   "comparison_outcome": "agreement",
+   "school_line": {
+    "code": "same_in_all_schools",
+    "text": "چاروں سنی مسالک میں ایک ہی نتیجہ"
+   },
+   "rows": [
+    {
+     "person": "h1",
+     "name": null,
+     "relationship": {
+      "translated": {
+       "text": "بیوی",
+       "lang": "ur",
+       "dir": "rtl"
+      },
+      "original": {
+       "text": "زوجة",
+       "lang": "ar",
+       "dir": "rtl"
+      }
+     },
+     "kind": "fixed",
+     "blocked": false,
+     "share": {
+      "fraction": {
+       "numerator": 1,
+       "denominator": 8
+      },
+      "text": "1/8",
+      "dir": "ltr"
+     },
+     "percent": {
+      "text": "12.5%",
+      "dir": "ltr"
+     },
+     "kirat": {
+      "text": "3.00",
+      "dir": "ltr"
+     },
+     "amount": {
+      "amount_minor": 112500,
+      "currency": "SAR",
+      "text": "SAR1,125.00",
+      "dir": "auto"
+     }
+    },
+    {
+     "person": "h2",
+     "name": null,
+     "relationship": {
+      "translated": {
+       "text": "بیٹا",
+       "lang": "ur",
+       "dir": "rtl"
+      },
+      "original": {
+       "text": "ابن",
+       "lang": "ar",
+       "dir": "rtl"
+      }
+     },
+     "kind": "residue",
+     "blocked": false,
+     "share": {
+      "fraction": {
+       "numerator": 7,
+       "denominator": 12
+      },
+      "text": "7/12",
+      "dir": "ltr"
+     },
+     "percent": {
+      "text": "58.3%",
+      "dir": "ltr"
+     },
+     "kirat": {
+      "text": "14.00",
+      "dir": "ltr"
+     },
+     "amount": {
+      "amount_minor": 525000,
+      "currency": "SAR",
+      "text": "SAR5,250.00",
+      "dir": "auto"
+     }
+    },
+    {
+     "person": "h3",
+     "name": null,
+     "relationship": {
+      "translated": {
+       "text": "بیٹی",
+       "lang": "ur",
+       "dir": "rtl"
+      },
+      "original": {
+       "text": "بنت",
+       "lang": "ar",
+       "dir": "rtl"
+      }
+     },
+     "kind": "residue",
+     "blocked": false,
+     "share": {
+      "fraction": {
+       "numerator": 7,
+       "denominator": 24
+      },
+      "text": "7/24",
+      "dir": "ltr"
+     },
+     "percent": {
+      "text": "29.2%",
+      "dir": "ltr"
+     },
+     "kirat": {
+      "text": "7.00",
+      "dir": "ltr"
+     },
+     "amount": {
+      "amount_minor": 262500,
+      "currency": "SAR",
+      "text": "SAR2,625.00",
+      "dir": "auto"
+     }
+    }
+   ],
+   "rounding": null,
+   "unallocated": null,
+   "comparison": null,
+   "evidence": [
+    {
+     "order": 1,
+     "deceased": null,
+     "inherited": null,
+     "heirs": [
+      {
+       "person": "h1",
+       "stage": {
+        "step": "correction",
+        "base": 24
+       },
+       "rule": {
+        "code": "fixed",
+        "text": "مقررہ حصہ"
+       },
+       "condition": {
+        "code": "descendant",
+        "text": "اولاد موجود ہے"
+       },
+       "blocked_by": null,
+       "school_rule": null,
+       "option": null,
+       "verses": [
+        {
+         "code": "quran_4_12",
+         "text": "قرآن 4:12 (سورۃ النساء)"
+        }
+       ],
+       "group": null,
+       "sources": null
+      },
+      {
+       "person": "h2",
+       "stage": {
+        "step": "correction",
+        "base": 24
+       },
+       "rule": {
+        "code": "residuary",
+        "text": "عصبہ وارث، جو باقی لیتا ہے"
+       },
+       "condition": null,
+       "blocked_by": null,
+       "school_rule": null,
+       "option": null,
+       "verses": [
+        {
+         "code": "quran_4_11",
+         "text": "قرآن 4:11 (سورۃ النساء)"
+        }
+       ],
+       "group": null,
+       "sources": null
+      },
+      {
+       "person": "h3",
+       "stage": {
+        "step": "correction",
+        "base": 24
+       },
+       "rule": {
+        "code": "residuary",
+        "text": "عصبہ وارث، جو باقی لیتا ہے"
+       },
+       "condition": {
+        "code": "with_son",
+        "text": "بیٹے کے ساتھ"
+       },
+       "blocked_by": null,
+       "school_rule": null,
+       "option": null,
+       "verses": [
+        {
+         "code": "quran_4_11",
+         "text": "قرآن 4:11 (سورۃ النساء)"
+        }
+       ],
+       "group": null,
+       "sources": null
+      }
+     ],
+     "school_rules": [],
+     "steps": [
+      {
+       "step": "base",
+       "text": "مقررہ حصوں کا مشترک اصل مسئلہ",
+       "params": {
+        "base": {
+         "type": "int",
+         "value": 8
+        }
+       }
+      },
+      {
+       "step": "correction",
+       "text": "تصحیح: اصل مسئلہ کو ضرب دی جاتی ہے تاکہ ہر وارث کو پورے حصے ملیں",
+       "params": {
+        "base": {
+         "type": "int",
+         "value": 24
+        }
+       }
+      }
+     ],
+     "unallocated": {
+      "fraction": {
+       "numerator": 0,
+       "denominator": 1
+      },
+      "text": "0/1",
+      "dir": "ltr"
+     }
+    }
+   ],
+   "refusals": [],
+   "notices": [
+    {
+     "code": "disclaimer",
+     "text": "مواریث حساب میں مدد کا ایک ذریعہ ہے، فتویٰ یا قانونی مشورہ نہیں۔"
+    },
+    {
+     "code": "civil_law",
+     "text": "مقامی دیوانی قانون یہ طے کر سکتا ہے کہ ترکہ کیا ہے اور اس پر کون دعویٰ کر سکتا ہے۔ کچھ بھی تقسیم کرنے سے پہلے کسی مقامی وکیل سے تصدیق کروا لیں۔"
+    },
+    {
+     "code": "locale_beta",
+     "text": "اس ترجمے کا ابھی کسی مادری زبان بولنے والے نے جائزہ نہیں لیا"
+    }
+   ],
+   "table": {
+    "columns": [
+     {
+      "code": "base",
+      "label": "حصے",
+      "total": {
+       "value": 8,
+       "text": "8",
+       "dir": "ltr"
+      }
+     },
+     {
+      "code": "correction",
+      "label": "تصحیح",
+      "total": {
+       "value": 24,
+       "text": "24",
+       "dir": "ltr"
+      }
+     }
+    ],
+    "rows": [
+     {
+      "heir": "h1",
+      "blocked": false,
+      "group_span": 1,
+      "prescribed": {
+       "value": {
+        "numerator": 1,
+        "denominator": 8
+       },
+       "text": "1/8",
+       "dir": "ltr"
+      },
+      "cells": [
+       {
+        "value": {
+         "value": 1,
+         "text": "1",
+         "dir": "ltr"
+        },
+        "span": 1
+       },
+       {
+        "value": {
+         "value": 3,
+         "text": "3",
+         "dir": "ltr"
+        },
+        "span": 1
+       }
+      ]
+     },
+     {
+      "heir": "h2",
+      "blocked": false,
+      "group_span": 2,
+      "prescribed": null,
+      "cells": [
+       {
+        "value": {
+         "value": 7,
+         "text": "7",
+         "dir": "ltr"
+        },
+        "span": 2
+       },
+       {
+        "value": {
+         "value": 14,
+         "text": "14",
+         "dir": "ltr"
+        },
+        "span": 1
+       }
+      ]
+     },
+     {
+      "heir": "h3",
+      "blocked": false,
+      "group_span": 0,
+      "prescribed": null,
+      "cells": [
+       {
+        "value": {
+         "value": 7,
+         "text": "7",
+         "dir": "ltr"
+        },
+        "span": 0
+       },
+       {
+        "value": {
+         "value": 7,
+         "text": "7",
+         "dir": "ltr"
+        },
+        "span": 1
+       }
+      ]
+     }
+    ]
+   },
+   "bequest": null
+  },
+  "Differ: grandfather and full brother": {
+   "version": 7,
+   "locale": "ur",
+   "direction": "rtl",
+   "basis": {
+    "kind": "compare"
+   },
+   "state": "selection_required",
+   "comparison_outcome": "difference",
+   "school_line": null,
+   "rows": [],
+   "rounding": null,
+   "unallocated": null,
+   "comparison": {
+    "schools": [
+     {
+      "school": "hanafi",
+      "label": "حنفی",
+      "status": "calculated",
+      "refusal": null,
+      "shares": [
+       {
+        "person": "h1",
+        "blocked": false,
+        "share": {
+         "fraction": {
+          "numerator": 1,
+          "denominator": 1
+         },
+         "text": "1/1",
+         "dir": "ltr"
+        }
+       },
+       {
+        "person": "h2",
+        "blocked": true,
+        "share": {
+         "fraction": {
+          "numerator": 0,
+          "denominator": 1
+         },
+         "text": "0/1",
+         "dir": "ltr"
+        }
+       }
+      ]
+     },
+     {
+      "school": "maliki",
+      "label": "مالکی",
+      "status": "calculated",
+      "refusal": null,
+      "shares": [
+       {
+        "person": "h1",
+        "blocked": false,
+        "share": {
+         "fraction": {
+          "numerator": 1,
+          "denominator": 2
+         },
+         "text": "1/2",
+         "dir": "ltr"
+        }
+       },
+       {
+        "person": "h2",
+        "blocked": false,
+        "share": {
+         "fraction": {
+          "numerator": 1,
+          "denominator": 2
+         },
+         "text": "1/2",
+         "dir": "ltr"
+        }
+       }
+      ]
+     },
+     {
+      "school": "shafii",
+      "label": "شافعی",
+      "status": "calculated",
+      "refusal": null,
+      "shares": [
+       {
+        "person": "h1",
+        "blocked": false,
+        "share": {
+         "fraction": {
+          "numerator": 1,
+          "denominator": 2
+         },
+         "text": "1/2",
+         "dir": "ltr"
+        }
+       },
+       {
+        "person": "h2",
+        "blocked": false,
+        "share": {
+         "fraction": {
+          "numerator": 1,
+          "denominator": 2
+         },
+         "text": "1/2",
+         "dir": "ltr"
+        }
+       }
+      ]
+     },
+     {
+      "school": "hanbali",
+      "label": "حنبلی",
+      "status": "calculated",
+      "refusal": null,
+      "shares": [
+       {
+        "person": "h1",
+        "blocked": false,
+        "share": {
+         "fraction": {
+          "numerator": 1,
+          "denominator": 2
+         },
+         "text": "1/2",
+         "dir": "ltr"
+        }
+       },
+       {
+        "person": "h2",
+        "blocked": false,
+        "share": {
+         "fraction": {
+          "numerator": 1,
+          "denominator": 2
+         },
+         "text": "1/2",
+         "dir": "ltr"
+        }
+       }
+      ]
+     }
+    ],
+    "differing_persons": [
+     "h1",
+     "h2"
+    ]
+   },
+   "evidence": [],
+   "refusals": [],
+   "notices": [
+    {
+     "code": "disclaimer",
+     "text": "مواریث حساب میں مدد کا ایک ذریعہ ہے، فتویٰ یا قانونی مشورہ نہیں۔"
+    },
+    {
+     "code": "civil_law",
+     "text": "مقامی دیوانی قانون یہ طے کر سکتا ہے کہ ترکہ کیا ہے اور اس پر کون دعویٰ کر سکتا ہے۔ کچھ بھی تقسیم کرنے سے پہلے کسی مقامی وکیل سے تصدیق کروا لیں۔"
+    },
+    {
+     "code": "locale_beta",
+     "text": "اس ترجمے کا ابھی کسی مادری زبان بولنے والے نے جائزہ نہیں لیا"
+    }
+   ],
+   "table": null,
+   "bequest": null
+  }
+ },
+ "chosen": {
+  "Differ: grandfather and full brother": {
+   "hanafi": {
+    "version": 7,
+    "locale": "ur",
+    "direction": "rtl",
+    "basis": {
+     "kind": "school",
+     "school": "hanafi"
+    },
+    "state": "answer",
+    "comparison_outcome": "difference",
+    "school_line": {
+     "code": "school",
+     "text": "حنفی"
+    },
+    "rows": [
+     {
+      "person": "h1",
+      "name": null,
+      "relationship": {
+       "translated": {
+        "text": "دادا",
+        "lang": "ur",
+        "dir": "rtl"
+       },
+       "original": {
+        "text": "جد",
+        "lang": "ar",
+        "dir": "rtl"
+       }
+      },
+      "kind": "residue",
+      "blocked": false,
+      "share": {
+       "fraction": {
+        "numerator": 1,
+        "denominator": 1
+       },
+       "text": "1/1",
+       "dir": "ltr"
+      },
+      "percent": {
+       "text": "100.0%",
+       "dir": "ltr"
+      },
+      "kirat": {
+       "text": "24.00",
+       "dir": "ltr"
+      },
+      "amount": null
+     },
+     {
+      "person": "h2",
+      "name": null,
+      "relationship": {
+       "translated": {
+        "text": "حقیقی بھائی",
+        "lang": "ur",
+        "dir": "rtl"
+       },
+       "original": {
+        "text": "أخ شقيق",
+        "lang": "ar",
+        "dir": "rtl"
+       }
+      },
+      "kind": "blocked",
+      "blocked": true,
+      "share": {
+       "fraction": {
+        "numerator": 0,
+        "denominator": 1
+       },
+       "text": "0/1",
+       "dir": "ltr"
+      },
+      "percent": {
+       "text": "0.0%",
+       "dir": "ltr"
+      },
+      "kirat": {
+       "text": "0.00",
+       "dir": "ltr"
+      },
+      "amount": null
+     }
+    ],
+    "rounding": null,
+    "unallocated": null,
+    "comparison": null,
+    "evidence": [
+     {
+      "order": 1,
+      "deceased": null,
+      "inherited": null,
+      "heirs": [
+       {
+        "person": "h1",
+        "stage": {
+         "step": "base",
+         "base": 1
+        },
+        "rule": {
+         "code": "residuary",
+         "text": "عصبہ وارث، جو باقی لیتا ہے"
+        },
+        "condition": {
+         "code": "no_descendant",
+         "text": "اولاد موجود نہیں"
+        },
+        "blocked_by": null,
+        "school_rule": {
+         "code": "grandfather_blocks_siblings",
+         "text": "حنفی مسلک: دادا حقیقی اور علاتی بہن بھائیوں کو محروم کر دیتا ہے"
+        },
+        "option": null,
+        "verses": [],
+        "group": null,
+        "sources": null
+       },
+       {
+        "person": "h2",
+        "stage": null,
+        "rule": {
+         "code": "blocked",
+         "text": "وراثت سے محروم"
+        },
+        "condition": null,
+        "blocked_by": {
+         "code": "grandfather",
+         "text": "دادا کی وجہ سے محروم"
+        },
+        "school_rule": {
+         "code": "grandfather_blocks_siblings",
+         "text": "حنفی مسلک: دادا حقیقی اور علاتی بہن بھائیوں کو محروم کر دیتا ہے"
+        },
+        "option": null,
+        "verses": [],
+        "group": null,
+        "sources": null
+       }
+      ],
+      "school_rules": [
+       {
+        "code": "grandfather_blocks_siblings",
+        "text": "حنفی مسلک: دادا حقیقی اور علاتی بہن بھائیوں کو محروم کر دیتا ہے"
+       }
+      ],
+      "steps": [
+       {
+        "step": "base",
+        "text": "مقررہ حصوں کا مشترک اصل مسئلہ",
+        "params": {
+         "base": {
+          "type": "int",
+          "value": 1
+         }
+        }
+       }
+      ],
+      "unallocated": {
+       "fraction": {
+        "numerator": 0,
+        "denominator": 1
+       },
+       "text": "0/1",
+       "dir": "ltr"
+      }
+     }
+    ],
+    "refusals": [],
+    "notices": [
+     {
+      "code": "disclaimer",
+      "text": "مواریث حساب میں مدد کا ایک ذریعہ ہے، فتویٰ یا قانونی مشورہ نہیں۔"
+     },
+     {
+      "code": "civil_law",
+      "text": "مقامی دیوانی قانون یہ طے کر سکتا ہے کہ ترکہ کیا ہے اور اس پر کون دعویٰ کر سکتا ہے۔ کچھ بھی تقسیم کرنے سے پہلے کسی مقامی وکیل سے تصدیق کروا لیں۔"
+     },
+     {
+      "code": "locale_beta",
+      "text": "اس ترجمے کا ابھی کسی مادری زبان بولنے والے نے جائزہ نہیں لیا"
+     }
+    ],
+    "table": {
+     "columns": [
+      {
+       "code": "base",
+       "label": "حصے",
+       "total": {
+        "value": 1,
+        "text": "1",
+        "dir": "ltr"
+       }
+      }
+     ],
+     "rows": [
+      {
+       "heir": "h1",
+       "blocked": false,
+       "group_span": 1,
+       "prescribed": null,
+       "cells": [
+        {
+         "value": {
+          "value": 1,
+          "text": "1",
+          "dir": "ltr"
+         },
+         "span": 1
+        }
+       ]
+      },
+      {
+       "heir": "h2",
+       "blocked": true,
+       "group_span": 1,
+       "prescribed": null,
+       "cells": [
+        {
+         "value": null,
+         "span": 1
+        }
+       ]
+      }
+     ]
+    },
+    "bequest": null
+   },
+   "maliki": {
+    "version": 7,
+    "locale": "ur",
+    "direction": "rtl",
+    "basis": {
+     "kind": "school",
+     "school": "maliki"
+    },
+    "state": "answer",
+    "comparison_outcome": "difference",
+    "school_line": {
+     "code": "school",
+     "text": "مالکی"
+    },
+    "rows": [
+     {
+      "person": "h1",
+      "name": null,
+      "relationship": {
+       "translated": {
+        "text": "دادا",
+        "lang": "ur",
+        "dir": "rtl"
+       },
+       "original": {
+        "text": "جد",
+        "lang": "ar",
+        "dir": "rtl"
+       }
+      },
+      "kind": "residue",
+      "blocked": false,
+      "share": {
+       "fraction": {
+        "numerator": 1,
+        "denominator": 2
+       },
+       "text": "1/2",
+       "dir": "ltr"
+      },
+      "percent": {
+       "text": "50.0%",
+       "dir": "ltr"
+      },
+      "kirat": {
+       "text": "12.00",
+       "dir": "ltr"
+      },
+      "amount": null
+     },
+     {
+      "person": "h2",
+      "name": null,
+      "relationship": {
+       "translated": {
+        "text": "حقیقی بھائی",
+        "lang": "ur",
+        "dir": "rtl"
+       },
+       "original": {
+        "text": "أخ شقيق",
+        "lang": "ar",
+        "dir": "rtl"
+       }
+      },
+      "kind": "residue",
+      "blocked": false,
+      "share": {
+       "fraction": {
+        "numerator": 1,
+        "denominator": 2
+       },
+       "text": "1/2",
+       "dir": "ltr"
+      },
+      "percent": {
+       "text": "50.0%",
+       "dir": "ltr"
+      },
+      "kirat": {
+       "text": "12.00",
+       "dir": "ltr"
+      },
+      "amount": null
+     }
+    ],
+    "rounding": null,
+    "unallocated": null,
+    "comparison": null,
+    "evidence": [
+     {
+      "order": 1,
+      "deceased": null,
+      "inherited": null,
+      "heirs": [
+       {
+        "person": "h1",
+        "stage": {
+         "step": "base",
+         "base": 2
+        },
+        "rule": {
+         "code": "grandfather_best_option",
+         "text": "دادا بہن بھائیوں کے ساتھ اپنے اختیارات میں سے بہترین لیتا ہے"
+        },
+        "condition": {
+         "code": "with_siblings",
+         "text": "حقیقی یا علاتی بہن بھائیوں کے ساتھ"
+        },
+        "blocked_by": null,
+        "school_rule": {
+         "code": "grandfather_shares_with_siblings",
+         "text": "حنبلی، مالکی اور شافعی مسالک: دادا حقیقی اور علاتی بہن بھائیوں کے ساتھ ترکہ بانٹتا ہے"
+        },
+        "option": {
+         "code": "muqasama",
+         "text": "ترکہ بہن بھائیوں کے ساتھ ایک اور بھائی کی طرح بانٹنا"
+        },
+        "verses": [],
+        "group": null,
+        "sources": null
+       },
+       {
+        "person": "h2",
+        "stage": {
+         "step": "base",
+         "base": 2
+        },
+        "rule": {
+         "code": "residuary",
+         "text": "عصبہ وارث، جو باقی لیتا ہے"
+        },
+        "condition": {
+         "code": "with_grandfather",
+         "text": "دادا کے ساتھ"
+        },
+        "blocked_by": null,
+        "school_rule": {
+         "code": "grandfather_shares_with_siblings",
+         "text": "حنبلی، مالکی اور شافعی مسالک: دادا حقیقی اور علاتی بہن بھائیوں کے ساتھ ترکہ بانٹتا ہے"
+        },
+        "option": null,
+        "verses": [
+         {
+          "code": "quran_4_176",
+          "text": "قرآن 4:176 (سورۃ النساء)"
+         }
+        ],
+        "group": null,
+        "sources": null
+       }
+      ],
+      "school_rules": [
+       {
+        "code": "grandfather_shares_with_siblings",
+        "text": "حنبلی، مالکی اور شافعی مسالک: دادا حقیقی اور علاتی بہن بھائیوں کے ساتھ ترکہ بانٹتا ہے"
+       }
+      ],
+      "steps": [
+       {
+        "step": "base",
+        "text": "مقررہ حصوں کا مشترک اصل مسئلہ",
+        "params": {
+         "base": {
+          "type": "int",
+          "value": 2
+         }
+        }
+       }
+      ],
+      "unallocated": {
+       "fraction": {
+        "numerator": 0,
+        "denominator": 1
+       },
+       "text": "0/1",
+       "dir": "ltr"
+      }
+     }
+    ],
+    "refusals": [],
+    "notices": [
+     {
+      "code": "disclaimer",
+      "text": "مواریث حساب میں مدد کا ایک ذریعہ ہے، فتویٰ یا قانونی مشورہ نہیں۔"
+     },
+     {
+      "code": "civil_law",
+      "text": "مقامی دیوانی قانون یہ طے کر سکتا ہے کہ ترکہ کیا ہے اور اس پر کون دعویٰ کر سکتا ہے۔ کچھ بھی تقسیم کرنے سے پہلے کسی مقامی وکیل سے تصدیق کروا لیں۔"
+     },
+     {
+      "code": "locale_beta",
+      "text": "اس ترجمے کا ابھی کسی مادری زبان بولنے والے نے جائزہ نہیں لیا"
+     }
+    ],
+    "table": {
+     "columns": [
+      {
+       "code": "base",
+       "label": "حصے",
+       "total": {
+        "value": 2,
+        "text": "2",
+        "dir": "ltr"
+       }
+      }
+     ],
+     "rows": [
+      {
+       "heir": "h1",
+       "blocked": false,
+       "group_span": 1,
+       "prescribed": null,
+       "cells": [
+        {
+         "value": {
+          "value": 1,
+          "text": "1",
+          "dir": "ltr"
+         },
+         "span": 1
+        }
+       ]
+      },
+      {
+       "heir": "h2",
+       "blocked": false,
+       "group_span": 1,
+       "prescribed": null,
+       "cells": [
+        {
+         "value": {
+          "value": 1,
+          "text": "1",
+          "dir": "ltr"
+         },
+         "span": 1
+        }
+       ]
+      }
+     ]
+    },
+    "bequest": null
+   },
+   "shafii": {
+    "version": 7,
+    "locale": "ur",
+    "direction": "rtl",
+    "basis": {
+     "kind": "school",
+     "school": "shafii"
+    },
+    "state": "answer",
+    "comparison_outcome": "difference",
+    "school_line": {
+     "code": "school",
+     "text": "شافعی"
+    },
+    "rows": [
+     {
+      "person": "h1",
+      "name": null,
+      "relationship": {
+       "translated": {
+        "text": "دادا",
+        "lang": "ur",
+        "dir": "rtl"
+       },
+       "original": {
+        "text": "جد",
+        "lang": "ar",
+        "dir": "rtl"
+       }
+      },
+      "kind": "residue",
+      "blocked": false,
+      "share": {
+       "fraction": {
+        "numerator": 1,
+        "denominator": 2
+       },
+       "text": "1/2",
+       "dir": "ltr"
+      },
+      "percent": {
+       "text": "50.0%",
+       "dir": "ltr"
+      },
+      "kirat": {
+       "text": "12.00",
+       "dir": "ltr"
+      },
+      "amount": null
+     },
+     {
+      "person": "h2",
+      "name": null,
+      "relationship": {
+       "translated": {
+        "text": "حقیقی بھائی",
+        "lang": "ur",
+        "dir": "rtl"
+       },
+       "original": {
+        "text": "أخ شقيق",
+        "lang": "ar",
+        "dir": "rtl"
+       }
+      },
+      "kind": "residue",
+      "blocked": false,
+      "share": {
+       "fraction": {
+        "numerator": 1,
+        "denominator": 2
+       },
+       "text": "1/2",
+       "dir": "ltr"
+      },
+      "percent": {
+       "text": "50.0%",
+       "dir": "ltr"
+      },
+      "kirat": {
+       "text": "12.00",
+       "dir": "ltr"
+      },
+      "amount": null
+     }
+    ],
+    "rounding": null,
+    "unallocated": null,
+    "comparison": null,
+    "evidence": [
+     {
+      "order": 1,
+      "deceased": null,
+      "inherited": null,
+      "heirs": [
+       {
+        "person": "h1",
+        "stage": {
+         "step": "base",
+         "base": 2
+        },
+        "rule": {
+         "code": "grandfather_best_option",
+         "text": "دادا بہن بھائیوں کے ساتھ اپنے اختیارات میں سے بہترین لیتا ہے"
+        },
+        "condition": {
+         "code": "with_siblings",
+         "text": "حقیقی یا علاتی بہن بھائیوں کے ساتھ"
+        },
+        "blocked_by": null,
+        "school_rule": {
+         "code": "grandfather_shares_with_siblings",
+         "text": "حنبلی، مالکی اور شافعی مسالک: دادا حقیقی اور علاتی بہن بھائیوں کے ساتھ ترکہ بانٹتا ہے"
+        },
+        "option": {
+         "code": "muqasama",
+         "text": "ترکہ بہن بھائیوں کے ساتھ ایک اور بھائی کی طرح بانٹنا"
+        },
+        "verses": [],
+        "group": null,
+        "sources": null
+       },
+       {
+        "person": "h2",
+        "stage": {
+         "step": "base",
+         "base": 2
+        },
+        "rule": {
+         "code": "residuary",
+         "text": "عصبہ وارث، جو باقی لیتا ہے"
+        },
+        "condition": {
+         "code": "with_grandfather",
+         "text": "دادا کے ساتھ"
+        },
+        "blocked_by": null,
+        "school_rule": {
+         "code": "grandfather_shares_with_siblings",
+         "text": "حنبلی، مالکی اور شافعی مسالک: دادا حقیقی اور علاتی بہن بھائیوں کے ساتھ ترکہ بانٹتا ہے"
+        },
+        "option": null,
+        "verses": [
+         {
+          "code": "quran_4_176",
+          "text": "قرآن 4:176 (سورۃ النساء)"
+         }
+        ],
+        "group": null,
+        "sources": null
+       }
+      ],
+      "school_rules": [
+       {
+        "code": "grandfather_shares_with_siblings",
+        "text": "حنبلی، مالکی اور شافعی مسالک: دادا حقیقی اور علاتی بہن بھائیوں کے ساتھ ترکہ بانٹتا ہے"
+       }
+      ],
+      "steps": [
+       {
+        "step": "base",
+        "text": "مقررہ حصوں کا مشترک اصل مسئلہ",
+        "params": {
+         "base": {
+          "type": "int",
+          "value": 2
+         }
+        }
+       }
+      ],
+      "unallocated": {
+       "fraction": {
+        "numerator": 0,
+        "denominator": 1
+       },
+       "text": "0/1",
+       "dir": "ltr"
+      }
+     }
+    ],
+    "refusals": [],
+    "notices": [
+     {
+      "code": "disclaimer",
+      "text": "مواریث حساب میں مدد کا ایک ذریعہ ہے، فتویٰ یا قانونی مشورہ نہیں۔"
+     },
+     {
+      "code": "civil_law",
+      "text": "مقامی دیوانی قانون یہ طے کر سکتا ہے کہ ترکہ کیا ہے اور اس پر کون دعویٰ کر سکتا ہے۔ کچھ بھی تقسیم کرنے سے پہلے کسی مقامی وکیل سے تصدیق کروا لیں۔"
+     },
+     {
+      "code": "locale_beta",
+      "text": "اس ترجمے کا ابھی کسی مادری زبان بولنے والے نے جائزہ نہیں لیا"
+     }
+    ],
+    "table": {
+     "columns": [
+      {
+       "code": "base",
+       "label": "حصے",
+       "total": {
+        "value": 2,
+        "text": "2",
+        "dir": "ltr"
+       }
+      }
+     ],
+     "rows": [
+      {
+       "heir": "h1",
+       "blocked": false,
+       "group_span": 1,
+       "prescribed": null,
+       "cells": [
+        {
+         "value": {
+          "value": 1,
+          "text": "1",
+          "dir": "ltr"
+         },
+         "span": 1
+        }
+       ]
+      },
+      {
+       "heir": "h2",
+       "blocked": false,
+       "group_span": 1,
+       "prescribed": null,
+       "cells": [
+        {
+         "value": {
+          "value": 1,
+          "text": "1",
+          "dir": "ltr"
+         },
+         "span": 1
+        }
+       ]
+      }
+     ]
+    },
+    "bequest": null
+   },
+   "hanbali": {
+    "version": 7,
+    "locale": "ur",
+    "direction": "rtl",
+    "basis": {
+     "kind": "school",
+     "school": "hanbali"
+    },
+    "state": "answer",
+    "comparison_outcome": "difference",
+    "school_line": {
+     "code": "school",
+     "text": "حنبلی"
+    },
+    "rows": [
+     {
+      "person": "h1",
+      "name": null,
+      "relationship": {
+       "translated": {
+        "text": "دادا",
+        "lang": "ur",
+        "dir": "rtl"
+       },
+       "original": {
+        "text": "جد",
+        "lang": "ar",
+        "dir": "rtl"
+       }
+      },
+      "kind": "residue",
+      "blocked": false,
+      "share": {
+       "fraction": {
+        "numerator": 1,
+        "denominator": 2
+       },
+       "text": "1/2",
+       "dir": "ltr"
+      },
+      "percent": {
+       "text": "50.0%",
+       "dir": "ltr"
+      },
+      "kirat": {
+       "text": "12.00",
+       "dir": "ltr"
+      },
+      "amount": null
+     },
+     {
+      "person": "h2",
+      "name": null,
+      "relationship": {
+       "translated": {
+        "text": "حقیقی بھائی",
+        "lang": "ur",
+        "dir": "rtl"
+       },
+       "original": {
+        "text": "أخ شقيق",
+        "lang": "ar",
+        "dir": "rtl"
+       }
+      },
+      "kind": "residue",
+      "blocked": false,
+      "share": {
+       "fraction": {
+        "numerator": 1,
+        "denominator": 2
+       },
+       "text": "1/2",
+       "dir": "ltr"
+      },
+      "percent": {
+       "text": "50.0%",
+       "dir": "ltr"
+      },
+      "kirat": {
+       "text": "12.00",
+       "dir": "ltr"
+      },
+      "amount": null
+     }
+    ],
+    "rounding": null,
+    "unallocated": null,
+    "comparison": null,
+    "evidence": [
+     {
+      "order": 1,
+      "deceased": null,
+      "inherited": null,
+      "heirs": [
+       {
+        "person": "h1",
+        "stage": {
+         "step": "base",
+         "base": 2
+        },
+        "rule": {
+         "code": "grandfather_best_option",
+         "text": "دادا بہن بھائیوں کے ساتھ اپنے اختیارات میں سے بہترین لیتا ہے"
+        },
+        "condition": {
+         "code": "with_siblings",
+         "text": "حقیقی یا علاتی بہن بھائیوں کے ساتھ"
+        },
+        "blocked_by": null,
+        "school_rule": {
+         "code": "grandfather_shares_with_siblings",
+         "text": "حنبلی، مالکی اور شافعی مسالک: دادا حقیقی اور علاتی بہن بھائیوں کے ساتھ ترکہ بانٹتا ہے"
+        },
+        "option": {
+         "code": "muqasama",
+         "text": "ترکہ بہن بھائیوں کے ساتھ ایک اور بھائی کی طرح بانٹنا"
+        },
+        "verses": [],
+        "group": null,
+        "sources": null
+       },
+       {
+        "person": "h2",
+        "stage": {
+         "step": "base",
+         "base": 2
+        },
+        "rule": {
+         "code": "residuary",
+         "text": "عصبہ وارث، جو باقی لیتا ہے"
+        },
+        "condition": {
+         "code": "with_grandfather",
+         "text": "دادا کے ساتھ"
+        },
+        "blocked_by": null,
+        "school_rule": {
+         "code": "grandfather_shares_with_siblings",
+         "text": "حنبلی، مالکی اور شافعی مسالک: دادا حقیقی اور علاتی بہن بھائیوں کے ساتھ ترکہ بانٹتا ہے"
+        },
+        "option": null,
+        "verses": [
+         {
+          "code": "quran_4_176",
+          "text": "قرآن 4:176 (سورۃ النساء)"
+         }
+        ],
+        "group": null,
+        "sources": null
+       }
+      ],
+      "school_rules": [
+       {
+        "code": "grandfather_shares_with_siblings",
+        "text": "حنبلی، مالکی اور شافعی مسالک: دادا حقیقی اور علاتی بہن بھائیوں کے ساتھ ترکہ بانٹتا ہے"
+       }
+      ],
+      "steps": [
+       {
+        "step": "base",
+        "text": "مقررہ حصوں کا مشترک اصل مسئلہ",
+        "params": {
+         "base": {
+          "type": "int",
+          "value": 2
+         }
+        }
+       }
+      ],
+      "unallocated": {
+       "fraction": {
+        "numerator": 0,
+        "denominator": 1
+       },
+       "text": "0/1",
+       "dir": "ltr"
+      }
+     }
+    ],
+    "refusals": [],
+    "notices": [
+     {
+      "code": "disclaimer",
+      "text": "مواریث حساب میں مدد کا ایک ذریعہ ہے، فتویٰ یا قانونی مشورہ نہیں۔"
+     },
+     {
+      "code": "civil_law",
+      "text": "مقامی دیوانی قانون یہ طے کر سکتا ہے کہ ترکہ کیا ہے اور اس پر کون دعویٰ کر سکتا ہے۔ کچھ بھی تقسیم کرنے سے پہلے کسی مقامی وکیل سے تصدیق کروا لیں۔"
+     },
+     {
+      "code": "locale_beta",
+      "text": "اس ترجمے کا ابھی کسی مادری زبان بولنے والے نے جائزہ نہیں لیا"
+     }
+    ],
+    "table": {
+     "columns": [
+      {
+       "code": "base",
+       "label": "حصے",
+       "total": {
+        "value": 2,
+        "text": "2",
+        "dir": "ltr"
+       }
+      }
+     ],
+     "rows": [
+      {
+       "heir": "h1",
+       "blocked": false,
+       "group_span": 1,
+       "prescribed": null,
+       "cells": [
+        {
+         "value": {
+          "value": 1,
+          "text": "1",
+          "dir": "ltr"
+         },
+         "span": 1
+        }
+       ]
+      },
+      {
+       "heir": "h2",
+       "blocked": false,
+       "group_span": 1,
+       "prescribed": null,
+       "cells": [
+        {
+         "value": {
+          "value": 1,
+          "text": "1",
+          "dir": "ltr"
+         },
+         "span": 1
+        }
+       ]
+      }
+     ]
+    },
+    "bequest": null
+   }
+  }
+ }
+}

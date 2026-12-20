@@ -57,11 +57,11 @@ test("a guest is sent to sign in with next set to Account", async () => {
   } finally { await ui.close(); }
 });
 
-for (const locale of ["ar", "en", "fr"] as const) {
+for (const locale of ["ar", "en", "fr", "ur"] as const) {
   test(`${locale} renders the username field, read-only email, Contact and password links`, async () => {
     const ui = await mount(locale);
     try {
-      assert.equal(ui.node.querySelector("main")?.dir, locale === "ar" ? "rtl" : "ltr");
+      assert.equal(ui.node.querySelector("main")?.dir, locale === "ar" || locale === "ur" ? "rtl" : "ltr");
       assert.equal(ui.node.querySelector("h1")?.textContent, messages[locale].account.heading);
       assert.equal(ui.node.querySelector<HTMLInputElement>("#username")!.value, "sam");
       assert.equal(ui.node.querySelector("#email"), null);

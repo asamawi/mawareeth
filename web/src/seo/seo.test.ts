@@ -10,13 +10,14 @@ import sitemap from "../app/sitemap.ts";
 import { landingJsonLd, serializeJsonLd } from "./json-ld.ts";
 import { SITE_URL, canonicalUrl, languageAlternates, pageMetadata, publicPages, publicUrls } from "./site.ts";
 
-test("the public set is the landing, about, terms and privacy pages in three languages", () => {
+test("the public set is the landing, about, terms and privacy pages in every published language", () => {
   const urls = publicUrls().map((entry) => entry.url);
-  assert.equal(urls.length, 12);
-  assert.equal(new Set(urls).size, 12);
+  assert.equal(urls.length, 16);
+  assert.equal(new Set(urls).size, 16);
   assert.ok(urls.includes("https://www.mawareeth.com/en/"));
   assert.ok(urls.includes("https://www.mawareeth.com/ar/about/"));
   assert.ok(urls.includes("https://www.mawareeth.com/fr/privacy/"));
+  assert.ok(urls.includes("https://www.mawareeth.com/ur/about/"));
   assert.deepEqual([...publicPages], ["", "about", "terms", "privacy"]);
 });
 

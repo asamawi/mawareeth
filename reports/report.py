@@ -84,7 +84,9 @@ def build_context(case, body):
             'steps': [{**step, 'names': named(step['persons'])} for step in block['steps']],
             'terms': {key: i18n.term(f'bequest.{key}', locale)
                       for key in ('beneficiary_note', 'beneficiaries', 'steps_heading', 'source')}}
-    shares = [{**row, 'name': name(row['person']), 'relationship': row['relationship']['translated']['text'],
+    shares = [{**row, 'name': name(row['person']), 'relationship': row['relationship']['translated']['text'], 'translated': row['relationship']['translated'],
+               'original': (row['relationship']['original']
+                            if row['relationship']['original']['text'] != row['relationship']['translated']['text'] else None),
                'fraction': row['share'], 'bequest': block is not None and row['kind'] == 'bequest' and not row['blocked']}
               for row in presented['rows']]
     layered = len(presented['evidence']) > 1

@@ -117,6 +117,25 @@ test("Arabic script outside the ar catalog is an error", () => {
   assert.deepEqual(check(c), ["i18n/terms/en.json: en: key basis.compare: Arabic script in a non-Arabic catalog"]);
 });
 
+test("Arabic script is allowed in an RTL catalog that is not ar, and still rejected in an LTR one", () => {
+  const reg = (): Registry => ({ ...registry(), locales: [entry("ar", "rtl"), entry("en"), entry("fr"), entry("ur", "rtl")] });
+  const c = catalogs();
+  c.ur = { schema_version: 1, locale: "ur", terms: Object.fromEntries(requiredKeys(codes).map((key) => [key, term(`اردو ${key}`)])) };
+  assert.deepEqual(validateCatalogs(c, reg(), codes), []);
+  c.fr.terms["basis.compare"] = term("Comparer أب");
+  assert.deepEqual(validateCatalogs(c, reg(), codes), ["i18n/terms/fr.json: fr: key basis.compare: Arabic script in a non-Arabic catalog"]);
+});
+
+test("the rule follows the registry direction of any code, not an ar/ur allowlist", () => {
+  const withQab = (direction: "rtl" | "ltr"): Registry => ({ ...registry(), locales: [entry("ar", "rtl"), entry("en"), entry("fr"), entry("qab", direction)] });
+  const c = catalogs();
+  c.qab = { schema_version: 1, locale: "qab", terms: Object.fromEntries(requiredKeys(codes).map((key) => [key, term(`اختبار ${key}`)])) };
+  assert.deepEqual(validateCatalogs(c, withQab("rtl"), codes), []);
+  const errors = validateCatalogs(c, withQab("ltr"), codes);
+  assert.ok(errors.length > 0);
+  assert.ok(errors.every((error) => error.startsWith("i18n/terms/qab.json: qab: key ") && error.endsWith("Arabic script in a non-Arabic catalog")));
+});
+
 test("registry errors name the locale and field", () => {
   const bad = registry();
   bad.locales[1].direction = "up" as "ltr";

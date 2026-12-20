@@ -40,7 +40,7 @@ async function serious(page: Page) {
     .map((violation) => `${violation.id} (${violation.impact}): ${violation.nodes.map((node) => node.target.join(" ")).join(", ")}`);
 }
 
-for (const locale of ["en", "ar"] as const) {
+for (const locale of ["en", "ar", "ur"] as const) {
   const text = messages[locale].results;
   const saveButton = (page: Page) => page.getByRole("button", { name: text.save, exact: true });
   const dialog = (page: Page) => page.locator("dialog[open]");
@@ -258,7 +258,7 @@ for (const locale of ["en", "ar"] as const) {
   });
 }
 
-for (const locale of ["en", "ar"] as const) {
+for (const locale of ["en", "ar", "ur"] as const) {
   test(`Full results at 320px in ${locale} has no page x-scroll and a labelled table region`, async ({ page, api }) => {
     await page.setViewportSize({ width: 320, height: 700 });
     stubResults(api);
@@ -270,7 +270,7 @@ for (const locale of ["en", "ar"] as const) {
   });
 }
 
-for (const locale of ["en", "ar", "fr"] as const) {
+for (const locale of ["en", "ar", "fr", "ur"] as const) {
   const text = messages[locale].results;
   const names = [text.pdfDownload, text.save, text.shareAction, text.whatsappAction];
   const action = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -383,7 +383,7 @@ for (const locale of ["en", "ar", "fr"] as const) {
   });
 }
 
-for (const locale of ["en", "ar", "fr"] as const) {
+for (const locale of ["en", "ar", "fr", "ur"] as const) {
   const text = messages[locale].results;
   for (const withAmount of [true, false]) {
     test(`Story 11.6: the supplied-facts notice sits between the disclaimer and Download PDF ${withAmount ? "with" : "without"} an amount in ${locale}`, async ({ page, api }) => {
@@ -411,7 +411,7 @@ const fixtureNamed = (title: string) =>
   (JSON.parse(readFileSync(join(process.cwd(), "..", "api", "contracts", "preview-fixtures.json"), "utf8")) as { fixtures: { title: string; case: Record<string, unknown>; response: Record<string, unknown> }[] })
     .fixtures.find((item) => item.title === title)!;
 
-for (const locale of ["en", "ar", "fr"] as const) {
+for (const locale of ["en", "ar", "fr", "ur"] as const) {
   test.describe(`Story 11.7 rounding line in ${locale}`, () => {
     test("the negative adjustment shows its label and served text after the shares, at 320px", async ({ page, api }) => {
       const title = "Two wives and a son, rounded half up";
@@ -457,3 +457,16 @@ test.describe("Story 12.3 shared group line", () => {
     await expect(page.locator("[data-proof-group]").first()).toHaveText(sentence);
   });
 });
+
+// Story 18.2: Full results in Urdu, right to left, in light and dark.
+const servedUrdu = JSON.parse(readFileSync(join(process.cwd(), "..", "api", "contracts", "preview-presented-fixtures.ur.json"), "utf8")) as { presented: Record<string, unknown> };
+for (const scheme of ["light", "dark"] as const) {
+  test(`Full results in Urdu (${scheme}) has no serious or critical axe violations`, async ({ page, api }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    stubResults(api, { getPreview: json(200, { ...agree.response, presented: servedUrdu.presented[agree.title] }) });
+    await page.goto("/ur/results/");
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    await expect(page.getByRole("heading", { name: messages.ur.results.heading })).toBeVisible();
+    expect(await serious(page)).toEqual([]);
+  });
+}
