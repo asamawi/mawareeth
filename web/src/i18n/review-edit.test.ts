@@ -253,6 +253,27 @@ test("an item awaiting a scholar accepts only pending among owner outcomes, but 
   assert.equal(recordOutcome(review(), "catalog:basis.z", "ar", "native-reviewed", { ...proof, nativeBy: "A" }).ok, true);
 });
 
+test("checkEdit refuses a changed gettext conversion type", () => {
+  assert.equal(checkEdit("Total: %(total)s", "Total : %(total)s", "po"), null);
+  const changed = checkEdit("Total: %(total)s", "Total : %(total)d", "po") ?? "";
+  assert.ok(changed.endsWith("%(total)d instead of %(total)s"));
+  assert.match(checkEdit("%(a)s %(b)d", "%(a)d %(b)s", "po") ?? "", /conversion/);
+  assert.equal(checkEdit("%(a)s %(b)d", "%(b)d … %(a)s", "po"), null);
+  assert.match(checkEdit("%(x)s %(x)d", "%(x)s", "po") ?? "", /conversion/);
+  assert.equal(checkEdit("%(x)s %(x)d", "%(x)d %(x)s", "po"), null);
+  assert.match(checkEdit("%(total)s", "{total}", "po") ?? "", /none instead of %\(total\)s/);
+  assert.match(checkEdit("{total}", "%(total)d", "po") ?? "", /%\(total\)d instead of none/);
+  assert.match(checkEdit("%(x)s", "%(x)s %(x)04d", "po") ?? "", /conversion/);
+  assert.match(checkEdit("%(x)s", "%(x)s %(x)x", "po") ?? "", /conversion/);
+  assert.match(changed, /conversion/);
+  assert.equal(checkEdit("%(n)d items", "%(n)i éléments", "po"), null);
+  const missing = checkEdit("%(a)s %(b)s", "%(a)d", "po") ?? "";
+  assert.match(missing, /lacks \{b\}/);
+  assert.equal(checkEdit("Ticket {number}", "Ticket n° {number}", "po"), null);
+  assert.equal(checkEdit("%(x)s and %(x)s", "%(x)s", "po"), null);
+  assert.match(checkEdit("%(x)s", "%(x)s %(x)d", "po") ?? "", /%\(x\)/);
+});
+
 test("checkEdit refuses extra gettext placeholders", () => {
   assert.match(checkEdit("Hello", "Bonjour %(x)s", "po") ?? "", /adds \{x\}/);
   assert.match(checkEdit("Hello %(a)s", "Bonjour %(a)s {b}", "po") ?? "", /adds \{b\}/);

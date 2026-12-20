@@ -1,0 +1,60 @@
+# Jordan, Personal Status Law 15/2019 (arts. 279, 290, 296, 301, 312). Art. 325 sends what the law does not settle to the
+# preferred Hanafi opinion, so Hanafi is the default School. Akdariyya was not found in the statute: it is a Hanafi gap.
+# Art. 290 uses the Egypt case reading (owner decision, 2026-12-20), grandfather_with_siblings = "by_siblings_present",
+# not "the better of". An open blocker confirms it against the Official Gazette text.
+# Version date: 2019-06-02, the Official Gazette no. 5578 publication date (28 Ramadan 1440), per Refworld
+# (refworld.org/node/123423) and an archived gazette copy (archive.org/download/ofsv5/ofsv5.pdf), both read 2026-12-20.
+# It is a researched date, not an owner check. An open blocker confirms the effective date.
+# Source: Jordan research of 2026-11-16 (jordanianlaw.com, unofficial).
+# Every `checked_on` below is 2026-11-16, the access date of that research.
+# It records the research check, not an owner check.
+schema_version = 1
+id = "jo"
+version = "2019-06-02"
+default_school = "hanafi"
+default_currency = "JOD"
+
+[settings]
+
+[rules]
+grandfather_with_siblings = "by_siblings_present"
+akdariyya = false
+mushtaraka = true
+father_blocks_his_mother = true
+malikiyya_disputed = false
+spouse_radd = "before_distant_kin"
+radd_position = "radd"
+distant_kin = "ranked_classes"
+bequest_method = "two_pass"
+bequest_lines = "sons"
+bequest_son_line_depth = "unlimited"
+# required by the schema; unused while bequest_lines = "sons"
+bequest_daughter_line_depth = 1
+bequest_ancestor_blocking = "own_descendants"
+bequest_excluded_if_heir = true
+bequest_cap = "one_third"
+bequest_split = "male_double"
+bequest_offsets = "credit_and_top_up"
+bequest_competing = "obligatory_first"
+
+[citations]
+grandfather_with_siblings = { statute_id = "jo_personal_status_15_2019", article = "290", checked_on = "2026-11-16" }
+mushtaraka = { statute_id = "jo_personal_status_15_2019", article = "296", checked_on = "2026-11-16" }
+spouse_radd = { statute_id = "jo_personal_status_15_2019", article = "312", checked_on = "2026-11-16" }
+radd_position = { statute_id = "jo_personal_status_15_2019", article = "312", checked_on = "2026-11-16" }
+distant_kin = { statute_id = "jo_personal_status_15_2019", article = "301", checked_on = "2026-11-16" }
+# akdariyya: not found in the statute
+akdariyya = { gap_school = "hanafi" }
+father_blocks_his_mother = { gap_school = "hanafi" }
+malikiyya_disputed = { gap_school = "hanafi" }
+bequest_method = { statute_id = "jo_personal_status_15_2019", article = "279", checked_on = "2026-11-16" }
+bequest_lines = { statute_id = "jo_personal_status_15_2019", article = "279", checked_on = "2026-11-16" }
+bequest_son_line_depth = { statute_id = "jo_personal_status_15_2019", article = "279", checked_on = "2026-11-16" }
+bequest_daughter_line_depth = { statute_id = "jo_personal_status_15_2019", article = "279", checked_on = "2026-11-16" }
+bequest_ancestor_blocking = { statute_id = "jo_personal_status_15_2019", article = "279", checked_on = "2026-11-16" }
+bequest_excluded_if_heir = { statute_id = "jo_personal_status_15_2019", article = "279", checked_on = "2026-11-16" }
+bequest_cap = { statute_id = "jo_personal_status_15_2019", article = "279", checked_on = "2026-11-16" }
+bequest_split = { statute_id = "jo_personal_status_15_2019", article = "279", checked_on = "2026-11-16" }
+bequest_offsets = { statute_id = "jo_personal_status_15_2019", article = "279", checked_on = "2026-11-16" }
+bequest_competing = { statute_id = "jo_personal_status_15_2019", article = "279", checked_on = "2026-11-16" }
+gap_provision = { statute_id = "jo_personal_status_15_2019", article = "325", checked_on = "2026-11-16" }

@@ -1,0 +1,80 @@
+# Go-live checklist for jo 2019-06-02. Not registered: the version stays off in production.
+# No owner check has happened. AI research never counts as one, so there are no [[checks]] here.
+registered = false
+recheck_by = "2027-06"
+recheck_trigger = "any amendment to Law 15/2019 or an Official Gazette correction of its article numbering"
+
+[[blockers]]
+id = "effective-date-gazette-5578"
+status = "open"
+note = "The version date 2019-06-02 is the Official Gazette no. 5578 publication date (28 Ramadan 1440), a researched date. Confirm the effective date against the Gazette."
+
+[[blockers]]
+id = "article-numbering-official-gazette"
+status = "open"
+note = "Check the article numbers against the Official Gazette text (the 2010 text as amended by 15/2019)."
+
+[[blockers]]
+id = "art-281c-apostate-inherits"
+status = "open"
+note = "Art. 281(c) reads as saying a Muslim apostate inherits. This is anomalous: confirm the wording and the intended rule."
+
+[[blockers]]
+id = "art-279b-fixed-share-exhaust"
+status = "open"
+note = "Art. 279(b) 'unless fixed-share heirs exhaust the estate': confirm the wording and how it applies."
+
+[[blockers]]
+id = "art-312-lone-spouse-radd-ordering"
+status = "open"
+note = "Art. 312: a lone spouse takes the remainder before distant kin. Research [11][12], medium confidence. Confirm the ordering."
+
+[[blockers]]
+id = "art-279d-daughters-line-exclusion"
+status = "open"
+note = "Art. 279(d): the daughter's line gets no bequest. The parliamentary snippet is low confidence and is never a statute basis. Confirm against the statute text."
+
+[[blockers]]
+id = "art-290-case-reading"
+status = "open"
+note = "Owner decision: art. 290 uses the Egypt case reading (by_siblings_present), not the better of sharing or a third. Confirm against the Official Gazette text."
+
+[[blockers]]
+id = "arts-301-310-class-membership"
+status = "open"
+note = "Arts. 301-310: which relatives belong to each distant-kin class. Only classes 1, 2 and 4 are supported."
+
+[[blockers]]
+id = "art-296d-mushtaraka"
+status = "open"
+note = "Art. 296(d): confirm the mushtaraka rule."
+
+[[blockers]]
+id = "akdariyya-hanafi-gap"
+status = "open"
+note = "Akdariyya was not found in the statute and is left to the Hanafi opinion. Confirm."
+
+[[blockers]]
+id = "art-325-hanafi-gap-default"
+status = "open"
+note = "Art. 325 sends gaps to the preferred Hanafi opinion. Confirm this reading with the owner."
+
+[[blockers]]
+id = "required-topics"
+status = "open"
+note = "Killer art. 281(a), religion art. 281(b), unborn arts. 276/156 and no heir to the Ministry of Awqaf (art. 284) are refused for now. Apostate (art. 281(c)) and missing person (arts. 249-253) are not modelled: no question exists yet. No simultaneous-death article was found."
+
+[[blockers]]
+id = "derived-fixtures"
+status = "open"
+note = "Every expected answer in the Jordan tests is derived from the research digest, not a published example. Check them at go-live."
+
+[[blockers]]
+id = "son-line-depth-vocabulary"
+status = "open"
+note = "The son's line is unlimited by law but limited by the relationship vocabulary, which ends at son_of_son_of_son."
+
+[[blockers]]
+id = "notice-wording-owner-review"
+status = "open"
+note = "The Jordan notice and the statute name are AI-drafted in ar, en and fr (pending). Native and owner review wanted."

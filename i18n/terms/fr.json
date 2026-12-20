@@ -93,6 +93,21 @@
       "review": "pending",
       "text": "Loi égyptienne n° 1/2000 (procédure en matière de statut personnel)"
     },
+    "statute.jo_personal_status_15_2019": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Loi jordanienne sur le statut personnel n° 15/2019"
+    },
+    "statute.ae_personal_status_41_2024": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Décret-loi fédéral n° 41/2024 sur le statut personnel (Émirats arabes unis)"
+    },
+    "statute.dz_family_code_84_11": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Code de la famille algérien (loi n° 84-11, modifiée en 2005)"
+    },
     "statute.ma_family_code_70_03": {
       "placeholders": {},
       "review": "pending",
@@ -1008,6 +1023,11 @@
       "review": "pending",
       "text": "Une contestation constitutionnelle de l'article sur le legs a été signalée."
     },
+    "preset.jo.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Loi sur le statut personnel n° 15 de 2019 ; en son silence, le tribunal applique l'opinion prépondérante de l'école hanafite."
+    },
     "preset.ma.notice": {
       "placeholders": {},
       "review": "pending",
@@ -1022,6 +1042,11 @@
       "placeholders": {},
       "review": "pending",
       "text": "Les non-musulmans peuvent relever d'un droit civil distinct."
+    },
+    "preset.dz.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Code de la famille de 1984 modifié en 2005 ; en son silence, la charia islamique s'applique. La question de l'héritage par substitution (tanzil) des enfants d'une fille n'est pas tranchée."
     }
   }
 }

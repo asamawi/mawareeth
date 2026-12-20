@@ -459,6 +459,9 @@ class Case:
         if self.rules['distant_kin'] == 'excluded':
             self.block(h, 'not_an_heir')
             return
+        if self.rules['spouse_radd'] == 'before_distant_kin' and any(not o.blocked and o.rel in SPOUSES for o in self.heirs):
+            self.block(h, 'heirs')
+            return
         if any(not o.blocked and o.rel not in SPOUSES and o.rel not in DISTANT_KIN for o in self.heirs):
             self.block(h, 'heirs')
             return
@@ -802,7 +805,7 @@ class Case:
                     radd_groups = [g for g in groups if not g.is_spouse()]
                     if self.rules['spouse_radd'] == 'included':
                         radd_groups = [g for g in groups if g.amount > 0]
-                    elif not radd_groups and self.rules['spouse_radd'] == 'last':
+                    elif not radd_groups and self.rules['spouse_radd'] in ('last', 'before_distant_kin'):
                         radd_groups = [g for g in groups if g.is_spouse() and g.amount > 0]
 
         total = sum((g.amount for g in groups), zero)

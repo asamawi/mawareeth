@@ -730,9 +730,9 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
   evidence: Split on 2026-12-02 from the Epic 12 deferred-work build so the legacy-page CSP and local assets change ships as its own spec; this bundle is built next as a separate spec.
   resolution: Resolved 2026-12-02 by `_bmad-output/implementation-artifacts/spec-deferred-12-small-cleanups.md`.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-deferred-12-small-cleanups.md`
-  summary: The translation review tool's `checkEdit` accepts a python-format edit that changes a placeholder's conversion type (e.g. `%(total)s` to `%(total)d`), which then compiles into the `.mo` and makes the Django page raise TypeError at render.
-  evidence: The 2026-12-02 review's read-only probe showed `web/src/i18n/review-edit.ts:186` accepting `%(total)d` for the Daily counts total msgid. The rule covers every python-format msgid, so it predates this spec. Settle by making `checkEdit` require the same placeholder names and conversion types as the msgid.
+- source_spec: `_bmad-output/implementation-artifacts/spec-deferred-review-edit-placeholder-conversion.md`
+  summary: The CI validator `validatePo` (`npm run i18n:check`) checks only missing placeholder names, so a .po file edited by hand that turns `%(total)s` into `%(total)d` still passes and makes the Django page raise TypeError; it also reads an escaped `%%(x)s` as an active placeholder.
+  evidence: `web/src/i18n/validate.ts:333-337,367-368`. The review tool's `checkEdit` now refuses conversion changes (per name, flags and `i`/`u` as `d`), but the direct-file path is unguarded (medium). Escaped `%%` is low and also affects `checkEdit`.
 
 ## Story 13.1
 
@@ -1053,3 +1053,42 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-16-4-explain-civil-law-limits-under-every-school-in-every-locale.md`
   summary: Native and fiqh review wanted for the new catalog term `notice.civil_law` in ar and fr (`review: pending`, AI-drafted in all three Locales). It is shown under every School and compare Basis and never under a Country Basis. UK-specific wording (UJ-4's Birmingham example) is an open content decision; the shipped text is generic advice about the applicable local civil law.
   evidence: `i18n/terms/{ar,en,fr}.json`, `i18n/copy-review.json` (`catalog:notice.civil_law`).
+- source_spec: `_bmad-output/implementation-artifacts/spec-deferred-16-1-flaky-undo-toast-obstruction-e2e.md`
+  summary: The obstruction e2e test (interview.spec.ts, Story 9.11) once failed in CI at its final poll (registered obstruction ≤ the bar's box) after the toast had gone, a variant not reproduced locally in 160+ runs.
+  evidence: maybe-false (if true: medium, unverified). Master CI run 50528201214 failed at that poll. Every local failure was the hovered-toast dismissal fixed by this spec. A recurrence's trace (the registered obstruction, the bar's box and the preview state) would settle it.
+
+## Story 17.2 (Jordan preset)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-17-2-deliver-the-jordan-preset-with-statute-backed-tests.md`
+  summary: Owner decision (2026-12-20): art. 290 uses the Egypt case reading, `grandfather_with_siblings = "by_siblings_present"`, not "better of" as the epic wording says. An open blocker confirms it against the Official Gazette text. The version date 2019-06-02 is the researched Official Gazette no. 5578 publication date (Refworld, an archived gazette copy), not an owner check, and an open blocker confirms the effective date. Every `checked_on` is 2026-11-16, the research digest's access date (unofficial source). `jo@2019-06-02` stays unregistered with 15 open blockers (article numbering, art. 281(c) apostate wording, art. 279(b), the art. 312 ordering, the art. 279(d) daughter's-line exclusion, class membership of arts. 301-310, mushtaraka, akdariyya and art. 325 gaps, required topics, derived fixtures, son's-line depth vocabulary, notice review). Recheck by 2027-06.
+  evidence: `presets/jo/2019-06-02.toml`, `presets/jo/2019-06-02.checklist.toml`, `presets/test_jordan.py`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-17-2-deliver-the-jordan-preset-with-statute-backed-tests.md`
+  summary: Native and fiqh review wanted for the new pending catalog terms `statute.jo_personal_status_15_2019` and `preset.jo.notice` in ar, en and fr (all three AI-drafted; no certified or court-approved claim). Supplying the copy does not activate the preset.
+  evidence: `i18n/terms/{ar,en,fr}.json`, `i18n/copy-review.json` (`catalog:statute`, `catalog:preset`).
+
+## Story 17.3 (UAE preset)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-17-3-deliver-the-uae-preset-with-statute-backed-tests.md`
+  summary: `ae@2025-04-15` (Federal Decree-Law 41/2024) stays unregistered with 13 open blockers (effective date, official gazette text, the Maliki default under art. 1, the art. 240 mushtaraka split, the grandfather article, the art. 179 offset wording, the arts. 234-238 distant-kin order, the non-Muslim and home-country-law refusal, the Shia refusal, required topics, derived fixtures, daughter's-line depth vocabulary, statute-name review). Every `checked_on` is 2026-11-16, the research access date (unofficial translation), not an owner check. Recheck by 2027-06.
+  evidence: `presets/ae/2025-04-15.toml`, `presets/ae/2025-04-15.checklist.toml`, `presets/test_uae.py`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-17-3-deliver-the-uae-preset-with-statute-backed-tests.md`
+  summary: Follow-up story needed (owner decision 2026-12-20). Add a UAE religion/election question with a non-Muslim refusal, a home-country-law refusal and a Shia refusal, each with UAE-neutral copy. The only existing religion refusal text names Lebanon's 1959 law, and `sect = "sunni_only"` would serve it for `other_religion`. Until then `[settings]` stays empty and both refusals are open go-live blockers.
+  evidence: `presets/ae/2025-04-15.checklist.toml` (`non-muslim-and-home-law-refusal`, `shia-refusal`).
+- source_spec: `_bmad-output/implementation-artifacts/spec-17-3-deliver-the-uae-preset-with-statute-backed-tests.md`
+  summary: Art. 240 mushtaraka: if the owner confirms males double, the engine needs a 2:1 mushtaraka value. The file uses equal shares (the tradition) until then.
+  evidence: `presets/ae/2025-04-15.checklist.toml` (`art-240-mushtaraka-split`).
+- source_spec: `_bmad-output/implementation-artifacts/spec-17-3-deliver-the-uae-preset-with-statute-backed-tests.md`
+  summary: Native and fiqh review wanted for the new pending catalog term `statute.ae_personal_status_41_2024` in ar, en and fr (AI-drafted). `preset.ae.notice` already existed (16.3) and is unchanged. Supplying the copy does not activate the preset.
+  evidence: `i18n/terms/{ar,en,fr}.json`, `i18n/copy-review.json` (`catalog:statute`).
+
+## Story 17.4 (Algeria preset)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-17-4-deliver-the-algeria-preset-with-a-configurable-daughters-line.md`
+  summary: `dz@2005-02-27` (Family Code, Law 84-11 as amended in 2005) stays unregistered with 14 open blockers (effective date, Official Journal text, the Maliki default under art. 222, decision 932349, son-line depth commentary, art. 171 excluded-if-heir and offsets, the art. 172 parent's-share condition, competing bequests, art. 167 radd and distant kin, grandfather/mushtaraka/akdariyya gaps, required topics, derived fixtures, daughter-line depth vocabulary, statute-name and notice review). Every `checked_on` is 2026-11-16, the research access date (secondary sources), not an owner check. Recheck by 2027-06.
+  evidence: `presets/dz/2005-02-27.toml`, `presets/dz/2005-02-27.checklist.toml`, `presets/test_algeria.py`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-17-4-deliver-the-algeria-preset-with-a-configurable-daughters-line.md`
+  summary: Retrieve the holding of Supreme Court decision 932349 on whether a daughter's children inherit by tanzil. `bequest_daughter_line_depth = 1` rests on the retrieved arts. 169 and 172 only, and the notice says the question is unsettled. The art. 172 condition ("did not inherit from their father or mother at least the parent's share") is not modelled.
+  evidence: `presets/dz/2005-02-27.checklist.toml` (`decision-932349-daughters-line`, `art-172-inherited-from-parent-condition`).
+- source_spec: `_bmad-output/implementation-artifacts/spec-17-4-deliver-the-algeria-preset-with-a-configurable-daughters-line.md`
+  summary: Native and fiqh review wanted for the new pending catalog terms `statute.dz_family_code_84_11` and `preset.dz.notice` in ar, en and fr (all AI-drafted; no certified or court-approved claim). Supplying the copy does not activate the preset.
+  evidence: `i18n/terms/{ar,en,fr}.json`, `i18n/copy-review.json` (`catalog:statute`, `catalog:preset`).

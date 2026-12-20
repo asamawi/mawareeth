@@ -2291,8 +2291,12 @@ test.describe("Story 9.11: responsive, RTL and reduced-motion tree interactions"
     // The next preview stays pending, so the bar keeps its accepted shares while the toast shows.
     api.set({ getPreview: async (route) => { await new Promise((resolve) => setTimeout(resolve, 20_000)); try { await json(200, agree.response)(route); } catch {} }, postHeir: json(201, { case: added(kase) }) });
     await page.locator('[data-focus="add:son"]').click();
+    // The click leaves the pointer over the add button, where the floating toast can appear: a hovered toast
+    // pauses its timer (as designed), so the fast-forward below would never dismiss it. Park the pointer away.
+    await page.mouse.move(0, 0);
     const toast = page.locator("[data-undo-toast]");
     await expect(toast).toHaveAttribute("data-toast-placement", "float");
+    await expect.poll(() => toast.evaluate((el) => el.matches(":hover"))).toBe(false);
     const toastHeight = (await box(toast)).height;
     await expect.poll(variable).toBeCloseTo(barHeight + 8 + toastHeight, 0);
     // Too tall for a quarter of the viewport: the toast moves into the flow and the bar alone is registered.
@@ -2301,6 +2305,8 @@ test.describe("Story 9.11: responsive, RTL and reduced-motion tree interactions"
     await expect.poll(variable).toBeCloseTo(Math.min(barHeight, 95), 0);
     await page.setViewportSize({ width: 375, height: 800 });
     await expect(toast).toHaveAttribute("data-toast-placement", "float");
+    // Still unhovered after the resizes, so its timer runs and the fast-forward dismisses it.
+    await expect.poll(() => toast.evaluate((el) => el.matches(":hover"))).toBe(false);
     await page.clock.fastForward(10_500);
     await expect(toast).toHaveCount(0);
     // Only the bar can remain, never the toast. If the pending preview timed out, the bar now shows that

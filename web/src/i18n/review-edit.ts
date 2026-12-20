@@ -182,6 +182,31 @@ export const dumpReview = (review: CopyReview): string => dumpJson(review);
 // ---------------------------------------------------------------------------------------------
 // Edit checks and checklist state
 
+/** Name -> conversion characters used for each named python-format placeholder (i and u count as d). */
+function poConversions(text: string): Map<string, Set<string>> {
+  const found = new Map<string, Set<string>>();
+  for (const match of text.matchAll(/%\(([A-Za-z_][A-Za-z0-9_]*)\)[#0 +\-]*\d*(?:\.\d+)?([diouxXeEfFgGcrsa])/g)) {
+    const set = found.get(match[1]) ?? new Set<string>();
+    set.add(match[2] === "i" || match[2] === "u" ? "d" : match[2]);
+    found.set(match[1], set);
+  }
+  return found;
+}
+
+/** A refusal when a named placeholder's set of conversion types differs between `en` and `text`; else null. */
+function conversionMismatch(en: string, text: string): string | null {
+  const want = poConversions(en);
+  const have = poConversions(text);
+  for (const name of new Set([...want.keys(), ...have.keys()])) {
+    const types = want.get(name) ?? new Set<string>();
+    const used = have.get(name) ?? new Set<string>();
+    if (used.size === types.size && [...used].every((t) => types.has(t))) continue;
+    const forms = (set: Set<string>) => [...set].map((t) => `%(${name})${t}`).join(", ") || "none";
+    return `the placeholder %(${name}) uses a different conversion from the English text: ${forms(used)} instead of ${forms(types)}`;
+  }
+  return null;
+}
+
 /** Why `text` may not replace the English `en`: empty, or its named placeholders differ. Null when fine. */
 export function checkEdit(en: string, text: string, kind: "messages" | "public" | "po" | "catalog"): string | null {
   if (text.trim() === "") return "the text is empty";
@@ -190,7 +215,7 @@ export function checkEdit(en: string, text: string, kind: "messages" | "public" 
     const want = poPlaceholders(en);
     const missing = [...want].filter((name) => !have.has(name));
     const extra = [...have].filter((name) => !want.has(name));
-    if (missing.length === 0 && extra.length === 0) return null;
+    if (missing.length === 0 && extra.length === 0) return conversionMismatch(en, text);
     const parts: string[] = [];
     if (missing.length > 0) parts.push(`lacks ${missing.map((n) => `{${n}}`).join(", ")}`);
     if (extra.length > 0) parts.push(`adds ${extra.map((n) => `{${n}}`).join(", ")}`);

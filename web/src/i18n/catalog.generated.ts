@@ -90,7 +90,9 @@ export type TermKey =
   | "notice.supplied_facts"
   | "notice.supplied_facts_no_amount"
   | "preset.ae.notice"
+  | "preset.dz.notice"
   | "preset.eg.notice"
+  | "preset.jo.notice"
   | "preset.lb.notice"
   | "preset.ma.notice"
   | "preset.sa.notice"
@@ -232,9 +234,12 @@ export type TermKey =
   | "school.maliki.description"
   | "school.shafii"
   | "school.shafii.description"
+  | "statute.ae_personal_status_41_2024"
+  | "statute.dz_family_code_84_11"
   | "statute.eg_inheritance_77_1943"
   | "statute.eg_law_1_2000"
   | "statute.eg_wills_71_1946"
+  | "statute.jo_personal_status_15_2019"
   | "statute.lb_sharia_courts_1962"
   | "statute.ma_family_code_70_03"
   | "statute.sa_psl_m73"
@@ -288,7 +293,9 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "notice.supplied_facts": "أدخل المستخدم أفراد الأسرة ومبلغ التركة، ولم تتحقق منها مواريث.",
     "notice.supplied_facts_no_amount": "أدخل المستخدم أفراد الأسرة، ولم تتحقق منها مواريث. لم يُدخَل مبلغ للتركة، لذا تظهر الأنصبة دون مبالغ مالية.",
     "preset.ae.notice": "قد يخضع غير المسلمين لقانون مدني منفصل.",
+    "preset.dz.notice": "قانون الأسرة لسنة 1984 المعدل سنة 2005؛ وفيما لا نص فيه تطبق أحكام الشريعة الإسلامية. ولم تُحسم بعد مسألة تنزيل أولاد البنت.",
     "preset.eg.notice": "أُفيد بوجود طعن دستوري في المادة الخاصة بالوصية.",
+    "preset.jo.notice": "قانون الأحوال الشخصية رقم 15 لسنة 2019؛ وفيما لا نص فيه تطبق المحكمة الراجح من مذهب أبي حنيفة.",
     "preset.lb.notice": "تطبّق المحاكم السنية اللبنانية أحكام المذهب الحنفي؛ وتتبع الأسر الشيعية المحاكم الجعفرية؛ وتغيير الطائفة يغيّر القانون المنطبق.",
     "preset.ma.notice": "مدونة الأسرة لعام 2004؛ وهناك إصلاح قيد النظر.",
     "preset.sa.notice": "نظام الأحوال الشخصية لعام 2022 (المرسوم الملكي م/73)؛ وحيث يسكت النظام، تطبّق المحكمة أحكام الشريعة الإسلامية.",
@@ -430,9 +437,12 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "school.maliki.description": "مذهب سني ينتسب إلى الإمام مالك بن أنس",
     "school.shafii": "الشافعي",
     "school.shafii.description": "مذهب سني ينتسب إلى الإمام الشافعي",
+    "statute.ae_personal_status_41_2024": "المرسوم بقانون اتحادي رقم 41 لسنة 2024 في شأن الأحوال الشخصية",
+    "statute.dz_family_code_84_11": "قانون الأسرة الجزائري (القانون رقم 84-11 المعدل سنة 2005)",
     "statute.eg_inheritance_77_1943": "قانون المواريث المصري رقم 77 لسنة 1943",
     "statute.eg_law_1_2000": "القانون المصري رقم 1 لسنة 2000 (إجراءات التقاضي في مسائل الأحوال الشخصية)",
     "statute.eg_wills_71_1946": "قانون الوصية المصري رقم 71 لسنة 1946",
+    "statute.jo_personal_status_15_2019": "قانون الأحوال الشخصية الأردني رقم 15 لسنة 2019",
     "statute.lb_sharia_courts_1962": "قانون تنظيم القضاء الشرعي السني والجعفري (1962، المعدّل بالقانون 177/2011)",
     "statute.ma_family_code_70_03": "مدونة الأسرة المغربية (القانون رقم 70.03، 2004)",
     "statute.sa_psl_m73": "نظام الأحوال الشخصية السعودي (المرسوم الملكي م/73)",
@@ -485,7 +495,9 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "notice.supplied_facts": "The family and the estate amount were entered by the user and have not been verified by Mawareeth.",
     "notice.supplied_facts_no_amount": "The family was entered by the user and has not been verified by Mawareeth. No estate amount was entered, so shares are shown without money amounts.",
     "preset.ae.notice": "Non-Muslims may follow a separate civil law.",
+    "preset.dz.notice": "Family Code of 1984 as amended in 2005; where it is silent, Islamic Sharia applies. Whether a daughter's children inherit by substitution (tanzil) is not settled.",
     "preset.eg.notice": "A constitutional challenge to the bequest article has been reported.",
+    "preset.jo.notice": "Personal Status Law 15 of 2019; where it is silent, the court applies the preferred Hanafi opinion.",
     "preset.lb.notice": "Lebanese Sunni courts apply Hanafi rules; Shia families follow Ja'fari courts; changing sect changes the applicable law.",
     "preset.ma.notice": "Family Code of 2004; a reform is pending.",
     "preset.sa.notice": "Personal Status Law of 2022 (Royal Decree M/73); where it is silent, the court applies Islamic law.",
@@ -627,9 +639,12 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "school.maliki.description": "Sunni school named after Imam Malik ibn Anas",
     "school.shafii": "Shafi'i",
     "school.shafii.description": "Sunni school named after Imam al-Shafi'i",
+    "statute.ae_personal_status_41_2024": "UAE Federal Decree-Law 41/2024 on Personal Status",
+    "statute.dz_family_code_84_11": "Algerian Family Code (Law 84-11, as amended in 2005)",
     "statute.eg_inheritance_77_1943": "Egyptian Inheritance Law 77/1943",
     "statute.eg_law_1_2000": "Egyptian Law 1/2000 (personal status procedure)",
     "statute.eg_wills_71_1946": "Egyptian Wills Law 71/1946",
+    "statute.jo_personal_status_15_2019": "Jordanian Personal Status Law 15/2019",
     "statute.lb_sharia_courts_1962": "Lebanese Law on the Organisation of Sunni and Ja'fari Sharia Courts (1962, as amended by Law 177/2011)",
     "statute.ma_family_code_70_03": "Moroccan Family Code (Law 70-03, 2004)",
     "statute.sa_psl_m73": "Saudi Personal Status Law (Royal Decree M/73)",
@@ -682,7 +697,9 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "notice.supplied_facts": "La famille et le montant de la succession ont été saisis par l'utilisateur et n'ont pas été vérifiés par Mawareeth.",
     "notice.supplied_facts_no_amount": "La famille a été saisie par l'utilisateur et n'a pas été vérifiée par Mawareeth. Aucun montant de succession n'a été saisi : les parts sont indiquées sans montants.",
     "preset.ae.notice": "Les non-musulmans peuvent relever d'un droit civil distinct.",
+    "preset.dz.notice": "Code de la famille de 1984 modifié en 2005 ; en son silence, la charia islamique s'applique. La question de l'héritage par substitution (tanzil) des enfants d'une fille n'est pas tranchée.",
     "preset.eg.notice": "Une contestation constitutionnelle de l'article sur le legs a été signalée.",
+    "preset.jo.notice": "Loi sur le statut personnel n° 15 de 2019 ; en son silence, le tribunal applique l'opinion prépondérante de l'école hanafite.",
     "preset.lb.notice": "Les tribunaux sunnites libanais appliquent les règles hanafites ; les familles chiites relèvent des tribunaux ja'farites ; changer de confession change la loi applicable.",
     "preset.ma.notice": "Code de la famille de 2004 ; une réforme est en attente.",
     "preset.sa.notice": "Loi sur le statut personnel de 2022 (décret royal M/73) ; lorsqu'elle est silencieuse, le tribunal applique le droit islamique.",
@@ -824,9 +841,12 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "school.maliki.description": "École sunnite nommée d'après l'imam Malik ibn Anas",
     "school.shafii": "Chaféite",
     "school.shafii.description": "École sunnite nommée d'après l'imam al-Shafi'i",
+    "statute.ae_personal_status_41_2024": "Décret-loi fédéral n° 41/2024 sur le statut personnel (Émirats arabes unis)",
+    "statute.dz_family_code_84_11": "Code de la famille algérien (loi n° 84-11, modifiée en 2005)",
     "statute.eg_inheritance_77_1943": "Loi égyptienne sur les successions n° 77/1943",
     "statute.eg_law_1_2000": "Loi égyptienne n° 1/2000 (procédure en matière de statut personnel)",
     "statute.eg_wills_71_1946": "Loi égyptienne sur les testaments n° 71/1946",
+    "statute.jo_personal_status_15_2019": "Loi jordanienne sur le statut personnel n° 15/2019",
     "statute.lb_sharia_courts_1962": "Loi libanaise portant organisation de la justice charaïque sunnite et jaafarite (1962, modifiée par la loi 177/2011)",
     "statute.ma_family_code_70_03": "Loi marocaine n° 70-03 portant Code de la famille (2004)",
     "statute.sa_psl_m73": "Loi saoudienne sur le statut personnel (décret royal M/73)",
@@ -881,7 +901,9 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "notice.supplied_facts": {},
   "notice.supplied_facts_no_amount": {},
   "preset.ae.notice": {},
+  "preset.dz.notice": {},
   "preset.eg.notice": {},
+  "preset.jo.notice": {},
   "preset.lb.notice": {},
   "preset.ma.notice": {},
   "preset.sa.notice": {},
@@ -1023,9 +1045,12 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "school.maliki.description": {},
   "school.shafii": {},
   "school.shafii.description": {},
+  "statute.ae_personal_status_41_2024": {},
+  "statute.dz_family_code_84_11": {},
   "statute.eg_inheritance_77_1943": {},
   "statute.eg_law_1_2000": {},
   "statute.eg_wills_71_1946": {},
+  "statute.jo_personal_status_15_2019": {},
   "statute.lb_sharia_courts_1962": {},
   "statute.ma_family_code_70_03": {},
   "statute.sa_psl_m73": {},

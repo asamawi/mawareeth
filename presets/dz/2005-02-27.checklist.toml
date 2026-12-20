@@ -1,0 +1,75 @@
+# Go-live checklist for dz 2005-02-27. Not registered: the version stays off in production.
+# No owner check has happened. AI research never counts as one, so there are no [[checks]] here.
+registered = false
+recheck_by = "2027-06"
+recheck_trigger = "any amendment to the Algerian Family Code (Law 84-11), publication of the holding of Supreme Court decision 932349, or an Official Journal correction of its article numbering"
+
+[[blockers]]
+id = "effective-date-2005-02-27"
+status = "open"
+note = "The version date 2005-02-27 is the date of Ordinance 05-02, taken from general knowledge, not the research digest (which names only 2005). Confirm the effective date."
+
+[[blockers]]
+id = "official-journal-text"
+status = "open"
+note = "The official portal joradp.dz returned 404, and arts. 167 and 169-172 come from secondary sources. Check the article numbers and wording against the Official Journal text."
+
+[[blockers]]
+id = "maliki-default-art-222"
+status = "open"
+note = "Art. 222 names only \"Islamic Sharia\" for gaps, with no school. Maliki as the default School is an assumption. Confirm with the owner."
+
+[[blockers]]
+id = "decision-932349-daughters-line"
+status = "open"
+note = "The holding of Supreme Court decision 932349 on the daughters' line is not retrieved. The value sons_and_daughters at depth 1 rests on the retrieved arts. 169 and 172 only. Retrieve the holding and confirm."
+
+[[blockers]]
+id = "son-line-depth-commentary"
+status = "open"
+note = "bequest_son_line_depth \"unlimited\" rests on a commentary paraphrase, not on retrieved article text. Confirm."
+
+[[blockers]]
+id = "art-171-excluded-if-heir-and-offsets"
+status = "open"
+note = "Art. 171 excluded-if-heir and the offsets are known from a paraphrase only, and the addendum lists excluded-if-heir as stated only for other countries. Confirm."
+
+[[blockers]]
+id = "art-172-inherited-from-parent-condition"
+status = "open"
+note = "Art. 172 applies when the grandchildren did not inherit from their father or mother at least the parent's share. That condition is not modelled. Confirm."
+
+[[blockers]]
+id = "competing-bequests-order"
+status = "open"
+note = "The order between the obligatory and voluntary bequests (obligatory first) is not in the retrieved text. Confirm."
+
+[[blockers]]
+id = "art-167-radd-and-distant-kin"
+status = "open"
+note = "Art. 167 (radd reaching a spouse only when no other heir remains, and the distant kin) is a paraphrase. The distant-kin class order and 2:1 (arts. 173-190) were not retrieved. Confirm."
+
+[[blockers]]
+id = "grandfather-mushtaraka-akdariyya"
+status = "open"
+note = "The grandfather with siblings, mushtaraka and akdariyya are Maliki gaps, with no article retrieved. Confirm."
+
+[[blockers]]
+id = "required-topics"
+status = "open"
+note = "Killer and religion, simultaneous deaths beyond tanzil, and unborn are refused for now. No heir goes to the treasury, and that case is refused (no_heirs_unsupported). Apostate and missing person are not modelled: no question exists yet."
+
+[[blockers]]
+id = "derived-fixtures"
+status = "open"
+note = "Every expected answer in the Algeria tests is derived from the research digest, not a published example. Check them at go-live."
+
+[[blockers]]
+id = "daughter-line-depth-vocabulary"
+status = "open"
+note = "The relationship vocabulary ends at the daughter's children (son_of_daughter and daughter_of_daughter), so depth 1 and unlimited give the same results today."
+
+[[blockers]]
+id = "notice-and-statute-name-owner-review"
+status = "open"
+note = "The statute name and the notice are AI-drafted in ar, en and fr (pending). Native and owner review wanted."
