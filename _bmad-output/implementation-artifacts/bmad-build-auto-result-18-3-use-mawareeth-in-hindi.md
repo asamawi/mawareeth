@@ -1,5 +1,5 @@
 ---
-status: blocked
+status: superseded
 ---
 
 # BMad Build Auto Result
@@ -90,3 +90,11 @@ Notes on the choices:
   - Interview add buttons and rows show no Arabic term.
   - The PDF proof summary shows no Arabic term.
   - The PDF watermark is the English word DRAFT.
+
+## Owner decision (2026-12-20)
+
+- Q1: the Hindi terms in the table above are confirmed as proposed (the **Proposed Hindi** column).
+- Q3: publish `hi` with the Beta label (`review: "pending"`).
+- Q2 was not answered separately. The run uses the recommended stack (Noto Sans Devanagari first, system fallbacks, no web font), which is the epics' default assumption.
+
+The block is lifted. Story 18.3 continues in `spec-18-3-use-mawareeth-in-hindi.md`.
