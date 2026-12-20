@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-16-2026 21:00
-last_updated: "12-19-2026 19:31"
+last_updated: "12-20-2026 16:59"
 project: mawareeth
 project_key: NOKEY
 tracking_system: file-system
@@ -143,7 +143,7 @@ development_status:
   17-2-deliver-the-jordan-preset-with-statute-backed-tests: done
   17-3-deliver-the-uae-preset-with-statute-backed-tests: done
   17-4-deliver-the-algeria-preset-with-a-configurable-daughters-lin: done
-  epic-17-retrospective: optional
+  epic-17-retrospective: done
 
   epic-18: backlog
   18-1-publish-a-locale-through-the-registry-with-beta-label-switch: backlog
@@ -805,7 +805,7 @@ action_items:
       merge; release note lists UTC dates, new PDF stamp and currency-formatted estate
       heading (P-2)"
     owner: "Ahmad"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-16-retro-2026-12-19.md"
   - id: "epic-16-retro-item-86-run-the-outstanding-follow-up-reviews-fo"
     epic: 16
@@ -829,3 +829,48 @@ action_items:
     owner: "dev workflow"
     status: open
     ref: "_bmad-output/implementation-artifacts/epic-16-retro-2026-12-19.md"
+  - id: "epic-17-retro-item-89-create-a-story-with-a-sprint-status-key"
+    epic: 17
+    action: "Create a story (with a sprint-status key) for the UAE religion/election
+      question: non-Muslim, home-country-law and Shia refusals with UAE-neutral ar/en/fr
+      copy, before the UAE preset can be registered (S-2)"
+    owner: "Ahmad (schedule), then dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-17-retro-2026-12-20.md"
+  - id: "epic-17-retro-item-90-spec-reconciliation-amend-epics-md-17-1"
+    epic: 17
+    action: "Spec reconciliation: amend epics.md 17.1 AC1/17.2 AC1 and epic-17-context.md
+      to record Jordan art. 290 as by_siblings_present (owner decision 2026-12-20),
+      and reword verified effective date in 17.2-17.4 as a provisional date with an
+      open blocker (S-1, S-4)"
+    owner: "Ahmad"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-17-retro-2026-12-20.md"
+  - id: "epic-17-retro-item-91-run-follow-up-reviews-for-17-2-17-3-and"
+    epic: 17
+    action: "Run follow-up reviews for 17.2, 17.3 and 17.4 over their named post-review
+      patches, then clear followup_review_recommended (P-1)"
+    owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-17-retro-2026-12-20.md"
+  - id: "epic-17-retro-item-92-process-bmad-build-auto-must-not-mark-a"
+    epic: 17
+    action: "Process: bmad-build-auto must not mark a story done while followup_review_recommended
+      is true; run the follow-up in the loop or end the story as review (P-1)"
+    owner: "dev workflow"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-17-retro-2026-12-20.md"
+  - id: "epic-17-retro-item-93-open-a-development-to-master-pr-for-the"
+    epic: 17
+    action: "Open a development-to-master PR for the Epic 17 range with green CI before
+      merge"
+    owner: "Ahmad"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-17-retro-2026-12-20.md"
+  - id: "epic-17-retro-item-94-process-make-the-django-verification-com"
+    epic: 17
+    action: "Process: make the Django verification command fail when the database
+      backend is not PostgreSQL (P-3)"
+    owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-17-retro-2026-12-20.md"
