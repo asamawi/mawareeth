@@ -272,7 +272,7 @@ Status: done
 - `_bmad-output/implementation-artifacts/deferred-work.md`, `epic-12-copy-review-checklist.md`: the 17.4 handoff (blockers, decision 932349, art. 172, pending copy) and the pending copy counts.
 
 **Review:** 30 findings (medium 4, low 19, false 6, maybe-false 1), from one combined deep codex pass. No contract shape changed.
-- **Patched:** 9 entries (4 medium, 5 low), applied by codex (tier standard, 1 file):
+- **Patched:** 8 entries (4 medium, 4 low; 13 finding rows), applied by codex (tier standard, 1 file):
   - the exclusion step's art. 171 citation in ar/en/fr;
   - the Maliki obligatory-bequest prompt offering `dz`, plus the counterexample where the grandchild already inherits;
   - the DZD round-trip through save, reopen, share and the report heading;
