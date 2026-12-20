@@ -367,7 +367,7 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `catalog:citation` | Statute and default-School sources under each heir in the Full results proof and the draft PDF | 3 strings; first: {statute}, art. {article} refers matters it does not address to the default Scho… | 3 strings; first: {statute}، المادة {article} تحيل ما لم تتناوله إلى المذهب الافتراضي، ولا تحدد هي… | 3 strings; first: {statute}, art. {article} renvoie les questions qu'elle ne traite pas à l'école … | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
-| `catalog:statute` | Statute names cited as sources in the Full results proof and the draft PDF | 8 strings; first: UAE Federal Decree-Law 41/2024 on Personal Status | 8 strings; first: المرسوم بقانون اتحادي رقم 41 لسنة 2024 في شأن الأحوال الشخصية | 8 strings; first: Décret-loi fédéral n° 41/2024 sur le statut personnel (Émirats arabes unis) | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `catalog:statute` | Statute names cited as sources in the Full results proof and the draft PDF | 9 strings; first: UAE Federal Decree-Law 41/2024 on Personal Status | 9 strings; first: المرسوم بقانون اتحادي رقم 41 لسنة 2024 في شأن الأحوال الشخصية | 9 strings; first: Décret-loi fédéral n° 41/2024 sur le statut personnel (Émirats arabes unis) | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 | `catalog:basis.beta` | Beta badge in the draft PDF header of a Country result | Beta | تجريبي | Bêta | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: Story 14.6 — Native review of the pinned-version PDF lines and the recalculation copy
@@ -399,7 +399,7 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `catalog:preset` | Country notice on the Share preview, the summary sheet, Full results and the draft PDF | 6 strings; first: Non-Muslims may follow a separate civil law. | 6 strings; first: قد يخضع غير المسلمين لقانون مدني منفصل. | 6 strings; first: Les non-musulmans peuvent relever d'un droit civil distinct. | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `catalog:preset` | Country notice on the Share preview, the summary sheet, Full results and the draft PDF | 7 strings; first: Non-Muslims may follow a separate civil law. | 7 strings; first: قد يخضع غير المسلمين لقانون مدني منفصل. | 7 strings; first: Les non-musulmans peuvent relever d'un droit civil distinct. | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: Story 16.4 — Native and fiqh review of the civil-law notice text
 

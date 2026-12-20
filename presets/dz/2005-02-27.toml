@@ -1,0 +1,62 @@
+# Algeria, Family Code (Law 84-11 of 9 June 1984, as amended by Ordinance 05-02 of 27 February 2005), arts. 167 and 169-172.
+# Art. 222 refers what the Code does not settle to "Islamic Sharia" only, with no school. Maliki is therefore the default
+# School: an [ASSUMPTION] that an open blocker confirms. The gap-cited values below equal Maliki's.
+# Version date: 2005-02-27, the date of Ordinance 05-02. It comes from the agent's general knowledge, not from the research
+# digest (which names only "2005"). An open blocker confirms the effective date.
+# Source: Algeria research of 2026-11-16 (statute-algeria-morocco-r2-1.md): mohamah.net partial quotes of arts. 169, 170
+# and 172, plus secondary paraphrases of arts. 167 and 171. Confidence is low to medium.
+# Daughters' line: art. 169 says "أحفاد" (grandchildren) with no line named, and art. 172 speaks of what they inherited
+# "من أبيهم أو أمهم" (from their father or their mother). So the retrieved text includes a daughter's children, one
+# generation down: bequest_daughter_line_depth = 1. The holding of Supreme Court decision 932349 is not retrieved and is a
+# go-live blocker.
+# Every `checked_on` below is 2026-11-16, the access date of that research.
+# It records the research check, not an owner check.
+schema_version = 1
+id = "dz"
+version = "2005-02-27"
+default_school = "maliki"
+default_currency = "DZD"
+
+[settings]
+
+[rules]
+grandfather_with_siblings = "shares"
+akdariyya = true
+mushtaraka = true
+father_blocks_his_mother = true
+malikiyya_disputed = true
+spouse_radd = "last"
+radd_position = "radd"
+distant_kin = "ranked_classes"
+bequest_method = "two_pass"
+bequest_lines = "sons_and_daughters"
+bequest_son_line_depth = "unlimited"
+bequest_daughter_line_depth = 1
+bequest_ancestor_blocking = "own_descendants"
+bequest_excluded_if_heir = true
+bequest_cap = "one_third"
+bequest_split = "male_double"
+bequest_offsets = "credit_and_top_up"
+bequest_competing = "obligatory_first"
+
+[citations]
+# grandfather_with_siblings, akdariyya, mushtaraka: no article retrieved (Maliki gaps)
+grandfather_with_siblings = { gap_school = "maliki" }
+akdariyya = { gap_school = "maliki" }
+mushtaraka = { gap_school = "maliki" }
+father_blocks_his_mother = { gap_school = "maliki" }
+malikiyya_disputed = { gap_school = "maliki" }
+spouse_radd = { statute_id = "dz_family_code_84_11", article = "167", checked_on = "2026-11-16" }
+radd_position = { statute_id = "dz_family_code_84_11", article = "167", checked_on = "2026-11-16" }
+distant_kin = { statute_id = "dz_family_code_84_11", article = "167", checked_on = "2026-11-16" }
+bequest_method = { statute_id = "dz_family_code_84_11", article = "170", checked_on = "2026-11-16" }
+bequest_lines = { statute_id = "dz_family_code_84_11", article = "169", checked_on = "2026-11-16" }
+bequest_son_line_depth = { statute_id = "dz_family_code_84_11", article = "169", checked_on = "2026-11-16" }
+bequest_daughter_line_depth = { statute_id = "dz_family_code_84_11", article = "169", checked_on = "2026-11-16" }
+bequest_ancestor_blocking = { statute_id = "dz_family_code_84_11", article = "169", checked_on = "2026-11-16" }
+bequest_excluded_if_heir = { statute_id = "dz_family_code_84_11", article = "171", checked_on = "2026-11-16" }
+bequest_cap = { statute_id = "dz_family_code_84_11", article = "170", checked_on = "2026-11-16" }
+bequest_split = { statute_id = "dz_family_code_84_11", article = "172", checked_on = "2026-11-16" }
+bequest_offsets = { statute_id = "dz_family_code_84_11", article = "171", checked_on = "2026-11-16" }
+bequest_competing = { statute_id = "dz_family_code_84_11", article = "170", checked_on = "2026-11-16" }
+gap_provision = { statute_id = "dz_family_code_84_11", article = "222", checked_on = "2026-11-16" }

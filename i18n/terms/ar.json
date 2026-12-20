@@ -103,6 +103,11 @@
       "review": "pending",
       "text": "المرسوم بقانون اتحادي رقم 41 لسنة 2024 في شأن الأحوال الشخصية"
     },
+    "statute.dz_family_code_84_11": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "قانون الأسرة الجزائري (القانون رقم 84-11 المعدل سنة 2005)"
+    },
     "statute.ma_family_code_70_03": {
       "placeholders": {},
       "review": "pending",
@@ -1037,6 +1042,11 @@
       "placeholders": {},
       "review": "pending",
       "text": "قد يخضع غير المسلمين لقانون مدني منفصل."
+    },
+    "preset.dz.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "قانون الأسرة لسنة 1984 المعدل سنة 2005؛ وفيما لا نص فيه تطبق أحكام الشريعة الإسلامية. ولم تُحسم بعد مسألة تنزيل أولاد البنت."
     }
   }
 }

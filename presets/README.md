@@ -52,13 +52,13 @@ Derived from the addendum section A digests, never published examples. Mirrored 
 |---|---|---|---|
 | Jordan | `bequest_lines`, `bequest_son_line_depth` | `sons`, `unlimited` | supported |
 | UAE | `bequest_lines`, `bequest_daughter_line_depth` | `sons_and_daughters`, `unlimited` | supported |
-| Algeria | `bequest_lines`, `bequest_daughter_line_depth` | `sons_and_daughters`, `1` (integer depth from retrieved text in 17.4) | supported |
+| Algeria | `bequest_lines`, `bequest_daughter_line_depth` | `sons_and_daughters`, `1` (integer depth from retrieved arts. 169 and 172; decision 932349 open) | supported |
 | All | `person_status` (family document) | `died_before_or_with` (death before or with the grandparent) | supported |
 | All | `bequest_cap`, `bequest_split`, `bequest_offsets`, `bequest_excluded_if_heir`, `bequest_competing`, `bequest_method` | `one_third`, `male_double`, `credit_and_top_up`, `true`, `obligatory_first`, `two_pass` (the parent's-share reading, proven by fixture) | supported |
 | Jordan, UAE | `distant_kin` | `ranked_classes` (Jordan four-class 2:1; UAE arts. 234-238, [TO CONFIRM]) | supported |
 | UAE | distant kin beside a sole spouse (art. 236) | existing behaviour | supported |
 | UAE | `spouse_radd` (art. 233) | `excluded` | supported |
-| Algeria | `spouse_radd` (art. 167) | `last` | supported |
+| Algeria | `spouse_radd` (art. 167) | `last` (a spouse takes radd only when no other heir remains; paraphrase, [TO CONFIRM]) | supported |
 | Jordan | `grandfather_with_siblings` (art. 290) | `by_siblings_present` (Egypt case reading, owner decision 2026-12-20; akdariyya is a Hanafi gap) | supported |
 | Jordan | `mushtaraka` (art. 296(d)) | `true` | supported |
 | Jordan | `spouse_radd` (art. 312) | `before_distant_kin` | new, [TO CONFIRM] |
@@ -95,6 +95,10 @@ closed. Re-check art. 76 by 2027-01.
 ## UAE
 
 `presets/ae/2025-04-15.toml` is the UAE version (Federal Decree-Law 41/2024). Art. 1 names only "Islamic Sharia" for gaps, so Maliki is the default School: an assumption an open blocker confirms. It uses only existing rule values: a sons'-and-daughters'-line Obligatory bequest at any depth (art. 179), `spouse_radd = "excluded"` and `radd_position = "radd"` (art. 233), `distant_kin = "ranked_classes"` (arts. 234-238, art. 236 beside a sole spouse), akdariyya (art. 239) and mushtaraka with equal shares (art. 240, [TO CONFIRM]). The relationship vocabulary limits the daughter's line to `son_of_daughter` and `daughter_of_daughter`, an open checklist blocker. Refusing a non-Muslim deceased, a home-country-law election and a Shia deceased is an owner decision (2026-12-20) deferred to a follow-up story, so `[settings]` is empty and both are open blockers. Its checklist, `presets/ae/2025-04-15.checklist.toml`, has `registered = false`. Every `checked_on` is the research date (an unofficial translation), not an owner check. The version stays off in production until the owner's checks pass and every blocker is closed. Recheck by 2027-06.
+
+## Algeria
+
+`presets/dz/2005-02-27.toml` is the Algeria version (Family Code, Law 84-11 as amended by Ordinance 05-02 of 2005). Art. 222 names only "Islamic Sharia" for gaps, so Maliki is the default School: an assumption an open blocker confirms. It uses only existing rule values: a sons'-and-daughters'-line Obligatory bequest (arts. 169-172) with the son's line unlimited and the daughter's line at the integer depth 1, `spouse_radd = "last"` and `radd_position = "radd"` (art. 167), and `distant_kin = "ranked_classes"`. Grandfather, akdariyya and mushtaraka are Maliki gaps citing art. 222. The daughters' line is set only from retrieved text (arts. 169 and 172); the holding of Supreme Court decision 932349 is not retrieved and is an open go-live blocker. The version date 2005-02-27 is the date of Ordinance 05-02, from the agent's general knowledge and not the research digest, and a blocker confirms it. Its checklist, `presets/dz/2005-02-27.checklist.toml`, has `registered = false`. Every `checked_on` is the research date (secondary sources), not an owner check. The version stays off in production until the owner's checks pass and every blocker is closed. Recheck by 2027-06.
 
 ## Morocco
 

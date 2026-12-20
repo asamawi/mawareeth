@@ -1080,3 +1080,15 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-17-3-deliver-the-uae-preset-with-statute-backed-tests.md`
   summary: Native and fiqh review wanted for the new pending catalog term `statute.ae_personal_status_41_2024` in ar, en and fr (AI-drafted). `preset.ae.notice` already existed (16.3) and is unchanged. Supplying the copy does not activate the preset.
   evidence: `i18n/terms/{ar,en,fr}.json`, `i18n/copy-review.json` (`catalog:statute`).
+
+## Story 17.4 (Algeria preset)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-17-4-deliver-the-algeria-preset-with-a-configurable-daughters-line.md`
+  summary: `dz@2005-02-27` (Family Code, Law 84-11 as amended in 2005) stays unregistered with 14 open blockers (effective date, Official Journal text, the Maliki default under art. 222, decision 932349, son-line depth commentary, art. 171 excluded-if-heir and offsets, the art. 172 parent's-share condition, competing bequests, art. 167 radd and distant kin, grandfather/mushtaraka/akdariyya gaps, required topics, derived fixtures, daughter-line depth vocabulary, statute-name and notice review). Every `checked_on` is 2026-11-16, the research access date (secondary sources), not an owner check. Recheck by 2027-06.
+  evidence: `presets/dz/2005-02-27.toml`, `presets/dz/2005-02-27.checklist.toml`, `presets/test_algeria.py`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-17-4-deliver-the-algeria-preset-with-a-configurable-daughters-line.md`
+  summary: Retrieve the holding of Supreme Court decision 932349 on whether a daughter's children inherit by tanzil. `bequest_daughter_line_depth = 1` rests on the retrieved arts. 169 and 172 only, and the notice says the question is unsettled. The art. 172 condition ("did not inherit from their father or mother at least the parent's share") is not modelled.
+  evidence: `presets/dz/2005-02-27.checklist.toml` (`decision-932349-daughters-line`, `art-172-inherited-from-parent-condition`).
+- source_spec: `_bmad-output/implementation-artifacts/spec-17-4-deliver-the-algeria-preset-with-a-configurable-daughters-line.md`
+  summary: Native and fiqh review wanted for the new pending catalog terms `statute.dz_family_code_84_11` and `preset.dz.notice` in ar, en and fr (all AI-drafted; no certified or court-approved claim). Supplying the copy does not activate the preset.
+  evidence: `i18n/terms/{ar,en,fr}.json`, `i18n/copy-review.json` (`catalog:statute`, `catalog:preset`).
