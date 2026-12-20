@@ -1005,3 +1005,48 @@ class CivilLawReportTests(SimpleTestCase):
         self.assertIn('lang="ur"', html)
         self.assertIn('dir="rtl"', html)
         self.assertIn(f'data-notice="civil_law"><p>{escape(text)}</p>', html)
+
+
+class LocaleBetaReportTests(SimpleTestCase):
+    """Story 18.1: an unreviewed Locale's draft PDF opens with the Beta pill and note, before the result table."""
+
+    def test_a_pending_locale_has_the_note_before_the_table_and_a_reviewed_one_does_not(self):
+        from django.utils.html import escape
+        fixture = next(f for f in AVAILABLE if f['title'] == 'Hanbali wife and son with an estate')
+        with translation.override('en'):
+            reviewed = served(fixture, 'en')
+            self.assertNotIn('locale_beta', render_html(fixture['case'], reviewed))
+            self.assertIsNone(build_context(fixture['case'], reviewed)['locale_beta'])
+            body = copy.deepcopy(reviewed)
+            text = i18n.term('notice.locale_beta', 'en')
+            body['presented']['notices'].append({'code': 'locale_beta', 'text': text})
+            html = render_html(fixture['case'], body)
+        self.assertEqual(html.count('data-notice="locale_beta"'), 1)
+        self.assertIn(f'<strong class="beta">{i18n.term("basis.beta", "en")}</strong> {escape(text)}', html)
+        self.assertLess(html.index('data-notice="locale_beta"'), html.index('<table'))
+
+    def test_real_pdf_text_has_the_locale_beta_label_and_note_before_the_first_share_row(self):
+        from django.utils.translation import gettext
+        try:
+            import weasyprint  # noqa: F401
+        except (OSError, ImportError) as error:
+            self.skipTest(type(error).__name__ + ': WeasyPrint native libraries unavailable')
+        if not shutil.which('pdftotext'):
+            self.skipTest('pdftotext unavailable for PDF text extraction')
+        fixture = next(f for f in AVAILABLE if f['title'] == 'Hanbali wife and son with an estate')
+        for language in ('en', 'fr'):
+            with self.subTest(language=language), translation.override(language):
+                body = copy.deepcopy(served(fixture, language))
+                note = i18n.term('notice.locale_beta', language)
+                body['presented']['notices'].append({'code': 'locale_beta', 'text': note})
+                pdf = render_pdf(fixture['case'], body)
+                with tempfile.TemporaryDirectory() as directory:
+                    path = Path(directory) / 'beta.pdf'
+                    path.write_bytes(pdf)
+                    text = subprocess.run(['pdftotext', str(path), '-'], capture_output=True, check=True).stdout.decode()
+                flat = ' '.join(text.split())
+                label = i18n.term('basis.beta', language)
+                self.assertIn(' '.join(note.split()), flat)
+                self.assertIn(label, flat)
+                self.assertLess(flat.index(' '.join(note.split())), flat.index(' '.join(gettext('Heirs and shares').split())))
+                self.assertLess(flat.index(label), flat.index(' '.join(gettext('Heirs and shares').split())))

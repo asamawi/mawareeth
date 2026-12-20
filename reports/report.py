@@ -146,6 +146,8 @@ def build_context(case, body):
     disclaimer = next((n['text'] for n in presented['notices'] if n['code'] == 'disclaimer'), None) \
         or i18n.term('notice.disclaimer', locale)
     civil_law = next((n['text'] for n in presented['notices'] if n['code'] == 'civil_law'), None)
+    locale_beta = next((n['text'] for n in presented['notices'] if n['code'] == 'locale_beta'), None)
+    locale_beta = {'label': i18n.term('basis.beta', locale), 'text': locale_beta} if locale_beta else None
     supplied_facts = i18n.term('notice.supplied_facts' if estate is not None else 'notice.supplied_facts_no_amount', locale)
     font_family = mark_safe(', '.join([f'"{family}"' for family in config['pdf_font_stack']] + ['sans-serif']))
     return {'locale': locale, 'direction': config['direction'], 'font_family': font_family,
@@ -153,7 +155,7 @@ def build_context(case, body):
             'school': school, 'agreement': agreement, 'country': country,
             'deceased': _('Male') if case['deceased']['gender'] == 'male' else _('Female'),
             'estate': estate_text, 'with_amount': estate is not None,
-            'disclaimer': disclaimer, 'civil_law': civil_law, 'supplied_facts': supplied_facts,
+            'disclaimer': disclaimer, 'civil_law': civil_law, 'locale_beta': locale_beta, 'supplied_facts': supplied_facts,
             'shares': shares, 'evidence': evidence, 'tables': tables, 'bequest': bequest,
             'rounding': presented['rounding'], 'unallocated': presented['unallocated']}
 

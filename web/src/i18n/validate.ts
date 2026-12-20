@@ -68,7 +68,7 @@ export function placeholdersOf(text: string): Set<string> {
 
 /** The term keys every catalog must have, derived from the shared code vocabularies. */
 export function requiredKeys(codes: Codes): string[] {
-  const keys: string[] = ["notice.disclaimer", "notice.country_beta", "notice.civil_law", "basis.country_line", "notice.supplied_facts", "notice.supplied_facts_no_amount", "notice.obligatory_bequest_prompt", "comparison.same_in_all_schools", "proof.group.shared", "basis.beta", "basis.country_stamp", "basis.country_newer", "citation.statute", "citation.gap_school", "citation.gap_provision", "statute.sa_psl_m73", "statute.lb_sharia_courts_1962", "statute.eg_inheritance_77_1943", "statute.eg_wills_71_1946", "statute.eg_law_1_2000", "statute.jo_personal_status_15_2019", "statute.ae_personal_status_41_2024", "statute.dz_family_code_84_11", "statute.ma_family_code_70_03",
+  const keys: string[] = ["notice.disclaimer", "notice.country_beta", "notice.civil_law", "notice.locale_beta", "basis.country_line", "notice.supplied_facts", "notice.supplied_facts_no_amount", "notice.obligatory_bequest_prompt", "comparison.same_in_all_schools", "proof.group.shared", "basis.beta", "basis.country_stamp", "basis.country_newer", "citation.statute", "citation.gap_school", "citation.gap_provision", "statute.sa_psl_m73", "statute.lb_sharia_courts_1962", "statute.eg_inheritance_77_1943", "statute.eg_wills_71_1946", "statute.eg_law_1_2000", "statute.jo_personal_status_15_2019", "statute.ae_personal_status_41_2024", "statute.dz_family_code_84_11", "statute.ma_family_code_70_03",
     "bequest.label", "bequest.method.two_pass", "bequest.method.two_phase", "bequest.step.eligibility", "bequest.step.excluded_heirs", "bequest.step.hypothetical_share", "bequest.step.hypothetical_share_factor", "bequest.step.cap_within", "bequest.step.cap_reduced", "bequest.step.offset_root", "bequest.step.offset_person", "bequest.step.offset_none", "bequest.step.offsets_rounded", "bequest.step.split_male_double", "bequest.step.split_equal", "bequest.remainder", "bequest.step.eligibility_none",
     "bequest.beneficiary_note", "bequest.beneficiaries", "bequest.steps_heading", "bequest.steps_toggle", "bequest.source",
     ...["sa", "eg", "jo", "ma", "lb", "ae", "dz"].map((id) => `preset.${id}.notice`)];
@@ -93,6 +93,15 @@ export function requiredKeys(codes: Codes): string[] {
 // ---------------------------------------------------------------------------------------------
 // Registry
 
+function isLocaleId(value: string): boolean {
+  try {
+    new Intl.Locale(value.replace(/_/g, "-"));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function validateRegistry(registry: unknown, catalogCodes: string[]): string[] {
   const errors: string[] = [];
   const add = (locale: string, message: string) => errors.push(`${REGISTRY_FILE}: ${locale}: ${message}`);
@@ -114,6 +123,7 @@ export function validateRegistry(registry: unknown, catalogCodes: string[]): str
     for (const field of ["babel_locale", "numbering_system", "own_name"]) {
       const value = entry[field];
       if (typeof value !== "string" || value.trim() === "") add(code, `field ${field} must be a non-empty string`);
+      else if (field === "babel_locale" && !isLocaleId(value)) add(code, "field babel_locale must be a locale identifier");
     }
     if (typeof entry.default_currency !== "string" || !/^[A-Z]{3}$/.test(entry.default_currency)) {
       add(code, "field default_currency must be a currency code");

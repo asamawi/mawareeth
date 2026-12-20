@@ -62,5 +62,10 @@ def resolve_locale(tag):
 
 @lru_cache(maxsize=None)
 def term(key, locale):
-    """The text of a fiqh term in a Locale. Raises KeyError for an unknown key."""
-    return catalog(resolve_locale(locale)).terms[key].text
+    """The text of a fiqh term in a Locale. A key absent or empty there reads in the fallback Locale.
+
+    Raises KeyError only when the fallback catalog lacks the key too."""
+    entry = catalog(resolve_locale(locale)).terms.get(key)
+    if entry is not None and entry.text.strip():
+        return entry.text
+    return catalog(fallback_locale()).terms[key].text

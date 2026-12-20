@@ -1,6 +1,7 @@
 import json
 import unicodedata
 from pathlib import Path
+from unittest import mock
 
 from django.conf import settings
 from django.test import SimpleTestCase
@@ -41,7 +42,7 @@ def required_keys():
         keys += [f'proof.{kind}.{c}' for c in vocabulary]
     keys += ['proof.verse.quran_4_11', 'proof.verse.quran_4_12', 'proof.verse.quran_4_176']
     keys += [f'table.column.{c}' for c in ('base', 'awl', 'radd', 'remainder', 'radd_calc', 'radd_union', 'correction')]
-    return keys + ['notice.disclaimer', 'notice.country_beta', 'notice.civil_law', 'basis.country_line', 'notice.supplied_facts', 'notice.supplied_facts_no_amount', 'notice.obligatory_bequest_prompt', 'comparison.same_in_all_schools', 'proof.group.shared',
+    return keys + ['notice.disclaimer', 'notice.country_beta', 'notice.civil_law', 'notice.locale_beta', 'basis.country_line', 'notice.supplied_facts', 'notice.supplied_facts_no_amount', 'notice.obligatory_bequest_prompt', 'comparison.same_in_all_schools', 'proof.group.shared',
             'basis.beta', 'basis.country_stamp', 'basis.country_newer', 'citation.statute', 'citation.gap_school', 'citation.gap_provision', 'statute.sa_psl_m73', 'statute.lb_sharia_courts_1962',
             'statute.eg_inheritance_77_1943', 'statute.eg_wills_71_1946', 'statute.eg_law_1_2000', 'statute.jo_personal_status_15_2019', 'statute.ae_personal_status_41_2024', 'statute.dz_family_code_84_11', 'statute.ma_family_code_70_03',
             'bequest.label', 'bequest.method.two_pass', 'bequest.method.two_phase', 'bequest.step.eligibility', 'bequest.step.excluded_heirs',
@@ -71,6 +72,34 @@ class LookupTests(SimpleTestCase):
         self.assertEqual(i18n.term('relationship.father', 'de'), i18n.term('relationship.father', i18n.fallback_locale()))
         with self.assertRaises(KeyError):
             i18n.term('relationship.nobody', 'en')
+
+    def test_term_falls_back_to_the_fallback_locale_for_an_absent_or_empty_key(self):
+        from types import SimpleNamespace
+        english = i18n.catalog('en')
+        fr = i18n.catalog('fr')
+        terms = {key: entry for key, entry in fr.terms.items() if key != 'relationship.son'}
+        terms['relationship.father'] = SimpleNamespace(text='  ')
+        patched = SimpleNamespace(terms=terms)
+        real = i18n.catalog
+        i18n.term.cache_clear()
+        self.addCleanup(i18n.term.cache_clear)
+        with mock.patch.object(i18n, 'catalog', side_effect=lambda code: patched if code == 'fr' else real(code)):
+            self.assertEqual(i18n.term('relationship.son', 'fr'), english.terms['relationship.son'].text)
+            self.assertEqual(i18n.term('relationship.father', 'fr'), english.terms['relationship.father'].text)
+            self.assertEqual(i18n.term('relationship.mother', 'fr'), fr.terms['relationship.mother'].text)
+            with self.assertRaises(KeyError):
+                i18n.term('relationship.nobody', 'fr')
+
+    def test_django_languages_and_published_codes_follow_the_published_flag(self):
+        real = i18n.registry()
+        fixture = {**real, 'locales': [*real['locales'],
+                                       {**real['locales'][1], 'code': 'qaa', 'own_name': 'Testish', 'published': False, 'review': 'pending'},
+                                       {**real['locales'][0], 'code': 'qab', 'own_name': 'اختبار', 'published': True, 'review': 'pending'}]}
+        with mock.patch.object(i18n, 'registry', return_value=fixture):
+            self.assertNotIn('qaa', [code for code, _ in i18n.django_languages()])
+            self.assertNotIn('qaa', i18n.published_codes())
+            self.assertIn(('qab', 'اختبار'), i18n.django_languages())
+            self.assertEqual(i18n.resolve_locale('qaa'), 'en')
 
     def test_registry_values(self):
         self.assertEqual(i18n.published_codes(), ['ar', 'en', 'fr'])

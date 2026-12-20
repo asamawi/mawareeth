@@ -5,7 +5,7 @@ import { act } from "react";
 import { installDom, teardownDom } from "@/test/dom";
 import type { Window } from "happy-dom";
 import { messages } from "@/i18n/messages";
-import { terms } from "@/i18n/catalog.generated";
+import { localeConfig, terms } from "@/i18n/catalog.generated";
 import { mixedRefusalFixture, previewFixture } from "@/test/preview-fixtures";
 
 const en = messages["en"];
@@ -338,6 +338,29 @@ test("Full results: a served disclaimer text wins over the catalog", async () =>
   });
   await settle();
   assert.equal(container.querySelector("[data-notice=disclaimer]")?.textContent, "Served disclaimer wording");
+});
+
+test("Full results: an unreviewed Locale shows the Beta pill and note, a reviewed one shows neither", async () => {
+  const presented = availablePreview.presented!;
+  const withBeta = { ...availablePreview, presented: { ...presented, notices: [...presented.notices, { code: "locale_beta", text: "Served Beta note" }] } } as typeof availablePreview;
+  const draw = async (preview: typeof availablePreview) => {
+    await act(async () => { root.render(<Available messages={en} locale="en" kase={hanafiCase()} preview={preview} back={null} gate />); });
+    await settle();
+  };
+  await draw(withBeta);
+  assert.equal(container.querySelector("[data-notice=locale_beta]"), null, "en is reviewed");
+  const config = (localeConfig as Record<string, { review: string }>).en;
+  const real = config.review;
+  config.review = "pending";
+  try {
+    await draw(withBeta);
+    const note = container.querySelector("[data-notice=locale_beta]")!;
+    assert.equal(note.querySelector("[data-badge-beta]")?.textContent, (terms as Record<string, Record<string, string>>).en["basis.beta"]);
+    assert.ok(note.textContent?.includes("Served Beta note"));
+    assert.equal(note.querySelector("button"), null);
+    await draw(availablePreview);
+    assert.equal(container.querySelector("[data-notice=locale_beta]"), null, "no served notice, no label");
+  } finally { config.review = real; }
 });
 
 const catalogEn = (terms as Record<string, Record<string, string>>).en;
@@ -844,4 +867,42 @@ test("Full results: a compare all-four-agreement result shows the civil-law noti
   assert.equal(shown.length, 1);
   assert.equal(shown[0].textContent, served);
   assert.ok(container.textContent?.includes(presented.school_line.text));
+});
+
+test("Full results: an unreviewed Locale shows the Beta pill and note on a refused result and on the choose-school screen", async () => {
+  const config = (localeConfig as Record<string, { review: string }>).en;
+  const real = config.review;
+  config.review = "pending";
+  const beta = { code: "locale_beta", text: "Served Beta note" };
+  const check = (state: string) => {
+    const shown = container.querySelectorAll("[data-notice=locale_beta]");
+    assert.equal(shown.length, 1, state);
+    assert.equal(shown[0].querySelector("[data-badge-beta]")?.textContent, (terms as Record<string, Record<string, string>>).en["basis.beta"], state);
+    assert.ok(shown[0].textContent?.includes("Served Beta note"), state);
+    assert.equal(shown[0].querySelector("button"), null, state);
+  };
+  try {
+    const pinned = previewFixture("Hanbali wife and son with an estate");
+    const answer = pinned.response as { basis: object; presented: Record<string, unknown> };
+    caseBody = { ...(pinned.case as object), madhab: null, revision: 3 };
+    previewBody = {
+      status: "unavailable", madhab: null, reason: "invalid_family", revision: 3,
+      basis: { ...answer.basis, madhab: null },
+      presented: {
+        ...answer.presented, state: "refused", comparison_outcome: null, school_line: null, rows: [], rounding: null, unallocated: null, evidence: [], table: null,
+        notices: [{ code: "disclaimer", text: "d" }, beta], refusals: [{ school: "hanbali", reason: "invalid_family", text: "This family cannot be calculated." }],
+      },
+    };
+    await act(async () => { root.render(<ResultsView messages={en} locale="en" />); });
+    await settle();
+    check("refused");
+    caseBody = null;
+    const response = structuredClone(fixture.response) as { presented: { notices: unknown[] } };
+    response.presented.notices.push(beta);
+    previewBody = response;
+    await act(async () => { root.render(<ResultsView key="choose" messages={en} locale="en" />); });
+    await settle();
+    assert.ok(container.querySelector("[data-school-choice]"));
+    check("choose");
+  } finally { config.review = real; }
 });

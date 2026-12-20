@@ -5,7 +5,8 @@ import { createRoot } from "react-dom/client";
 import { installDom, teardownDom } from "@/test/dom";
 import { AuthForm } from "./auth-form";
 import { SiteNav } from "./site-nav";
-import { messages, type Locale } from "@/i18n/messages";
+import { messages, locales, type Locale } from "@/i18n/messages";
+import { localeConfig } from "@/i18n/catalog.generated";
 import type { AuthAction } from "@/api/auth";
 
 const nativeFetch = globalThis.fetch;
@@ -157,10 +158,18 @@ test("the language switcher shows each locale's own name and marks the current o
   try {
     await act(async () => root.render(<SiteNav locale="fr" nav={messages.fr.nav} />));
     const items = [...node.querySelectorAll("ul li")].map((li) => li.textContent);
-    assert.deepEqual(items, ["العربية", "English", "Français"]);
+    assert.deepEqual(items, locales.map((code) => localeConfig[code].ownName));
     const current = node.querySelector('[aria-current="true"]')!;
-    assert.equal(current.textContent, "Français");
+    assert.equal(current.textContent, localeConfig.fr.ownName);
     assert.equal(node.querySelectorAll('[aria-current="true"]').length, 1);
+    assert.equal(current.tagName, "SPAN");
+    assert.ok(current.className.includes("font-semibold"));
+    for (const [index, item] of [...node.querySelectorAll("ul li > *")].entries()) {
+      const code = locales[index];
+      assert.equal(item.getAttribute("lang"), code);
+      assert.equal(item.getAttribute("dir"), localeConfig[code].direction);
+      assert.ok(item.className.includes("min-h-11"), `${code} is 44px high`);
+    }
   } finally { await act(async () => root.unmount()); await teardownDom(dom); globalThis.fetch = nativeFetch; }
 });
 

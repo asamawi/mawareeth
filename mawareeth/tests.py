@@ -853,6 +853,11 @@ class WorkflowContractTests(SimpleTestCase):
                 self.assertIsNotNone(match)
                 self.assertNotRegex(match.group(0), r"(?m)^ +if: false$")
 
+    @unittest.skipUnless((PROJECT_ROOT / "Dockerfile").is_file(), "the release image has no Dockerfile")
+    def test_dockerfile_copies_the_registry_for_the_export_check(self):
+        dockerfile = (PROJECT_ROOT / "Dockerfile").read_text(encoding="utf-8")
+        self.assertRegex(dockerfile, r"(?m)^COPY i18n/locales\.json /i18n/locales\.json$")
+
     @unittest.skipUnless((PROJECT_ROOT / "web").is_dir(), "the release image has no frontend sources")
     def test_export_locales_match_django_languages(self):
         codes = sorted(code for code, _name in settings.LANGUAGES)
@@ -863,8 +868,10 @@ class WorkflowContractTests(SimpleTestCase):
         locales = re.search(r"export const locales = \[([^\]]*)\]", generated).group(1)
         self.assertEqual(sorted(re.findall(r'"([a-z-]+)"', locales)), codes)
         check = (web / "scripts" / "check-export.mjs").read_text(encoding="utf-8")
-        expected = re.search(r"expected = \{([^}]*)\}", check).group(1)
-        self.assertEqual(sorted(re.findall(r"([a-z-]+):", expected)), codes)
+        # The export check reads the published Locales from the registry itself: no second list.
+        self.assertIn('"i18n", "locales.json"', check)
+        self.assertRegex(check, r"const expected = Object\.fromEntries\(registry\.locales\.filter\(\(entry\) => entry\.published\)")
+        self.assertIsNone(re.search(r"expected = \{[^}]*\b(ar|en|fr):", check))
 
     @unittest.skipUnless((PROJECT_ROOT / "web").is_dir(), "the release image has no frontend sources")
     def test_node_version_is_the_same_everywhere(self):

@@ -822,6 +822,11 @@
       "review": "pending",
       "text": "قد يحدد القانون المدني المحلي ما تتكون منه التركة ومن يحق له المطالبة بها. اطلب من محامٍ محلي التأكيد قبل أي قسمة."
     },
+    "notice.locale_beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "لم يراجع متحدث أصلي هذه الترجمة بعد"
+    },
     "notice.obligatory_bequest_prompt": {
       "placeholders": {},
       "review": "pending",

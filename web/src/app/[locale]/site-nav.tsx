@@ -5,8 +5,8 @@ import { submitAuth } from "@/api/auth";
 import { messages } from "@/i18n/messages";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { localeConfig } from "@/i18n/catalog.generated";
-import { locales, type Locale, type Messages } from "@/i18n/messages";
+import { type Locale, type Messages } from "@/i18n/messages";
+import { switcherEntries } from "@/i18n/switcher";
 import { authLinks, pathForLocale, casesPath } from "@/i18n/paths";
 import { autosave } from "@/interview/autosave";
 
@@ -100,12 +100,12 @@ export function SiteNav({ locale, nav }: { locale: Locale; nav: Messages["nav"] 
             {nav[link.kind]}
           </a>
         ))}
-        <ul aria-label={nav.language} className="flex items-center gap-3">
-          {locales.map((target) => (
+        <ul aria-label={nav.language} className="flex flex-wrap items-center gap-3">
+          {switcherEntries().map((entry) => { const target = entry.code as Locale; return (
             <li key={target}>
               {target === locale ? (
-                <span aria-current="true" lang={target} className="font-semibold">
-                  {localeConfig[target].ownName}
+                <span aria-current="true" lang={entry.lang} dir={entry.dir} className="inline-flex min-h-11 items-center font-semibold">
+                  {entry.ownName}
                 </span>
               ) : (
                 <Link
@@ -117,15 +117,16 @@ export function SiteNav({ locale, nav }: { locale: Locale; nav: Messages["nav"] 
                     event.preventDefault();
                     router.push(pathForLocale(pathname, target, window.location.search + window.location.hash));
                   }}
-                  lang={target}
-                  hrefLang={target}
-                  className={linkClass}
+                  lang={entry.lang}
+                  dir={entry.dir}
+                  hrefLang={entry.lang}
+                  className={`${linkClass} inline-flex min-h-11 items-center`}
                 >
-                  {localeConfig[target].ownName}
+                  {entry.ownName}
                 </Link>
               )}
             </li>
-          ))}
+          ); })}
         </ul>
       </div>
     </nav>

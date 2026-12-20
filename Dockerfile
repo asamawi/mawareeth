@@ -12,6 +12,8 @@ RUN npm ci
 COPY web/ ./
 # web/scripts/app-version.mjs reads ../../VERSION, which from /web/scripts/ is /VERSION.
 COPY VERSION /VERSION
+# web/scripts/check-export.mjs reads ../../i18n/locales.json, which from /web/scripts/ is /i18n/locales.json.
+COPY i18n/locales.json /i18n/locales.json
 
 # The footer shows the release number, so the export is built with it. Declared after npm ci
 # so a new number does not invalidate the dependency layer.

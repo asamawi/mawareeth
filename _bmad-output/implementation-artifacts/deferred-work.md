@@ -1094,3 +1094,18 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-17-4-deliver-the-algeria-preset-with-a-configurable-daughters-line.md`
   summary: Native and fiqh review wanted for the new pending catalog terms `statute.dz_family_code_84_11` and `preset.dz.notice` in ar, en and fr (all AI-drafted; no certified or court-approved claim). Supplying the copy does not activate the preset.
   evidence: `i18n/terms/{ar,en,fr}.json`, `i18n/copy-review.json` (`catalog:statute`, `catalog:preset`).
+
+## Story 18.1 (Publish a Locale pipeline)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-1-publish-a-locale-through-the-registry-with-beta-label-switcher-and-discoverable-pages.md`
+  summary: Native review wanted for the new pending catalog term `notice.locale_beta` in ar and fr (AI drafts; the en text is the FR-29 wording). It is the note beside the Locale Beta pill. It does not show for ar, en or fr while they are `review: reviewed`.
+  evidence: `i18n/terms/{ar,en,fr}.json`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-1-publish-a-locale-through-the-registry-with-beta-label-switcher-and-discoverable-pages.md`
+  summary: Server-side fallback text (PDF, email) falls back to English through `i18n.term` and gettext with no per-string `lang="en"` marking, because PDF and email have no per-string lang plumbing. Add it when a Locale first publishes with a gap.
+  evidence: `i18n/__init__.py` (`term`), `reports/templates/reports/draft.html`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-1-publish-a-locale-through-the-registry-with-beta-label-switcher-and-discoverable-pages.md`
+  summary: Native wording of the `basis.beta` pill ("Beta") per Locale is still an AI draft in every Locale; each new Locale needs a native check of the pill word.
+  evidence: `i18n/terms/{ar,en,fr}.json` (`basis.beta`).
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-1-publish-a-locale-through-the-registry-with-beta-label-switcher-and-discoverable-pages.md`
+  summary: `validateCatalogs` rejects Arabic script in any non-`ar` catalog, which would block an Urdu (`ur`) catalog. Story 18.2 must make that check direction- or script-aware. The RTL fixture `qab` therefore carries Latin test text.
+  evidence: `web/src/i18n/validate.ts` (`ARABIC_SCRIPT` check), `web/src/i18n/fixtures/terms/qab.json`.

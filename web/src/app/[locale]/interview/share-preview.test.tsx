@@ -7,7 +7,7 @@ import type { Window } from "happy-dom";
 
 import { parsePreview, type Preview } from "@/api/case";
 import { parsePresentedResult } from "@/contracts/presented";
-import { terms, type Locale } from "@/i18n/catalog.generated";
+import { localeConfig, terms, type Locale } from "@/i18n/catalog.generated";
 import { messages } from "@/i18n/messages";
 import { installDom, teardownDom } from "@/test/dom";
 import { previewFixture, previewFixtures as allFixtures } from "@/test/preview-fixtures";
@@ -116,14 +116,47 @@ test("the disclaimer is always shown without a dismiss control; null text falls 
   }
 });
 
-test("a Beta notice shows its text, and is omitted with neither text nor catalog key", async () => {
+test("a Locale Beta notice shows the pill and note for an unreviewed Locale only, and is omitted with neither text nor catalog key", async () => {
   const base = available("Hanbali wife and son with an estate");
   const withText: Available = { ...base, presented: { ...base.presented!, notices: [{ code: "disclaimer", text: null }, { code: "locale_beta", text: "Beta explanation" }] } };
+  const config = (localeConfig as Record<string, { review: string }>).en;
+  const real = config.review;
   let r = await render(view({ kind: "available", preview: withText, labels: labelsOf(withText) }));
-  try { assert.equal(r.node.querySelector("[data-notice=locale_beta]")?.textContent, "Beta explanation"); } finally { await r.done(); }
-  const without: Available = { ...base, presented: { ...base.presented!, notices: [{ code: "locale_beta", text: null }] } };
-  r = await render(view({ kind: "available", preview: without, labels: labelsOf(without) }));
-  try { assert.equal(r.node.querySelector("[data-notice=locale_beta]"), null); } finally { await r.done(); }
+  try { assert.equal(r.node.querySelector("[data-notice=locale_beta]"), null, "reviewed Locale"); } finally { await r.done(); }
+  config.review = "pending";
+  try {
+    r = await render(view({ kind: "available", preview: withText, labels: labelsOf(withText) }));
+    try {
+      const note = r.node.querySelector("[data-notice=locale_beta]")!;
+      assert.equal(note.querySelector("[data-badge-beta]")?.textContent, terms.en["basis.beta"]);
+      assert.ok(note.textContent?.includes("Beta explanation"));
+      assert.equal(note.querySelector("button"), null);
+    } finally { await r.done(); }
+    // A served notice with null text reads the catalog note, beside the pill.
+    const nullText: Available = { ...base, presented: { ...base.presented!, notices: [{ code: "disclaimer", text: null }, { code: "locale_beta", text: null }] } };
+    r = await render(view({ kind: "available", preview: nullText, labels: labelsOf(nullText) }));
+    try {
+      const note = r.node.querySelector("[data-notice=locale_beta]")!;
+      assert.equal(note.querySelector("[data-badge-beta]")?.textContent, terms.en["basis.beta"]);
+      assert.ok(note.textContent?.includes(terms.en["notice.locale_beta"]));
+    } finally { await r.done(); }
+    // The notice put into the raw response survives the strict parser and renders.
+    const raw = structuredClone(previewFixture("Hanbali wife and son with an estate").response) as { presented: { notices: { code: string; text: string | null }[] } };
+    raw.presented.notices.push({ code: "locale_beta", text: "Served by the raw response" });
+    const parsed = parsePreview(raw);
+    assert.equal(parsed?.status, "available");
+    const fromRaw = parsed as Available;
+    assert.ok(fromRaw.presented!.notices.some((notice) => notice.code === "locale_beta"));
+    r = await render(view({ kind: "available", preview: fromRaw, labels: labelsOf(fromRaw) }));
+    try {
+      const note = r.node.querySelector("[data-notice=locale_beta]")!;
+      assert.equal(note.querySelector("[data-badge-beta]")?.textContent, terms.en["basis.beta"]);
+      assert.ok(note.textContent?.includes("Served by the raw response"));
+    } finally { await r.done(); }
+    const without: Available = { ...base, presented: { ...base.presented!, notices: [{ code: "disclaimer", text: null }] } };
+    r = await render(view({ kind: "available", preview: without, labels: labelsOf(without) }));
+    try { assert.equal(r.node.querySelector("[data-notice=locale_beta]"), null); } finally { await r.done(); }
+  } finally { config.review = real; }
 });
 
 test("pending, error with Retry, and refusal states", async () => {
@@ -758,4 +791,35 @@ test("the bequest prompt also follows the School choice when the Schools differ"
     assert.ok(prompt, "shown");
     assert.ok(r.node.querySelector("[data-school-choice]")!.compareDocumentPosition(prompt) & 4, "after the School choice");
   } finally { await r.done(); }
+});
+
+test("an unreviewed Locale's Beta pill and note show in the choose and refused states and inside the summary sheet", async () => {
+  const config = (localeConfig as Record<string, { review: string }>).en;
+  const real = config.review;
+  config.review = "pending";
+  const beta = { code: "locale_beta", text: "Served Beta note" };
+  const check = (scope: Element, state: string) => {
+    const note = scope.querySelector("[data-notice=locale_beta]");
+    assert.ok(note, state);
+    assert.equal(note!.querySelector("[data-badge-beta]")?.textContent, terms.en["basis.beta"], state);
+    assert.ok(note!.textContent?.includes("Served Beta note"), state);
+    assert.equal(note!.querySelector("button"), null, state);
+  };
+  try {
+    const parsed = parsePreview(previewFixture("Differ: grandfather and full brother").response) as Extract<Preview, { status: "choose_school" }>;
+    const choose = { ...parsed, presented: parsed.presented ? { ...parsed.presented, notices: [...parsed.presented.notices, beta] } : parsed.presented } as typeof parsed;
+    let r = await render(view({ kind: "choose", preview: choose, labels: {} }, { state: "choose-school" }));
+    try { check(r.node, "choose"); } finally { await r.done(); }
+    const refused = refusedContent({ reason: "invalid_family", presented: { refusals: [], notices: [beta] } }, en.previewReasons);
+    assert.equal(refused.localeBeta, "Served Beta note");
+    r = await render(view(refused, { state: "refused" }));
+    try { check(r.node, "refused"); } finally { await r.done(); }
+    const base = available("Hanbali wife and son with an estate");
+    const withBeta: Available = { ...base, presented: { ...base.presented!, notices: [...base.presented!.notices, beta] } };
+    r = await summary(view({ kind: "available", preview: withBeta, labels: labelsOf(withBeta) }));
+    try {
+      await act(async () => { bar(r.node)!.querySelector("button")!.click(); });
+      check(r.node.querySelector("dialog")!, "summary sheet");
+    } finally { await r.done(); }
+  } finally { config.review = real; }
 });

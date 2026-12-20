@@ -6,7 +6,9 @@ import { fileURLToPath } from "node:url";
 import { appVersion, versionMarkup } from "./app-version.mjs";
 
 const out = join(dirname(fileURLToPath(import.meta.url)), "..", "out");
-const expected = { ar: "rtl", en: "ltr", fr: "ltr" };
+// The published Locales and their directions come from the registry, the only list of Locales.
+const registry = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "i18n", "locales.json"), "utf8"));
+const expected = Object.fromEntries(registry.locales.filter((entry) => entry.published).map((entry) => [entry.code, entry.direction]));
 // Every page under a locale that Django links to; each must exist in every locale.
 const pages = ["", "interview", "results", "about", "terms", "privacy"];
 // Crawler files that must sit at the root of the export.

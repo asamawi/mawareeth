@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { caseBasis, fetchPreview, type Basis, type Case, type CountryFact, type CountryOffsets, type CountryUpdate, type Preview, type PreviewResult, type SunniId } from "@/api/case";
 import type { Messages } from "@/i18n/messages";
 import type { AnnounceKind } from "@/interview/announce";
-import { noticeText, servedCivilLawNotice, servedCountryNotice } from "@/interview/notices";
+import { noticeText, servedCivilLawNotice, servedCountryNotice, servedLocaleBetaNotice } from "@/interview/notices";
 import { rowLabels } from "@/interview/layers";
 import { barFits, useObstruction, useObstructionHeight } from "@/interview/obstruction";
 import {
@@ -28,6 +28,7 @@ import { CountryFacts, type FactAnswer, type FactsView } from "./country-facts";
 import type { OffsetFault, OffsetInput } from "@/interview/flow";
 import { BequestPrompt, CountryLawHost, CountryLawLink, CountryRecalculate, CountryLawList, heldBasis, useSheetCountryChoice, type BasisFailure } from "./country-law";
 import { RelationshipText } from "./relationship-text";
+import { LocaleBeta } from "../locale-beta";
 import { BeneficiaryNote, BequestGroup, BequestRemainder } from "../results/bequest";
 import { SchoolChoice } from "./school-choice";
 
@@ -43,7 +44,7 @@ export type PreviewContent =
   | { kind: "none" }
   | { kind: "available"; preview: Available; labels: Record<string, string> }
   | { kind: "choose"; preview: Extract<Preview, { status: "choose_school" }>; labels: Record<string, string> }
-  | { kind: "refused"; reason: string | null; refusals?: string[]; update?: CountryUpdate; countryNotice?: string; civilLaw?: string }
+  | { kind: "refused"; reason: string | null; refusals?: string[]; update?: CountryUpdate; countryNotice?: string; civilLaw?: string; localeBeta?: string }
   | { kind: "error"; text: string; retry: boolean };
 
 /** Everything `SharePreviewBody` needs from the lifecycle; 11.3 renders `<SharePreviewBody {...view} />`. */
@@ -95,12 +96,14 @@ export function refusedContent(
   const refusals = [...new Set((preview.presented?.refusals ?? []).map((refusal) => refusal.text))];
   const countryNotice = servedCountryNotice(preview.presented);
   const civilLaw = servedCivilLawNotice(preview.presented);
+  const localeBeta = servedLocaleBetaNotice(preview.presented);
   return {
     kind: "refused",
     reason: (reasons as Record<string, string | undefined>)[preview.reason] ?? null,
     ...(refusals.length > 0 ? { refusals } : {}),
     ...(countryNotice ? { countryNotice } : {}),
     ...(civilLaw ? { civilLaw } : {}),
+    ...(localeBeta ? { localeBeta } : {}),
     ...update,
   };
 }
@@ -424,7 +427,7 @@ export function SharePreviewBody({
   // The disclaimer is always present; a supplied Beta notice comes with its explanation.
   const presented = content.kind === "available" || content.kind === "choose" ? content.preview.presented : undefined;
   const disclaimer = noticeText(presented, "disclaimer", locale);
-  const beta = presented?.notices.some((notice) => notice.code === "locale_beta") ? noticeText(presented, "locale_beta", locale) : null;
+  const beta = content.kind === "refused" ? content.localeBeta ?? null : presented?.notices.some((notice) => notice.code === "locale_beta") ? noticeText(presented, "locale_beta", locale) : null;
   // The Country law's notice is the served one only, so a failed or stale request cannot change it.
   // Kept content answers the previous Basis: its notice shows only while the current Basis is the same one.
   const sameBasis = !kept || sameBasisOf(presented?.basis as Basis | undefined, basis);
@@ -480,7 +483,7 @@ export function SharePreviewBody({
           <span>{countryBeta}</span>
         </p>
       )}
-      {beta && <p data-notice="locale_beta" className={box}>{beta}</p>}
+      {beta && <LocaleBeta locale={locale} text={beta} className={box} />}
       {facts && onAnswerFact && (
         <CountryFacts messages={messages} facts={facts} saving={saving} failed={failed} onAnswer={onAnswerFact} onOffset={onOffset} offsetFault={offsetFault} />
       )}

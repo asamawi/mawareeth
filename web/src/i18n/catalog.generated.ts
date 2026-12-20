@@ -86,6 +86,7 @@ export type TermKey =
   | "notice.civil_law"
   | "notice.country_beta"
   | "notice.disclaimer"
+  | "notice.locale_beta"
   | "notice.obligatory_bequest_prompt"
   | "notice.supplied_facts"
   | "notice.supplied_facts_no_amount"
@@ -289,6 +290,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "notice.civil_law": "قد يحدد القانون المدني المحلي ما تتكون منه التركة ومن يحق له المطالبة بها. اطلب من محامٍ محلي التأكيد قبل أي قسمة.",
     "notice.country_beta": "تجريبي: لم يراجع عالم مؤهل هذه القواعد بعد.",
     "notice.disclaimer": "مواريث أداة مساعدة على الحساب وليست فتوى ولا استشارة قانونية.",
+    "notice.locale_beta": "لم يراجع متحدث أصلي هذه الترجمة بعد",
     "notice.obligatory_bequest_prompt": "في قوانين بعض الدول يحصل هؤلاء الأحفاد على وصية واجبة: حصة إضافية تُخصَّص للأحفاد الذين توفي والدهم قبل المتوفى أو معه. هل تريد رؤية النتيجة وفق قانون دولة؟",
     "notice.supplied_facts": "أدخل المستخدم أفراد الأسرة ومبلغ التركة، ولم تتحقق منها مواريث.",
     "notice.supplied_facts_no_amount": "أدخل المستخدم أفراد الأسرة، ولم تتحقق منها مواريث. لم يُدخَل مبلغ للتركة، لذا تظهر الأنصبة دون مبالغ مالية.",
@@ -491,6 +493,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "notice.civil_law": "Local civil law may decide what forms the estate and who may claim from it. Ask a local lawyer to confirm before anything is divided.",
     "notice.country_beta": "Beta: this country preset has not yet been reviewed by a qualified scholar.",
     "notice.disclaimer": "Mawareeth is a calculation aid, not a fatwa or legal advice.",
+    "notice.locale_beta": "This translation has not yet been reviewed by a native speaker",
     "notice.obligatory_bequest_prompt": "Some countries' laws give these grandchildren an Obligatory bequest: an extra share set aside for grandchildren whose parent died before or with the deceased. See the result under a country's law?",
     "notice.supplied_facts": "The family and the estate amount were entered by the user and have not been verified by Mawareeth.",
     "notice.supplied_facts_no_amount": "The family was entered by the user and has not been verified by Mawareeth. No estate amount was entered, so shares are shown without money amounts.",
@@ -693,6 +696,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "notice.civil_law": "Le droit civil local peut déterminer ce qui compose la succession et qui peut y prétendre. Faites confirmer par un avocat local avant tout partage.",
     "notice.country_beta": "Bêta : ce paramétrage national n'a pas encore été relu par un savant qualifié.",
     "notice.disclaimer": "Mawareeth est une aide au calcul, pas une fatwa ni un conseil juridique.",
+    "notice.locale_beta": "Cette traduction n'a pas encore été relue par un locuteur natif",
     "notice.obligatory_bequest_prompt": "Selon la loi de certains pays, ces petits-enfants reçoivent un legs obligatoire : une part supplémentaire réservée aux petits-enfants dont le parent est décédé avant le défunt ou en même temps que lui. Voir le résultat selon la loi d'un pays ?",
     "notice.supplied_facts": "La famille et le montant de la succession ont été saisis par l'utilisateur et n'ont pas été vérifiés par Mawareeth.",
     "notice.supplied_facts_no_amount": "La famille a été saisie par l'utilisateur et n'a pas été vérifiée par Mawareeth. Aucun montant de succession n'a été saisi : les parts sont indiquées sans montants.",
@@ -897,6 +901,7 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "notice.civil_law": {},
   "notice.country_beta": {},
   "notice.disclaimer": {},
+  "notice.locale_beta": {},
   "notice.obligatory_bequest_prompt": {},
   "notice.supplied_facts": {},
   "notice.supplied_facts_no_amount": {},

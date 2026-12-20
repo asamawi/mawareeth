@@ -42,6 +42,9 @@ test("about, terms and privacy are indexable with their own canonical URLs", asy
       const metadata = await metadataOf(params(locale));
       assert.deepEqual(metadata.robots, { index: true, follow: true });
       assert.equal(metadata.alternates?.canonical, `https://www.mawareeth.com/${locale}/${page}/`);
+      const languages = metadata.alternates?.languages as Record<string, string>;
+      assert.equal(languages["x-default"], `https://www.mawareeth.com/en/${page}/`);
+      for (const other of locales) assert.equal(languages[other], `https://www.mawareeth.com/${other}/${page}/`);
     }
   }
 });
@@ -202,4 +205,21 @@ test("no public page mentions the Ja'fari school", () => {
   for (const locale of locales) {
     assert.doesNotMatch(JSON.stringify(publicText[locale]), jafari, locale);
   }
+});
+
+test("the footer shows the Locale Beta pill and note only for an unreviewed Locale, with no hide control", async () => {
+  const { localeConfig, terms } = await import("@/i18n/catalog.generated");
+  for (const locale of locales) {
+    const hasBeta = renderToStaticMarkup(<SiteFooter locale={locale} footer={messages[locale].footer} />).includes('data-notice="locale_beta"');
+    assert.equal(hasBeta, localeConfig[locale].review === "pending", locale);
+  }
+  const config = localeConfig.en as { review: string };
+  const real = config.review;
+  config.review = "pending";
+  try {
+    const markup = renderToStaticMarkup(<SiteFooter locale="en" footer={messages.en.footer} />);
+    assert.ok(markup.includes('data-notice="locale_beta"'));
+    assert.ok(markup.includes(terms.en["basis.beta"]) && markup.includes(terms.en["notice.locale_beta"]));
+    assert.ok(!markup.includes("<button"));
+  } finally { config.review = real; }
 });
