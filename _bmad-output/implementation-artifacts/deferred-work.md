@@ -1056,6 +1056,7 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-deferred-16-1-flaky-undo-toast-obstruction-e2e.md`
   summary: The obstruction e2e test (interview.spec.ts, Story 9.11) once failed in CI at its final poll (registered obstruction ≤ the bar's box) after the toast had gone, a variant not reproduced locally in 160+ runs.
   evidence: maybe-false (if true: medium, unverified). Master CI run 50528201214 failed at that poll. Every local failure was the hovered-toast dismissal fixed by this spec. A recurrence's trace (the registered obstruction, the bar's box and the preview state) would settle it.
+  resolution: Settled by the recurrence on master CI run 50636042075 (2026-12-20). The trace shows the final poll stuck in `locator.boundingBox` "waiting for locator('[data-summary-bar]')" (interview.spec.ts:2316). `bar.count()` was 1, then the bar unmounted (the preview had failed, and the page snapshot has no summary bar), and boundingBox waited until the poll timed out. This is a test race, not a product defect. Fixed by reading the bar and the variable in one `page.evaluate`.
 
 ## Story 17.2 (Jordan preset)
 

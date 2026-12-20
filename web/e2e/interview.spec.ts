@@ -2312,10 +2312,13 @@ test.describe("Story 9.11: responsive, RTL and reduced-motion tree interactions"
     // Only the bar can remain, never the toast. If the pending preview timed out, the bar now shows that
     // failure; under the fake clock its registered height may still lag its new box, so this is a bound.
     // A failure bar too tall for a quarter of the viewport gives way to the in-flow opener, which covers nothing.
-    await expect.poll(async () => {
-      const height = (await bar.count()) > 0 ? ((await bar.boundingBox())?.height ?? 0) : 0;
-      return (await variable()) <= height + 0.5;
-    }).toBe(true);
+    // Read the bar and the variable in one evaluation: the bar can unmount between a count() and a boundingBox(),
+    // and boundingBox() then waits for it until the poll times out (master CI run 50636042075).
+    await expect.poll(() => page.evaluate(() => {
+      const shown = document.querySelector("[data-summary-bar]");
+      const height = shown ? shown.getBoundingClientRect().height : 0;
+      return parseFloat(document.documentElement.style.getPropertyValue("--interview-obstruction")) <= height + 0.5;
+    })).toBe(true);
   });
 
   test.describe("reduced motion", () => {
