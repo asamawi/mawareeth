@@ -208,6 +208,29 @@ test("an edit and an outcome round-trip through the real files, and npm run i18n
   assert.equal(termReview(), "pending");
   assert.deepEqual(JSON.parse(read("i18n", "copy-review.json")).entries.find((e: StateEntry) => e.key === catalogKey).review.fr, { owner: "pending", native: "pending" });
 
+  // A changed gettext conversion is refused before either file is written.
+  const stringForm = (key: string) => key.slice(3).split("\u0004").pop()!.match(/%\([A-Za-z_][A-Za-z0-9_]*\)s/)?.[0];
+  const conversionEntry = entries.find((e) => {
+    if (!e.key.startsWith("po:") || !e.locales?.fr?.exact) return false;
+    const form = stringForm(e.key);
+    const leaf = e.locales.fr.leaves[0];
+    return form && leaf?.editable && leaf.text.includes(form);
+  });
+  assert.ok(conversionEntry);
+  const form = stringForm(conversionEntry.key)!;
+  const frPo = join(root, "locale", "fr", "LC_MESSAGES", "django.po");
+  const reviewFile = join(root, "i18n", "copy-review.json");
+  const frBefore = readFileSync(frPo);
+  const reviewBeforeConversion = readFileSync(reviewFile);
+  const rejectedConversion = await call("POST", "/api/edit", { body: {
+    kind: "po", path: conversionEntry.key.slice(3), locale: "fr",
+    text: conversionEntry.locales!.fr.leaves[0].text.replace(form, form.slice(0, -1) + "d"),
+  } });
+  assert.equal(rejectedConversion.status, 400);
+  assert.match(rejectedConversion.body.error, /conversion/);
+  assert.deepEqual(readFileSync(frPo), frBefore);
+  assert.deepEqual(readFileSync(reviewFile), reviewBeforeConversion);
+
   // A gettext edit changes one msgstr and runs the compile command.
   const poEntry = entries.find((e) => e.key.startsWith("po:") && e.locales?.ar?.exact && e.locales.ar.leaves[0].editable && !/[%{]/.test(e.locales.ar.leaves[0].text))!;
   const poBefore = read("locale", "ar", "LC_MESSAGES", "django.po");

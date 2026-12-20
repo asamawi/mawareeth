@@ -730,9 +730,9 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
   evidence: Split on 2026-12-02 from the Epic 12 deferred-work build so the legacy-page CSP and local assets change ships as its own spec; this bundle is built next as a separate spec.
   resolution: Resolved 2026-12-02 by `_bmad-output/implementation-artifacts/spec-deferred-12-small-cleanups.md`.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-deferred-12-small-cleanups.md`
-  summary: The translation review tool's `checkEdit` accepts a python-format edit that changes a placeholder's conversion type (e.g. `%(total)s` to `%(total)d`), which then compiles into the `.mo` and makes the Django page raise TypeError at render.
-  evidence: The 2026-12-02 review's read-only probe showed `web/src/i18n/review-edit.ts:186` accepting `%(total)d` for the Daily counts total msgid. The rule covers every python-format msgid, so it predates this spec. Settle by making `checkEdit` require the same placeholder names and conversion types as the msgid.
+- source_spec: `_bmad-output/implementation-artifacts/spec-deferred-review-edit-placeholder-conversion.md`
+  summary: The CI validator `validatePo` (`npm run i18n:check`) checks only missing placeholder names, so a .po file edited by hand that turns `%(total)s` into `%(total)d` still passes and makes the Django page raise TypeError; it also reads an escaped `%%(x)s` as an active placeholder.
+  evidence: `web/src/i18n/validate.ts:333-337,367-368`. The review tool's `checkEdit` now refuses conversion changes (per name, flags and `i`/`u` as `d`), but the direct-file path is unguarded (medium). Escaped `%%` is low and also affects `checkEdit`.
 
 ## Story 13.1
 
