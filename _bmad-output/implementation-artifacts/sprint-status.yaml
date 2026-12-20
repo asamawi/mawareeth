@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-16-2026 21:00
-last_updated: "12-20-2026 16:59"
+last_updated: "12-20-2026 18:41"
 project: mawareeth
 project_key: NOKEY
 tracking_system: file-system
@@ -865,7 +865,7 @@ action_items:
     action: "Open a development-to-master PR for the Epic 17 range with green CI before
       merge"
     owner: "Ahmad"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-17-retro-2026-12-20.md"
   - id: "epic-17-retro-item-94-process-make-the-django-verification-com"
     epic: 17
