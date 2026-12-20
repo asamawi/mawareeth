@@ -1,5 +1,5 @@
 ---
-status: blocked
+status: superseded
 ---
 
 # BMad Build Auto Result
@@ -72,3 +72,10 @@ No Urdu terms have been proposed or confirmed yet, so an unattended run cannot r
 - Work the next run must do (from deferred-work.md:1110): `validateCatalogs` rejects Arabic script in any catalog other than `ar`. It must become script- or direction-aware so `ur` passes. The RTL fixture `qab` carries Latin text because of this rule.
 - Size: `web/src/i18n/messages.ts` has 1,807 lines, `public-pages.ts` 1,136, each term catalog 1,057 and each `django.po` about 2,200. Expect the spec to be `oversized`; the drafting should be split across subagents by file.
 - Deferred from 18.1 and still open: server-side English fallback is not marked `lang="en"` (`presentation/present.py:188`). AC6 needs English fallback marked `lang="en"`. Decide whether 18.2 closes this or relies on the validator rejecting any missing key for a published Locale.
+
+## Owner decision (2026-12-20)
+
+- Q1: the Urdu terms in the table above are confirmed as proposed.
+- Q2: publish `ur` with the Beta label (`review: "pending"`).
+
+The block is lifted. Story 18.2 continues in `spec-18-2-use-mawareeth-in-urdu-right-to-left.md`.
