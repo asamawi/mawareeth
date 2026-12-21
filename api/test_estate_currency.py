@@ -121,6 +121,12 @@ class ActiveTests(CurrencyHelpers, TestCase):
             self.assertEqual(case['currency'], {'code': currency, 'explicit': False}, code)
             self.assertIsNone(case['snapshot']['currency'])
 
+    def test_a_new_case_follows_the_turkish_request_locale(self):
+        self.language('tr')
+        case = self.start()
+        self.assertEqual(case['currency'], {'code': 'TRY', 'explicit': False})
+        self.assertIsNone(case['snapshot']['currency'])
+
     def family_heirs(self, case):
         self.assertEqual(self.heir(case, 'wife').status_code, 201)
         self.assertEqual(self.heir(case, 'son').status_code, 201)

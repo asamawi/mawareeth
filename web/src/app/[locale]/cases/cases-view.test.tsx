@@ -389,6 +389,16 @@ test("sorting by name in Arabic follows the ar collation, not the en one", async
   assert.deepEqual(labels(), ar);
 });
 
+test("sorting by name in Turkish follows the tr collation, not the en one", async () => {
+  const names = ["ıhlamur", "Isparta", "istanbul", "İzmir"];
+  const tr = [...names].sort(new Intl.Collator("tr").compare);
+  const en = [...names].sort(new Intl.Collator("en").compare);
+  assert.notDeepEqual(tr, en, "the runtime must order these differently in tr and en");
+  await mountList(names.map((name, index) => row(index + 1, name, `2026-11-0${index + 1}T00:00:00Z`)), { locale: "tr" });
+  await chooseSort("name");
+  assert.deepEqual(labels(), tr);
+});
+
 test("Rename is hidden for a row without a revision", async () => {
   await mountList([row(1, "Old server", "2026-11-01T00:00:00Z", null), row(2, "New server", "2026-11-02T00:00:00Z", 3)]);
   assert.equal(container.querySelectorAll("[id^=rename-]").length, 1);

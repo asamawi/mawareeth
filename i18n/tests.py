@@ -102,7 +102,7 @@ class LookupTests(SimpleTestCase):
             self.assertEqual(i18n.resolve_locale('qaa'), 'en')
 
     def test_registry_values(self):
-        self.assertEqual(i18n.published_codes(), ['ar', 'en', 'fr', 'ur', 'hi', 'id', 'ms'])
+        self.assertEqual(i18n.published_codes(), ['ar', 'en', 'fr', 'ur', 'hi', 'id', 'ms', 'tr'])
         self.assertEqual((i18n.default_locale(), i18n.fallback_locale()), ('ar', 'en'))
         self.assertEqual(i18n.locale_config('ar')['direction'], 'rtl')
         self.assertEqual((i18n.locale_config('ur')['direction'], i18n.locale_config('ur')['review']), ('rtl', 'pending'))
@@ -110,13 +110,13 @@ class LookupTests(SimpleTestCase):
         self.assertEqual((hindi['direction'], hindi['review'], hindi['numbering_system'], hindi['babel_locale'], hindi['own_name']),
                          ('ltr', 'pending', 'latn', 'hi', 'हिन्दी'))
         self.assertEqual(hindi['pdf_font_stack'], ['Noto Sans Devanagari', 'Noto Sans', 'Noto Naskh Arabic'])
-        for code, own_name in (('id', 'Bahasa Indonesia'), ('ms', 'Bahasa Melayu')):
+        for code, own_name in (('id', 'Bahasa Indonesia'), ('ms', 'Bahasa Melayu'), ('tr', 'Türkçe')):
             config = i18n.locale_config(code)
             self.assertEqual((config['direction'], config['review'], config['numbering_system'], config['babel_locale'], config['own_name']),
                              ('ltr', 'pending', 'latn', code, own_name))
             self.assertEqual(config['pdf_font_stack'], ['Noto Sans', 'Noto Naskh Arabic'])
         self.assertEqual({c: i18n.locale_config(c)['default_currency'] for c in i18n.published_codes()},
-                         {'ar': 'SAR', 'en': 'USD', 'fr': 'EUR', 'ur': 'PKR', 'hi': 'INR', 'id': 'IDR', 'ms': 'MYR'})
+                         {'ar': 'SAR', 'en': 'USD', 'fr': 'EUR', 'ur': 'PKR', 'hi': 'INR', 'id': 'IDR', 'ms': 'MYR', 'tr': 'TRY'})
         from babel import numbers
         for code in i18n.published_codes():
             self.assertIn(i18n.locale_config(code)['default_currency'], numbers.list_currencies())
@@ -155,6 +155,56 @@ class MalayServerTextTests(SimpleTestCase):
             self.assertNotIn('pewaris', i18n.term(key, 'ms').lower(), key)
         self.assertEqual((i18n.term('relationship.son', 'id'), i18n.term('relationship.son', 'ms')), ('Anak laki-laki', 'Anak lelaki'))
         self.assertEqual(i18n.term('comparison.same_in_all_schools', 'ms'), 'Keputusan yang sama dalam keempat-empat mazhab Sunni')
+
+
+class TurkishServerTextTests(SimpleTestCase):
+    """Story 18.5: the Turkish server text uses the owner-confirmed terms and never the forbidden words."""
+
+    @staticmethod
+    def msgstrs():
+        from babel.messages import pofile
+        path = Path(settings.BASE_DIR) / 'locale' / 'tr' / 'LC_MESSAGES' / 'django.po'
+        with path.open('rb') as handle:
+            catalog = pofile.read_po(handle)
+        return catalog, {message.id: str(message.string) for message in catalog if message.id}
+
+    def test_the_turkish_catalog_is_complete_with_the_registry_header(self):
+        from babel.messages import pofile
+        catalog, turkish = self.msgstrs()
+        with (Path(settings.BASE_DIR) / 'locale' / 'fr' / 'LC_MESSAGES' / 'django.po').open('rb') as handle:
+            french = {message.id for message in pofile.read_po(handle) if message.id}
+        self.assertEqual(set(turkish), french)
+        self.assertTrue(all(value.strip() for value in turkish.values()))
+        self.assertEqual(str(catalog.locale), 'tr')
+        self.assertEqual(catalog.plural_expr, '(n != 1)')
+        self.assertEqual(catalog.num_plurals, 2)
+
+    def test_the_confirmed_terms_are_used_for_the_legacy_relationship_labels_and_radd(self):
+        _, turkish = self.msgstrs()
+        self.assertEqual(turkish['Shortage'], 'Redd')
+        self.assertEqual(turkish['Shortage calc'], 'Redd hesabı')
+        self.assertEqual(turkish['School'], 'Mezhep')
+        self.assertEqual(turkish['Heir'], 'Mirasçı')
+        self.assertEqual(turkish['Deceased'], 'Miras bırakan')
+        for msgid, key in (('Brother', 'brother'), (' Brother', 'brother'), ('Sister', 'sister'), ('GrandFather', 'grandfather'),
+                           (' Grandfather', 'grandfather'), ('GrandMother', 'paternal_grandmother'), ('SonOfSon', 'son_of_son'),
+                           ('DaughterOfSon', 'daughter_of_son'), ('PaternalSister', 'paternal_sister'),
+                           ('PaternalBrother', 'paternal_brother'), ('MaternalSister', 'maternal_sister'),
+                           ('MaternalBrother', 'maternal_brother'), ('SonOfBrother', 'son_of_brother'),
+                           ('SonOfPaternalBrother', 'son_of_paternal_brother'), ('Uncle', 'uncle'), (' Uncle', 'uncle'),
+                           ('PaternalUncle', 'paternal_uncle'), ('SonOfUncle', 'son_of_uncle'),
+                           ('SonOfPaternalUncle', 'son_of_paternal_uncle'), ('Wife', 'wife'), ('Husband', 'husband'),
+                           ('Mother', 'mother'), ('Father', 'father'), ('Son', 'son'), ('Daughter', 'daughter')):
+            self.assertEqual(turkish[msgid].strip(), i18n.term(f'relationship.{key}', 'tr'), msgid)
+
+    def test_no_turkish_text_says_uvey_and_radd_is_never_the_everyday_word_red(self):
+        import re
+        _, turkish = self.msgstrs()
+        for msgid, msgstr in turkish.items():
+            self.assertNotIn('üvey', msgstr.lower(), msgid)
+            self.assertIsNone(re.search(r'(?<![^\W\d_])red(?![^\W\d_])', msgstr.lower()), msgid)
+        for key in i18n.catalog('tr').terms:
+            self.assertNotIn('üvey', i18n.term(key, 'tr').lower(), key)
 
 
 class ConsumerTests(SimpleTestCase):

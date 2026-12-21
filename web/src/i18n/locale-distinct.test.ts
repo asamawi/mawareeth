@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import { terms, type TermKey } from "./catalog.generated.ts";
 import { messages } from "./messages.ts";
@@ -95,4 +98,82 @@ test("every relationship term in both catalogs equals the owner-confirmed table 
     assert.equal(terms.id[key as TermKey], indonesian, `id ${key}`);
     assert.equal(terms.ms[key as TermKey], malay, `ms ${key}`);
   }
+});
+
+// Story 18.5: Turkish. The owner confirmed the Proposed column of the Q1 table on 2026-12-22. The test reads that table
+// from the result file, so the catalog is held to the owner's words and not to a copy of them.
+const here = dirname(fileURLToPath(import.meta.url));
+const TURKISH_RESULT = join(here, "..", "..", "..", "_bmad-output", "implementation-artifacts", "bmad-build-auto-result-18-5-use-mawareeth-in-turkish.md");
+
+function ownerTable(): Map<string, string> {
+  const rows = new Map<string, string>();
+  for (const line of readFileSync(TURKISH_RESULT, "utf8").split(/\r?\n/)) {
+    const cells = line.split("|").map((cell) => cell.trim());
+    // | Key | English | Arabic | Proposed | Alternative |
+    if (cells.length >= 6 && /^(relationship|bequest)\.[a-z_.]+$/.test(cells[1])) rows.set(cells[1], cells[4]);
+  }
+  return rows;
+}
+
+function turkishPoText(): string {
+  return readFileSync(join(here, "..", "..", "..", "locale", "tr", "LC_MESSAGES", "django.po"), "utf8");
+}
+
+test("every Turkish relationship term and the Obligatory bequest equal the owner's Proposed column", () => {
+  const owner = ownerTable();
+  const relationshipKeys = (Object.keys(terms.tr) as TermKey[]).filter((key) => key.startsWith("relationship."));
+  assert.equal(relationshipKeys.length, 31);
+  for (const key of relationshipKeys) assert.equal(terms.tr[key], owner.get(key), key);
+  assert.equal(terms.tr["bequest.label"], owner.get("bequest.label"));
+  assert.equal(terms.tr["bequest.label"], "Vacip vasiyet");
+});
+
+test("the other confirmed Turkish terms are used verbatim", () => {
+  assert.deepEqual(
+    ["hanafi", "maliki", "shafii", "hanbali", "jafari"].map((id) => terms.tr[`school.${id}` as TermKey]),
+    ["Hanefi", "Maliki", "Şafii", "Hanbeli", "Caferi"],
+  );
+  assert.equal(terms.tr["comparison.same_in_all_schools"], "Dört Sünni mezhepte de aynı sonuç");
+  assert.ok(terms.tr["proof.step.radd"].startsWith("Redd"));
+  assert.ok(terms.tr["proof.step.awl"].startsWith("Avl"));
+  assert.equal(terms.tr["table.column.radd"], "Redd");
+  assert.equal(terms.tr["table.column.radd_calc"], "Redd hesabı");
+  assert.equal(terms.tr["table.column.awl"], "Avl");
+  assert.ok(/Redd/.test(terms.tr["proof.school_rule.radd"]) && /Redd/.test(terms.tr["proof.school_rule.radd_later_scholars"]));
+  assert.equal(messages.tr.interview.madhabLabel, "Mezhep");
+  const po = turkishPoText();
+  assert.match(po, /msgid "Shortage"\nmsgstr "Redd"/);
+  assert.match(po, /msgid "Shortage calc"\nmsgstr "Redd hesabı"/);
+  assert.match(po, /msgid "School"\nmsgstr "Mezhep"/);
+});
+
+test("the Turkish bequest texts say it goes to a child's descendants and is a fiqh rule, not civil law", () => {
+  for (const key of ["bequest.step.eligibility", "bequest.beneficiary_note"] as const) {
+    assert.match(terms.tr[key], /altsoy/, key);
+    assert.match(terms.tr[key], /fıkıh/, key);
+    assert.match(terms.tr[key], /medeni hukuk/, key);
+  }
+  assert.match(terms.tr["bequest.steps_heading"], /fıkıh/);
+  const about = publicText.tr.about.limitsBody + publicText.tr.about.todayItems.join(" ");
+  assert.ok(/vacip vasiyet/i.test(about) && /fıkıh/.test(about) && /medeni hukuk/.test(about));
+  assert.ok(publicText.tr.faq.items.some((item) => /vacip vasiyet/i.test(item.a) && /fıkıh/.test(item.a)));
+});
+
+test("no Turkish text says üvey, and radd is never written as the everyday word red", () => {
+  const texts: [string, string][] = [
+    ...Object.entries(terms.tr).map(([key, text]): [string, string] => [`terms ${key}`, text]),
+    ...everyString(messages.tr).map((text): [string, string] => ["messages.tr", text]),
+    ...everyString(publicText.tr).map((text): [string, string] => ["publicText.tr", text]),
+    ...turkishPoText().split("\n").filter((line) => line.startsWith("msgstr") || line.startsWith('"')).map((text): [string, string] => ["django.po", text]),
+  ];
+  assert.ok(texts.length > 1000);
+  assert.deepEqual(texts.filter(([, text]) => /üvey/.test(text.toLocaleLowerCase("tr"))), []);
+  assert.deepEqual(texts.filter(([, text]) => /(^|[^\p{L}])red([^\p{L}]|$)/u.test(text.toLocaleLowerCase("tr"))), []);
+});
+
+test("the Turkish catalog keeps dotted and dotless i", () => {
+  assert.equal(terms.tr["relationship.son"].toLocaleUpperCase("tr"), "OĞUL");
+  assert.equal("Miras bırakan".toLocaleUpperCase("tr"), "MİRAS BIRAKAN");
+  assert.equal("İPTAL".toLocaleLowerCase("tr"), "iptal");
+  assert.ok(/İ/.test(messages.tr.interview.deceasedCancel) && /ı/.test(terms.tr["relationship.paternal_grandmother"] + messages.tr.interview.heirsEmpty));
 });

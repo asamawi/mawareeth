@@ -270,7 +270,7 @@ for (const locale of ["en", "ar", "ur"] as const) {
   });
 }
 
-for (const locale of ["en", "ar", "fr", "ur", "hi", "id", "ms"] as const) {
+for (const locale of ["en", "ar", "fr", "ur", "hi", "id", "ms", "tr"] as const) {
   const text = messages[locale].results;
   const names = [text.pdfDownload, text.save, text.shareAction, text.whatsappAction];
   const action = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -383,7 +383,7 @@ for (const locale of ["en", "ar", "fr", "ur", "hi", "id", "ms"] as const) {
   });
 }
 
-for (const locale of ["en", "ar", "fr", "ur", "hi", "id", "ms"] as const) {
+for (const locale of ["en", "ar", "fr", "ur", "hi", "id", "ms", "tr"] as const) {
   const text = messages[locale].results;
   for (const withAmount of [true, false]) {
     test(`Story 11.6: the supplied-facts notice sits between the disclaimer and Download PDF ${withAmount ? "with" : "without"} an amount in ${locale}`, async ({ page, api }) => {
@@ -411,7 +411,7 @@ const fixtureNamed = (title: string) =>
   (JSON.parse(readFileSync(join(process.cwd(), "..", "api", "contracts", "preview-fixtures.json"), "utf8")) as { fixtures: { title: string; case: Record<string, unknown>; response: Record<string, unknown> }[] })
     .fixtures.find((item) => item.title === title)!;
 
-for (const locale of ["en", "ar", "fr", "ur", "hi", "id", "ms"] as const) {
+for (const locale of ["en", "ar", "fr", "ur", "hi", "id", "ms", "tr"] as const) {
   test.describe(`Story 11.7 rounding line in ${locale}`, () => {
     test("the negative adjustment shows its label and served text after the shares, at 320px", async ({ page, api }) => {
       const title = "Two wives and a son, rounded half up";
@@ -518,6 +518,23 @@ for (const scheme of ["light", "dark"] as const) {
     const shares = page.locator("section[aria-labelledby=results-shares]");
     await expect(shares).toBeVisible();
     await expect(shares.getByText("Isteri").first()).toBeVisible();
+    expect(await serious(page)).toEqual([]);
+  });
+}
+
+// Story 18.5: Full results in Turkish, left to right, in light and dark.
+const servedTurkish = JSON.parse(readFileSync(join(process.cwd(), "..", "api", "contracts", "preview-presented-fixtures.tr.json"), "utf8")) as { presented: Record<string, unknown> };
+for (const scheme of ["light", "dark"] as const) {
+  test(`Full results in Turkish (${scheme}) has no serious or critical axe violations`, async ({ page, api }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    stubResults(api, { getPreview: json(200, { ...agree.response, presented: servedTurkish.presented[agree.title] }) });
+    await page.goto("/tr/results/");
+    await expect(page.locator("html")).toHaveAttribute("lang", "tr");
+    await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+    await expect(page.getByRole("heading", { name: messages.tr.results.heading })).toBeVisible();
+    const shares = page.locator("section[aria-labelledby=results-shares]");
+    await expect(shares).toBeVisible();
+    await expect(shares.getByText("Karı").first()).toBeVisible();
     expect(await serious(page)).toEqual([]);
   });
 }

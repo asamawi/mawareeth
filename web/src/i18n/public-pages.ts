@@ -2605,4 +2605,372 @@ export const publicText: Record<Locale, PublicPageText> = {
       ],
     },
   },
+  tr: {
+    landing: {
+      "metaTitle": "Mawareeth: dört Sünni mezhep için İslami miras hesaplayıcısı",
+      "metaDescription": "İslami miras paylarını Hanefi, Maliki, Şafii ve Hanbeli mezheplerine göre adım adım hesaplayın. Art arda ölümleri ele alır, ispatı gösterir ve kuralları belirtir. Hesap gerekmez.",
+      "eyebrow": "İslami miras hesaplayıcısı",
+      "heading": "Her mirasçının payını hesaplayın ve nedenini tam olarak görün",
+      "lede": "Mawareeth, terekeyi Hanefi, Maliki, Şafii veya Hanbeli mezhebine göre paylaştırır ve her adımı dayandığı kuralla birlikte gösterir.",
+      "cta": "Şimdi bir dosya başlat",
+      "secondary": "Nasıl çalıştığını gör",
+      "note": "Hesap gerekmez. Yalnızca dosyalarınızı kaydetmek ve paylaşmak için bir hesap oluşturun.",
+      "howHeading": "Nasıl çalışır",
+      "steps": [
+        {
+          "title": "Aileyi tanımlayın",
+          "body": "Miras bırakanı, terekeyi ve hayatta olan akrabaları girin."
+        },
+        {
+          "title": "Mezhepleri karşılaştırın",
+          "body": "Mawareeth dosyayı dört Sünni mezhebe göre hesaplar. Aynı sonucu verirlerse tek bir sonuç görürsünüz; farklılarsa nasıl farklılaştıklarını gösterir ve sizden seçim yapmanızı ister."
+        },
+        {
+          "title": "İspatı okuyun",
+          "body": "Her mirasçının payını, arkasındaki adımlar ve atıflarla birlikte alın ve taslak bir PDF raporu indirin."
+        }
+      ],
+      "coverageHeading": "Mawareeth neleri kapsar",
+      "coverage": [
+        {
+          "title": "Dört Sünni mezhep",
+          "body": "Hanefi, Maliki, Şafii ve Hanbeli."
+        },
+        {
+          "title": "Art arda ölümler",
+          "body": "Tereke paylaştırılmadan önce ölen bir mirasçıyı kaydedin; payı kendi mirasçılarına geçer."
+        },
+        {
+          "title": "Adım adım ispat",
+          "body": "Her pay, onu oluşturan adımlarla ve her adımda belirtilen kuralla birlikte gelir."
+        },
+        {
+          "title": "Taslak PDF raporu",
+          "body": "Dosyanın ve sonuçlarının taslak raporunu indirin."
+        },
+        {
+          "title": "Kaydet ve paylaş",
+          "body": "Bir hesapla dosyalarınızı kaydedin ve bağlantı, e-posta daveti veya WhatsApp ile paylaşın."
+        }
+      ],
+      "disclaimerHeading": "Fetva değildir, hukuki danışmanlık değildir",
+      "disclaimer": "Mawareeth bir hesaplama aracıdır. Sonuçları fetva değildir ve hukuki danışmanlık değildir. Terekeyi paylaştırmadan önce sonucu nitelikli bir alime veya bir avukata inceletin. Mezhepler ayrıldığında veya hesaplayıcı karar veremediğinde bunu söyler ve pay göstermez.",
+      "finalHeading": "Hesaplamaya hazır mısınız?",
+      "finalBody": "Birkaç dakika sürer ve hesap gerektirmez."
+    },
+    about: {
+      "metaTitle": "Mawareeth hakkında",
+      "metaDescription": "Mawareeth, 2008'den beri çevrimiçi olan ücretsiz, açık kaynaklı, kâr amacı gütmeyen bir İslami miras hesaplayıcısıdır. Ne yaptığını, neyi yapmadığını ve nasıl katkı verebileceğinizi öğrenin.",
+      "history": [
+        "Mawareeth.com ilk olarak 2008'de, miras hukukuna ve mahkeme şartlarına uygun hesap raporları üreten bir miras paylaştırma yazılımına açık ve güçlü bir ihtiyaç olduğu dönemde yayına girdi.",
+        "Mawareeth.com, miras öğrenmeyi kolaylaştırmak ve insanların kendi hesaplarını yapmasına yardımcı olarak zaman ve para kazandırmak için kuruldu.",
+        "Bugün Mawareeth, dosya boyunca adım adım size rehberlik eder, dört Sünni mezhebi karşılaştırır ve her payı açıklar."
+      ],
+      "todayHeading": "Mawareeth bugün neler yapıyor",
+      "todayItems": [
+        "Dosya boyunca Arapça, İngilizce, Fransızca, Urduca, Hintçe, Endonezce, Malayca veya Türkçe size rehberlik eder; hesap gerekmez.",
+        "Hanefi, Maliki, Şafii ve Hanbeli mezheplerini karşılaştırır: aynı sonucu verirlerse tek bir sonuç, farklılarsa bir seçim sunar.",
+        "Art arda ölümleri ele alır.",
+        "Hesabın her adımını atıflarıyla ve alimlerin miras tablosuyla gösterir; ayrıca vacip vasiyetin burada miras bırakandan önce veya onunla birlikte ölen bir çocuğun altsoyuna verildiğini, bunun bir fıkıh kuralı olduğunu ve Türk medeni hukukunun parçası olmadığını açıklar.",
+        "Taslak bir PDF raporu üretir; tereke tutarı isteğe bağlıdır.",
+        "Dosyaları bir hesapta kaydetmenizi ve bağlantı, e-posta veya WhatsApp ile paylaşmanızı sağlar."
+      ],
+      "limitsHeading": "Neyi yapmaz",
+      "limitsBody": "Mawareeth fetva vermez ve hukuki danışmanlık yapmaz. Mezhepler ayrıldığında nasıl ayrıldığını gösterir ve sizden seçim yapmanızı ister; bir aile hesaplayıcının karar verebileceği kapsamın dışında kaldığında tahmin yürütmek yerine bunu söyler. Vacip vasiyet, miras bırakandan önce veya onunla birlikte ölen bir çocuğun altsoyuna verilen bir fıkıh kuralıdır; Türk medeni hukukunun parçası değildir.",
+      "heading": "Hakkımızda",
+      "promiseHeading": "Sözümüz",
+      "promiseBody": "En iyi hesaplama sonuçlarını, başka hiçbir yerde bulunmayan doğruluk, açıklık ve sadelikle sunmayı vadediyoruz. Amacımız, topluluğumuza hak ettiği en iyi hizmeti sunmak, ihtiyaçlarına dikkat etmek ve onlara yanıt vermektir.",
+      "contributeHeading": "Katkı",
+      "contributeBody": "Yapmak istediğiniz her türlü katkıya açığız. Bu proje açık kaynaklıdır ve kâr amacı gütmez. Kaynak koduna katkıda bulunmak için lütfen şu adresi ziyaret edin:",
+      "githubLabel": "GitHub deposu."
+    },
+    faq: {
+      "heading": "Sık sorulan sorular",
+      "items": [
+        {
+          "q": "Mawareeth nedir?",
+          "a": "Mawareeth, İslami miras paylarını Hanefi, Maliki, Şafii ve Hanbeli mezheplerine göre hesaplayan ve hesabın her adımını gösteren ücretsiz bir web aracıdır."
+        },
+        {
+          "q": "Hangi mezhepleri destekler?",
+          "a": "Dört Sünni mezhebi: Hanefi, Maliki, Şafii ve Hanbeli. Bir aile için aynı sonucu verirlerse tek bir sonuç görürsünüz; farklılarsa mezhebi siz seçersiniz ve paylar onun kurallarına göre belirlenir."
+        },
+        {
+          "q": "Hesap açmam gerekir mi?",
+          "a": "Hayır. Hesap olmadan da bir dosya girebilir, sonuçları okuyabilir ve taslak bir PDF raporu indirebilirsiniz. Hesap yalnızca dosyaları kaydetmek ve paylaşmak için gerekir."
+        },
+        {
+          "q": "Art arda ölümleri ele alır mı?",
+          "a": "Evet. Bir mirasçı tereke paylaştırılmadan önce ölürse ölümü kaydedin ve mirasçılarını ekleyin: payı hesaplanır ve mirasçılarına geçer."
+        },
+        {
+          "q": "Sonucun doğru olduğunu nasıl kontrol edebilirim?",
+          "a": "Her pay, adım adım bir ispat ve atıf yaptığı kurallarla birlikte gelir; böylece kendiniz inceleyebilir veya nitelikli bir alime götürebilirsiniz."
+        },
+        {
+          "q": "Sonuç fetva veya hukuki danışmanlık mıdır?",
+          "a": "Hayır. Mawareeth bir hesaplama aracıdır; fetva ya da hukuki danışmanlık değildir. Bağlayıcı bir hüküm için nitelikli bir alime, bir mahkemeye veya bir avukata başvurun. Vacip vasiyet de bir fıkıh kuralıdır: miras bırakandan önce veya onunla birlikte ölen bir çocuğun altsoyuna verilir ve Türk medeni hukukunun parçası değildir."
+        },
+        {
+          "q": "Bir dosyayı kaydedebilir veya paylaşabilir miyim?",
+          "a": "Evet, bir hesapla. Dosyalarınız \"Kayıtlı dosyalarım\" altında tutulur ve bunları bağlantı, e-posta daveti veya WhatsApp ile paylaşabilirsiniz."
+        }
+      ]
+    },
+    terms: {
+      "title": "Şartlar ve Koşullar",
+      "metaDescription": "Mawareeth'in kullanım şartları: AGPL-3.0 altında açık kaynak koduyla, dört Sünni mezhep için ücretsiz bir hesaplama aracı.",
+      "blocks": [
+      {
+        "kind": "p",
+        "parts": [
+          "Bu şartlar, Mawareeth'in nasıl kullanılabileceğini açıklar. Sahibinin henüz incelemediği bir taslaktır. Siteyi kullanarak bunları kabul etmiş olursunuz. Kabul etmiyorsanız lütfen kullanmayın."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Mawareeth nedir"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Mawareeth, dört Sünni mezhebe göre İslami miras için bir hesaplama aracıdır. Fetva değildir ve hukuki danışmanlık değildir. Bir sonuca güvenmeden önce lütfen nitelikli bir alim veya bir mahkeme ile doğrulayın."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Kullanım ücretsizdir"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Mawareeth'i kullanmak hiçbir bedel gerektirmez."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Lisans"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Mawareeth'in kaynak kodu AGPL-3.0 ile lisanslıdır. Şu adresten okuyabilirsiniz: ",
+          {
+            "href": "https://github.com/asamawi/mawareeth",
+            "text": "https://github.com/asamawi/mawareeth"
+          },
+          ". AGPL şartları çerçevesinde kullanabilir, inceleyebilir, değiştirebilir ve yeniden dağıtabilirsiniz."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Garanti yok"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Mawareeth olduğu gibi sunulur, hiçbir garanti verilmez. Sonuçlar yanlış olabilir; örneğin girdiğiniz verilerdeki bir hata veya yazılımdaki bir hata nedeniyle. Bir sonuca güvenmekten doğan kayıptan sorumlu değiliz."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Hesaplar"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Bir dosya başlatmak için hesaba ihtiyacınız yok. Hesap oluşturursanız parolanızı güvende tutun. Yalnızca paylaşmaya hakkınız olan aile bilgilerini girin."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Kabul edilebilir kullanım"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Lütfen hizmeti kötüye kullanmayın veya aşırı yüklemeyin; örneğin otomatik veya aşırı isteklerle. Başkalarının verilerine girmeye çalışmayın."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Çeviriler ve Beta durumu"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "İngilizce, Arapça, Fransızca ve Türkçe metinler birbirinden farklı olabilir. Mawareeth bir hesaplama aracıdır; hukuku ve çevirileri hâlâ Beta aşamasındadır."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Bu şartlardaki değişiklikler"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Bu şartları değiştirebiliriz. Geçerli sürüm her zaman bu sayfadakidir."
+        ]
+      }
+    ]
+    },
+    privacy: {
+      "title": "Gizlilik Politikası",
+      "metaDescription": "Mawareeth'in dosyalar ve hesaplar hakkında neleri sakladığı, ne kadar süre sakladığı, kimin işlediği ve hangi özelliklerin planlandığı ancak henüz sunulmadığı.",
+      "blocks": [
+      {
+        "kind": "p",
+        "parts": [
+          "Bu sayfa, Mawareeth'in bugün bilgilerle ne yaptığını açıklar. Sahibinin henüz incelemediği bir taslaktır."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Hesap olmadan başlattığınız dosyalar"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Hesap olmadan başlattığınız bir dosya bir hesapta değil, sunucu oturumunuzda tutulur. Son değişiklikten 24 saat sonra sona erer."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Hesaplar ve giriş"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Bir e-posta adresi ve parolayla hesap oluşturabilir veya Facebook ya da LinkedIn ile giriş yapabilirsiniz. Hesabınızı işletmek için gereken bilgileri saklarız."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Kayıtlı dosyalar ve aile bilgileri"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Kayıtlı bir dosya, girdiğiniz aile bilgilerini, miras bırakan ve mirasçılara ilişkin bilgiler dahil içerir. Lütfen yalnızca paylaşmaya hakkınız olanı girin. Şu anda Dosyalarım, kayıtlı bir dosyayı açmanıza, yeniden adlandırmanıza ve paylaşmanıza izin verir ancak silme seçeneği sunmaz."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Paylaşım"
+        ]
+      },
+      {
+        "kind": "ul",
+        "items": [
+          [
+            "Bir paylaşım bağlantısı 30 gün sonra sona erer ve öncesinde geri çekebilirsiniz."
+          ],
+          [
+            "E-posta daveti, e-posta sağlayıcımız Brevo üzerinden gönderilir ve 30 gün sonra sona erer."
+          ],
+          [
+            "WhatsApp: Mawareeth, cihazınızda taslak bildirimini ve özel bağlantınızı içeren bir mesajla WhatsApp'ı açar. Göndermeyi siz seçersiniz. Mawareeth sizin yerinize göndermez."
+          ]
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Çerezler"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Mawareeth yalnızca oturumunuzu tutan ve formları koruyan işlevsel çerezleri kullanır (bir oturum çerezi ve bir CSRF çerezi). Reklam çerezi ayarlamaz."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Ölçüm ve barındırma"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Bu siteyi Cloudflare sunar. Ayrıca, uçta çalışan ve sayfa adresi, yönlendiren, tarayıcı ve ülke gibi toplu sayfa görüntüleme verilerini kişisel tanımlayıcı olmadan toplayan çerezsiz bir işaretçi olan Cloudflare Web Analytics'i çalıştırır. Mawareeth Google Analytics kullanmaz ve reklam ortağı yoktur."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Bilgileri girilen ailelerin hakları"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Aile bilgileri bir dosyada yer alan kişiler, miras bırakanla ilgili bilgiler dahil, kendileri hakkında nelerin tutulduğunu sorabilir ve bunların düzeltilmesini veya silinmesini isteyebilir. Böyle bir talebin nasıl gönderileceği henüz belirlenmedi. Bu sayfada yayımlanacak ve bir destek formu planlanıyor."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Planlanan özellikler"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Aşağıdakiler henüz kullanılamıyor. Bu bölüm, geldiklerinde nelerin geçerli olacağını açıklar; bugün çalıştıkları anlamına gelmez."
+        ]
+      },
+      {
+        "kind": "ul",
+        "items": [
+          [
+            "Destek kayıtları: kapatılan kayıtlar 12 ay saklanacak ve silme talepleri 30 gün içinde ele alınacak."
+          ],
+          [
+            "Bir API."
+          ],
+          [
+            "Önceden doldurulmuş bağlantılar: ad içermeyecek ve sınırlı bir süre sonra sona erecek."
+          ]
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Bu politikadaki değişiklikler"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Bu politikayı değiştirebiliriz. Geçerli sürüm her zaman bu sayfadakidir."
+        ]
+      }
+    ]
+    },
+  },
 };

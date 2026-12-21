@@ -1415,3 +1415,109 @@ class MalayReportTests(SimpleTestCase):
         self.assertLess(flat.index(pill), flat.index(' '.join(heading.split())))
         for row in body['presented']['rows']:
             self.assertIn(row['relationship']['translated']['text'], flat)
+
+
+class TurkishReportTests(SimpleTestCase):
+    """Story 18.5: the Agree family in Turkish, Compare basis with an estate amount, as a draft PDF."""
+
+    # Every Turkish letter outside ASCII: dotted İ and dotless ı, ğ ş ö ü ç.
+    NAME = 'İsmail Çağlar Şükrü Öğüt ığdır köşk seçim'
+
+    @classmethod
+    def agree(cls):
+        fixture = next(f for f in AVAILABLE if f['title'] == 'Agree: wife, son and daughter in every school')
+        case = copy.deepcopy(fixture['case'])
+        case['currency'] = None  # implicit: the Locale's default currency applies (TRY for tr)
+        return fixture, case
+
+    @classmethod
+    def named(cls):
+        fixture, case = cls.agree()
+        case['heirs'][0]['name'] = cls.NAME
+        return fixture, case
+
+    def test_the_turkish_draft_is_ltr_noto_sans_with_beta_before_the_table_and_the_turkish_texts(self):
+        import re
+        from django.utils.html import escape
+        from api import preview
+        fixture, case = self.agree()
+        with translation.override('tr'):
+            body = preview.preview(case, offer_prompt=False)
+            html = render_html(case, body)
+            context = build_context(case, body)
+        self.assertIn('<html lang="tr" dir="ltr">', html)
+        self.assertEqual(i18n.locale_config('tr')['pdf_font_stack'], ['Noto Sans', 'Noto Naskh Arabic'])
+        self.assertIn('font-family: "Noto Sans", "Noto Naskh Arabic", sans-serif;', html)
+        note = i18n.term('notice.locale_beta', 'tr')
+        self.assertEqual(html.count('data-notice="locale_beta"'), 1)
+        self.assertIn(f'<strong class="beta">{i18n.term("basis.beta", "tr")}</strong> {escape(note)}', html)
+        self.assertLess(html.index('data-notice="locale_beta"'), html.index('<table'))
+        cells = re.findall(r'<td><bdi lang="(\w+)" dir="(\w+)">([^<]*)</bdi> <bdi lang="ar" dir="rtl">\(([^<]*)\)</bdi></td>', html)
+        expected = [('tr', 'ltr', row['relationship']['translated']['text'], row['relationship']['original']['text'])
+                    for row in body['presented']['rows']]
+        self.assertEqual(cells, expected)
+        self.assertEqual([c[2:] for c in cells], [('Karı', 'زوجة'), ('Oğul', 'ابن'), ('Kız', 'بنت')])
+        self.assertIn(i18n.term('comparison.same_in_all_schools', 'tr'), html)
+        self.assertIn(f'data-notice="civil_law"><p>{escape(i18n.term("notice.civil_law", "tr"))}</p>', html)
+        self.assertNotIn('Calculated under', html)
+        self.assertNotIn('mezhebine göre hesaplandı', html)
+        # The estate amount is in TRY with this Locale's separators: a dot for thousands and a comma for decimals.
+        self.assertEqual(body['presented']['rows'][0]['amount']['currency'], 'TRY')
+        self.assertTrue(re.fullmatch(r'\u20ba\d{1,3}(?:\.\d{3})+,\d{2}', context['estate']), context['estate'])
+        self.assertIn(context['estate'], html)
+
+    def test_the_turkish_draft_keeps_dotted_and_dotless_i_and_the_other_turkish_letters(self):
+        from django.utils.html import escape
+        from api import preview
+        fixture, case = self.named()
+        with translation.override('tr'):
+            body = preview.preview(case, offer_prompt=False)
+            html = render_html(case, body)
+        for letter in 'İığşöüç':
+            self.assertIn(letter, self.NAME)
+        self.assertIn(escape(self.NAME), html)
+        # Turkish labels with dotted and dotless i reach the HTML unchanged, and nothing in the report cases the text.
+        self.assertIn('Miras bırakan', html)
+        self.assertNotIn('text-transform', html)
+
+    def test_the_turkish_draft_pdf_bytes_are_generated(self):
+        try:
+            import weasyprint  # noqa: F401
+        except (OSError, ImportError) as error:
+            self.skipTest(type(error).__name__ + ': WeasyPrint native libraries unavailable')
+        from api import preview
+        fixture, case = self.named()
+        with translation.override('tr'):
+            pdf = render_pdf(case, preview.preview(case, offer_prompt=False))
+        self.assertTrue(pdf.startswith(b'%PDF'))
+        self.assertGreater(len(pdf), 1000)
+
+    def test_real_pdf_text_has_the_turkish_beta_note_before_the_first_share_row_and_the_turkish_letters(self):
+        from django.utils.translation import gettext
+        from api import preview
+        try:
+            import weasyprint  # noqa: F401
+        except (OSError, ImportError) as error:
+            self.skipTest(type(error).__name__ + ': WeasyPrint native libraries unavailable')
+        if not shutil.which('pdftotext'):
+            self.skipTest('pdftotext unavailable for PDF text extraction')
+        fixture, case = self.named()
+        with translation.override('tr'):
+            body = preview.preview(case, offer_prompt=False)
+            pdf = render_pdf(case, body)
+            heading = gettext('Heirs and shares')
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'tr.pdf'
+            path.write_bytes(pdf)
+            text = subprocess.run(['pdftotext', str(path), '-'], capture_output=True, check=True).stdout.decode('utf-8')
+        flat = ' '.join(text.split())
+        note = ' '.join(i18n.term('notice.locale_beta', 'tr').split())
+        self.assertIn(note, flat)
+        self.assertLess(flat.index(note), flat.index(' '.join(heading.split())))
+        pill = i18n.term('basis.beta', 'tr')
+        self.assertIn(pill, flat)
+        self.assertLess(flat.index(pill), flat.index(' '.join(heading.split())))
+        for row in body['presented']['rows']:
+            self.assertIn(row['relationship']['translated']['text'], flat)
+        # The dotted and dotless i and the other Turkish letters survive the PDF.
+        self.assertIn(self.NAME, flat)

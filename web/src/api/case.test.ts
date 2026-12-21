@@ -230,6 +230,13 @@ test("every locale has its own interview text", () => {
           assert.equal(byLocale[i].get(path), byLocale[j].get(path));
           continue;
         }
+        // Turkish spells Hanafi, Hanbali and Sunni its own way (Hanefi, Hanbeli, Sünni) and shares only "Beta" and
+        // "Maliki" with English, Indonesian and Malay. Pairs are tested as sets, so the order of locales never matters.
+        if (/^interview\.(madhabs\.maliki\.name|countryLawBeta)$/.test(path)
+          && pair.has("tr") && (pair.has("en") || pair.has("id") || pair.has("ms"))) {
+          assert.equal(byLocale[i].get(path), byLocale[j].get(path));
+          continue;
+        }
         assert.notEqual(byLocale[i].get(path), byLocale[j].get(path), `${path} [${locales[i]} vs ${locales[j]}]`);
       }
     }

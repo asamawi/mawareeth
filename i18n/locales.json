@@ -100,6 +100,20 @@
       "published": true,
       "review": "pending",
       "default_currency": "MYR"
+    },
+    {
+      "babel_locale": "tr",
+      "code": "tr",
+      "direction": "ltr",
+      "numbering_system": "latn",
+      "own_name": "Türkçe",
+      "pdf_font_stack": [
+        "Noto Sans",
+        "Noto Naskh Arabic"
+      ],
+      "published": true,
+      "review": "pending",
+      "default_currency": "TRY"
     }
   ],
   "schema_version": 1

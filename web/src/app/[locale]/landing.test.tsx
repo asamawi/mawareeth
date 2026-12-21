@@ -36,6 +36,7 @@ test("landing metadata is indexable with canonical, hreflang and x-default", asy
     hi: "https://www.mawareeth.com/hi/",
     id: "https://www.mawareeth.com/id/",
     ms: "https://www.mawareeth.com/ms/",
+    tr: "https://www.mawareeth.com/tr/",
     "x-default": "https://www.mawareeth.com/",
   });
 });
@@ -144,6 +145,7 @@ const oldMeta = {
   hi: { terms: "Mawareeth.com के इस्तेमाल के नियम और शर्तें।", privacy: "Mawareeth.com जानकारी और कुकीज़ कैसे इकट्ठा और इस्तेमाल करता है, और आपके डेटा सुरक्षा के अधिकार।" },
   id: { terms: "Syarat dan ketentuan penggunaan Mawareeth.com.", privacy: "Cara Mawareeth.com mengumpulkan dan menggunakan informasi, kuki, dan hak perlindungan data Anda." },
   ms: { terms: "Terma dan syarat penggunaan Mawareeth.com.", privacy: "Cara Mawareeth.com mengumpul dan menggunakan maklumat, kuki dan hak perlindungan data anda." },
+  tr: { terms: "Mawareeth.com kullanımına ilişkin şartlar ve koşullar.", privacy: "Mawareeth.com bilgileri ve çerezleri nasıl toplar ve kullanır, ve veri koruma haklarınız." },
 } as const;
 
 function legalText(blocks: (typeof publicText)["en"]["terms"]["blocks"]) {
@@ -183,16 +185,16 @@ test("privacy names Cloudflare Web Analytics, 24 hours and a separate planned-fe
     const { blocks } = publicText[locale].privacy;
     const text = legalText(blocks);
     assert.ok(text.includes("Cloudflare Web Analytics"), locale);
-    assert.ok(/24 (hours|heures|ساعة|گھنٹے|घंटे|jam)/.test(text), locale);
+    assert.ok(/24 (hours|heures|ساعة|گھنٹے|घंटे|jam|saat)/.test(text), locale);
     const headings = blocks.filter((b) => b.kind === "h2").map((b) => (b as { parts: string[] }).parts[0]);
-    const planned = { ar: "ميزات مخطَّطة", en: "Planned features", fr: "Fonctions prévues", ur: "منصوبہ بند سہولیات", hi: "प्रस्तावित सुविधाएँ", id: "Fitur yang direncanakan", ms: "Ciri yang dirancang" }[locale];
+    const planned = { ar: "ميزات مخطَّطة", en: "Planned features", fr: "Fonctions prévues", ur: "منصوبہ بند سہولیات", hi: "प्रस्तावित सुविधाएँ", id: "Fitur yang direncanakan", ms: "Ciri yang dirancang", tr: "Planlanan özellikler" }[locale];
     assert.ok(headings.includes(planned), locale);
-    assert.ok({ ar: /12 شهرًا/, en: /12 months/, fr: /12 mois/, ur: /12 ماہ/, hi: /12 महीने/, id: /12 bulan/, ms: /12 bulan/ }[locale].test(text), `${locale}: 12 months`);
-    assert.ok({ ar: /30 يومًا/, en: /30 days/, fr: /30 jours/, ur: /30 دن/, hi: /30 दिन/, id: /30 hari/, ms: /30 hari/ }[locale].test(text), `${locale}: 30 days`);
-    const rights = { ar: "حقوق الأسر التي تُدخل بياناتها", en: "Rights of the families whose information is entered", fr: "Droits des familles dont les informations sont saisies", ur: "ان خاندانوں کے حقوق جن کی معلومات درج کی جاتی ہیں", hi: "उन परिवारों के अधिकार जिनकी जानकारी भरी जाती है", id: "Hak keluarga yang informasinya dimasukkan", ms: "Hak keluarga yang maklumatnya dimasukkan" }[locale];
+    assert.ok({ ar: /12 شهرًا/, en: /12 months/, fr: /12 mois/, ur: /12 ماہ/, hi: /12 महीने/, id: /12 bulan/, ms: /12 bulan/, tr: /12 ay/ }[locale].test(text), `${locale}: 12 months`);
+    assert.ok({ ar: /30 يومًا/, en: /30 days/, fr: /30 jours/, ur: /30 دن/, hi: /30 दिन/, id: /30 hari/, ms: /30 hari/, tr: /30 gün/ }[locale].test(text), `${locale}: 30 days`);
+    const rights = { ar: "حقوق الأسر التي تُدخل بياناتها", en: "Rights of the families whose information is entered", fr: "Droits des familles dont les informations sont saisies", ur: "ان خاندانوں کے حقوق جن کی معلومات درج کی جاتی ہیں", hi: "उन परिवारों के अधिकार जिनकी जानकारी भरी जाती है", id: "Hak keluarga yang informasinya dimasukkan", ms: "Hak keluarga yang maklumatnya dimasukkan", tr: "Bilgileri girilen ailelerin hakları" }[locale];
     assert.ok(headings.includes(rights), `${locale}: rights section`);
     assert.ok(headings.indexOf(rights) < headings.indexOf(planned), `${locale}: rights before planned`);
-    assert.ok({ ar: /المتوفى/, en: /the Deceased/, fr: /personne décédée/, ur: /مرحوم/, hi: /मृतक/, id: /pewaris/, ms: /si mati/ }[locale].test(text), `${locale}: Deceased`);
+    assert.ok({ ar: /المتوفى/, en: /the Deceased/, fr: /personne décédée/, ur: /مرحوم/, hi: /मृतक/, id: /pewaris/, ms: /si mati/, tr: /miras bırakan/ }[locale].test(text), `${locale}: Deceased`);
     assert.ok(!/AD-22/.test(text), locale);
   }
 });
