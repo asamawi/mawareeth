@@ -1,5 +1,5 @@
 ---
-status: blocked
+status: superseded
 ---
 
 # BMad Build Auto Result
@@ -100,3 +100,11 @@ The run will use this default unless told otherwise: PDF font stack `["Noto Sans
 - `ms` must not be a copy of `id`. Add a check that the two catalogs differ on the terms listed above, and that `ms` never contains *pewaris*.
 - Size: about twice Story 18.3, because there are two complete Locales. Expect an `oversized` spec, with drafting split by Locale and file.
 - Open deferrals from 18.2 and 18.3 also apply here: no Arabic term on Interview buttons and rows, the English DRAFT watermark, and fixed-height tree cards at 200% zoom. Tree cards matter more here, because these relationship labels are long (up to 47 characters).
+
+## Owner decision (2026-12-21)
+
+- Q1: the Indonesian and Malay terms in the tables above are confirmed as proposed, including the deliberate id/ms wording differences.
+- Q2: publish both `id` and `ms` with the Beta label (`review: "pending"`).
+- The default PDF font stack (`["Noto Sans", "Noto Naskh Arabic"]`) was not questioned and is used.
+
+The block is lifted. Story 18.4 continues in `spec-18-4-use-mawareeth-in-indonesian-and-malay.md`.
