@@ -72,6 +72,34 @@
       "published": true,
       "review": "pending",
       "default_currency": "INR"
+    },
+    {
+      "babel_locale": "id",
+      "code": "id",
+      "direction": "ltr",
+      "numbering_system": "latn",
+      "own_name": "Bahasa Indonesia",
+      "pdf_font_stack": [
+        "Noto Sans",
+        "Noto Naskh Arabic"
+      ],
+      "published": true,
+      "review": "pending",
+      "default_currency": "IDR"
+    },
+    {
+      "babel_locale": "ms",
+      "code": "ms",
+      "direction": "ltr",
+      "numbering_system": "latn",
+      "own_name": "Bahasa Melayu",
+      "pdf_font_stack": [
+        "Noto Sans",
+        "Noto Naskh Arabic"
+      ],
+      "published": true,
+      "review": "pending",
+      "default_currency": "MYR"
     }
   ],
   "schema_version": 1

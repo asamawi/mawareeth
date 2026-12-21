@@ -1869,4 +1869,740 @@ export const publicText: Record<Locale, PublicPageText> = {
       ],
     },
   },
+  id: {
+    landing: {
+      "metaTitle": "Mawareeth: kalkulator waris Islam untuk keempat mazhab Sunni",
+      "metaDescription": "Hitung bagian waris Islam langkah demi langkah menurut Mazhab Hanafi, Maliki, Syafi'i dan Hanbali. Menangani kematian berturut-turut, menampilkan pembuktian dan mengutip aturannya. Tanpa akun.",
+      "eyebrow": "Kalkulator waris Islam",
+      "heading": "Hitung bagian setiap ahli waris, dan lihat dengan jelas alasannya",
+      "lede": "Mawareeth membagi harta warisan menurut Mazhab Hanafi, Maliki, Syafi'i atau Hanbali dan menampilkan setiap langkah beserta aturan yang menjadi dasarnya.",
+      "cta": "Mulai kasus sekarang",
+      "secondary": "Lihat cara kerjanya",
+      "note": "Tanpa akun. Buat akun hanya jika Anda ingin menyimpan dan membagikan kasus Anda.",
+      "howHeading": "Cara kerjanya",
+      "steps": [
+        {
+          "title": "Gambarkan keluarganya",
+          "body": "Masukkan data pewaris, harta warisan dan kerabat yang masih hidup."
+        },
+        {
+          "title": "Bandingkan mazhab",
+          "body": "Mawareeth menghitung kasus ini menurut keempat mazhab Sunni. Jika hasilnya sama, Anda mendapat satu hasil; jika berbeda, Mawareeth menunjukkan perbedaannya dan meminta Anda memilih."
+        },
+        {
+          "title": "Baca pembuktiannya",
+          "body": "Lihat bagian setiap ahli waris beserta langkah dan kutipan di baliknya, lalu unduh laporan PDF draf."
+        }
+      ],
+      "coverageHeading": "Cakupan Mawareeth",
+      "coverage": [
+        {
+          "title": "Empat mazhab Sunni",
+          "body": "Hanafi, Maliki, Syafi'i dan Hanbali."
+        },
+        {
+          "title": "Kematian berturut-turut",
+          "body": "Catat ahli waris yang meninggal sebelum harta warisan dibagi, dan bagiannya berpindah kepada ahli warisnya sendiri."
+        },
+        {
+          "title": "Pembuktian langkah demi langkah",
+          "body": "Setiap bagian disertai langkah yang menghasilkannya dan aturan yang dikutip pada tiap langkah."
+        },
+        {
+          "title": "Laporan PDF draf",
+          "body": "Unduh laporan draf tentang kasus dan hasilnya."
+        },
+        {
+          "title": "Simpan dan bagikan",
+          "body": "Dengan akun, simpan kasus Anda dan bagikan melalui tautan, undangan email atau WhatsApp."
+        }
+      ],
+      "disclaimerHeading": "Bukan fatwa, bukan nasihat hukum",
+      "disclaimer": "Mawareeth adalah alat bantu hitung. Hasilnya bukan fatwa dan bukan nasihat hukum. Sebelum membagi harta warisan, mintalah ulama yang berkompeten atau pengacara untuk memeriksa hasilnya. Jika mazhab berbeda pendapat atau mesin tidak dapat memutuskan, hal itu dinyatakan dan tidak ada bagian yang ditampilkan.",
+      "finalHeading": "Siap menghitung?",
+      "finalBody": "Hanya butuh beberapa menit dan tidak perlu akun."
+    },
+    about: {
+      "metaTitle": "Tentang Mawareeth",
+      "metaDescription": "Mawareeth adalah kalkulator waris Islam yang gratis, bersumber terbuka dan nirlaba, daring sejak 2008. Pelajari apa yang dilakukannya, apa yang tidak dilakukannya dan cara berkontribusi.",
+      "history": [
+        "Mawareeth.com pertama kali diluncurkan pada tahun 2008, ketika kebutuhan akan perangkat lunak pembagian waris yang menghasilkan laporan perhitungan sesuai hukum waris dan persyaratan pengadilan sangat jelas dan kuat.",
+        "Mawareeth.com dibuat untuk mempermudah belajar waris dan membantu orang menghitung sendiri, sehingga menghemat waktu dan biaya mereka.",
+        "Kini Mawareeth memandu Anda melalui kasus langkah demi langkah, membandingkan keempat mazhab Sunni dan menjelaskan setiap bagian."
+      ],
+      "todayHeading": "Yang dilakukan Mawareeth saat ini",
+      "todayItems": [
+        "Memandu Anda melalui kasus dalam bahasa Arab, Inggris, Prancis, Urdu, Hindi, Indonesia atau Melayu, tanpa akun.",
+        "Membandingkan Mazhab Hanafi, Maliki, Syafi'i dan Hanbali: satu hasil jika sama, dan pilihan jika berbeda.",
+        "Menangani kematian berturut-turut.",
+        "Menampilkan setiap langkah perhitungan beserta kutipannya dan tabel waris para ulama, serta menjelaskan bahwa wasiat wajibah di sini diberikan kepada keturunan seorang anak yang meninggal sebelum atau bersamaan dengan pewaris (KHI Pasal 209 memakai nama yang sama untuk anak angkat).",
+        "Menghasilkan laporan PDF draf; jumlah harta warisan bersifat opsional.",
+        "Memungkinkan Anda menyimpan kasus ke akun dan membagikannya melalui tautan, email atau WhatsApp."
+      ],
+      "limitsHeading": "Yang tidak dilakukannya",
+      "limitsBody": "Mawareeth tidak mengeluarkan fatwa atau nasihat hukum. Jika mazhab berbeda pendapat, Mawareeth menunjukkan perbedaannya dan meminta Anda memilih; jika suatu keluarga berada di luar kemampuan mesin untuk memutuskan, hal itu dinyatakan, bukan ditebak.",
+      "heading": "Tentang Kami",
+      "promiseHeading": "Janji kami",
+      "promiseBody": "Kami berjanji menyajikan hasil perhitungan terbaik dengan ketepatan, kejelasan dan kesederhanaan yang tidak ada tandingannya di tempat lain. Tujuan kami adalah memberikan layanan terbaik yang layak diterima komunitas kami, dengan memperhatikan dan menanggapi kebutuhan mereka.",
+      "contributeHeading": "Kontribusi",
+      "contributeBody": "Kami terbuka untuk setiap kontribusi yang bersedia Anda berikan. Proyek ini bersumber terbuka dan nirlaba. Untuk berkontribusi pada kode sumber, silakan kunjungi",
+      "githubLabel": "Repositori GitHub."
+    },
+    faq: {
+      "heading": "Pertanyaan yang sering diajukan",
+      "items": [
+        {
+          "q": "Apa itu Mawareeth?",
+          "a": "Mawareeth adalah alat web gratis yang menghitung bagian waris Islam menurut Mazhab Hanafi, Maliki, Syafi'i dan Hanbali serta menampilkan setiap langkah perhitungannya."
+        },
+        {
+          "q": "Mazhab apa saja yang didukung?",
+          "a": "Keempat mazhab Sunni: Hanafi, Maliki, Syafi'i dan Hanbali. Jika keempatnya memberi hasil yang sama untuk suatu keluarga, Anda melihat satu hasil; jika berbeda, Anda memilih mazhab dan bagian mengikuti aturannya."
+        },
+        {
+          "q": "Apakah saya perlu akun?",
+          "a": "Tidak. Anda dapat memasukkan kasus, membaca hasil dan mengunduh laporan PDF draf tanpa akun. Akun hanya diperlukan untuk menyimpan dan membagikan kasus."
+        },
+        {
+          "q": "Apakah kematian berturut-turut dapat ditangani?",
+          "a": "Ya. Jika seorang ahli waris meninggal sebelum harta warisan dibagi, catat kematiannya dan tambahkan ahli warisnya: bagiannya dihitung dan berpindah kepada ahli warisnya."
+        },
+        {
+          "q": "Bagaimana saya memeriksa bahwa hasilnya benar?",
+          "a": "Setiap bagian disertai pembuktian langkah demi langkah dan aturan yang dikutipnya, sehingga Anda dapat memeriksanya sendiri atau membawanya kepada ulama yang berkompeten. Wasiat wajibah di sini diberikan kepada keturunan seorang anak yang meninggal sebelum atau bersamaan dengan pewaris; di Indonesia, KHI Pasal 209 memakai nama yang sama untuk anak angkat dan orang tua angkat, tetapi Mawareeth tidak memakainya untuk itu."
+        },
+        {
+          "q": "Apakah hasilnya fatwa atau nasihat hukum?",
+          "a": "Tidak. Mawareeth adalah alat bantu hitung, bukan fatwa dan bukan nasihat hukum. Untuk putusan yang mengikat, tanyakan kepada ulama yang berkompeten, pengadilan atau pengacara."
+        },
+        {
+          "q": "Bisakah saya menyimpan atau membagikan kasus?",
+          "a": "Bisa, dengan akun. Kasus Anda disimpan di “Kasus tersimpan saya” dan dapat dibagikan melalui tautan, undangan email atau WhatsApp."
+        }
+      ]
+    },
+    terms: {
+      "title": "Syarat dan Ketentuan",
+      "metaDescription": "Syarat penggunaan Mawareeth: alat bantu hitung gratis untuk keempat mazhab Sunni, dengan kode sumber terbuka di bawah AGPL-3.0.",
+      "blocks": [
+      {
+        "kind": "p",
+        "parts": [
+          "Syarat ini menjelaskan cara Mawareeth boleh digunakan. Syarat ini adalah draf yang belum ditinjau oleh pemilik. Dengan menggunakan situs ini, Anda menyetujuinya. Jika Anda tidak menyetujuinya, mohon jangan menggunakannya."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Apa itu Mawareeth"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Mawareeth adalah alat bantu hitung waris Islam menurut keempat mazhab Sunni. Mawareeth bukan fatwa dan bukan nasihat hukum. Mohon pastikan setiap hasil kepada ulama yang berkompeten atau pengadilan sebelum Anda mengandalkannya."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Penggunaan gratis"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Menggunakan Mawareeth tidak dipungut biaya."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Lisensi"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Kode sumber Mawareeth dilisensikan di bawah AGPL-3.0. Anda dapat membacanya di ",
+          {
+            "href": "https://github.com/asamawi/mawareeth",
+            "text": "https://github.com/asamawi/mawareeth"
+          },
+          ". Anda boleh menggunakan, mempelajari, mengubah dan menyebarkannya kembali sesuai ketentuan AGPL."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Tanpa jaminan"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Mawareeth disediakan apa adanya, tanpa jaminan apa pun. Hasil dapat salah, misalnya karena kesalahan pada data yang Anda masukkan atau kesalahan pada perangkat lunak. Kami tidak bertanggung jawab atas kerugian yang timbul karena mengandalkan suatu hasil."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Akun"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Anda tidak memerlukan akun untuk memulai Kasus. Jika Anda membuatnya, jaga kata sandi Anda. Masukkan hanya informasi keluarga yang berhak Anda bagikan."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Penggunaan yang dapat diterima"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Mohon jangan menyalahgunakan layanan atau membebaninya secara berlebihan, misalnya dengan permintaan otomatis atau berlebihan, dan jangan mencoba mengakses data orang lain."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Terjemahan dan status Beta"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Teks bahasa Inggris, Arab, Prancis, Urdu, Hindi, Indonesia dan Melayu dapat berbeda satu sama lain. Mawareeth adalah alat bantu hitung dan hukum serta terjemahannya masih dalam Beta."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Perubahan pada syarat ini"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Kami dapat mengubah syarat ini. Versi yang berlaku selalu versi yang ada di halaman ini."
+        ]
+      }
+    ]
+    },
+    privacy: {
+      "title": "Kebijakan Privasi",
+      "metaDescription": "Apa yang disimpan Mawareeth tentang Kasus dan akun, berapa lama, siapa yang memprosesnya, dan fitur apa yang direncanakan tetapi belum tersedia.",
+      "blocks": [
+      {
+        "kind": "p",
+        "parts": [
+          "Halaman ini menjelaskan apa yang dilakukan Mawareeth terhadap informasi saat ini. Halaman ini adalah draf yang belum ditinjau oleh pemilik."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Kasus yang Anda mulai tanpa akun"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Kasus yang Anda mulai tanpa akun disimpan dalam sesi server Anda, bukan dalam akun. Kasus ini kedaluwarsa 24 jam setelah perubahan terakhir."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Akun dan proses masuk"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Anda dapat membuat akun dengan alamat email dan kata sandi, atau masuk dengan Facebook atau LinkedIn. Kami menyimpan data yang diperlukan untuk menjalankan akun Anda."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Kasus tersimpan dan informasi keluarga"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Kasus Tersimpan berisi data keluarga yang Anda masukkan, termasuk informasi tentang pewaris dan ahli waris. Mohon masukkan hanya yang berhak Anda bagikan. Saat ini Kasus saya memungkinkan Anda membuka, mengganti nama dan membagikan Kasus Tersimpan, tetapi belum menyediakan penghapusan."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Berbagi"
+        ]
+      },
+      {
+        "kind": "ul",
+        "items": [
+          [
+            "Tautan berbagi kedaluwarsa setelah 30 hari dan Anda dapat mencabutnya sebelum itu."
+          ],
+          [
+            "Undangan email dikirim melalui Brevo, penyedia email kami, dan kedaluwarsa setelah 30 hari."
+          ],
+          [
+            "WhatsApp: Mawareeth membuka WhatsApp di perangkat Anda dengan pesan yang berisi pemberitahuan draf dan tautan pribadi Anda. Anda yang memilih apakah akan mengirimnya. Mawareeth tidak mengirimkannya untuk Anda."
+          ]
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Kuki"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Mawareeth hanya memakai kuki fungsional yang menjaga sesi Anda dan melindungi formulir (kuki sesi dan kuki CSRF). Mawareeth tidak memasang kuki iklan."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Pengukuran dan hosting"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Cloudflare melayani situs ini. Cloudflare juga menjalankan Cloudflare Web Analytics, suar tanpa kuki di sisi tepi yang mengumpulkan data kunjungan halaman secara agregat, seperti alamat halaman, perujuk, peramban dan negara, tanpa pengenal pribadi. Mawareeth tidak memakai Google Analytics dan tidak memiliki mitra iklan."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Hak keluarga yang informasinya dimasukkan"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Orang yang informasi keluarganya muncul dalam suatu Kasus, termasuk informasi tentang pewaris, dapat menanyakan apa yang disimpan tentang mereka dan meminta agar informasi itu diperbaiki atau dihapus. Cara mengirim permintaan seperti itu belum ditetapkan. Cara itu akan dipublikasikan di halaman ini, dan formulir dukungan direncanakan."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Fitur yang direncanakan"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Hal-hal berikut belum tersedia. Bagian ini menjelaskan apa yang akan berlaku ketika semuanya tersedia dan tidak berarti semuanya sudah berjalan saat ini."
+        ]
+      },
+      {
+        "kind": "ul",
+        "items": [
+          [
+            "Tiket Dukungan: Tiket yang sudah ditutup akan disimpan selama 12 bulan, dan permintaan penghapusan akan ditangani dalam 30 hari."
+          ],
+          [
+            "Sebuah API."
+          ],
+          [
+            "Tautan terisi otomatis: tautan ini tidak akan memuat nama dan akan kedaluwarsa setelah jangka waktu tertentu."
+          ]
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Perubahan pada kebijakan ini"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Kami dapat mengubah kebijakan ini. Versi yang berlaku selalu versi yang ada di halaman ini."
+        ]
+      }
+    ]
+    },
+  },
+  ms: {
+    landing: {
+      metaTitle: "Mawareeth: kalkulator pusaka Islam untuk empat mazhab Sunni",
+      metaDescription: "Kira bahagian pusaka Islam langkah demi langkah mengikut mazhab Hanafi, Maliki, Syafii dan Hanbali. Mengendalikan kematian berturut-turut, menunjukkan bukti dan memetik peraturan. Tidak perlu akaun.",
+      eyebrow: "Kalkulator pusaka Islam",
+      heading: "Kira bahagian setiap waris, dan lihat dengan tepat sebabnya",
+      lede: "Mawareeth membahagikan harta pusaka mengikut mazhab Hanafi, Maliki, Syafii atau Hanbali dan menunjukkan setiap langkah bersama peraturan yang menjadi asasnya.",
+      cta: "Mulakan kes sekarang",
+      secondary: "Lihat cara ia berfungsi",
+      note: "Tidak perlu akaun. Buat akaun hanya untuk menyimpan dan berkongsi kes anda.",
+      howHeading: "Cara ia berfungsi",
+      steps: [
+        {
+          title: "Huraikan keluarga",
+          body: "Masukkan si mati, harta pusaka dan saudara-mara yang masih hidup.",
+        },
+        {
+          title: "Bandingkan mazhab",
+          body: "Mawareeth mengira kes ini mengikut empat mazhab Sunni. Jika mazhab-mazhab itu sependapat, anda mendapat satu keputusan; jika berbeza, ia menunjukkan perbezaannya dan meminta anda memilih.",
+        },
+        {
+          title: "Baca buktinya",
+          body: "Dapatkan bahagian setiap waris bersama langkah dan petikan di sebaliknya, dan muat turun laporan PDF draf.",
+        },
+      ],
+      coverageHeading: "Perkara yang dilindungi Mawareeth",
+      coverage: [
+        {
+          title: "Empat mazhab Sunni",
+          body: "Hanafi, Maliki, Syafii dan Hanbali.",
+        },
+        {
+          title: "Kematian berturut-turut",
+          body: "Rekodkan waris yang meninggal dunia sebelum harta pusaka dibahagikan, dan bahagiannya berpindah kepada waris mereka sendiri.",
+        },
+        {
+          title: "Bukti langkah demi langkah",
+          body: "Setiap bahagian disertakan dengan langkah yang menghasilkannya dan peraturan yang dipetik pada setiap langkah.",
+        },
+        {
+          title: "Laporan PDF draf",
+          body: "Muat turun laporan draf bagi kes itu dan keputusannya.",
+        },
+        {
+          title: "Simpan dan kongsi",
+          body: "Dengan akaun, simpan kes anda dan kongsikannya melalui pautan, jemputan e-mel atau WhatsApp.",
+        },
+      ],
+      disclaimerHeading: "Bukan fatwa, bukan nasihat undang-undang",
+      disclaimer: "Mawareeth ialah alat bantu pengiraan. Keputusannya bukan fatwa dan bukan nasihat undang-undang. Sebelum membahagikan harta pusaka, minta seorang ulama yang bertauliah atau seorang peguam menyemak keputusan itu. Jika mazhab-mazhab berbeza pendapat atau enjin tidak dapat memutuskan, ia menyatakannya dan tidak menunjukkan sebarang bahagian.",
+      finalHeading: "Bersedia untuk mengira?",
+      finalBody: "Ia mengambil masa beberapa minit dan tidak memerlukan akaun.",
+    },
+    about: {
+      metaTitle: "Tentang Mawareeth",
+      metaDescription: "Mawareeth ialah kalkulator pusaka Islam yang percuma, sumber terbuka dan bukan untuk keuntungan, dalam talian sejak 2008. Ketahui apa yang dilakukannya, apa yang tidak dilakukannya dan cara menyumbang.",
+      history: [
+        "Mawareeth.com mula dilancarkan pada tahun 2008, ketika wujud keperluan yang jelas dan kuat terhadap perisian pembahagian pusaka yang menghasilkan laporan pengiraan selaras dengan undang-undang pusaka dan keperluan mahkamah.",
+        "Mawareeth.com dimulakan untuk memudahkan pembelajaran tentang pusaka dan membantu orang ramai membuat pengiraan sendiri, sekali gus menjimatkan masa dan wang mereka.",
+        "Hari ini Mawareeth membimbing anda melalui sesuatu kes langkah demi langkah, membandingkan empat mazhab Sunni dan menerangkan setiap bahagian.",
+      ],
+      todayHeading: "Apa yang dilakukan Mawareeth hari ini",
+      todayItems: [
+        "Membimbing Anda melalui kes dalam bahasa Arab, Inggeris, Perancis, Urdu, Hindi, Indonesia atau Melayu, tanpa akaun.",
+        "Membandingkan mazhab Hanafi, Maliki, Syafii dan Hanbali: satu keputusan apabila sependapat, satu pilihan apabila berbeza.",
+        "Mengendalikan kematian berturut-turut.",
+        "Menunjukkan setiap langkah pengiraan bersama petikannya dan jadual pusaka para ulama.",
+        "Menghasilkan laporan PDF draf; jumlah harta pusaka adalah pilihan.",
+        "Membolehkan anda menyimpan kes dalam akaun dan berkongsinya melalui pautan, e-mel atau WhatsApp.",
+      ],
+      limitsHeading: "Apa yang tidak dilakukannya",
+      limitsBody: "Mawareeth tidak mengeluarkan fatwa atau nasihat undang-undang. Apabila mazhab-mazhab berbeza pendapat, ia menunjukkan perbezaannya dan meminta anda memilih; apabila sesebuah keluarga berada di luar perkara yang dapat diputuskan oleh enjin, ia menyatakannya dan tidak membuat andaian.",
+      heading: "Tentang Kami",
+      promiseHeading: "Janji kami",
+      promiseBody: "Kami berjanji untuk memberikan keputusan pengiraan yang terbaik dengan ketepatan, kejelasan dan kesederhanaan yang tiada tandingannya di tempat lain. Matlamat kami ialah memberikan perkhidmatan terbaik yang layak diterima oleh komuniti kami dengan memberi perhatian dan menjawab keperluan mereka.",
+      contributeHeading: "Sumbangan",
+      contributeBody: "Kami terbuka kepada sebarang sumbangan yang ingin anda berikan. Projek ini bersumber terbuka dan bukan untuk keuntungan. Untuk menyumbang kepada kod sumber, sila layari",
+      githubLabel: "Repositori GitHub.",
+    },
+    faq: {
+      heading: "Soalan lazim",
+      items: [
+        {
+          q: "Apakah Mawareeth?",
+          a: "Mawareeth ialah alat web percuma yang mengira bahagian pusaka Islam mengikut mazhab Hanafi, Maliki, Syafii dan Hanbali serta menunjukkan setiap langkah pengiraan.",
+        },
+        {
+          q: "Mazhab manakah yang disokongnya?",
+          a: "Empat mazhab Sunni: Hanafi, Maliki, Syafii dan Hanbali. Apabila mazhab-mazhab itu memberikan keputusan yang sama bagi sesebuah keluarga, anda melihat satu keputusan; apabila berbeza, anda memilih mazhab dan bahagian mengikut peraturannya.",
+        },
+        {
+          q: "Adakah saya memerlukan akaun?",
+          a: "Tidak. Anda boleh memasukkan kes, membaca keputusan dan memuat turun laporan PDF draf tanpa akaun. Akaun hanya diperlukan untuk menyimpan dan berkongsi kes.",
+        },
+        {
+          q: "Adakah ia mengendalikan kematian berturut-turut?",
+          a: "Ya. Jika seorang waris meninggal dunia sebelum harta pusaka dibahagikan, rekodkan kematian itu dan tambahkan waris mereka: bahagiannya dikira dan berpindah kepada waris mereka.",
+        },
+        {
+          q: "Bagaimanakah saya boleh menyemak bahawa keputusan itu betul?",
+          a: "Setiap bahagian disertakan dengan bukti langkah demi langkah dan peraturan yang dipetiknya, supaya anda boleh menyemaknya sendiri atau membawanya kepada seorang ulama yang bertauliah.",
+        },
+        {
+          q: "Adakah keputusan itu fatwa atau nasihat undang-undang?",
+          a: "Tidak. Mawareeth ialah alat bantu pengiraan, bukan fatwa dan bukan nasihat undang-undang. Untuk keputusan yang mengikat, rujuklah seorang ulama yang bertauliah, sebuah mahkamah atau seorang peguam.",
+        },
+        {
+          q: "Bolehkah saya menyimpan atau berkongsi sesuatu kes?",
+          a: "Boleh, dengan akaun. Kes anda disimpan di bawah \"Kes saya yang disimpan\" dan anda boleh berkongsinya melalui pautan, jemputan e-mel atau WhatsApp.",
+        },
+      ],
+    },
+    terms: {
+      title: "Terma dan Syarat",
+      metaDescription: "Terma penggunaan Mawareeth: alat bantu pengiraan percuma untuk empat mazhab Sunni, dengan kod sumber terbuka di bawah AGPL-3.0.",
+      blocks: [
+        {
+          kind: "p",
+          parts: [
+            "Terma ini menerangkan cara Mawareeth boleh digunakan. Ia ialah draf yang belum disemak oleh pemilik. Dengan menggunakan tapak ini, anda menerimanya. Jika anda tidak menerimanya, sila jangan gunakan tapak ini.",
+          ],
+        },
+        {
+          kind: "h2",
+          parts: [
+            "Apakah Mawareeth",
+          ],
+        },
+        {
+          kind: "p",
+          parts: [
+            "Mawareeth ialah alat bantu pengiraan pusaka Islam di bawah empat mazhab Sunni. Ia bukan fatwa dan bukan nasihat undang-undang. Sila sahkan sebarang keputusan dengan seorang ulama yang bertauliah atau sebuah mahkamah sebelum anda bergantung kepadanya.",
+          ],
+        },
+        {
+          kind: "h2",
+          parts: [
+            "Penggunaan adalah percuma",
+          ],
+        },
+        {
+          kind: "p",
+          parts: [
+            "Menggunakan Mawareeth tidak dikenakan sebarang bayaran.",
+          ],
+        },
+        {
+          kind: "h2",
+          parts: [
+            "Lesen",
+          ],
+        },
+        {
+          kind: "p",
+          parts: [
+            "Kod sumber Mawareeth dilesenkan di bawah AGPL-3.0. Anda boleh membacanya di ",
+            {
+              href: "https://github.com/asamawi/mawareeth",
+              text: "https://github.com/asamawi/mawareeth",
+            },
+            ". Anda boleh menggunakan, mengkaji, mengubah suai dan mengedarkan semula kod itu mengikut terma AGPL.",
+          ],
+        },
+        {
+          kind: "h2",
+          parts: [
+            "Tiada waranti",
+          ],
+        },
+        {
+          kind: "p",
+          parts: [
+            "Mawareeth disediakan sebagaimana adanya, tanpa sebarang waranti. Keputusan boleh tersilap, misalnya kerana kesilapan pada data yang anda masukkan atau kesilapan pada perisian. Kami tidak bertanggungjawab atas kerugian yang timbul daripada bergantung pada sesuatu keputusan.",
+          ],
+        },
+        {
+          kind: "h2",
+          parts: [
+            "Akaun",
+          ],
+        },
+        {
+          kind: "p",
+          parts: [
+            "Anda tidak memerlukan akaun untuk memulakan sesuatu Kes. Jika anda membuat akaun, jagalah kata laluan anda dengan selamat. Masukkan hanya maklumat keluarga yang anda berhak untuk berkongsi.",
+          ],
+        },
+        {
+          kind: "h2",
+          parts: [
+            "Penggunaan yang boleh diterima",
+          ],
+        },
+        {
+          kind: "p",
+          parts: [
+            "Sila jangan menyalahgunakan perkhidmatan ini atau membebankannya, misalnya dengan permintaan automatik atau berlebihan, dan jangan cuba mengakses data orang lain.",
+          ],
+        },
+        {
+          kind: "h2",
+          parts: [
+            "Terjemahan dan status Beta",
+          ],
+        },
+        {
+          kind: "p",
+          parts: [
+            "Teks bahasa Inggeris, Arab, Perancis dan Melayu mungkin berbeza antara satu sama lain. Mawareeth ialah alat bantu pengiraan dan undang-undang serta terjemahannya masih dalam Beta.",
+          ],
+        },
+        {
+          kind: "h2",
+          parts: [
+            "Perubahan pada terma ini",
+          ],
+        },
+        {
+          kind: "p",
+          parts: [
+            "Kami boleh mengubah terma ini. Versi semasa sentiasa versi yang terdapat pada halaman ini.",
+          ],
+        },
+      ],
+    },
+    privacy: {
+      title: "Dasar Privasi",
+      metaDescription: "Apa yang Mawareeth simpan tentang Kes dan akaun, untuk berapa lama, siapa yang memprosesnya, dan ciri mana yang dirancang tetapi belum tersedia.",
+      blocks: [
+        {
+          kind: "p",
+          parts: [
+            "Halaman ini menerangkan apa yang Mawareeth lakukan dengan maklumat pada hari ini. Ia ialah draf yang belum disemak oleh pemilik.",
+          ],
+        },
+        {
+          kind: "h2",
+          parts: [
+            "Kes yang anda mulakan tanpa akaun",
+          ],
+        },
+        {
+          kind: "p",
+          parts: [
+            "Kes yang anda mulakan tanpa akaun disimpan dalam sesi pelayan anda, bukan dalam akaun. Ia tamat tempoh 24 jam selepas perubahan terakhir.",
+          ],
+        },
+        {
+          kind: "h2",
+          parts: [
+            "Akaun dan log masuk",
+          ],
+        },
+        {
+          kind: "p",
+          parts: [
+            "Anda boleh membuat akaun dengan alamat e-mel dan kata laluan, atau log masuk dengan Facebook atau LinkedIn. Kami menyimpan butiran yang diperlukan untuk menjalankan akaun anda.",
+          ],
+        },
+        {
+          kind: "h2",
+          parts: [
+            "Kes tersimpan dan maklumat keluarga",
+          ],
+        },
+        {
+          kind: "p",
+          parts: [
+            "Kes saya yang disimpan mengandungi butiran keluarga yang anda masukkan, termasuk maklumat tentang si mati dan para waris. Sila masukkan hanya apa yang anda berhak untuk berkongsi. Buat masa ini, Kes saya yang disimpan membolehkan anda membuka, menamakan semula dan berkongsi Kes saya yang disimpan, tetapi tidak menawarkan pemadamannya.",
+          ],
+        },
+        {
+          kind: "h2",
+          parts: [
+            "Perkongsian",
+          ],
+        },
+        {
+          kind: "ul",
+          items: [
+            [
+              "Pautan perkongsian tamat tempoh selepas 30 hari dan anda boleh membatalkannya sebelum itu.",
+            ],
+            [
+              "Jemputan e-mel dihantar melalui Brevo, penyedia e-mel kami, dan tamat tempoh selepas 30 hari.",
+            ],
+            [
+              "WhatsApp: Mawareeth membuka WhatsApp pada peranti anda dengan mesej yang mengandungi notis draf dan pautan peribadi anda. Anda memilih sama ada hendak menghantarnya. Mawareeth tidak menghantarnya untuk anda.",
+            ],
+          ],
+        },
+        {
+          kind: "h2",
+          parts: [
+            "Kuki",
+          ],
+        },
+        {
+          kind: "p",
+          parts: [
+            "Mawareeth hanya menggunakan kuki berfungsi yang mengekalkan sesi anda dan melindungi borang (kuki sesi dan kuki CSRF). Ia tidak menetapkan sebarang kuki pengiklanan.",
+          ],
+        },
+        {
+          kind: "h2",
+          parts: [
+            "Pengukuran dan pengehosan",
+          ],
+        },
+        {
+          kind: "p",
+          parts: [
+            "Cloudflare menyajikan tapak ini. Ia juga menjalankan Cloudflare Web Analytics, suar tanpa kuki di bahagian tepi rangkaian yang mengumpulkan data agregat paparan halaman seperti alamat halaman, perujuk, pelayar dan negara, tanpa pengecam peribadi. Mawareeth tidak menggunakan Google Analytics dan tidak mempunyai rakan pengiklanan.",
+          ],
+        },
+        {
+          kind: "h2",
+          parts: [
+            "Hak keluarga yang maklumatnya dimasukkan",
+          ],
+        },
+        {
+          kind: "p",
+          parts: [
+            "Orang yang maklumat keluarganya terdapat dalam sesuatu Kes, termasuk maklumat tentang si mati, boleh bertanya apa yang disimpan tentang mereka dan meminta supaya ia dibetulkan atau dipadamkan. Cara menghantar permintaan sedemikian belum ditetapkan. Ia akan diterbitkan pada halaman ini, dan borang sokongan dirancang.",
+          ],
+        },
+        {
+          kind: "h2",
+          parts: [
+            "Ciri yang dirancang",
+          ],
+        },
+        {
+          kind: "p",
+          parts: [
+            "Yang berikut belum tersedia. Bahagian ini menerangkan apa yang akan terpakai apabila ia tiba dan tidak bermaksud ia beroperasi hari ini.",
+          ],
+        },
+        {
+          kind: "ul",
+          items: [
+            [
+              "Tiket Sokongan: Tiket yang ditutup akan disimpan selama 12 bulan, dan permintaan pemadaman akan dikendalikan dalam tempoh 30 hari.",
+            ],
+            [
+              "API.",
+            ],
+            [
+              "Pautan yang diisi terlebih dahulu: ia tidak akan membawa nama dan akan tamat tempoh selepas masa yang terhad.",
+            ],
+          ],
+        },
+        {
+          kind: "h2",
+          parts: [
+            "Perubahan pada dasar ini",
+          ],
+        },
+        {
+          kind: "p",
+          parts: [
+            "Kami boleh mengubah dasar ini. Versi semasa sentiasa versi yang terdapat pada halaman ini.",
+          ],
+        },
+      ],
+    },
+  },
 };

@@ -102,7 +102,7 @@ class LookupTests(SimpleTestCase):
             self.assertEqual(i18n.resolve_locale('qaa'), 'en')
 
     def test_registry_values(self):
-        self.assertEqual(i18n.published_codes(), ['ar', 'en', 'fr', 'ur', 'hi'])
+        self.assertEqual(i18n.published_codes(), ['ar', 'en', 'fr', 'ur', 'hi', 'id', 'ms'])
         self.assertEqual((i18n.default_locale(), i18n.fallback_locale()), ('ar', 'en'))
         self.assertEqual(i18n.locale_config('ar')['direction'], 'rtl')
         self.assertEqual((i18n.locale_config('ur')['direction'], i18n.locale_config('ur')['review']), ('rtl', 'pending'))
@@ -110,8 +110,13 @@ class LookupTests(SimpleTestCase):
         self.assertEqual((hindi['direction'], hindi['review'], hindi['numbering_system'], hindi['babel_locale'], hindi['own_name']),
                          ('ltr', 'pending', 'latn', 'hi', 'हिन्दी'))
         self.assertEqual(hindi['pdf_font_stack'], ['Noto Sans Devanagari', 'Noto Sans', 'Noto Naskh Arabic'])
+        for code, own_name in (('id', 'Bahasa Indonesia'), ('ms', 'Bahasa Melayu')):
+            config = i18n.locale_config(code)
+            self.assertEqual((config['direction'], config['review'], config['numbering_system'], config['babel_locale'], config['own_name']),
+                             ('ltr', 'pending', 'latn', code, own_name))
+            self.assertEqual(config['pdf_font_stack'], ['Noto Sans', 'Noto Naskh Arabic'])
         self.assertEqual({c: i18n.locale_config(c)['default_currency'] for c in i18n.published_codes()},
-                         {'ar': 'SAR', 'en': 'USD', 'fr': 'EUR', 'ur': 'PKR', 'hi': 'INR'})
+                         {'ar': 'SAR', 'en': 'USD', 'fr': 'EUR', 'ur': 'PKR', 'hi': 'INR', 'id': 'IDR', 'ms': 'MYR'})
         from babel import numbers
         for code in i18n.published_codes():
             self.assertIn(i18n.locale_config(code)['default_currency'], numbers.list_currencies())
@@ -119,6 +124,37 @@ class LookupTests(SimpleTestCase):
         self.assertEqual(i18n.resolve_locale(None), 'en')
         with self.assertRaises(KeyError):
             i18n.locale_config('de')
+
+
+class MalayServerTextTests(SimpleTestCase):
+    """Story 18.4: Malay is its own wording; the Indonesian word for the deceased is a false friend in Malay."""
+
+    @staticmethod
+    def msgstrs(code):
+        from babel.messages import pofile
+        path = Path(settings.BASE_DIR) / 'locale' / code / 'LC_MESSAGES' / 'django.po'
+        with path.open('rb') as handle:
+            return {message.id: message.string for message in pofile.read_po(handle) if message.id}
+
+    def test_no_malay_server_text_says_pewaris(self):
+        for msgid, msgstr in self.msgstrs('ms').items():
+            self.assertNotIn('pewaris', str(msgstr).lower(), msgid)
+
+    def test_indonesian_and_malay_server_text_is_complete_and_distinct(self):
+        indonesian, malay = self.msgstrs('id'), self.msgstrs('ms')
+        self.assertEqual(set(indonesian), set(malay))
+        for code, strings in (('id', indonesian), ('ms', malay)):
+            self.assertTrue(all(str(value).strip() for value in strings.values()), code)
+        self.assertEqual(indonesian['Heir'], 'Ahli waris')
+        self.assertEqual(malay['Heir'], 'Waris')
+        self.assertEqual((indonesian['School'], malay['School']), ('Mazhab', 'Mazhab'))
+        self.assertNotEqual(indonesian, malay)
+
+    def test_no_malay_term_says_pewaris_and_the_confirmed_terms_differ(self):
+        for key in i18n.catalog('ms').terms:
+            self.assertNotIn('pewaris', i18n.term(key, 'ms').lower(), key)
+        self.assertEqual((i18n.term('relationship.son', 'id'), i18n.term('relationship.son', 'ms')), ('Anak laki-laki', 'Anak lelaki'))
+        self.assertEqual(i18n.term('comparison.same_in_all_schools', 'ms'), 'Keputusan yang sama dalam keempat-empat mazhab Sunni')
 
 
 class ConsumerTests(SimpleTestCase):

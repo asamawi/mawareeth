@@ -270,7 +270,7 @@ for (const locale of ["en", "ar", "ur"] as const) {
   });
 }
 
-for (const locale of ["en", "ar", "fr", "ur", "hi"] as const) {
+for (const locale of ["en", "ar", "fr", "ur", "hi", "id", "ms"] as const) {
   const text = messages[locale].results;
   const names = [text.pdfDownload, text.save, text.shareAction, text.whatsappAction];
   const action = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -383,7 +383,7 @@ for (const locale of ["en", "ar", "fr", "ur", "hi"] as const) {
   });
 }
 
-for (const locale of ["en", "ar", "fr", "ur", "hi"] as const) {
+for (const locale of ["en", "ar", "fr", "ur", "hi", "id", "ms"] as const) {
   const text = messages[locale].results;
   for (const withAmount of [true, false]) {
     test(`Story 11.6: the supplied-facts notice sits between the disclaimer and Download PDF ${withAmount ? "with" : "without"} an amount in ${locale}`, async ({ page, api }) => {
@@ -411,7 +411,7 @@ const fixtureNamed = (title: string) =>
   (JSON.parse(readFileSync(join(process.cwd(), "..", "api", "contracts", "preview-fixtures.json"), "utf8")) as { fixtures: { title: string; case: Record<string, unknown>; response: Record<string, unknown> }[] })
     .fixtures.find((item) => item.title === title)!;
 
-for (const locale of ["en", "ar", "fr", "ur", "hi"] as const) {
+for (const locale of ["en", "ar", "fr", "ur", "hi", "id", "ms"] as const) {
   test.describe(`Story 11.7 rounding line in ${locale}`, () => {
     test("the negative adjustment shows its label and served text after the shares, at 320px", async ({ page, api }) => {
       const title = "Two wives and a son, rounded half up";
@@ -484,6 +484,40 @@ for (const scheme of ["light", "dark"] as const) {
     const shares = page.locator("section[aria-labelledby=results-shares]");
     await expect(shares).toBeVisible();
     await expect(shares.getByText("पत्नी").first()).toBeVisible();
+    expect(await serious(page)).toEqual([]);
+  });
+}
+
+// Story 18.4: Full results in Indonesian, left to right, in light and dark.
+const servedIndonesian = JSON.parse(readFileSync(join(process.cwd(), "..", "api", "contracts", "preview-presented-fixtures.id.json"), "utf8")) as { presented: Record<string, unknown> };
+for (const scheme of ["light", "dark"] as const) {
+  test(`Full results in Indonesian (${scheme}) has no serious or critical axe violations`, async ({ page, api }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    stubResults(api, { getPreview: json(200, { ...agree.response, presented: servedIndonesian.presented[agree.title] }) });
+    await page.goto("/id/results/");
+    await expect(page.locator("html")).toHaveAttribute("lang", "id");
+    await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+    await expect(page.getByRole("heading", { name: messages.id.results.heading })).toBeVisible();
+    const shares = page.locator("section[aria-labelledby=results-shares]");
+    await expect(shares).toBeVisible();
+    await expect(shares.getByText("Istri").first()).toBeVisible();
+    expect(await serious(page)).toEqual([]);
+  });
+}
+
+// Story 18.4: Full results in Malay, left to right, in light and dark.
+const servedMalay = JSON.parse(readFileSync(join(process.cwd(), "..", "api", "contracts", "preview-presented-fixtures.ms.json"), "utf8")) as { presented: Record<string, unknown> };
+for (const scheme of ["light", "dark"] as const) {
+  test(`Full results in Malay (${scheme}) has no serious or critical axe violations`, async ({ page, api }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    stubResults(api, { getPreview: json(200, { ...agree.response, presented: servedMalay.presented[agree.title] }) });
+    await page.goto("/ms/results/");
+    await expect(page.locator("html")).toHaveAttribute("lang", "ms");
+    await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+    await expect(page.getByRole("heading", { name: messages.ms.results.heading })).toBeVisible();
+    const shares = page.locator("section[aria-labelledby=results-shares]");
+    await expect(shares).toBeVisible();
+    await expect(shares.getByText("Isteri").first()).toBeVisible();
     expect(await serious(page)).toEqual([]);
   });
 }

@@ -773,3 +773,51 @@ test("the Hindi account page has no serious or critical axe violations", async (
   await expect(page.locator("#username")).toHaveValue("sam");
   expect(await serious(page)).toEqual([]);
 });
+
+// Story 18.4: the account and My cases pages in Indonesian, left to right.
+test("My cases in Indonesian, with its discard prompt open, has no serious or critical axe violations", async ({ page, api }) => {
+  const text = messages.id.cases;
+  stubCases(api, working({ revision: 2 }));
+  await page.goto("/id/cases/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "id");
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await expect(page.getByRole("button", { name: text.open, exact: true })).toBeVisible();
+  expect(await serious(page)).toEqual([]);
+  await page.getByRole("button", { name: text.open, exact: true }).click();
+  await expect(page.locator("dialog[open]")).toBeVisible();
+  expect(await serious(page)).toEqual([]);
+});
+
+test("the Indonesian account page has no serious or critical axe violations", async ({ page, api }) => {
+  api.set({ session: sessionAuthenticated });
+  await page.route("**/api/v1/account/", (route) => json(200, { username: "sam", email: "sam@example.com", has_password: true })(route));
+  await page.goto("/id/account/");
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await expect(page.getByRole("heading", { name: messages.id.account.heading })).toBeVisible();
+  await expect(page.locator("#username")).toHaveValue("sam");
+  expect(await serious(page)).toEqual([]);
+});
+
+// Story 18.4: the account and My cases pages in Malay, left to right.
+test("My cases in Malay, with its discard prompt open, has no serious or critical axe violations", async ({ page, api }) => {
+  const text = messages.ms.cases;
+  stubCases(api, working({ revision: 2 }));
+  await page.goto("/ms/cases/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ms");
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await expect(page.getByRole("button", { name: text.open, exact: true })).toBeVisible();
+  expect(await serious(page)).toEqual([]);
+  await page.getByRole("button", { name: text.open, exact: true }).click();
+  await expect(page.locator("dialog[open]")).toBeVisible();
+  expect(await serious(page)).toEqual([]);
+});
+
+test("the Malay account page has no serious or critical axe violations", async ({ page, api }) => {
+  api.set({ session: sessionAuthenticated });
+  await page.route("**/api/v1/account/", (route) => json(200, { username: "sam", email: "sam@example.com", has_password: true })(route));
+  await page.goto("/ms/account/");
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await expect(page.getByRole("heading", { name: messages.ms.account.heading })).toBeVisible();
+  await expect(page.locator("#username")).toHaveValue("sam");
+  expect(await serious(page)).toEqual([]);
+});

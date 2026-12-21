@@ -1,0 +1,1057 @@
+{
+  "locale": "ms",
+  "schema_version": 1,
+  "terms": {
+    "basis.compare": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Banding empat mazhab Sunni"
+    },
+    "basis.country": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Undang-undang negara"
+    },
+    "basis.country_line": {
+      "placeholders": {
+        "country": "code",
+        "date": "code"
+      },
+      "review": "pending",
+      "text": "Undang-undang negara: {country}, versi {date}"
+    },
+    "basis.school": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Satu mazhab"
+    },
+    "basis.beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Beta"
+    },
+    "basis.country_stamp": {
+      "placeholders": {
+        "preset_id": "code",
+        "preset_version": "code"
+      },
+      "review": "pending",
+      "text": "Versi: {preset_id} {preset_version}"
+    },
+    "basis.country_newer": {
+      "placeholders": {
+        "date": "code"
+      },
+      "review": "pending",
+      "text": "Versi yang lebih baharu wujud: {date}. Draf ini menggunakan versi yang ditunjukkan di atas."
+    },
+    "citation.gap_provision": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, fasal {article} merujuk perkara yang tidak dibincangkannya kepada mazhab lalai. Fasal ini sendiri tidak menetapkan bahagian ini."
+    },
+    "citation.gap_school": {
+      "placeholders": {
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "Mazhab lalai untuk perkara yang tidak diperuntukkan: {school}"
+    },
+    "citation.statute": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, fasal {article}"
+    },
+    "statute.sa_psl_m73": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Undang-undang Status Peribadi Arab Saudi (Dekri Diraja M/73)"
+    },
+    "statute.lb_sharia_courts_1962": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Undang-undang Penyusunan Mahkamah Syariah Sunni dan Jaafari Lubnan (1962, dipinda oleh Undang-undang 177/2011)"
+    },
+    "statute.eg_inheritance_77_1943": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Undang-undang Pusaka Mesir 77/1943"
+    },
+    "statute.eg_wills_71_1946": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Undang-undang Wasiat Mesir 71/1946"
+    },
+    "statute.eg_law_1_2000": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Undang-undang Mesir 1/2000 (tatacara status peribadi)"
+    },
+    "statute.jo_personal_status_15_2019": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Undang-undang Status Peribadi Jordan 15/2019"
+    },
+    "statute.ae_personal_status_41_2024": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Dekri-Undang-undang Persekutuan UAE 41/2024 mengenai Status Peribadi"
+    },
+    "statute.dz_family_code_84_11": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Kanun Keluarga Algeria (Undang-undang 84-11, dipinda pada 2005)"
+    },
+    "statute.ma_family_code_70_03": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Kanun Keluarga Maghribi (Undang-undang 70-03, 2004)"
+    },
+    "proof.blocked_by.brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Terhalang oleh saudara lelaki seibu sebapa"
+    },
+    "proof.blocked_by.daughters": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Terhalang oleh dua orang anak perempuan atau lebih"
+    },
+    "proof.blocked_by.descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Terhalang oleh seorang keturunan"
+    },
+    "proof.blocked_by.father": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Terhalang oleh bapa"
+    },
+    "proof.blocked_by.grandfather": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Terhalang oleh datuk sebelah bapa"
+    },
+    "proof.blocked_by.male_descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Terhalang oleh seorang keturunan lelaki"
+    },
+    "proof.blocked_by.mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Terhalang oleh ibu"
+    },
+    "proof.blocked_by.paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Terhalang oleh saudara lelaki sebapa"
+    },
+    "proof.blocked_by.paternal_sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Terhalang oleh saudara perempuan sebapa"
+    },
+    "proof.blocked_by.paternal_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Terhalang oleh bapa saudara sebapa"
+    },
+    "proof.blocked_by.sisters": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Terhalang oleh saudara-saudara perempuan seibu sebapa"
+    },
+    "proof.blocked_by.son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Terhalang oleh seorang anak lelaki"
+    },
+    "proof.blocked_by.son_of_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Terhalang oleh anak lelaki kepada saudara lelaki seibu sebapa"
+    },
+    "proof.blocked_by.son_of_paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Terhalang oleh anak lelaki kepada saudara lelaki sebapa"
+    },
+    "proof.blocked_by.son_of_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Terhalang oleh anak lelaki kepada bapa saudara seibu sebapa"
+    },
+    "proof.blocked_by.uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Terhalang oleh bapa saudara seibu sebapa"
+    },
+    "proof.blocked_by.son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Terhalang oleh cucu lelaki daripada anak lelaki"
+    },
+    "proof.blocked_by.heirs": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Terhalang oleh seorang waris biasa"
+    },
+    "proof.blocked_by.nearer_distant_kin": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Terhalang oleh saudara jauh yang lebih hampir dalam golongan yang sama"
+    },
+    "proof.blocked_by.not_an_heir": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bukan waris di bawah undang-undang ini: saudara jauh tidak mewarisi"
+    },
+    "proof.condition.descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ada keturunan"
+    },
+    "proof.condition.estate_exhausted": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bahagian tetap menghabiskan seluruh harta pusaka"
+    },
+    "proof.condition.excluded_by_full_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Adik-beradik seibu sebapa mengambil semua baki"
+    },
+    "proof.condition.female_descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ada keturunan perempuan dan tiada keturunan lelaki"
+    },
+    "proof.condition.male_descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ada keturunan lelaki"
+    },
+    "proof.condition.no_descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Tiada keturunan"
+    },
+    "proof.condition.no_descendant_or_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Tiada keturunan dan kurang daripada dua adik-beradik"
+    },
+    "proof.condition.no_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Tiada ibu"
+    },
+    "proof.condition.several": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Beberapa waris sejenis ini berkongsi satu bahagian tetap"
+    },
+    "proof.condition.siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ada dua orang adik-beradik atau lebih"
+    },
+    "proof.condition.single": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Hanya seorang waris sejenis ini"
+    },
+    "proof.condition.spouse_and_father": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Pasangan dan bapa hadir, maka dia mengambil satu pertiga daripada baki"
+    },
+    "proof.condition.with_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bersama saudara lelaki seibu sebapa"
+    },
+    "proof.condition.with_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bersama seorang anak perempuan"
+    },
+    "proof.condition.with_grandfather": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bersama datuk sebelah bapa"
+    },
+    "proof.condition.with_maternal_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Saudara lelaki dan perempuan seibu berkongsi satu pertiga"
+    },
+    "proof.condition.with_paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bersama saudara lelaki sebapa"
+    },
+    "proof.condition.with_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bersama adik-beradik seibu sebapa atau sebapa"
+    },
+    "proof.condition.with_sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bersama seorang saudara perempuan seibu sebapa"
+    },
+    "proof.condition.with_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bersama seorang anak lelaki"
+    },
+    "proof.condition.with_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bersama seorang cucu lelaki daripada anak lelaki"
+    },
+    "proof.condition.with_daughter_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bersama seorang cucu perempuan daripada anak lelaki"
+    },
+    "proof.condition.with_son_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bersama seorang cicit lelaki daripada jalur lelaki"
+    },
+    "proof.condition.in_place_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Menggantikan anak perempuan yang menjadi asal keturunan mereka"
+    },
+    "proof.condition.in_place_of_father": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Menggantikan bapa"
+    },
+    "proof.condition.in_place_of_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Menggantikan ibu"
+    },
+    "proof.condition.distant_class_1": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Golongan pertama: anak-anak kepada seorang anak perempuan"
+    },
+    "proof.condition.distant_class_2": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Golongan kedua: datuk sebelah ibu"
+    },
+    "proof.condition.distant_class_4": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Golongan keempat: ibu saudara sebelah bapa serta bapa saudara dan ibu saudara sebelah ibu. Pihak bapa mengambil dua pertiga dan pihak ibu satu pertiga (pihak yang bersendirian mengambil semuanya), dan lelaki mengambil dua kali ganda dalam satu pihak"
+    },
+    "proof.group.shared": {
+      "placeholders": {
+        "count": "int",
+        "fraction": "fraction",
+        "share": "fraction"
+      },
+      "review": "pending",
+      "text": "{count} waris berkongsi bahagian {fraction} yang ditetapkan: {share} seorang sebelum sebarang pelarasan"
+    },
+    "proof.option.muqasama": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Berkongsi harta pusaka dengan adik-beradik sebagai seorang lagi saudara lelaki"
+    },
+    "proof.option.sixth_of_estate": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Satu perenam daripada seluruh harta pusaka"
+    },
+    "proof.option.third_of_remainder": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Satu pertiga daripada baki selepas bahagian tetap"
+    },
+    "proof.option.residue_after_shares": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Baki selepas bahagian tetap, termasuk bahagian saudara-saudara perempuan seibu sebapa"
+    },
+    "proof.rule.akdariyya": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Datuk sebelah bapa dan saudara perempuan seibu sebapa menggabungkan bahagian mereka dan membahagikannya dua berbanding satu"
+    },
+    "proof.rule.blocked": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Terhalang daripada mewarisi"
+    },
+    "proof.rule.fixed": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bahagian tetap"
+    },
+    "proof.rule.fixed_and_residuary": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bahagian tetap serta baki"
+    },
+    "proof.rule.grandfather_best_option": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Datuk sebelah bapa mengambil pilihan yang paling baik baginya bersama adik-beradik"
+    },
+    "proof.rule.mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Berkongsi satu pertiga saudara seibu secara sama rata"
+    },
+    "proof.rule.residuary": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Waris asabah, yang mengambil baki"
+    },
+    "proof.rule.distant_kin": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Saudara jauh, yang mengambil tempat waris yang menjadi penghubung hubungan mereka"
+    },
+    "proof.rule.obligatory_bequest": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Wasiat wajibah untuk keturunan seorang anak yang meninggal dunia sebelum si mati"
+    },
+    "proof.rule.grandfather_by_siblings_present": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Datuk sebelah bapa berkongsi dengan adik-beradik asabah sebagai seorang lagi saudara lelaki, atau mengambil baki selepas bahagian tetap saudara-saudara perempuan. Jika itu tidak memberinya apa-apa atau kurang daripada satu perenam, dia mengambil satu perenam sebagai bahagian tetap, yang dikurangkan bersama bahagian lain apabila bahagian melebihi harta pusaka"
+    },
+    "proof.rule.grandfather_malikiyya": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Suami serta ibu atau nenek mengambil bahagian mereka dan datuk sebelah bapa mengambil baki. Dia menghalang setiap saudara lelaki dan perempuan"
+    },
+    "proof.rule.distant_kin_ranked": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Saudara jauh daripada golongan terdekat yang ada, yang mewarisi hanya apabila tiada waris biasa"
+    },
+    "proof.school_rule.father_blocks_his_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Mazhab Hanafi, Maliki dan Syafii: bapa menghalang ibunya sendiri, iaitu nenek sebelah bapa"
+    },
+    "proof.school_rule.grandfather_blocks_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Mazhab Hanafi: datuk sebelah bapa menghalang adik-beradik seibu sebapa dan sebapa"
+    },
+    "proof.school_rule.grandfather_shares_with_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Mazhab Hanbali, Maliki dan Syafii: datuk sebelah bapa berkongsi harta pusaka dengan adik-beradik seibu sebapa dan sebapa"
+    },
+    "proof.school_rule.grandmother_inherits_with_her_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Mazhab Hanbali: nenek sebelah bapa mewarisi walaupun anak lelakinya, iaitu bapa, masih hidup"
+    },
+    "proof.school_rule.mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Mazhab Maliki dan Syafii: adik-beradik seibu sebapa menyertai adik-beradik seibu dalam satu pertiga mereka"
+    },
+    "proof.school_rule.no_mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Mazhab Hanafi dan Hanbali: adik-beradik seibu sebapa kekal sebagai waris asabah dan tidak menyertai satu pertiga adik-beradik seibu"
+    },
+    "proof.school_rule.radd": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Radd: baki dikembalikan kepada waris mengikut nisbah bahagian mereka"
+    },
+    "proof.school_rule.radd_later_scholars": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ulama Maliki dan Syafii kemudian: Radd, iaitu baki dikembalikan kepada waris selain pasangan, mengikut nisbah bahagian mereka"
+    },
+    "proof.step.awl": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Awl: asas dinaikkan kerana bahagian tetap melebihi harta pusaka"
+    },
+    "proof.step.base": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Asas sepunya bagi bahagian tetap"
+    },
+    "proof.step.correction": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Pembetulan: asas didarabkan supaya setiap waris mendapat bahagian yang bulat"
+    },
+    "proof.step.radd": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Radd: bahagian dikira semula supaya baki dikembalikan kepada waris"
+    },
+    "proof.step.unallocated": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bahagian harta pusaka yang tidak diambil oleh mana-mana waris"
+    },
+    "proof.step.obligatory_bequest": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Wasiat wajibah diasingkan sebelum baki harta pusaka dibahagikan"
+    },
+    "proof.verse.quran_4_11": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Al-Quran 4:11 (An-Nisa)"
+    },
+    "proof.verse.quran_4_12": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Al-Quran 4:12 (An-Nisa)"
+    },
+    "proof.verse.quran_4_176": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Al-Quran 4:176 (An-Nisa)"
+    },
+    "refusal.invalid_family": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Saudara-mara ini tidak boleh hadir bersama sekaligus (contohnya dua orang bapa, atau seorang suami bagi si mati lelaki), maka tiada bahagian ditunjukkan. Menukar atau membuang saudara-mara yang tidak sesuai akan memaparkan bahagian."
+    },
+    "refusal.malikiyya_disputed": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bagi keluarga yang tepat ini (seorang suami, seorang ibu atau nenek, seorang datuk sebelah bapa, dua orang adik-beradik seibu atau lebih dan seorang saudara lelaki sebapa), ulama Maliki memberikan jawapan yang berbeza, maka Mawareeth tidak memilih antaranya dan tidak menunjukkan bahagian."
+    },
+    "refusal.manasikhat_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Pratonton bagi kematian berturut-turut tidak disokong untuk kes ini. Semak butiran dan dapatkan semakan pusaka daripada pihak yang bertauliah."
+    },
+    "refusal.school_not_supported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Mazhab Jaafari belum disokong, maka tiada bahagian ditunjukkan."
+    },
+    "refusal.distant_kin_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Keluarga ini termasuk saudara jauh (dhawu al-arham) yang akan mewarisi, dan asas ini tiada peraturan bagi mereka, maka tiada bahagian ditunjukkan. Semak butiran dan dapatkan semakan pusaka daripada pihak yang bertauliah."
+    },
+    "refusal.facts_required": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Undang-undang negara ini memerlukan beberapa jawapan tentang keluarga ini sebelum bahagian dapat ditunjukkan."
+    },
+    "refusal.sect_shia_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Mahkamah Jaafari menggunakan peraturan yang belum disokong oleh Mawareeth, maka tiada bahagian ditunjukkan."
+    },
+    "refusal.sect_other_religion": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Pusaka bagi orang yang beragama lain tertakluk kepada undang-undang 1959 untuk bukan Islam, yang tidak dilindungi oleh Mawareeth, maka tiada bahagian ditunjukkan."
+    },
+    "refusal.sect_unknown": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Tanpa mengetahui sama ada si mati beraliran Sunni, Mawareeth tidak dapat menentukan peraturan yang terpakai, maka tiada bahagian ditunjukkan."
+    },
+    "refusal.pregnancy_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Kehamilan mengubah cara harta pusaka dibahagikan, dan Mawareeth belum menyokongnya, maka tiada bahagian ditunjukkan."
+    },
+    "refusal.killing_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Pembunuhan oleh seorang waris boleh mengubah siapa yang mewarisi, dan Mawareeth belum menyokongnya, maka tiada bahagian ditunjukkan."
+    },
+    "refusal.mixed_religion_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Waris yang berlainan agama boleh mengubah siapa yang mewarisi, dan Mawareeth belum menyokongnya, maka tiada bahagian ditunjukkan."
+    },
+    "refusal.unknown_death_order_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Apabila tidak diketahui siapa yang meninggal dunia dahulu, Mawareeth tidak dapat menentukan siapa yang mewarisi, maka tiada bahagian ditunjukkan."
+    },
+    "refusal.no_heirs_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Sebahagian harta pusaka tidak akan mempunyai waris di bawah undang-undang ini, dan Mawareeth belum menyokong keputusan sedemikian, maka tiada bahagian ditunjukkan."
+    },
+    "relationship.brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Saudara lelaki seibu sebapa"
+    },
+    "relationship.daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Anak perempuan"
+    },
+    "relationship.daughter_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Cucu perempuan daripada anak lelaki"
+    },
+    "relationship.father": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bapa"
+    },
+    "relationship.grandfather": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Datuk sebelah bapa"
+    },
+    "relationship.husband": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Suami"
+    },
+    "relationship.maternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Saudara lelaki seibu"
+    },
+    "relationship.maternal_grandmother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Nenek sebelah ibu"
+    },
+    "relationship.maternal_sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Saudara perempuan seibu"
+    },
+    "relationship.mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ibu"
+    },
+    "relationship.paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Saudara lelaki sebapa"
+    },
+    "relationship.paternal_grandmother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Nenek sebelah bapa"
+    },
+    "relationship.paternal_sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Saudara perempuan sebapa"
+    },
+    "relationship.paternal_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bapa saudara sebapa"
+    },
+    "relationship.sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Saudara perempuan seibu sebapa"
+    },
+    "relationship.son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Anak lelaki"
+    },
+    "relationship.son_of_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Anak lelaki kepada saudara lelaki seibu sebapa"
+    },
+    "relationship.son_of_paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Anak lelaki kepada saudara lelaki sebapa"
+    },
+    "relationship.son_of_paternal_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Anak lelaki kepada bapa saudara sebapa"
+    },
+    "relationship.son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Cucu lelaki daripada anak lelaki"
+    },
+    "relationship.son_of_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Anak lelaki kepada bapa saudara seibu sebapa"
+    },
+    "relationship.uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bapa saudara seibu sebapa"
+    },
+    "relationship.wife": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Isteri"
+    },
+    "relationship.maternal_grandfather": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Datuk sebelah ibu"
+    },
+    "relationship.son_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Cucu lelaki daripada anak perempuan"
+    },
+    "relationship.daughter_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Cucu perempuan daripada anak perempuan"
+    },
+    "relationship.son_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Cicit lelaki daripada jalur lelaki"
+    },
+    "relationship.daughter_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Cicit perempuan daripada jalur lelaki"
+    },
+    "relationship.paternal_aunt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ibu saudara sebelah bapa"
+    },
+    "relationship.maternal_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bapa saudara sebelah ibu"
+    },
+    "relationship.maternal_aunt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ibu saudara sebelah ibu"
+    },
+    "school.hanafi": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Hanafi"
+    },
+    "school.hanafi.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Mazhab Sunni yang dinamakan sempena Imam Abu Hanifah"
+    },
+    "school.hanbali": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Hanbali"
+    },
+    "school.hanbali.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Mazhab Sunni yang dinamakan sempena Imam Ahmad bin Hanbal"
+    },
+    "school.jafari": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Jaafari"
+    },
+    "school.jafari.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Mazhab Syiah yang dinamakan sempena Imam Jaafar al-Sadiq"
+    },
+    "school.maliki": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Maliki"
+    },
+    "school.maliki.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Mazhab Sunni yang dinamakan sempena Imam Malik bin Anas"
+    },
+    "school.shafii": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Syafii"
+    },
+    "school.shafii.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Mazhab Sunni yang dinamakan sempena Imam al-Syafii"
+    },
+    "notice.disclaimer": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Mawareeth ialah alat bantuan pengiraan, bukan fatwa atau nasihat undang-undang."
+    },
+    "notice.country_beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Beta: pratetap negara ini belum disemak oleh ulama yang bertauliah."
+    },
+    "notice.civil_law": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Undang-undang sivil tempatan mungkin menentukan apa yang membentuk harta pusaka dan siapa yang boleh menuntutnya. Minta peguam tempatan mengesahkannya sebelum apa-apa dibahagikan."
+    },
+    "notice.locale_beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Terjemahan ini belum disemak oleh penutur asli"
+    },
+    "notice.obligatory_bequest_prompt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Undang-undang sesetengah negara memberikan wasiat wajibah kepada cucu ini: satu bahagian tambahan yang diasingkan untuk cucu yang ibu atau bapanya meninggal dunia sebelum atau bersama si mati. Lihat keputusan di bawah undang-undang sesebuah negara?"
+    },
+    "notice.supplied_facts": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Keluarga dan jumlah harta pusaka dimasukkan oleh pengguna dan belum disahkan oleh Mawareeth."
+    },
+    "notice.supplied_facts_no_amount": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Keluarga dimasukkan oleh pengguna dan belum disahkan oleh Mawareeth. Tiada jumlah harta pusaka dimasukkan, maka bahagian ditunjukkan tanpa jumlah wang."
+    },
+    "comparison.same_in_all_schools": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Keputusan yang sama dalam keempat-empat mazhab Sunni"
+    },
+    "table.column.base": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bahagian"
+    },
+    "table.column.awl": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Lebihan"
+    },
+    "table.column.radd": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Radd"
+    },
+    "table.column.remainder": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Baki"
+    },
+    "table.column.radd_calc": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Pengiraan Radd"
+    },
+    "table.column.radd_union": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Gabungan pengiraan"
+    },
+    "table.column.correction": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Pembetulan"
+    },
+    "bequest.label": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Wasiat wajibah"
+    },
+    "bequest.method.two_pass": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Kaedah dua pusingan: wasiat diasingkan dahulu, kemudian baki harta pusaka dibahagikan"
+    },
+    "bequest.method.two_phase": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Kaedah dua fasa: pusaka ibu atau bapa yang meninggal dunia dahulu dikira untuk menentukan saiz wasiat"
+    },
+    "bequest.step.eligibility": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Keturunan seorang anak yang meninggal dunia sebelum atau pada masa yang sama dengan si mati ini layak menerima wasiat wajibah."
+    },
+    "bequest.step.excluded_heirs": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Keturunan ini sudah mewarisi, maka mereka tidak menerima wasiat."
+    },
+    "bequest.step.hypothetical_share": {
+      "placeholders": {
+        "fraction": "code"
+      },
+      "review": "pending",
+      "text": "Sekiranya ibu atau bapa mereka masih hidup, mereka akan mewarisi {fraction} daripada harta pusaka."
+    },
+    "bequest.step.hypothetical_share_factor": {
+      "placeholders": {
+        "fraction": "code",
+        "factor": "code"
+      },
+      "review": "pending",
+      "text": "Sekiranya ibu atau bapa mereka masih hidup, mereka akan mewarisi {fraction} daripada harta pusaka. Kaedah dua fasa mendarabkannya dengan {factor}."
+    },
+    "bequest.step.cap_within": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code",
+        "after": "code"
+      },
+      "review": "pending",
+      "text": "Jumlah wasiat ialah {before} daripada harta pusaka, dalam had {cap}. Selepas had, jumlahnya {after}."
+    },
+    "bequest.step.cap_reduced": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code",
+        "after": "code"
+      },
+      "review": "pending",
+      "text": "Jumlah wasiat ialah {before} daripada harta pusaka, melebihi had {cap}. Ia dikurangkan kepada {after}."
+    },
+    "bequest.step.offset_root": {
+      "placeholders": {
+        "offset": "code"
+      },
+      "review": "pending",
+      "text": "Hadiah semasa hayat kepada ibu atau bapa mengurangkan wasiat cabang ini sebanyak {offset} daripada harta pusaka."
+    },
+    "bequest.step.offset_person": {
+      "placeholders": {
+        "credit": "code",
+        "top_up": "code"
+      },
+      "review": "pending",
+      "text": "Hadiah atau wasiat sukarela yang sudah diterima diambil kira: {credit} daripada harta pusaka. Wasiat ditambah sebanyak {top_up} daripada harta pusaka."
+    },
+    "bequest.step.offset_none": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Tiada hadiah atau wasiat sukarela direkodkan, maka tiada apa-apa diambil kira."
+    },
+    "bequest.step.offsets_rounded": {
+      "placeholders": {
+        "unit": "code"
+      },
+      "review": "pending",
+      "text": "Hadiah dan wasiat yang tepat menghasilkan nombor yang terlalu besar untuk dikira, maka hadiah setiap orang dan wasiat sukarela setiap orang dibundarkan kepada {unit} harta pusaka yang terdekat."
+    },
+    "bequest.step.split_male_double": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "Jumlah cabang ini, iaitu {amount} daripada harta pusaka, selepas had dan sebarang hadiah kepada ibu atau bapa, dibahagikan supaya setiap lelaki menerima dua kali ganda bahagian perempuan."
+    },
+    "bequest.step.split_equal": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "Jumlah cabang ini, iaitu {amount} daripada harta pusaka, selepas had dan sebarang hadiah kepada ibu atau bapa, dibahagikan sama rata."
+    },
+    "bequest.remainder": {
+      "placeholders": {
+        "fraction": "code"
+      },
+      "review": "pending",
+      "text": "Waris berkongsi baki {fraction} daripada harta pusaka. Pecahan setiap orang yang ditunjukkan adalah daripada keseluruhan harta pusaka."
+    },
+    "bequest.beneficiary_note": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Menerima wasiat wajibah, bukan pusaka"
+    },
+    "bequest.beneficiaries": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Penerima"
+    },
+    "bequest.steps_heading": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Cara wasiat wajibah dikira"
+    },
+    "bequest.steps_toggle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Langkah wasiat wajibah"
+    },
+    "bequest.source": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Sumber"
+    },
+    "bequest.step.eligibility_none": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Tiada keturunan yang layak menerima wasiat wajibah."
+    },
+    "preset.sa.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Undang-undang Status Peribadi 2022 (Dekri Diraja M/73); apabila ia tidak memperuntukkan sesuatu, mahkamah menggunakan undang-undang Islam."
+    },
+    "preset.eg.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Cabaran perlembagaan terhadap fasal wasiat dilaporkan telah dibuat."
+    },
+    "preset.jo.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Undang-undang Status Peribadi 15 Tahun 2019; apabila ia tidak memperuntukkan sesuatu, mahkamah menggunakan pendapat Hanafi yang diutamakan."
+    },
+    "preset.ma.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Kanun Keluarga 2004; pembaharuan sedang menunggu."
+    },
+    "preset.lb.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Mahkamah Sunni Lubnan menggunakan peraturan Hanafi; keluarga Syiah mengikut mahkamah Jaafari; menukar aliran mengubah undang-undang yang terpakai."
+    },
+    "preset.ae.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Orang bukan Islam mungkin mengikut undang-undang sivil yang berasingan."
+    },
+    "preset.dz.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Kanun Keluarga 1984 seperti yang dipinda pada 2005; apabila ia tidak memperuntukkan sesuatu, Syariah Islam terpakai. Sama ada anak-anak kepada anak perempuan mewarisi secara penggantian (tanzil) belum dipersetujui."
+    }
+  }
+}

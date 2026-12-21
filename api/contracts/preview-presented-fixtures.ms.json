@@ -1,0 +1,1510 @@
+{
+ "presented": {
+  "Agree: wife, son and daughter in every school": {
+   "version": 7,
+   "locale": "ms",
+   "direction": "ltr",
+   "basis": {
+    "kind": "compare"
+   },
+   "state": "answer",
+   "comparison_outcome": "agreement",
+   "school_line": {
+    "code": "same_in_all_schools",
+    "text": "Keputusan yang sama dalam keempat-empat mazhab Sunni"
+   },
+   "rows": [
+    {
+     "person": "h1",
+     "name": null,
+     "relationship": {
+      "translated": {
+       "text": "Isteri",
+       "lang": "ms",
+       "dir": "ltr"
+      },
+      "original": {
+       "text": "زوجة",
+       "lang": "ar",
+       "dir": "rtl"
+      }
+     },
+     "kind": "fixed",
+     "blocked": false,
+     "share": {
+      "fraction": {
+       "numerator": 1,
+       "denominator": 8
+      },
+      "text": "1/8",
+      "dir": "ltr"
+     },
+     "percent": {
+      "text": "12.5%",
+      "dir": "ltr"
+     },
+     "kirat": {
+      "text": "3.00",
+      "dir": "ltr"
+     },
+     "amount": {
+      "amount_minor": 112500,
+      "currency": "SAR",
+      "text": "SAR1,125.00",
+      "dir": "auto"
+     }
+    },
+    {
+     "person": "h2",
+     "name": null,
+     "relationship": {
+      "translated": {
+       "text": "Anak lelaki",
+       "lang": "ms",
+       "dir": "ltr"
+      },
+      "original": {
+       "text": "ابن",
+       "lang": "ar",
+       "dir": "rtl"
+      }
+     },
+     "kind": "residue",
+     "blocked": false,
+     "share": {
+      "fraction": {
+       "numerator": 7,
+       "denominator": 12
+      },
+      "text": "7/12",
+      "dir": "ltr"
+     },
+     "percent": {
+      "text": "58.3%",
+      "dir": "ltr"
+     },
+     "kirat": {
+      "text": "14.00",
+      "dir": "ltr"
+     },
+     "amount": {
+      "amount_minor": 525000,
+      "currency": "SAR",
+      "text": "SAR5,250.00",
+      "dir": "auto"
+     }
+    },
+    {
+     "person": "h3",
+     "name": null,
+     "relationship": {
+      "translated": {
+       "text": "Anak perempuan",
+       "lang": "ms",
+       "dir": "ltr"
+      },
+      "original": {
+       "text": "بنت",
+       "lang": "ar",
+       "dir": "rtl"
+      }
+     },
+     "kind": "residue",
+     "blocked": false,
+     "share": {
+      "fraction": {
+       "numerator": 7,
+       "denominator": 24
+      },
+      "text": "7/24",
+      "dir": "ltr"
+     },
+     "percent": {
+      "text": "29.2%",
+      "dir": "ltr"
+     },
+     "kirat": {
+      "text": "7.00",
+      "dir": "ltr"
+     },
+     "amount": {
+      "amount_minor": 262500,
+      "currency": "SAR",
+      "text": "SAR2,625.00",
+      "dir": "auto"
+     }
+    }
+   ],
+   "rounding": null,
+   "unallocated": null,
+   "comparison": null,
+   "evidence": [
+    {
+     "order": 1,
+     "deceased": null,
+     "inherited": null,
+     "heirs": [
+      {
+       "person": "h1",
+       "stage": {
+        "step": "correction",
+        "base": 24
+       },
+       "rule": {
+        "code": "fixed",
+        "text": "Bahagian tetap"
+       },
+       "condition": {
+        "code": "descendant",
+        "text": "Ada keturunan"
+       },
+       "blocked_by": null,
+       "school_rule": null,
+       "option": null,
+       "verses": [
+        {
+         "code": "quran_4_12",
+         "text": "Al-Quran 4:12 (An-Nisa)"
+        }
+       ],
+       "group": null,
+       "sources": null
+      },
+      {
+       "person": "h2",
+       "stage": {
+        "step": "correction",
+        "base": 24
+       },
+       "rule": {
+        "code": "residuary",
+        "text": "Waris asabah, yang mengambil baki"
+       },
+       "condition": null,
+       "blocked_by": null,
+       "school_rule": null,
+       "option": null,
+       "verses": [
+        {
+         "code": "quran_4_11",
+         "text": "Al-Quran 4:11 (An-Nisa)"
+        }
+       ],
+       "group": null,
+       "sources": null
+      },
+      {
+       "person": "h3",
+       "stage": {
+        "step": "correction",
+        "base": 24
+       },
+       "rule": {
+        "code": "residuary",
+        "text": "Waris asabah, yang mengambil baki"
+       },
+       "condition": {
+        "code": "with_son",
+        "text": "Bersama seorang anak lelaki"
+       },
+       "blocked_by": null,
+       "school_rule": null,
+       "option": null,
+       "verses": [
+        {
+         "code": "quran_4_11",
+         "text": "Al-Quran 4:11 (An-Nisa)"
+        }
+       ],
+       "group": null,
+       "sources": null
+      }
+     ],
+     "school_rules": [],
+     "steps": [
+      {
+       "step": "base",
+       "text": "Asas sepunya bagi bahagian tetap",
+       "params": {
+        "base": {
+         "type": "int",
+         "value": 8
+        }
+       }
+      },
+      {
+       "step": "correction",
+       "text": "Pembetulan: asas didarabkan supaya setiap waris mendapat bahagian yang bulat",
+       "params": {
+        "base": {
+         "type": "int",
+         "value": 24
+        }
+       }
+      }
+     ],
+     "unallocated": {
+      "fraction": {
+       "numerator": 0,
+       "denominator": 1
+      },
+      "text": "0/1",
+      "dir": "ltr"
+     }
+    }
+   ],
+   "refusals": [],
+   "notices": [
+    {
+     "code": "disclaimer",
+     "text": "Mawareeth ialah alat bantuan pengiraan, bukan fatwa atau nasihat undang-undang."
+    },
+    {
+     "code": "civil_law",
+     "text": "Undang-undang sivil tempatan mungkin menentukan apa yang membentuk harta pusaka dan siapa yang boleh menuntutnya. Minta peguam tempatan mengesahkannya sebelum apa-apa dibahagikan."
+    },
+    {
+     "code": "locale_beta",
+     "text": "Terjemahan ini belum disemak oleh penutur asli"
+    }
+   ],
+   "table": {
+    "columns": [
+     {
+      "code": "base",
+      "label": "Bahagian",
+      "total": {
+       "value": 8,
+       "text": "8",
+       "dir": "ltr"
+      }
+     },
+     {
+      "code": "correction",
+      "label": "Pembetulan",
+      "total": {
+       "value": 24,
+       "text": "24",
+       "dir": "ltr"
+      }
+     }
+    ],
+    "rows": [
+     {
+      "heir": "h1",
+      "blocked": false,
+      "group_span": 1,
+      "prescribed": {
+       "value": {
+        "numerator": 1,
+        "denominator": 8
+       },
+       "text": "1/8",
+       "dir": "ltr"
+      },
+      "cells": [
+       {
+        "value": {
+         "value": 1,
+         "text": "1",
+         "dir": "ltr"
+        },
+        "span": 1
+       },
+       {
+        "value": {
+         "value": 3,
+         "text": "3",
+         "dir": "ltr"
+        },
+        "span": 1
+       }
+      ]
+     },
+     {
+      "heir": "h2",
+      "blocked": false,
+      "group_span": 2,
+      "prescribed": null,
+      "cells": [
+       {
+        "value": {
+         "value": 7,
+         "text": "7",
+         "dir": "ltr"
+        },
+        "span": 2
+       },
+       {
+        "value": {
+         "value": 14,
+         "text": "14",
+         "dir": "ltr"
+        },
+        "span": 1
+       }
+      ]
+     },
+     {
+      "heir": "h3",
+      "blocked": false,
+      "group_span": 0,
+      "prescribed": null,
+      "cells": [
+       {
+        "value": {
+         "value": 7,
+         "text": "7",
+         "dir": "ltr"
+        },
+        "span": 0
+       },
+       {
+        "value": {
+         "value": 7,
+         "text": "7",
+         "dir": "ltr"
+        },
+        "span": 1
+       }
+      ]
+     }
+    ]
+   },
+   "bequest": null
+  },
+  "Differ: grandfather and full brother": {
+   "version": 7,
+   "locale": "ms",
+   "direction": "ltr",
+   "basis": {
+    "kind": "compare"
+   },
+   "state": "selection_required",
+   "comparison_outcome": "difference",
+   "school_line": null,
+   "rows": [],
+   "rounding": null,
+   "unallocated": null,
+   "comparison": {
+    "schools": [
+     {
+      "school": "hanafi",
+      "label": "Hanafi",
+      "status": "calculated",
+      "refusal": null,
+      "shares": [
+       {
+        "person": "h1",
+        "blocked": false,
+        "share": {
+         "fraction": {
+          "numerator": 1,
+          "denominator": 1
+         },
+         "text": "1/1",
+         "dir": "ltr"
+        }
+       },
+       {
+        "person": "h2",
+        "blocked": true,
+        "share": {
+         "fraction": {
+          "numerator": 0,
+          "denominator": 1
+         },
+         "text": "0/1",
+         "dir": "ltr"
+        }
+       }
+      ]
+     },
+     {
+      "school": "maliki",
+      "label": "Maliki",
+      "status": "calculated",
+      "refusal": null,
+      "shares": [
+       {
+        "person": "h1",
+        "blocked": false,
+        "share": {
+         "fraction": {
+          "numerator": 1,
+          "denominator": 2
+         },
+         "text": "1/2",
+         "dir": "ltr"
+        }
+       },
+       {
+        "person": "h2",
+        "blocked": false,
+        "share": {
+         "fraction": {
+          "numerator": 1,
+          "denominator": 2
+         },
+         "text": "1/2",
+         "dir": "ltr"
+        }
+       }
+      ]
+     },
+     {
+      "school": "shafii",
+      "label": "Syafii",
+      "status": "calculated",
+      "refusal": null,
+      "shares": [
+       {
+        "person": "h1",
+        "blocked": false,
+        "share": {
+         "fraction": {
+          "numerator": 1,
+          "denominator": 2
+         },
+         "text": "1/2",
+         "dir": "ltr"
+        }
+       },
+       {
+        "person": "h2",
+        "blocked": false,
+        "share": {
+         "fraction": {
+          "numerator": 1,
+          "denominator": 2
+         },
+         "text": "1/2",
+         "dir": "ltr"
+        }
+       }
+      ]
+     },
+     {
+      "school": "hanbali",
+      "label": "Hanbali",
+      "status": "calculated",
+      "refusal": null,
+      "shares": [
+       {
+        "person": "h1",
+        "blocked": false,
+        "share": {
+         "fraction": {
+          "numerator": 1,
+          "denominator": 2
+         },
+         "text": "1/2",
+         "dir": "ltr"
+        }
+       },
+       {
+        "person": "h2",
+        "blocked": false,
+        "share": {
+         "fraction": {
+          "numerator": 1,
+          "denominator": 2
+         },
+         "text": "1/2",
+         "dir": "ltr"
+        }
+       }
+      ]
+     }
+    ],
+    "differing_persons": [
+     "h1",
+     "h2"
+    ]
+   },
+   "evidence": [],
+   "refusals": [],
+   "notices": [
+    {
+     "code": "disclaimer",
+     "text": "Mawareeth ialah alat bantuan pengiraan, bukan fatwa atau nasihat undang-undang."
+    },
+    {
+     "code": "civil_law",
+     "text": "Undang-undang sivil tempatan mungkin menentukan apa yang membentuk harta pusaka dan siapa yang boleh menuntutnya. Minta peguam tempatan mengesahkannya sebelum apa-apa dibahagikan."
+    },
+    {
+     "code": "locale_beta",
+     "text": "Terjemahan ini belum disemak oleh penutur asli"
+    }
+   ],
+   "table": null,
+   "bequest": null
+  }
+ },
+ "chosen": {
+  "Differ: grandfather and full brother": {
+   "hanafi": {
+    "version": 7,
+    "locale": "ms",
+    "direction": "ltr",
+    "basis": {
+     "kind": "school",
+     "school": "hanafi"
+    },
+    "state": "answer",
+    "comparison_outcome": "difference",
+    "school_line": {
+     "code": "school",
+     "text": "Hanafi"
+    },
+    "rows": [
+     {
+      "person": "h1",
+      "name": null,
+      "relationship": {
+       "translated": {
+        "text": "Datuk sebelah bapa",
+        "lang": "ms",
+        "dir": "ltr"
+       },
+       "original": {
+        "text": "جد",
+        "lang": "ar",
+        "dir": "rtl"
+       }
+      },
+      "kind": "residue",
+      "blocked": false,
+      "share": {
+       "fraction": {
+        "numerator": 1,
+        "denominator": 1
+       },
+       "text": "1/1",
+       "dir": "ltr"
+      },
+      "percent": {
+       "text": "100.0%",
+       "dir": "ltr"
+      },
+      "kirat": {
+       "text": "24.00",
+       "dir": "ltr"
+      },
+      "amount": null
+     },
+     {
+      "person": "h2",
+      "name": null,
+      "relationship": {
+       "translated": {
+        "text": "Saudara lelaki seibu sebapa",
+        "lang": "ms",
+        "dir": "ltr"
+       },
+       "original": {
+        "text": "أخ شقيق",
+        "lang": "ar",
+        "dir": "rtl"
+       }
+      },
+      "kind": "blocked",
+      "blocked": true,
+      "share": {
+       "fraction": {
+        "numerator": 0,
+        "denominator": 1
+       },
+       "text": "0/1",
+       "dir": "ltr"
+      },
+      "percent": {
+       "text": "0.0%",
+       "dir": "ltr"
+      },
+      "kirat": {
+       "text": "0.00",
+       "dir": "ltr"
+      },
+      "amount": null
+     }
+    ],
+    "rounding": null,
+    "unallocated": null,
+    "comparison": null,
+    "evidence": [
+     {
+      "order": 1,
+      "deceased": null,
+      "inherited": null,
+      "heirs": [
+       {
+        "person": "h1",
+        "stage": {
+         "step": "base",
+         "base": 1
+        },
+        "rule": {
+         "code": "residuary",
+         "text": "Waris asabah, yang mengambil baki"
+        },
+        "condition": {
+         "code": "no_descendant",
+         "text": "Tiada keturunan"
+        },
+        "blocked_by": null,
+        "school_rule": {
+         "code": "grandfather_blocks_siblings",
+         "text": "Mazhab Hanafi: datuk sebelah bapa menghalang adik-beradik seibu sebapa dan sebapa"
+        },
+        "option": null,
+        "verses": [],
+        "group": null,
+        "sources": null
+       },
+       {
+        "person": "h2",
+        "stage": null,
+        "rule": {
+         "code": "blocked",
+         "text": "Terhalang daripada mewarisi"
+        },
+        "condition": null,
+        "blocked_by": {
+         "code": "grandfather",
+         "text": "Terhalang oleh datuk sebelah bapa"
+        },
+        "school_rule": {
+         "code": "grandfather_blocks_siblings",
+         "text": "Mazhab Hanafi: datuk sebelah bapa menghalang adik-beradik seibu sebapa dan sebapa"
+        },
+        "option": null,
+        "verses": [],
+        "group": null,
+        "sources": null
+       }
+      ],
+      "school_rules": [
+       {
+        "code": "grandfather_blocks_siblings",
+        "text": "Mazhab Hanafi: datuk sebelah bapa menghalang adik-beradik seibu sebapa dan sebapa"
+       }
+      ],
+      "steps": [
+       {
+        "step": "base",
+        "text": "Asas sepunya bagi bahagian tetap",
+        "params": {
+         "base": {
+          "type": "int",
+          "value": 1
+         }
+        }
+       }
+      ],
+      "unallocated": {
+       "fraction": {
+        "numerator": 0,
+        "denominator": 1
+       },
+       "text": "0/1",
+       "dir": "ltr"
+      }
+     }
+    ],
+    "refusals": [],
+    "notices": [
+     {
+      "code": "disclaimer",
+      "text": "Mawareeth ialah alat bantuan pengiraan, bukan fatwa atau nasihat undang-undang."
+     },
+     {
+      "code": "civil_law",
+      "text": "Undang-undang sivil tempatan mungkin menentukan apa yang membentuk harta pusaka dan siapa yang boleh menuntutnya. Minta peguam tempatan mengesahkannya sebelum apa-apa dibahagikan."
+     },
+     {
+      "code": "locale_beta",
+      "text": "Terjemahan ini belum disemak oleh penutur asli"
+     }
+    ],
+    "table": {
+     "columns": [
+      {
+       "code": "base",
+       "label": "Bahagian",
+       "total": {
+        "value": 1,
+        "text": "1",
+        "dir": "ltr"
+       }
+      }
+     ],
+     "rows": [
+      {
+       "heir": "h1",
+       "blocked": false,
+       "group_span": 1,
+       "prescribed": null,
+       "cells": [
+        {
+         "value": {
+          "value": 1,
+          "text": "1",
+          "dir": "ltr"
+         },
+         "span": 1
+        }
+       ]
+      },
+      {
+       "heir": "h2",
+       "blocked": true,
+       "group_span": 1,
+       "prescribed": null,
+       "cells": [
+        {
+         "value": null,
+         "span": 1
+        }
+       ]
+      }
+     ]
+    },
+    "bequest": null
+   },
+   "maliki": {
+    "version": 7,
+    "locale": "ms",
+    "direction": "ltr",
+    "basis": {
+     "kind": "school",
+     "school": "maliki"
+    },
+    "state": "answer",
+    "comparison_outcome": "difference",
+    "school_line": {
+     "code": "school",
+     "text": "Maliki"
+    },
+    "rows": [
+     {
+      "person": "h1",
+      "name": null,
+      "relationship": {
+       "translated": {
+        "text": "Datuk sebelah bapa",
+        "lang": "ms",
+        "dir": "ltr"
+       },
+       "original": {
+        "text": "جد",
+        "lang": "ar",
+        "dir": "rtl"
+       }
+      },
+      "kind": "residue",
+      "blocked": false,
+      "share": {
+       "fraction": {
+        "numerator": 1,
+        "denominator": 2
+       },
+       "text": "1/2",
+       "dir": "ltr"
+      },
+      "percent": {
+       "text": "50.0%",
+       "dir": "ltr"
+      },
+      "kirat": {
+       "text": "12.00",
+       "dir": "ltr"
+      },
+      "amount": null
+     },
+     {
+      "person": "h2",
+      "name": null,
+      "relationship": {
+       "translated": {
+        "text": "Saudara lelaki seibu sebapa",
+        "lang": "ms",
+        "dir": "ltr"
+       },
+       "original": {
+        "text": "أخ شقيق",
+        "lang": "ar",
+        "dir": "rtl"
+       }
+      },
+      "kind": "residue",
+      "blocked": false,
+      "share": {
+       "fraction": {
+        "numerator": 1,
+        "denominator": 2
+       },
+       "text": "1/2",
+       "dir": "ltr"
+      },
+      "percent": {
+       "text": "50.0%",
+       "dir": "ltr"
+      },
+      "kirat": {
+       "text": "12.00",
+       "dir": "ltr"
+      },
+      "amount": null
+     }
+    ],
+    "rounding": null,
+    "unallocated": null,
+    "comparison": null,
+    "evidence": [
+     {
+      "order": 1,
+      "deceased": null,
+      "inherited": null,
+      "heirs": [
+       {
+        "person": "h1",
+        "stage": {
+         "step": "base",
+         "base": 2
+        },
+        "rule": {
+         "code": "grandfather_best_option",
+         "text": "Datuk sebelah bapa mengambil pilihan yang paling baik baginya bersama adik-beradik"
+        },
+        "condition": {
+         "code": "with_siblings",
+         "text": "Bersama adik-beradik seibu sebapa atau sebapa"
+        },
+        "blocked_by": null,
+        "school_rule": {
+         "code": "grandfather_shares_with_siblings",
+         "text": "Mazhab Hanbali, Maliki dan Syafii: datuk sebelah bapa berkongsi harta pusaka dengan adik-beradik seibu sebapa dan sebapa"
+        },
+        "option": {
+         "code": "muqasama",
+         "text": "Berkongsi harta pusaka dengan adik-beradik sebagai seorang lagi saudara lelaki"
+        },
+        "verses": [],
+        "group": null,
+        "sources": null
+       },
+       {
+        "person": "h2",
+        "stage": {
+         "step": "base",
+         "base": 2
+        },
+        "rule": {
+         "code": "residuary",
+         "text": "Waris asabah, yang mengambil baki"
+        },
+        "condition": {
+         "code": "with_grandfather",
+         "text": "Bersama datuk sebelah bapa"
+        },
+        "blocked_by": null,
+        "school_rule": {
+         "code": "grandfather_shares_with_siblings",
+         "text": "Mazhab Hanbali, Maliki dan Syafii: datuk sebelah bapa berkongsi harta pusaka dengan adik-beradik seibu sebapa dan sebapa"
+        },
+        "option": null,
+        "verses": [
+         {
+          "code": "quran_4_176",
+          "text": "Al-Quran 4:176 (An-Nisa)"
+         }
+        ],
+        "group": null,
+        "sources": null
+       }
+      ],
+      "school_rules": [
+       {
+        "code": "grandfather_shares_with_siblings",
+        "text": "Mazhab Hanbali, Maliki dan Syafii: datuk sebelah bapa berkongsi harta pusaka dengan adik-beradik seibu sebapa dan sebapa"
+       }
+      ],
+      "steps": [
+       {
+        "step": "base",
+        "text": "Asas sepunya bagi bahagian tetap",
+        "params": {
+         "base": {
+          "type": "int",
+          "value": 2
+         }
+        }
+       }
+      ],
+      "unallocated": {
+       "fraction": {
+        "numerator": 0,
+        "denominator": 1
+       },
+       "text": "0/1",
+       "dir": "ltr"
+      }
+     }
+    ],
+    "refusals": [],
+    "notices": [
+     {
+      "code": "disclaimer",
+      "text": "Mawareeth ialah alat bantuan pengiraan, bukan fatwa atau nasihat undang-undang."
+     },
+     {
+      "code": "civil_law",
+      "text": "Undang-undang sivil tempatan mungkin menentukan apa yang membentuk harta pusaka dan siapa yang boleh menuntutnya. Minta peguam tempatan mengesahkannya sebelum apa-apa dibahagikan."
+     },
+     {
+      "code": "locale_beta",
+      "text": "Terjemahan ini belum disemak oleh penutur asli"
+     }
+    ],
+    "table": {
+     "columns": [
+      {
+       "code": "base",
+       "label": "Bahagian",
+       "total": {
+        "value": 2,
+        "text": "2",
+        "dir": "ltr"
+       }
+      }
+     ],
+     "rows": [
+      {
+       "heir": "h1",
+       "blocked": false,
+       "group_span": 1,
+       "prescribed": null,
+       "cells": [
+        {
+         "value": {
+          "value": 1,
+          "text": "1",
+          "dir": "ltr"
+         },
+         "span": 1
+        }
+       ]
+      },
+      {
+       "heir": "h2",
+       "blocked": false,
+       "group_span": 1,
+       "prescribed": null,
+       "cells": [
+        {
+         "value": {
+          "value": 1,
+          "text": "1",
+          "dir": "ltr"
+         },
+         "span": 1
+        }
+       ]
+      }
+     ]
+    },
+    "bequest": null
+   },
+   "shafii": {
+    "version": 7,
+    "locale": "ms",
+    "direction": "ltr",
+    "basis": {
+     "kind": "school",
+     "school": "shafii"
+    },
+    "state": "answer",
+    "comparison_outcome": "difference",
+    "school_line": {
+     "code": "school",
+     "text": "Syafii"
+    },
+    "rows": [
+     {
+      "person": "h1",
+      "name": null,
+      "relationship": {
+       "translated": {
+        "text": "Datuk sebelah bapa",
+        "lang": "ms",
+        "dir": "ltr"
+       },
+       "original": {
+        "text": "جد",
+        "lang": "ar",
+        "dir": "rtl"
+       }
+      },
+      "kind": "residue",
+      "blocked": false,
+      "share": {
+       "fraction": {
+        "numerator": 1,
+        "denominator": 2
+       },
+       "text": "1/2",
+       "dir": "ltr"
+      },
+      "percent": {
+       "text": "50.0%",
+       "dir": "ltr"
+      },
+      "kirat": {
+       "text": "12.00",
+       "dir": "ltr"
+      },
+      "amount": null
+     },
+     {
+      "person": "h2",
+      "name": null,
+      "relationship": {
+       "translated": {
+        "text": "Saudara lelaki seibu sebapa",
+        "lang": "ms",
+        "dir": "ltr"
+       },
+       "original": {
+        "text": "أخ شقيق",
+        "lang": "ar",
+        "dir": "rtl"
+       }
+      },
+      "kind": "residue",
+      "blocked": false,
+      "share": {
+       "fraction": {
+        "numerator": 1,
+        "denominator": 2
+       },
+       "text": "1/2",
+       "dir": "ltr"
+      },
+      "percent": {
+       "text": "50.0%",
+       "dir": "ltr"
+      },
+      "kirat": {
+       "text": "12.00",
+       "dir": "ltr"
+      },
+      "amount": null
+     }
+    ],
+    "rounding": null,
+    "unallocated": null,
+    "comparison": null,
+    "evidence": [
+     {
+      "order": 1,
+      "deceased": null,
+      "inherited": null,
+      "heirs": [
+       {
+        "person": "h1",
+        "stage": {
+         "step": "base",
+         "base": 2
+        },
+        "rule": {
+         "code": "grandfather_best_option",
+         "text": "Datuk sebelah bapa mengambil pilihan yang paling baik baginya bersama adik-beradik"
+        },
+        "condition": {
+         "code": "with_siblings",
+         "text": "Bersama adik-beradik seibu sebapa atau sebapa"
+        },
+        "blocked_by": null,
+        "school_rule": {
+         "code": "grandfather_shares_with_siblings",
+         "text": "Mazhab Hanbali, Maliki dan Syafii: datuk sebelah bapa berkongsi harta pusaka dengan adik-beradik seibu sebapa dan sebapa"
+        },
+        "option": {
+         "code": "muqasama",
+         "text": "Berkongsi harta pusaka dengan adik-beradik sebagai seorang lagi saudara lelaki"
+        },
+        "verses": [],
+        "group": null,
+        "sources": null
+       },
+       {
+        "person": "h2",
+        "stage": {
+         "step": "base",
+         "base": 2
+        },
+        "rule": {
+         "code": "residuary",
+         "text": "Waris asabah, yang mengambil baki"
+        },
+        "condition": {
+         "code": "with_grandfather",
+         "text": "Bersama datuk sebelah bapa"
+        },
+        "blocked_by": null,
+        "school_rule": {
+         "code": "grandfather_shares_with_siblings",
+         "text": "Mazhab Hanbali, Maliki dan Syafii: datuk sebelah bapa berkongsi harta pusaka dengan adik-beradik seibu sebapa dan sebapa"
+        },
+        "option": null,
+        "verses": [
+         {
+          "code": "quran_4_176",
+          "text": "Al-Quran 4:176 (An-Nisa)"
+         }
+        ],
+        "group": null,
+        "sources": null
+       }
+      ],
+      "school_rules": [
+       {
+        "code": "grandfather_shares_with_siblings",
+        "text": "Mazhab Hanbali, Maliki dan Syafii: datuk sebelah bapa berkongsi harta pusaka dengan adik-beradik seibu sebapa dan sebapa"
+       }
+      ],
+      "steps": [
+       {
+        "step": "base",
+        "text": "Asas sepunya bagi bahagian tetap",
+        "params": {
+         "base": {
+          "type": "int",
+          "value": 2
+         }
+        }
+       }
+      ],
+      "unallocated": {
+       "fraction": {
+        "numerator": 0,
+        "denominator": 1
+       },
+       "text": "0/1",
+       "dir": "ltr"
+      }
+     }
+    ],
+    "refusals": [],
+    "notices": [
+     {
+      "code": "disclaimer",
+      "text": "Mawareeth ialah alat bantuan pengiraan, bukan fatwa atau nasihat undang-undang."
+     },
+     {
+      "code": "civil_law",
+      "text": "Undang-undang sivil tempatan mungkin menentukan apa yang membentuk harta pusaka dan siapa yang boleh menuntutnya. Minta peguam tempatan mengesahkannya sebelum apa-apa dibahagikan."
+     },
+     {
+      "code": "locale_beta",
+      "text": "Terjemahan ini belum disemak oleh penutur asli"
+     }
+    ],
+    "table": {
+     "columns": [
+      {
+       "code": "base",
+       "label": "Bahagian",
+       "total": {
+        "value": 2,
+        "text": "2",
+        "dir": "ltr"
+       }
+      }
+     ],
+     "rows": [
+      {
+       "heir": "h1",
+       "blocked": false,
+       "group_span": 1,
+       "prescribed": null,
+       "cells": [
+        {
+         "value": {
+          "value": 1,
+          "text": "1",
+          "dir": "ltr"
+         },
+         "span": 1
+        }
+       ]
+      },
+      {
+       "heir": "h2",
+       "blocked": false,
+       "group_span": 1,
+       "prescribed": null,
+       "cells": [
+        {
+         "value": {
+          "value": 1,
+          "text": "1",
+          "dir": "ltr"
+         },
+         "span": 1
+        }
+       ]
+      }
+     ]
+    },
+    "bequest": null
+   },
+   "hanbali": {
+    "version": 7,
+    "locale": "ms",
+    "direction": "ltr",
+    "basis": {
+     "kind": "school",
+     "school": "hanbali"
+    },
+    "state": "answer",
+    "comparison_outcome": "difference",
+    "school_line": {
+     "code": "school",
+     "text": "Hanbali"
+    },
+    "rows": [
+     {
+      "person": "h1",
+      "name": null,
+      "relationship": {
+       "translated": {
+        "text": "Datuk sebelah bapa",
+        "lang": "ms",
+        "dir": "ltr"
+       },
+       "original": {
+        "text": "جد",
+        "lang": "ar",
+        "dir": "rtl"
+       }
+      },
+      "kind": "residue",
+      "blocked": false,
+      "share": {
+       "fraction": {
+        "numerator": 1,
+        "denominator": 2
+       },
+       "text": "1/2",
+       "dir": "ltr"
+      },
+      "percent": {
+       "text": "50.0%",
+       "dir": "ltr"
+      },
+      "kirat": {
+       "text": "12.00",
+       "dir": "ltr"
+      },
+      "amount": null
+     },
+     {
+      "person": "h2",
+      "name": null,
+      "relationship": {
+       "translated": {
+        "text": "Saudara lelaki seibu sebapa",
+        "lang": "ms",
+        "dir": "ltr"
+       },
+       "original": {
+        "text": "أخ شقيق",
+        "lang": "ar",
+        "dir": "rtl"
+       }
+      },
+      "kind": "residue",
+      "blocked": false,
+      "share": {
+       "fraction": {
+        "numerator": 1,
+        "denominator": 2
+       },
+       "text": "1/2",
+       "dir": "ltr"
+      },
+      "percent": {
+       "text": "50.0%",
+       "dir": "ltr"
+      },
+      "kirat": {
+       "text": "12.00",
+       "dir": "ltr"
+      },
+      "amount": null
+     }
+    ],
+    "rounding": null,
+    "unallocated": null,
+    "comparison": null,
+    "evidence": [
+     {
+      "order": 1,
+      "deceased": null,
+      "inherited": null,
+      "heirs": [
+       {
+        "person": "h1",
+        "stage": {
+         "step": "base",
+         "base": 2
+        },
+        "rule": {
+         "code": "grandfather_best_option",
+         "text": "Datuk sebelah bapa mengambil pilihan yang paling baik baginya bersama adik-beradik"
+        },
+        "condition": {
+         "code": "with_siblings",
+         "text": "Bersama adik-beradik seibu sebapa atau sebapa"
+        },
+        "blocked_by": null,
+        "school_rule": {
+         "code": "grandfather_shares_with_siblings",
+         "text": "Mazhab Hanbali, Maliki dan Syafii: datuk sebelah bapa berkongsi harta pusaka dengan adik-beradik seibu sebapa dan sebapa"
+        },
+        "option": {
+         "code": "muqasama",
+         "text": "Berkongsi harta pusaka dengan adik-beradik sebagai seorang lagi saudara lelaki"
+        },
+        "verses": [],
+        "group": null,
+        "sources": null
+       },
+       {
+        "person": "h2",
+        "stage": {
+         "step": "base",
+         "base": 2
+        },
+        "rule": {
+         "code": "residuary",
+         "text": "Waris asabah, yang mengambil baki"
+        },
+        "condition": {
+         "code": "with_grandfather",
+         "text": "Bersama datuk sebelah bapa"
+        },
+        "blocked_by": null,
+        "school_rule": {
+         "code": "grandfather_shares_with_siblings",
+         "text": "Mazhab Hanbali, Maliki dan Syafii: datuk sebelah bapa berkongsi harta pusaka dengan adik-beradik seibu sebapa dan sebapa"
+        },
+        "option": null,
+        "verses": [
+         {
+          "code": "quran_4_176",
+          "text": "Al-Quran 4:176 (An-Nisa)"
+         }
+        ],
+        "group": null,
+        "sources": null
+       }
+      ],
+      "school_rules": [
+       {
+        "code": "grandfather_shares_with_siblings",
+        "text": "Mazhab Hanbali, Maliki dan Syafii: datuk sebelah bapa berkongsi harta pusaka dengan adik-beradik seibu sebapa dan sebapa"
+       }
+      ],
+      "steps": [
+       {
+        "step": "base",
+        "text": "Asas sepunya bagi bahagian tetap",
+        "params": {
+         "base": {
+          "type": "int",
+          "value": 2
+         }
+        }
+       }
+      ],
+      "unallocated": {
+       "fraction": {
+        "numerator": 0,
+        "denominator": 1
+       },
+       "text": "0/1",
+       "dir": "ltr"
+      }
+     }
+    ],
+    "refusals": [],
+    "notices": [
+     {
+      "code": "disclaimer",
+      "text": "Mawareeth ialah alat bantuan pengiraan, bukan fatwa atau nasihat undang-undang."
+     },
+     {
+      "code": "civil_law",
+      "text": "Undang-undang sivil tempatan mungkin menentukan apa yang membentuk harta pusaka dan siapa yang boleh menuntutnya. Minta peguam tempatan mengesahkannya sebelum apa-apa dibahagikan."
+     },
+     {
+      "code": "locale_beta",
+      "text": "Terjemahan ini belum disemak oleh penutur asli"
+     }
+    ],
+    "table": {
+     "columns": [
+      {
+       "code": "base",
+       "label": "Bahagian",
+       "total": {
+        "value": 2,
+        "text": "2",
+        "dir": "ltr"
+       }
+      }
+     ],
+     "rows": [
+      {
+       "heir": "h1",
+       "blocked": false,
+       "group_span": 1,
+       "prescribed": null,
+       "cells": [
+        {
+         "value": {
+          "value": 1,
+          "text": "1",
+          "dir": "ltr"
+         },
+         "span": 1
+        }
+       ]
+      },
+      {
+       "heir": "h2",
+       "blocked": false,
+       "group_span": 1,
+       "prescribed": null,
+       "cells": [
+        {
+         "value": {
+          "value": 1,
+          "text": "1",
+          "dir": "ltr"
+         },
+         "span": 1
+        }
+       ]
+      }
+     ]
+    },
+    "bequest": null
+   }
+  }
+ }
+}

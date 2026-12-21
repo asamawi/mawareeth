@@ -1586,6 +1586,82 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
         self.assertTrue(re.search(r'[0-9]', shown))
         self.assertIsNone(re.search('[\u0660-\u0669\u06f0-\u06f9\u0966-\u096f]', json.dumps(presented, ensure_ascii=False)))
 
+    def test_indonesian_presented_fixtures_are_the_bridge_output(self):
+        """The Indonesian PresentedResult fixtures the e2e journey serves are the bridge's own Indonesian output, never hand-edited."""
+        from django.utils import translation
+        from api import preview
+        stored = json.loads((Path(__file__).parent / 'contracts' / 'preview-presented-fixtures.id.json')
+                            .read_text(encoding='utf-8'))
+        by_title = {fixture['title']: fixture for fixture in PREVIEW_FIXTURES}
+        agree, differ = 'Agree: wife, son and daughter in every school', 'Differ: grandfather and full brother'
+        with translation.override('id'):
+            made = {title: preview.preview(by_title[title]['case'])['presented'] for title in (agree, differ)}
+            chosen = {differ: {school: preview.preview({**by_title[differ]['case'], 'madhab': school})['presented']
+                               for school in schools.SUNNI}}
+        self.assertEqual(stored['presented'], made)
+        self.assertEqual(stored['chosen'], chosen)
+
+    def test_the_indonesian_presented_result_agrees_in_indonesian_with_the_notices_and_the_arabic_original(self):
+        from django.utils import translation
+        from api import preview
+        import i18n
+        case = next(f['case'] for f in PREVIEW_FIXTURES if f['title'] == 'Agree: wife, son and daughter in every school')
+        with translation.override('id'):
+            presented = preview.preview(case)['presented']
+        self.assertEqual((presented['locale'], presented['direction']), ('id', 'ltr'))
+        self.assertEqual(presented['comparison_outcome'], 'agreement')
+        self.assertEqual(presented['school_line'], {'code': 'same_in_all_schools', 'text': 'Hasil yang sama dalam keempat mazhab Sunni'})
+        self.assertNotIn('Calculated under', json.dumps(presented, ensure_ascii=False))
+        notices = {notice['code']: notice['text'] for notice in presented['notices']}
+        self.assertEqual(notices['civil_law'], i18n.term('notice.civil_law', 'id'))
+        self.assertEqual(notices['locale_beta'], i18n.term('notice.locale_beta', 'id'))
+        for row in presented['rows']:
+            relationship = row['relationship']
+            self.assertEqual((relationship['translated']['lang'], relationship['translated']['dir']), ('id', 'ltr'))
+            self.assertEqual((relationship['original']['lang'], relationship['original']['dir']), ('ar', 'rtl'))
+        self.assertEqual({row['relationship']['translated']['text'] for row in presented['rows']}, {'Anak laki-laki', 'Anak perempuan', 'Istri'})
+        self.assertEqual({row['relationship']['original']['text'] for row in presented['rows']}, {'زوجة', 'ابن', 'بنت'})
+        # The amount is in this Locale's own number format (the fixture Case is in SAR).
+        self.assertEqual(presented['rows'][0]['amount']['text'], 'SAR1.125,00')
+
+    def test_malay_presented_fixtures_are_the_bridge_output(self):
+        """The Malay PresentedResult fixtures the e2e journey serves are the bridge's own Malay output, never hand-edited."""
+        from django.utils import translation
+        from api import preview
+        stored = json.loads((Path(__file__).parent / 'contracts' / 'preview-presented-fixtures.ms.json')
+                            .read_text(encoding='utf-8'))
+        by_title = {fixture['title']: fixture for fixture in PREVIEW_FIXTURES}
+        agree, differ = 'Agree: wife, son and daughter in every school', 'Differ: grandfather and full brother'
+        with translation.override('ms'):
+            made = {title: preview.preview(by_title[title]['case'])['presented'] for title in (agree, differ)}
+            chosen = {differ: {school: preview.preview({**by_title[differ]['case'], 'madhab': school})['presented']
+                               for school in schools.SUNNI}}
+        self.assertEqual(stored['presented'], made)
+        self.assertEqual(stored['chosen'], chosen)
+
+    def test_the_malay_presented_result_agrees_in_malay_with_the_notices_and_the_arabic_original(self):
+        from django.utils import translation
+        from api import preview
+        import i18n
+        case = next(f['case'] for f in PREVIEW_FIXTURES if f['title'] == 'Agree: wife, son and daughter in every school')
+        with translation.override('ms'):
+            presented = preview.preview(case)['presented']
+        self.assertEqual((presented['locale'], presented['direction']), ('ms', 'ltr'))
+        self.assertEqual(presented['comparison_outcome'], 'agreement')
+        self.assertEqual(presented['school_line'], {'code': 'same_in_all_schools', 'text': 'Keputusan yang sama dalam keempat-empat mazhab Sunni'})
+        self.assertNotIn('Calculated under', json.dumps(presented, ensure_ascii=False))
+        notices = {notice['code']: notice['text'] for notice in presented['notices']}
+        self.assertEqual(notices['civil_law'], i18n.term('notice.civil_law', 'ms'))
+        self.assertEqual(notices['locale_beta'], i18n.term('notice.locale_beta', 'ms'))
+        for row in presented['rows']:
+            relationship = row['relationship']
+            self.assertEqual((relationship['translated']['lang'], relationship['translated']['dir']), ('ms', 'ltr'))
+            self.assertEqual((relationship['original']['lang'], relationship['original']['dir']), ('ar', 'rtl'))
+        self.assertEqual({row['relationship']['translated']['text'] for row in presented['rows']}, {'Anak lelaki', 'Anak perempuan', 'Isteri'})
+        self.assertEqual({row['relationship']['original']['text'] for row in presented['rows']}, {'زوجة', 'ابن', 'بنت'})
+        # The amount is in this Locale's own number format (the fixture Case is in SAR).
+        self.assertEqual(presented['rows'][0]['amount']['text'], 'SAR1,125.00')
+
     def test_presented_states_follow_the_legacy_status(self):
         from decimal import Decimal
         from django.utils import translation
