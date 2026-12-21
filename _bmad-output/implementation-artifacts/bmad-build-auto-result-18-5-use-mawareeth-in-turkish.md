@@ -1,5 +1,5 @@
 ---
-status: blocked
+status: superseded
 ---
 
 # BMad Build Auto Result
@@ -93,3 +93,11 @@ The run will use this default unless told otherwise: PDF font stack `["Noto Sans
 - Casing: no code uppercases translated text. The only uppercase calls are on ASCII Country preset ids (`web/src/app/[locale]/interview/country-law.tsx:64-66`, `presentation/countries.py:14`), and no CSS `text-transform: uppercase` exists. Python's `"istanbul".upper()` gives `ISTANBUL`, not `İSTANBUL`. Any new code that cases Turkish text must use `toLocaleUpperCase("tr")` or avoid casing. The journey should assert that İ and ı survive on screen and in the PDF.
 - Glyph check: the PDF test should include a string with ğ ş ı İ ö ü ç.
 - Open deferrals that also apply: no Arabic term on Interview buttons and rows, the English DRAFT watermark, and fixed-height tree cards at 200% zoom. Turkish labels such as "Anne-baba bir erkek kardeşin oğlu" (33 characters) are long.
+
+## Owner decision (2026-12-22)
+
+- Q1: the Turkish terms are confirmed as proposed (the **Proposed** column of both tables, not the Alternative column). This includes Redd for radd, Karı and Koca, and School names without the circumflex.
+- Q2: publish `tr` with the Beta label (`review: "pending"`).
+- The default PDF font stack (`["Noto Sans", "Noto Naskh Arabic"]`) was not questioned and is used.
+
+The block is lifted. Story 18.5 continues in `spec-18-5-use-mawareeth-in-turkish.md`.
