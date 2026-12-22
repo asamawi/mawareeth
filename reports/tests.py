@@ -312,7 +312,7 @@ class ReportContentTests(SimpleTestCase):
     def test_screen_and_pdf_cells_are_identical_under_en_and_the_arabic_indic_fixture(self):
         import datetime
         from api import preview as preview_module
-        from presentation import format_datetime
+        from presentation import format_datetime, format_money, minor_units
         from presentation.tests.test_locale_formatting import ARAB, ARABIC_INDIC, ASCII, Patched, digits_of
         by = {f['title']: f for f in AVAILABLE}
         rounded = by['Two wives and a son, rounded half up']
@@ -321,17 +321,20 @@ class ReportContentTests(SimpleTestCase):
         wife_case['deceased']['estate'] = '0.06'
         stamp = datetime.datetime(2026, 11, 17, 9, 5, tzinfo=datetime.timezone.utc)
         for lang, changes in (('en', {}), ('ar', ARAB)):
-            for title, case, base, with_unallocated in (('rounded', rounded['case'], rounded['response'], False),
-                                                        ('unallocated', wife_case, wife['response'], True)):
+            for title, case, with_unallocated in (('rounded', rounded['case'], False),
+                                                  ('unallocated', wife_case, True)):
                 with self.subTest(lang=lang, title=title), Patched(**changes), translation.override(lang):
-                    presented = preview_module.preview(case)['presented']
-                    body = {**copy.deepcopy(base), 'presented': presented}
+                    body = preview_module.preview(case)
+                    presented = body['presented']
                     self.assertIsNotNone(presented['rounding'])
                     self.assertEqual(presented['unallocated'] is not None, with_unallocated)
                     with mock.patch('reports.report.timezone.now', return_value=stamp):
                         context = build_context(case, body)
                         html = render_html(case, body)
                     self.assertEqual(context['generated'], format_datetime(stamp, lang))
+                    code = body['basis'].get('currency') or 'SAR'
+                    self.assertEqual(context['estate'], format_money(
+                        minor_units(case['deceased']['estate'], code), code, lang))
                     table = RenderedReport(html).tables[0]
                     rows = presented['rows']
                     texts = []
@@ -348,7 +351,7 @@ class ReportContentTests(SimpleTestCase):
                         texts += [un['text'], un['amount']['text']]
                         tail = tail[1:]
                     self.assertEqual(tail[0][-1][1].strip(), presented['rounding']['text'])
-                    texts += [presented['rounding']['text'], context['generated']]
+                    texts += [presented['rounding']['text'], context['generated'], context['estate']]
                     for text in texts:
                         self.assertTrue(digits_of(text), text)
                         if changes:
@@ -374,6 +377,23 @@ class ReportContentTests(SimpleTestCase):
         html = render_html(AVAILABLE[0]['case'], served(AVAILABLE[0]))
         self.assertIn('bdi[dir="ltr"] { direction: ltr; }', html)
         self.assertNotIn('bdi { direction: ltr; }', html)
+
+    def test_the_pdf_gives_each_name_the_direction_of_its_first_strong_character(self):
+        # WeasyPrint ignores dir="auto", so render_pdf must hand it an explicit direction. A stand-in for
+        # WeasyPrint records the page, because its native libraries may be absent here.
+        fixture = next(f for f in AVAILABLE if len(f['case']['heirs']) > 1 and not f['case'].get('deaths'))
+        for lang in ('en', 'ar'):
+            for typed, escaped, direction in (('أحمد (الابن)', 'أحمد (الابن)', 'rtl'), ('Ahmad S.', 'Ahmad S.', 'ltr'),
+                                              ("'أحمد' & Co.", '&#x27;أحمد&#x27; &amp; Co.', 'rtl'), ('(12)', '(12)', 'ltr')):
+                with self.subTest(lang=lang, typed=typed), translation.override(lang):
+                    case = copy.deepcopy(fixture['case'])
+                    case['heirs'][0]['name'] = typed
+                    weasyprint = mock.Mock()
+                    with mock.patch.dict('sys.modules', weasyprint=weasyprint):
+                        render_pdf(case, served(fixture, lang))
+                    page = weasyprint.HTML.call_args.kwargs['string']
+                    self.assertIn(f'<td><bdi dir="{direction}">{escaped}</bdi>', page)
+                    self.assertNotIn('dir="auto"', page)
 
     def test_the_proof_states_a_shared_group_for_two_wives_and_not_for_one(self):
         by = {f['title']: f for f in AVAILABLE}

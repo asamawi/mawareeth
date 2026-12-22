@@ -409,6 +409,11 @@ class SaveAsNewCaseCases:
             from presentation import format_datetime
             self.assertEqual(again.json()['updated_at_text'],
                              format_datetime(SavedCase.objects.get(pk=first.json()['id']).updated_at, 'ar'))
+        french = self.client.post(self.url, self.body(name='Another'), format='json', secure=True,
+                                  headers={**self.csrf(self.client), 'Accept-Language': 'fr'})
+        self.assertEqual(french.status_code, 200)
+        self.assertEqual(french.json()['updated_at_text'],
+                         format_datetime(SavedCase.objects.get(pk=first.json()['id']).updated_at, 'fr'))
         self.assertEqual(SavedCase.objects.count(), count)
         self.assertEqual(SavedCaseCreateRequest.objects.count(), 1)
 

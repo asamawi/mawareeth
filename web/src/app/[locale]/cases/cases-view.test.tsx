@@ -130,6 +130,20 @@ test("openSavedCase failure: router.push NOT called", async () => {
 });
 
 
+test("the saved and received lists ask for their date texts in the page Locale", async () => {
+  const asked: Record<string, string | undefined> = {};
+  globalThis.fetch = async (input, init) => {
+    const url = String(input);
+    if (url.includes("session/")) return Response.json({ authenticated: true });
+    const key = url.includes("received/") ? "received" : "cases";
+    asked[key] = (init?.headers as Record<string, string>)["Accept-Language"];
+    return Response.json({ [key]: [] });
+  };
+  await act(async () => root.render(<CasesView locale="fr" text={text} />));
+  await settle(); await settle();
+  assert.deepEqual(asked, { received: "fr", cases: "fr" });
+});
+
 test("Shared with me links to the account-bound read-only view", async () => {
   globalThis.fetch = async (input) => {
     const url = String(input);

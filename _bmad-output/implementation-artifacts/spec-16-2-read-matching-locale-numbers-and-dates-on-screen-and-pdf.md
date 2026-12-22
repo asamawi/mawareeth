@@ -5,7 +5,7 @@ created: '2026-12-19'
 status: 'done'
 baseline_revision: 'bd9aa03f384098a5b1837bf8152851e37c69a56b'
 review_loop_iteration: 0
-followup_review_recommended: true
+followup_review_recommended: false
 context:
   - '{project-root}/_bmad-output/implementation-artifacts/epic-16-context.md'
 warnings: ['oversized']
@@ -282,6 +282,85 @@ deferred:
     - `[low]` `[reject]` C21 expired-unaccepted row — `expired` is an allowed status.
     - `[low]` `[reject]` C22 expired-after-acceptance row — as C21.
 
+### 2026-12-23 — Review pass (follow-up)
+
+- verdicts: 67 findings — high 0, medium 3, low 48, false 11, maybe-false 5
+- Scope: the story's commits only (b3f8d480 plus its test fix 3bb00c92), read against the current tree. The full baseline diff also holds stories 16.3 to 18.x, which had their own reviews.
+- The layers ran as one combined read-only codex call (tier deep, diff 134 kB). No fallback was needed. The step-03 subagent belonged to an earlier session, so the patches were applied directly.
+- findings:
+  - blind-hunter:
+    - `[low]` `[reject]` B1 suggested case name uses the Riyadh calendar day — deliberate since story 8.10 and pinned by `test_default_name_uses_site_locale_and_local_creation_date`; it is an editable stored name, not a listed date field, and differs from UTC only for cases made 21:00-24:00 UTC.
+    - `[false]` `[reject]` B2 saved-list effect lacks a locale dependency — carried (V10/E9): `[locale]` is a route segment, so a language switch remounts.
+    - `[low]` `[reject]` B3 autosave accepts a success without date text — carried (B8): deliberate, the coordinator needs only the revisions.
+    - `[low]` `[defer]` B4 autosave discards the timestamps — carried (E15): already in the frontmatter, not added again.
+    - `[low]` `[reject]` B5 invitation creation text unchecked by the parser — carried (B7): not shown in the UI.
+    - `[low]` `[reject]` B6 whitespace-only date text accepted — carried (B9): the server always sends Babel text.
+    - `[low]` `[reject]` B7 `date(None)` gives today — carried (B4): no caller passes None.
+    - `[low]` `[reject]` B8 tzinfo with an undefined offset — carried (B3): unreachable from Django.
+    - `[low]` `[reject]` B9 glyph samples use one month and time — carried (B6). A probe over all 12 months, AM/PM and long dates in all 8 published Locales found one letter outside the checked texts, the French `û`, which Noto Sans covers.
+    - `[low]` `[reject]` B10 glyph samples have no negative amount — the same probe found no character of a negative amount outside the checked texts in any published Locale.
+    - `[low]` `[patch]` B11 parity test mixes two estates — P2: the parity test builds the whole preview body from the changed case and asserts the estate heading.
+    - `[low]` `[reject]` B12 real-PDF assertion loses row identity — the HTML parity test compares cell by cell; this test exists for digit order after layout, and WeasyPrint does not move cells. Row matching would need positioned-text parsing.
+    - `[medium]` `[patch]` B13 WeasyPrint has no `dir="auto"` — confirmed: its stylesheet matches only ltr/rtl and Pango auto direction is off, so a name took the page direction. A Latin name with punctuation in an Arabic PDF, and an Arabic one in an English PDF, were misplaced. P1: `render_pdf` now gives each `dir="auto"` name an explicit direction from its first strong character, with a test.
+    - `[low]` `[reject]` B14 unhashable numbering value raises TypeError — the registry is a repository file whose values a test checks; a list there still fails loudly.
+  - verification-gap:
+    - `[low]` `[reject]` V1 Arabic-Indic parity not rendered on the screen — carried (I1): the components render presented `text` unchanged.
+    - `[low]` `[patch]` V2 inconsistent estate heading in the parity test — P2: the parity test builds the whole preview body from the changed case and asserts the estate heading.
+    - `[medium]` `[patch]` V3 name direction checked only through CSS wording — P1: `render_pdf` now gives each `dir="auto"` name an explicit direction from its first strong character, with a test.
+    - `[low]` `[reject]` V4 PDF extraction cannot detect misplaced values — as B12.
+    - `[low]` `[patch]` V5 page Locale in list requests unverified at the components — P3: component tests assert `Accept-Language` for the saved, received, share and invitation lists.
+    - `[low]` `[reject]` V6 autosave and invitation parsers accept missing text — carried (B7, B8): the acceptance is deliberate.
+    - `[low]` `[patch]` V7 creation date untested on the invitation 201 — P4: `created_at_text` asserted on the create response.
+    - `[low]` `[patch]` V8 replay date language tested only in Arabic — P5: a French replay asserts the French text.
+    - `[low]` `[reject]` V9 (other) `date(None)` — carried (B4).
+    - `[false]` `[reject]` V10 (other) saved list not refetched on a locale change — carried (V10/E9).
+    - `[low]` `[patch]` V11 (other) two estate values in one fixture — P2: the parity test builds the whole preview body from the changed case and asserts the estate heading.
+  - intent-alignment:
+    - `[low]` `[reject]` I1 suggested names keep the local day — as B1.
+    - `[low]` `[defer]` I2 autosave merge stops at the decoder — carried (E15).
+    - `[low]` `[reject]` I3 screen parity checked on server data — carried (I1).
+    - `[medium]` `[patch]` I4 first-strong direction left to the renderer — P1: `render_pdf` now gives each `dir="auto"` name an explicit direction from its first strong character, with a test.
+    - `[low]` `[reject]` I5 not every combination runs under `arabext` — every output passes through the one `digits()` step, and both non-Latin sets exercise it.
+    - `[false]` `[reject]` I6 golden uses U+202F before PM — that is the Locale's own CLDR pattern, which the intent asks for; the spec writes it as a plain space.
+    - `[false]` `[reject]` I7 open response has no date text — it carries no `updated_at`, so the rule does not apply.
+  - cross-story-contract:
+    - `[low]` `[defer]` C1 autosave drops the timestamps — carried (E15).
+    - `[maybe-false]` `[reject]` C2 ordinary saved row fixture — carried (C6): the parser accepts the shape; only a hypothetical regression is uncovered.
+    - `[maybe-false]` `[reject]` C3 country-pinned row fixture — carried (C8): the parser accepts the shape; only a hypothetical regression is uncovered.
+    - `[maybe-false]` `[reject]` C4 schools-agree row fixture — carried (C7): the parser accepts the shape; only a hypothetical regression is uncovered.
+    - `[maybe-false]` `[reject]` C5 extension-status row fixture — carried (C9): the parser accepts the shape; only a hypothetical regression is uncovered.
+    - `[false]` `[reject]` C6 save 200 omits the revision — carried (C11): the save parser does not read the revision.
+    - `[maybe-false]` `[reject]` C7 public share creation fixture — carried (C12): the parser accepts the shape; only a hypothetical regression is uncovered.
+    - `[low]` `[reject]` C8 active public share row — carried (C13): the parser accepts the shape; only a hypothetical regression is uncovered.
+    - `[low]` `[reject]` C9 expired private share row — carried (C14): the parser accepts the shape; only a hypothetical regression is uncovered.
+    - `[low]` `[reject]` C10 expired public share row — carried (C15): the parser accepts the shape; only a hypothetical regression is uncovered.
+    - `[false]` `[reject]` C11 PATCH back to private fixture — carried (C16): the same `parseShare` handles it.
+    - `[low]` `[reject]` C12 invitation creation fixture — carried (C17): the parser accepts the shape; only a hypothetical regression is uncovered.
+    - `[low]` `[reject]` C13 pending invitation row — carried (C18): the parser accepts the shape; only a hypothetical regression is uncovered.
+    - `[low]` `[reject]` C14 accepted invitation row — carried (C19): the parser accepts the shape; only a hypothetical regression is uncovered.
+    - `[low]` `[reject]` C15 expired invitation row — carried (C21): the parser accepts the shape; only a hypothetical regression is uncovered.
+  - edge-case-hunter:
+    - `[low]` `[reject]` E1 undefined utcoffset — carried (E1).
+    - `[low]` `[reject]` E2 None date — carried (E2).
+    - `[low]` `[reject]` E3 unhashable numbering value — as B14.
+    - `[low]` `[reject]` E4 autosave without date text — carried (B8, E16).
+    - `[low]` `[reject]` E5 invitation creation text — carried (E5).
+    - `[low]` `[reject]` E6 whitespace invitation text — carried (E8).
+    - `[low]` `[reject]` E7 whitespace share text — carried (E7).
+    - `[low]` `[reject]` E8 whitespace saved-case text — carried (E6).
+    - `[false]` `[reject]` E9 locale change while the saved list is mounted — carried (E9).
+    - `[false]` `[reject]` E10 share-panel locale race — carried (E10).
+    - `[false]` `[reject]` E11 invite-panel locale race — carried (E11).
+    - `[false]` `[reject]` E12 formatting raises after a share is issued — the Locale always resolves to a registry entry with a supported system, and the model gives aware datetimes, so formatting cannot raise there.
+    - `[false]` `[reject]` E13 formatting raises after an invitation is sent — as E12.
+    - `[low]` `[patch]` E14 changed estate differs from the copied basis — P2: the parity test builds the whole preview body from the changed case and asserts the estate heading.
+    - `[low]` `[reject]` E15 PDF substring checks — as B12.
+    - `[low]` `[reject]` E16 claim: Formatter is the only date producer — as B1.
+    - `[low]` `[reject]` E17 claim: parsers reject every missing text — carried (B7).
+    - `[low]` `[reject]` E18 claim: autosave rejects missing text — carried (B8).
+    - `[low]` `[defer]` E19 claim: autosave merges the date text — carried (E15).
+    - `[low]` `[reject]` E20 claim: parity covers the real screen — carried (I1).
+
 ## Design Notes
 
 Babel 2.17 probe, on this host: `format_decimal(1234.5, locale='ar', numbering_system='arab')` gives `'1٬234٫5'` (ASCII digits). That is why the digit mapping is a Formatter step, and why tests assert code points rather than arguments. The mapping runs after Babel, so the RLM/ALM marks and the currency symbols are kept as they are.
@@ -361,3 +440,27 @@ Status: done
 - No published Locale uses non-Latin digits today, so the Arabic-Indic path is proven only through registry fixtures.
 - Saved-case and share dates now show in UTC rather than the visitor's local zone, which is a visible change.
 - The PDF generation stamp changed from `yyyy-MM-dd HH:mm` (site time) to the Locale's format in UTC.
+
+### Follow-up review, 2026-12-23
+
+**Change:** The draft PDF now lays out each typed name in the direction of its own first strong character. WeasyPrint ignores `dir="auto"`, so names were taking the page's direction and their punctuation could land on the wrong side.
+
+**Files changed:**
+- `reports/report.py` — `render_pdf` replaces `dir="auto"` with an explicit direction. The HTML from `render_html` is unchanged.
+- `reports/tests.py` — a name-direction test; the parity test uses one complete preview body and checks the estate heading.
+- `api/tests.py`, `api/test_saved_case_upgrade.py` — the date text on invitation creation and on a French replay.
+- `web/src/app/[locale]/cases/cases-view.test.tsx`, `results/share-panel.test.tsx` — the lists ask in the page Locale.
+
+**Findings:** 67 rows.
+- Patched: 10 rows in 5 entries (P1 medium, P2 to P5 low).
+- Deferred: 4 rows, all carried from the first pass; no new frontmatter item.
+- Rejected: 53 rows, each with its reason in the Review Triage Log.
+
+**Follow-up review recommendation: false.** No high entry was patched on this follow-up pass. The first pass's named risk is closed: the real-PDF digit-order test ran in CI and passed (master run 51107625219, 2186 tests, 1 skipped).
+
+**Verification:**
+- **Django:** `reports api.tests api.test_saved_case_upgrade` ran 508 tests, OK, 17 skipped. `presentation i18n api.test_estate_currency api.test_country_basis api.test_bequest_prompt api.test_snapshots api.test_offsets presets` ran 687 tests, OK, 1 skipped. The skips in `reports` are WeasyPrint render tests.
+- **Web:** `i18n`, `typecheck` and `build` OK; `lint` 0 errors (25 warnings); `npm test` 1181/1181.
+- **e2e:** Playwright chromium `results.spec.ts` + `interview.spec.ts`: 413 passed.
+
+**Residual risk:** The name direction is tested on the HTML handed to WeasyPrint, not on a rendered page, because WeasyPrint's native libraries are missing on this host.

@@ -3,6 +3,10 @@
 The report draws `body['presented']` (the one server-produced PresentedResult) and adds only layout and the
 names the visitor typed, which the preview never carries.
 """
+import html
+import re
+import unicodedata
+
 from django.template.loader import render_to_string
 from django.utils import timezone
 from django.utils.safestring import mark_safe
@@ -162,6 +166,19 @@ def build_context(case, body):
             'rounding': presented['rounding'], 'unallocated': presented['unallocated']}
 
 
+_AUTO_NAME = re.compile(r'<bdi dir="auto">(.*?)</bdi>', re.S)
+
+
+def _with_name_directions(page):
+    """Give every `dir="auto"` name the direction of its own first strong character. WeasyPrint has no
+    `dir="auto"`: such a name would take the page's direction and misplace its punctuation."""
+    def resolved(match):
+        strong = (unicodedata.bidirectional(char) for char in html.unescape(match[1]))
+        first = next((kind for kind in strong if kind in ('L', 'R', 'AL')), 'L')
+        return f'<bdi dir="{"ltr" if first == "L" else "rtl"}">{match[1]}</bdi>'
+    return _AUTO_NAME.sub(resolved, page)
+
+
 def render_html(case, body):
     return render_to_string('reports/draft.html', build_context(case, body))
 
@@ -169,4 +186,4 @@ def render_html(case, body):
 def render_pdf(case, body):
     # Native libraries may be absent on development hosts. Keep Django importable.
     from weasyprint import HTML
-    return HTML(string=render_html(case, body)).write_pdf()
+    return HTML(string=_with_name_directions(render_html(case, body))).write_pdf()
