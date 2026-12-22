@@ -210,6 +210,19 @@ test("a revoked new link reports a cleared event so its notice leaves the status
   assert.deepEqual(events, ["created", "cleared"]);
 });
 
+test("the share and invitation lists ask for their date texts in the page Locale", async () => {
+  const { InvitePanel } = await import("./invite-panel");
+  const asked: Record<string, string | undefined> = {};
+  globalThis.fetch = async (input, init) => {
+    const key = String(input).includes("invites/") ? "invites" : "shares";
+    asked[key] = (init?.headers as Record<string, string>)["Accept-Language"];
+    return Response.json({ [key]: [] });
+  };
+  await act(async () => root.render(<><SharePanel savedId={1} created={created} locale="fr" text={text} /><InvitePanel savedId={1} locale="fr" /></>));
+  await settle();
+  assert.deepEqual(asked, { shares: "fr", invites: "fr" });
+});
+
 test("the share list shows the server's date text verbatim and no browser date formatting remains", async () => {
   const row = { ...shareRow, expires_at_text: "19 déc. 2026" };
   (globalThis as Record<string, unknown>).fetch = () => Promise.resolve(listSharesResp([row]));

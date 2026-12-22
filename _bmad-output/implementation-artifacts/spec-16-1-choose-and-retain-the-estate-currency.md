@@ -4,8 +4,8 @@ type: 'feature'
 created: '2026-12-13'
 status: 'done'
 baseline_revision: '05cff4b974060cec2d6209b6398dc96b17b3a9cd'
-review_loop_iteration: 1
-followup_review_recommended: true
+review_loop_iteration: 0
+followup_review_recommended: false
 context:
   - '{project-root}/_bmad-output/implementation-artifacts/epic-16-context.md'
   - '{project-root}/deploy/README.md'
@@ -24,6 +24,27 @@ deferred:
       Pre-existing flakiness, not caused by this story. It passed in the two earlier full runs of this story. It then failed in the third full run and in 3 of 3 single repeats. It also failed 3 of 3 repeats on a build with the only interview-page change of the last patch set (share-preview.tsx) reverted. The page snapshot shows "Son 2 added. The preview could not be loaded." That points to a race between the toast's 10 s timer and the preview timeout under page.clock.
     location: >-
       web/e2e/interview.spec.ts:2260
+    severity: low
+  - summary: >-
+      Before any Country law is registered, fix how gifts and bequests behave when the currency changes: an unsaved amount is kept under the new currency, kept questions take the new label early, a hidden offset can block a currency change, a large JOD offset overflows, the standalone school selector shows a general failure, and alerts can be read twice.
+    evidence: |-
+      Follow-up review 2026-12-23 (item 86). Offsets exist only under a Country law, and every presets checklist has registered = false. The results refusals and the offsets label also need page-level tests with a non-SAR case.
+    location: >-
+      web/src/app/[locale]/interview/country-facts.tsx, share-preview.tsx, madhab-selector.tsx; api/anonymous_case.py set_offset
+    severity: medium
+  - summary: >-
+      The snapshots release gate re-encodes a v2-only fixture with an implicit currency under the running Locale, so such a fixture would fail.
+    evidence: |-
+      mawareeth/release_gates.py decodes without frozen=True. No fixture has an implicit currency today.
+    location: >-
+      mawareeth/release_gates.py:42
+    severity: low
+  - summary: >-
+      The e2e test "too tall at 320x400 with text spacing" (web/e2e/interview.spec.ts:2950) fails intermittently: the forced click on Undo finds the toast button outside the viewport.
+    evidence: |-
+      Pre-existing. On 2026-12-23 it failed 3 of 40 repeats on a build without this review's change, and 2 of 50 with it. CI has no retries, so it can fail a run at random.
+    location: >-
+      web/e2e/interview.spec.ts:2965
     severity: low
 ---
 
@@ -295,6 +316,116 @@ deferred:
     - `[low]` `[reject]` C7 legacy preview `amount` with 0 or 3 decimals — no consumer reads it with a fixed 2-decimal pattern (reviewer's own search).
     - `[medium]` `[patch]` C8 save, autosave and open language — P3.
 
+### 2026-12-23 — Follow-up review pass (Epic 16 retro item 86, 16.1 part)
+- verdicts: 104 findings — high 0, medium 22, low 78, false 4, maybe-false 0
+- One combined deep-tier codex call read the story diff against the working tree, plus a separate read by the session. intent-alignment is descriptive and is not counted.
+- The four patches named as unverified are correct as written: `AskedLanguageMixin`, the read-only `estate_text`, the results refusal mapping and the offsets label. The defects found lie elsewhere in the story.
+- findings:
+  - `[low]` `[reject]` blind-hunter: the list offers a case that opening refuses — carried from spec-retro-16-item-83: opening cannot meet a stricter precision today, since pins are kept and every Locale default has two decimals
+  - `[low]` `[reject]` blind-hunter: the browser drops the open refusal reason — carried from spec-retro-16-item-83: opening cannot meet a stricter precision today, since pins are kept and every Locale default has two decimals
+  - `[low]` `[reject]` blind-hunter: a language with q=0 is accepted — the web app always sends the page's Locale and browsers do not send q=0
+  - `[low]` `[reject]` blind-hunter: Content-Language can differ from the body — pre-existing middleware behaviour on every overridden view; nothing in the app reads Content-Language
+  - `[low]` `[reject]` blind-hunter: shared page never shows the estate total — the shares carry the stored currency on these pages, which never showed an estate total; an unused field harms no one, and showing it is a design choice
+  - `[low]` `[reject]` blind-hunter: received page never shows the estate total — the shares carry the stored currency on these pages, which never showed an estate total; an unused field harms no one, and showing it is a design choice
+  - `[low]` `[reject]` blind-hunter: two refusals, one shown — nothing is written, and the second amount is named on the next try
+  - `[low]` `[defer]` blind-hunter: the school selector shows a general failure — real or plausible, but reachable only with a Country law, and every preset has `registered = false`; deferred until one is registered
+  - `[low]` `[defer]` blind-hunter: duplicate alerts — real or plausible, but reachable only with a Country law, and every preset has `registered = false`; deferred until one is registered
+  - `[low]` `[defer]` blind-hunter: kept questions take the next currency label — real or plausible, but reachable only with a Country law, and every preset has `registered = false`; deferred until one is registered
+  - `[medium]` `[defer]` blind-hunter: an unsaved offset survives a currency change — real or plausible, but reachable only with a Country law, and every preset has `registered = false`; deferred until one is registered
+  - `[medium]` `[defer]` blind-hunter: a hidden offset blocks a currency change — real or plausible, but reachable only with a Country law, and every preset has `registered = false`; deferred until one is registered
+  - `[medium]` `[patch]` blind-hunter: four decimals say "2 decimal places" — reproduced: `decimals` names two places; patched on both sides to `currency_precision` when a currency is in force (amendment A5's intent)
+  - `[low]` `[reject]` blind-hunter: trailing zeros differ between estate and offsets — carried from pass 1 E6: no silent rounding of the estate; offsets need a Country law
+  - `[medium]` `[patch]` blind-hunter: a restored draft loses its currency — reproduced: `valuesFor` restored only gender and estate, so the amount came back in the old currency; patched, with unit and page tests
+  - `[medium]` `[defer]` blind-hunter: a large JOD estate overflows — real, already deferred on 2026-12-23 in spec-retro-16-item-83; SAR has the same limit fault above about 90 trillion
+  - `[low]` `[defer]` blind-hunter: a large JOD offset overflows — real, but offsets need a Country law and none is registered; deferred with the Country group
+  - `[low]` `[reject]` blind-hunter: Undo accepts an implicit currency as fixed — needs a crafted Undo body sent by the owner against their own session; the UI sends only snapshots the server exported
+  - `[low]` `[defer]` blind-hunter: the release gate re-defaults an implicit fixture — no matrix fixture has an implicit currency, so the gate passes today; deferred for whoever adds one
+  - `[low]` `[reject]` edge-case-hunter: q=0 language — the web app always sends the page's Locale and browsers do not send q=0
+  - `[low]` `[reject]` edge-case-hunter: list offers a refused case — carried from spec-retro-16-item-83: opening cannot meet a stricter precision today, since pins are kept and every Locale default has two decimals
+  - `[low]` `[reject]` edge-case-hunter: open refusal reason dropped — carried from spec-retro-16-item-83: opening cannot meet a stricter precision today, since pins are kept and every Locale default has two decimals
+  - `[low]` `[reject]` edge-case-hunter: two refusals, one shown — nothing is written, and the second amount is named on the next try
+  - `[low]` `[defer]` edge-case-hunter: school selector general failure — real or plausible, but reachable only with a Country law, and every preset has `registered = false`; deferred until one is registered
+  - `[low]` `[defer]` edge-case-hunter: kept questions under a new label — real or plausible, but reachable only with a Country law, and every preset has `registered = false`; deferred until one is registered
+  - `[medium]` `[defer]` edge-case-hunter: unsaved offset under another currency — real or plausible, but reachable only with a Country law, and every preset has `registered = false`; deferred until one is registered
+  - `[medium]` `[defer]` edge-case-hunter: inactive offset blocks a change — real or plausible, but reachable only with a Country law, and every preset has `registered = false`; deferred until one is registered
+  - `[medium]` `[patch]` edge-case-hunter: reload loses the picked currency — reproduced: `valuesFor` restored only gender and estate, so the amount came back in the old currency; patched, with unit and page tests
+  - `[medium]` `[defer]` edge-case-hunter: JOD estate out of range — real, already deferred on 2026-12-23 in spec-retro-16-item-83; SAR has the same limit fault above about 90 trillion
+  - `[low]` `[defer]` edge-case-hunter: JOD offset out of range — real, but offsets need a Country law and none is registered; deferred with the Country group
+  - `[low]` `[reject]` edge-case-hunter: Undo with explicit false — needs a crafted Undo body sent by the owner against their own session; the UI sends only snapshots the server exported
+  - `[false]` `[reject]` edge-case-hunter: currency null is accepted — a null currency means no choice was made, the same as leaving it out; nothing changes
+  - `[low]` `[defer]` edge-case-hunter: release gate fixture under another Locale — no matrix fixture has an implicit currency, so the gate passes today; deferred for whoever adds one
+  - `[low]` `[reject]` edge-case-hunter: the client accepts a 3-decimal legacy estate — carried from pass 1 B8: the server validates every stored amount
+  - `[low]` `[reject]` edge-case-hunter: the client accepts a 3-decimal legacy offset — carried from pass 1 B8: the server validates every stored amount
+  - `[false]` `[reject]` edge-case-hunter: claim: other views keep their language — intended: pass-2 patch P3 added the mixin there on purpose
+  - `[medium]` `[defer]` edge-case-hunter: claim: no stored case can make minor_units raise — real, already deferred on 2026-12-23 in spec-retro-16-item-83; SAR has the same limit fault above about 90 trillion
+  - `[medium]` `[patch]` edge-case-hunter: claim: excess decimals never say two places — reproduced: `decimals` names two places; patched on both sides to `currency_precision` when a currency is in force (amendment A5's intent)
+  - `[medium]` `[patch]` verification-gap: autosave and copy language untested — patched: autosave, copy and open are tested with an Arabic cookie and a French page
+  - `[medium]` `[patch]` verification-gap: open language untested — patched: autosave, copy and open are tested with an Arabic cookie and a French page
+  - `[medium]` `[patch]` verification-gap: received estate text untested — patched: received explicit JOD and implicit EUR are tested on the view
+  - `[low]` `[reject]` verification-gap: estate_text not shown on read-only pages — the shares carry the stored currency on these pages, which never showed an estate total; an unused field harms no one, and showing it is a design choice
+  - `[low]` `[defer]` verification-gap: results refusals tested for the estate only — real or plausible, but reachable only with a Country law, and every preset has `registered = false`; deferred until one is registered
+  - `[low]` `[defer]` verification-gap: offsets label tested below both pages — real or plausible, but reachable only with a Country law, and every preset has `registered = false`; deferred until one is registered
+  - `[medium]` `[patch]` verification-gap: the offset refusal is not checked for atomicity — patched: state is captured after the JOD change and compared after the refusal
+  - `[medium]` `[patch]` verification-gap: draft restore untested — reproduced: `valuesFor` restored only gender and estate, so the amount came back in the old currency; patched, with unit and page tests
+  - `[medium]` `[patch]` verification-gap: the PDF precision test can pass on a wrong amount — patched: the exact number is compared in ar and fr
+  - `[medium]` `[patch]` verification-gap: (other) draft restore loses the currency — reproduced: `valuesFor` restored only gender and estate, so the amount came back in the old currency; patched, with unit and page tests
+  - `[low]` `[reject]` verification-gap: (other) estate total not rendered — the shares carry the stored currency on these pages, which never showed an estate total; an unused field harms no one, and showing it is a design choice
+  - `[medium]` `[defer]` verification-gap: (other) JOD out of range — real, already deferred on 2026-12-23 in spec-retro-16-item-83; SAR has the same limit fault above about 90 trillion
+  - `[low]` `[defer]` verification-gap: (other) release gate re-defaults — no matrix fixture has an implicit currency, so the gate passes today; deferred for whoever adds one
+  - `[low]` `[reject]` cross-story-contract: saved-case opener — carried from spec-retro-16-item-83: opening cannot meet a stricter precision today, since pins are kept and every Locale default has two decimals
+  - `[low]` `[reject]` cross-story-contract: saved-case list — carried from spec-retro-16-item-83: opening cannot meet a stricter precision today, since pins are kept and every Locale default has two decimals
+  - `[low]` `[reject]` cross-story-contract: autosave conflict open — carried from spec-retro-16-item-83: opening cannot meet a stricter precision today, since pins are kept and every Locale default has two decimals
+  - `[low]` `[reject]` cross-story-contract: results conflict open — carried from spec-retro-16-item-83: opening cannot meet a stricter precision today, since pins are kept and every Locale default has two decimals
+  - `[low]` `[reject]` cross-story-contract: shared results total — the shares carry the stored currency on these pages, which never showed an estate total; an unused field harms no one, and showing it is a design choice
+  - `[low]` `[reject]` cross-story-contract: received results total — the shares carry the stored currency on these pages, which never showed an estate total; an unused field harms no one, and showing it is a design choice
+  - `[low]` `[reject]` cross-story-contract: interview shows one of two refusals — nothing is written, and the second amount is named on the next try
+  - `[low]` `[reject]` cross-story-contract: results Country handler shows one of two — nothing is written, and the second amount is named on the next try
+  - `[low]` `[reject]` cross-story-contract: results school handlers show one of two — nothing is written, and the second amount is named on the next try
+  - `[low]` `[defer]` cross-story-contract: school selector general failure — real or plausible, but reachable only with a Country law, and every preset has `registered = false`; deferred until one is registered
+  - `[low]` `[reject]` cross-story-contract: Undo drops precision errors — needs a crafted Undo body sent by the owner against their own session; the UI sends only snapshots the server exported
+  - `[low]` `[reject]` cross-story-contract: save drops unsupported_content — carried from spec-retro-16-item-83: the general failure is shown and nothing is written
+  - `[low]` `[reject]` cross-story-contract: autosave drops unsupported_content — carried from spec-retro-16-item-83: the general failure is shown and nothing is written
+  - `[low]` `[reject]` cross-story-contract: copy drops unsupported_content — carried from spec-retro-16-item-83: the general failure is shown and nothing is written
+  - `[low]` `[reject]` cross-story-contract: editable reader accepts explicit false — needs a crafted Undo body sent by the owner against their own session; the UI sends only snapshots the server exported
+  - `[low]` `[defer]` cross-story-contract: JOD offset beyond the contract maximum — real, but offsets need a Country law and none is registered; deferred with the Country group
+  - `[medium]` `[defer]` cross-story-contract: JOD estate beyond the maximum — real, already deferred on 2026-12-23 in spec-retro-16-item-83; SAR has the same limit fault above about 90 trillion
+  - `[false]` `[reject]` cross-story-contract: preview parser allows basis and rows to differ — the reviewer saw no such mismatch; it generated 1,600 case and preview pairs and all parsed
+  - `[false]` `[reject]` cross-story-contract: capacity harness allows them to differ — the reviewer saw no such mismatch; it generated 1,600 case and preview pairs and all parsed
+  - `[low]` `[defer]` cross-story-contract: release harness re-defaults — no matrix fixture has an implicit currency, so the gate passes today; deferred for whoever adds one
+  - `[medium]` `[patch]` cross-story-contract: untested envelope: received draft, explicit JOD — patched: received explicit JOD and implicit EUR are tested on the view
+  - `[medium]` `[patch]` cross-story-contract: untested envelope: received draft, implicit EUR in Arabic — patched: received explicit JOD and implicit EUR are tested on the view
+  - `[low]` `[defer]` cross-story-contract: untested envelope: started 201 — no defect shown: the reviewer parsed 1,600 generated pairs across eight Locales; combined fixtures are already deferred in spec-retro-16-item-83
+  - `[low]` `[defer]` cross-story-contract: untested envelope: start-existing 409 — no defect shown: the reviewer parsed 1,600 generated pairs across eight Locales; combined fixtures are already deferred in spec-retro-16-item-83
+  - `[low]` `[defer]` cross-story-contract: untested envelope: missing person 404 — no defect shown: the reviewer parsed 1,600 generated pairs across eight Locales; combined fixtures are already deferred in spec-retro-16-item-83
+  - `[low]` `[defer]` cross-story-contract: untested envelope: cascade 409 — no defect shown: the reviewer parsed 1,600 generated pairs across eight Locales; combined fixtures are already deferred in spec-retro-16-item-83
+  - `[low]` `[defer]` cross-story-contract: untested envelope: stale preview 409 — no defect shown: the reviewer parsed 1,600 generated pairs across eight Locales; combined fixtures are already deferred in spec-retro-16-item-83
+  - `[low]` `[defer]` cross-story-contract: untested envelope: stale report 409 — no defect shown: the reviewer parsed 1,600 generated pairs across eight Locales; combined fixtures are already deferred in spec-retro-16-item-83
+  - `[low]` `[defer]` cross-story-contract: untested envelope: resolve_stale 409 — no defect shown: the reviewer parsed 1,600 generated pairs across eight Locales; combined fixtures are already deferred in spec-retro-16-item-83
+  - `[low]` `[defer]` cross-story-contract: untested envelope: open conflict 409 — no defect shown: the reviewer parsed 1,600 generated pairs across eight Locales; combined fixtures are already deferred in spec-retro-16-item-83
+  - `[low]` `[defer]` cross-story-contract: untested envelope: open 400 estate — no defect shown: the reviewer parsed 1,600 generated pairs across eight Locales; combined fixtures are already deferred in spec-retro-16-item-83
+  - `[low]` `[defer]` cross-story-contract: untested envelope: open 400 offsets — no defect shown: the reviewer parsed 1,600 generated pairs across eight Locales; combined fixtures are already deferred in spec-retro-16-item-83
+  - `[low]` `[defer]` cross-story-contract: untested envelope: open 400 both — no defect shown: the reviewer parsed 1,600 generated pairs across eight Locales; combined fixtures are already deferred in spec-retro-16-item-83
+  - `[low]` `[defer]` cross-story-contract: untested envelope: basis 400 offsets only — no defect shown: the reviewer parsed 1,600 generated pairs across eight Locales; combined fixtures are already deferred in spec-retro-16-item-83
+  - `[low]` `[defer]` cross-story-contract: untested envelope: basis 400 both — no defect shown: the reviewer parsed 1,600 generated pairs across eight Locales; combined fixtures are already deferred in spec-retro-16-item-83
+  - `[low]` `[defer]` cross-story-contract: untested envelope: offset 400 through both pages — no defect shown: the reviewer parsed 1,600 generated pairs across eight Locales; combined fixtures are already deferred in spec-retro-16-item-83
+  - `[low]` `[defer]` cross-story-contract: untested envelope: Undo 400 — no defect shown: the reviewer parsed 1,600 generated pairs across eight Locales; combined fixtures are already deferred in spec-retro-16-item-83
+  - `[low]` `[defer]` cross-story-contract: untested envelope: unsupported_content after overflow — no defect shown: the reviewer parsed 1,600 generated pairs across eight Locales; combined fixtures are already deferred in spec-retro-16-item-83
+  - `[low]` `[defer]` cross-story-contract: untested envelope: available school JOD — no defect shown: the reviewer parsed 1,600 generated pairs across eight Locales; combined fixtures are already deferred in spec-retro-16-item-83
+  - `[low]` `[defer]` cross-story-contract: untested envelope: available comparison — no defect shown: the reviewer parsed 1,600 generated pairs across eight Locales; combined fixtures are already deferred in spec-retro-16-item-83
+  - `[low]` `[defer]` cross-story-contract: untested envelope: available Country with offsets — no defect shown: the reviewer parsed 1,600 generated pairs across eight Locales; combined fixtures are already deferred in spec-retro-16-item-83
+  - `[low]` `[defer]` cross-story-contract: untested envelope: choose_school — no defect shown: the reviewer parsed 1,600 generated pairs across eight Locales; combined fixtures are already deferred in spec-retro-16-item-83
+  - `[low]` `[defer]` cross-story-contract: untested envelope: unavailable school — no defect shown: the reviewer parsed 1,600 generated pairs across eight Locales; combined fixtures are already deferred in spec-retro-16-item-83
+  - `[low]` `[defer]` cross-story-contract: untested envelope: unavailable comparison — no defect shown: the reviewer parsed 1,600 generated pairs across eight Locales; combined fixtures are already deferred in spec-retro-16-item-83
+  - `[low]` `[defer]` cross-story-contract: untested envelope: facts_required with JOD — no defect shown: the reviewer parsed 1,600 generated pairs across eight Locales; combined fixtures are already deferred in spec-retro-16-item-83
+  - `[low]` `[defer]` cross-story-contract: untested envelope: preset_unavailable — no defect shown: the reviewer parsed 1,600 generated pairs across eight Locales; combined fixtures are already deferred in spec-retro-16-item-83
+  - `[low]` `[defer]` cross-story-contract: untested envelope: citation_missing — no defect shown: the reviewer parsed 1,600 generated pairs across eight Locales; combined fixtures are already deferred in spec-retro-16-item-83
+  - `[low]` `[defer]` cross-story-contract: untested envelope: public shared draft — no defect shown: the reviewer parsed 1,600 generated pairs across eight Locales; combined fixtures are already deferred in spec-retro-16-item-83
+  - `[low]` `[defer]` cross-story-contract: untested envelope: private shared draft — no defect shown: the reviewer parsed 1,600 generated pairs across eight Locales; combined fixtures are already deferred in spec-retro-16-item-83
+  - `[low]` `[defer]` cross-story-contract: untested envelope: family fixture without amount — no defect shown: the reviewer parsed 1,600 generated pairs across eight Locales; combined fixtures are already deferred in spec-retro-16-item-83
+  - `[low]` `[defer]` cross-story-contract: untested envelope: implicit fixture in the release harness — no defect shown: the reviewer parsed 1,600 generated pairs across eight Locales; combined fixtures are already deferred in spec-retro-16-item-83
+  - `[low]` `[defer]` cross-story-contract: untested envelope: shared PDF with a cookie — no defect shown: the reviewer parsed 1,600 generated pairs across eight Locales; combined fixtures are already deferred in spec-retro-16-item-83
+  - `[low]` `[defer]` cross-story-contract: untested envelope: received PDF with a cookie — no defect shown: the reviewer parsed 1,600 generated pairs across eight Locales; combined fixtures are already deferred in spec-retro-16-item-83
+
 ## Design Notes
 
 Dormancy rationale: the latest recorded production reader rejects any currency other than SAR explicit, as `api/snapshots.py:227` shows, and `content_gate` fails CI if the full writer emits content that reader cannot read. If the chooser were live while the writer is held, every en or fr case with an estate (implicit USD or EUR) would be refused on save, which would regress today's saving. Tying activation to the writer hold keeps this release a pure reader. The follow-up release turns the feature on by removing one entry, following the Epic 15 retro, P-4 / item 13.
@@ -383,3 +514,18 @@ The full suites cover them, but no reviewer has read them.
 - All new ar/en/fr copy needs native review (listed in deferred-work.md).
 - No page-level or e2e test exercises the chooser with the hold lifted; the writer-release follow-up should add one.
 - The legacy SAR PDF estate heading is now currency-formatted (for example `SAR1,234.50`), a visible change to existing PDFs.
+
+### Follow-up review, 2026-12-23 (Epic 16 retro item 86, 16.1 part)
+
+**Result.** 104 findings: 13 patched, 55 deferred, 36 rejected, none high; 31 of the deferred rows are one entry about untested combined envelopes. The reason for each is in the Review Triage Log. The four patches this review was asked to check are correct as written.
+
+**Fixed**
+- `web/src/interview/answers.ts` -- a restored deceased form keeps the currency picked but not saved. Before, a reload or language switch brought the amount back in the old currency.
+- `web/src/interview/answers.ts`, `api/anonymous_case.py` -- more than three decimals now reports `currency_precision` when a currency is in force, not "2 decimal places".
+- `api/test_estate_currency.py`, `web/src/interview/answers.test.ts`, `web/e2e/interview.spec.ts` -- tests for both fixes, for the language of autosave, copy and open, for received cases, for an unchanged case after an offset refusal, and for exact PDF heading numbers.
+
+**Verification.** The Django labels above: 1418 ran, OK, 18 skipped. i18n, typecheck and lint: no errors. Web unit tests: 1179 passed. Full browser suite on a fresh build: 940 passed, 1 failed; the failure is the pre-existing intermittent test now deferred above.
+
+**Follow-up review recommendation: false.** This pass patched no high finding.
+
+**Superseded above.** The hold was lifted in `4c5758bb`, so the feature is no longer dormant, and page tests now cover the chooser.

@@ -4844,6 +4844,7 @@ class InviteTests(InterviewBase):
         from presentation import format_date, format_datetime
         row, token, created = self.issue()
         self.assertEqual(created.json()['expires_at_text'], format_date(row.expires_at, 'ar'))
+        self.assertEqual(created.json()['created_at_text'], format_date(row.created_at, 'ar'))
         for language in ('en', 'fr'):
             listed = self.client.get(self.url, secure=True, headers={'Accept-Language': language}).json()['invites'][0]
             self.assertEqual(listed['created_at_text'], format_date(row.created_at, language))

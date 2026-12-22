@@ -1334,11 +1334,15 @@ in `api/snapshots.py`, and a save that holds them is refused with `unsupported_c
 except a held `bequest_prompt_dismissal`, which the save drops (the prompt shows again),
 so that save still succeeds. A new feature must also be added to `FEATURE_FIELDS` (or
 dropped at save) so holding it is enforced; the gate's test checks this.
-`estate_currency` is held this way: this release only reads a stored estate currency. While it is held the currency
-chooser is off, a new case stays SAR, and a save that carries any other currency is refused with `unsupported_content`.
-A later release removes `estate_currency` from `WRITER_HELD_FEATURES` once the reader image is the active slot and
-recorded in `api/fixtures/snapshots/matrix.json`, then rolls out in stages (see above): that release turns the chooser on.
-Once that image is the active production slot, record its content: read the active
+`estate_currency` went out this way and is now released: the reader shipped first, and once it was the active slot
+and recorded in `api/fixtures/snapshots/matrix.json`, the hold was removed. The currency chooser is on wherever the
+writer can emit the feature (`SNAPSHOT_WRITE_VERSION=2` and `SNAPSHOT_WRITE_EXTENDED=1`), and a new case there follows
+the Country law's or Locale's currency instead of always starting in SAR. A case already in progress stays SAR until
+its user picks another. Rolling back to an image that holds the feature keeps such cases open and calculating, but
+refuses to save a case started, or given another currency, under the newer release (`unsupported_content`, nothing
+written). The exception is a case whose user explicitly picked SAR: it is stored without a currency, as before the
+release, and still saves. That older image cannot be changed, so prefer fixing forward unless the fault is worse than lost saving.
+For each held entry, once the reader image is the active production slot, record its content: read the active
 slot's `/health/release/`, confirm its `commit` is the image's, and copy
 `snapshot_relationships`/`snapshot_features` into `reads_relationships`/`reads_features`
 and `snapshot_writes_relationships`/`snapshot_writes_features` into

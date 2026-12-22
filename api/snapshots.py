@@ -23,8 +23,8 @@ SAVE_DROPPED_FEATURES = frozenset({'bequest_prompt_dismissal'})
 # writer cannot emit it. A later release, deployed after the reader is the active production image and recorded
 # in api/fixtures/snapshots/matrix.json, removes it.
 WRITER_HELD_RELATIONSHIPS = frozenset()
-# `estate_currency`: this release adds the reader; while it is held the chooser is off and a new case stays SAR.
-WRITER_HELD_FEATURES = frozenset({'estate_currency'})
+# `estate_currency` is released: its reader image is recorded in matrix.json.
+WRITER_HELD_FEATURES = frozenset()
 
 
 def write_version():

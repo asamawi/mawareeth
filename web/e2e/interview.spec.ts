@@ -3055,3 +3055,115 @@ for (const locale of locales) {
     await expect(estate).toHaveAccessibleDescription(joint);
   });
 }
+
+// The estate currency chooser (FR-23) on the whole page; the option labels are the server's.
+for (const locale of ["en", "ar"] as const) {
+  test.describe(`estate currency chooser in ${locale}`, () => {
+    const text = messages[locale].interview;
+    const options = [
+      { code: "SAR", label: locale === "ar" ? "ريال سعودي (SAR)" : "Saudi Riyal (SAR)", minor_digits: 2 },
+      { code: "USD", label: locale === "ar" ? "دولار أمريكي (USD)" : "US Dollar (USD)", minor_digits: 2 },
+      { code: "EGP", label: locale === "ar" ? "جنيه مصري (EGP)" : "Egyptian Pound (EGP)", minor_digits: 2 },
+    ];
+    const effective = locale === "ar" ? options[0] : options[1];
+    const automatic = text.currencyAutomatic.replace("{label}", effective.label);
+    const currencyCase = (changes: Record<string, unknown> = {}) => {
+      const kase = fullCase(fixture("Agree: wife, son and daughter in every school").case) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+      return {
+        ...kase,
+        currency: { code: effective.code, explicit: false },
+        currency_choice: true,
+        currency_options: options,
+        ...changes,
+      } as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+    };
+
+    async function openForm(page: Page, api: Parameters<typeof openHeirsScreen>[1], kase: Record<string, unknown>) {
+      const { response } = fixture("Agree: wife, son and daughter in every school");
+      // A preview is shown only for the case's own basis, and that names the currency.
+      const basis = { ...response.basis, currency: effective.code };
+      api.set({ session: sessionAnonymous, getCase: json(200, { case: kase }), getPreview: json(200, { ...response, basis }) });
+      await page.goto(`/${locale}/interview/`);
+      await page.getByRole("button", { name: text.resume }).click();
+      await page.locator("[data-preview-state='ready']").waitFor();
+      await page.getByRole("button", { name: text.deceasedEdit }).click();
+      await expect(page.getByRole("heading", { name: text.deceasedHeading })).toBeVisible();
+    }
+
+    test("Automatic is selected first and choosing the currency it stands for sends it", async ({ page, api }) => {
+      const kase = currencyCase();
+      await openForm(page, api, kase);
+      const chooser = page.getByLabel(text.currencyLabel, { exact: true });
+      await expect(chooser).toHaveValue("");
+      await expect(chooser.locator("option")).toHaveText([automatic, ...options.map((option) => option.label)]);
+      api.set({ putDeceased: json(200, { case: { ...kase, revision: kase.revision + 1, currency: { code: effective.code, explicit: true } } }) });
+      await chooser.selectOption(effective.code);
+      await page.getByRole("button", { name: text.deceasedSave }).click();
+      await expect(page.getByRole("heading", { name: text.deceasedHeading })).toHaveCount(0);
+      expect(api.deceasedPuts).toHaveLength(1);
+      expect(JSON.parse(api.deceasedPuts[0].body)).toMatchObject({ currency: effective.code });
+    });
+
+    test("a refused choice shows its message beside the chooser", async ({ page, api }) => {
+      await openForm(page, api, currencyCase());
+      api.set({ putDeceased: json(400, { errors: { currency: "offsets_precision" } }) });
+      const chooser = page.getByLabel(text.currencyLabel, { exact: true });
+      await chooser.selectOption("EGP");
+      await page.getByRole("button", { name: text.deceasedSave }).click();
+      await expect(page.locator("#deceased-currency-error")).toHaveText(text.fieldErrors.currency.offsets_precision);
+      await expect(chooser).toHaveAttribute("aria-invalid", "true");
+      await expect(chooser).toHaveValue("EGP");
+    });
+
+    test("an estate too fine for the picked currency is refused beside the estate field and nothing is sent", async ({ page, api }) => {
+      const pound = { code: "LBP", label: locale === "ar" ? "ليرة لبنانية (LBP)" : "Lebanese Pound (LBP)", minor_digits: 0 };
+      await openForm(page, api, currencyCase({ currency_options: [...options, pound] }));
+      await page.getByLabel(text.estateLabel).fill("12.5");
+      await page.getByLabel(text.currencyLabel, { exact: true }).selectOption("LBP");
+      await page.getByRole("button", { name: text.deceasedSave }).click();
+      await expect(page.locator("#deceased-estate-error")).toHaveText(text.fieldErrors.estate.currency_precision);
+      await expect(page.getByLabel(text.estateLabel)).toHaveAttribute("aria-invalid", "true");
+      await expect(page.getByRole("heading", { name: text.deceasedHeading })).toBeVisible();
+      expect(api.deceasedPuts).toHaveLength(0);
+    });
+
+    test("a currency picked but not saved comes back with the amount after a reload", async ({ page, api }) => {
+      const kase = currencyCase();
+      await openForm(page, api, kase);
+      await page.getByLabel(text.estateLabel).fill("5000");
+      await page.getByLabel(text.currencyLabel, { exact: true }).selectOption("EGP");
+      await page.reload();
+      await expect(page.getByLabel(text.estateLabel)).toHaveValue("5000");
+      await expect(page.getByLabel(text.currencyLabel, { exact: true })).toHaveValue("EGP");
+      api.set({ putDeceased: json(200, { case: { ...kase, revision: kase.revision + 1, currency: { code: "EGP", explicit: true } } }) });
+      await page.getByRole("button", { name: text.deceasedSave }).click();
+      await expect(page.getByRole("heading", { name: text.deceasedHeading })).toHaveCount(0);
+      expect(JSON.parse(api.deceasedPuts[0].body)).toMatchObject({ estate: "5000", currency: "EGP" });
+    });
+
+    test("there is no chooser when the server does not offer one", async ({ page, api }) => {
+      await openForm(page, api, currencyCase({ currency_choice: false }));
+      await expect(page.getByLabel(text.estateLabel)).toBeVisible();
+      await expect(page.locator("#deceased-currency")).toHaveCount(0);
+    });
+
+    test("the chooser works by keyboard and axe finds nothing serious", async ({ page, api }) => {
+      const kase = currencyCase();
+      await openForm(page, api, kase);
+      const chooser = page.getByLabel(text.currencyLabel, { exact: true });
+      await page.getByLabel(text.estateLabel).focus();
+      await page.keyboard.press("Tab");
+      await expect(chooser).toBeFocused();
+      // Arrow keys on the closed native select: Automatic, then the three currencies in order.
+      for (let step = 0; step < options.length; step += 1) await page.keyboard.press("ArrowDown");
+      await expect(chooser).toHaveValue("EGP");
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
+      api.set({ putDeceased: json(200, { case: { ...kase, revision: kase.revision + 1, currency: { code: "EGP", explicit: true } } }) });
+      await tabTo(page, text.deceasedSave);
+      await page.keyboard.press("Enter");
+      await expect(page.getByRole("heading", { name: text.deceasedHeading })).toHaveCount(0);
+      expect(JSON.parse(api.deceasedPuts[0].body)).toMatchObject({ currency: "EGP" });
+    });
+  });
+}

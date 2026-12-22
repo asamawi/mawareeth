@@ -212,7 +212,7 @@ class SetOffsetTests(OffsetBase):
         case = self.lineage()
         before = (self.stored(), self.live()['revision'])
         for kind, person, amount, errors in (
-                ('gift', 'G', '-5', {'amount': 'invalid'}), ('gift', 'G', '1.234', {'amount': 'decimals'}),
+                ('gift', 'G', '-5', {'amount': 'invalid'}), ('gift', 'G', '1.234', {'amount': 'currency_precision'}),
                 ('gift', 'G', '1' * 16, {'amount': 'too_large'}), ('gift', 'G', 'abc', {'amount': 'invalid'}),
                 ('gift', 'G', '', {'amount': 'invalid'}), ('gift', 'G', 5, {'amount': 'invalid'}),
                 ('loan', 'G', '5', {'kind': 'invalid'}), ('gift', 'X', '5', {'person': 'invalid'}),
