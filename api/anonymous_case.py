@@ -123,7 +123,8 @@ def _clean_amount(text, field, zero_ok, digits=15, decimals=2):
     if len(whole) > digits:
         raise FieldErrors({field: 'too_large'})
     if fraction is not None and len(fraction) > decimals:
-        raise FieldErrors({field: 'decimals'})
+        # The text of `decimals` names two places, which is wrong for a Case with a currency of its own.
+        raise FieldErrors({field: 'decimals' if decimals == 2 else 'currency_precision'})
     if not zero_ok and Decimal(whole + '.' + (fraction or '0')) <= 0:
         raise FieldErrors({field: 'not_positive'})
     return whole if fraction is None else f'{whole}.{fraction}'

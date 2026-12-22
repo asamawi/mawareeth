@@ -275,6 +275,14 @@ test("a record belongs to one case and one form", () => {
   assert.deepEqual(valuesFor(record, "c2", "heir", "h1", fallback), fallback, "another case");
 });
 
+test("a restored deceased form keeps the currency picked but not saved", () => {
+  const record: FormRecord = { caseId: "c1", form: "deceased", layer: null, heirId: null, values: { gender: "male", estate: "12.345", currency: "JOD" } };
+  const fallback = deceasedValues({ gender: "male", estate: "10" });
+  assert.deepEqual(valuesFor(record, "c1", "deceased", null, fallback), { gender: "male", estate: "12.345", currency: "JOD" });
+  const without: FormRecord = { ...record, values: { gender: "male", estate: "12" } };
+  assert.deepEqual(valuesFor(without, "c1", "deceased", null, fallback), { gender: "male", estate: "12" });
+});
+
 test("stored answers fill the forms", () => {
   assert.deepEqual(deceasedValues(null), BLANK_DECEASED);
   assert.deepEqual(deceasedValues({ gender: "female", estate: null }), { gender: "female", estate: "" });
@@ -545,7 +553,8 @@ test("an estate is read against the minor digits of the currency in force", () =
     ["12.345", 2, null, "currency_precision"],
     ["12.5", 0, null, "currency_precision"],
     ["1250", 0, "1250", null],
-    ["12.3456", 3, null, "decimals"],
+    ["12.3456", 3, null, "currency_precision"],
+    ["12.3456", 0, null, "currency_precision"],
     ["12.345", undefined, null, "decimals"],
     ["1,2345", 3, null, "invalid"],
   ];

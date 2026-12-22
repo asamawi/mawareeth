@@ -3127,6 +3127,20 @@ for (const locale of ["en", "ar"] as const) {
       expect(api.deceasedPuts).toHaveLength(0);
     });
 
+    test("a currency picked but not saved comes back with the amount after a reload", async ({ page, api }) => {
+      const kase = currencyCase();
+      await openForm(page, api, kase);
+      await page.getByLabel(text.estateLabel).fill("5000");
+      await page.getByLabel(text.currencyLabel, { exact: true }).selectOption("EGP");
+      await page.reload();
+      await expect(page.getByLabel(text.estateLabel)).toHaveValue("5000");
+      await expect(page.getByLabel(text.currencyLabel, { exact: true })).toHaveValue("EGP");
+      api.set({ putDeceased: json(200, { case: { ...kase, revision: kase.revision + 1, currency: { code: "EGP", explicit: true } } }) });
+      await page.getByRole("button", { name: text.deceasedSave }).click();
+      await expect(page.getByRole("heading", { name: text.deceasedHeading })).toHaveCount(0);
+      expect(JSON.parse(api.deceasedPuts[0].body)).toMatchObject({ estate: "5000", currency: "EGP" });
+    });
+
     test("there is no chooser when the server does not offer one", async ({ page, api }) => {
       await openForm(page, api, currencyCase({ currency_choice: false }));
       await expect(page.getByLabel(text.estateLabel)).toBeVisible();
