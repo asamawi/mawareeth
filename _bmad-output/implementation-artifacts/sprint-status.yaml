@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-16-2026 21:00
-last_updated: "12-22-2026 18:17"
+last_updated: "12-22-2026 19:19"
 project: mawareeth
 project_key: NOKEY
 tracking_system: file-system
@@ -905,7 +905,7 @@ action_items:
       extraction tests, image build with the registry COPY, check-export.mjs); record
       the run id in the Epic 18 retro before merging to master (D-2)"
     owner: "Ahmad"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-18-retro-2026-12-22.md"
   - id: "epic-18-retro-item-99-create-a-story-with-a-sprint-status-key"
     epic: 18
