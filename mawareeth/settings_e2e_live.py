@@ -21,3 +21,5 @@ REST_FRAMEWORK = {
 CSRF_TRUSTED_ORIGINS = [os.environ.get('E2E_LIVE_WEB', 'http://localhost:3000')]
 # Production writes schema 2, and positioned adds (drag, Add relative here) need it.
 SNAPSHOT_WRITE_VERSION = 2
+# Production runs the full writer too; with it off the currency chooser would be hidden.
+SNAPSHOT_WRITE_EXTENDED = True

@@ -209,5 +209,94 @@
         "offsets"
       ]
     }
+  },
+  {
+    "image": "Epic 18 Beta languages (39b4bf85), production 2026-12-22",
+    "reads": [
+      1,
+      2
+    ],
+    "writes": 2,
+    "content": {
+      "reads_relationships": [
+        "brother",
+        "daughter",
+        "daughter_of_daughter",
+        "daughter_of_son",
+        "daughter_of_son_of_son",
+        "father",
+        "grandfather",
+        "husband",
+        "maternal_aunt",
+        "maternal_brother",
+        "maternal_grandfather",
+        "maternal_grandmother",
+        "maternal_sister",
+        "maternal_uncle",
+        "mother",
+        "paternal_aunt",
+        "paternal_brother",
+        "paternal_grandmother",
+        "paternal_sister",
+        "paternal_uncle",
+        "sister",
+        "son",
+        "son_of_brother",
+        "son_of_daughter",
+        "son_of_paternal_brother",
+        "son_of_paternal_uncle",
+        "son_of_son",
+        "son_of_son_of_son",
+        "son_of_uncle",
+        "uncle",
+        "wife"
+      ],
+      "reads_features": [
+        "answers",
+        "bequest_prompt_dismissal",
+        "country_basis",
+        "estate_currency",
+        "offsets"
+      ],
+      "writes_relationships": [
+        "brother",
+        "daughter",
+        "daughter_of_daughter",
+        "daughter_of_son",
+        "daughter_of_son_of_son",
+        "father",
+        "grandfather",
+        "husband",
+        "maternal_aunt",
+        "maternal_brother",
+        "maternal_grandfather",
+        "maternal_grandmother",
+        "maternal_sister",
+        "maternal_uncle",
+        "mother",
+        "paternal_aunt",
+        "paternal_brother",
+        "paternal_grandmother",
+        "paternal_sister",
+        "paternal_uncle",
+        "sister",
+        "son",
+        "son_of_brother",
+        "son_of_daughter",
+        "son_of_paternal_brother",
+        "son_of_paternal_uncle",
+        "son_of_son",
+        "son_of_son_of_son",
+        "son_of_uncle",
+        "uncle",
+        "wife"
+      ],
+      "writes_features": [
+        "answers",
+        "bequest_prompt_dismissal",
+        "country_basis",
+        "offsets"
+      ]
+    }
   }
 ]

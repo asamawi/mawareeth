@@ -214,3 +214,54 @@ test("UJ-2 by keyboard alone in English: add, move on the tree, edit, delete, Un
   await page.keyboard.press("Enter");
   await expect(page.getByRole("button", { name: messages[locale].results.save, exact: true })).toBeVisible();
 });
+
+test("a picked estate currency is kept through Save and reopen", async ({ page }) => {
+  test.setTimeout(240_000);
+  const locale = "en";
+  const t = messages[locale].interview;
+  // Save needs an account; each run makes its own in the local database.
+  const password = "Nq7!estate-currency-journey";
+  await page.goto(`/${locale}/signup/`);
+  const submit = page.getByRole("button", { name: messages[locale].auth.signup, exact: true });
+  await expect(submit).toBeEnabled();
+  await page.locator("#username").fill(`currency-${Date.now()}`);
+  await page.locator("#email").fill(`currency-${Date.now()}@example.com`);
+  await page.locator("#password1").fill(password);
+  await page.locator("#password2").fill(password);
+  await submit.click();
+  await expect(page).toHaveURL(/\/cases\//, { timeout: 60_000 }); // next dev compiles the page on first visit
+  await startCase(page, locale);
+  for (const relationship of ["wife", "son"]) {
+    await add(page, relationship);
+    await expectInSync(page);
+  }
+  await page.getByRole("button", { name: t.deceasedEdit }).click();
+  const chooser = page.getByLabel(t.currencyLabel, { exact: true });
+  await expect(chooser).toHaveValue("");
+  await chooser.selectOption("EGP");
+  await page.getByRole("button", { name: t.deceasedSave }).click();
+  await expect(page.getByRole("heading", { name: t.deceasedHeading })).toHaveCount(0);
+  expect((await expectInSync(page)).currency).toEqual({ code: "EGP", explicit: true });
+
+  await page.locator("[data-summary-bar]").getByRole("link", { name: t.previewResultsLink }).click();
+  const results = messages[locale].results;
+  await page.getByRole("button", { name: results.save, exact: true }).click();
+  await page.locator("dialog[open]").getByRole("button", { name: results.nameSubmit, exact: true }).click();
+  await expect(page.getByText(results.saved, { exact: true })).toBeVisible();
+
+  // A new, empty case replaces the working copy, so what Open shows comes from the Saved case.
+  const cases = messages[locale].cases;
+  await page.goto(`/${locale}/cases/`);
+  await page.getByRole("button", { name: cases.newCase, exact: true }).click();
+  await expect(page).toHaveURL(/interview/, { timeout: 60_000 });
+  await expect.poll(async () => (await serverCase(page)).heirs.length).toBe(0);
+  await page.goto(`/${locale}/cases/`);
+  await page.getByRole("button", { name: cases.open, exact: true }).first().click();
+  await expect(page).not.toHaveURL(/cases/, { timeout: 60_000 });
+  const reopened = await serverCase(page);
+  expect(reopened.currency).toEqual({ code: "EGP", explicit: true });
+  await page.goto(`/${locale}/results/`);
+  // Every share amount, one per heir in the inheritance table, is in EGP and none is left in SAR.
+  const amounts = page.getByRole("region", { name: results.table.caption }).locator("tbody td:last-child bdi");
+  await expect(amounts).toHaveText([/EGP/, /EGP/]);
+});

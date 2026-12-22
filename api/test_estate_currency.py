@@ -1,6 +1,7 @@
 """Story 16.1: choose and retain the estate currency.
 
-The feature ships held (`WRITER_HELD_FEATURES`), so most tests lift the hold with `active`; the dormant tests keep it."""
+The feature is released, so `lifted` only sets the writer settings production uses; the dormant tests patch the hold
+back into `WRITER_HELD_FEATURES`, which is also how an older image behaves after a rollback."""
 import re
 from contextlib import contextmanager
 from unittest.mock import patch
@@ -27,10 +28,15 @@ EXPECTED_LEGACY_HEADINGS = {'en': 'SAR1,234.50', 'ar': '\u200f1,234.50\xa0\u0631
 
 @contextmanager
 def lifted():
-    """The writer hold lifted, as the follow-up release leaves it."""
+    """The writer as production runs it, without any hold on `estate_currency`."""
     with override_settings(SNAPSHOT_WRITE_VERSION=2, SNAPSHOT_WRITE_EXTENDED=True):
         with patch.object(snapshots, 'WRITER_HELD_FEATURES', frozenset(snapshots.WRITER_HELD_FEATURES - {'estate_currency'})):
             yield
+
+
+def held():
+    """The writer hold on `estate_currency`, applied by patching."""
+    return patch.object(snapshots, 'WRITER_HELD_FEATURES', snapshots.WRITER_HELD_FEATURES | {'estate_currency'})
 
 
 class CurrencyHelpers(InterviewHelpers):
@@ -501,7 +507,78 @@ class RoundTripTests(CurrencyHelpers, TestCase):
         self.assertEqual((self.stored(), self.revision()), (before, revision))
 
 
+@override_settings(SNAPSHOT_WRITE_VERSION=2, SNAPSHOT_WRITE_EXTENDED=True)
+class ReleasedTests(CurrencyHelpers, TestCase):
+    """The default code, unpatched, with the writer settings production uses."""
+
+    def test_the_chooser_is_offered_and_a_new_case_is_implicit(self):
+        self.assertTrue(snapshots.currency_active())
+        self.language('fr')
+        case = self.start()
+        self.assertTrue(case['currency_choice'])
+        self.assertEqual(case['currency'], {'code': 'EUR', 'explicit': False})
+
+    def test_a_case_in_progress_at_the_deploy_stays_sar_until_another_is_picked(self):
+        self.language('fr')
+        with held():
+            case = self.start()
+            self.assertEqual(self.estate(case, '1000').status_code, 200)
+        self.assertNotIn('currency', self.stored())
+        live = self.live()
+        self.assertEqual((live['currency'], live['currency_choice']), ({'code': 'SAR', 'explicit': True}, True))
+        self.assertEqual(self.estate(live, '1200').json()['case']['currency'], {'code': 'SAR', 'explicit': True})
+        self.assertNotIn('currency', self.stored())
+        self.assertEqual(self.estate(self.live(), '1200', currency='EUR').json()['case']['currency'],
+                         {'code': 'EUR', 'explicit': True})
+
+    def test_after_a_rollback_a_new_release_case_opens_but_is_not_saved(self):
+        self.language('en')
+        self.client.force_login(get_user_model().objects.create_user(username='rollback-owner'))
+
+        def build(currency):
+            if self.client.get(CASE_URL, secure=True).json()['case']:
+                case = self.send('post', CASE_URL, {'replace': True, 'case_id': self.live()['id']}).json()['case']
+            else:
+                case = self.start()
+            self.assertEqual(self.estate(case, '1000', **({'currency': currency} if currency else {})).status_code, 200)
+            self.assertEqual(self.heir(case, 'wife').status_code, 201)
+            self.assertEqual(self.heir(case, 'son').status_code, 201)
+            return case
+
+        for currency in (None, 'EGP'):
+            with self.subTest(currency=currency):
+                expected = currency or 'USD'
+                case = build(currency)
+                created = self.send('post', SAVED, {'case_id': case['id'], 'name': f'kept {expected}'})
+                self.assertEqual(created.status_code, 201, created.content)
+                row = SavedCase.objects.get(pk=created.json()['id'])
+                stored = (row.snapshot, row.revision)
+                build(currency)
+                count = SavedCase.objects.count()
+                with held():
+                    live = self.live()
+                    self.assertEqual(live['currency']['code'], expected)
+                    _body, amounts = self.amounts(live)
+                    self.assertEqual({a['currency'] for a in amounts}, {expected})
+                    saved = self.send('post', SAVED, {'case_id': live['id'], 'name': 'x'})
+                    self.assertEqual((saved.status_code, saved.json().get('code')), (400, 'unsupported_content'),
+                                     saved.content)
+                    self.assertEqual(SavedCase.objects.count(), count)
+                    opened = self.send('post', f'{SAVED}{row.pk}/open/', {})
+                    self.assertEqual(opened.status_code, 200, opened.content)
+                    self.assertEqual(opened.json()['case']['currency']['code'], expected)
+                    row.refresh_from_db()
+                    self.assertEqual((row.snapshot, row.revision), stored)
+
+
 class DormantTests(CurrencyHelpers, TestCase):
+    def setUp(self):
+        super().setUp()
+        hold = held()
+        hold.start()
+        self.addCleanup(hold.stop)
+
+    @override_settings(SNAPSHOT_WRITE_VERSION=2, SNAPSHOT_WRITE_EXTENDED=True)
     def test_the_default_build_is_legacy_sar_with_no_chooser(self):
         case = self.start()
         self.assertEqual(case['currency'], {'code': 'SAR', 'explicit': True})

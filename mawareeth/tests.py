@@ -369,7 +369,7 @@ class OpsEndpointTests(TestCase):
         with override_settings(SNAPSHOT_WRITE_EXTENDED=True):
             body = self.client.get(reverse("ops-release"), secure=True).json()
         self.assertEqual(body["snapshot_writes_relationships"], sorted(RELATIONSHIPS))
-        self.assertEqual(body["snapshot_writes_features"], ["answers", "bequest_prompt_dismissal", "country_basis", "offsets"])
+        self.assertEqual(body["snapshot_writes_features"], ["answers", "bequest_prompt_dismissal", "country_basis", "estate_currency", "offsets"])
 
     def test_health_responses_are_not_cacheable(self):
         for name in ("ops-live", "ops-ready", "ops-release"):

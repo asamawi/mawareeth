@@ -12,7 +12,7 @@ from django.test import TransactionTestCase, override_settings
 import i18n
 from api import anonymous_case, preview as preview_module
 from api.models import SavedCase
-from api.tests import CASE_URL, HEIRS_URL, InterviewHelpers
+from api.tests import CASE_URL, DECEASED_URL, HEIRS_URL, InterviewHelpers
 from engine import contracts as c
 from presets import registry
 from presets.registry import Registry
@@ -501,9 +501,20 @@ class DismissalTests(Base):
                 'question': question, 'person': None, 'value': None}})
         return case
 
+    def legacy_currency(self, case):
+        """SAR, the one currency an older writer can save, so only the dismissal is at stake."""
+        live = self.live()
+        response = self.send('put', DECEASED_URL, {'case_id': case['id'], 'gender': live['deceased']['gender'],
+                                                   'estate': live['deceased']['estate'], 'currency': 'SAR',
+                                                   'expected_revision': live['revision']})
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertNotIn('currency', self.stored())
+        self.assertEqual(self.live()['bequest_prompt_dismissed'], [EG_PIN])
+
     def test_the_baseline_writer_saves_and_drops_the_dismissal(self):
         with self.eg_only():
             case = self.stale_dismissal_case()
+            self.legacy_currency(case)
             with override_settings(SNAPSHOT_WRITE_EXTENDED=False):
                 saved = self.send('post', SAVED_URL, {'case_id': case['id'], 'name': 'Baseline'})
             self.assertEqual(saved.status_code, 201, saved.content)
@@ -512,6 +523,7 @@ class DismissalTests(Base):
     def test_the_version_one_writer_saves_and_drops_the_dismissal(self):
         with self.eg_only():
             case = self.stale_dismissal_case()
+            self.legacy_currency(case)
             with override_settings(SNAPSHOT_WRITE_VERSION=1):
                 saved = self.send('post', SAVED_URL, {'case_id': case['id'], 'name': 'V1'})
             self.assertEqual(saved.status_code, 201, saved.content)
