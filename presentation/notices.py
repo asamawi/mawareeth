@@ -3,7 +3,8 @@ import i18n
 
 NOTICE_CODES = ('disclaimer', 'country_notice', 'citation', 'civil_law', 'obligatory_bequest_prompt', 'locale_beta',
                 'country_beta')
-ENABLED_NOTICES = frozenset({'disclaimer', 'country_notice', 'country_beta', 'obligatory_bequest_prompt', 'civil_law'})
+ENABLED_NOTICES = frozenset({'disclaimer', 'country_notice', 'country_beta', 'obligatory_bequest_prompt', 'civil_law',
+                             'locale_beta'})
 
 
 def select_notices(resolved_basis, locale, outcome, enabled=ENABLED_NOTICES, country=None, bequest_prompt=False):
@@ -33,7 +34,7 @@ def _country_notice(resolved_basis, locale):
 
 
 def notice_text(code, locale, resolved_basis=None):
-    """The disclaimer, the Country notice, the Country Beta notice, the bequest prompt and the civil-law notice have copy; every other notice is still without text."""
+    """The disclaimer, the Country notice, the Country Beta notice, the bequest prompt, the civil-law notice and the Locale Beta notice have copy; every other notice is still without text."""
     if code == 'country_notice':
         return _country_notice(resolved_basis, locale)
-    return i18n.term(f'notice.{code}', locale) if code in ('disclaimer', 'country_beta', 'obligatory_bequest_prompt', 'civil_law') else None
+    return i18n.term(f'notice.{code}', locale) if code in ('disclaimer', 'country_beta', 'obligatory_bequest_prompt', 'civil_law', 'locale_beta') else None

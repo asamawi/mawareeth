@@ -64,7 +64,7 @@ test("required keys come from the code vocabularies", () => {
   assert.deepEqual(requiredKeys(codes), [
     "basis.beta", "basis.compare", "basis.country_line", "basis.country_newer", "basis.country_stamp",
     "bequest.beneficiaries", "bequest.beneficiary_note", "bequest.label", "bequest.method.two_pass", "bequest.method.two_phase", "bequest.remainder", "bequest.source", "bequest.step.cap_reduced", "bequest.step.cap_within", "bequest.step.eligibility", "bequest.step.eligibility_none", "bequest.step.excluded_heirs", "bequest.step.hypothetical_share", "bequest.step.hypothetical_share_factor", "bequest.step.offset_none", "bequest.step.offset_person", "bequest.step.offset_root", "bequest.step.offsets_rounded", "bequest.step.split_equal", "bequest.step.split_male_double", "bequest.steps_heading", "bequest.steps_toggle",
-    "citation.gap_provision", "citation.gap_school", "citation.statute", "comparison.same_in_all_schools", "notice.civil_law", "notice.country_beta", "notice.disclaimer", "notice.obligatory_bequest_prompt", "notice.supplied_facts", "notice.supplied_facts_no_amount", "preset.ae.notice", "preset.dz.notice", "preset.eg.notice", "preset.jo.notice", "preset.lb.notice", "preset.ma.notice", "preset.sa.notice", "proof.group.shared", "proof.rule.fixed", "proof.step.base", "proof.verse.quran_4_11", "proof.verse.quran_4_12",
+    "citation.gap_provision", "citation.gap_school", "citation.statute", "comparison.same_in_all_schools", "notice.civil_law", "notice.country_beta", "notice.disclaimer", "notice.locale_beta", "notice.obligatory_bequest_prompt", "notice.supplied_facts", "notice.supplied_facts_no_amount", "preset.ae.notice", "preset.dz.notice", "preset.eg.notice", "preset.jo.notice", "preset.lb.notice", "preset.ma.notice", "preset.sa.notice", "proof.group.shared", "proof.rule.fixed", "proof.step.base", "proof.verse.quran_4_11", "proof.verse.quran_4_12",
     "proof.verse.quran_4_176", "refusal.invalid_family", "relationship.father", "relationship.uncle",
     "school.hanafi", "school.hanafi.description", "statute.ae_personal_status_41_2024", "statute.dz_family_code_84_11", "statute.eg_inheritance_77_1943", "statute.eg_law_1_2000", "statute.eg_wills_71_1946", "statute.jo_personal_status_15_2019", "statute.lb_sharia_courts_1962", "statute.ma_family_code_70_03", "statute.sa_psl_m73", "table.column.awl", "table.column.base", "table.column.correction",
     "table.column.radd", "table.column.radd_calc", "table.column.radd_union", "table.column.remainder",
@@ -115,6 +115,25 @@ test("Arabic script outside the ar catalog is an error", () => {
   const c = catalogs();
   c.en.terms["basis.compare"] = term("Compare أب");
   assert.deepEqual(check(c), ["i18n/terms/en.json: en: key basis.compare: Arabic script in a non-Arabic catalog"]);
+});
+
+test("Arabic script is allowed in an RTL catalog that is not ar, and still rejected in an LTR one", () => {
+  const reg = (): Registry => ({ ...registry(), locales: [entry("ar", "rtl"), entry("en"), entry("fr"), entry("ur", "rtl")] });
+  const c = catalogs();
+  c.ur = { schema_version: 1, locale: "ur", terms: Object.fromEntries(requiredKeys(codes).map((key) => [key, term(`اردو ${key}`)])) };
+  assert.deepEqual(validateCatalogs(c, reg(), codes), []);
+  c.fr.terms["basis.compare"] = term("Comparer أب");
+  assert.deepEqual(validateCatalogs(c, reg(), codes), ["i18n/terms/fr.json: fr: key basis.compare: Arabic script in a non-Arabic catalog"]);
+});
+
+test("the rule follows the registry direction of any code, not an ar/ur allowlist", () => {
+  const withQab = (direction: "rtl" | "ltr"): Registry => ({ ...registry(), locales: [entry("ar", "rtl"), entry("en"), entry("fr"), entry("qab", direction)] });
+  const c = catalogs();
+  c.qab = { schema_version: 1, locale: "qab", terms: Object.fromEntries(requiredKeys(codes).map((key) => [key, term(`اختبار ${key}`)])) };
+  assert.deepEqual(validateCatalogs(c, withQab("rtl"), codes), []);
+  const errors = validateCatalogs(c, withQab("ltr"), codes);
+  assert.ok(errors.length > 0);
+  assert.ok(errors.every((error) => error.startsWith("i18n/terms/qab.json: qab: key ") && error.endsWith("Arabic script in a non-Arabic catalog")));
 });
 
 test("registry errors name the locale and field", () => {
@@ -194,6 +213,38 @@ test("an empty msgstr in a po file names file, locale and msgid", () => {
   const good = po('msgid "Cancel"\nmsgstr "Cancel"\n');
   const errors = validatePo({ ar: po('msgid "Cancel"\nmsgstr ""\n'), en: good, fr: good }, registry());
   assert.deepEqual(errors, ['locale/ar/LC_MESSAGES/django.po: ar: empty msgstr for msgid "Cancel"']);
+});
+
+test("po checks: a changed placeholder conversion type is an error, aliases and flags are not", () => {
+  const run = (body: string) => {
+    const good = po('msgid "A"\nmsgstr "A"\n');
+    return validatePo({ ar: po(body), en: good, fr: good }, registry()).filter((e) => !e.includes("is missing"));
+  };
+  const withA = (body: string) => body + '\n\nmsgid "A"\nmsgstr "A"\n';
+  assert.deepEqual(run(withA('msgid "%(total)s due"\nmsgstr "مستحق %(total)s"\n')), []);
+  assert.deepEqual(run(withA('msgid "%(total)s due"\nmsgstr "%(total)d dû"\n')), [
+    'locale/ar/LC_MESSAGES/django.po: ar: msgid "%(total)s due": placeholder %(total) uses %(total)d instead of %(total)s of the msgid',
+  ]);
+  assert.deepEqual(run(withA('msgid "%(n)d"\nmsgstr "%(n)i"\n\nmsgid "%(m)d"\nmsgstr "%(m)03d"\n')), []);
+  assert.deepEqual(
+    run(withA('msgid "%(count)d file"\nmsgid_plural "%(count)d files"\nmsgstr[0] "%(count)d f"\nmsgstr[1] "%(count)s fichiers"\n')),
+    ['locale/ar/LC_MESSAGES/django.po: ar: msgid "%(count)d file" form 1: placeholder %(count) uses %(count)s instead of %(count)d of the msgid'],
+  );
+  assert.deepEqual(run(withA('msgid "One file"\nmsgid_plural "%(count)d files"\nmsgstr[0] "%(count)d ملفات"\nmsgstr[1] "%(count)d ملفات"\n')), []);
+  assert.deepEqual(run(withA('msgid "%(a)s %(b)d"\nmsgstr "%(a)d %(b)s"\n')), [
+    'locale/ar/LC_MESSAGES/django.po: ar: msgid "%(a)s %(b)d": placeholder %(a) uses %(a)d instead of %(a)s of the msgid',
+    'locale/ar/LC_MESSAGES/django.po: ar: msgid "%(a)s %(b)d": placeholder %(b) uses %(b)s instead of %(b)d of the msgid',
+  ]);
+  assert.deepEqual(run(withA('msgid "%(x)s %(x)d"\nmsgstr "%(x)s"\n')), [
+    'locale/ar/LC_MESSAGES/django.po: ar: msgid "%(x)s %(x)d": placeholder %(x) uses %(x)s instead of %(x)d, %(x)s of the msgid',
+  ]);
+  assert.deepEqual(run(withA('msgid "%(n)d"\nmsgstr "%(n)u"\n')), []);
+  assert.deepEqual(run(withA('msgid "%(n)d"\nmsgstr "%(n)ld"\n')), []);
+  assert.deepEqual(run(withA('msgid "%(x)s"\nmsgstr "%(x)s %%(x)d"\n')), []);
+  assert.deepEqual(run(withA('msgid "100%%(x)s"\nmsgstr "100%%"\n')), []);
+  assert.deepEqual(run(withA('msgid "%(x)s"\nmsgstr "%%(x)s"\n')), [
+    'locale/ar/LC_MESSAGES/django.po: ar: msgid "%(x)s": msgstr lacks placeholders {x} of the msgid',
+  ]);
 });
 
 test("the generated module is deterministic and lists the published locales", () => {

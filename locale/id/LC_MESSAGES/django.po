@@ -1,0 +1,1615 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2020 THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2020.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version:  \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2020-04-22 14:51+0300\n"
+"PO-Revision-Date: 2026-12-21 12:00+0000\n"
+"Last-Translator: \n"
+"Language: id\n"
+"Language-Team: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: ./calc/models.py:54
+msgid "father already exist"
+msgstr "ayah sudah ada"
+
+#: ./calc/models.py:66 ./calc/views.py:90
+msgid "Mother already exist"
+msgstr "Ibu sudah ada"
+
+#: ./calc/models.py:84 ./calc/views.py:144
+msgid "Husband already exist"
+msgstr "Suami sudah ada"
+
+#: ./calc/models.py:94
+msgid "Can't have more than 4 wives"
+msgstr "Tidak boleh lebih dari 4 istri"
+
+#: ./calc/models.py:935
+msgid "father gets 1/6 prescribed share because of male descendant"
+msgstr "ayah mendapat bagian tetap 1/6 karena ada keturunan laki-laki"
+
+#: ./calc/models.py:939
+msgid "father gets 1/6 plus remainder because of female descendant"
+msgstr "ayah mendapat 1/6 ditambah sisa karena ada keturunan perempuan"
+
+#: ./calc/models.py:942
+msgid "father gets the remainder because there is no descendant"
+msgstr "ayah mendapat sisa karena tidak ada keturunan"
+
+#: ./calc/models.py:955
+msgid "mother gets 1/6 because of descendant"
+msgstr "ibu mendapat 1/6 karena ada keturunan"
+
+#: ./calc/models.py:958
+msgid "mother gets 1/6 because of siblings"
+msgstr "ibu mendapat 1/6 karena ada saudara"
+
+#: ./calc/models.py:962
+msgid "mother gets 1/3 of the remainder which is 1/4."
+msgstr "ibu mendapat 1/3 dari sisa, yaitu 1/4."
+
+#: ./calc/models.py:965
+msgid "mother gets 1/3 of the remainder which is 1/6"
+msgstr "ibu mendapat 1/3 dari sisa, yaitu 1/6"
+
+#: ./calc/models.py:968
+msgid "mother gets 1/3 because no descendant or siblings"
+msgstr "ibu mendapat 1/3 karena tidak ada keturunan maupun saudara"
+
+#: ./calc/models.py:982
+msgid "husband gets 1/4 becuase of descendant"
+msgstr "suami mendapat 1/4 karena ada keturunan"
+
+#: ./calc/models.py:985
+msgid "husband gets 1/2 becuase there is no descendant"
+msgstr "suami mendapat 1/2 karena tidak ada keturunan"
+
+#: ./calc/models.py:998
+msgid "wife gets 1/8 becuase of descendant"
+msgstr "istri mendapat 1/8 karena ada keturunan"
+
+#: ./calc/models.py:1001
+msgid "wife gets 1/4 becuase there is no descendant"
+msgstr "istri mendapat 1/4 karena tidak ada keturunan"
+
+#: ./calc/models.py:1005
+msgid "wives share the qoute of 1/8 becuase of descendant"
+msgstr "para istri berbagi bagian 1/8 karena ada keturunan"
+
+#: ./calc/models.py:1008
+msgid "wives share the quote of 1/4 becuase there is no descendant"
+msgstr "para istri berbagi bagian 1/4 karena tidak ada keturunan"
+
+#: ./calc/models.py:1021
+msgid "Daughter/s with Son/s share the residuary. The son will receive a share of two daughters."
+msgstr "Anak perempuan bersama anak laki-laki berbagi sisa. Anak laki-laki menerima bagian dua anak perempuan."
+
+#: ./calc/models.py:1026
+msgid "Daughter gets 1/2 when she has no other sibling/s"
+msgstr "Anak perempuan mendapat 1/2 bila tidak ada anak lain"
+
+#: ./calc/models.py:1030
+msgid "Daughters share the quote of 2/3 when there is no son/s"
+msgstr "Anak-anak perempuan berbagi bagian 2/3 bila tidak ada anak laki-laki"
+
+#: ./calc/models.py:1043
+msgid "Son/s share the remainder or all amount if no other heir exist"
+msgstr "Anak laki-laki berbagi sisa atau seluruh harta warisan bila tidak ada ahli waris lain"
+
+#: ./calc/models.py:1058
+msgid "Bother/s are blocked by male descendant"
+msgstr "Saudara laki-laki sekandung terhalang oleh keturunan laki-laki"
+
+#: ./calc/models.py:1061
+msgid "Brother/s are blocked by father"
+msgstr "Saudara laki-laki sekandung terhalang oleh ayah"
+
+#: ./calc/models.py:1064
+msgid "Brother/s are blocked by grandfather"
+msgstr "Saudara laki-laki sekandung terhalang oleh kakek dari pihak ayah"
+
+#: ./calc/models.py:1067
+msgid "Brother/s share the remainder or all amount if no other heir exist"
+msgstr "Saudara laki-laki sekandung berbagi sisa atau seluruh harta warisan bila tidak ada ahli waris lain"
+
+#: ./calc/models.py:1082
+msgid "Sister/s are blocked by male descendant"
+msgstr "Saudara perempuan sekandung terhalang oleh keturunan laki-laki"
+
+#: ./calc/models.py:1085
+msgid "Sister/s are blocked by father"
+msgstr "Saudara perempuan sekandung terhalang oleh ayah"
+
+#: ./calc/models.py:1088
+msgid "Sister/s are blocked by grandfather"
+msgstr "Saudara perempuan sekandung terhalang oleh kakek dari pihak ayah"
+
+#: ./calc/models.py:1091
+msgid "Sister/s with borther/s share the remainder or all the amount if no other heir exist. The brother will receive a share of two sisters"
+msgstr "Saudara perempuan sekandung bersama saudara laki-laki sekandung berbagi sisa atau seluruh harta warisan bila tidak ada ahli waris lain. Saudara laki-laki sekandung menerima bagian dua saudara perempuan sekandung"
+
+#: ./calc/models.py:1094
+msgid "Sister/s with female descendant share the remainder"
+msgstr "Saudara perempuan sekandung bersama keturunan perempuan berbagi sisa"
+
+#: ./calc/models.py:1098
+msgid "Sister gets half when no father or son. "
+msgstr "Saudara perempuan sekandung mendapat setengah bila tidak ada ayah atau anak laki-laki. "
+
+#: ./calc/models.py:1101
+msgid "Sisters share 2/3 when no father or son."
+msgstr "Saudara-saudara perempuan sekandung berbagi 2/3 bila tidak ada ayah atau anak laki-laki."
+
+#: ./calc/models.py:1113
+msgid "Grandfather is blocked by father"
+msgstr "Kakek dari pihak ayah terhalang oleh ayah"
+
+#: ./calc/models.py:1116
+msgid "Grandfather gets 1/6 prescribed share because of male descendant"
+msgstr "Kakek dari pihak ayah mendapat bagian tetap 1/6 karena ada keturunan laki-laki"
+
+#: ./calc/models.py:1120
+msgid "Grandfather gets 1/6 plus remainder because of female descendant"
+msgstr "Kakek dari pihak ayah mendapat 1/6 ditambah sisa karena ada keturunan perempuan"
+
+#: ./calc/models.py:1123
+msgid "Grandfather gets the remainder because there is no descendant"
+msgstr "Kakek dari pihak ayah mendapat sisa karena tidak ada keturunan"
+
+#: ./calc/models.py:1135
+msgid "Grandmother is blocked by mother"
+msgstr "Nenek terhalang oleh ibu"
+
+#: ./calc/models.py:1141
+msgid "Grandmother gets 1/6 if no mother"
+msgstr "Nenek mendapat 1/6 bila tidak ada ibu"
+
+#: ./calc/models.py:1153
+msgid "Son of son is blocked by Son"
+msgstr "Cucu laki-laki dari anak laki-laki terhalang oleh anak laki-laki"
+
+#: ./calc/models.py:1158
+msgid "Son of son share the remainder or all amount if no other heir exist"
+msgstr "Cucu laki-laki dari anak laki-laki berbagi sisa atau seluruh harta warisan bila tidak ada ahli waris lain"
+
+#: ./calc/models.py:1173
+msgid "Daughter of son is blocked by son"
+msgstr "Cucu perempuan dari anak laki-laki terhalang oleh anak laki-laki"
+
+#: ./calc/models.py:1176
+msgid "Daughter/s of son with Son/s of son share the residuary. The son of son will receive a share of two daughters of son."
+msgstr "Cucu perempuan dari anak laki-laki bersama cucu laki-laki dari anak laki-laki berbagi sisa. Cucu laki-laki dari anak laki-laki menerima bagian dua cucu perempuan dari anak laki-laki."
+
+#: ./calc/models.py:1181
+msgid "Daughter of son get 1/6, with daughter"
+msgstr "Cucu perempuan dari anak laki-laki mendapat 1/6 bersama anak perempuan"
+
+#: ./calc/models.py:1184
+msgid "Daughter/s of son are blocked by daugters"
+msgstr "Cucu perempuan dari anak laki-laki terhalang oleh anak-anak perempuan"
+
+#: ./calc/models.py:1187
+msgid "Daughter of son gets 1/2 when she has no other sibling/s"
+msgstr "Cucu perempuan dari anak laki-laki mendapat 1/2 bila tidak ada saudara lain"
+
+#: ./calc/models.py:1190
+msgid "Daughters of son share the quote of 2/3 when there is no son/s of son"
+msgstr "Cucu-cucu perempuan dari anak laki-laki berbagi bagian 2/3 bila tidak ada cucu laki-laki dari anak laki-laki"
+
+#: ./calc/models.py:1206
+msgid "Paternal sister/s are blocked by male descendant"
+msgstr "Saudara perempuan seayah terhalang oleh keturunan laki-laki"
+
+#: ./calc/models.py:1209
+msgid "Paternal sister/s are blocked by father"
+msgstr "Saudara perempuan seayah terhalang oleh ayah"
+
+#: ./calc/models.py:1212
+msgid "Paternal sister/s are blocked by grandfather"
+msgstr "Saudara perempuan seayah terhalang oleh kakek dari pihak ayah"
+
+#: ./calc/models.py:1215
+msgid "Paternal sister/s are blocked by borther/s"
+msgstr "Saudara perempuan seayah terhalang oleh saudara laki-laki sekandung"
+
+#: ./calc/models.py:1218
+msgid "Paternal sister/s with paternal half borther/s share the remainder or all the amount if no other heir exist. The brother will receive a share of two sisters"
+msgstr "Saudara perempuan seayah bersama saudara laki-laki seayah berbagi sisa atau seluruh harta warisan bila tidak ada ahli waris lain. Saudara laki-laki sekandung menerima bagian dua saudara perempuan sekandung"
+
+#: ./calc/models.py:1223
+msgid "Paternal sister/s get 1/6 with sister"
+msgstr "Saudara perempuan seayah mendapat 1/6 bersama saudara perempuan sekandung"
+
+#: ./calc/models.py:1226
+msgid "Paternal sisters/s are blocked by sisters"
+msgstr "Saudara perempuan seayah terhalang oleh saudara-saudara perempuan sekandung"
+
+#: ./calc/models.py:1229
+msgid "Paternal sister/s with female descendant share the remainder"
+msgstr "Saudara perempuan seayah bersama keturunan perempuan berbagi sisa"
+
+#: ./calc/models.py:1232
+msgid "Paternal sister gets half when no father or son. "
+msgstr "Saudara perempuan seayah mendapat setengah bila tidak ada ayah atau anak laki-laki. "
+
+#: ./calc/models.py:1235
+msgid "Paternal sisters share 2/3 when no father or son."
+msgstr "Saudara-saudara perempuan sekandung seayah berbagi 2/3 bila tidak ada ayah atau anak laki-laki."
+
+#: ./calc/models.py:1250
+msgid "Paternal brother/s are blocked by male descendant"
+msgstr "Saudara laki-laki seayah terhalang oleh keturunan laki-laki"
+
+#: ./calc/models.py:1253
+msgid "Paternal brother/s are blocked by father"
+msgstr "Saudara laki-laki seayah terhalang oleh ayah"
+
+#: ./calc/models.py:1256
+msgid "Paternal brother/s are blocked by grandfather"
+msgstr "Saudara laki-laki seayah terhalang oleh kakek dari pihak ayah"
+
+#: ./calc/models.py:1259
+msgid "Paternal brother/s are blocked by brothers"
+msgstr "Saudara laki-laki seayah terhalang oleh saudara laki-laki sekandung"
+
+#: ./calc/models.py:1264
+msgid "Paternal brother/s are blocked by sisters"
+msgstr "Saudara laki-laki seayah terhalang oleh saudara perempuan sekandung"
+
+#: ./calc/models.py:1267 ./calc/models.py:1270
+msgid "Paternal brother/s share the remainder or all amount if no other heir exist"
+msgstr "Saudara laki-laki seayah berbagi sisa atau seluruh harta warisan bila tidak ada ahli waris lain"
+
+#: ./calc/models.py:1285
+msgid "Maternal sister/s are blocked by descendant"
+msgstr "Saudara perempuan seibu terhalang oleh keturunan"
+
+#: ./calc/models.py:1288
+msgid "Maternal sister/s are blocked by father"
+msgstr "Saudara perempuan seibu terhalang oleh ayah"
+
+#: ./calc/models.py:1291
+msgid "Maternal sister/s are blocked by grandfather"
+msgstr "Saudara perempuan seibu terhalang oleh kakek dari pihak ayah"
+
+#: ./calc/models.py:1297
+msgid "Maternal sister/s with maternal brother/s share 1/3"
+msgstr "Saudara perempuan seibu bersama saudara laki-laki seibu berbagi 1/3"
+
+#: ./calc/models.py:1300
+msgid "Maternal sister get 1/6"
+msgstr "Saudara perempuan seibu mendapat 1/6"
+
+#: ./calc/models.py:1303
+msgid "Maternal sisters share 1/3"
+msgstr "Saudara-saudara perempuan sekandung seibu berbagi 1/3"
+
+#: ./calc/models.py:1318
+msgid "Maternal brother/s are blocked by descendant"
+msgstr "Saudara laki-laki seibu terhalang oleh keturunan"
+
+#: ./calc/models.py:1321
+msgid "Maternal brother/s are blocked by father"
+msgstr "Saudara laki-laki seibu terhalang oleh ayah"
+
+#: ./calc/models.py:1324
+msgid "Maternal brother/s are blocked by grandfather"
+msgstr "Saudara laki-laki seibu terhalang oleh kakek dari pihak ayah"
+
+#: ./calc/models.py:1330
+msgid "Maternal brother/s with maternal sister/s share 1/3"
+msgstr "Saudara laki-laki seibu bersama saudara perempuan seibu berbagi 1/3"
+
+#: ./calc/models.py:1333
+msgid "Maternal brother get 1/6"
+msgstr "Saudara laki-laki seibu mendapat 1/6"
+
+#: ./calc/models.py:1336
+msgid "Maternal brothers share 1/3"
+msgstr "Saudara-saudara laki-laki seibu berbagi 1/3"
+
+#: ./calc/models.py:1351
+msgid "Son/s of Brother are blocked by male descendant"
+msgstr "Anak laki-laki dari saudara laki-laki sekandung terhalang oleh keturunan laki-laki"
+
+#: ./calc/models.py:1354
+msgid "Son/s of Brother are blocked by father"
+msgstr "Anak laki-laki dari saudara laki-laki sekandung terhalang oleh ayah"
+
+#: ./calc/models.py:1357
+msgid "Son/s of Brother are blocked by grandfather"
+msgstr "Anak laki-laki dari saudara laki-laki sekandung terhalang oleh kakek dari pihak ayah"
+
+#: ./calc/models.py:1360
+msgid "Son/s of Brother are blocked by brother/s"
+msgstr "Anak laki-laki dari saudara laki-laki sekandung terhalang oleh saudara laki-laki sekandung"
+
+#: ./calc/models.py:1363
+msgid "Son/s of Brother are blocked by sisters"
+msgstr "Anak laki-laki dari saudara laki-laki sekandung terhalang oleh saudara perempuan sekandung"
+
+#: ./calc/models.py:1366
+msgid "Son/s of Brother are blocked by paternal brother/s"
+msgstr "Anak laki-laki dari saudara laki-laki sekandung terhalang oleh saudara laki-laki seayah"
+
+#: ./calc/models.py:1369
+msgid "Son/s of Brother are blocked by paternal sister/s"
+msgstr "Anak laki-laki dari saudara laki-laki sekandung terhalang oleh saudara perempuan seayah"
+
+#: ./calc/models.py:1372
+msgid "Son/s of Brother share the remainder or all amount if no other heir exist"
+msgstr "Anak laki-laki dari saudara laki-laki sekandung berbagi sisa atau seluruh harta warisan bila tidak ada ahli waris lain"
+
+#: ./calc/models.py:1387
+msgid "Son/s of Paternal Brother are blocked by male descendant"
+msgstr "Anak laki-laki dari saudara laki-laki seayah terhalang oleh keturunan laki-laki"
+
+#: ./calc/models.py:1390
+msgid "Son/s of Paternal Brother are blocked by father"
+msgstr "Anak laki-laki dari saudara laki-laki seayah terhalang oleh ayah"
+
+#: ./calc/models.py:1393
+msgid "Son/s of Paternal Brother are blocked by grandfather"
+msgstr "Anak laki-laki dari saudara laki-laki seayah terhalang oleh kakek dari pihak ayah"
+
+#: ./calc/models.py:1396
+msgid "Son/s of Paternal Brother are blocked by brother/s"
+msgstr "Anak laki-laki dari saudara laki-laki seayah terhalang oleh saudara laki-laki sekandung"
+
+#: ./calc/models.py:1399
+msgid "Son/s of Paternal Brother are blocked by sisters"
+msgstr "Anak laki-laki dari saudara laki-laki seayah terhalang oleh saudara perempuan sekandung"
+
+#: ./calc/models.py:1402
+msgid "Son/s of Paternal Brother are blocked by paternal brother/s"
+msgstr "Anak laki-laki dari saudara laki-laki seayah terhalang oleh saudara laki-laki seayah"
+
+#: ./calc/models.py:1405
+msgid "Son/s of Paternal Brother are blocked by paternal sister/s"
+msgstr "Anak laki-laki dari saudara laki-laki seayah terhalang oleh saudara perempuan seayah"
+
+#: ./calc/models.py:1408
+msgid "Son/s of Paternal Brother are blocked by sons of brother"
+msgstr "Anak laki-laki dari saudara laki-laki seayah terhalang oleh anak laki-laki dari saudara laki-laki sekandung"
+
+#: ./calc/models.py:1411
+msgid "Son/s of Paternal Brother share the remainder or all amount if no other heir exist"
+msgstr "Anak laki-laki dari saudara laki-laki seayah berbagi sisa atau seluruh harta warisan bila tidak ada ahli waris lain"
+
+#: ./calc/models.py:1426
+msgid "Uncle/s are blocked by male descendant"
+msgstr "Paman sekandung dari pihak ayah terhalang oleh keturunan laki-laki"
+
+#: ./calc/models.py:1429
+msgid "Uncle/s are blocked by father"
+msgstr "Paman sekandung dari pihak ayah terhalang oleh ayah"
+
+#: ./calc/models.py:1432
+msgid "Uncle/s are blocked by grandfather"
+msgstr "Paman sekandung dari pihak ayah terhalang oleh kakek dari pihak ayah"
+
+#: ./calc/models.py:1435
+msgid "Uncle/s are blocked by brother/s"
+msgstr "Paman sekandung dari pihak ayah terhalang oleh saudara laki-laki sekandung"
+
+#: ./calc/models.py:1438
+msgid "Uncle/s are blocked by sisters"
+msgstr "Paman sekandung dari pihak ayah terhalang oleh saudara perempuan sekandung"
+
+#: ./calc/models.py:1441
+msgid "Uncle/s are blocked by paternal brother/s"
+msgstr "Paman sekandung dari pihak ayah terhalang oleh saudara laki-laki seayah"
+
+#: ./calc/models.py:1444
+msgid "Uncle/s are blocked by paternal sister/s"
+msgstr "Paman sekandung dari pihak ayah terhalang oleh saudara perempuan seayah"
+
+#: ./calc/models.py:1447
+msgid "Uncle/s are blocked by sons of brother"
+msgstr "Paman sekandung dari pihak ayah terhalang oleh anak laki-laki dari saudara laki-laki sekandung"
+
+#: ./calc/models.py:1450
+msgid "Uncle/s are blocked by sons of paternal brother"
+msgstr "Paman sekandung dari pihak ayah terhalang oleh anak laki-laki dari saudara laki-laki seayah"
+
+#: ./calc/models.py:1453
+msgid "Uncle/s share the remainder or all amount if no other heir exist"
+msgstr "Paman sekandung dari pihak ayah berbagi sisa atau seluruh harta warisan bila tidak ada ahli waris lain"
+
+#: ./calc/models.py:1468
+msgid "Paternal Uncle/s are blocked by male descendant"
+msgstr "Paman seayah dari pihak ayah terhalang oleh keturunan laki-laki"
+
+#: ./calc/models.py:1471
+msgid "Paternal Uncle/s are blocked by father"
+msgstr "Paman seayah dari pihak ayah terhalang oleh ayah"
+
+#: ./calc/models.py:1474
+msgid "Paternal Uncle/s are blocked by grandfather"
+msgstr "Paman seayah dari pihak ayah terhalang oleh kakek dari pihak ayah"
+
+#: ./calc/models.py:1477
+msgid "Paternal Uncle/s are blocked by brother/s"
+msgstr "Paman seayah dari pihak ayah terhalang oleh saudara laki-laki sekandung"
+
+#: ./calc/models.py:1480
+msgid "Paternal Uncle/s are blocked by sisters"
+msgstr "Paman seayah dari pihak ayah terhalang oleh saudara perempuan sekandung"
+
+#: ./calc/models.py:1483
+msgid "Paternal Uncle/s are blocked by paternal brother/s"
+msgstr "Paman seayah dari pihak ayah terhalang oleh saudara laki-laki seayah"
+
+#: ./calc/models.py:1486
+msgid "Paternal Uncle/s are blocked by paternal sister/s"
+msgstr "Paman seayah dari pihak ayah terhalang oleh saudara perempuan seayah"
+
+#: ./calc/models.py:1489
+msgid "Paternal Uncle/s are blocked by sons of brother"
+msgstr "Paman seayah dari pihak ayah terhalang oleh anak laki-laki dari saudara laki-laki sekandung"
+
+#: ./calc/models.py:1492
+msgid "Paternal Uncle/s are blocked by sons of paternal brother"
+msgstr "Paman seayah dari pihak ayah terhalang oleh anak laki-laki dari saudara laki-laki seayah"
+
+#: ./calc/models.py:1495
+msgid "Paternal Uncle/s are blocked by uncle/s"
+msgstr "Paman seayah dari pihak ayah terhalang oleh paman sekandung dari pihak ayah"
+
+#: ./calc/models.py:1498
+msgid "Paternal Uncle/s share the remainder or all amount if no other heir exist"
+msgstr "Paman seayah dari pihak ayah berbagi sisa atau seluruh harta warisan bila tidak ada ahli waris lain"
+
+#: ./calc/models.py:1513
+msgid "Son/s of uncle are blocked by male descendant"
+msgstr "Anak laki-laki dari paman sekandung terhalang oleh keturunan laki-laki"
+
+#: ./calc/models.py:1516
+msgid "Son/s of Uncle/s are blocked by father"
+msgstr "Anak laki-laki dari paman sekandung terhalang oleh ayah"
+
+#: ./calc/models.py:1519
+msgid "Son/s of Uncle/s are blocked by grandfather"
+msgstr "Anak laki-laki dari paman sekandung terhalang oleh kakek dari pihak ayah"
+
+#: ./calc/models.py:1522
+msgid "Son/s of Uncle/s are blocked by brother/s"
+msgstr "Anak laki-laki dari paman sekandung terhalang oleh saudara laki-laki sekandung"
+
+#: ./calc/models.py:1525
+msgid "Son/s of Uncle/s are blocked by sisters"
+msgstr "Anak laki-laki dari paman sekandung terhalang oleh saudara perempuan sekandung"
+
+#: ./calc/models.py:1528
+msgid "Son/s of Uncle/s are blocked by paternal brother/s"
+msgstr "Anak laki-laki dari paman sekandung terhalang oleh saudara laki-laki seayah"
+
+#: ./calc/models.py:1531
+msgid "Son/s of Uncle/s are blocked by paternal sister/s"
+msgstr "Anak laki-laki dari paman sekandung terhalang oleh saudara perempuan seayah"
+
+#: ./calc/models.py:1534
+msgid "Son/s of Uncle/s are blocked by sons of brother"
+msgstr "Anak laki-laki dari paman sekandung terhalang oleh anak laki-laki dari saudara laki-laki sekandung"
+
+#: ./calc/models.py:1537
+msgid "Son/s of Uncle/s are blocked by sons of paternal brother"
+msgstr "Anak laki-laki dari paman sekandung terhalang oleh anak laki-laki dari saudara laki-laki seayah"
+
+#: ./calc/models.py:1540
+msgid "Son/s of Uncle/s are blocked by uncle/s"
+msgstr "Anak laki-laki dari paman sekandung terhalang oleh paman sekandung dari pihak ayah"
+
+#: ./calc/models.py:1543
+msgid "Son/s of Uncle/s are blocked by paternal uncle/s"
+msgstr "Anak laki-laki dari paman sekandung terhalang oleh paman seayah dari pihak ayah"
+
+#: ./calc/models.py:1546
+msgid "Son/s of Uncle/s share the remainder or all amount if no other heir exist"
+msgstr "Anak laki-laki dari paman sekandung berbagi sisa atau seluruh harta warisan bila tidak ada ahli waris lain"
+
+#: ./calc/models.py:1561
+msgid "Son/s of paternal uncle are blocked by male descendant"
+msgstr "Anak laki-laki dari paman seayah terhalang oleh keturunan laki-laki"
+
+#: ./calc/models.py:1564
+msgid "Son/s of paternal Uncle/s are blocked by father"
+msgstr "Anak laki-laki dari paman seayah terhalang oleh ayah"
+
+#: ./calc/models.py:1567
+msgid "Son/s of paternal Uncle/s are blocked by grandfather"
+msgstr "Anak laki-laki dari paman seayah terhalang oleh kakek dari pihak ayah"
+
+#: ./calc/models.py:1570
+msgid "Son/s of paternal Uncle/s are blocked by brother/s"
+msgstr "Anak laki-laki dari paman seayah terhalang oleh saudara laki-laki sekandung"
+
+#: ./calc/models.py:1573
+msgid "Son/s of paternal Uncle/s are blocked by sisters"
+msgstr "Anak laki-laki dari paman seayah terhalang oleh saudara perempuan sekandung"
+
+#: ./calc/models.py:1576
+msgid "Son/s of paternal Uncle/s are blocked by paternal brother/s"
+msgstr "Anak laki-laki dari paman seayah terhalang oleh saudara laki-laki seayah"
+
+#: ./calc/models.py:1579
+msgid "Son/s of paternal Uncle/s are blocked by paternal sister/s"
+msgstr "Anak laki-laki dari paman seayah terhalang oleh saudara perempuan seayah"
+
+#: ./calc/models.py:1582
+msgid "Son/s of paternal Uncle/s are blocked by sons of brother"
+msgstr "Anak laki-laki dari paman seayah terhalang oleh anak laki-laki dari saudara laki-laki sekandung"
+
+#: ./calc/models.py:1585
+msgid "Son/s of paternal Uncle/s are blocked by sons of paternal brother"
+msgstr "Anak laki-laki dari paman seayah terhalang oleh anak laki-laki dari saudara laki-laki seayah"
+
+#: ./calc/models.py:1588
+msgid "Son/s of paternal Uncle/s are blocked by uncle/s"
+msgstr "Anak laki-laki dari paman seayah terhalang oleh paman sekandung dari pihak ayah"
+
+#: ./calc/models.py:1591
+msgid "Son/s of paternal Uncle/s are blocked by paternal uncle/s"
+msgstr "Anak laki-laki dari paman seayah terhalang oleh paman seayah dari pihak ayah"
+
+#: ./calc/models.py:1594
+msgid "Son/s of paternal Uncle/s are blocked by son/s of uncle/s"
+msgstr "Anak laki-laki dari paman seayah terhalang oleh anak laki-laki dari paman sekandung"
+
+#: ./calc/models.py:1597
+msgid "Son/s of paternal Uncle/s share the remainder or all amount if no other heir exist"
+msgstr "Anak laki-laki dari paman seayah berbagi sisa atau seluruh harta warisan bila tidak ada ahli waris lain"
+
+msgid "About Us"
+msgstr "Tentang Kami"
+
+msgid "Mawareeth.com is was first launched in 2008 during which there was a clear and strong need for inheritance distribution software that produce calculation reports as per the inheritance laws and courts requirements."
+msgstr "Mawareeth.com pertama kali diluncurkan pada tahun 2008, ketika kebutuhan akan perangkat lunak pembagian waris yang menghasilkan laporan perhitungan sesuai hukum waris dan ketentuan pengadilan sangat jelas dan kuat."
+
+msgid "Mawareeth.com was started to make inheritance learning easier and help people do their own calculations without the need of lawyers saving people time and money."
+msgstr "Mawareeth.com dibuat untuk mempermudah mempelajari waris dan membantu orang menghitung sendiri tanpa memerlukan pengacara, sehingga menghemat waktu dan biaya."
+
+msgid "Mawareeth is the latest release for our website and it was started in 2020."
+msgstr "Mawareeth adalah rilis terbaru dari situs web kami dan dimulai pada tahun 2020."
+
+msgid "Our promise"
+msgstr "Janji kami"
+
+msgid "We promise to provide the best calculations results with accuracy, clarity and simplicity that is not matched elsewhere. Our goal is to provide to our community the best service they deserve paying attention and responding to their needs."
+msgstr "Kami berjanji menyajikan hasil perhitungan terbaik dengan ketelitian, kejelasan, dan kesederhanaan yang tidak ada tandingannya. Tujuan kami adalah memberikan layanan terbaik yang layak diterima komunitas kami dengan memperhatikan dan menanggapi kebutuhan mereka."
+
+msgid "Contribution"
+msgstr "Kontribusi"
+
+msgid "We are open to any contribution you are willing to make. This project is open source and non-profit. To contribute to source code please visit"
+msgstr "Kami terbuka terhadap kontribusi apa pun yang ingin Anda berikan. Proyek ini bersifat sumber terbuka dan nirlaba. Untuk berkontribusi pada kode sumber, silakan kunjungi"
+
+msgid "GitHub Repository."
+msgstr "Repositori GitHub."
+
+msgid "Home"
+msgstr "Beranda"
+
+msgid "login"
+msgstr "masuk"
+
+msgid "Calculation"
+msgstr "Perhitungan"
+
+msgid "Delete"
+msgstr "Hapus"
+
+msgid "Cancel"
+msgstr "Batal"
+
+msgid "Deceased"
+msgstr "Pewaris"
+
+msgid "Mother"
+msgstr "Ibu"
+
+msgid " Mother"
+msgstr " Ibu"
+
+msgid "Father"
+msgstr "Ayah"
+
+msgid " Father"
+msgstr " Ayah"
+
+msgid "Wife"
+msgstr "Istri"
+
+msgid " Wife"
+msgstr " Istri"
+
+msgid "Husband"
+msgstr "Suami"
+
+msgid " Husband"
+msgstr " Suami"
+
+msgid "Daughter"
+msgstr "Anak perempuan"
+
+msgid " Daughter"
+msgstr " Anak perempuan"
+
+msgid "Son"
+msgstr "Anak laki-laki"
+
+msgid " Son"
+msgstr " Anak laki-laki"
+
+msgid " more"
+msgstr " lagi"
+
+msgid "Brother"
+msgstr "Saudara laki-laki sekandung"
+
+msgid " Brother"
+msgstr " Saudara laki-laki sekandung"
+
+msgid "Sister"
+msgstr "Saudara perempuan sekandung"
+
+msgid " Sister"
+msgstr " Saudara perempuan sekandung"
+
+msgid "GrandFather"
+msgstr "Kakek dari pihak ayah"
+
+msgid " Grandfather"
+msgstr " Kakek dari pihak ayah"
+
+msgid "GrandMother"
+msgstr "Nenek dari pihak ayah"
+
+msgid " Grandmother"
+msgstr " Nenek dari pihak ayah"
+
+msgid "SonOfSon"
+msgstr "Cucu laki-laki dari anak laki-laki"
+
+msgid "DaughterOfSon"
+msgstr "Cucu perempuan dari anak laki-laki"
+
+msgid "PaternalSister"
+msgstr "Saudara perempuan seayah"
+
+msgid "PaternalBrother"
+msgstr "Saudara laki-laki seayah"
+
+msgid "MaternalSister"
+msgstr "Saudara perempuan seibu"
+
+msgid "MaternalBrother"
+msgstr "Saudara laki-laki seibu"
+
+msgid "SonOfBrother"
+msgstr "Anak laki-laki dari saudara laki-laki sekandung"
+
+msgid "SonOfPaternalBrother"
+msgstr "Anak laki-laki dari saudara laki-laki seayah"
+
+msgid "Uncle"
+msgstr "Paman sekandung dari pihak ayah"
+
+msgid " Uncle"
+msgstr " Paman sekandung dari pihak ayah"
+
+msgid "PaternalUncle"
+msgstr "Paman seayah dari pihak ayah"
+
+msgid "SonOfUncle"
+msgstr "Anak laki-laki dari paman sekandung"
+
+msgid "SonOfPaternalUncle"
+msgstr "Anak laki-laki dari paman seayah"
+
+msgid "Relation"
+msgstr "Hubungan"
+
+msgid "Name"
+msgstr "Nama"
+
+msgid "Add"
+msgstr "Tambah"
+
+msgid "Male"
+msgstr "Laki-laki"
+
+msgid "Female"
+msgstr "Perempuan"
+
+msgid "Estate:"
+msgstr "Harta warisan:"
+
+msgid "Mother:"
+msgstr "Ibu:"
+
+msgid "error"
+msgstr "kesalahan"
+
+msgid "Heir"
+msgstr "Ahli waris"
+
+#: ./calc/templates/404.html:7
+msgid "Mawareeth"
+msgstr "Mawareeth"
+
+msgid "Distribution of wealth according to the principles of Islam"
+msgstr "Pembagian harta menurut prinsip-prinsip Islam"
+
+msgid "Get reliable and simple results for your calculations"
+msgstr "Dapatkan hasil perhitungan yang andal dan sederhana"
+
+msgid "Easy and Simple"
+msgstr "Mudah dan Sederhana"
+
+msgid "New imporved and interactive user interface"
+msgstr "Antarmuka pengguna baru yang lebih baik dan interaktif"
+
+msgid "Welcome to Mawareeth"
+msgstr "Selamat datang di Mawareeth"
+
+msgid "Get started now with our new interface and improved inheritance calculation algorithms."
+msgstr "Mulailah sekarang dengan antarmuka baru dan algoritma perhitungan waris kami yang lebih baik."
+
+msgid "for free or"
+msgstr "gratis atau"
+
+msgid "if you are an exiting user."
+msgstr "jika Anda sudah menjadi pengguna."
+
+msgid "Result"
+msgstr "Hasil"
+
+msgid "Quote"
+msgstr "Bagian tetap"
+
+msgid "Shares"
+msgstr "Bagian"
+
+msgid "Excess"
+msgstr "Kelebihan"
+
+msgid "Shortage"
+msgstr "Radd"
+
+msgid "Shortage calc"
+msgstr "Perhitungan radd"
+
+msgid "Calc Union"
+msgstr "Gabungan"
+
+msgid "Correction"
+msgstr "Koreksi"
+
+msgid "Amount"
+msgstr "Jumlah"
+
+msgid "asaba"
+msgstr "asaba"
+
+msgid "blocked"
+msgstr "terhalang"
+
+msgid "Privacy Policy for Mawareeth"
+msgstr "Kebijakan Privasi Mawareeth"
+
+msgid "At Mawareeth.com, accessible from https://www.mawareeth.com/, one of our main priorities is the privacy of our visitors. This Privacy Policy document contains types of information that is collected and recorded by Mawareeth.com and how we use it."
+msgstr "Di Mawareeth.com, yang dapat diakses melalui https://www.mawareeth.com/, salah satu prioritas utama kami adalah privasi pengunjung. Dokumen Kebijakan Privasi ini memuat jenis informasi yang dikumpulkan dan dicatat oleh Mawareeth.com serta cara kami menggunakannya."
+
+msgid "If you have additional questions or require more information about our Privacy Policy, do not hesitate to contact us."
+msgstr "Jika Anda memiliki pertanyaan tambahan atau memerlukan informasi lebih lanjut tentang Kebijakan Privasi kami, jangan ragu untuk menghubungi kami."
+
+msgid "This Privacy Policy applies only to our online activities and is valid for visitors to our website with regards to the information that they shared and/or collect in Mawareeth.com. This policy is not applicable to any information collected offline or via channels other than this website."
+msgstr "Kebijakan Privasi ini hanya berlaku untuk aktivitas daring kami dan berlaku bagi pengunjung situs web kami sehubungan dengan informasi yang mereka bagikan dan/atau kumpulkan di Mawareeth.com. Kebijakan ini tidak berlaku untuk informasi yang dikumpulkan secara luring atau melalui saluran selain situs web ini."
+
+msgid "Consent"
+msgstr "Persetujuan"
+
+msgid "By using our website, you hereby consent to our Privacy Policy and agree to its terms."
+msgstr "Dengan menggunakan situs web kami, Anda menyetujui Kebijakan Privasi kami dan menyepakati ketentuannya."
+
+msgid "Information we collect"
+msgstr "Informasi yang kami kumpulkan"
+
+msgid "The personal information that you are asked to provide, and the reasons why you are asked to provide it, will be made clear to you at the point we ask you to provide your personal information."
+msgstr "Informasi pribadi yang diminta dari Anda, beserta alasan permintaannya, akan dijelaskan kepada Anda pada saat kami memintanya."
+
+msgid "If you contact us directly, we may receive additional information about you such as your name, email address, phone number, the contents of the message and/or attachments you may send us, and any other information you may choose to provide."
+msgstr "Jika Anda menghubungi kami secara langsung, kami dapat menerima informasi tambahan tentang Anda, seperti nama, alamat email, nomor telepon, isi pesan dan/atau lampiran yang Anda kirimkan, serta informasi lain yang Anda pilih untuk diberikan."
+
+msgid "When you register for an Account, we may ask for your contact information, including items such as name, company name, address, email address, and telephone number."
+msgstr "Saat Anda mendaftarkan Akun, kami dapat meminta informasi kontak Anda, antara lain nama, nama perusahaan, alamat, alamat email, dan nomor telepon."
+
+msgid "How we use your information"
+msgstr "Cara kami menggunakan informasi Anda"
+
+msgid "We use the information we collect in various ways, including to:"
+msgstr "Kami menggunakan informasi yang kami kumpulkan dengan berbagai cara, termasuk untuk:"
+
+msgid "Develop new products, services, features, and functionality"
+msgstr "Mengembangkan produk, layanan, fitur, dan fungsi baru"
+
+msgid "Send you emails"
+msgstr "Mengirimkan email kepada Anda"
+
+msgid "Find and prevent fraud"
+msgstr "Menemukan dan mencegah penipuan"
+
+msgid "Log Files"
+msgstr "File Log"
+
+msgid "Mawareeth.com follows a standard procedure of using log files. These files log visitors when they visit websites. All hosting companies do this and a part of hosting services' analytics. The information collected by log files include internet protocol (IP) addresses, browser type, Internet Service Provider (ISP), date and time stamp, referring/exit pages, and possibly the number of clicks. These are not linked to any information that is personally identifiable. The purpose of the information is for analyzing trends, administering the site, tracking users' movement on the website, and gathering demographic information."
+msgstr "Mawareeth.com mengikuti prosedur standar penggunaan file log. File ini mencatat pengunjung saat mereka mengunjungi situs web. Semua perusahaan hosting melakukan hal ini sebagai bagian dari analitik layanan hosting. Informasi yang dikumpulkan oleh file log mencakup alamat protokol internet (IP), jenis peramban, Penyedia Layanan Internet (ISP), cap tanggal dan waktu, halaman rujukan/keluar, dan mungkin jumlah klik. Informasi ini tidak terhubung dengan informasi apa pun yang dapat mengidentifikasi pribadi. Tujuan informasi ini adalah untuk menganalisis tren, mengelola situs, melacak pergerakan pengguna di situs web, dan mengumpulkan informasi demografis."
+
+msgid "Cookies and Web Beacons"
+msgstr "Cookie dan Web Beacon"
+
+msgid "Like any other website, Mawareeth.com uses 'cookies'. These cookies are used to store information including visitors' preferences, and the pages on the website that the visitor accessed or visited. The information is used to optimize the users' experience by customizing our web page content based on visitors' browser type and/or other information."
+msgstr "Seperti situs web lainnya, Mawareeth.com menggunakan 'cookie'. Cookie ini digunakan untuk menyimpan informasi, termasuk preferensi pengunjung dan halaman situs web yang diakses atau dikunjungi pengunjung. Informasi ini digunakan untuk mengoptimalkan pengalaman pengguna dengan menyesuaikan konten halaman web kami berdasarkan jenis peramban pengunjung dan/atau informasi lainnya."
+
+msgid "For more general information on cookies, please read"
+msgstr "Untuk informasi umum lebih lanjut tentang cookie, silakan baca"
+
+msgid "What Are Cookies"
+msgstr "Apa Itu Cookie"
+
+msgid "Google DoubleClick DART Cookie"
+msgstr "Cookie Google DoubleClick DART"
+
+msgid "Google is one of a third-party vendor on our site. It also uses cookies, known as DART cookies, to serve ads to our site visitors based upon their visit to www.website.com and other sites on the internet. However, visitors may choose to decline the use of DART cookies by visiting the Google ad and content network Privacy Policy at the following URL –"
+msgstr "Google adalah salah satu penyedia pihak ketiga di situs kami. Google juga menggunakan cookie, yang dikenal sebagai cookie DART, untuk menayangkan iklan kepada pengunjung situs kami berdasarkan kunjungan mereka ke www.website.com dan situs lain di internet. Namun, pengunjung dapat memilih untuk menolak penggunaan cookie DART dengan mengunjungi Kebijakan Privasi jaringan iklan dan konten Google pada URL berikut –"
+
+msgid "Our Advertising Partners"
+msgstr "Mitra Periklanan Kami"
+
+msgid "Some of advertisers on our site may use cookies and web beacons. Our advertising partners are listed below. Each of our advertising partners has their own Privacy Policy for their policies on user data. For easier access, we hyperlinked to their Privacy Policies below."
+msgstr "Sebagian pengiklan di situs kami dapat menggunakan cookie dan web beacon. Mitra periklanan kami tercantum di bawah. Setiap mitra periklanan kami memiliki Kebijakan Privasi sendiri mengenai kebijakan mereka atas data pengguna. Agar lebih mudah diakses, kami menautkan Kebijakan Privasi mereka di bawah."
+
+msgid "Google"
+msgstr "Google"
+
+msgid "Advertising Partners Privacy Policies"
+msgstr "Kebijakan Privasi Mitra Periklanan"
+
+msgid "You may consult this list to find the Privacy Policy for each of the advertising partners of Mawareeth.com."
+msgstr "Anda dapat melihat daftar ini untuk menemukan Kebijakan Privasi dari setiap mitra periklanan Mawareeth.com."
+
+msgid "Third-party ad servers or ad networks uses technologies like cookies, JavaScript, or Web Beacons that are used in their respective advertisements and links that appear on Mawareeth.com, which are sent directly to users' browser. They automatically receive your IP address when this occurs. These technologies are used to measure the effectiveness of their advertising campaigns and/or to personalize the advertising content that you see on websites that you visit."
+msgstr "Server iklan atau jaringan iklan pihak ketiga menggunakan teknologi seperti cookie, JavaScript, atau Web Beacon pada iklan dan tautan masing-masing yang muncul di Mawareeth.com, yang dikirim langsung ke peramban pengguna. Mereka otomatis menerima alamat IP Anda saat hal ini terjadi. Teknologi ini digunakan untuk mengukur efektivitas kampanye iklan mereka dan/atau untuk mempersonalisasi konten iklan yang Anda lihat di situs web yang Anda kunjungi."
+
+msgid "Note that Mawareeth.com has no access to or control over these cookies that are used by third-party advertisers."
+msgstr "Perlu diketahui bahwa Mawareeth.com tidak memiliki akses ke atau kendali atas cookie yang digunakan oleh pengiklan pihak ketiga ini."
+
+msgid "Third Party Privacy Policies"
+msgstr "Kebijakan Privasi Pihak Ketiga"
+
+msgid "Mawareeth.com's Privacy Policy does not apply to other advertisers or websites. Thus, we are advising you to consult the respective Privacy Policies of these third-party ad servers for more detailed information. It may include their practices and instructions about how to opt-out of certain options. You may find a complete list of these Privacy Policies and their links here: Privacy Policy Links."
+msgstr "Kebijakan Privasi Mawareeth.com tidak berlaku untuk pengiklan atau situs web lain. Karena itu, kami menyarankan Anda membaca Kebijakan Privasi masing-masing server iklan pihak ketiga ini untuk informasi yang lebih rinci. Informasi tersebut dapat mencakup praktik dan petunjuk mereka tentang cara menolak opsi tertentu. Anda dapat menemukan daftar lengkap Kebijakan Privasi ini beserta tautannya di sini: Tautan Kebijakan Privasi."
+
+msgid "You can choose to disable cookies through your individual browser options. To know more detailed information about cookie management with specific web browsers, it can be found at the browsers' respective websites. What Are Cookies?"
+msgstr "Anda dapat memilih untuk menonaktifkan cookie melalui pengaturan peramban Anda. Untuk mengetahui informasi lebih rinci tentang pengelolaan cookie pada peramban tertentu, Anda dapat menemukannya di situs web masing-masing peramban. Apa Itu Cookie?"
+
+msgid "CCPA Privacy Rights (Do Not Sell My Personal Information)"
+msgstr "Hak Privasi CCPA (Jangan Jual Informasi Pribadi Saya)"
+
+msgid "Under the CCPA, among other rights, California consumers have the right to:"
+msgstr "Berdasarkan CCPA, antara lain, konsumen California berhak untuk:"
+
+msgid "Request that a business that collects a consumer's personal data disclose the categories and specific pieces of personal data that a business has collected about consumers."
+msgstr "Meminta bisnis yang mengumpulkan data pribadi konsumen untuk mengungkapkan kategori dan bagian spesifik data pribadi yang telah dikumpulkan bisnis tersebut tentang konsumen."
+
+msgid "Request that a business delete any personal data about the consumer that a business has collected."
+msgstr "Meminta bisnis menghapus data pribadi konsumen mana pun yang telah dikumpulkan bisnis tersebut."
+
+msgid "Request that a business that sells a consumer's personal data, not sell the consumer's personal data."
+msgstr "Meminta bisnis yang menjual data pribadi konsumen untuk tidak menjual data pribadi konsumen tersebut."
+
+msgid "If you make a request, we have one month to respond to you. If you would like to exercise any of these rights, please contact us."
+msgstr "Jika Anda mengajukan permintaan, kami memiliki waktu satu bulan untuk menanggapi Anda. Jika Anda ingin menggunakan salah satu hak ini, silakan hubungi kami."
+
+msgid "GDPR Data Protection Rights"
+msgstr "Hak Perlindungan Data GDPR"
+
+msgid "We would like to make sure you are fully aware of all of your data protection rights. Every user is entitled to the following:"
+msgstr "Kami ingin memastikan Anda sepenuhnya mengetahui semua hak perlindungan data Anda. Setiap pengguna berhak atas hal-hal berikut:"
+
+msgid "The right to access – You have the right to request copies of your personal data. We may charge you a small fee for this service."
+msgstr "Hak untuk mengakses – Anda berhak meminta salinan data pribadi Anda. Kami dapat mengenakan biaya kecil untuk layanan ini."
+
+msgid "The right to rectification – You have the right to request that we correct any information you believe is inaccurate. You also have the right to request that we complete the information you believe is incomplete."
+msgstr "Hak untuk memperbaiki – Anda berhak meminta kami memperbaiki informasi yang menurut Anda tidak akurat. Anda juga berhak meminta kami melengkapi informasi yang menurut Anda tidak lengkap."
+
+msgid "The right to erasure – You have the right to request that we erase your personal data, under certain conditions."
+msgstr "Hak untuk menghapus – Anda berhak meminta kami menghapus data pribadi Anda, dengan syarat tertentu."
+
+msgid "The right to restrict processing – You have the right to request that we restrict the processing of your personal data, under certain conditions."
+msgstr "Hak untuk membatasi pemrosesan – Anda berhak meminta kami membatasi pemrosesan data pribadi Anda, dengan syarat tertentu."
+
+msgid "The right to object to processing – You have the right to object to our processing of your personal data, under certain conditions."
+msgstr "Hak untuk menolak pemrosesan – Anda berhak menolak pemrosesan data pribadi Anda oleh kami, dengan syarat tertentu."
+
+msgid "The right to data portability – You have the right to request that we transfer the data that we have collected to another organization, or directly to you, under certain conditions."
+msgstr "Hak atas portabilitas data – Anda berhak meminta kami memindahkan data yang telah kami kumpulkan ke organisasi lain, atau langsung kepada Anda, dengan syarat tertentu."
+
+msgid "Children's Information"
+msgstr "Informasi Anak"
+
+msgid "Another part of our priority is adding protection for children while using the internet. We encourage parents and guardians to observe, participate in, and/or monitor and guide their online activity."
+msgstr "Bagian lain dari prioritas kami adalah menambah perlindungan bagi anak-anak saat menggunakan internet. Kami mendorong orang tua dan wali untuk mengamati, terlibat dalam, dan/atau memantau serta membimbing aktivitas daring mereka."
+
+msgid "Mawareeth.com does not knowingly collect any Personal Identifiable Information from children under the age of 13. If you think that your child provided this kind of information on our website, we strongly encourage you to contact us immediately and we will do our best efforts to promptly remove such information from our records."
+msgstr "Mawareeth.com tidak dengan sengaja mengumpulkan Informasi yang Dapat Mengidentifikasi Pribadi dari anak di bawah usia 13 tahun. Jika Anda menduga anak Anda memberikan informasi semacam ini di situs web kami, kami sangat menganjurkan Anda segera menghubungi kami dan kami akan berusaha sebaik mungkin untuk segera menghapus informasi tersebut dari arsip kami."
+
+msgid "Welcome to Mawareeth.com!"
+msgstr "Selamat datang di Mawareeth.com!"
+
+msgid "These terms and conditions outline the rules and regulations for the use of Mawareeth's Website, located at https://www.mawareeth.com/."
+msgstr "Syarat dan ketentuan ini menguraikan aturan dan ketentuan penggunaan Situs Web Mawareeth, yang berlokasi di https://www.mawareeth.com/."
+
+msgid "By accessing this website we assume you accept these terms and conditions. Do not continue to use Mawareeth.com if you do not agree to take all of the terms and conditions stated on this page."
+msgstr "Dengan mengakses situs web ini, kami menganggap Anda menerima syarat dan ketentuan ini. Jangan terus menggunakan Mawareeth.com jika Anda tidak setuju dengan seluruh syarat dan ketentuan yang tercantum di halaman ini."
+
+msgid "The following terminology applies to these Terms and Conditions, Privacy Statement and Disclaimer Notice and all Agreements: \"Client\", \"You\" and \"Your\" refers to you, the person log on this website and compliant to the Company’s terms and conditions. \"The Company\", \"Ourselves\", \"We\", \"Our\" and \"Us\", refers to our Company. \"Party\", \"Parties\", or \"Us\", refers to both the Client and ourselves. All terms refer to the offer, acceptance and consideration of payment necessary to undertake the process of our assistance to the Client in the most appropriate manner for the express purpose of meeting the Client’s needs in respect of provision of the Company’s stated services, in accordance with and subject to, prevailing law of Netherlands. Any use of the above terminology or other words in the singular, plural, capitalization and/or he/she or they, are taken as interchangeable and therefore as referring to same."
+msgstr "Terminologi berikut berlaku untuk Syarat dan Ketentuan ini, Pernyataan Privasi, Pemberitahuan Penafian, dan seluruh Perjanjian: \"Klien\", \"Anda\", dan \"Milik Anda\" merujuk kepada Anda, orang yang masuk ke situs web ini dan mematuhi syarat dan ketentuan Perusahaan. \"Perusahaan\", \"Kami\", dan \"Milik Kami\" merujuk kepada Perusahaan kami. \"Pihak\", \"Para Pihak\", atau \"Kita\" merujuk kepada Klien dan kami. Semua istilah merujuk pada penawaran, penerimaan, dan pertimbangan pembayaran yang diperlukan untuk menjalankan proses bantuan kami kepada Klien dengan cara yang paling tepat untuk tujuan tegas memenuhi kebutuhan Klien sehubungan dengan penyediaan layanan Perusahaan yang dinyatakan, sesuai dengan dan tunduk pada hukum yang berlaku di Belanda. Setiap penggunaan terminologi di atas atau kata lain dalam bentuk tunggal, jamak, huruf kapital, dan/atau dia atau mereka, dianggap dapat dipertukarkan dan karenanya merujuk pada hal yang sama."
+
+msgid "Cookies"
+msgstr "Cookie"
+
+msgid "We employ the use of cookies. By accessing Mawareeth.com, you agreed to use cookies in agreement with the Mawareeth's Privacy Policy."
+msgstr "Kami menggunakan cookie. Dengan mengakses Mawareeth.com, Anda setuju menggunakan cookie sesuai dengan Kebijakan Privasi Mawareeth."
+
+msgid "Most interactive websites use cookies to let us retrieve the user’s details for each visit. Cookies are used by our website to enable the functionality of certain areas to make it easier for people visiting our website. Some of our affiliate/advertising partners may also use cookies."
+msgstr "Sebagian besar situs web interaktif menggunakan cookie agar kami dapat mengambil detail pengguna pada setiap kunjungan. Cookie digunakan oleh situs web kami untuk mengaktifkan fungsi pada bagian tertentu agar lebih mudah bagi orang yang mengunjungi situs web kami. Sebagian mitra afiliasi/periklanan kami juga dapat menggunakan cookie."
+
+msgid "License"
+msgstr "Lisensi"
+
+msgid "Unless otherwise stated, Mawareeth and/or its licensors own the intellectual property rights for all material on Mawareeth.com. All intellectual property rights are reserved. You may access this from Mawareeth.com for your own personal use subjected to restrictions set in these terms and conditions."
+msgstr "Kecuali dinyatakan lain, Mawareeth dan/atau pemberi lisensinya memiliki hak kekayaan intelektual atas seluruh materi di Mawareeth.com. Seluruh hak kekayaan intelektual dilindungi. Anda dapat mengaksesnya dari Mawareeth.com untuk keperluan pribadi Anda sendiri dengan tunduk pada pembatasan yang ditetapkan dalam syarat dan ketentuan ini."
+
+msgid "You must not:"
+msgstr "Anda dilarang:"
+
+msgid "Republish material from Mawareeth.com"
+msgstr "Menerbitkan ulang materi dari Mawareeth.com"
+
+msgid "Sell, rent or sub-license material from Mawareeth.com"
+msgstr "Menjual, menyewakan, atau mensublisensikan materi dari Mawareeth.com"
+
+msgid "Reproduce, duplicate or copy material from Mawareeth.com"
+msgstr "Memperbanyak, menggandakan, atau menyalin materi dari Mawareeth.com"
+
+msgid "Redistribute content from Mawareeth.com"
+msgstr "Mendistribusikan ulang konten dari Mawareeth.com"
+
+msgid "This Agreement shall begin on the date hereof."
+msgstr "Perjanjian ini dimulai pada tanggal dokumen ini."
+
+msgid "Parts of this website offer an opportunity for users to post and exchange opinions and information in certain areas of the website. Mawareeth does not filter, edit, publish or review Comments prior to their presence on the website. Comments do not reflect the views and opinions of Mawareeth,its agents and/or affiliates. Comments reflect the views and opinions of the person who post their views and opinions. To the extent permitted by applicable laws, Mawareeth shall not be liable for the Comments or for any liability, damages or expenses caused and/or suffered as a result of any use of and/or posting of and/or appearance of the Comments on this website."
+msgstr "Sebagian situs web ini memberi kesempatan kepada pengguna untuk memposting dan bertukar pendapat serta informasi di bagian tertentu situs web. Mawareeth tidak menyaring, menyunting, menerbitkan, atau meninjau Komentar sebelum Komentar tersebut muncul di situs web. Komentar tidak mencerminkan pandangan dan pendapat Mawareeth, agennya, dan/atau afiliasinya. Komentar mencerminkan pandangan dan pendapat orang yang memposting pandangan dan pendapatnya. Sejauh diizinkan oleh hukum yang berlaku, Mawareeth tidak bertanggung jawab atas Komentar atau atas kewajiban, kerugian, atau biaya apa pun yang ditimbulkan dan/atau diderita akibat penggunaan dan/atau pemostingan dan/atau kemunculan Komentar di situs web ini."
+
+msgid "Mawareeth reserves the right to monitor all Comments and to remove any Comments which can be considered inappropriate, offensive or causes breach of these Terms and Conditions."
+msgstr "Mawareeth berhak memantau semua Komentar dan menghapus Komentar yang dapat dianggap tidak pantas, menyinggung, atau menyebabkan pelanggaran terhadap Syarat dan Ketentuan ini."
+
+msgid "You warrant and represent that:"
+msgstr "Anda menjamin dan menyatakan bahwa:"
+
+msgid "You are entitled to post the Comments on our website and have all necessary licenses and consents to do so;"
+msgstr "Anda berhak memposting Komentar di situs web kami dan memiliki semua lisensi dan persetujuan yang diperlukan untuk melakukannya;"
+
+msgid "The Comments do not invade any intellectual property right, including without limitation copyright, patent or trademark of any third party;"
+msgstr "Komentar tidak melanggar hak kekayaan intelektual apa pun, termasuk tetapi tidak terbatas pada hak cipta, paten, atau merek dagang pihak ketiga mana pun;"
+
+msgid "The Comments do not contain any defamatory, libelous, offensive, indecent or otherwise unlawful material which is an invasion of privacy"
+msgstr "Komentar tidak mengandung materi yang mencemarkan nama baik, memfitnah, menyinggung, tidak senonoh, atau melanggar hukum lainnya yang merupakan pelanggaran privasi"
+
+msgid "The Comments will not be used to solicit or promote business or custom or present commercial activities or unlawful activity."
+msgstr "Komentar tidak akan digunakan untuk meminta atau mempromosikan bisnis atau pelanggan, atau menampilkan kegiatan komersial atau kegiatan yang melanggar hukum."
+
+msgid "You hereby grant Mawareeth a non-exclusive license to use, reproduce, edit and authorize others to use, reproduce and edit any of your Comments in any and all forms, formats or media."
+msgstr "Dengan ini Anda memberi Mawareeth lisensi non-eksklusif untuk menggunakan, memperbanyak, menyunting, dan mengizinkan pihak lain menggunakan, memperbanyak, dan menyunting Komentar Anda dalam bentuk, format, atau media apa pun."
+
+msgid "Hyperlinking to our Content"
+msgstr "Menautkan ke Konten Kami"
+
+msgid "The following organizations may link to our Website without prior written approval:"
+msgstr "Organisasi berikut dapat menautkan ke Situs Web kami tanpa persetujuan tertulis sebelumnya:"
+
+msgid "Government agencies;"
+msgstr "Lembaga pemerintah;"
+
+msgid "Search engines;"
+msgstr "Mesin pencari;"
+
+msgid "News organizations;"
+msgstr "Organisasi berita;"
+
+msgid "Online directory distributors may link to our Website in the same manner as they hyperlink to the Websites of other listed businesses; and"
+msgstr "Distributor direktori daring dapat menautkan ke Situs Web kami dengan cara yang sama seperti mereka menautkan ke Situs Web bisnis terdaftar lainnya; dan"
+
+msgid "System wide Accredited Businesses except soliciting non-profit organizations, charity shopping malls, and charity fundraising groups which may not hyperlink to our Web site."
+msgstr "Bisnis Terakreditasi di seluruh sistem, kecuali organisasi nirlaba yang melakukan permintaan, pusat perbelanjaan amal, dan kelompok penggalangan dana amal, yang tidak boleh menautkan ke situs web kami."
+
+msgid "These organizations may link to our home page, to publications or to other Website information so long as the link: (a) is not in any way deceptive; (b) does not falsely imply sponsorship, endorsement or approval of the linking party and its products and/or services; and (c) fits within the context of the linking party’s site."
+msgstr "Organisasi-organisasi ini dapat menautkan ke beranda kami, publikasi, atau informasi Situs Web lainnya selama tautan tersebut: (a) tidak menyesatkan dengan cara apa pun; (b) tidak secara keliru menyiratkan sponsor, dukungan, atau persetujuan dari pihak yang menautkan serta produk dan/atau layanannya; dan (c) sesuai dengan konteks situs pihak yang menautkan."
+
+msgid "We may consider and approve other link requests from the following types of organizations:"
+msgstr "Kami dapat mempertimbangkan dan menyetujui permintaan tautan lain dari jenis organisasi berikut:"
+
+msgid "commonly-known consumer and/or business information sources;"
+msgstr "sumber informasi konsumen dan/atau bisnis yang umum dikenal;"
+
+msgid "dot.com community sites;"
+msgstr "situs komunitas dot.com;"
+
+msgid "associations or other groups representing charities;"
+msgstr "asosiasi atau kelompok lain yang mewakili lembaga amal;"
+
+msgid "online directory distributors;"
+msgstr "distributor direktori daring;"
+
+msgid "internet portals;"
+msgstr "portal internet;"
+
+msgid "accounting, law and consulting firms; and"
+msgstr "firma akuntansi, hukum, dan konsultan; dan"
+
+msgid "educational institutions and trade associations."
+msgstr "lembaga pendidikan dan asosiasi dagang."
+
+msgid "We will approve link requests from these organizations if we decide that: (a) the link would not make us look unfavorably to ourselves or to our accredited businesses; (b) the organization does not have any negative records with us; (c) the benefit to us from the visibility of the hyperlink compensates the absence of Mawareeth; and (d) the link is in the context of general resource information."
+msgstr "Kami akan menyetujui permintaan tautan dari organisasi-organisasi ini jika kami memutuskan bahwa: (a) tautan tersebut tidak akan membuat kami atau bisnis terakreditasi kami terlihat buruk; (b) organisasi tersebut tidak memiliki catatan negatif dengan kami; (c) manfaat bagi kami dari visibilitas hyperlink tersebut mengimbangi ketiadaan Mawareeth; dan (d) tautan tersebut berada dalam konteks informasi sumber daya umum."
+
+msgid "These organizations may link to our home page so long as the link: (a) is not in any way deceptive; (b) does not falsely imply sponsorship, endorsement or approval of the linking party and its products or services; and (c) fits within the context of the linking party’s site."
+msgstr "Organisasi-organisasi ini dapat menautkan ke beranda kami selama tautan tersebut: (a) tidak menyesatkan dengan cara apa pun; (b) tidak secara keliru menyiratkan sponsor, dukungan, atau persetujuan dari pihak yang menautkan serta produk atau layanannya; dan (c) sesuai dengan konteks situs pihak yang menautkan."
+
+msgid "If you are one of the organizations listed in paragraph 2 above and are interested in linking to our website, you must inform us by sending an e-mail to Mawareeth. Please include your name, your organization name, contact information as well as the URL of your site, a list of any URLs from which you intend to link to our Website, and a list of the URLs on our site to which you would like to link. Wait 2-3 weeks for a response."
+msgstr "Jika Anda termasuk salah satu organisasi yang tercantum pada paragraf 2 di atas dan berminat menautkan ke situs web kami, Anda harus memberi tahu kami dengan mengirim email ke Mawareeth. Sertakan nama Anda, nama organisasi Anda, informasi kontak, serta URL situs Anda, daftar URL yang akan Anda gunakan untuk menautkan ke Situs Web kami, dan daftar URL di situs kami yang ingin Anda tautkan. Tunggu 2-3 minggu untuk mendapatkan tanggapan."
+
+msgid "Approved organizations may hyperlink to our Website as follows:"
+msgstr "Organisasi yang disetujui dapat menautkan ke Situs Web kami dengan cara berikut:"
+
+msgid "By use of our corporate name; or"
+msgstr "Dengan menggunakan nama perusahaan kami; atau"
+
+msgid "By use of the uniform resource locator being linked to; or"
+msgstr "Dengan menggunakan uniform resource locator yang ditautkan; atau"
+
+msgid "By use of any other description of our Website being linked to that makes sense within the context and format of content on the linking party’s site."
+msgstr "Dengan menggunakan deskripsi lain tentang Situs Web kami yang ditautkan yang masuk akal dalam konteks dan format konten di situs pihak yang menautkan."
+
+msgid "No use of Mawareeth's logo or other artwork will be allowed for linking absent a trademark license agreement."
+msgstr "Penggunaan logo Mawareeth atau karya seni lainnya untuk penautan tidak diizinkan tanpa perjanjian lisensi merek dagang."
+
+msgid "iFrames"
+msgstr "iFrame"
+
+msgid "Without prior approval and written permission, you may not create frames around our Webpages that alter in any way the visual presentation or appearance of our Website."
+msgstr "Tanpa persetujuan dan izin tertulis sebelumnya, Anda tidak boleh membuat bingkai di sekitar Halaman Web kami yang mengubah dengan cara apa pun tampilan visual Situs Web kami."
+
+msgid "Content Liability"
+msgstr "Tanggung Jawab atas Konten"
+
+msgid "We shall not be hold responsible for any content that appears on your Website. You agree to protect and defend us against all claims that is rising on your Website. No link(s) should appear on any Website that may be interpreted as libelous, obscene or criminal, or which infringes, otherwise violates, or advocates the infringement or other violation of, any third party rights."
+msgstr "Kami tidak bertanggung jawab atas konten apa pun yang muncul di Situs Web Anda. Anda setuju untuk melindungi dan membela kami terhadap semua klaim yang timbul di Situs Web Anda. Tidak boleh ada tautan yang muncul di Situs Web mana pun yang dapat ditafsirkan sebagai memfitnah, cabul, atau bersifat kriminal, atau yang melanggar, atau melanggar dengan cara lain, atau menganjurkan pelanggaran hak pihak ketiga mana pun."
+
+msgid "Your Privacy"
+msgstr "Privasi Anda"
+
+msgid "Please read Privacy Policy"
+msgstr "Silakan baca Kebijakan Privasi"
+
+msgid "Reservation of Rights"
+msgstr "Pencadangan Hak"
+
+msgid "We reserve the right to request that you remove all links or any particular link to our Website. You approve to immediately remove all links to our Website upon request. We also reserve the right to amen these terms and conditions and it’s linking policy at any time. By continuously linking to our Website, you agree to be bound to and follow these linking terms and conditions."
+msgstr "Kami berhak meminta Anda menghapus semua tautan atau tautan tertentu ke Situs Web kami. Anda setuju untuk segera menghapus semua tautan ke Situs Web kami atas permintaan. Kami juga berhak mengubah syarat dan ketentuan ini serta kebijakan penautannya sewaktu-waktu. Dengan terus menautkan ke Situs Web kami, Anda setuju untuk terikat dan mengikuti syarat dan ketentuan penautan ini."
+
+msgid "Removal of links from our website"
+msgstr "Penghapusan tautan dari situs web kami"
+
+msgid "If you find any link on our Website that is offensive for any reason, you are free to contact and inform us any moment. We will consider requests to remove links but we are not obligated to or so or to respond to you directly."
+msgstr "Jika Anda menemukan tautan apa pun di Situs Web kami yang menyinggung karena alasan apa pun, Anda bebas menghubungi dan memberi tahu kami kapan saja. Kami akan mempertimbangkan permintaan penghapusan tautan, tetapi kami tidak berkewajiban melakukannya atau menanggapi Anda secara langsung."
+
+msgid "We do not ensure that the information on this website is correct, we do not warrant its completeness or accuracy; nor do we promise to ensure that the website remains available or that the material on the website is kept up to date."
+msgstr "Kami tidak menjamin bahwa informasi di situs web ini benar, kami tidak menjamin kelengkapan atau keakuratannya; kami juga tidak berjanji memastikan situs web tetap tersedia atau materi di situs web tetap mutakhir."
+
+msgid "Disclaimer"
+msgstr "Penafian"
+
+msgid "To the maximum extent permitted by applicable law, we exclude all representations, warranties and conditions relating to our website and the use of this website. Nothing in this disclaimer will:"
+msgstr "Sejauh diizinkan oleh hukum yang berlaku, kami mengecualikan semua pernyataan, jaminan, dan ketentuan yang berkaitan dengan situs web kami dan penggunaan situs web ini. Tidak ada dalam penafian ini yang akan:"
+
+msgid "limit or exclude our or your liability for death or personal injury;"
+msgstr "membatasi atau mengecualikan tanggung jawab kami atau Anda atas kematian atau cedera badan;"
+
+msgid "limit or exclude our or your liability for fraud or fraudulent misrepresentation;"
+msgstr "membatasi atau mengecualikan tanggung jawab kami atau Anda atas penipuan atau pernyataan keliru yang menipu;"
+
+msgid "limit any of our or your liabilities in any way that is not permitted under applicable law; or"
+msgstr "membatasi tanggung jawab kami atau Anda dengan cara apa pun yang tidak diizinkan oleh hukum yang berlaku; atau"
+
+msgid "exclude any of our or your liabilities that may not be excluded under applicable law."
+msgstr "mengecualikan tanggung jawab kami atau Anda yang tidak dapat dikecualikan berdasarkan hukum yang berlaku."
+
+msgid "The limitations and prohibitions of liability set in this Section and elsewhere in this disclaimer: (a) are subject to the preceding paragraph; and (b) govern all liabilities arising under the disclaimer, including liabilities arising in contract, in tort and for breach of statutory duty."
+msgstr "Pembatasan dan larangan tanggung jawab yang ditetapkan dalam Bagian ini dan di tempat lain dalam penafian ini: (a) tunduk pada paragraf sebelumnya; dan (b) mengatur semua tanggung jawab yang timbul berdasarkan penafian, termasuk tanggung jawab yang timbul dalam kontrak, perbuatan melawan hukum, dan pelanggaran kewajiban menurut undang-undang."
+
+msgid "As long as the website and the information and services on the website are provided free of charge, we will not be liable for any loss or damage of any nature."
+msgstr "Selama situs web serta informasi dan layanan di situs web disediakan secara gratis, kami tidak bertanggung jawab atas kerugian atau kerusakan apa pun."
+
+msgid "Login"
+msgstr "Masuk"
+
+msgid "Please login to see this page."
+msgstr "Silakan masuk untuk melihat halaman ini."
+
+msgid "Sign In"
+msgstr "Masuk"
+
+msgid "Enter your username"
+msgstr "Masukkan nama pengguna Anda"
+
+msgid "Username"
+msgstr "Nama pengguna"
+
+msgid "Password"
+msgstr "Kata sandi"
+
+msgid "Sign in"
+msgstr "Masuk"
+
+msgid "Login with Facebook"
+msgstr "Masuk dengan Facebook"
+
+msgid "Login with LinkedIn"
+msgstr "Masuk dengan LinkedIn"
+
+msgid "Lost password?"
+msgstr "Lupa kata sandi?"
+
+msgid "Your password has been set. You may go ahead and "
+msgstr "Kata sandi Anda telah diatur. Silakan lanjutkan untuk "
+
+msgid "sign in"
+msgstr "masuk"
+
+msgid "now."
+msgstr "sekarang."
+
+msgid "Change password"
+msgstr "Ubah kata sandi"
+
+msgid "The password reset link was invalid, possibly because it has already been used. Please request a new password reset."
+msgstr "Tautan pengaturan ulang kata sandi tidak valid, mungkin karena sudah pernah digunakan. Silakan minta pengaturan ulang kata sandi yang baru."
+
+msgid "We've emailed you instructions for setting your password, if an account exists with the email you entered. You should receive them shortly."
+msgstr "Kami telah mengirimkan petunjuk untuk mengatur kata sandi Anda melalui email, jika ada akun dengan email yang Anda masukkan. Anda akan segera menerimanya."
+
+msgid "If you don't receive an email, please make sure you've entered the address you registered with, and check your spam folder."
+msgstr "Jika Anda tidak menerima email, pastikan Anda memasukkan alamat yang digunakan saat mendaftar, dan periksa folder spam Anda."
+
+msgid "To initiate the password reset process for your"
+msgstr "Untuk memulai proses pengaturan ulang kata sandi"
+
+msgid "Mawareeth account,"
+msgstr "akun Mawareeth Anda,"
+
+msgid "click the link below:"
+msgstr "klik tautan di bawah ini:"
+
+msgid "If clicking the link above doesn't work, please copy and paste the URL in a new browser window instead."
+msgstr "Jika mengeklik tautan di atas tidak berhasil, silakan salin dan tempel URL tersebut ke jendela peramban baru."
+
+msgid "Sincerely,"
+msgstr "Hormat kami,"
+
+msgid "The Mawareeth team,"
+msgstr "Tim Mawareeth,"
+
+msgid "Forgot password"
+msgstr "Lupa kata sandi"
+
+msgid "submit"
+msgstr "kirim"
+
+msgid "Sign up"
+msgstr "Daftar"
+
+msgid "Letters, digits and @/./+/-/_ only."
+msgstr "Hanya huruf, angka, dan @/./+/-/_."
+
+msgid "Username:"
+msgstr "Nama pengguna:"
+
+msgid "min 8 characters. Strong password required"
+msgstr "minimal 8 karakter. Kata sandi yang kuat diperlukan"
+
+msgid "Password:"
+msgstr "Kata sandi:"
+
+msgid "Enter the same password"
+msgstr "Masukkan kata sandi yang sama"
+
+msgid "Password confirmation:"
+msgstr "Konfirmasi kata sandi:"
+
+msgid "Enter email"
+msgstr "Masukkan email"
+
+msgid "Email:"
+msgstr "Email:"
+
+msgid "Already registered"
+msgstr "Sudah terdaftar"
+
+#: ./calc/views.py:815
+msgid "user not allowed"
+msgstr "pengguna tidak diizinkan"
+
+#: ./mawareeth/settings.py:156
+msgid "Arabic"
+msgstr "Arab"
+
+#: ./mawareeth/settings.py:157
+msgid "English"
+msgstr "Inggris"
+
+#: ./mawareeth/settings.py:158
+msgid "French"
+msgstr "Prancis"
+
+#: ./user_auth/forms.py:9
+msgid "Email address"
+msgstr "Alamat email"
+
+#: ./user_auth/forms.py:10
+msgid "Required."
+msgstr "Wajib diisi."
+
+msgid "Update"
+msgstr "Perbarui"
+
+#: ./calc/templates/404.html:7 ./calc/templates/404.html:15
+msgid "Page not found"
+msgstr "Halaman tidak ditemukan"
+
+#: ./calc/templates/404.html:16
+msgid "This page doesn't exist, or you don't have access to it."
+msgstr "Halaman ini tidak ada, atau Anda tidak memiliki akses ke halaman ini."
+
+#: ./calc/templates/404.html:18
+msgid "Go to the home page"
+msgstr "Ke beranda"
+
+msgid "Something went wrong"
+msgstr "Terjadi kesalahan"
+
+msgid "We couldn't complete your request. Please try again in a moment."
+msgstr "Kami tidak dapat menyelesaikan permintaan Anda. Silakan coba lagi sebentar lagi."
+
+msgid "Your account doesn't have access to this page. To proceed, please login with an account that has access."
+msgstr "Akun Anda tidak memiliki akses ke halaman ini. Untuk melanjutkan, silakan masuk dengan akun yang memiliki akses."
+
+msgid "Start a case without an account"
+msgstr "Mulai kasus tanpa akun"
+
+#: calc/models.py
+msgid "Grandfather shares the estate with the full and paternal siblings and takes the best of his options"
+msgstr "Kakek dari pihak ayah berbagi harta warisan dengan saudara sekandung dan saudara seayah, dan mengambil pilihan terbaiknya"
+
+#: calc/models.py
+msgid "Grandfather shares the remainder with the siblings as one more brother, which is the best of his options"
+msgstr "Kakek dari pihak ayah berbagi sisa dengan para saudara sebagai satu saudara laki-laki sekandung tambahan, yang merupakan pilihan terbaiknya"
+
+#: calc/models.py
+msgid "Grandfather gets 1/3 of the remainder, which is the best of his options with siblings"
+msgstr "Kakek dari pihak ayah mendapat 1/3 dari sisa, yang merupakan pilihan terbaiknya bersama para saudara"
+
+#: calc/models.py
+msgid "Grandfather gets 1/6 of the estate, which is the best of his options with siblings"
+msgstr "Kakek dari pihak ayah mendapat 1/6 dari harta warisan, yang merupakan pilihan terbaiknya bersama para saudara"
+
+#: calc/models.py
+msgid "Akdariyya: the grandfather and the sister pool their shares and split them two to one"
+msgstr "Akdariyya: kakek dari pihak ayah dan saudara perempuan sekandung menggabungkan bagian mereka lalu membaginya dua banding satu"
+
+#: calc/models.py
+msgid "Paternal siblings count against the grandfather but get nothing because of the full siblings"
+msgstr "Saudara seayah dihitung terhadap kakek dari pihak ayah tetapi tidak mendapat apa-apa karena ada saudara sekandung"
+
+#: calc/models.py
+msgid "The shares of the grandfather and the others use up the whole estate, so nothing is left for the siblings"
+msgstr "Bagian kakek dari pihak ayah dan yang lain menghabiskan seluruh harta warisan, sehingga tidak ada yang tersisa untuk para saudara"
+
+#: calc/models.py
+msgid "The fixed shares use up the whole estate, so nothing is left for the residuary heirs"
+msgstr "Bagian-bagian tetap menghabiskan seluruh harta warisan, sehingga tidak ada yang tersisa untuk ahli waris penerima sisa"
+
+#: calc/models.py
+msgid "Brother/s share the estate with the grandfather"
+msgstr "Saudara laki-laki sekandung berbagi harta warisan dengan kakek dari pihak ayah"
+
+#: calc/models.py
+msgid "Sister/s share the estate with the grandfather"
+msgstr "Saudara perempuan sekandung berbagi harta warisan dengan kakek dari pihak ayah"
+
+#: calc/models.py
+msgid "Paternal brother/s share the estate with the grandfather"
+msgstr "Saudara laki-laki seayah berbagi harta warisan dengan kakek dari pihak ayah"
+
+#: calc/models.py
+msgid "Paternal sister/s share the estate with the grandfather"
+msgstr "Saudara perempuan seayah berbagi harta warisan dengan kakek dari pihak ayah"
+
+#: calc/models.py
+msgid "Paternal sister/s are blocked by sisters"
+msgstr "Saudara perempuan seayah terhalang oleh saudara-saudara perempuan sekandung"
+
+#: calc/schools.py
+msgid "Mushtaraka: the full siblings share the maternal siblings' third equally"
+msgstr "Mushtaraka: saudara sekandung berbagi sepertiga bagian saudara seibu secara merata"
+
+#: calc/models.py
+msgid "Paternal grandmother is blocked by father"
+msgstr "Nenek dari pihak ayah terhalang oleh ayah"
+
+#: calc/models.py
+msgid "Maternal grandmother is blocked by mother"
+msgstr "Nenek dari pihak ibu terhalang oleh ibu"
+
+#: calc/models.py
+msgid "Maternal grandmother gets 1/6 if no mother"
+msgstr "Nenek dari pihak ibu mendapat 1/6 bila tidak ada ibu"
+
+#: api/preview.py
+msgid "Remainder"
+msgstr "Sisa"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Draft inheritance report"
+msgstr "Draf laporan waris"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Draft / not certified"
+msgstr "Draf / tidak disahkan"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Generation date"
+msgstr "Tanggal pembuatan"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "School"
+msgstr "Mazhab"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Deceased and estate"
+msgstr "Pewaris dan harta warisan"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Estate"
+msgstr "Harta warisan"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Heirs and shares"
+msgstr "Ahli waris dan bagiannya"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Relationship"
+msgstr "Hubungan"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Fraction"
+msgstr "Pecahan"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Percentage"
+msgstr "Persentase"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Kirat"
+msgstr "Kirat"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Blocked"
+msgstr "Terhalang"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Scholars' table"
+msgstr "Tabel ulama"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Death"
+msgstr "Kematian"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Unallocated remainder"
+msgstr "Sisa yang belum dialokasikan"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Deceased's parts"
+msgstr "Bagian pewaris"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Multipliers"
+msgstr "Pengali"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Combined base"
+msgstr "Dasar gabungan"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Combined parts"
+msgstr "Bagian gabungan"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Proof summary"
+msgstr "Ringkasan pembuktian"
+
+#: reports/report.py
+msgid "Same result in all four Sunni schools"
+msgstr "Hasil yang sama dalam keempat mazhab Sunni"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Equality"
+msgstr "Kesetaraan"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Common factor"
+msgstr "Faktor persekutuan"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Coprime"
+msgstr "Koprima"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "No share"
+msgstr "Tidak mendapat bagian"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "GCD"
+msgstr "FPB"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Old jami'a multiplier"
+msgstr "Pengali jami'a lama"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "New problem multiplier"
+msgstr "Pengali masalah baru"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "New jami'a"
+msgstr "Jami'a baru"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Starting jami'a"
+msgstr "Jami'a awal"
+
+msgid "These shares follow the Hanbali school of law"
+msgstr "Bagian-bagian ini mengikuti mazhab Hanbali"
+
+msgid "You have been invited to view a draft case"
+msgstr "Anda diundang untuk melihat draf kasus"
+
+#, python-format
+msgid ""
+"Sign in or register to accept this invitation. The invitation expires in 30 days.\n"
+"\n"
+"%(link)s"
+msgstr ""
+"Masuk atau daftar untuk menerima undangan ini. Undangan berlaku selama 30 hari.\n"
+"\n"
+"%(link)s"
+
+#, python-format
+msgid "Estate of %(deceased)s, %(date)s"
+msgstr "Harta warisan %(deceased)s, %(date)s"
+
+msgid "the deceased"
+msgstr "pewaris"
+
+#: reports/templates/reports/draft.html
+msgid "Rounding adjustment"
+msgstr "Penyesuaian pembulatan"
+
+#: calc/templates/calc/moved.html
+msgid "This page has moved"
+msgstr "Halaman ini telah dipindahkan"
+
+#: calc/templates/calc/moved.html
+msgid "Your saved cases and their results are now in My cases."
+msgstr "Kasus tersimpan Anda beserta hasilnya kini ada di Kasus saya."
+
+#: ./calc/templates/404.html:17 calc/templates/calc/moved.html
+msgid "My cases"
+msgstr "Kasus saya"
+
+#: metrics/templates/admin/metrics/dailycount/change_list.html
+msgid "No recorded events for this selection."
+msgstr "Tidak ada peristiwa tercatat untuk pilihan ini."
+
+#: metrics/templates/admin/metrics/dailycount/change_list.html
+#, python-format
+msgid "Total events in this selection: %(total)s"
+msgstr "Total peristiwa dalam pilihan ini: %(total)s"
+
+#: support/topics.py
+msgid "Question about my result"
+msgstr "Pertanyaan tentang hasil saya"
+
+#: support/topics.py
+msgid "API access"
+msgstr "Akses API"
+
+#: support/topics.py
+msgid "Something else"
+msgstr "Lainnya"
+
+#: support/views.py
+#, python-format
+msgid "Mawareeth support: your request, Ticket %(number)s"
+msgstr "Dukungan Mawareeth: permintaan Anda, Tiket %(number)s"
+
+#: support/views.py
+#, python-format
+msgid ""
+"Thank you for contacting Mawareeth.\n"
+"\n"
+"Your Ticket number is %(number)s.\n"
+"\n"
+"You can reply to this email to add to your request."
+msgstr ""
+"Terima kasih telah menghubungi Mawareeth.\n"
+"\n"
+"Nomor Tiket Anda adalah %(number)s.\n"
+"\n"
+"Anda dapat membalas email ini untuk menambahkan keterangan pada permintaan Anda."
+
+#: support/admin.py
+msgid "Reply to the visitor"
+msgstr "Balas kepada pengunjung"
+
+#: support/admin.py
+msgid "Sent by email when you save."
+msgstr "Dikirim melalui email saat Anda menyimpan."
+
+#: support/admin.py
+msgid "Delivery"
+msgstr "Pengiriman"
+
+#: support/admin.py
+msgid "Sent at"
+msgstr "Dikirim pada"
+
+#: support/replies.py
+#, python-format
+msgid "We received your email about Ticket %(number)s. Attachments are not accepted, so any files you attached were not kept. Please write the details in the text of your email."
+msgstr "Kami menerima email Anda tentang Tiket %(number)s. Lampiran tidak diterima, sehingga berkas yang Anda lampirkan tidak disimpan. Silakan tulis rinciannya di dalam isi email Anda."
+
+#: support/replies.py
+#, python-format
+msgid ""
+"We received a request to delete Ticket %(number)s and all its messages. To confirm, open this link and press the button: %(link)s\n"
+"\n"
+"The link works for 7 days. If you did not ask for this, ignore this email and nothing will be deleted."
+msgstr ""
+"Kami menerima permintaan untuk menghapus Tiket %(number)s beserta seluruh pesannya. Untuk mengonfirmasi, buka tautan ini lalu tekan tombolnya: %(link)s\n"
+"\n"
+"Tautan ini berlaku selama 7 hari. Jika Anda tidak memintanya, abaikan email ini dan tidak ada yang akan dihapus."
+

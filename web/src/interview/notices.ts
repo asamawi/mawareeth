@@ -22,6 +22,11 @@ export function servedCountryNotice(presented: { notices?: { code: string; text?
   return presented?.notices?.find((notice) => notice.code === "country_notice")?.text || undefined;
 }
 
+/** The served Locale Beta note (FR-29), if the answer carries one with text. */
+export function servedLocaleBetaNotice(presented: { notices?: { code: string; text?: string | null }[] } | null | undefined): string | undefined {
+  return presented?.notices?.find((notice) => notice.code === "locale_beta")?.text || undefined;
+}
+
 /** The civil-law notice the accepted presented result serves, or undefined when it serves none. */
 export function servedCivilLawNotice(presented: { notices?: { code: string; text?: string | null }[] } | null | undefined): string | undefined {
   return presented?.notices?.find((notice) => notice.code === "civil_law")?.text || undefined;

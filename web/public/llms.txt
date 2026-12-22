@@ -9,7 +9,7 @@
 - Shows a step-by-step proof for each share, with the rules cited.
 - Produces a draft PDF report of the case and its results.
 - Works without an account. With an account, cases can be saved and shared by link, email invitation or WhatsApp.
-- Available in Arabic, English and French.
+- Available in Arabic, English, French, Urdu, Hindi, Indonesian, Malay and Turkish.
 
 ## What Mawareeth does not do
 
@@ -35,6 +35,36 @@
 - [À propos](https://www.mawareeth.com/fr/about/)
 - [Termes et conditions](https://www.mawareeth.com/fr/terms/)
 - [Politique de confidentialité](https://www.mawareeth.com/fr/privacy/)
+
+### Urdu (اردو)
+- [ہوم](https://www.mawareeth.com/ur/)
+- [مواریث کے بارے میں](https://www.mawareeth.com/ur/about/)
+- [شرائط و ضوابط](https://www.mawareeth.com/ur/terms/)
+- [رازداری کی پالیسی](https://www.mawareeth.com/ur/privacy/)
+
+### Hindi (हिन्दी)
+- [होम](https://www.mawareeth.com/hi/)
+- [मवारीस के बारे में](https://www.mawareeth.com/hi/about/)
+- [नियम और शर्तें](https://www.mawareeth.com/hi/terms/)
+- [गोपनीयता नीति](https://www.mawareeth.com/hi/privacy/)
+
+### Indonesian (Bahasa Indonesia)
+- [Beranda](https://www.mawareeth.com/id/)
+- [Tentang Mawareeth](https://www.mawareeth.com/id/about/)
+- [Syarat dan Ketentuan](https://www.mawareeth.com/id/terms/)
+- [Kebijakan Privasi](https://www.mawareeth.com/id/privacy/)
+
+### Malay (Bahasa Melayu)
+- [Laman Utama](https://www.mawareeth.com/ms/)
+- [Mengenai Mawareeth](https://www.mawareeth.com/ms/about/)
+- [Terma dan Syarat](https://www.mawareeth.com/ms/terms/)
+- [Dasar Privasi](https://www.mawareeth.com/ms/privacy/)
+
+### Turkish (Türkçe)
+- [Ana sayfa](https://www.mawareeth.com/tr/)
+- [Mawareeth hakkında](https://www.mawareeth.com/tr/about/)
+- [Şartlar ve Koşullar](https://www.mawareeth.com/tr/terms/)
+- [Gizlilik Politikası](https://www.mawareeth.com/tr/privacy/)
 
 ## Source code
 

@@ -181,12 +181,13 @@ def _rows(fmt, out, result, money, relationships):
         name = persons[person].name
         relationship = relationships[person]
         minor = money.of(share)
+        text, source = i18n.term_with_locale(f'relationship.{relationship}', fmt.locale)
         rows.append({
             'person': person,
             'name': None if name is None else _text(name, 'auto'),
             'relationship': {
-                'translated': {'text': i18n.term(f'relationship.{relationship}', fmt.locale), 'lang': fmt.locale,
-                               'dir': fmt.direction},
+                'translated': {'text': text, 'lang': source,
+                               'dir': fmt.direction if source == fmt.locale else i18n.locale_config(source)['direction']},
                 'original': {'text': i18n.term(f'relationship.{relationship}', ARABIC), 'lang': ARABIC,
                              'dir': 'rtl'}},
             'kind': kinds[person], 'blocked': blocked, 'share': _fraction(fmt, share),

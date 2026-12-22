@@ -11,6 +11,7 @@ import {
   idOf,
   parsePo,
   placeholdersOf,
+  poConversions,
   poPlaceholders,
   splitCopyKey,
   type CopyEntry,
@@ -181,17 +182,6 @@ export const dumpReview = (review: CopyReview): string => dumpJson(review);
 
 // ---------------------------------------------------------------------------------------------
 // Edit checks and checklist state
-
-/** Name -> conversion characters used for each named python-format placeholder (i and u count as d). */
-function poConversions(text: string): Map<string, Set<string>> {
-  const found = new Map<string, Set<string>>();
-  for (const match of text.matchAll(/%\(([A-Za-z_][A-Za-z0-9_]*)\)[#0 +\-]*\d*(?:\.\d+)?([diouxXeEfFgGcrsa])/g)) {
-    const set = found.get(match[1]) ?? new Set<string>();
-    set.add(match[2] === "i" || match[2] === "u" ? "d" : match[2]);
-    found.set(match[1], set);
-  }
-  return found;
-}
 
 /** A refusal when a named placeholder's set of conversion types differs between `en` and `text`; else null. */
 function conversionMismatch(en: string, text: string): string | null {

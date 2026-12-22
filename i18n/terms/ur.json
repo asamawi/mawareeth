@@ -1,0 +1,1057 @@
+{
+  "locale": "ur",
+  "schema_version": 1,
+  "terms": {
+    "basis.compare": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "چاروں سنی مسالک کا موازنہ"
+    },
+    "basis.country": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "ملکی قانون"
+    },
+    "basis.country_line": {
+      "placeholders": {
+        "country": "code",
+        "date": "code"
+      },
+      "review": "pending",
+      "text": "ملکی قانون: {country}، نسخہ بتاریخ {date}"
+    },
+    "basis.school": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "ایک مسلک"
+    },
+    "basis.beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "تجرباتی"
+    },
+    "basis.country_stamp": {
+      "placeholders": {
+        "preset_id": "code",
+        "preset_version": "code"
+      },
+      "review": "pending",
+      "text": "نسخہ: {preset_id} {preset_version}"
+    },
+    "basis.country_newer": {
+      "placeholders": {
+        "date": "code"
+      },
+      "review": "pending",
+      "text": "ایک نیا نسخہ موجود ہے: {date}۔ یہ مسودہ اوپر دکھائے گئے نسخے پر مبنی ہے۔"
+    },
+    "citation.gap_provision": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code"
+      },
+      "review": "pending",
+      "text": "{statute}، دفعہ {article} جن امور کا ذکر نہیں کرتی انہیں طے شدہ مسلک کے سپرد کرتی ہے۔ یہ دفعہ خود یہ حصہ مقرر نہیں کرتی۔"
+    },
+    "citation.gap_school": {
+      "placeholders": {
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "خالی مقامات کے لیے طے شدہ مسلک: {school}"
+    },
+    "citation.statute": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code"
+      },
+      "review": "pending",
+      "text": "{statute}، دفعہ {article}"
+    },
+    "statute.sa_psl_m73": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "سعودی قانونِ شخصی حیثیت (شاہی فرمان م/73)"
+    },
+    "statute.lb_sharia_courts_1962": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "لبنانی قانون برائے تنظیمِ سنی و جعفری شرعی عدالتیں (1962، بصورت ترمیم شدہ بذریعہ قانون 177/2011)"
+    },
+    "statute.eg_inheritance_77_1943": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "مصری قانونِ میراث 77/1943"
+    },
+    "statute.eg_wills_71_1946": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "مصری قانونِ وصیت 71/1946"
+    },
+    "statute.eg_law_1_2000": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "مصری قانون 1/2000 (طریقِ کارِ شخصی حیثیت)"
+    },
+    "statute.jo_personal_status_15_2019": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "اردنی قانونِ شخصی حیثیت 15/2019"
+    },
+    "statute.ae_personal_status_41_2024": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "اماراتی وفاقی فرمان قانون 41/2024 برائے شخصی حیثیت"
+    },
+    "statute.dz_family_code_84_11": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "الجزائری خاندانی ضابطہ (قانون 84-11، بصورت ترمیم شدہ 2005)"
+    },
+    "statute.ma_family_code_70_03": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "مراکشی خاندانی ضابطہ (قانون 70-03، 2004)"
+    },
+    "proof.blocked_by.brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "حقیقی بھائی کی وجہ سے محروم"
+    },
+    "proof.blocked_by.daughters": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "دو یا زیادہ بیٹیوں کی وجہ سے محروم"
+    },
+    "proof.blocked_by.descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "اولاد کی وجہ سے محروم"
+    },
+    "proof.blocked_by.father": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "والد کی وجہ سے محروم"
+    },
+    "proof.blocked_by.grandfather": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "دادا کی وجہ سے محروم"
+    },
+    "proof.blocked_by.male_descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "نرینہ اولاد کی وجہ سے محروم"
+    },
+    "proof.blocked_by.mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "والدہ کی وجہ سے محروم"
+    },
+    "proof.blocked_by.paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "علاتی بھائی کی وجہ سے محروم"
+    },
+    "proof.blocked_by.paternal_sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "علاتی بہن کی وجہ سے محروم"
+    },
+    "proof.blocked_by.paternal_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "علاتی چچا کی وجہ سے محروم"
+    },
+    "proof.blocked_by.sisters": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "حقیقی بہنوں کی وجہ سے محروم"
+    },
+    "proof.blocked_by.son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "بیٹے کی وجہ سے محروم"
+    },
+    "proof.blocked_by.son_of_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "حقیقی بھتیجے کی وجہ سے محروم"
+    },
+    "proof.blocked_by.son_of_paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "علاتی بھتیجے کی وجہ سے محروم"
+    },
+    "proof.blocked_by.son_of_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "حقیقی چچا زاد بھائی کی وجہ سے محروم"
+    },
+    "proof.blocked_by.uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "حقیقی چچا کی وجہ سے محروم"
+    },
+    "proof.blocked_by.son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "پوتے کی وجہ سے محروم"
+    },
+    "proof.blocked_by.heirs": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "عام وارث کی وجہ سے محروم"
+    },
+    "proof.blocked_by.nearer_distant_kin": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "اسی طبقے کے قریب تر ذوی الارحام کی وجہ سے محروم"
+    },
+    "proof.blocked_by.not_an_heir": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "اس قانون کے تحت وارث نہیں: ذوی الارحام وارث نہیں ہوتے"
+    },
+    "proof.condition.descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "اولاد موجود ہے"
+    },
+    "proof.condition.estate_exhausted": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "مقررہ حصے پورا ترکہ ختم کر دیتے ہیں"
+    },
+    "proof.condition.excluded_by_full_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "حقیقی بہن بھائی باقی سب لے لیتے ہیں"
+    },
+    "proof.condition.female_descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "مؤنث اولاد موجود ہے اور نرینہ اولاد نہیں"
+    },
+    "proof.condition.male_descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "نرینہ اولاد موجود ہے"
+    },
+    "proof.condition.no_descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "اولاد موجود نہیں"
+    },
+    "proof.condition.no_descendant_or_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "اولاد موجود نہیں اور بہن بھائی دو سے کم ہیں"
+    },
+    "proof.condition.no_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "والدہ موجود نہیں"
+    },
+    "proof.condition.several": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "اس قسم کے کئی وارث ایک ہی مقررہ حصہ آپس میں بانٹتے ہیں"
+    },
+    "proof.condition.siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "دو یا زیادہ بہن بھائی موجود ہیں"
+    },
+    "proof.condition.single": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "اس قسم کا صرف ایک وارث"
+    },
+    "proof.condition.spouse_and_father": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "شریکِ حیات اور والد موجود ہیں، اس لیے وہ باقی کا ایک تہائی لیتی ہے"
+    },
+    "proof.condition.with_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "حقیقی بھائی کے ساتھ"
+    },
+    "proof.condition.with_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "ایک بیٹی کے ساتھ"
+    },
+    "proof.condition.with_grandfather": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "دادا کے ساتھ"
+    },
+    "proof.condition.with_maternal_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "اخیافی بہن بھائی ایک تہائی میں شریک ہیں"
+    },
+    "proof.condition.with_paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "علاتی بھائی کے ساتھ"
+    },
+    "proof.condition.with_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "حقیقی یا علاتی بہن بھائیوں کے ساتھ"
+    },
+    "proof.condition.with_sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "ایک حقیقی بہن کے ساتھ"
+    },
+    "proof.condition.with_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "بیٹے کے ساتھ"
+    },
+    "proof.condition.with_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "پوتے کے ساتھ"
+    },
+    "proof.condition.with_daughter_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "ایک پوتی کے ساتھ"
+    },
+    "proof.condition.with_son_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "پڑپوتے کے ساتھ"
+    },
+    "proof.condition.in_place_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "اس بیٹی کی جگہ جس سے وہ نسب رکھتے ہیں"
+    },
+    "proof.condition.in_place_of_father": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "والد کی جگہ"
+    },
+    "proof.condition.in_place_of_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "والدہ کی جگہ"
+    },
+    "proof.condition.distant_class_1": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "پہلا طبقہ: بیٹی کی اولاد"
+    },
+    "proof.condition.distant_class_2": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "دوسرا طبقہ: نانا"
+    },
+    "proof.condition.distant_class_4": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "چوتھا طبقہ: پھوپھیاں، ماموں اور خالائیں۔ باپ کی جانب دو تہائی اور ماں کی جانب ایک تہائی لیتی ہے (تنہا جانب سب لیتی ہے)، اور ایک ہی جانب کے اندر مرد کو دگنا ملتا ہے"
+    },
+    "proof.group.shared": {
+      "placeholders": {
+        "count": "int",
+        "fraction": "fraction",
+        "share": "fraction"
+      },
+      "review": "pending",
+      "text": "{count} وارث مقررہ {fraction} مل کر بانٹتے ہیں: کسی بھی ایڈجسٹمنٹ سے پہلے ہر ایک کو {share}"
+    },
+    "proof.option.muqasama": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "ترکہ بہن بھائیوں کے ساتھ ایک اور بھائی کی طرح بانٹنا"
+    },
+    "proof.option.sixth_of_estate": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "پورے ترکے کا چھٹا حصہ"
+    },
+    "proof.option.third_of_remainder": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "مقررہ حصوں کے بعد جو بچے اس کا ایک تہائی"
+    },
+    "proof.option.residue_after_shares": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "مقررہ حصوں کے بعد جو بچے، بہنوں کے حصے سمیت"
+    },
+    "proof.rule.akdariyya": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "دادا اور بہن اپنے حصے ملا کر انہیں دو اور ایک کے تناسب سے بانٹتے ہیں"
+    },
+    "proof.rule.blocked": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "وراثت سے محروم"
+    },
+    "proof.rule.fixed": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "مقررہ حصہ"
+    },
+    "proof.rule.fixed_and_residuary": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "مقررہ حصہ اور باقی"
+    },
+    "proof.rule.grandfather_best_option": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "دادا بہن بھائیوں کے ساتھ اپنے اختیارات میں سے بہترین لیتا ہے"
+    },
+    "proof.rule.mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "اخیافی بہن بھائیوں کا ایک تہائی برابر بانٹتے ہیں"
+    },
+    "proof.rule.residuary": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "عصبہ وارث، جو باقی لیتا ہے"
+    },
+    "proof.rule.distant_kin": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "ذوی الارحام، جو اس وارث کی جگہ لیتے ہیں جس کے ذریعے ان کا رشتہ ہے"
+    },
+    "proof.rule.obligatory_bequest": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "اس بچے کی اولاد کے لیے وصیتِ واجبہ جو مرحوم سے پہلے فوت ہو گیا"
+    },
+    "proof.rule.grandfather_by_siblings_present": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "دادا عصبہ بہن بھائیوں کے ساتھ ایک اور بھائی کی طرح شریک ہوتا ہے، یا بہنوں کے مقررہ حصوں کے بعد جو بچے وہ لیتا ہے۔ اگر اس سے اسے کچھ نہ ملے یا چھٹے سے کم ملے تو وہ مقررہ حصے کے طور پر چھٹا لیتا ہے، اور حصے ترکے سے بڑھ جائیں تو دوسروں کے ساتھ اس میں بھی کمی ہوتی ہے"
+    },
+    "proof.rule.grandfather_malikiyya": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "شوہر اور والدہ یا دادی/نانی اپنے حصے لیتے ہیں اور باقی دادا کو ملتا ہے۔ وہ ہر بھائی اور بہن کو محروم کر دیتا ہے"
+    },
+    "proof.rule.distant_kin_ranked": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "موجود قریب ترین طبقے کے ذوی الارحام، جو صرف اس وقت وارث ہوتے ہیں جب کوئی عام وارث نہ ہو"
+    },
+    "proof.school_rule.father_blocks_his_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "حنفی، مالکی اور شافعی مسالک: والد اپنی والدہ، یعنی دادی، کو محروم کر دیتا ہے"
+    },
+    "proof.school_rule.grandfather_blocks_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "حنفی مسلک: دادا حقیقی اور علاتی بہن بھائیوں کو محروم کر دیتا ہے"
+    },
+    "proof.school_rule.grandfather_shares_with_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "حنبلی، مالکی اور شافعی مسالک: دادا حقیقی اور علاتی بہن بھائیوں کے ساتھ ترکہ بانٹتا ہے"
+    },
+    "proof.school_rule.grandmother_inherits_with_her_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "حنبلی مسلک: دادی وارث ہوتی ہے خواہ اس کا بیٹا، یعنی والد، زندہ ہو"
+    },
+    "proof.school_rule.mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "مالکی اور شافعی مسالک: حقیقی بہن بھائی اخیافی بہن بھائیوں کے ایک تہائی میں شریک ہو جاتے ہیں"
+    },
+    "proof.school_rule.no_mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "حنفی اور حنبلی مسالک: حقیقی بہن بھائی عصبہ وارث ہی رہتے ہیں اور اخیافی بہن بھائیوں کے ایک تہائی میں شریک نہیں ہوتے"
+    },
+    "proof.school_rule.radd": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "رد: باقی بچا ہوا حصہ وارثوں کو ان کے حصوں کے تناسب سے لوٹا دیا جاتا ہے"
+    },
+    "proof.school_rule.radd_later_scholars": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "متاخرین مالکی اور شافعی علما: رد کے تحت باقی بچا ہوا حصہ شریکِ حیات کے سوا دوسرے وارثوں کو ان کے حصوں کے تناسب سے لوٹایا جاتا ہے"
+    },
+    "proof.step.awl": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "عول: مقررہ حصے ترکے سے بڑھ جاتے ہیں اس لیے اصل مسئلہ بڑھا دیا جاتا ہے"
+    },
+    "proof.step.base": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "مقررہ حصوں کا مشترک اصل مسئلہ"
+    },
+    "proof.step.correction": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "تصحیح: اصل مسئلہ کو ضرب دی جاتی ہے تاکہ ہر وارث کو پورے حصے ملیں"
+    },
+    "proof.step.radd": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "رد: حصوں کا دوبارہ حساب لگایا جاتا ہے تاکہ باقی بچا ہوا حصہ وارثوں کو لوٹ جائے"
+    },
+    "proof.step.unallocated": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "ترکے کا وہ حصہ جو کوئی وارث نہیں لیتا"
+    },
+    "proof.step.obligatory_bequest": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "باقی ترکہ تقسیم کرنے سے پہلے وصیتِ واجبہ الگ رکھی جاتی ہے"
+    },
+    "proof.verse.quran_4_11": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "قرآن 4:11 (سورۃ النساء)"
+    },
+    "proof.verse.quran_4_12": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "قرآن 4:12 (سورۃ النساء)"
+    },
+    "proof.verse.quran_4_176": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "قرآن 4:176 (سورۃ النساء)"
+    },
+    "refusal.invalid_family": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "یہ رشتہ دار سب ایک ساتھ موجود نہیں ہو سکتے (مثلاً دو والد، یا مرد مرحوم کا شوہر)، اس لیے کوئی حصہ نہیں دکھایا گیا۔ جو رشتہ دار موزوں نہیں اسے بدلنے یا ہٹانے سے حصے دکھائی دیں گے۔"
+    },
+    "refusal.malikiyya_disputed": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "اس مخصوص خاندان (شوہر، والدہ یا دادی/نانی، دادا، دو یا زیادہ اخیافی بہن بھائی اور ایک علاتی بھائی) کے بارے میں مالکی علما کے جوابات مختلف ہیں، اس لیے مواریث ان میں سے کسی کو ترجیح نہیں دیتا اور کوئی حصہ نہیں دکھاتا۔"
+    },
+    "refusal.manasikhat_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "اس کیس میں یکے بعد دیگرے وفات کا پیش منظر ابھی معاون نہیں ہے۔ تفصیلات جانچیں اور کسی اہل ماہرِ وراثت سے جائزہ لیں۔"
+    },
+    "refusal.school_not_supported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "جعفری مسلک ابھی معاون نہیں ہے، اس لیے کوئی حصہ نہیں دکھایا گیا۔"
+    },
+    "refusal.distant_kin_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "اس خاندان میں ذوی الارحام شامل ہیں جو وارث بنیں گے، اور اس بنیاد میں ان کے لیے کوئی قاعدہ نہیں، اس لیے کوئی حصہ نہیں دکھایا گیا۔ تفصیلات جانچیں اور کسی اہل ماہرِ وراثت سے جائزہ لیں۔"
+    },
+    "refusal.facts_required": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "اس ملک کے قانون کے تحت حصے دکھانے سے پہلے اس خاندان کے بارے میں چند جوابات درکار ہیں۔"
+    },
+    "refusal.sect_shia_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "جعفری عدالتیں ایسے قواعد لاگو کرتی ہیں جو مواریث ابھی معاون نہیں رکھتا، اس لیے کوئی حصہ نہیں دکھایا گیا۔"
+    },
+    "refusal.sect_other_religion": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "کسی دوسرے مذہب کے فرد کی وراثت غیر مسلموں کے 1959 کے قانون کے تحت آتی ہے، جسے مواریث شامل نہیں کرتا، اس لیے کوئی حصہ نہیں دکھایا گیا۔"
+    },
+    "refusal.sect_unknown": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "یہ جانے بغیر کہ مرحوم سنی تھے یا نہیں، مواریث یہ نہیں بتا سکتا کہ کون سے قواعد لاگو ہیں، اس لیے کوئی حصہ نہیں دکھایا گیا۔"
+    },
+    "refusal.pregnancy_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "حمل ترکے کی تقسیم کو بدل دیتا ہے، اور مواریث ابھی اسے معاون نہیں رکھتا، اس لیے کوئی حصہ نہیں دکھایا گیا۔"
+    },
+    "refusal.killing_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "کسی وارث کی طرف سے قتل یہ بدل سکتا ہے کہ کون وارث ہو، اور مواریث ابھی اسے معاون نہیں رکھتا، اس لیے کوئی حصہ نہیں دکھایا گیا۔"
+    },
+    "refusal.mixed_religion_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "مختلف مذاہب کے وارث یہ بدل سکتے ہیں کہ کون وارث ہو، اور مواریث ابھی اسے معاون نہیں رکھتا، اس لیے کوئی حصہ نہیں دکھایا گیا۔"
+    },
+    "refusal.unknown_death_order_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "جب یہ معلوم نہ ہو کہ پہلے کس کی وفات ہوئی، تو مواریث نہیں بتا سکتا کہ کون وارث ہے، اس لیے کوئی حصہ نہیں دکھایا گیا۔"
+    },
+    "refusal.no_heirs_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "اس قانون کے تحت ترکے کا کچھ حصہ بغیر وارث کے رہ جائے گا، اور مواریث ابھی اس نتیجے کو معاون نہیں رکھتا، اس لیے کوئی حصہ نہیں دکھایا گیا۔"
+    },
+    "relationship.brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "حقیقی بھائی"
+    },
+    "relationship.daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "بیٹی"
+    },
+    "relationship.daughter_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "پوتی"
+    },
+    "relationship.father": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "والد"
+    },
+    "relationship.grandfather": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "دادا"
+    },
+    "relationship.husband": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "شوہر"
+    },
+    "relationship.maternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "اخیافی بھائی"
+    },
+    "relationship.maternal_grandmother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "نانی"
+    },
+    "relationship.maternal_sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "اخیافی بہن"
+    },
+    "relationship.mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "والدہ"
+    },
+    "relationship.paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "علاتی بھائی"
+    },
+    "relationship.paternal_grandmother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "دادی"
+    },
+    "relationship.paternal_sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "علاتی بہن"
+    },
+    "relationship.paternal_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "علاتی چچا"
+    },
+    "relationship.sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "حقیقی بہن"
+    },
+    "relationship.son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "بیٹا"
+    },
+    "relationship.son_of_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "حقیقی بھتیجا"
+    },
+    "relationship.son_of_paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "علاتی بھتیجا"
+    },
+    "relationship.son_of_paternal_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "علاتی چچا زاد بھائی"
+    },
+    "relationship.son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "پوتا"
+    },
+    "relationship.son_of_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "حقیقی چچا زاد بھائی"
+    },
+    "relationship.uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "حقیقی چچا"
+    },
+    "relationship.wife": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "بیوی"
+    },
+    "relationship.maternal_grandfather": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "نانا"
+    },
+    "relationship.son_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "نواسا"
+    },
+    "relationship.daughter_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "نواسی"
+    },
+    "relationship.son_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "پڑپوتا"
+    },
+    "relationship.daughter_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "پڑپوتی"
+    },
+    "relationship.paternal_aunt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "پھوپھی"
+    },
+    "relationship.maternal_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "ماموں"
+    },
+    "relationship.maternal_aunt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "خالہ"
+    },
+    "school.hanafi": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "حنفی"
+    },
+    "school.hanafi.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "امام ابو حنیفہ کے نام سے منسوب سنی مسلک"
+    },
+    "school.hanbali": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "حنبلی"
+    },
+    "school.hanbali.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "امام احمد بن حنبل کے نام سے منسوب سنی مسلک"
+    },
+    "school.jafari": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "جعفری"
+    },
+    "school.jafari.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "امام جعفر صادق کے نام سے منسوب شیعہ مسلک"
+    },
+    "school.maliki": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "مالکی"
+    },
+    "school.maliki.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "امام مالک بن انس کے نام سے منسوب سنی مسلک"
+    },
+    "school.shafii": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "شافعی"
+    },
+    "school.shafii.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "امام شافعی کے نام سے منسوب سنی مسلک"
+    },
+    "notice.disclaimer": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "مواریث حساب میں مدد کا ایک ذریعہ ہے، فتویٰ یا قانونی مشورہ نہیں۔"
+    },
+    "notice.country_beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "تجرباتی: اس ملک کے پری سیٹ کا ابھی کسی اہل عالم نے جائزہ نہیں لیا۔"
+    },
+    "notice.civil_law": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "مقامی دیوانی قانون یہ طے کر سکتا ہے کہ ترکہ کیا ہے اور اس پر کون دعویٰ کر سکتا ہے۔ کچھ بھی تقسیم کرنے سے پہلے کسی مقامی وکیل سے تصدیق کروا لیں۔"
+    },
+    "notice.locale_beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "اس ترجمے کا ابھی کسی مادری زبان بولنے والے نے جائزہ نہیں لیا"
+    },
+    "notice.obligatory_bequest_prompt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "بعض ممالک کے قوانین ان پوتوں نواسوں کو وصیتِ واجبہ دیتے ہیں: یعنی ان کے لیے الگ رکھا گیا اضافی حصہ جن کے والد یا والدہ مرحوم سے پہلے یا اس کے ساتھ فوت ہو گئے۔ کیا آپ نتیجہ کسی ملک کے قانون کے تحت دیکھنا چاہیں گے؟"
+    },
+    "notice.supplied_facts": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "خاندان اور ترکے کی رقم صارف نے درج کی ہے اور مواریث نے اس کی تصدیق نہیں کی۔"
+    },
+    "notice.supplied_facts_no_amount": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "خاندان صارف نے درج کیا ہے اور مواریث نے اس کی تصدیق نہیں کی۔ ترکے کی رقم درج نہیں کی گئی، اس لیے حصے رقم کے بغیر دکھائے گئے ہیں۔"
+    },
+    "comparison.same_in_all_schools": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "چاروں سنی مسالک میں ایک ہی نتیجہ"
+    },
+    "table.column.base": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "حصے"
+    },
+    "table.column.awl": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "زیادتی"
+    },
+    "table.column.radd": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "رد"
+    },
+    "table.column.remainder": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "باقی"
+    },
+    "table.column.radd_calc": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "رد کا حساب"
+    },
+    "table.column.radd_union": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "مجموعی حساب"
+    },
+    "table.column.correction": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "تصحیح"
+    },
+    "bequest.label": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "وصیتِ واجبہ"
+    },
+    "bequest.method.two_pass": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "دو مرحلہ طریقہ: پہلے وصیت الگ رکھی جاتی ہے، پھر باقی ترکہ تقسیم ہوتا ہے"
+    },
+    "bequest.method.two_phase": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "دو مرحلہ وار طریقہ: وصیت کا حجم طے کرنے کے لیے پہلے فوت ہونے والے والد یا والدہ کی وراثت کا حساب نکالا جاتا ہے"
+    },
+    "bequest.step.eligibility": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "اس بچے کی یہ اولاد جو مرحوم سے پہلے یا اسی وقت فوت ہو گیا، وصیتِ واجبہ کی حقدار ہے۔"
+    },
+    "bequest.step.excluded_heirs": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "یہ اولاد پہلے ہی وارث ہے، اس لیے اسے وصیت نہیں ملتی۔"
+    },
+    "bequest.step.hypothetical_share": {
+      "placeholders": {
+        "fraction": "code"
+      },
+      "review": "pending",
+      "text": "اگر والد یا والدہ زندہ ہوتے تو وہ ترکے کا {fraction} وراثت میں پاتے۔"
+    },
+    "bequest.step.hypothetical_share_factor": {
+      "placeholders": {
+        "fraction": "code",
+        "factor": "code"
+      },
+      "review": "pending",
+      "text": "اگر والد یا والدہ زندہ ہوتے تو وہ ترکے کا {fraction} وراثت میں پاتے۔ دو مرحلہ وار طریقہ اسے {factor} سے ضرب دیتا ہے۔"
+    },
+    "bequest.step.cap_within": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code",
+        "after": "code"
+      },
+      "review": "pending",
+      "text": "وصیتیں مل کر ترکے کا {before} بنتی ہیں، جو {cap} کی حد کے اندر ہے۔ حد لگانے کے بعد وہ {after} بنتی ہیں۔"
+    },
+    "bequest.step.cap_reduced": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code",
+        "after": "code"
+      },
+      "review": "pending",
+      "text": "وصیتیں مل کر ترکے کا {before} بنتیں، جو {cap} کی حد سے زیادہ ہے۔ انہیں گھٹا کر {after} کر دیا جاتا ہے۔"
+    },
+    "bequest.step.offset_root": {
+      "placeholders": {
+        "offset": "code"
+      },
+      "review": "pending",
+      "text": "والد یا والدہ کو زندگی میں دیا گیا ہدیہ اس شاخ کی وصیت کو ترکے کے {offset} سے کم کر دیتا ہے۔"
+    },
+    "bequest.step.offset_person": {
+      "placeholders": {
+        "credit": "code",
+        "top_up": "code"
+      },
+      "review": "pending",
+      "text": "پہلے وصول کیا گیا ہدیہ یا رضاکارانہ وصیت شمار کی جاتی ہے: ترکے کا {credit}۔ وصیت میں ترکے کے {top_up} کا اضافہ کیا جاتا ہے۔"
+    },
+    "bequest.step.offset_none": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "کوئی ہدیہ یا رضاکارانہ وصیت درج نہیں، اس لیے کچھ شمار نہیں کیا گیا۔"
+    },
+    "bequest.step.offsets_rounded": {
+      "placeholders": {
+        "unit": "code"
+      },
+      "review": "pending",
+      "text": "ہدیوں اور وصیتوں کی صحیح مقداریں حساب کے لیے بہت بڑی نکلیں، اس لیے ہر شخص کے ہدیے اور ہر شخص کی رضاکارانہ وصیتیں ترکے کے قریب ترین {unit} تک گول کی گئیں۔"
+    },
+    "bequest.step.split_male_double": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "حد اور والد یا والدہ کو دیے گئے کسی ہدیے کے بعد اس شاخ کی رقم، ترکے کا {amount}، اس طرح تقسیم ہوتی ہے کہ ہر مرد کو عورت کے حصے سے دگنا ملے۔"
+    },
+    "bequest.step.split_equal": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "حد اور والد یا والدہ کو دیے گئے کسی ہدیے کے بعد اس شاخ کی رقم، ترکے کا {amount}، برابر تقسیم ہوتی ہے۔"
+    },
+    "bequest.remainder": {
+      "placeholders": {
+        "fraction": "code"
+      },
+      "review": "pending",
+      "text": "وارث ترکے کا باقی {fraction} آپس میں بانٹتے ہیں۔ ہر شخص کا دکھایا گیا کسر پورے ترکے کا ہے۔"
+    },
+    "bequest.beneficiary_note": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "وصیت پاتا ہے، وراثت نہیں"
+    },
+    "bequest.beneficiaries": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "مستفید ہونے والے"
+    },
+    "bequest.steps_heading": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "وصیتِ واجبہ کا حساب کیسے لگایا جاتا ہے"
+    },
+    "bequest.steps_toggle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "وصیتِ واجبہ کے مراحل"
+    },
+    "bequest.source": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "ماخذ"
+    },
+    "bequest.step.eligibility_none": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "کوئی اولاد وصیتِ واجبہ کی حقدار نہیں۔"
+    },
+    "preset.sa.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "قانونِ شخصی حیثیت 2022 (شاہی فرمان م/73)؛ جہاں یہ خاموش ہو وہاں عدالت اسلامی قانون لاگو کرتی ہے۔"
+    },
+    "preset.eg.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "وصیت کی دفعہ کو آئینی طور پر چیلنج کیے جانے کی اطلاع ملی ہے۔"
+    },
+    "preset.jo.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "قانونِ شخصی حیثیت 15 بابت 2019؛ جہاں یہ خاموش ہو وہاں عدالت ترجیحی حنفی رائے لاگو کرتی ہے۔"
+    },
+    "preset.ma.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "خاندانی ضابطہ 2004؛ اصلاح زیرِ غور ہے۔"
+    },
+    "preset.lb.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "لبنانی سنی عدالتیں حنفی قواعد لاگو کرتی ہیں؛ شیعہ خاندان جعفری عدالتوں کی پیروی کرتے ہیں؛ فرقہ بدلنے سے لاگو قانون بدل جاتا ہے۔"
+    },
+    "preset.ae.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "غیر مسلم الگ دیوانی قانون کی پیروی کر سکتے ہیں۔"
+    },
+    "preset.dz.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "خاندانی ضابطہ 1984 بصورت ترمیم شدہ 2005؛ جہاں یہ خاموش ہو وہاں اسلامی شریعت لاگو ہوتی ہے۔ بیٹی کی اولاد تنزیل کے ذریعے وارث ہوتی ہے یا نہیں، یہ طے نہیں۔"
+    }
+  }
+}

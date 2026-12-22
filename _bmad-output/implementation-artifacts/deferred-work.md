@@ -337,6 +337,7 @@ Completed and obsolete items are removed; their history is in git.
 - source_spec: `_bmad-output/implementation-artifacts/spec-8-5-keep-terms-and-locale-settings-consistent-across-consumers.md`
   summary: The Locale `review` state for ar, en and fr in `i18n/locales.json` stays `pending` until Epic 12/18 decides how a Locale becomes reviewed.
   evidence: Nothing in this story marks any Locale or term reviewed. `numbering_system` is `latn` for all three, matching today's Latin digits in the PDF.
+  resolution: Resolved 2026-12-20 by owner decision (Epic 18, Story 18.1 planning): ar, en and fr are `reviewed` in `i18n/locales.json`, so the FR-29 Locale Beta label applies only to new Locales. Term-level `review` in `i18n/terms/*.json` is unchanged.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-8-5-keep-terms-and-locale-settings-consistent-across-consumers.md`
   summary: Confirm the PDF glyph check (`python -m i18n.glyphs`) passes on CI with `fonts-noto-core`.
@@ -730,9 +731,9 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
   evidence: Split on 2026-12-02 from the Epic 12 deferred-work build so the legacy-page CSP and local assets change ships as its own spec; this bundle is built next as a separate spec.
   resolution: Resolved 2026-12-02 by `_bmad-output/implementation-artifacts/spec-deferred-12-small-cleanups.md`.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-deferred-review-edit-placeholder-conversion.md`
-  summary: The CI validator `validatePo` (`npm run i18n:check`) checks only missing placeholder names, so a .po file edited by hand that turns `%(total)s` into `%(total)d` still passes and makes the Django page raise TypeError; it also reads an escaped `%%(x)s` as an active placeholder.
-  evidence: `web/src/i18n/validate.ts:333-337,367-368`. The review tool's `checkEdit` now refuses conversion changes (per name, flags and `i`/`u` as `d`), but the direct-file path is unguarded (medium). Escaped `%%` is low and also affects `checkEdit`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-deferred-validate-po-conversion-types.md`
+  summary: The CI validator `validatePo` (`npm run i18n`) accepts a msgstr that replaces `%(total)s` with the brace form `{total}` (the page shows the literal text), and one that adds a named placeholder the msgid lacks, such as `%(unknown)d` (Django raises KeyError). The review tool's `checkEdit` refuses the first; neither path checks the second.
+  evidence: `web/src/i18n/validate.ts` (`validatePo`, conversion check compares only names converted in both texts; no extra-name check). An extra-name check must allow msgstr[0] to use the count name from msgid_plural.
 
 ## Story 13.1
 
@@ -1093,3 +1094,105 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-17-4-deliver-the-algeria-preset-with-a-configurable-daughters-line.md`
   summary: Native and fiqh review wanted for the new pending catalog terms `statute.dz_family_code_84_11` and `preset.dz.notice` in ar, en and fr (all AI-drafted; no certified or court-approved claim). Supplying the copy does not activate the preset.
   evidence: `i18n/terms/{ar,en,fr}.json`, `i18n/copy-review.json` (`catalog:statute`, `catalog:preset`).
+
+## Story 18.1 (Publish a Locale pipeline)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-1-publish-a-locale-through-the-registry-with-beta-label-switcher-and-discoverable-pages.md`
+  summary: Native review wanted for the new pending catalog term `notice.locale_beta` in ar and fr (AI drafts; the en text is the FR-29 wording). It is the note beside the Locale Beta pill. It does not show for ar, en or fr while they are `review: reviewed`.
+  evidence: `i18n/terms/{ar,en,fr}.json`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-1-publish-a-locale-through-the-registry-with-beta-label-switcher-and-discoverable-pages.md`
+  summary: Server-side fallback text (PDF, email) falls back to English through `i18n.term` and gettext with no per-string `lang="en"` marking, because PDF and email have no per-string lang plumbing. Add it when a Locale first publishes with a gap.
+  evidence: `i18n/__init__.py` (`term`), `reports/templates/reports/draft.html`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-1-publish-a-locale-through-the-registry-with-beta-label-switcher-and-discoverable-pages.md`
+  summary: Native wording of the `basis.beta` pill ("Beta") per Locale is still an AI draft in every Locale; each new Locale needs a native check of the pill word.
+  evidence: `i18n/terms/{ar,en,fr}.json` (`basis.beta`).
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-1-publish-a-locale-through-the-registry-with-beta-label-switcher-and-discoverable-pages.md`
+  summary: `validateCatalogs` rejects Arabic script in any non-`ar` catalog, which would block an Urdu (`ur`) catalog. Story 18.2 must make that check direction- or script-aware. The RTL fixture `qab` therefore carries Latin test text.
+  evidence: `web/src/i18n/validate.ts` (`ARABIC_SCRIPT` check), `web/src/i18n/fixtures/terms/qab.json`.
+
+## Story 18.2 (Urdu Locale)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-2-use-mawareeth-in-urdu-right-to-left.md`
+  summary: Native Urdu review of all AI-drafted Urdu text: the term catalog, web messages, public pages, the `.po` (server messages, emails, PDF labels). The Urdu `ur` Locale is published with `review: "pending"` and every term `review: "pending"`. Wording outside the owner-confirmed fiqh terms (proof steps, refusals, statute names, Quran references, notices, `.po` terms such as جدہ, قیراط, عاد اعظم, اکدریہ, مشترکہ) was drafted by the model.
+  evidence: `i18n/terms/ur.json`, `web/src/i18n/messages.ts`, `web/src/i18n/public-pages.ts`, `locale/ur/LC_MESSAGES/django.po`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-2-use-mawareeth-in-urdu-right-to-left.md`
+  summary: Owner confirmation of the Urdu fiqh terms was recorded on 2026-12-20 in the build-auto result for Story 18.2 (relationship terms, وصیتِ واجبہ, رد, the School names and the agreement line). It is deliberately not entered in `i18n/copy-review.json` and no Locale or term is marked reviewed.
+  evidence: `_bmad-output/implementation-artifacts/bmad-build-auto-result-18-2-use-mawareeth-in-urdu-right-to-left.md`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-2-use-mawareeth-in-urdu-right-to-left.md`
+  summary: Native wording of the Urdu `basis.beta` pill. "Beta" is written تجرباتی (experimental) because بیٹا is also the Urdu word for "son"; a native speaker should confirm the pill word. The same word is used for `countryLawBeta` and `notice.country_beta`.
+  evidence: `i18n/terms/ur.json` (`basis.beta`), `web/src/i18n/messages.ts` (`countryLawBeta`).
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-2-use-mawareeth-in-urdu-right-to-left.md`
+  summary: Server-side `lang="en"` marking beyond relationship labels stays open (from 18.1). Story 18.2 marks only the presented relationship label (`translated.lang`) with the Locale it was read from; PDF and email fallback text still carries no per-string `lang`. No Urdu key can fall back, because the validator makes every `ur` key mandatory.
+  evidence: `i18n/__init__.py` (`term_with_locale`), `presentation/present.py`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-2-use-mawareeth-in-urdu-right-to-left.md`
+  summary: The Interview add buttons and heirs list show the Urdu relationship term only; the Arabic original is shown beside it in the Share preview, Full results and the draft PDF (the PDF now lists it for every Locale). Decide whether the Interview should show it too.
+  evidence: `web/src/app/[locale]/interview/add-relatives.tsx`, `web/src/app/[locale]/interview/relationship-text.tsx`, `reports/templates/reports/draft.html`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-2-use-mawareeth-in-urdu-right-to-left.md`
+  summary: The Urdu draft PDF could not be generated on the dev machine (WeasyPrint native libraries unavailable, no Noto fonts); the PDF-bytes test and `uv run python -m i18n.glyphs` need a CI run to confirm. The `django.mo` for `ur` was written by a stand-in script because GNU gettext is not installed; regenerate it with `compilemessages -l ur` where gettext exists.
+  evidence: `reports/tests.py` (`UrduReportTests`), `locale/ur/LC_MESSAGES/django.mo`.
+
+## Story 18.3 (Hindi Locale)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-3-use-mawareeth-in-hindi.md`
+  summary: Native Hindi review of all AI-drafted Hindi text: the term catalog, web messages, public pages, the `.po` (server messages, emails, PDF labels). The Hindi `hi` Locale is published with `review: "pending"` and every term `review: "pending"`. Wording outside the owner-confirmed fiqh terms (proof steps, refusals, statute names, Quran references, notices, `.po` terms such as तमासुल, कीरात, जामिआ, औल, मुश्तरका, अकदरिय्या, असबा) was drafted by the model.
+  evidence: `i18n/terms/hi.json`, `web/src/i18n/messages.ts`, `web/src/i18n/public-pages.ts`, `locale/hi/LC_MESSAGES/django.po`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-3-use-mawareeth-in-hindi.md`
+  summary: Owner confirmation of the Hindi fiqh terms was recorded on 2026-12-20 in the build-auto result for Story 18.3 (the Proposed Hindi column: relationship terms, अनिवार्य वसीयत, शेष-वापसी, the School names, मसलक and the agreement line). It is deliberately not entered in `i18n/copy-review.json` and no Locale or term is marked reviewed.
+  evidence: `_bmad-output/implementation-artifacts/bmad-build-auto-result-18-3-use-mawareeth-in-hindi.md`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-3-use-mawareeth-in-hindi.md`
+  summary: Native wording of the Hindi `basis.beta` pill. "Beta" is written बीटा (a transliteration); a native speaker should confirm the pill word. The same word is used for `countryLawBeta` and `notice.country_beta`.
+  evidence: `i18n/terms/hi.json` (`basis.beta`), `web/src/i18n/messages.ts` (`countryLawBeta`).
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-3-use-mawareeth-in-hindi.md`
+  summary: The Hindi screen and PDF font stack was taken as the recommended default (Q2 was not answered separately by the owner): Noto Sans Devanagari first, then Nirmala UI, Kohinoor Devanagari, Mangal on screen, and `["Noto Sans Devanagari", "Noto Sans", "Noto Naskh Arabic"]` in the PDF. Naskh stays in the PDF stack for the Arabic term beside each relationship. No web font. Confirm or change.
+  evidence: `web/src/app/[locale]/globals.css`, `i18n/locales.json`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-3-use-mawareeth-in-hindi.md`
+  summary: The Hindi draft PDF could not be generated on the dev machine (WeasyPrint native libraries unavailable, no Noto fonts); the PDF-bytes and text-extraction tests, the conjunct and matra shaping check, and `uv run python -m i18n.glyphs` need a CI run to confirm. The `django.mo` for `hi` was written with Babel because GNU gettext is not installed; regenerate it with `compilemessages -l hi` where gettext exists.
+  evidence: `reports/tests.py` (`HindiReportTests`), `locale/hi/LC_MESSAGES/django.mo`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-3-use-mawareeth-in-hindi.md`
+  summary: Deferrals from 18.2 that also touch Hindi stay open: the Interview add buttons and rows show no Arabic term, the PDF proof summary shows no Arabic term, and the PDF watermark is the English word DRAFT. The legacy terms and privacy paragraphs in the `.po` were translated faithfully from the old English boilerplate and need the same native review.
+  evidence: `web/src/app/[locale]/interview/relationship-text.tsx`, `reports/templates/reports/draft.html`, `locale/hi/LC_MESSAGES/django.po`.
+
+## Story 18.4 (Indonesian and Malay Locales)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-4-use-mawareeth-in-indonesian-and-malay.md`
+  summary: Native Indonesian and Malay review of all AI-drafted text: the term catalogs, web messages, public pages, the `.po` files (server messages, emails, PDF labels). `id` and `ms` are published with `review: "pending"` and every term `review: "pending"`. Wording outside the owner-confirmed fiqh terms (proof steps, refusals, statute names, Quran references, notices, `.po` terms such as awl, tamasul, jamiah, musytarakah, akdariyah, and the `ms` terms `Lebihan` and `Gabungan pengiraan` for the Awl and radd-union table columns) was drafted by the model.
+  evidence: `i18n/terms/id.json`, `i18n/terms/ms.json`, `web/src/i18n/messages.ts`, `web/src/i18n/public-pages.ts`, `locale/id/LC_MESSAGES/django.po`, `locale/ms/LC_MESSAGES/django.po`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-4-use-mawareeth-in-indonesian-and-malay.md`
+  summary: Owner confirmation of the Indonesian and Malay fiqh terms was recorded on 2026-12-21 in the build-auto result for Story 18.4 (the Q1 tables: relationship terms, Wasiat wajibah, Radd, the School names, Mazhab, the agreement lines, and the deliberate id/ms general wording of ahli waris and waris, pewaris and si mati, harta warisan and harta pusaka, bagian and bahagian, utang and hutang). It is deliberately not entered in `i18n/copy-review.json` and no Locale or term is marked reviewed.
+  evidence: `_bmad-output/implementation-artifacts/bmad-build-auto-result-18-4-use-mawareeth-in-indonesian-and-malay.md`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-4-use-mawareeth-in-indonesian-and-malay.md`
+  summary: Native wording of the `basis.beta` pill in each Locale. "Beta" is kept as the Latin word "Beta" in both Indonesian and Malay (the same word is used for `countryLawBeta` and `notice.country_beta`). A native speaker should confirm the pill word.
+  evidence: `i18n/terms/id.json`, `i18n/terms/ms.json` (`basis.beta`), `web/src/i18n/messages.ts` (`countryLawBeta`).
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-4-use-mawareeth-in-indonesian-and-malay.md`
+  summary: In Indonesia, KHI art. 209 uses the name wasiat wajibah for a bequest to adopted children and adoptive parents. Mawareeth uses it, as the direct form of the Obligatory bequest, for the descendants of a child who died before or with the deceased. The Indonesian explanatory texts (`bequest.step.eligibility`, `bequest.beneficiary_note`, the About and FAQ text) say who receives it. A native review should decide whether the name is clear enough, or whether the descriptive label "Wasiat wajibah untuk cucu" is better.
+  evidence: `i18n/terms/id.json`, `web/src/i18n/public-pages.ts`, `_bmad-output/implementation-artifacts/bmad-build-auto-result-18-4-use-mawareeth-in-indonesian-and-malay.md`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-4-use-mawareeth-in-indonesian-and-malay.md`
+  summary: The existing "every locale has its own interview text" test (`web/src/api/case.test.ts`) required every pair of Locales to differ on every interview string. Indonesian and Malay share short common words ("Ya", "Tidak", "Batal", "Pasangan", "Tutup"), and English, Indonesian and Malay share the proper names Hanafi, Maliki, Hanbali, Sunni and Beta. The test now skips the id/ms pair and the en/id and en/ms matches on those proper names, and asserts that fewer than a quarter of the id and ms interview strings are identical. Distinctness of the confirmed terms is asserted in `web/src/i18n/locale-distinct.test.ts`.
+  evidence: `web/src/api/case.test.ts`, `web/src/i18n/locale-distinct.test.ts`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-4-use-mawareeth-in-indonesian-and-malay.md`
+  summary: The Indonesian and Malay draft PDFs could not be generated on the dev machine (WeasyPrint native libraries unavailable, no Noto fonts); the PDF-bytes and text-extraction tests and `uv run python -m i18n.glyphs` need a CI run to confirm. The `django.mo` files for `id` and `ms` were written with Babel because GNU gettext is not installed. Deferrals from 18.2 and 18.3 that also touch these Locales stay open: no Arabic term on Interview buttons and rows, no Arabic term in the PDF proof summary, the English DRAFT watermark, and fixed-height tree cards at 200% zoom (these relationship labels are up to 47 characters).
+  evidence: `reports/tests.py` (`IndonesianReportTests`, `MalayReportTests`), `locale/id/LC_MESSAGES/django.mo`, `locale/ms/LC_MESSAGES/django.mo`.
+
+## Story 18.5 (Turkish Locale)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-5-use-mawareeth-in-turkish.md`
+  summary: Native Turkish review of all AI-drafted Turkish text: the term catalog, web messages, public pages, the `.po` (server messages, emails, PDF labels). The Turkish `tr` Locale is published with `review: "pending"` and every term `review: "pending"`. Wording outside the owner-confirmed fiqh terms (proof steps, refusals, statute names, Quran references, notices, the legal pages and the `.po` mathematical terms such as Tamathul, Tawafuq, Tabayun and "birleşik payda") is AI-drafted general Turkish with formal address (siz), and the classical ferâiz words (asabe, câmia, ekderiyye, müşterake) were deliberately not used because the owner table does not confirm them.
+  evidence: `i18n/terms/tr.json`, `web/src/i18n/messages.ts`, `web/src/i18n/public-pages.ts`, `locale/tr/LC_MESSAGES/django.po`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-5-use-mawareeth-in-turkish.md`
+  summary: Owner confirmation of the Turkish fiqh terms was recorded on 2026-12-22 in the build-auto result for Story 18.5 (the Proposed column of both tables: relationship terms, Vacip vasiyet, Redd, Avl, the School names Hanefi, Maliki, Şafii, Hanbeli and Caferi, Mezhep, the agreement line, and the general words mirasçı, miras bırakan, tereke, pay and borçlar). It is deliberately not entered in `i18n/copy-review.json` and no Locale or term is marked reviewed.
+  evidence: `_bmad-output/implementation-artifacts/bmad-build-auto-result-18-5-use-mawareeth-in-turkish.md`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-5-use-mawareeth-in-turkish.md`
+  summary: Native wording of the Turkish `basis.beta` pill. "Beta" is kept as the Latin word "Beta" (the same word is used for `countryLawBeta` and `notice.country_beta`). A native speaker should confirm the pill word.
+  evidence: `i18n/terms/tr.json` (`basis.beta`), `web/src/i18n/messages.ts` (`countryLawBeta`).
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-5-use-mawareeth-in-turkish.md`
+  summary: "Karı" is the owner-confirmed term for the wife (and "Koca" for the husband). It is the classical pair word (karı-koca) but can sound blunt in modern speech; a native speaker should say whether the neutral alternative (Kadın eş, Erkek eş) reads better on screen and in the PDF. The error texts that name the wife use it, so a change touches `i18n/terms/tr.json`, `web/src/i18n/messages.ts` and the `.po`.
+  evidence: `i18n/terms/tr.json` (`relationship.wife`), `web/src/i18n/messages.ts` (`fieldErrors.gender.has_wife`), `locale/tr/LC_MESSAGES/django.po`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-5-use-mawareeth-in-turkish.md`
+  summary: Turkish civil law has no obligatory bequest, so "Vacip vasiyet" is a fiqh-only term. The Turkish explanatory texts (`bequest.step.eligibility`, `bequest.beneficiary_note`, `bequest.steps_heading`, `notice.obligatory_bequest_prompt`, the About limits text and the FAQ answer on fatwa and legal advice) say it goes to the descendants of a child who died before or with the deceased and that it is a fiqh rule, not part of Turkish civil law. A native speaker, ideally one who knows Turkish inheritance practice, should confirm that wording.
+  evidence: `i18n/terms/tr.json`, `web/src/i18n/public-pages.ts`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-5-use-mawareeth-in-turkish.md`
+  summary: The existing "every locale has its own interview text" test (`web/src/api/case.test.ts`) gains one exemption: Turkish shares the proper names "Maliki" and "Beta" with English, Indonesian and Malay (its Hanefi, Hanbeli and Sünni differ). The exemption is checked by pair as a set, so the order of Locales does not matter. Deferrals from 18.2 to 18.4 that also touch Turkish stay open: the Interview add buttons and rows show no Arabic term, the PDF proof summary shows no Arabic term, the PDF watermark is the English word DRAFT, and the tree cards have a fixed height (long Turkish labels such as "Anne-baba bir erkek kardeşin oğlu" make this more likely to matter).
+  evidence: `web/src/api/case.test.ts`, `web/src/app/[locale]/interview/relationship-text.tsx`, `reports/templates/reports/draft.html`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-18-5-use-mawareeth-in-turkish.md`
+  summary: The Turkish draft PDF could not be generated on the dev machine if WeasyPrint native libraries or the Noto fonts are unavailable; the PDF-bytes and text-extraction tests (which check İ ı ğ ş ö ü ç survive) and `uv run python -m i18n.glyphs` then need a CI run to confirm. The `django.mo` for `tr` was written with Babel because GNU gettext is not installed; regenerate it with `compilemessages -l tr` where gettext exists.
+  evidence: `reports/tests.py` (`TurkishReportTests`), `locale/tr/LC_MESSAGES/django.mo`.

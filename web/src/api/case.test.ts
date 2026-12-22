@@ -220,10 +220,31 @@ test("every locale has its own interview text", () => {
           assert.equal(byLocale[i].get(path), byLocale[j].get(path));
           continue;
         }
+        // Indonesian and Malay share short common words ("Ya", "Tidak", "Batal", "Pasangan"). Their distinctness
+        // is asserted as a whole below and on the confirmed fiqh terms in locale-distinct.test.ts.
+        const pair = new Set([locales[i], locales[j]]);
+        if (pair.has("id") && pair.has("ms")) continue;
+        // The School names and "Beta" and "Sunni" are the same proper names in English, Indonesian and Malay.
+        if (/^interview\.(madhabs\.(hanafi|maliki|hanbali)\.name|countryLawBeta|countryFacts\.sect\.sunni)$/.test(path)
+          && pair.has("en") && (pair.has("id") || pair.has("ms"))) {
+          assert.equal(byLocale[i].get(path), byLocale[j].get(path));
+          continue;
+        }
+        // Turkish spells Hanafi, Hanbali and Sunni its own way (Hanefi, Hanbeli, Sünni) and shares only "Beta" and
+        // "Maliki" with English, Indonesian and Malay. Pairs are tested as sets, so the order of locales never matters.
+        if (/^interview\.(madhabs\.maliki\.name|countryLawBeta)$/.test(path)
+          && pair.has("tr") && (pair.has("en") || pair.has("id") || pair.has("ms"))) {
+          assert.equal(byLocale[i].get(path), byLocale[j].get(path));
+          continue;
+        }
         assert.notEqual(byLocale[i].get(path), byLocale[j].get(path), `${path} [${locales[i]} vs ${locales[j]}]`);
       }
     }
   }
+  const idText = byLocale[locales.indexOf("id")], msText = byLocale[locales.indexOf("ms")];
+  const wording = [...idText.keys()].filter((path) => /\p{L}/u.test(String(idText.get(path)).replace(/\{[^}]*\}/g, "")));
+  const shared = wording.filter((path) => idText.get(path) === msText.get(path));
+  assert.ok(shared.length < wording.length / 4, `id and ms share ${shared.length} of ${wording.length} interview strings`);
   assert.ok(byLocale[0].has("interview.madhabs.hanbali.name"));
   for (const key of ["treeHeading", "treeDeceased", "treeNoShare", "treeFit", "treeZoomStatus", "addRelativesHeading", "addGroupSpouse", "addGroupParents", "addGroupChildren", "addGroupSiblings", "addRelative", "conflictNotice"]) {
     assert.ok(byLocale[0].has(`interview.${key}`), key);

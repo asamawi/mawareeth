@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import type { Locale, Messages } from "@/i18n/messages";
 import { contactWhatsappHref } from "@/i18n/paths";
+import { LocaleBeta } from "./locale-beta";
 
 const linkClass =
   "rounded px-1 underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current";
@@ -41,6 +42,7 @@ export function SiteFooter({
             ) : null}
           </ul>
         </nav>
+        <LocaleBeta locale={locale} />
         <p className="text-muted">{footer.note}</p>
         {version ? (
           <p className="text-xs text-muted">

@@ -32,6 +32,30 @@ test("type, radius and font tokens are declared; no web font is loaded", () => {
   assert.ok(!/--breakpoint/.test(css));
 });
 
+test("Urdu: Naskh-first stack, the body-ur line height 1.7, 0.9rem card text, no Nastaliq", () => {
+  assert.match(css, /--line-height-body-ur:\s*1\.7;/);
+  const body = /html\[lang="ur"\] body \{([^}]*)\}/.exec(css);
+  assert.ok(body, "an Urdu body rule");
+  assert.ok(body[1].includes('font-family: "Noto Naskh Arabic", "Segoe UI", Tahoma, "Geeza Pro", system-ui, sans-serif'));
+  assert.ok(body[1].includes("line-height: var(--line-height-body-ur)"));
+  assert.ok(body[1].includes("font-synthesis: none"));
+  const cards = /html\[lang="ur"\] \.text-node-name,\s*html\[lang="ur"\] \.text-node-meta,\s*html\[lang="ur"\] \.text-badge,\s*html\[lang="ur"\] small \{([^}]*)\}/.exec(css);
+  assert.ok(cards, "an Urdu card text rule");
+  const size = /font-size:\s*([\d.]+)rem/.exec(cards[1]);
+  assert.ok(size && Number(size[1]) >= 0.9, "Urdu node-name, node-meta and badge text are at least 0.9rem");
+  assert.ok(!/nastaliq|jameel noori/i.test(css));
+});
+
+test("Hindi: Devanagari-first stack, the body-hi line height 1.6, font synthesis off, no web font", () => {
+  assert.match(css, /--line-height-body-hi:\s*1\.6;/);
+  const body = /html\[lang="hi"\] body \{([^}]*)\}/.exec(css);
+  assert.ok(body, "a Hindi body rule");
+  assert.ok(body[1].includes('font-family: "Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari", "Mangal", system-ui, sans-serif'));
+  assert.ok(body[1].includes("line-height: var(--line-height-body-hi)"));
+  assert.ok(body[1].includes("font-synthesis: none"));
+  assert.ok(!css.includes("@font-face"));
+});
+
 function luminance(hex: string): number {
   const channels = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
   return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];

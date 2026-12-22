@@ -32,6 +32,11 @@ test("landing metadata is indexable with canonical, hreflang and x-default", asy
     ar: "https://www.mawareeth.com/ar/",
     en: "https://www.mawareeth.com/en/",
     fr: "https://www.mawareeth.com/fr/",
+    ur: "https://www.mawareeth.com/ur/",
+    hi: "https://www.mawareeth.com/hi/",
+    id: "https://www.mawareeth.com/id/",
+    ms: "https://www.mawareeth.com/ms/",
+    tr: "https://www.mawareeth.com/tr/",
     "x-default": "https://www.mawareeth.com/",
   });
 });
@@ -42,6 +47,9 @@ test("about, terms and privacy are indexable with their own canonical URLs", asy
       const metadata = await metadataOf(params(locale));
       assert.deepEqual(metadata.robots, { index: true, follow: true });
       assert.equal(metadata.alternates?.canonical, `https://www.mawareeth.com/${locale}/${page}/`);
+      const languages = metadata.alternates?.languages as Record<string, string>;
+      assert.equal(languages["x-default"], `https://www.mawareeth.com/en/${page}/`);
+      for (const other of locales) assert.equal(languages[other], `https://www.mawareeth.com/${other}/${page}/`);
     }
   }
 });
@@ -133,6 +141,11 @@ const oldMeta = {
   ar: { terms: "الأحكام والشروط الخاصة باستخدام موقع Mawareeth.com.", privacy: "كيف يجمع موقع Mawareeth.com المعلومات ويستخدمها، وملفات تعريف الارتباط، وحقوقك في حماية بياناتك." },
   en: { terms: "The terms and conditions for using Mawareeth.com.", privacy: "How Mawareeth.com collects and uses information, cookies and your data protection rights." },
   fr: { terms: "Les termes et conditions d’utilisation de Mawareeth.com.", privacy: "Comment Mawareeth.com collecte et utilise les informations, les cookies et vos droits en matière de protection des données." },
+  ur: { terms: "Mawareeth.com کے استعمال کی شرائط و ضوابط۔", privacy: "Mawareeth.com معلومات اور کوکیز کیسے جمع اور استعمال کرتا ہے، اور آپ کے ڈیٹا کے تحفظ کے حقوق۔" },
+  hi: { terms: "Mawareeth.com के इस्तेमाल के नियम और शर्तें।", privacy: "Mawareeth.com जानकारी और कुकीज़ कैसे इकट्ठा और इस्तेमाल करता है, और आपके डेटा सुरक्षा के अधिकार।" },
+  id: { terms: "Syarat dan ketentuan penggunaan Mawareeth.com.", privacy: "Cara Mawareeth.com mengumpulkan dan menggunakan informasi, kuki, dan hak perlindungan data Anda." },
+  ms: { terms: "Terma dan syarat penggunaan Mawareeth.com.", privacy: "Cara Mawareeth.com mengumpul dan menggunakan maklumat, kuki dan hak perlindungan data anda." },
+  tr: { terms: "Mawareeth.com kullanımına ilişkin şartlar ve koşullar.", privacy: "Mawareeth.com bilgileri ve çerezleri nasıl toplar ve kullanır, ve veri koruma haklarınız." },
 } as const;
 
 function legalText(blocks: (typeof publicText)["en"]["terms"]["blocks"]) {
@@ -172,16 +185,16 @@ test("privacy names Cloudflare Web Analytics, 24 hours and a separate planned-fe
     const { blocks } = publicText[locale].privacy;
     const text = legalText(blocks);
     assert.ok(text.includes("Cloudflare Web Analytics"), locale);
-    assert.ok(/24 (hours|heures|ساعة)/.test(text), locale);
+    assert.ok(/24 (hours|heures|ساعة|گھنٹے|घंटे|jam|saat)/.test(text), locale);
     const headings = blocks.filter((b) => b.kind === "h2").map((b) => (b as { parts: string[] }).parts[0]);
-    const planned = { ar: "ميزات مخطَّطة", en: "Planned features", fr: "Fonctions prévues" }[locale];
+    const planned = { ar: "ميزات مخطَّطة", en: "Planned features", fr: "Fonctions prévues", ur: "منصوبہ بند سہولیات", hi: "प्रस्तावित सुविधाएँ", id: "Fitur yang direncanakan", ms: "Ciri yang dirancang", tr: "Planlanan özellikler" }[locale];
     assert.ok(headings.includes(planned), locale);
-    assert.ok({ ar: /12 شهرًا/, en: /12 months/, fr: /12 mois/ }[locale].test(text), `${locale}: 12 months`);
-    assert.ok({ ar: /30 يومًا/, en: /30 days/, fr: /30 jours/ }[locale].test(text), `${locale}: 30 days`);
-    const rights = { ar: "حقوق الأسر التي تُدخل بياناتها", en: "Rights of the families whose information is entered", fr: "Droits des familles dont les informations sont saisies" }[locale];
+    assert.ok({ ar: /12 شهرًا/, en: /12 months/, fr: /12 mois/, ur: /12 ماہ/, hi: /12 महीने/, id: /12 bulan/, ms: /12 bulan/, tr: /12 ay/ }[locale].test(text), `${locale}: 12 months`);
+    assert.ok({ ar: /30 يومًا/, en: /30 days/, fr: /30 jours/, ur: /30 دن/, hi: /30 दिन/, id: /30 hari/, ms: /30 hari/, tr: /30 gün/ }[locale].test(text), `${locale}: 30 days`);
+    const rights = { ar: "حقوق الأسر التي تُدخل بياناتها", en: "Rights of the families whose information is entered", fr: "Droits des familles dont les informations sont saisies", ur: "ان خاندانوں کے حقوق جن کی معلومات درج کی جاتی ہیں", hi: "उन परिवारों के अधिकार जिनकी जानकारी भरी जाती है", id: "Hak keluarga yang informasinya dimasukkan", ms: "Hak keluarga yang maklumatnya dimasukkan", tr: "Bilgileri girilen ailelerin hakları" }[locale];
     assert.ok(headings.includes(rights), `${locale}: rights section`);
     assert.ok(headings.indexOf(rights) < headings.indexOf(planned), `${locale}: rights before planned`);
-    assert.ok({ ar: /المتوفى/, en: /the Deceased/, fr: /personne décédée/ }[locale].test(text), `${locale}: Deceased`);
+    assert.ok({ ar: /المتوفى/, en: /the Deceased/, fr: /personne décédée/, ur: /مرحوم/, hi: /मृतक/, id: /pewaris/, ms: /si mati/, tr: /miras bırakan/ }[locale].test(text), `${locale}: Deceased`);
     assert.ok(!/AD-22/.test(text), locale);
   }
 });
@@ -202,4 +215,21 @@ test("no public page mentions the Ja'fari school", () => {
   for (const locale of locales) {
     assert.doesNotMatch(JSON.stringify(publicText[locale]), jafari, locale);
   }
+});
+
+test("the footer shows the Locale Beta pill and note only for an unreviewed Locale, with no hide control", async () => {
+  const { localeConfig, terms } = await import("@/i18n/catalog.generated");
+  for (const locale of locales) {
+    const hasBeta = renderToStaticMarkup(<SiteFooter locale={locale} footer={messages[locale].footer} />).includes('data-notice="locale_beta"');
+    assert.equal(hasBeta, localeConfig[locale].review === "pending", locale);
+  }
+  const config = localeConfig.en as { review: string };
+  const real = config.review;
+  config.review = "pending";
+  try {
+    const markup = renderToStaticMarkup(<SiteFooter locale="en" footer={messages.en.footer} />);
+    assert.ok(markup.includes('data-notice="locale_beta"'));
+    assert.ok(markup.includes(terms.en["basis.beta"]) && markup.includes(terms.en["notice.locale_beta"]));
+    assert.ok(!markup.includes("<button"));
+  } finally { config.review = real; }
 });

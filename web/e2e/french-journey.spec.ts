@@ -10,10 +10,10 @@ import { gunzipSync } from "node:zlib";
 import { messages } from "../src/i18n/messages";
 import { expect, fullCase, json, sessionAnonymous, test, type Api, type Stubs } from "./api";
 import { closePreview, openPreview, sheetOf } from "./family";
+import { noEmptyOrRawText } from "./journey";
 
 const fr = messages.fr.interview;
 const escapeRe = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const RAW_KEY = /^[a-z]+(\.[a-zA-Z_]+)+$/;
 
 type Fixture = { title: string; case: Record<string, unknown>; response: Record<string, any> }; // eslint-disable-line @typescript-eslint/no-explicit-any
 const contracts = join(process.cwd(), "..", "api", "contracts");
@@ -57,33 +57,6 @@ function restoreBody(raw: string): Record<string, unknown> {
 async function isFrench(page: Page): Promise<void> {
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
-}
-
-/**
- * No visible text in `main` (or an open sheet) is a raw message key, and no visible button, link, heading,
- * label or legend is empty. An icon-only control counts as named by its aria-label.
- */
-async function noEmptyOrRawText(page: Page): Promise<void> {
-  const bad = await page.evaluate((source) => {
-    const rawKey = new RegExp(source);
-    const found: string[] = [];
-    for (const root of document.querySelectorAll("main, dialog[open]")) {
-      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-        const text = (node.textContent ?? "").trim();
-        const element = node.parentElement;
-        if (text !== "" && rawKey.test(text) && element?.checkVisibility()) found.push(`raw key: ${text}`);
-        if (text !== "" && /\{[a-zA-Z_]+\}/.test(text) && element?.checkVisibility()) found.push(`placeholder: ${text}`);
-      }
-      for (const element of root.querySelectorAll<HTMLElement>("button, a[href], h1, h2, h3, legend, label")) {
-        if (!element.checkVisibility()) continue;
-        const named = (element.textContent ?? "").trim() !== "" || (element.getAttribute("aria-label") ?? "").trim() !== "" || element.hasAttribute("aria-labelledby");
-        if (!named) found.push(`empty <${element.tagName.toLowerCase()}>`);
-      }
-    }
-    return found;
-  }, RAW_KEY.source);
-  expect(bad).toEqual([]);
 }
 
 const open = async (page: Page, api: Api, kase: Kase, getPreview: Stubs["getPreview"] = json(200, agree.response)) => {

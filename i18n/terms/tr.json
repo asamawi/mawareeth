@@ -1,0 +1,1057 @@
+{
+  "locale": "tr",
+  "schema_version": 1,
+  "terms": {
+    "basis.compare": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Dört Sünni mezhebi karşılaştır"
+    },
+    "basis.country": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ülke hukuku"
+    },
+    "basis.country_line": {
+      "placeholders": {
+        "country": "code",
+        "date": "code"
+      },
+      "review": "pending",
+      "text": "Ülke hukuku: {country}, {date} tarihli sürüm"
+    },
+    "basis.school": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Tek mezhep"
+    },
+    "basis.beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Beta"
+    },
+    "basis.country_stamp": {
+      "placeholders": {
+        "preset_id": "code",
+        "preset_version": "code"
+      },
+      "review": "pending",
+      "text": "Sürüm: {preset_id} {preset_version}"
+    },
+    "basis.country_newer": {
+      "placeholders": {
+        "date": "code"
+      },
+      "review": "pending",
+      "text": "Daha yeni bir sürüm var: {date}. Bu taslak yukarıda gösterilen sürümü kullanır."
+    },
+    "citation.gap_provision": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, madde {article}, düzenlemediği konuları varsayılan mezhebe bırakır. Bu payı kendisi belirlemez."
+    },
+    "citation.gap_school": {
+      "placeholders": {
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "Boşluklar için varsayılan mezhep: {school}"
+    },
+    "citation.statute": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, madde {article}"
+    },
+    "statute.sa_psl_m73": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Suudi Kişisel Statü Kanunu (Kraliyet Kararnamesi M/73)"
+    },
+    "statute.lb_sharia_courts_1962": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Lübnan Sünni ve Caferi Şer'i Mahkemelerinin Teşkilatı Hakkında Kanun (1962; 177/2011 sayılı Kanunla değişik)"
+    },
+    "statute.eg_inheritance_77_1943": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Mısır 77/1943 sayılı Miras Kanunu"
+    },
+    "statute.eg_wills_71_1946": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Mısır 71/1946 sayılı Vasiyet Kanunu"
+    },
+    "statute.eg_law_1_2000": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Mısır 1/2000 sayılı Kanun (kişisel statü usulü)"
+    },
+    "statute.jo_personal_status_15_2019": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ürdün 15/2019 sayılı Kişisel Statü Kanunu"
+    },
+    "statute.ae_personal_status_41_2024": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "BAE 41/2024 sayılı Kişisel Statü Federal Kararnamesi-Kanunu"
+    },
+    "statute.dz_family_code_84_11": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Cezayir Aile Kanunu (84-11 sayılı Kanun, 2005'te değiştirilmiş hali)"
+    },
+    "statute.ma_family_code_70_03": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Fas Aile Kanunu (70-03 sayılı Kanun, 2004)"
+    },
+    "proof.blocked_by.brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Anne-baba bir erkek kardeş tarafından engellenir"
+    },
+    "proof.blocked_by.daughters": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "İki veya daha fazla kız tarafından engellenir"
+    },
+    "proof.blocked_by.descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bir altsoy tarafından engellenir"
+    },
+    "proof.blocked_by.father": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Baba tarafından engellenir"
+    },
+    "proof.blocked_by.grandfather": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Baba tarafından dede nedeniyle engellenir"
+    },
+    "proof.blocked_by.male_descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Erkek bir altsoy tarafından engellenir"
+    },
+    "proof.blocked_by.mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Anne tarafından engellenir"
+    },
+    "proof.blocked_by.paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Baba bir erkek kardeş tarafından engellenir"
+    },
+    "proof.blocked_by.paternal_sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Baba bir kız kardeş tarafından engellenir"
+    },
+    "proof.blocked_by.paternal_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Baba bir amca tarafından engellenir"
+    },
+    "proof.blocked_by.sisters": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Anne-baba bir kız kardeşler tarafından engellenir"
+    },
+    "proof.blocked_by.son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bir oğul tarafından engellenir"
+    },
+    "proof.blocked_by.son_of_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Anne-baba bir erkek kardeşin oğlu tarafından engellenir"
+    },
+    "proof.blocked_by.son_of_paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Baba bir erkek kardeşin oğlu tarafından engellenir"
+    },
+    "proof.blocked_by.son_of_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Anne-baba bir amcanın oğlu tarafından engellenir"
+    },
+    "proof.blocked_by.uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Anne-baba bir amca tarafından engellenir"
+    },
+    "proof.blocked_by.son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Oğlun oğlu tarafından engellenir"
+    },
+    "proof.blocked_by.heirs": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Sıradan bir mirasçı tarafından engellenir"
+    },
+    "proof.blocked_by.nearer_distant_kin": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Aynı sınıftan daha yakın bir uzak akraba tarafından engellenir"
+    },
+    "proof.blocked_by.not_an_heir": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bu hukuka göre mirasçı değildir: uzak akrabalar miras almaz"
+    },
+    "proof.condition.descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bir altsoy var"
+    },
+    "proof.condition.estate_exhausted": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Sabit paylar terekenin tamamını tüketir"
+    },
+    "proof.condition.excluded_by_full_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Anne-baba bir kardeşler geriye kalanın tamamını alır"
+    },
+    "proof.condition.female_descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Kadın bir altsoy var, erkek altsoy yok"
+    },
+    "proof.condition.male_descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Erkek bir altsoy var"
+    },
+    "proof.condition.no_descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Altsoy yok"
+    },
+    "proof.condition.no_descendant_or_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Altsoy yok ve iki kardeşten az kardeş var"
+    },
+    "proof.condition.no_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Anne yok"
+    },
+    "proof.condition.several": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bu türden birkaç mirasçı tek bir sabit payı paylaşır"
+    },
+    "proof.condition.siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "İki veya daha fazla kardeş var"
+    },
+    "proof.condition.single": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bu türden yalnızca bir mirasçı var"
+    },
+    "proof.condition.spouse_and_father": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Eş ve baba var, bu yüzden anne kalanın üçte birini alır"
+    },
+    "proof.condition.with_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Anne-baba bir erkek kardeşle birlikte"
+    },
+    "proof.condition.with_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bir kızla birlikte"
+    },
+    "proof.condition.with_grandfather": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Baba tarafından dedeyle birlikte"
+    },
+    "proof.condition.with_maternal_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Anne bir erkek ve kız kardeşler üçte biri paylaşır"
+    },
+    "proof.condition.with_paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Baba bir erkek kardeşle birlikte"
+    },
+    "proof.condition.with_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Anne-baba bir veya baba bir kardeşlerle birlikte"
+    },
+    "proof.condition.with_sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bir anne-baba bir kız kardeşle birlikte"
+    },
+    "proof.condition.with_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bir oğulla birlikte"
+    },
+    "proof.condition.with_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bir oğlun oğluyla birlikte"
+    },
+    "proof.condition.with_daughter_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bir oğlun kızıyla birlikte"
+    },
+    "proof.condition.with_son_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bir oğlun oğlunun oğluyla birlikte"
+    },
+    "proof.condition.in_place_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Soyundan geldikleri kızın yerine"
+    },
+    "proof.condition.in_place_of_father": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Babanın yerine"
+    },
+    "proof.condition.in_place_of_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Annenin yerine"
+    },
+    "proof.condition.distant_class_1": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Birinci sınıf: kızın çocukları"
+    },
+    "proof.condition.distant_class_2": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "İkinci sınıf: anne tarafından dede"
+    },
+    "proof.condition.distant_class_4": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Dördüncü sınıf: hala, dayı ve teyzeler. Baba tarafı üçte ikiyi, anne tarafı üçte biri alır (tek başına kalan taraf tamamını alır) ve her tarafta erkekler iki katını alır"
+    },
+    "proof.group.shared": {
+      "placeholders": {
+        "count": "int",
+        "fraction": "fraction",
+        "share": "fraction"
+      },
+      "review": "pending",
+      "text": "{count} mirasçı öngörülen {fraction} payı birlikte paylaşır: herhangi bir düzeltmeden önce her biri {share}"
+    },
+    "proof.option.muqasama": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Terekeyi kardeşlerle, bir erkek kardeş daha gibi paylaşmak"
+    },
+    "proof.option.sixth_of_estate": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Terekenin tamamının altıda biri"
+    },
+    "proof.option.third_of_remainder": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Sabit paylardan sonra kalanın üçte biri"
+    },
+    "proof.option.residue_after_shares": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Sabit paylardan sonra kalan, kız kardeşlerin payları dahil"
+    },
+    "proof.rule.akdariyya": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Baba tarafından dede ile kız kardeş paylarını birleştirir ve ikiye bir oranında böler"
+    },
+    "proof.rule.blocked": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Mirastan engellenir"
+    },
+    "proof.rule.fixed": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Sabit pay"
+    },
+    "proof.rule.fixed_and_residuary": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Sabit pay ve kalan"
+    },
+    "proof.rule.grandfather_best_option": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Baba tarafından dede, kardeşlerle ilgili seçenekleri arasından en iyisini alır"
+    },
+    "proof.rule.mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Anne bir kardeşlerin üçte birini eşit olarak paylaşır"
+    },
+    "proof.rule.residuary": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Kalanı alan mirasçı"
+    },
+    "proof.rule.distant_kin": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Uzak akraba; bağlı olduğu mirasçının yerini alır"
+    },
+    "proof.rule.obligatory_bequest": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Miras bırakandan önce ölen bir çocuğun altsoyu için vacip vasiyet"
+    },
+    "proof.rule.grandfather_by_siblings_present": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Baba tarafından dede, kalanı alan kardeşlerle bir erkek kardeş daha gibi paylaşır ya da kız kardeşlerin sabit paylarından sonra kalanı alır. Bu ona hiçbir şey ya da altıda birden azını veriyorsa, sabit pay olarak altıda bir alır; paylar terekeyi aştığında diğerleriyle birlikte azaltılır"
+    },
+    "proof.rule.grandfather_malikiyya": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Koca ile anne, babaanne veya anneanne paylarını alır, baba tarafından dede kalanı alır. Her erkek ve kız kardeşi engeller"
+    },
+    "proof.rule.distant_kin_ranked": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Mevcut en yakın sınıftan uzak akraba; yalnızca hiçbir sıradan mirasçı miras almadığında miras alır"
+    },
+    "proof.school_rule.father_blocks_his_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Hanefi, Maliki ve Şafii mezhepleri: baba, kendi annesi olan babaanneyi engeller"
+    },
+    "proof.school_rule.grandfather_blocks_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Hanefi mezhebi: baba tarafından dede, anne-baba bir ve baba bir kardeşleri engeller"
+    },
+    "proof.school_rule.grandfather_shares_with_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Hanbeli, Maliki ve Şafii mezhepleri: baba tarafından dede, terekeyi anne-baba bir ve baba bir kardeşlerle paylaşır"
+    },
+    "proof.school_rule.grandmother_inherits_with_her_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Hanbeli mezhebi: oğlu olan baba hayatta olsa da babaanne miras alır"
+    },
+    "proof.school_rule.mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Maliki ve Şafii mezhepleri: anne-baba bir kardeşler, anne bir kardeşlerin üçte birine katılır"
+    },
+    "proof.school_rule.no_mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Hanefi ve Hanbeli mezhepleri: anne-baba bir kardeşler kalanı alan mirasçı olarak kalır ve anne bir kardeşlerin üçte birine katılmaz"
+    },
+    "proof.school_rule.radd": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Redd: kalan, mirasçılara paylarıyla orantılı olarak iade edilir"
+    },
+    "proof.school_rule.radd_later_scholars": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Sonraki dönem Maliki ve Şafii alimleri: Redd, yani kalan, eş dışındaki mirasçılara paylarıyla orantılı olarak iade edilir"
+    },
+    "proof.step.awl": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Avl: sabit paylar terekeyi aştığı için payda yükseltilir"
+    },
+    "proof.step.base": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Sabit payların ortak paydası"
+    },
+    "proof.step.correction": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Düzeltme: her mirasçı tam parça alsın diye payda çarpılır"
+    },
+    "proof.step.radd": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Redd: kalan mirasçılara dönsün diye paylar yeniden hesaplanır"
+    },
+    "proof.step.unallocated": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Terekenin hiçbir mirasçının almadığı kısmı"
+    },
+    "proof.step.obligatory_bequest": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Terekenin geri kalanı paylaştırılmadan önce vacip vasiyet ayrılır"
+    },
+    "proof.verse.quran_4_11": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Kur'an 4:11 (Nisa Suresi)"
+    },
+    "proof.verse.quran_4_12": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Kur'an 4:12 (Nisa Suresi)"
+    },
+    "proof.verse.quran_4_176": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Kur'an 4:176 (Nisa Suresi)"
+    },
+    "refusal.invalid_family": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bu akrabaların hepsi aynı anda bulunamaz (örneğin iki baba ya da erkek bir miras bırakan için koca), bu yüzden pay gösterilmiyor. Uymayan akrabayı değiştirmek veya kaldırmak payları gösterecektir."
+    },
+    "refusal.malikiyya_disputed": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bu tam aile için (koca, anne, babaanne veya anneanne, baba tarafından dede, iki veya daha fazla anne bir kardeş ve baba bir erkek kardeş) Maliki alimleri farklı cevaplar veriyor; bu yüzden Mawareeth aralarında seçim yapmaz ve pay göstermez."
+    },
+    "refusal.manasikhat_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Art arda ölümler için ön izleme bu dosyada desteklenmiyor. Ayrıntıları kontrol edin ve nitelikli bir miras incelemesi isteyin."
+    },
+    "refusal.school_not_supported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Caferi mezhebi henüz desteklenmiyor, bu yüzden pay gösterilmiyor."
+    },
+    "refusal.distant_kin_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bu aile, miras alacak uzak akrabalar (zevi'l-erham) içeriyor ve bu esas için onlara dair bir kural yok, bu yüzden pay gösterilmiyor. Ayrıntıları kontrol edin ve nitelikli bir miras incelemesi isteyin."
+    },
+    "refusal.facts_required": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bu ülkenin hukuku, pay gösterilmeden önce bu aile hakkında birkaç cevap gerektiriyor."
+    },
+    "refusal.sect_shia_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Caferi mahkemeleri Mawareeth'in henüz desteklemediği kurallar uygular, bu yüzden pay gösterilmiyor."
+    },
+    "refusal.sect_other_religion": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Başka bir dinden birinin mirası, Mawareeth'in kapsamadığı gayrimüslimlere ilişkin 1959 tarihli kanuna tabidir, bu yüzden pay gösterilmiyor."
+    },
+    "refusal.sect_unknown": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Miras bırakanın Sünni olup olmadığı bilinmeden Mawareeth hangi kuralların uygulanacağını söyleyemez, bu yüzden pay gösterilmiyor."
+    },
+    "refusal.pregnancy_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Hamilelik terekenin nasıl paylaşılacağını değiştirir ve Mawareeth bunu henüz desteklemiyor, bu yüzden pay gösterilmiyor."
+    },
+    "refusal.killing_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bir mirasçının işlediği öldürme, kimin miras alacağını değiştirebilir ve Mawareeth bunu henüz desteklemiyor, bu yüzden pay gösterilmiyor."
+    },
+    "refusal.mixed_religion_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Farklı dinlerden mirasçılar kimin miras alacağını değiştirebilir ve Mawareeth bunu henüz desteklemiyor, bu yüzden pay gösterilmiyor."
+    },
+    "refusal.unknown_death_order_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Kimin önce öldüğü bilinmediğinde Mawareeth kimin miras alacağını söyleyemez, bu yüzden pay gösterilmiyor."
+    },
+    "refusal.no_heirs_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Terekenin bir kısmının bu hukuka göre mirasçısı olmazdı ve Mawareeth bu sonucu henüz desteklemiyor, bu yüzden pay gösterilmiyor."
+    },
+    "relationship.brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Anne-baba bir erkek kardeş"
+    },
+    "relationship.daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Kız"
+    },
+    "relationship.daughter_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Oğlun kızı"
+    },
+    "relationship.father": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Baba"
+    },
+    "relationship.grandfather": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Baba tarafından dede"
+    },
+    "relationship.husband": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Koca"
+    },
+    "relationship.maternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Anne bir erkek kardeş"
+    },
+    "relationship.maternal_grandmother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Anneanne"
+    },
+    "relationship.maternal_sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Anne bir kız kardeş"
+    },
+    "relationship.mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Anne"
+    },
+    "relationship.paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Baba bir erkek kardeş"
+    },
+    "relationship.paternal_grandmother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Babaanne"
+    },
+    "relationship.paternal_sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Baba bir kız kardeş"
+    },
+    "relationship.paternal_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Baba bir amca"
+    },
+    "relationship.sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Anne-baba bir kız kardeş"
+    },
+    "relationship.son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Oğul"
+    },
+    "relationship.son_of_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Anne-baba bir erkek kardeşin oğlu"
+    },
+    "relationship.son_of_paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Baba bir erkek kardeşin oğlu"
+    },
+    "relationship.son_of_paternal_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Baba bir amcanın oğlu"
+    },
+    "relationship.son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Oğlun oğlu"
+    },
+    "relationship.son_of_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Anne-baba bir amcanın oğlu"
+    },
+    "relationship.uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Anne-baba bir amca"
+    },
+    "relationship.wife": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Karı"
+    },
+    "relationship.maternal_grandfather": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Anne tarafından dede"
+    },
+    "relationship.son_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Kızın oğlu"
+    },
+    "relationship.daughter_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Kızın kızı"
+    },
+    "relationship.son_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Oğlun oğlunun oğlu"
+    },
+    "relationship.daughter_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Oğlun oğlunun kızı"
+    },
+    "relationship.paternal_aunt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Hala"
+    },
+    "relationship.maternal_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Dayı"
+    },
+    "relationship.maternal_aunt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Teyze"
+    },
+    "school.hanafi": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Hanefi"
+    },
+    "school.hanafi.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "İmam Ebu Hanife'nin adını taşıyan Sünni mezhep"
+    },
+    "school.hanbali": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Hanbeli"
+    },
+    "school.hanbali.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "İmam Ahmed b. Hanbel'in adını taşıyan Sünni mezhep"
+    },
+    "school.jafari": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Caferi"
+    },
+    "school.jafari.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "İmam Cafer es-Sadık'ın adını taşıyan Şii mezhep"
+    },
+    "school.maliki": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Maliki"
+    },
+    "school.maliki.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "İmam Malik b. Enes'in adını taşıyan Sünni mezhep"
+    },
+    "school.shafii": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Şafii"
+    },
+    "school.shafii.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "İmam Şafii'nin adını taşıyan Sünni mezhep"
+    },
+    "notice.disclaimer": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Mawareeth bir hesaplama aracıdır; fetva ya da hukuki danışmanlık değildir."
+    },
+    "notice.country_beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Beta: bu ülke ön ayarı henüz nitelikli bir alim tarafından incelenmedi."
+    },
+    "notice.civil_law": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Yerel medeni hukuk, terekeyi neyin oluşturduğunu ve ondan kimlerin hak talep edebileceğini belirleyebilir. Herhangi bir şey paylaştırılmadan önce yerel bir avukata doğrulatın."
+    },
+    "notice.locale_beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bu çeviri henüz ana dili Türkçe olan biri tarafından gözden geçirilmedi"
+    },
+    "notice.obligatory_bequest_prompt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bazı ülkelerin hukuku bu torunlara vacip vasiyet verir: ebeveyni miras bırakandan önce veya onunla birlikte ölen torunlar için ayrılan ek bir pay. Vacip vasiyet bir fıkıh kuralıdır; Türk medeni hukukunda yoktur. Sonucu bir ülkenin hukukuna göre görmek ister misiniz?"
+    },
+    "notice.supplied_facts": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Aile ve tereke tutarı kullanıcı tarafından girildi ve Mawareeth tarafından doğrulanmadı."
+    },
+    "notice.supplied_facts_no_amount": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Aile kullanıcı tarafından girildi ve Mawareeth tarafından doğrulanmadı. Tereke tutarı girilmediği için paylar para tutarı olmadan gösterilir."
+    },
+    "comparison.same_in_all_schools": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Dört Sünni mezhepte de aynı sonuç"
+    },
+    "table.column.base": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Paylar"
+    },
+    "table.column.awl": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Avl"
+    },
+    "table.column.radd": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Redd"
+    },
+    "table.column.remainder": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Kalan"
+    },
+    "table.column.radd_calc": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Redd hesabı"
+    },
+    "table.column.radd_union": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Birleşik hesap"
+    },
+    "table.column.correction": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Düzeltme"
+    },
+    "bequest.label": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Vacip vasiyet"
+    },
+    "bequest.method.two_pass": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "İki geçişli yöntem: önce vacip vasiyet ayrılır, sonra terekenin geri kalanı paylaştırılır"
+    },
+    "bequest.method.two_phase": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "İki evreli yöntem: vacip vasiyetin büyüklüğünü belirlemek için önce ölen ebeveynin mirası hesaplanır"
+    },
+    "bequest.step.eligibility": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Miras bırakandan önce veya onunla aynı anda ölen bir çocuğun bu altsoyu vacip vasiyet almaya hak kazanır. Vacip vasiyet bir fıkıh kuralıdır; Türk medeni hukukunun parçası değildir."
+    },
+    "bequest.step.excluded_heirs": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bu altsoy zaten miras aldığı için vacip vasiyet almaz."
+    },
+    "bequest.step.hypothetical_share": {
+      "placeholders": {
+        "fraction": "code"
+      },
+      "review": "pending",
+      "text": "Ebeveyn hayatta olsaydı terekenin {fraction} kadarını miras alacaktı."
+    },
+    "bequest.step.hypothetical_share_factor": {
+      "placeholders": {
+        "fraction": "code",
+        "factor": "code"
+      },
+      "review": "pending",
+      "text": "Ebeveyn hayatta olsaydı terekenin {fraction} kadarını miras alacaktı. İki evreli yöntem bunu {factor} ile çarpar."
+    },
+    "bequest.step.cap_within": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code",
+        "after": "code"
+      },
+      "review": "pending",
+      "text": "Vacip vasiyetler toplamda terekenin {before} kadardır ve {cap} üst sınırının içindedir. Üst sınırdan sonra toplamları {after} olur."
+    },
+    "bequest.step.cap_reduced": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code",
+        "after": "code"
+      },
+      "review": "pending",
+      "text": "Vacip vasiyetler toplamda terekenin {before} kadar olurdu; bu, {cap} üst sınırının üzerindedir. {after} değerine indirilirler."
+    },
+    "bequest.step.offset_root": {
+      "placeholders": {
+        "offset": "code"
+      },
+      "review": "pending",
+      "text": "Ebeveyne sağlığında yapılan bir bağış, bu dalın vacip vasiyetini terekenin {offset} kadar azaltır."
+    },
+    "bequest.step.offset_person": {
+      "placeholders": {
+        "credit": "code",
+        "top_up": "code"
+      },
+      "review": "pending",
+      "text": "Daha önce alınmış bir bağış veya ihtiyari vasiyet mahsup edilir: terekenin {credit}. Vacip vasiyet, terekenin {top_up} kadar tamamlanır."
+    },
+    "bequest.step.offset_none": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Kayıtlı bir bağış veya ihtiyari vasiyet yok, bu yüzden mahsup edilen bir şey yok."
+    },
+    "bequest.step.offsets_rounded": {
+      "placeholders": {
+        "unit": "code"
+      },
+      "review": "pending",
+      "text": "Tam bağış ve ihtiyari vasiyet tutarları hesaplanamayacak kadar büyük sayılar verdi; bu yüzden her kişinin bağışları ve ihtiyari vasiyetleri terekenin en yakın {unit} değerine yuvarlandı."
+    },
+    "bequest.step.split_male_double": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "Dalın tutarı olan terekenin {amount} kadarı (üst sınır ve ebeveyne yapılan bağıştan sonra), her erkek bir kadının payının iki katını alacak şekilde bölünür."
+    },
+    "bequest.step.split_equal": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "Dalın tutarı olan terekenin {amount} kadarı (üst sınır ve ebeveyne yapılan bağıştan sonra), eşit olarak bölünür."
+    },
+    "bequest.remainder": {
+      "placeholders": {
+        "fraction": "code"
+      },
+      "review": "pending",
+      "text": "Mirasçılar terekenin kalan {fraction} kadarını paylaşır. Gösterilen her kişinin kesri terekenin tamamına göredir."
+    },
+    "bequest.beneficiary_note": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Vacip vasiyet alır, miras değil: miras bırakandan önce veya onunla birlikte ölen bir çocuğun altsoyuna verilen bir fıkıh kuralıdır, Türk medeni hukukunda yoktur"
+    },
+    "bequest.beneficiaries": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Hak sahipleri"
+    },
+    "bequest.steps_heading": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Vacip vasiyet nasıl hesaplanır (fıkıh kuralı; Türk medeni hukukunda yoktur)"
+    },
+    "bequest.steps_toggle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Vacip vasiyetin adımları"
+    },
+    "bequest.source": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Kaynak"
+    },
+    "bequest.step.eligibility_none": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Hiçbir altsoy vacip vasiyet almaya hak kazanmaz."
+    },
+    "preset.sa.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "2022 tarihli Kişisel Statü Kanunu (Kraliyet Kararnamesi M/73); kanunun sustuğu yerde mahkeme İslam hukukunu uygular."
+    },
+    "preset.eg.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Vasiyet maddesine karşı anayasal bir itiraz bildirildi."
+    },
+    "preset.jo.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "2019 tarihli 15 sayılı Kişisel Statü Kanunu; kanunun sustuğu yerde mahkeme tercih edilen Hanefi görüşünü uygular."
+    },
+    "preset.ma.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "2004 tarihli Aile Kanunu; bir reform beklemede."
+    },
+    "preset.lb.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Lübnan Sünni mahkemeleri Hanefi kurallarını uygular; Şii aileler Caferi mahkemelerine tabidir; mezhep değiştirmek geçerli hukuku değiştirir."
+    },
+    "preset.ae.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Gayrimüslimler ayrı bir medeni hukuka tabi olabilir."
+    },
+    "preset.dz.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "2005'te değiştirilen 1984 tarihli Aile Kanunu; sustuğu yerde İslam şeriatı uygulanır. Bir kızın çocuklarının ikame yoluyla (tenzil) miras alıp almadığı kesinleşmemiştir."
+    }
+  }
+}

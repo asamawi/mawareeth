@@ -1,0 +1,1057 @@
+{
+  "locale": "qaa",
+  "schema_version": 1,
+  "terms": {
+    "basis.compare": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Compare the four Sunni schools"
+    },
+    "basis.country": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Country law"
+    },
+    "basis.country_line": {
+      "placeholders": {
+        "country": "code",
+        "date": "code"
+      },
+      "review": "pending",
+      "text": "[qaa] Country law: {country}, version of {date}"
+    },
+    "basis.school": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] One school"
+    },
+    "basis.beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Beta"
+    },
+    "basis.country_stamp": {
+      "placeholders": {
+        "preset_id": "code",
+        "preset_version": "code"
+      },
+      "review": "pending",
+      "text": "[qaa] Version: {preset_id} {preset_version}"
+    },
+    "basis.country_newer": {
+      "placeholders": {
+        "date": "code"
+      },
+      "review": "pending",
+      "text": "[qaa] A newer version exists: {date}. This draft uses the version shown above."
+    },
+    "citation.gap_provision": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code"
+      },
+      "review": "pending",
+      "text": "[qaa] {statute}, art. {article} refers matters it does not address to the default School. It does not itself set this share."
+    },
+    "citation.gap_school": {
+      "placeholders": {
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "[qaa] Default School for gaps: {school}"
+    },
+    "citation.statute": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code"
+      },
+      "review": "pending",
+      "text": "[qaa] {statute}, art. {article}"
+    },
+    "statute.sa_psl_m73": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Saudi Personal Status Law (Royal Decree M/73)"
+    },
+    "statute.lb_sharia_courts_1962": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Lebanese Law on the Organisation of Sunni and Ja'fari Sharia Courts (1962, as amended by Law 177/2011)"
+    },
+    "statute.eg_inheritance_77_1943": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Egyptian Inheritance Law 77/1943"
+    },
+    "statute.eg_wills_71_1946": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Egyptian Wills Law 71/1946"
+    },
+    "statute.eg_law_1_2000": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Egyptian Law 1/2000 (personal status procedure)"
+    },
+    "statute.jo_personal_status_15_2019": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Jordanian Personal Status Law 15/2019"
+    },
+    "statute.ae_personal_status_41_2024": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] UAE Federal Decree-Law 41/2024 on Personal Status"
+    },
+    "statute.dz_family_code_84_11": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Algerian Family Code (Law 84-11, as amended in 2005)"
+    },
+    "statute.ma_family_code_70_03": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Moroccan Family Code (Law 70-03, 2004)"
+    },
+    "proof.blocked_by.brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Blocked by a full brother"
+    },
+    "proof.blocked_by.daughters": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Blocked by two or more daughters"
+    },
+    "proof.blocked_by.descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Blocked by a descendant"
+    },
+    "proof.blocked_by.father": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Blocked by the father"
+    },
+    "proof.blocked_by.grandfather": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Blocked by the grandfather"
+    },
+    "proof.blocked_by.male_descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Blocked by a male descendant"
+    },
+    "proof.blocked_by.mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Blocked by the mother"
+    },
+    "proof.blocked_by.paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Blocked by a paternal brother"
+    },
+    "proof.blocked_by.paternal_sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Blocked by a paternal sister"
+    },
+    "proof.blocked_by.paternal_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Blocked by a paternal uncle"
+    },
+    "proof.blocked_by.sisters": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Blocked by the full sisters"
+    },
+    "proof.blocked_by.son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Blocked by a son"
+    },
+    "proof.blocked_by.son_of_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Blocked by a son of a full brother"
+    },
+    "proof.blocked_by.son_of_paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Blocked by a son of a paternal brother"
+    },
+    "proof.blocked_by.son_of_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Blocked by a son of a full uncle"
+    },
+    "proof.blocked_by.uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Blocked by a full uncle"
+    },
+    "proof.blocked_by.son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Blocked by a son of a son"
+    },
+    "proof.blocked_by.heirs": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Blocked by an ordinary heir"
+    },
+    "proof.blocked_by.nearer_distant_kin": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Blocked by a nearer distant relative of the same class"
+    },
+    "proof.blocked_by.not_an_heir": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Not an heir under this law: distant relatives do not inherit"
+    },
+    "proof.condition.descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] There is a descendant"
+    },
+    "proof.condition.estate_exhausted": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] The fixed shares use up the whole estate"
+    },
+    "proof.condition.excluded_by_full_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] The full siblings take all that is left"
+    },
+    "proof.condition.female_descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] There is a female descendant and no male descendant"
+    },
+    "proof.condition.male_descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] There is a male descendant"
+    },
+    "proof.condition.no_descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] There is no descendant"
+    },
+    "proof.condition.no_descendant_or_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] There is no descendant and fewer than two siblings"
+    },
+    "proof.condition.no_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] There is no mother"
+    },
+    "proof.condition.several": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Several of this kind of heir share one fixed share"
+    },
+    "proof.condition.siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] There are two or more siblings"
+    },
+    "proof.condition.single": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Only one of this kind of heir"
+    },
+    "proof.condition.spouse_and_father": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] A spouse and the father are present, so she takes a third of the remainder"
+    },
+    "proof.condition.with_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Together with a full brother"
+    },
+    "proof.condition.with_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Together with one daughter"
+    },
+    "proof.condition.with_grandfather": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Together with the grandfather"
+    },
+    "proof.condition.with_maternal_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Maternal brothers and sisters share one third"
+    },
+    "proof.condition.with_paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Together with a paternal brother"
+    },
+    "proof.condition.with_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Together with full or paternal siblings"
+    },
+    "proof.condition.with_sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Together with one full sister"
+    },
+    "proof.condition.with_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Together with a son"
+    },
+    "proof.condition.with_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Together with a son of a son"
+    },
+    "proof.condition.with_daughter_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Together with one son's daughter"
+    },
+    "proof.condition.with_son_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Together with a son's son's son"
+    },
+    "proof.condition.in_place_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] In the place of the daughter they descend from"
+    },
+    "proof.condition.in_place_of_father": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] In the place of the father"
+    },
+    "proof.condition.in_place_of_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] In the place of the mother"
+    },
+    "proof.condition.distant_class_1": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] First class: the children of a daughter"
+    },
+    "proof.condition.distant_class_2": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Second class: the maternal grandfather"
+    },
+    "proof.condition.distant_class_4": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Fourth class: the paternal aunts and the maternal uncles and aunts. The father's side takes two thirds and the mother's side one third (a lone side takes all), and males take double within a side"
+    },
+    "proof.group.shared": {
+      "placeholders": {
+        "count": "int",
+        "fraction": "fraction",
+        "share": "fraction"
+      },
+      "review": "pending",
+      "text": "[qaa] {count} heirs share the prescribed {fraction} together: {share} each before any adjustment"
+    },
+    "proof.option.muqasama": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Sharing the estate with the siblings as one more brother"
+    },
+    "proof.option.sixth_of_estate": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] A sixth of the whole estate"
+    },
+    "proof.option.third_of_remainder": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] A third of what is left after the fixed shares"
+    },
+    "proof.option.residue_after_shares": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] What is left after the fixed shares, the sisters’ shares included"
+    },
+    "proof.rule.akdariyya": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] The grandfather and the sister pool their shares and split them two to one"
+    },
+    "proof.rule.blocked": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Blocked from inheriting"
+    },
+    "proof.rule.fixed": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Fixed share"
+    },
+    "proof.rule.fixed_and_residuary": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Fixed share plus the remainder"
+    },
+    "proof.rule.grandfather_best_option": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] The grandfather takes the best of his options with the siblings"
+    },
+    "proof.rule.mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Shares the maternal siblings' third equally"
+    },
+    "proof.rule.residuary": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Residuary heir, who takes what is left"
+    },
+    "proof.rule.distant_kin": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Distant relative, who takes the place of the heir through whom they are related"
+    },
+    "proof.rule.obligatory_bequest": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Obligatory bequest for the descendants of a child who died before the deceased"
+    },
+    "proof.rule.grandfather_by_siblings_present": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] The grandfather shares with the residuary siblings as one more brother, or takes what is left after the sisters' fixed shares. If that gives him nothing or less than a sixth, he takes a sixth as a fixed share, reduced with the others when the shares exceed the estate"
+    },
+    "proof.rule.grandfather_malikiyya": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] The husband and the mother or grandmother take their shares and the grandfather takes the residue. He blocks every brother and sister"
+    },
+    "proof.rule.distant_kin_ranked": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Distant relative of the nearest class present, who inherits only when no ordinary heir does"
+    },
+    "proof.school_rule.father_blocks_his_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Hanafi, Maliki and Shafi'i schools: the father blocks his own mother, the paternal grandmother"
+    },
+    "proof.school_rule.grandfather_blocks_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Hanafi school: the grandfather blocks the full and paternal siblings"
+    },
+    "proof.school_rule.grandfather_shares_with_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Hanbali, Maliki and Shafi'i schools: the grandfather shares the estate with the full and paternal siblings"
+    },
+    "proof.school_rule.grandmother_inherits_with_her_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Hanbali school: the paternal grandmother inherits although her son, the father, is alive"
+    },
+    "proof.school_rule.mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Maliki and Shafi'i schools: the full siblings join the maternal siblings in their third"
+    },
+    "proof.school_rule.no_mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Hanafi and Hanbali schools: the full siblings stay residuary heirs and do not join the maternal siblings' third"
+    },
+    "proof.school_rule.radd": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] The remainder is returned to the heirs in proportion to their shares"
+    },
+    "proof.school_rule.radd_later_scholars": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Later Maliki and Shafi'i scholars: the remainder is returned to the heirs other than a spouse, in proportion to their shares"
+    },
+    "proof.step.awl": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Awl: the base is raised because the fixed shares exceed the estate"
+    },
+    "proof.step.base": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] The common base of the fixed shares"
+    },
+    "proof.step.correction": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Correction: the base is multiplied so that every heir gets whole parts"
+    },
+    "proof.step.radd": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Radd: the shares are recalculated so that the remainder returns to the heirs"
+    },
+    "proof.step.unallocated": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] The part of the estate that no heir takes"
+    },
+    "proof.step.obligatory_bequest": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] The obligatory bequest is set aside before the rest of the estate is divided"
+    },
+    "proof.verse.quran_4_11": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Quran 4:11 (An-Nisa)"
+    },
+    "proof.verse.quran_4_12": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Quran 4:12 (An-Nisa)"
+    },
+    "proof.verse.quran_4_176": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Quran 4:176 (An-Nisa)"
+    },
+    "refusal.invalid_family": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] These relatives cannot all be present together (for example two fathers, or a husband for a male deceased), so no shares are shown. Changing or removing the relative that does not fit will show the shares."
+    },
+    "refusal.malikiyya_disputed": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] For this exact family (a husband, a mother or grandmother, a grandfather, two or more maternal siblings and a paternal brother), Maliki scholars give different answers, so Mawareeth does not choose between them and shows no shares."
+    },
+    "refusal.manasikhat_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] A preview for successive deaths is not supported for this case. Check the details and seek a qualified inheritance review."
+    },
+    "refusal.school_not_supported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] The Jafari school is not supported yet, so no shares are shown."
+    },
+    "refusal.distant_kin_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] This family includes distant relatives (dhawu al-arham) who would inherit, and this basis has no rule for them, so no shares are shown. Check the details and seek a qualified inheritance review."
+    },
+    "refusal.facts_required": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] This country's law needs a few answers about this family before shares can be shown."
+    },
+    "refusal.sect_shia_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Ja'fari courts apply rules Mawareeth does not support yet, so no shares are shown."
+    },
+    "refusal.sect_other_religion": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Inheritance for a person of another religion falls under the 1959 law for non-Muslims, which Mawareeth does not cover, so no shares are shown."
+    },
+    "refusal.sect_unknown": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Without knowing whether the deceased was Sunni, Mawareeth cannot tell which rules apply, so no shares are shown."
+    },
+    "refusal.pregnancy_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] A pregnancy changes how the estate is divided, and Mawareeth does not support that yet, so no shares are shown."
+    },
+    "refusal.killing_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] A killing by an heir can change who inherits, and Mawareeth does not support that yet, so no shares are shown."
+    },
+    "refusal.mixed_religion_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Heirs of different religions can change who inherits, and Mawareeth does not support that yet, so no shares are shown."
+    },
+    "refusal.unknown_death_order_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] When it is not known who died first, Mawareeth cannot say who inherits, so no shares are shown."
+    },
+    "refusal.no_heirs_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Part of the estate would have no heir under this law, and Mawareeth does not support that outcome yet, so no shares are shown."
+    },
+    "relationship.brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Full brother"
+    },
+    "relationship.daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Daughter"
+    },
+    "relationship.daughter_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Son's daughter"
+    },
+    "relationship.father": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Father"
+    },
+    "relationship.grandfather": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Grandfather"
+    },
+    "relationship.husband": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Husband"
+    },
+    "relationship.maternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Half-brother (same mother)"
+    },
+    "relationship.maternal_grandmother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Maternal grandmother"
+    },
+    "relationship.maternal_sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Half-sister (same mother)"
+    },
+    "relationship.mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Mother"
+    },
+    "relationship.paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Half-brother (same father)"
+    },
+    "relationship.paternal_grandmother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Paternal grandmother"
+    },
+    "relationship.paternal_sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Half-sister (same father)"
+    },
+    "relationship.paternal_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Paternal uncle (father's half-brother)"
+    },
+    "relationship.sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Full sister"
+    },
+    "relationship.son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Son"
+    },
+    "relationship.son_of_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Full brother's son"
+    },
+    "relationship.son_of_paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Half-brother's son (same father)"
+    },
+    "relationship.son_of_paternal_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Son of father's half-brother"
+    },
+    "relationship.son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Son's son"
+    },
+    "relationship.son_of_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Son of father's full brother"
+    },
+    "relationship.uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Paternal uncle (father's full brother)"
+    },
+    "relationship.wife": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Wife"
+    },
+    "relationship.maternal_grandfather": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Maternal grandfather (mother's father)"
+    },
+    "relationship.son_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Daughter's son"
+    },
+    "relationship.daughter_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Daughter's daughter"
+    },
+    "relationship.son_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Son's son's son"
+    },
+    "relationship.daughter_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Son's son's daughter"
+    },
+    "relationship.paternal_aunt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Paternal aunt (father's full sister)"
+    },
+    "relationship.maternal_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Maternal uncle (mother's full brother)"
+    },
+    "relationship.maternal_aunt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Maternal aunt (mother's full sister)"
+    },
+    "school.hanafi": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Hanafi"
+    },
+    "school.hanafi.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Sunni school named after Imam Abu Hanifa"
+    },
+    "school.hanbali": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Hanbali"
+    },
+    "school.hanbali.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Sunni school named after Imam Ahmad ibn Hanbal"
+    },
+    "school.jafari": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Jafari"
+    },
+    "school.jafari.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Shia school named after Imam Jafar al-Sadiq"
+    },
+    "school.maliki": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Maliki"
+    },
+    "school.maliki.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Sunni school named after Imam Malik ibn Anas"
+    },
+    "school.shafii": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Shafi'i"
+    },
+    "school.shafii.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Sunni school named after Imam al-Shafi'i"
+    },
+    "notice.disclaimer": {
+      "text": "[qaa] Mawareeth is a calculation aid, not a fatwa or legal advice.",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "notice.country_beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Beta: this country preset has not yet been reviewed by a qualified scholar."
+    },
+    "notice.civil_law": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Local civil law may decide what forms the estate and who may claim from it. Ask a local lawyer to confirm before anything is divided."
+    },
+    "notice.locale_beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] This translation has not yet been reviewed by a native speaker"
+    },
+    "notice.obligatory_bequest_prompt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Some countries' laws give these grandchildren an Obligatory bequest: an extra share set aside for grandchildren whose parent died before or with the deceased. See the result under a country's law?"
+    },
+    "notice.supplied_facts": {
+      "text": "[qaa] The family and the estate amount were entered by the user and have not been verified by Mawareeth.",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "notice.supplied_facts_no_amount": {
+      "text": "[qaa] The family was entered by the user and has not been verified by Mawareeth. No estate amount was entered, so shares are shown without money amounts.",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "comparison.same_in_all_schools": {
+      "text": "[qaa] Same result in all four Sunni schools",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "table.column.base": {
+      "text": "[qaa] Shares",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "table.column.awl": {
+      "text": "[qaa] Excess",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "table.column.radd": {
+      "text": "[qaa] Shortage",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "table.column.remainder": {
+      "text": "[qaa] Remainder",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "table.column.radd_calc": {
+      "text": "[qaa] Shortage calc",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "table.column.radd_union": {
+      "text": "[qaa] Calc Union",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "table.column.correction": {
+      "text": "[qaa] Correction",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "bequest.label": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Obligatory bequest"
+    },
+    "bequest.method.two_pass": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Two-pass method: the bequest is set aside first, then the rest of the estate is divided"
+    },
+    "bequest.method.two_phase": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Two-phase method: the succession of the parent who died first is worked out to size the bequest"
+    },
+    "bequest.step.eligibility": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] These descendants of a child who died before or at the same time as the deceased qualify for the obligatory bequest."
+    },
+    "bequest.step.excluded_heirs": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] These descendants already inherit, so they receive no bequest."
+    },
+    "bequest.step.hypothetical_share": {
+      "placeholders": {
+        "fraction": "code"
+      },
+      "review": "pending",
+      "text": "[qaa] Had the parent been alive, they would have inherited {fraction} of the estate."
+    },
+    "bequest.step.hypothetical_share_factor": {
+      "placeholders": {
+        "fraction": "code",
+        "factor": "code"
+      },
+      "review": "pending",
+      "text": "[qaa] Had the parent been alive, they would have inherited {fraction} of the estate. The two-phase method multiplies this by {factor}."
+    },
+    "bequest.step.cap_within": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code",
+        "after": "code"
+      },
+      "review": "pending",
+      "text": "[qaa] The bequests total {before} of the estate, within the cap of {cap}. After the cap they total {after}."
+    },
+    "bequest.step.cap_reduced": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code",
+        "after": "code"
+      },
+      "review": "pending",
+      "text": "[qaa] The bequests would total {before} of the estate, above the cap of {cap}. They are reduced to {after}."
+    },
+    "bequest.step.offset_root": {
+      "placeholders": {
+        "offset": "code"
+      },
+      "review": "pending",
+      "text": "[qaa] A lifetime gift to the parent reduces this branch's bequest by {offset} of the estate."
+    },
+    "bequest.step.offset_person": {
+      "placeholders": {
+        "credit": "code",
+        "top_up": "code"
+      },
+      "review": "pending",
+      "text": "[qaa] A gift or voluntary bequest already received is credited: {credit} of the estate. The bequest is topped up by {top_up} of the estate."
+    },
+    "bequest.step.offset_none": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] No gifts or voluntary bequests are recorded, so nothing is credited."
+    },
+    "bequest.step.offsets_rounded": {
+      "placeholders": {
+        "unit": "code"
+      },
+      "review": "pending",
+      "text": "[qaa] The exact gifts and bequests gave numbers too large to calculate, so each person's gifts and each person's voluntary bequests were rounded to the nearest {unit} of the estate."
+    },
+    "bequest.step.split_male_double": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "[qaa] The branch's amount of {amount} of the estate, after the cap and any gift to the parent, is divided so that each male receives twice a female's share."
+    },
+    "bequest.step.split_equal": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "[qaa] The branch's amount of {amount} of the estate, after the cap and any gift to the parent, is divided equally."
+    },
+    "bequest.remainder": {
+      "placeholders": {
+        "fraction": "code"
+      },
+      "review": "pending",
+      "text": "[qaa] The heirs share the remaining {fraction} of the estate. Each person's fraction shown is of the whole estate."
+    },
+    "bequest.beneficiary_note": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Receives a bequest, not an inheritance"
+    },
+    "bequest.beneficiaries": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Beneficiaries"
+    },
+    "bequest.steps_heading": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] How the obligatory bequest is calculated"
+    },
+    "bequest.steps_toggle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Steps of the obligatory bequest"
+    },
+    "bequest.source": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Source"
+    },
+    "bequest.step.eligibility_none": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] No descendant qualifies for an obligatory bequest."
+    },
+    "preset.sa.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Personal Status Law of 2022 (Royal Decree M/73); where it is silent, the court applies Islamic law."
+    },
+    "preset.eg.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] A constitutional challenge to the bequest article has been reported."
+    },
+    "preset.jo.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Personal Status Law 15 of 2019; where it is silent, the court applies the preferred Hanafi opinion."
+    },
+    "preset.ma.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Family Code of 2004; a reform is pending."
+    },
+    "preset.lb.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Lebanese Sunni courts apply Hanafi rules; Shia families follow Ja'fari courts; changing sect changes the applicable law."
+    },
+    "preset.ae.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Non-Muslims may follow a separate civil law."
+    },
+    "preset.dz.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Family Code of 1984 as amended in 2005; where it is silent, Islamic Sharia applies. Whether a daughter's children inherit by substitution (tanzil) is not settled."
+    }
+  }
+}

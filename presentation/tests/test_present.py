@@ -3,6 +3,7 @@ import ast
 import json
 import math
 import unittest
+from unittest import mock
 from datetime import datetime, timezone
 from decimal import Decimal
 from fractions import Fraction as F
@@ -212,6 +213,22 @@ class MatrixTests(unittest.TestCase):
         r = run(family(['son'], 100), locale='de')
         self.assertEqual(r.locale, 'en')
         self.assertEqual(r.rows[0]['relationship']['translated']['text'], i18n.term('relationship.son', 'en'))
+
+    def test_a_relationship_term_missing_in_the_locale_reads_in_english_marked_en(self):
+        self.assertEqual(i18n.term_with_locale('relationship.son', 'ur'), (i18n.term('relationship.son', 'ur'), 'ur'))
+        real = {code: i18n.catalog(code) for code in i18n.published_codes()}
+        gap = type('Gap', (), {'terms': {key: entry for key, entry in real['ur'].terms.items() if key != 'relationship.son'}})()
+        i18n.term.cache_clear()
+        try:
+            with mock.patch.object(i18n, 'catalog', side_effect=lambda code: gap if code == 'ur' else real[code]):
+                self.assertEqual(i18n.term_with_locale('relationship.son', 'ur'), (i18n.term('relationship.son', 'en'), 'en'))
+                translated = run(family(['son'], 100), locale='ur').rows[0]['relationship']['translated']
+        finally:
+                i18n.term.cache_clear()
+        self.assertEqual(translated, {'text': i18n.term('relationship.son', 'en'), 'lang': 'en', 'dir': 'ltr'})
+        present_ur = run(family(['son'], 100), locale='ur').rows[0]['relationship']['translated']
+        self.assertEqual(present_ur['lang'], 'ur')
+        self.assertEqual(present_ur['dir'], 'rtl')
 
     def test_a_person_in_two_estates_keeps_the_first_estate_relationship(self):
         fam = c.parse_family(later_deaths_document(second_heirs=(('h1', 'mother'),)))
@@ -451,7 +468,8 @@ class NoticeTests(unittest.TestCase):
         return p.select_notices(resolved, locale, out, enabled, bequest_prompt=prompt)
 
     def test_only_the_disclaimer_is_enabled_unless_the_caller_offers_the_prompt(self):
-        self.assertEqual(p.ENABLED_NOTICES, frozenset({'disclaimer', 'country_notice', 'country_beta', 'obligatory_bequest_prompt', 'civil_law'}))
+        self.assertEqual(p.ENABLED_NOTICES, frozenset({'disclaimer', 'country_notice', 'country_beta', 'obligatory_bequest_prompt', 'civil_law',
+                                                           'locale_beta'}))
         for basis in (COMPARE, {'kind': 'school', 'school': 'hanafi'}):
             self.assertEqual(self.notices(family(['son']), basis), ('disclaimer', 'civil_law'))
         self.assertEqual(self.notices(family(['son']), {'kind': 'country', 'preset_id': 'sa', 'preset_version': '2026-01-01'}),
@@ -464,7 +482,7 @@ class NoticeTests(unittest.TestCase):
         self.assertEqual([n['code'] for n in refused.notices], ['disclaimer', 'civil_law'])
 
     def test_enabled_notices_follow_their_predicates(self):
-        from presentation.notices import notice_text
+        from presentation.notices import notice_text, select_notices
         everything = frozenset(('disclaimer', 'country_notice', 'citation', 'civil_law', 'obligatory_bequest_prompt', 'locale_beta'))
         edges = [{'kind': 'parent_of', 'from': 'd1', 'to': 'k1'}]
         fam = c.parse_family({**family_document(['son']), 'persons': [person('h0', 'son'), person('d1', 'son', 'died_before_or_with'), person('k1', 'son')],
@@ -472,6 +490,12 @@ class NoticeTests(unittest.TestCase):
         plain = family(['son'])
         country = {'kind': 'country', 'preset_id': 'sa', 'preset_version': '2026-01-01'}
         school = {'kind': 'school', 'school': 'hanafi'}
+        # ar, en and fr are reviewed Locales: no Locale Beta notice even when it is enabled
+        self.assertEqual(self.notices(plain, COMPARE, enabled=everything), ('disclaimer', 'civil_law'))
+        unreviewed = {**i18n.locale_config('en'), 'review': 'pending'}
+        patcher = mock.patch('presentation.notices.i18n.locale_config', return_value=unreviewed)
+        patcher.start()
+        self.addCleanup(patcher.stop)
         self.assertEqual(self.notices(plain, COMPARE, enabled=everything), ('disclaimer', 'civil_law', 'locale_beta'))
         self.assertEqual(self.notices(plain, school, enabled=everything), ('disclaimer', 'civil_law', 'locale_beta'))
         self.assertEqual(self.notices(plain, country, enabled=everything),
@@ -485,11 +509,21 @@ class NoticeTests(unittest.TestCase):
                          ('disclaimer', 'country_notice', 'citation', 'locale_beta'))
         self.assertEqual(self.notices(plain, COMPARE, enabled=frozenset({'obligatory_bequest_prompt'}), prompt=True),
                          ('obligatory_bequest_prompt',))
-        self.assertEqual(self.notices(fam, COMPARE, prompt=True), ('disclaimer', 'civil_law', 'obligatory_bequest_prompt'))
-        self.assertEqual(self.notices(fam, COMPARE), ('disclaimer', 'civil_law'))
+        self.assertEqual(self.notices(fam, COMPARE, prompt=True), ('disclaimer', 'civil_law', 'obligatory_bequest_prompt', 'locale_beta'))
+        self.assertEqual(self.notices(fam, COMPARE), ('disclaimer', 'civil_law', 'locale_beta'))
         self.assertEqual(self.notices(fam, school, enabled=frozenset(), prompt=True), ())
+        # Country Beta and Locale Beta are independent notices and show together, each with its own text.
+        resolved = c.resolve_basis(country, {('sa', '2026-01-01'): 'hanbali'})
+        both = select_notices(resolved, 'en', None, country={'beta': True})
+        self.assertIn('country_beta', both)
+        self.assertIn('locale_beta', both)
+        self.assertNotEqual(notice_text('country_beta', 'en'), notice_text('locale_beta', 'en'))
         for locale in LOCALES:
             self.assertEqual(notice_text('obligatory_bequest_prompt', locale), i18n.term('notice.obligatory_bequest_prompt', locale))
+            self.assertEqual(notice_text('locale_beta', locale), i18n.term('notice.locale_beta', locale))
+        self.assertEqual(notice_text('locale_beta', 'en'), 'This translation has not yet been reviewed by a native speaker')
+        shown = run(plain, locale='en')
+        self.assertIn({'code': 'locale_beta', 'text': i18n.term('notice.locale_beta', 'en')}, shown.notices)
 
 
 class CountryAnswerTests(unittest.TestCase):

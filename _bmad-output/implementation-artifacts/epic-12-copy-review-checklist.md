@@ -8,7 +8,7 @@ To review and edit the text, run `npm run i18n:review-ui` in `web/`. It opens a 
 
 ## Summary
 
-- Active entries: 171. Obsolete: 6. Not built yet: 3. Owner questions: 1.
+- Active entries: 172. Obsolete: 6. Not built yet: 2. Owner questions: 1.
 - Arabic: owner-reviewed 0, native-reviewed 0, awaiting scholar 45.
 - French: owner-reviewed 0, native-reviewed 0, awaiting scholar 45.
 - The legal pages (`public:terms`, `public:privacy`) are reviewed section by section in `epic-12-legal-review-checklist.md`. The rows here record the page-level state.
@@ -25,6 +25,12 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 | `messages:interview.fieldErrors.anchor` | Errors when a relative can no longer be added at a person | 2 strings; first: That relative can no longer be added there. | 2 strings; first: لم يعد من الممكن إضافة هذا القريب هناك. | 2 strings; first: Ce proche ne peut plus être ajouté à cet endroit. | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
 | `messages:interview.positionNotAllowed` | Message when a relative cannot be added at this person | {relationship} cannot be added at this person. | لا يمكن إضافة {relationship} عند هذا الشخص. | Impossible d’ajouter {relationship} à cette personne. | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
 | `messages:interview.notAllowedHere` | Message when a relative cannot be added at this person | Not allowed here: {reason} | غير مسموح هنا: {reason} | Non autorisé ici : {reason} | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
+
+### EXPERIENCE.md Voice and Tone: Beta (language)
+
+| Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `catalog:notice.locale_beta` | Locale Beta note beside the Beta pill in the footer, Full results, the Share preview, the summary sheet and the start of the draft PDF, while a Locale is unreviewed | This translation has not yet been reviewed by a native speaker | لم يراجع متحدث أصلي هذه الترجمة بعد | Cette traduction n'a pas encore été relue par un locuteur natif | owner: pending<br>native: pending | owner: pending<br>native: pending | follow-up: story-12.3 |
 
 ### EXPERIENCE.md Voice and Tone: Beta (law)
 
@@ -407,6 +413,12 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `catalog:notice.civil_law` | Civil-law notice under a School or compare Basis on the Share preview, the summary sheet, Full results, shared and received pages and the draft PDF | Local civil law may decide what forms the estate and who may claim from it. Ask a local lawyer to confirm before anything is divided. | قد يحدد القانون المدني المحلي ما تتكون منه التركة ومن يحق له المطالبة بها. اطلب من محامٍ محلي التأكيد قبل أي قسمة. | Le droit civil local peut déterminer ce qui compose la succession et qui peut y prétendre. Faites confirmer par un avocat local avant tout partage. | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
+### deferred-work.md: Story 18.1 — Native review of the notice.locale_beta ar and fr drafts
+
+| Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `catalog:notice.locale_beta` | Locale Beta note beside the Beta pill in the footer, Full results, the Share preview, the summary sheet and the start of the draft PDF, while a Locale is unreviewed | This translation has not yet been reviewed by a native speaker | لم يراجع متحدث أصلي هذه الترجمة بعد | Cette traduction n'a pas encore été relue par un locuteur natif | owner: pending<br>native: pending | owner: pending<br>native: pending | follow-up: story-12.3 |
+
 ### deferred-work.md: Story 8.10 — The new name msgids need native review
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
@@ -578,7 +590,6 @@ Copy with no key yet. These rows are never checked against the sources.
 
 | Key | Topics | Evidence | Backlog |
 | --- | --- | --- | --- |
-| `catalog:notice.locale_beta` | beta-translation | The notice slot `locale_beta` is selected by presentation.select_notices but disabled in ENABLED_NOTICES, and no catalog key or string exists yet. | EXPERIENCE.md Voice and Tone: Beta (language); deferred-work.md: One presented answer (Story 8.6) — Notice slots with no copy yet |
 | `catalog:notice.citation` | proof | The notice slot `citation` is selected by presentation.select_notices but disabled in ENABLED_NOTICES, and no catalog key or string exists yet. | deferred-work.md: One presented answer (Story 8.6) — Notice slots with no copy yet |
 | `po:The case is busy. Try again.` | busy | Still used: calc/views.py:37 and mawareeth/middleware.py:141 (the 503 busy body), but `git grep -n "case is busy" -- locale` finds no msgid in any .po, so ar and fr show English. Needs a translation before it can be reviewed. | deferred-work.md: Existing consumers switched after full parity (Story 8.7) — Two new gettext msgids have no ar or fr translation yet |
 

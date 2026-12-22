@@ -68,7 +68,7 @@ export function placeholdersOf(text: string): Set<string> {
 
 /** The term keys every catalog must have, derived from the shared code vocabularies. */
 export function requiredKeys(codes: Codes): string[] {
-  const keys: string[] = ["notice.disclaimer", "notice.country_beta", "notice.civil_law", "basis.country_line", "notice.supplied_facts", "notice.supplied_facts_no_amount", "notice.obligatory_bequest_prompt", "comparison.same_in_all_schools", "proof.group.shared", "basis.beta", "basis.country_stamp", "basis.country_newer", "citation.statute", "citation.gap_school", "citation.gap_provision", "statute.sa_psl_m73", "statute.lb_sharia_courts_1962", "statute.eg_inheritance_77_1943", "statute.eg_wills_71_1946", "statute.eg_law_1_2000", "statute.jo_personal_status_15_2019", "statute.ae_personal_status_41_2024", "statute.dz_family_code_84_11", "statute.ma_family_code_70_03",
+  const keys: string[] = ["notice.disclaimer", "notice.country_beta", "notice.civil_law", "notice.locale_beta", "basis.country_line", "notice.supplied_facts", "notice.supplied_facts_no_amount", "notice.obligatory_bequest_prompt", "comparison.same_in_all_schools", "proof.group.shared", "basis.beta", "basis.country_stamp", "basis.country_newer", "citation.statute", "citation.gap_school", "citation.gap_provision", "statute.sa_psl_m73", "statute.lb_sharia_courts_1962", "statute.eg_inheritance_77_1943", "statute.eg_wills_71_1946", "statute.eg_law_1_2000", "statute.jo_personal_status_15_2019", "statute.ae_personal_status_41_2024", "statute.dz_family_code_84_11", "statute.ma_family_code_70_03",
     "bequest.label", "bequest.method.two_pass", "bequest.method.two_phase", "bequest.step.eligibility", "bequest.step.excluded_heirs", "bequest.step.hypothetical_share", "bequest.step.hypothetical_share_factor", "bequest.step.cap_within", "bequest.step.cap_reduced", "bequest.step.offset_root", "bequest.step.offset_person", "bequest.step.offset_none", "bequest.step.offsets_rounded", "bequest.step.split_male_double", "bequest.step.split_equal", "bequest.remainder", "bequest.step.eligibility_none",
     "bequest.beneficiary_note", "bequest.beneficiaries", "bequest.steps_heading", "bequest.steps_toggle", "bequest.source",
     ...["sa", "eg", "jo", "ma", "lb", "ae", "dz"].map((id) => `preset.${id}.notice`)];
@@ -93,6 +93,15 @@ export function requiredKeys(codes: Codes): string[] {
 // ---------------------------------------------------------------------------------------------
 // Registry
 
+function isLocaleId(value: string): boolean {
+  try {
+    new Intl.Locale(value.replace(/_/g, "-"));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function validateRegistry(registry: unknown, catalogCodes: string[]): string[] {
   const errors: string[] = [];
   const add = (locale: string, message: string) => errors.push(`${REGISTRY_FILE}: ${locale}: ${message}`);
@@ -114,6 +123,7 @@ export function validateRegistry(registry: unknown, catalogCodes: string[]): str
     for (const field of ["babel_locale", "numbering_system", "own_name"]) {
       const value = entry[field];
       if (typeof value !== "string" || value.trim() === "") add(code, `field ${field} must be a non-empty string`);
+      else if (field === "babel_locale" && !isLocaleId(value)) add(code, "field babel_locale must be a locale identifier");
     }
     if (typeof entry.default_currency !== "string" || !/^[A-Z]{3}$/.test(entry.default_currency)) {
       add(code, "field default_currency must be a currency code");
@@ -143,7 +153,7 @@ export function validateCatalogs(catalogs: Record<string, unknown>, registry: Re
   const required = requiredKeys(codes);
   const requiredSet = new Set(required);
   const parsed: Record<string, Record<string, Term>> = {};
-  for (const { code, published } of registry.locales) {
+  for (const { code, published, direction } of registry.locales) {
     if (!published) continue;
     const file = catalogFile(code);
     const add = (message: string) => errors.push(`${file}: ${code}: ${message}`);
@@ -182,7 +192,7 @@ export function validateCatalogs(catalogs: Record<string, unknown>, registry: Re
       if (!sameSet(placeholdersOf(text), new Set(Object.keys(placeholders)))) {
         add(`key ${key}: the {placeholders} in the text ${fmt(placeholdersOf(text))} must equal the declared ${fmt(Object.keys(placeholders))}`);
       }
-      if (code !== "ar" && ARABIC_SCRIPT.test(text)) add(`key ${key}: Arabic script in a non-Arabic catalog`);
+      if (direction !== "rtl" && ARABIC_SCRIPT.test(text)) add(`key ${key}: Arabic script in a non-Arabic catalog`);
       terms[key] = { text, review: review as string, placeholders: placeholders as Record<string, string> };
     }
     for (const key of required) if (!(key in terms) && !(key in catalog.terms)) add(`missing key ${key}`);
@@ -330,9 +340,26 @@ export function parsePo(text: string): PoFile {
   return { header, entries };
 }
 
+const PO_CONVERSION = String.raw`%%|%\(([A-Za-z_][A-Za-z0-9_]*)\)[#0 +\-]*\d*(?:\.\d+)?[hlL]?([diouxXeEfFgGcrsa])`;
+
 export function poPlaceholders(text: string): Set<string> {
   const found = new Set<string>();
-  for (const match of text.matchAll(/%\(([A-Za-z_][A-Za-z0-9_]*)\)[sdifr]|\{([A-Za-z_][A-Za-z0-9_]*)\}/g)) found.add(match[1] ?? match[2]);
+  for (const match of text.matchAll(new RegExp(String.raw`${PO_CONVERSION}|\{([A-Za-z_][A-Za-z0-9_]*)\}`, "g"))) {
+    if (match[0] === "%%") continue;
+    found.add(match[1] ?? match[3]);
+  }
+  return found;
+}
+
+/** Name -> conversion characters used for each named python-format placeholder (i and u count as d; %% is literal). */
+export function poConversions(text: string): Map<string, Set<string>> {
+  const found = new Map<string, Set<string>>();
+  for (const match of text.matchAll(new RegExp(PO_CONVERSION, "g"))) {
+    if (match[0] === "%%") continue;
+    const set = found.get(match[1]) ?? new Set<string>();
+    set.add(match[2] === "i" || match[2] === "u" ? "d" : match[2]);
+    found.set(match[1], set);
+  }
   return found;
 }
 
@@ -368,6 +395,14 @@ export function validatePo(files: Record<string, string>, registry: Registry): s
         const missing = [...poPlaceholders(source)].filter((name) => !mine.has(name));
         if (missing.length > 0) {
           errors.push(`${file}: ${code}: msgid ${where}: msgstr lacks placeholders ${fmt(missing)} of the msgid`);
+        }
+        const theirs = poConversions(msgstr);
+        const wanted = poConversions(source);
+        for (const [name, used] of theirs) {
+          const types = wanted.get(name);
+          if (types === undefined || (used.size === types.size && [...used].every((t) => types.has(t)))) continue;
+          const forms = (set: Set<string>) => [...set].map((t) => `%(${name})${t}`).sort().join(", ");
+          errors.push(`${file}: ${code}: msgid ${where}: placeholder %(${name}) uses ${forms(used)} instead of ${forms(types)} of the msgid`);
         }
       }
     }

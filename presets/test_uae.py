@@ -761,8 +761,11 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
             self.assertIn(escape(text), html)
         rows = RenderedReport(html).tables[0][1:]
         for cells, row in zip(rows, body['presented']['rows'], strict=True):
+            # Since Story 18.2 the relationship cell is "{term} ({Arabic})" unless the two are the same (ar).
+            translated, original = (row['relationship'][k]['text'] for k in ('translated', 'original'))
+            relationship = translated if original == translated else f'{translated} ({original})'
             self.assertEqual((cells[1][1], cells[2][1], cells[5][1]),
-                             (row['relationship']['translated']['text'], row['share']['text'], row['amount']['text']))
+                             (relationship, row['share']['text'], row['amount']['text']))
         for step in block['steps']:
             self.assertIn(escape(step['text']), html)
         served = next(n['text'] for n in body['presented']['notices'] if n['code'] == 'country_notice')

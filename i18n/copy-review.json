@@ -3428,15 +3428,25 @@
     },
     {
       "key": "catalog:notice.locale_beta",
-      "status": "not-built",
+      "consumer": "Locale Beta note beside the Beta pill in the footer, Full results, the Share preview, the summary sheet and the start of the draft PDF, while a Locale is unreviewed",
+      "backlog": [
+        "EXPERIENCE.md Voice and Tone: Beta (language)",
+        "deferred-work.md: Story 18.1 — Native review of the notice.locale_beta ar and fr drafts"
+      ],
       "topics": [
         "beta-translation"
       ],
-      "backlog": [
-        "EXPERIENCE.md Voice and Tone: Beta (language)",
-        "deferred-work.md: One presented answer (Story 8.6) — Notice slots with no copy yet"
-      ],
-      "evidence": "The notice slot `locale_beta` is selected by presentation.select_notices but disabled in ENABLED_NOTICES, and no catalog key or string exists yet."
+      "follow_up": "story-12.3",
+      "review": {
+        "ar": {
+          "owner": "pending",
+          "native": "pending"
+        },
+        "fr": {
+          "owner": "pending",
+          "native": "pending"
+        }
+      }
     },
     {
       "key": "catalog:notice.obligatory_bequest_prompt",

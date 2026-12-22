@@ -822,6 +822,11 @@
       "review": "pending",
       "text": "Local civil law may decide what forms the estate and who may claim from it. Ask a local lawyer to confirm before anything is divided."
     },
+    "notice.locale_beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "This translation has not yet been reviewed by a native speaker"
+    },
     "notice.obligatory_bequest_prompt": {
       "placeholders": {},
       "review": "pending",

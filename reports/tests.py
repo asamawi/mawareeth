@@ -22,6 +22,11 @@ from reports import report
 from reports.report import build_context, render_html, render_pdf
 from reports.status import report_status
 
+
+def pdf_text(path):
+    """pdftotext output as UTF-8 on every platform (Windows otherwise writes the console code page)."""
+    return subprocess.run(['pdftotext', '-enc', 'UTF-8', str(path), '-'], capture_output=True, check=True).stdout.decode('utf-8')
+
 FIXTURES = json.loads((Path(settings.BASE_DIR) / 'api/contracts/preview-fixtures.json').read_text())['fixtures']
 AVAILABLE = [f for f in FIXTURES if f['response']['status'] == 'available']
 
@@ -255,8 +260,8 @@ class ReportContentTests(SimpleTestCase):
                         if row['group_span']:
                             value = ('Blocked' if row['blocked'] else
                                      f"{row['prescribed']['numerator']}/{row['prescribed']['denominator']}" if row['prescribed'] else '\u2014')
-                            expected.append([{'rowspan': str(row['group_span'])}, value])
-                        expected.extend([{'rowspan': str(c['span'])}, '' if c['value'] is None else str(c['value'])] for c in row['cells'] if c['span'])
+                            expected.append([{**({} if row['blocked'] else {'class': 'num'}), 'rowspan': str(row['group_span'])}, value])
+                        expected.extend([{'class': 'num', 'rowspan': str(c['span'])}, '' if c['value'] is None else str(c['value'])] for c in row['cells'] if c['span'])
                         self.assertEqual(actual, expected)
                     if layered:
                         self.assertEqual(len(rendered), 1 + len(source['rows']) + bool(layer['unallocated']))
@@ -486,8 +491,7 @@ class ReportContentTests(SimpleTestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'draft.pdf'
             path.write_bytes(pdf)
-            result = subprocess.run(['pdftotext', str(path), '-'], capture_output=True, check=True)
-        pages = [page for page in result.stdout.decode().split('\f') if page.strip()]
+            pages = [page for page in pdf_text(path).split('\f') if page.strip()]
         self.assertGreater(len(pages), 1)
         for page in pages:
             self.assertIn('Draft / not certified', page)
@@ -512,7 +516,7 @@ class ReportContentTests(SimpleTestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'draft.pdf'
             path.write_bytes(pdf)
-            text = subprocess.run(['pdftotext', str(path), '-'], capture_output=True, check=True).stdout.decode()
+            text = pdf_text(path)
         marks = '\u200e\u200f\u202a\u202b\u202c\u2066\u2067\u2068\u2069'
         # pdftotext moves the no-break space before the currency symbol to the start of an RTL amount run
         # ("\u0661\u066c\u0660\u0660\u0660\u066b\u0660\u0660 \u0631.\u0633." renders correctly but extracts as " \u0661\u066c\u0660\u0660\u0660\u066b\u0660\u0660\u0631.\u0633."), so whitespace is compared
@@ -639,7 +643,7 @@ class CountryReportTests(SimpleTestCase):
                 with tempfile.TemporaryDirectory() as directory:
                     path = Path(directory) / 'country.pdf'
                     path.write_bytes(pdf)
-                    text = subprocess.run(['pdftotext', str(path), '-'], capture_output=True, check=True).stdout.decode()
+                    text = pdf_text(path)
                 flat = ' '.join(text.split())
                 # pdftotext writes the colon before an isolated LTR date on the far side of the date in RTL text
                 # (as for the generation date), so the newer-version lead is compared without its punctuation.
@@ -668,12 +672,22 @@ class CountryReportTests(SimpleTestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'bequest.pdf'
             path.write_bytes(pdf)
-            text = subprocess.run(['pdftotext', str(path), '-'], capture_output=True, check=True).stdout.decode()
+            text = pdf_text(path)
         flat = ' '.join(text.split())
         amounts = {r['person']: r['amount']['text'] for r in body['presented']['rows']}
         for expected in (block['label'], block['share']['text'], amounts['G'], amounts['H'], block['amount']['text'],
                          block['remainder']['amount']['text'], block['remainder']['text'].split('.')[0]):
             self.assertIn(expected, flat)
+
+    def test_bequest_html_keeps_numeric_cells_and_headers_unbreakable(self):
+        case, body = BequestReportTests('test_a_school_report_has_none_of_it').case_and_body()
+        with translation.override('en'):
+            html = render_html(case, body)
+        # Headers wrap only between words; numeric cells never wrap (retro D-1: "$200.0 0", "Amoun t").
+        self.assertIn('th { overflow-wrap: normal; } td.num { white-space: nowrap; overflow-wrap: normal; }', html)
+        for row in body['presented']['rows']:
+            if row.get('amount'):
+                self.assertIn(f'<td class="num"><bdi dir="{row["amount"]["dir"]}">{row["amount"]["text"]}</bdi></td>', html)
 
     def test_real_french_morocco_pdf_text_has_the_group_amount_citation_remainder_stamp_and_beta(self):
         try:
@@ -696,7 +710,7 @@ class CountryReportTests(SimpleTestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'morocco.pdf'
             path.write_bytes(pdf)
-            text = subprocess.run(['pdftotext', str(path), '-'], capture_output=True, check=True).stdout.decode()
+            text = pdf_text(path)
         flat = ' '.join(text.split())
         self.assertEqual((block['share']['fraction']['numerator'], block['share']['fraction']['denominator']), (49, 960))
         for expected in (block['label'], block['share']['text'], 'ma 2004-02-05', i18n.term('basis.beta', 'fr'),
@@ -725,7 +739,7 @@ class CountryReportTests(SimpleTestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'egypt.pdf'
             path.write_bytes(pdf)
-            text = subprocess.run(['pdftotext', str(path), '-'], capture_output=True, check=True).stdout.decode()
+            text = pdf_text(path)
         flat = ' '.join(text.split())
         digits = lambda value: value.replace('\u200f', '').replace('\xa0', ' ').split(' ')[0]  # noqa: E731
         for expected in (block['label'], block['share']['text'], digits(block['amount']['text']),
@@ -1005,3 +1019,536 @@ class CivilLawReportTests(SimpleTestCase):
         self.assertIn('lang="ur"', html)
         self.assertIn('dir="rtl"', html)
         self.assertIn(f'data-notice="civil_law"><p>{escape(text)}</p>', html)
+
+
+class LocaleBetaReportTests(SimpleTestCase):
+    """Story 18.1: an unreviewed Locale's draft PDF opens with the Beta pill and note, before the result table."""
+
+    def test_a_pending_locale_has_the_note_before_the_table_and_a_reviewed_one_does_not(self):
+        from django.utils.html import escape
+        fixture = next(f for f in AVAILABLE if f['title'] == 'Hanbali wife and son with an estate')
+        with translation.override('en'):
+            reviewed = served(fixture, 'en')
+            self.assertNotIn('locale_beta', render_html(fixture['case'], reviewed))
+            self.assertIsNone(build_context(fixture['case'], reviewed)['locale_beta'])
+            body = copy.deepcopy(reviewed)
+            text = i18n.term('notice.locale_beta', 'en')
+            body['presented']['notices'].append({'code': 'locale_beta', 'text': text})
+            html = render_html(fixture['case'], body)
+        self.assertEqual(html.count('data-notice="locale_beta"'), 1)
+        self.assertIn(f'<strong class="beta">{i18n.term("basis.beta", "en")}</strong> {escape(text)}', html)
+        self.assertLess(html.index('data-notice="locale_beta"'), html.index('<table'))
+
+    def test_real_pdf_text_has_the_locale_beta_label_and_note_before_the_first_share_row(self):
+        from django.utils.translation import gettext
+        try:
+            import weasyprint  # noqa: F401
+        except (OSError, ImportError) as error:
+            self.skipTest(type(error).__name__ + ': WeasyPrint native libraries unavailable')
+        if not shutil.which('pdftotext'):
+            self.skipTest('pdftotext unavailable for PDF text extraction')
+        fixture = next(f for f in AVAILABLE if f['title'] == 'Hanbali wife and son with an estate')
+        for language in ('en', 'fr'):
+            with self.subTest(language=language), translation.override(language):
+                body = copy.deepcopy(served(fixture, language))
+                note = i18n.term('notice.locale_beta', language)
+                body['presented']['notices'].append({'code': 'locale_beta', 'text': note})
+                pdf = render_pdf(fixture['case'], body)
+                with tempfile.TemporaryDirectory() as directory:
+                    path = Path(directory) / 'beta.pdf'
+                    path.write_bytes(pdf)
+                    text = pdf_text(path)
+                flat = ' '.join(text.split())
+                label = i18n.term('basis.beta', language)
+                self.assertIn(' '.join(note.split()), flat)
+                self.assertIn(label, flat)
+                self.assertLess(flat.index(' '.join(note.split())), flat.index(' '.join(gettext('Heirs and shares').split())))
+                self.assertLess(flat.index(label), flat.index(' '.join(gettext('Heirs and shares').split())))
+
+
+class UrduReportTests(SimpleTestCase):
+    """Story 18.2: the UJ-4 family in Urdu, Compare basis with an estate amount, as a draft PDF."""
+
+    @staticmethod
+    def uj4():
+        fixture = next(f for f in AVAILABLE if f['title'] == 'Agree: wife, son and daughter in every school')
+        case = copy.deepcopy(fixture['case'])
+        case['currency'] = None  # implicit: the Locale's default currency applies (PKR for ur)
+        return fixture, case
+
+    def test_the_urdu_draft_is_rtl_naskh_with_beta_before_the_table_and_the_urdu_texts(self):
+        from django.utils.html import escape
+        fixture, case = self.uj4()
+        from api import preview
+        with translation.override('ur'):
+            body = preview.preview(case, offer_prompt=False)
+            html = render_html(case, body)
+            context = build_context(case, body)
+        self.assertIn('lang="ur"', html)
+        self.assertIn('dir="rtl"', html)
+        self.assertEqual(i18n.locale_config('ur')['pdf_font_stack'][0], 'Noto Naskh Arabic')
+        self.assertIn('font-family: "Noto Naskh Arabic", "Noto Sans", sans-serif;', html)
+        self.assertNotIn('Nastaliq', html)
+        note = i18n.term('notice.locale_beta', 'ur')
+        self.assertEqual(html.count('data-notice="locale_beta"'), 1)
+        self.assertIn(f'<strong class="beta">{i18n.term("basis.beta", "ur")}</strong> {escape(note)}', html)
+        self.assertLess(html.index('data-notice="locale_beta"'), html.index('<table'))
+        # Each row's relationship cell has its own Urdu term, then its own Arabic original.
+        import re
+        cells = re.findall(r'<td><bdi lang="(\w+)" dir="(\w+)">([^<]*)</bdi> <bdi lang="ar" dir="rtl">\(([^<]*)\)</bdi></td>', html)
+        expected = [('ur', 'rtl', row['relationship']['translated']['text'], row['relationship']['original']['text'])
+                    for row in body['presented']['rows']]
+        self.assertEqual(cells, expected)
+        self.assertEqual([c[2:] for c in cells], [('بیوی', 'زوجة'), ('بیٹا', 'ابن'), ('بیٹی', 'بنت')])
+        self.assertIn('html[lang="ur"] body { line-height: 1.7; }', html)
+        self.assertIn('body { font-synthesis: none;', html)
+        self.assertIn(i18n.term('comparison.same_in_all_schools', 'ur'), html)
+        self.assertIn(f'data-notice="civil_law"><p>{escape(i18n.term("notice.civil_law", "ur"))}</p>', html)
+        self.assertNotIn('Calculated under', html)
+        # The estate amount is in PKR with Latin digits, and nowhere are there Arabic-Indic or extended digits.
+        self.assertEqual(body['presented']['rows'][0]['amount']['currency'], 'PKR')
+        self.assertEqual(context['estate'], 'Rs9,000.00')
+        self.assertIn('Rs9,000.00', html)
+        self.assertIsNone(__import__('re').search('[\u0660-\u0669\u06f0-\u06f9]', html))
+
+    def test_the_urdu_draft_pdf_bytes_are_generated(self):
+        try:
+            import weasyprint  # noqa: F401
+        except (OSError, ImportError) as error:
+            self.skipTest(type(error).__name__ + ': WeasyPrint native libraries unavailable')
+        fixture, case = self.uj4()
+        from api import preview
+        with translation.override('ur'):
+            pdf = render_pdf(case, preview.preview(case, offer_prompt=False))
+        self.assertTrue(pdf.startswith(b'%PDF'))
+        self.assertGreater(len(pdf), 1000)
+
+    def test_a_relationship_term_missing_in_urdu_renders_english_marked_en_ltr(self):
+        import re
+        from api import preview
+        fixture, case = self.uj4()
+        real = {code: i18n.catalog(code) for code in i18n.published_codes()}
+        gap = type('Gap', (), {'terms': {k: v for k, v in real['ur'].terms.items() if k != 'relationship.son'}})()
+        i18n.term.cache_clear()
+        try:
+            with mock.patch.object(i18n, 'catalog', side_effect=lambda code: gap if code == 'ur' else real[code]), \
+                    translation.override('ur'):
+                body = preview.preview(case, offer_prompt=False)
+                html = render_html(case, body)
+        finally:
+            i18n.term.cache_clear()
+        self.assertIn(f'<td><bdi lang="en" dir="ltr">{i18n.term("relationship.son", "en")}</bdi> <bdi lang="ar" dir="rtl">(ابن)</bdi></td>', html)
+        self.assertEqual(len(re.findall(r'<td><bdi lang="ur" dir="rtl">', html)), 2)
+
+    def test_real_pdf_text_has_the_urdu_beta_note_before_the_first_share_row(self):
+        from django.utils.translation import gettext
+        from api import preview
+        try:
+            import weasyprint  # noqa: F401
+        except (OSError, ImportError) as error:
+            self.skipTest(type(error).__name__ + ': WeasyPrint native libraries unavailable')
+        if not shutil.which('pdftotext'):
+            self.skipTest('pdftotext unavailable for PDF text extraction')
+        fixture, case = self.uj4()
+        with translation.override('ur'):
+            body = preview.preview(case, offer_prompt=False)
+            pdf = render_pdf(case, body)
+            heading = gettext('Heirs and shares')
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'ur.pdf'
+            path.write_bytes(pdf)
+            text = pdf_text(path)
+        flat = ' '.join(text.split())
+        note = ' '.join(i18n.term('notice.locale_beta', 'ur').split())
+        self.assertIn(note, flat)
+        self.assertLess(flat.index(note), flat.index(' '.join(heading.split())))
+        for row in body['presented']['rows']:
+            self.assertIn(row['relationship']['translated']['text'], flat)
+
+
+class HindiReportTests(SimpleTestCase):
+    """Story 18.3: the Agree family in Hindi, Compare basis with an estate amount, as a draft PDF."""
+
+    @staticmethod
+    def agree():
+        fixture = next(f for f in AVAILABLE if f['title'] == 'Agree: wife, son and daughter in every school')
+        case = copy.deepcopy(fixture['case'])
+        case['currency'] = None  # implicit: the Locale's default currency applies (INR for hi)
+        return fixture, case
+
+    def test_the_hindi_draft_is_ltr_devanagari_with_beta_before_the_table_and_the_hindi_texts(self):
+        import re
+        from django.utils.html import escape
+        from api import preview
+        fixture, case = self.agree()
+        with translation.override('hi'):
+            body = preview.preview(case, offer_prompt=False)
+            html = render_html(case, body)
+            context = build_context(case, body)
+        self.assertIn('<html lang="hi" dir="ltr">', html)
+        self.assertEqual(i18n.locale_config('hi')['pdf_font_stack'][0], 'Noto Sans Devanagari')
+        self.assertIn('font-family: "Noto Sans Devanagari", "Noto Sans", "Noto Naskh Arabic", sans-serif;', html)
+        note = i18n.term('notice.locale_beta', 'hi')
+        self.assertEqual(html.count('data-notice="locale_beta"'), 1)
+        self.assertIn(f'<strong class="beta">{i18n.term("basis.beta", "hi")}</strong> {escape(note)}', html)
+        self.assertLess(html.index('data-notice="locale_beta"'), html.index('<table'))
+        # Each row's relationship cell has its own Hindi term, then its own Arabic original.
+        cells = re.findall(r'<td><bdi lang="(\w+)" dir="(\w+)">([^<]*)</bdi> <bdi lang="ar" dir="rtl">\(([^<]*)\)</bdi></td>', html)
+        expected = [('hi', 'ltr', row['relationship']['translated']['text'], row['relationship']['original']['text'])
+                    for row in body['presented']['rows']]
+        self.assertEqual(cells, expected)
+        self.assertEqual([c[2:] for c in cells], [('पत्नी', 'زوجة'), ('बेटा', 'ابن'), ('बेटी', 'بنت')])
+        self.assertIn('html[lang="hi"] body { line-height: 1.6; }', html)
+        self.assertIn('body { font-synthesis: none;', html)
+        self.assertIn(i18n.term('comparison.same_in_all_schools', 'hi'), html)
+        self.assertIn(f'data-notice="civil_law"><p>{escape(i18n.term("notice.civil_law", "hi"))}</p>', html)
+        self.assertNotIn('Calculated under', html)
+        # The estate amount is in INR with Latin digits, and nowhere are there Devanagari or Arabic digits.
+        self.assertEqual(body['presented']['rows'][0]['amount']['currency'], 'INR')
+        self.assertIn('\u20b9', context['estate'])
+        self.assertTrue(re.search(r'[0-9]', context['estate']))
+        self.assertIn(context['estate'], html)
+        self.assertIsNone(re.search('[\u0660-\u0669\u06f0-\u06f9\u0966-\u096f]', html))
+
+    def test_the_hindi_draft_pdf_bytes_are_generated(self):
+        try:
+            import weasyprint  # noqa: F401
+        except (OSError, ImportError) as error:
+            self.skipTest(type(error).__name__ + ': WeasyPrint native libraries unavailable')
+        from api import preview
+        fixture, case = self.agree()
+        with translation.override('hi'):
+            pdf = render_pdf(case, preview.preview(case, offer_prompt=False))
+        self.assertTrue(pdf.startswith(b'%PDF'))
+        self.assertGreater(len(pdf), 1000)
+
+    def test_a_relationship_term_missing_in_hindi_renders_english_marked_en_ltr(self):
+        import re
+        from api import preview
+        fixture, case = self.agree()
+        real = {code: i18n.catalog(code) for code in i18n.published_codes()}
+        gap = type('Gap', (), {'terms': {k: v for k, v in real['hi'].terms.items() if k != 'relationship.son'}})()
+        i18n.term.cache_clear()
+        try:
+            with mock.patch.object(i18n, 'catalog', side_effect=lambda code: gap if code == 'hi' else real[code]), \
+                    translation.override('hi'):
+                body = preview.preview(case, offer_prompt=False)
+                html = render_html(case, body)
+        finally:
+            i18n.term.cache_clear()
+        self.assertIn(f'<td><bdi lang="en" dir="ltr">{i18n.term("relationship.son", "en")}</bdi> <bdi lang="ar" dir="rtl">(ابن)</bdi></td>', html)
+        self.assertEqual(len(re.findall(r'<td><bdi lang="hi" dir="ltr">', html)), 2)
+
+    @staticmethod
+    def noto_devanagari_installed():
+        from i18n.glyphs import installed_fonts
+        try:
+            return 'Noto Sans Devanagari' in installed_fonts()
+        except (FileNotFoundError, subprocess.CalledProcessError):
+            return False
+
+    def test_real_pdf_text_has_the_hindi_beta_note_before_the_first_share_row(self):
+        from django.utils.translation import gettext
+        from api import preview
+        try:
+            import weasyprint  # noqa: F401
+        except (OSError, ImportError) as error:
+            self.skipTest(type(error).__name__ + ': WeasyPrint native libraries unavailable')
+        if not shutil.which('pdftotext'):
+            self.skipTest('pdftotext unavailable for PDF text extraction')
+        fixture, case = self.agree()
+        with translation.override('hi'):
+            body = preview.preview(case, offer_prompt=False)
+            pdf = render_pdf(case, body)
+            heading = gettext('Heirs and shares')
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'hi.pdf'
+            path.write_bytes(pdf)
+            text = pdf_text(path)
+            fonts = subprocess.run(['pdffonts', str(path)], capture_output=True, check=True).stdout.decode() if shutil.which('pdffonts') else None
+        def squash(value):
+            # pdftotext mangles Devanagari: it drops, moves or duplicates the pre-base vowel sign U+093F and inserts
+            # spaces inside words, so compare without whitespace and without that sign.
+            return ''.join(value.split()).replace('\u093f', '')
+
+        flat = squash(text)
+        head = squash(heading)
+        note = squash(i18n.term('notice.locale_beta', 'hi'))
+        self.assertIn(note, flat)
+        self.assertLess(flat.index(note), flat.index(head))
+        pill = squash(i18n.term('basis.beta', 'hi'))
+        self.assertIn(pill, flat)
+        self.assertLess(flat.index(pill), flat.index(head))
+        # The embedded-face check needs the registry face installed. CI installs fonts-noto-core, and there
+        # `python -m i18n.glyphs` fails if it is missing; a machine without it substitutes a system face.
+        if fonts is not None and self.noto_devanagari_installed():
+            # pdffonts spells the face 'Noto-Sans-Devanagari' on Poppler in CI and 'NotoSansDevanagari' elsewhere.
+            self.assertIn('NotoSansDevanagari', fonts.replace(' ', '').replace('-', ''))
+        for row in body['presented']['rows']:
+            self.assertIn(squash(row['relationship']['translated']['text']), flat)
+
+
+class IndonesianReportTests(SimpleTestCase):
+    """Story 18.4: the Agree family in Indonesian, Compare basis with an estate amount, as a draft PDF."""
+
+    @staticmethod
+    def agree():
+        fixture = next(f for f in AVAILABLE if f['title'] == 'Agree: wife, son and daughter in every school')
+        case = copy.deepcopy(fixture['case'])
+        case['currency'] = None  # implicit: the Locale's default currency applies (IDR for id)
+        return fixture, case
+
+    def test_the_indonesian_draft_is_ltr_noto_sans_with_beta_before_the_table_and_the_indonesian_texts(self):
+        import re
+        from django.utils.html import escape
+        from api import preview
+        fixture, case = self.agree()
+        with translation.override('id'):
+            body = preview.preview(case, offer_prompt=False)
+            html = render_html(case, body)
+            context = build_context(case, body)
+        self.assertIn('<html lang="id" dir="ltr">', html)
+        self.assertEqual(i18n.locale_config('id')['pdf_font_stack'], ['Noto Sans', 'Noto Naskh Arabic'])
+        self.assertIn('font-family: "Noto Sans", "Noto Naskh Arabic", sans-serif;', html)
+        note = i18n.term('notice.locale_beta', 'id')
+        self.assertEqual(html.count('data-notice="locale_beta"'), 1)
+        self.assertIn(f'<strong class="beta">{i18n.term("basis.beta", "id")}</strong> {escape(note)}', html)
+        self.assertLess(html.index('data-notice="locale_beta"'), html.index('<table'))
+        cells = re.findall(r'<td><bdi lang="(\w+)" dir="(\w+)">([^<]*)</bdi> <bdi lang="ar" dir="rtl">\(([^<]*)\)</bdi></td>', html)
+        expected = [('id', 'ltr', row['relationship']['translated']['text'], row['relationship']['original']['text'])
+                    for row in body['presented']['rows']]
+        self.assertEqual(cells, expected)
+        self.assertEqual([c[2:] for c in cells], [('Istri', 'زوجة'), ('Anak laki-laki', 'ابن'), ('Anak perempuan', 'بنت')])
+        self.assertIn(i18n.term('comparison.same_in_all_schools', 'id'), html)
+        self.assertIn(f'data-notice="civil_law"><p>{escape(i18n.term("notice.civil_law", "id"))}</p>', html)
+        self.assertNotIn('Calculated under', html)
+        # The estate amount is in IDR with this Locale's separators.
+        self.assertEqual(body['presented']['rows'][0]['amount']['currency'], 'IDR')
+        self.assertTrue(re.fullmatch(r'Rp\d{1,3}(?:\.\d{3})+,\d{2}', context['estate']), context['estate'])
+        self.assertIn(context['estate'], html)
+
+    def test_the_indonesian_draft_pdf_bytes_are_generated(self):
+        try:
+            import weasyprint  # noqa: F401
+        except (OSError, ImportError) as error:
+            self.skipTest(type(error).__name__ + ': WeasyPrint native libraries unavailable')
+        from api import preview
+        fixture, case = self.agree()
+        with translation.override('id'):
+            pdf = render_pdf(case, preview.preview(case, offer_prompt=False))
+        self.assertTrue(pdf.startswith(b'%PDF'))
+        self.assertGreater(len(pdf), 1000)
+
+    def test_real_pdf_text_has_the_indonesian_beta_note_before_the_first_share_row(self):
+        from django.utils.translation import gettext
+        from api import preview
+        try:
+            import weasyprint  # noqa: F401
+        except (OSError, ImportError) as error:
+            self.skipTest(type(error).__name__ + ': WeasyPrint native libraries unavailable')
+        if not shutil.which('pdftotext'):
+            self.skipTest('pdftotext unavailable for PDF text extraction')
+        fixture, case = self.agree()
+        with translation.override('id'):
+            body = preview.preview(case, offer_prompt=False)
+            pdf = render_pdf(case, body)
+            heading = gettext('Heirs and shares')
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'id.pdf'
+            path.write_bytes(pdf)
+            text = pdf_text(path)
+        flat = ' '.join(text.split())
+        note = ' '.join(i18n.term('notice.locale_beta', 'id').split())
+        self.assertIn(note, flat)
+        self.assertLess(flat.index(note), flat.index(' '.join(heading.split())))
+        pill = i18n.term('basis.beta', 'id')
+        self.assertIn(pill, flat)
+        self.assertLess(flat.index(pill), flat.index(' '.join(heading.split())))
+        for row in body['presented']['rows']:
+            self.assertIn(row['relationship']['translated']['text'], flat)
+
+
+class MalayReportTests(SimpleTestCase):
+    """Story 18.4: the Agree family in Malay, Compare basis with an estate amount, as a draft PDF."""
+
+    @staticmethod
+    def agree():
+        fixture = next(f for f in AVAILABLE if f['title'] == 'Agree: wife, son and daughter in every school')
+        case = copy.deepcopy(fixture['case'])
+        case['currency'] = None  # implicit: the Locale's default currency applies (MYR for ms)
+        return fixture, case
+
+    def test_the_malay_draft_is_ltr_noto_sans_with_beta_before_the_table_and_the_malay_texts(self):
+        import re
+        from django.utils.html import escape
+        from api import preview
+        fixture, case = self.agree()
+        with translation.override('ms'):
+            body = preview.preview(case, offer_prompt=False)
+            html = render_html(case, body)
+            context = build_context(case, body)
+        self.assertIn('<html lang="ms" dir="ltr">', html)
+        self.assertEqual(i18n.locale_config('ms')['pdf_font_stack'], ['Noto Sans', 'Noto Naskh Arabic'])
+        self.assertIn('font-family: "Noto Sans", "Noto Naskh Arabic", sans-serif;', html)
+        note = i18n.term('notice.locale_beta', 'ms')
+        self.assertEqual(html.count('data-notice="locale_beta"'), 1)
+        self.assertIn(f'<strong class="beta">{i18n.term("basis.beta", "ms")}</strong> {escape(note)}', html)
+        self.assertLess(html.index('data-notice="locale_beta"'), html.index('<table'))
+        cells = re.findall(r'<td><bdi lang="(\w+)" dir="(\w+)">([^<]*)</bdi> <bdi lang="ar" dir="rtl">\(([^<]*)\)</bdi></td>', html)
+        expected = [('ms', 'ltr', row['relationship']['translated']['text'], row['relationship']['original']['text'])
+                    for row in body['presented']['rows']]
+        self.assertEqual(cells, expected)
+        self.assertEqual([c[2:] for c in cells], [('Isteri', 'زوجة'), ('Anak lelaki', 'ابن'), ('Anak perempuan', 'بنت')])
+        self.assertIn(i18n.term('comparison.same_in_all_schools', 'ms'), html)
+        self.assertIn(f'data-notice="civil_law"><p>{escape(i18n.term("notice.civil_law", "ms"))}</p>', html)
+        self.assertNotIn('Calculated under', html)
+        # The estate amount is in MYR with this Locale's separators.
+        self.assertEqual(body['presented']['rows'][0]['amount']['currency'], 'MYR')
+        self.assertTrue(re.fullmatch(r'RM\d{1,3}(?:,\d{3})+\.\d{2}', context['estate']), context['estate'])
+        self.assertIn(context['estate'], html)
+
+    def test_the_malay_draft_pdf_bytes_are_generated(self):
+        try:
+            import weasyprint  # noqa: F401
+        except (OSError, ImportError) as error:
+            self.skipTest(type(error).__name__ + ': WeasyPrint native libraries unavailable')
+        from api import preview
+        fixture, case = self.agree()
+        with translation.override('ms'):
+            pdf = render_pdf(case, preview.preview(case, offer_prompt=False))
+        self.assertTrue(pdf.startswith(b'%PDF'))
+        self.assertGreater(len(pdf), 1000)
+
+    def test_real_pdf_text_has_the_malay_beta_note_before_the_first_share_row(self):
+        from django.utils.translation import gettext
+        from api import preview
+        try:
+            import weasyprint  # noqa: F401
+        except (OSError, ImportError) as error:
+            self.skipTest(type(error).__name__ + ': WeasyPrint native libraries unavailable')
+        if not shutil.which('pdftotext'):
+            self.skipTest('pdftotext unavailable for PDF text extraction')
+        fixture, case = self.agree()
+        with translation.override('ms'):
+            body = preview.preview(case, offer_prompt=False)
+            pdf = render_pdf(case, body)
+            heading = gettext('Heirs and shares')
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'ms.pdf'
+            path.write_bytes(pdf)
+            text = pdf_text(path)
+        flat = ' '.join(text.split())
+        note = ' '.join(i18n.term('notice.locale_beta', 'ms').split())
+        self.assertIn(note, flat)
+        self.assertLess(flat.index(note), flat.index(' '.join(heading.split())))
+        pill = i18n.term('basis.beta', 'ms')
+        self.assertIn(pill, flat)
+        self.assertLess(flat.index(pill), flat.index(' '.join(heading.split())))
+        for row in body['presented']['rows']:
+            self.assertIn(row['relationship']['translated']['text'], flat)
+
+
+class TurkishReportTests(SimpleTestCase):
+    """Story 18.5: the Agree family in Turkish, Compare basis with an estate amount, as a draft PDF."""
+
+    # Every Turkish letter outside ASCII: dotted İ and dotless ı, ğ ş ö ü ç.
+    NAME = 'İsmail Çağlar Şükrü Öğüt ığdır köşk seçim'
+
+    @classmethod
+    def agree(cls):
+        fixture = next(f for f in AVAILABLE if f['title'] == 'Agree: wife, son and daughter in every school')
+        case = copy.deepcopy(fixture['case'])
+        case['currency'] = None  # implicit: the Locale's default currency applies (TRY for tr)
+        return fixture, case
+
+    @classmethod
+    def named(cls):
+        fixture, case = cls.agree()
+        case['heirs'][0]['name'] = cls.NAME
+        return fixture, case
+
+    def test_the_turkish_draft_is_ltr_noto_sans_with_beta_before_the_table_and_the_turkish_texts(self):
+        import re
+        from django.utils.html import escape
+        from api import preview
+        fixture, case = self.agree()
+        with translation.override('tr'):
+            body = preview.preview(case, offer_prompt=False)
+            html = render_html(case, body)
+            context = build_context(case, body)
+        self.assertIn('<html lang="tr" dir="ltr">', html)
+        self.assertEqual(i18n.locale_config('tr')['pdf_font_stack'], ['Noto Sans', 'Noto Naskh Arabic'])
+        self.assertIn('font-family: "Noto Sans", "Noto Naskh Arabic", sans-serif;', html)
+        note = i18n.term('notice.locale_beta', 'tr')
+        self.assertEqual(html.count('data-notice="locale_beta"'), 1)
+        self.assertIn(f'<strong class="beta">{i18n.term("basis.beta", "tr")}</strong> {escape(note)}', html)
+        self.assertLess(html.index('data-notice="locale_beta"'), html.index('<table'))
+        cells = re.findall(r'<td><bdi lang="(\w+)" dir="(\w+)">([^<]*)</bdi> <bdi lang="ar" dir="rtl">\(([^<]*)\)</bdi></td>', html)
+        expected = [('tr', 'ltr', row['relationship']['translated']['text'], row['relationship']['original']['text'])
+                    for row in body['presented']['rows']]
+        self.assertEqual(cells, expected)
+        self.assertEqual([c[2:] for c in cells], [('Karı', 'زوجة'), ('Oğul', 'ابن'), ('Kız', 'بنت')])
+        self.assertIn(i18n.term('comparison.same_in_all_schools', 'tr'), html)
+        self.assertIn(f'data-notice="civil_law"><p>{escape(i18n.term("notice.civil_law", "tr"))}</p>', html)
+        self.assertNotIn('Calculated under', html)
+        self.assertNotIn('mezhebine göre hesaplandı', html)
+        # The estate amount is in TRY with this Locale's separators: a dot for thousands and a comma for decimals.
+        self.assertEqual(body['presented']['rows'][0]['amount']['currency'], 'TRY')
+        self.assertTrue(re.fullmatch(r'\u20ba\d{1,3}(?:\.\d{3})+,\d{2}', context['estate']), context['estate'])
+        self.assertIn(context['estate'], html)
+
+    def test_the_turkish_draft_keeps_dotted_and_dotless_i_and_the_other_turkish_letters(self):
+        from django.utils.html import escape
+        from api import preview
+        fixture, case = self.named()
+        with translation.override('tr'):
+            body = preview.preview(case, offer_prompt=False)
+            html = render_html(case, body)
+        for letter in 'İığşöüç':
+            self.assertIn(letter, self.NAME)
+        self.assertIn(escape(self.NAME), html)
+        # Turkish labels with dotted and dotless i reach the HTML unchanged, and nothing in the report cases the text.
+        self.assertIn('Miras bırakan', html)
+        self.assertNotIn('text-transform', html)
+
+    def test_the_turkish_draft_pdf_bytes_are_generated(self):
+        try:
+            import weasyprint  # noqa: F401
+        except (OSError, ImportError) as error:
+            self.skipTest(type(error).__name__ + ': WeasyPrint native libraries unavailable')
+        from api import preview
+        fixture, case = self.named()
+        with translation.override('tr'):
+            pdf = render_pdf(case, preview.preview(case, offer_prompt=False))
+        self.assertTrue(pdf.startswith(b'%PDF'))
+        self.assertGreater(len(pdf), 1000)
+
+    def test_real_pdf_text_has_the_turkish_beta_note_before_the_first_share_row_and_the_turkish_letters(self):
+        from django.utils.translation import gettext
+        from api import preview
+        try:
+            import weasyprint  # noqa: F401
+        except (OSError, ImportError) as error:
+            self.skipTest(type(error).__name__ + ': WeasyPrint native libraries unavailable')
+        if not shutil.which('pdftotext'):
+            self.skipTest('pdftotext unavailable for PDF text extraction')
+        fixture, case = self.named()
+        with translation.override('tr'):
+            body = preview.preview(case, offer_prompt=False)
+            pdf = render_pdf(case, body)
+            heading = gettext('Heirs and shares')
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'tr.pdf'
+            path.write_bytes(pdf)
+            text = pdf_text(path)
+        flat = ' '.join(text.split())
+        note = ' '.join(i18n.term('notice.locale_beta', 'tr').split())
+        self.assertIn(note, flat)
+        self.assertLess(flat.index(note), flat.index(' '.join(heading.split())))
+        pill = i18n.term('basis.beta', 'tr')
+        self.assertIn(pill, flat)
+        self.assertLess(flat.index(pill), flat.index(' '.join(heading.split())))
+        for row in body['presented']['rows']:
+            self.assertIn(row['relationship']['translated']['text'], flat)
+        # The dotted and dotless i and the other Turkish letters survive the PDF.
+        self.assertIn(self.NAME, flat)

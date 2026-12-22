@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-16-2026 21:00
-last_updated: "12-20-2026 16:59"
+last_updated: "12-22-2026 18:17"
 project: mawareeth
 project_key: NOKEY
 tracking_system: file-system
@@ -145,13 +145,13 @@ development_status:
   17-4-deliver-the-algeria-preset-with-a-configurable-daughters-lin: done
   epic-17-retrospective: done
 
-  epic-18: backlog
-  18-1-publish-a-locale-through-the-registry-with-beta-label-switch: backlog
-  18-2-use-mawareeth-in-urdu-right-to-left: backlog
-  18-3-use-mawareeth-in-hindi: backlog
-  18-4-use-mawareeth-in-indonesian-and-malay: backlog
-  18-5-use-mawareeth-in-turkish: backlog
-  epic-18-retrospective: optional
+  epic-18: done
+  18-1-publish-a-locale-through-the-registry-with-beta-label-switch: done
+  18-2-use-mawareeth-in-urdu-right-to-left: done
+  18-3-use-mawareeth-in-hindi: done
+  18-4-use-mawareeth-in-indonesian-and-malay: done
+  18-5-use-mawareeth-in-turkish: done
+  epic-18-retrospective: done
 
   epic-19: backlog
   19-1-publish-mawareeth-in-german: backlog
@@ -797,7 +797,7 @@ action_items:
       and run real-PDF tests locally with WEASYPRINT_DLL_DIRECTORIES before marking
       a PDF-changing story done (P-3)"
     owner: "dev"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-16-retro-2026-12-19.md"
   - id: "epic-16-retro-item-85-open-a-development-to-master-pr-for-the"
     epic: 16
@@ -865,7 +865,7 @@ action_items:
     action: "Open a development-to-master PR for the Epic 17 range with green CI before
       merge"
     owner: "Ahmad"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-17-retro-2026-12-20.md"
   - id: "epic-17-retro-item-94-process-make-the-django-verification-com"
     epic: 17
@@ -874,3 +874,91 @@ action_items:
     owner: "dev"
     status: open
     ref: "_bmad-output/implementation-artifacts/epic-17-retro-2026-12-20.md"
+  - id: "epic-18-retro-item-95-fix-the-pdf-shares-table-regression-from"
+    epic: 18
+    action: "Fix the PDF shares-table regression from 18.2 (abe07141): amounts, fractions
+      and headers must not wrap; the bequest real-PDF test passes; add a rendered
+      check of the widest table (D-1). Before the Epic 18 merge to master"
+    owner: "dev"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-18-retro-2026-12-22.md"
+  - id: "epic-18-retro-item-96-fix-the-hindi-maliki-wording-i18n-terms"
+    epic: 18
+    action: "Fix the Hindi Maliki wording (i18n/terms/hi.json:443, :543: maternal
+      grandmother missing) and add a cross-Locale test that these two keys name both
+      grandmothers where the terms are side-specific (A-3). Before the Epic 18 merge
+      to master"
+    owner: "dev"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-18-retro-2026-12-22.md"
+  - id: "epic-18-retro-item-97-pass-enc-utf-8-to-every-pdftotext-call-c"
+    epic: 18
+    action: "Pass -enc UTF-8 to every pdftotext call (closes Epic 16 item 84), make
+      the Hindi PDF extraction test robust to matra reordering, and run manage.py
+      test reports locally with WEASYPRINT_DLL_DIRECTORIES at 0 failures (D-3, D-4)"
+    owner: "dev"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-18-retro-2026-12-22.md"
+  - id: "epic-18-retro-item-98-open-the-epic-18-pr-and-get-green-django"
+    epic: 18
+    action: "Open the Epic 18 PR and get green Django CI (glyph check, WeasyPrint
+      extraction tests, image build with the registry COPY, check-export.mjs); record
+      the run id in the Epic 18 retro before merging to master (D-2)"
+    owner: "Ahmad"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-18-retro-2026-12-22.md"
+  - id: "epic-18-retro-item-99-create-a-story-with-a-sprint-status-key"
+    epic: 18
+    action: "Create a story (with a sprint-status key): Arabic term on Interview add
+      buttons, heir rows and tree cards, and tree cards that grow at 200% text-only
+      zoom (18.2 AC2, 18.3 AC2, UJ-4 step 2) (S-1, S-2)"
+    owner: "Ahmad (schedule), then dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-18-retro-2026-12-22.md"
+  - id: "epic-18-retro-item-100-make-the-axe-checks-fail-on-every-wcag-2"
+    epic: 18
+    action: "Make the axe checks fail on every WCAG 2.1 AA violation, or amend the
+      Epic 18 ACs to serious/critical only (S-3)"
+    owner: "Ahmad decides, then dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-18-retro-2026-12-22.md"
+  - id: "epic-18-retro-item-101-run-the-18-2-18-5-follow-up-reviews-as-o"
+    epic: 18
+    action: "Run the 18.2-18.5 follow-up reviews as one cross-Locale terminology sweep
+      (ur, hi, id, ms, tr catalogs, .po and public pages against the confirmed term
+      tables and known traps), then clear followup_review_recommended (P-2)"
+    owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-18-retro-2026-12-22.md"
+  - id: "epic-18-retro-item-102-before-epic-19-split-messages-ts-and-pub"
+    epic: 18
+    action: "Before Epic 19, split messages.ts and public-pages.ts per Locale so client
+      pages load only the active Locale (shared chunk 171 KB raw / 37 KB gzip carries
+      all 8 Locales on 144 pages); record sizes before and after (A-2)"
+    owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-18-retro-2026-12-22.md"
+  - id: "epic-18-retro-item-103-spec-reconciliation-amend-epics-md-epic"
+    epic: 18
+    action: "Spec reconciliation: amend epics.md Epic 18 and epic-18-context.md (review
+      state pending not unreviewed; ar/en/fr reviewed by owner decision 5c7d7428;
+      18.1 AC2 clause; the decided indexable public-page set) (S-4, S-6)"
+    owner: "Ahmad"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-18-retro-2026-12-22.md"
+  - id: "epic-18-retro-item-104-process-make-done-mechanical-the-sprint"
+    epic: 18
+    action: "Process: make done mechanical: the sprint-status update or bmad-build-auto
+      refuses done while the story spec has followup_review_recommended true (items
+      38, 48, 92 were advisory) (P-2)"
+    owner: "dev workflow"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-18-retro-2026-12-22.md"
+  - id: "epic-18-retro-item-105-process-in-a-multi-locale-epic-each-tran"
+    epic: 18
+    action: "Process: in a multi-Locale epic, each translation story's review first
+      checks a carried-forward list of meaning errors already patched in earlier Locales
+      of the epic (A-3)"
+    owner: "dev workflow"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-18-retro-2026-12-22.md"

@@ -22,7 +22,8 @@ import {
 import { estateModel } from "@/interview/tree";
 import { FamilyTree } from "../interview/family-tree";
 import { crumbTextOf } from "../interview/death-breadcrumb";
-import { noticeText, servedCivilLawNotice, suppliedFactsText } from "@/interview/notices";
+import { LocaleBeta } from "../locale-beta";
+import { noticeText, servedCivilLawNotice, servedLocaleBetaNotice, suppliedFactsText } from "@/interview/notices";
 import { buttonClass } from "../interview/form-bits";
 import { primaryButton } from "../ui";
 import { RelationshipText } from "../interview/relationship-text";
@@ -198,6 +199,7 @@ export function ResultsView({ messages, locale }: { messages: Messages; locale: 
         {countryLaw}
         {state.countryNotice && <p data-notice="country_notice" className="rounded-[6px] border border-current/60 p-3">{state.countryNotice}</p>}
         {state.civilLaw && <p data-notice="civil_law" className="rounded-[6px] border border-current/60 p-3">{state.civilLaw}</p>}
+        {state.localeBeta && <LocaleBeta locale={locale} text={state.localeBeta} className="rounded-[6px] border border-current/60 p-3" />}
         {back}
         <p>
           <Link href={`/${locale}/contact/`} prefetch={false} className={linkClass}>
@@ -454,6 +456,7 @@ function ChooseSchool({
         onChoose={(madhab) => void choose(madhab)}
       />
       {servedCivilLawNotice(preview.presented) && <p data-notice="civil_law" className="rounded-[6px] border border-current/60 p-3">{servedCivilLawNotice(preview.presented)}</p>}
+      {servedLocaleBetaNotice(preview.presented) && <LocaleBeta locale={locale} text={servedLocaleBetaNotice(preview.presented)} className="rounded-[6px] border border-current/60 p-3" />}
       {preview.bequest_prompt && <ResultsBequestPrompt messages={messages} locale={locale} kase={kase} preview={preview} onChanged={onChosen} conflict={dismissConflict} />}
       {countryLaw}
       {back}
@@ -512,6 +515,7 @@ export function Available({
   const countryNotice = presented?.notices.some((notice) => notice.code === "country_notice") ? noticeText(presented, "country_notice", locale) : null;
   const civilLaw = presented?.notices.some((notice) => notice.code === "civil_law") ? noticeText(presented, "civil_law", locale) : null;
   const countryBeta = presented?.notices.some((notice) => notice.code === "country_beta") ? noticeText(presented, "country_beta", locale) : null;
+  const localeBeta = presented?.notices.some((notice) => notice.code === "locale_beta") ? noticeText(presented, "locale_beta", locale) : null;
   const supplied = suppliedFactsText(locale, kase.deceased?.estate != null);
   const schoolLine = presented?.school_line ?? null;
   // A single estate shows the calculation steps; the evidence lists one entry per death otherwise.
@@ -544,6 +548,7 @@ export function Available({
           <span>{countryBeta}</span>
         </p>
       )}
+      {localeBeta && <LocaleBeta locale={locale} text={localeBeta} className="rounded-[6px] border border-current/60 p-3" />}
       {gate && supplied && <p data-notice="supplied-facts" className="rounded-[6px] border border-current/60 p-3">{supplied}</p>}
       {gate ? <AuthGate key={`${kase.id}:${kase.madhab ?? ""}`} caseId={kase.id} linked={!!kase.saved} locale={locale} text={text} share={messages.share} onSchoolRequired={onSchoolRequired} onReplaced={onReplaced} pdf={pdf} lead={downloadButton} /> : downloadButton}
 
