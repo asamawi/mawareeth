@@ -1282,7 +1282,8 @@ class HindiReportTests(SimpleTestCase):
         # The embedded-face check needs the registry face installed. CI installs fonts-noto-core, and there
         # `python -m i18n.glyphs` fails if it is missing; a machine without it substitutes a system face.
         if fonts is not None and self.noto_devanagari_installed():
-            self.assertIn('NotoSansDevanagari', fonts.replace(' ', ''))
+            # pdffonts spells the face 'Noto-Sans-Devanagari' on Poppler in CI and 'NotoSansDevanagari' elsewhere.
+            self.assertIn('NotoSansDevanagari', fonts.replace(' ', '').replace('-', ''))
         for row in body['presented']['rows']:
             self.assertIn(squash(row['relationship']['translated']['text']), flat)
 
