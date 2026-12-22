@@ -789,7 +789,7 @@ action_items:
       once the reader image is active and recorded in matrix.json, staged SNAPSHOT_WRITE_EXTENDED
       rollout, and a chooser test with the hold lifted (A-2)"
     owner: "Ahmad (schedule), then dev"
-    status: open
+    status: in-progress
     ref: "_bmad-output/implementation-artifacts/epic-16-retro-2026-12-19.md"
   - id: "epic-16-retro-item-84-pass-enc-utf-8-to-every-pdftotext-call-i"
     epic: 16
