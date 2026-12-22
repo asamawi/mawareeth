@@ -22,6 +22,11 @@ from reports import report
 from reports.report import build_context, render_html, render_pdf
 from reports.status import report_status
 
+
+def pdf_text(path):
+    """pdftotext output as UTF-8 on every platform (Windows otherwise writes the console code page)."""
+    return subprocess.run(['pdftotext', '-enc', 'UTF-8', str(path), '-'], capture_output=True, check=True).stdout.decode('utf-8')
+
 FIXTURES = json.loads((Path(settings.BASE_DIR) / 'api/contracts/preview-fixtures.json').read_text())['fixtures']
 AVAILABLE = [f for f in FIXTURES if f['response']['status'] == 'available']
 
@@ -486,8 +491,7 @@ class ReportContentTests(SimpleTestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'draft.pdf'
             path.write_bytes(pdf)
-            result = subprocess.run(['pdftotext', str(path), '-'], capture_output=True, check=True)
-        pages = [page for page in result.stdout.decode().split('\f') if page.strip()]
+            pages = [page for page in pdf_text(path).split('\f') if page.strip()]
         self.assertGreater(len(pages), 1)
         for page in pages:
             self.assertIn('Draft / not certified', page)
@@ -512,7 +516,7 @@ class ReportContentTests(SimpleTestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'draft.pdf'
             path.write_bytes(pdf)
-            text = subprocess.run(['pdftotext', str(path), '-'], capture_output=True, check=True).stdout.decode()
+            text = pdf_text(path)
         marks = '\u200e\u200f\u202a\u202b\u202c\u2066\u2067\u2068\u2069'
         # pdftotext moves the no-break space before the currency symbol to the start of an RTL amount run
         # ("\u0661\u066c\u0660\u0660\u0660\u066b\u0660\u0660 \u0631.\u0633." renders correctly but extracts as " \u0661\u066c\u0660\u0660\u0660\u066b\u0660\u0660\u0631.\u0633."), so whitespace is compared
@@ -639,7 +643,7 @@ class CountryReportTests(SimpleTestCase):
                 with tempfile.TemporaryDirectory() as directory:
                     path = Path(directory) / 'country.pdf'
                     path.write_bytes(pdf)
-                    text = subprocess.run(['pdftotext', str(path), '-'], capture_output=True, check=True).stdout.decode()
+                    text = pdf_text(path)
                 flat = ' '.join(text.split())
                 # pdftotext writes the colon before an isolated LTR date on the far side of the date in RTL text
                 # (as for the generation date), so the newer-version lead is compared without its punctuation.
@@ -668,7 +672,7 @@ class CountryReportTests(SimpleTestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'bequest.pdf'
             path.write_bytes(pdf)
-            text = subprocess.run(['pdftotext', str(path), '-'], capture_output=True, check=True).stdout.decode()
+            text = pdf_text(path)
         flat = ' '.join(text.split())
         amounts = {r['person']: r['amount']['text'] for r in body['presented']['rows']}
         for expected in (block['label'], block['share']['text'], amounts['G'], amounts['H'], block['amount']['text'],
@@ -706,7 +710,7 @@ class CountryReportTests(SimpleTestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'morocco.pdf'
             path.write_bytes(pdf)
-            text = subprocess.run(['pdftotext', str(path), '-'], capture_output=True, check=True).stdout.decode()
+            text = pdf_text(path)
         flat = ' '.join(text.split())
         self.assertEqual((block['share']['fraction']['numerator'], block['share']['fraction']['denominator']), (49, 960))
         for expected in (block['label'], block['share']['text'], 'ma 2004-02-05', i18n.term('basis.beta', 'fr'),
@@ -735,7 +739,7 @@ class CountryReportTests(SimpleTestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'egypt.pdf'
             path.write_bytes(pdf)
-            text = subprocess.run(['pdftotext', str(path), '-'], capture_output=True, check=True).stdout.decode()
+            text = pdf_text(path)
         flat = ' '.join(text.split())
         digits = lambda value: value.replace('\u200f', '').replace('\xa0', ' ').split(' ')[0]  # noqa: E731
         for expected in (block['label'], block['share']['text'], digits(block['amount']['text']),
@@ -1053,7 +1057,7 @@ class LocaleBetaReportTests(SimpleTestCase):
                 with tempfile.TemporaryDirectory() as directory:
                     path = Path(directory) / 'beta.pdf'
                     path.write_bytes(pdf)
-                    text = subprocess.run(['pdftotext', str(path), '-'], capture_output=True, check=True).stdout.decode()
+                    text = pdf_text(path)
                 flat = ' '.join(text.split())
                 label = i18n.term('basis.beta', language)
                 self.assertIn(' '.join(note.split()), flat)
@@ -1153,7 +1157,7 @@ class UrduReportTests(SimpleTestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'ur.pdf'
             path.write_bytes(pdf)
-            text = subprocess.run(['pdftotext', str(path), '-'], capture_output=True, check=True).stdout.decode()
+            text = pdf_text(path)
         flat = ' '.join(text.split())
         note = ' '.join(i18n.term('notice.locale_beta', 'ur').split())
         self.assertIn(note, flat)
@@ -1235,6 +1239,14 @@ class HindiReportTests(SimpleTestCase):
         self.assertIn(f'<td><bdi lang="en" dir="ltr">{i18n.term("relationship.son", "en")}</bdi> <bdi lang="ar" dir="rtl">(ابن)</bdi></td>', html)
         self.assertEqual(len(re.findall(r'<td><bdi lang="hi" dir="ltr">', html)), 2)
 
+    @staticmethod
+    def noto_devanagari_installed():
+        from i18n.glyphs import installed_fonts
+        try:
+            return 'Noto Sans Devanagari' in installed_fonts()
+        except (FileNotFoundError, subprocess.CalledProcessError):
+            return False
+
     def test_real_pdf_text_has_the_hindi_beta_note_before_the_first_share_row(self):
         from django.utils.translation import gettext
         from api import preview
@@ -1252,19 +1264,27 @@ class HindiReportTests(SimpleTestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'hi.pdf'
             path.write_bytes(pdf)
-            text = subprocess.run(['pdftotext', str(path), '-'], capture_output=True, check=True).stdout.decode()
+            text = pdf_text(path)
             fonts = subprocess.run(['pdffonts', str(path)], capture_output=True, check=True).stdout.decode() if shutil.which('pdffonts') else None
-        flat = ' '.join(text.split())
-        note = ' '.join(i18n.term('notice.locale_beta', 'hi').split())
+        def squash(value):
+            # pdftotext mangles Devanagari: it drops, moves or duplicates the pre-base vowel sign U+093F and inserts
+            # spaces inside words, so compare without whitespace and without that sign.
+            return ''.join(value.split()).replace('\u093f', '')
+
+        flat = squash(text)
+        head = squash(heading)
+        note = squash(i18n.term('notice.locale_beta', 'hi'))
         self.assertIn(note, flat)
-        self.assertLess(flat.index(note), flat.index(' '.join(heading.split())))
-        pill = i18n.term('basis.beta', 'hi')
+        self.assertLess(flat.index(note), flat.index(head))
+        pill = squash(i18n.term('basis.beta', 'hi'))
         self.assertIn(pill, flat)
-        self.assertLess(flat.index(pill), flat.index(' '.join(heading.split())))
-        if fonts is not None:
+        self.assertLess(flat.index(pill), flat.index(head))
+        # The embedded-face check needs the registry face installed. CI installs fonts-noto-core, and there
+        # `python -m i18n.glyphs` fails if it is missing; a machine without it substitutes a system face.
+        if fonts is not None and self.noto_devanagari_installed():
             self.assertIn('NotoSansDevanagari', fonts.replace(' ', ''))
         for row in body['presented']['rows']:
-            self.assertIn(row['relationship']['translated']['text'], flat)
+            self.assertIn(squash(row['relationship']['translated']['text']), flat)
 
 
 class IndonesianReportTests(SimpleTestCase):
@@ -1335,7 +1355,7 @@ class IndonesianReportTests(SimpleTestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'id.pdf'
             path.write_bytes(pdf)
-            text = subprocess.run(['pdftotext', str(path), '-'], capture_output=True, check=True).stdout.decode()
+            text = pdf_text(path)
         flat = ' '.join(text.split())
         note = ' '.join(i18n.term('notice.locale_beta', 'id').split())
         self.assertIn(note, flat)
@@ -1415,7 +1435,7 @@ class MalayReportTests(SimpleTestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'ms.pdf'
             path.write_bytes(pdf)
-            text = subprocess.run(['pdftotext', str(path), '-'], capture_output=True, check=True).stdout.decode()
+            text = pdf_text(path)
         flat = ' '.join(text.split())
         note = ' '.join(i18n.term('notice.locale_beta', 'ms').split())
         self.assertIn(note, flat)
@@ -1519,7 +1539,7 @@ class TurkishReportTests(SimpleTestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'tr.pdf'
             path.write_bytes(pdf)
-            text = subprocess.run(['pdftotext', str(path), '-'], capture_output=True, check=True).stdout.decode('utf-8')
+            text = pdf_text(path)
         flat = ' '.join(text.split())
         note = ' '.join(i18n.term('notice.locale_beta', 'tr').split())
         self.assertIn(note, flat)

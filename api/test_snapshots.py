@@ -185,7 +185,7 @@ class SnapshotTests(InterviewHelpers, TestCase):
                 with tempfile.TemporaryDirectory() as directory:
                     path = Path(directory) / 'draft.pdf'
                     path.write_bytes(response.content)
-                    result = subprocess.run(['pdftotext', str(path), '-'], capture_output=True, check=True)
+                    result = subprocess.run(['pdftotext', '-enc', 'UTF-8', str(path), '-'], capture_output=True, check=True)
                 text = flat(result.stdout.decode('utf-8'))
                 expected = ['Ali', 'Draft / not certified', *extra]
                 for item in rows:
