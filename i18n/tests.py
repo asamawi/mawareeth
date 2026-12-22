@@ -220,6 +220,20 @@ class ConsumerTests(SimpleTestCase):
                 self.assertEqual(sorted(set(required_keys()) - set(terms)), [])
                 self.assertTrue(all(t.text.strip() for t in terms.values()))
 
+    def test_the_maliki_grandmother_texts_never_name_only_one_grandmother(self):
+        """Retro A-3: these texts mean either grandmother. Naming one side's confirmed term without the
+        other excludes the other (Hindi said only दादी, the paternal one). A generic word (fr aïeule,
+        id/ms nenek) names neither side and is correct."""
+        for code in i18n.published_codes():
+            paternal, maternal = (i18n.term(f'relationship.{side}_grandmother', code).casefold()
+                                  for side in ('paternal', 'maternal'))
+            for key in ('proof.rule.grandfather_malikiyya', 'refusal.malikiyya_disputed'):
+                text = i18n.term(key, code).casefold()
+                with self.subTest(locale=code, key=key):
+                    self.assertEqual(paternal in text, maternal in text,
+                                     f'{code} {key} names only one grandmother: '
+                                     f'"{paternal}" {paternal in text}, "{maternal}" {maternal in text}')
+
     def test_the_civil_law_notice_is_a_required_key_in_every_catalog(self):
         self.assertIn('notice.civil_law', required_keys())
         for code in i18n.published_codes():

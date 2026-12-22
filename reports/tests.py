@@ -255,8 +255,8 @@ class ReportContentTests(SimpleTestCase):
                         if row['group_span']:
                             value = ('Blocked' if row['blocked'] else
                                      f"{row['prescribed']['numerator']}/{row['prescribed']['denominator']}" if row['prescribed'] else '\u2014')
-                            expected.append([{'rowspan': str(row['group_span'])}, value])
-                        expected.extend([{'rowspan': str(c['span'])}, '' if c['value'] is None else str(c['value'])] for c in row['cells'] if c['span'])
+                            expected.append([{**({} if row['blocked'] else {'class': 'num'}), 'rowspan': str(row['group_span'])}, value])
+                        expected.extend([{'class': 'num', 'rowspan': str(c['span'])}, '' if c['value'] is None else str(c['value'])] for c in row['cells'] if c['span'])
                         self.assertEqual(actual, expected)
                     if layered:
                         self.assertEqual(len(rendered), 1 + len(source['rows']) + bool(layer['unallocated']))
@@ -674,6 +674,16 @@ class CountryReportTests(SimpleTestCase):
         for expected in (block['label'], block['share']['text'], amounts['G'], amounts['H'], block['amount']['text'],
                          block['remainder']['amount']['text'], block['remainder']['text'].split('.')[0]):
             self.assertIn(expected, flat)
+
+    def test_bequest_html_keeps_numeric_cells_and_headers_unbreakable(self):
+        case, body = BequestReportTests('test_a_school_report_has_none_of_it').case_and_body()
+        with translation.override('en'):
+            html = render_html(case, body)
+        # Headers wrap only between words; numeric cells never wrap (retro D-1: "$200.0 0", "Amoun t").
+        self.assertIn('th { overflow-wrap: normal; } td.num { white-space: nowrap; overflow-wrap: normal; }', html)
+        for row in body['presented']['rows']:
+            if row.get('amount'):
+                self.assertIn(f'<td class="num"><bdi dir="{row["amount"]["dir"]}">{row["amount"]["text"]}</bdi></td>', html)
 
     def test_real_french_morocco_pdf_text_has_the_group_amount_citation_remainder_stamp_and_beta(self):
         try:
