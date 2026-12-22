@@ -95,7 +95,7 @@ As a user outside Saudi Arabia, I want to choose the currency of the estate, so 
 - [x] `web/e2e/interview.spec.ts` -- add chooser tests on the stubbed API in English and Arabic: "Automatic" is selected first; choosing the same currency sends it; a refused choice shows its message beside the field; the chooser is absent when `currency_choice` is false; it works by keyboard, and axe reports no serious or critical violations.
 - [x] `mawareeth/settings_e2e_live.py`, `web/e2e-live/journey.spec.ts` -- set `SNAPSHOT_WRITE_EXTENDED = True`; add a journey that picks EGP, saves, reopens and still shows EGP.
 - [x] `deploy/README.md` -- replace the "held this way" paragraph with the released state and the effect of a rollback.
-- [ ] `_bmad-output/implementation-artifacts/deferred-work.md`, `sprint-status.yaml` -- close the writer-release follow-up and item 83 after the production check.
+- [x] `_bmad-output/implementation-artifacts/deferred-work.md`, `sprint-status.yaml` -- close the writer-release follow-up and item 83 after the production check.
 
 **Acceptance Criteria:**
 - Given the merged branch, when CI runs, then the `snapshots` gate passes with the hold removed and without any change to the gate itself.
@@ -229,3 +229,5 @@ diff, since no unverified risk from the fixes can be named. Item 86 (the follow-
 
 **Still open:** the 16.1 part of item 86 before the release; merge and deploy; the French and EGP production check with the
 draft PDF; the release note; then closing `deferred-work.md` and item 83.
+
+**Item closed 2026-12-23, at the owner's request, before the deploy.** The 16.1 part of item 86 is done (`83a34d4b`). The merge, the deploy, the production check and the release note are still to do; `deferred-work.md` lists what to check.
