@@ -215,6 +215,38 @@ test("an empty msgstr in a po file names file, locale and msgid", () => {
   assert.deepEqual(errors, ['locale/ar/LC_MESSAGES/django.po: ar: empty msgstr for msgid "Cancel"']);
 });
 
+test("po checks: a changed placeholder conversion type is an error, aliases and flags are not", () => {
+  const run = (body: string) => {
+    const good = po('msgid "A"\nmsgstr "A"\n');
+    return validatePo({ ar: po(body), en: good, fr: good }, registry()).filter((e) => !e.includes("is missing"));
+  };
+  const withA = (body: string) => body + '\n\nmsgid "A"\nmsgstr "A"\n';
+  assert.deepEqual(run(withA('msgid "%(total)s due"\nmsgstr "مستحق %(total)s"\n')), []);
+  assert.deepEqual(run(withA('msgid "%(total)s due"\nmsgstr "%(total)d dû"\n')), [
+    'locale/ar/LC_MESSAGES/django.po: ar: msgid "%(total)s due": placeholder %(total) uses %(total)d instead of %(total)s of the msgid',
+  ]);
+  assert.deepEqual(run(withA('msgid "%(n)d"\nmsgstr "%(n)i"\n\nmsgid "%(m)d"\nmsgstr "%(m)03d"\n')), []);
+  assert.deepEqual(
+    run(withA('msgid "%(count)d file"\nmsgid_plural "%(count)d files"\nmsgstr[0] "%(count)d f"\nmsgstr[1] "%(count)s fichiers"\n')),
+    ['locale/ar/LC_MESSAGES/django.po: ar: msgid "%(count)d file" form 1: placeholder %(count) uses %(count)s instead of %(count)d of the msgid'],
+  );
+  assert.deepEqual(run(withA('msgid "One file"\nmsgid_plural "%(count)d files"\nmsgstr[0] "%(count)d ملفات"\nmsgstr[1] "%(count)d ملفات"\n')), []);
+  assert.deepEqual(run(withA('msgid "%(a)s %(b)d"\nmsgstr "%(a)d %(b)s"\n')), [
+    'locale/ar/LC_MESSAGES/django.po: ar: msgid "%(a)s %(b)d": placeholder %(a) uses %(a)d instead of %(a)s of the msgid',
+    'locale/ar/LC_MESSAGES/django.po: ar: msgid "%(a)s %(b)d": placeholder %(b) uses %(b)s instead of %(b)d of the msgid',
+  ]);
+  assert.deepEqual(run(withA('msgid "%(x)s %(x)d"\nmsgstr "%(x)s"\n')), [
+    'locale/ar/LC_MESSAGES/django.po: ar: msgid "%(x)s %(x)d": placeholder %(x) uses %(x)s instead of %(x)d, %(x)s of the msgid',
+  ]);
+  assert.deepEqual(run(withA('msgid "%(n)d"\nmsgstr "%(n)u"\n')), []);
+  assert.deepEqual(run(withA('msgid "%(n)d"\nmsgstr "%(n)ld"\n')), []);
+  assert.deepEqual(run(withA('msgid "%(x)s"\nmsgstr "%(x)s %%(x)d"\n')), []);
+  assert.deepEqual(run(withA('msgid "100%%(x)s"\nmsgstr "100%%"\n')), []);
+  assert.deepEqual(run(withA('msgid "%(x)s"\nmsgstr "%%(x)s"\n')), [
+    'locale/ar/LC_MESSAGES/django.po: ar: msgid "%(x)s": msgstr lacks placeholders {x} of the msgid',
+  ]);
+});
+
 test("the generated module is deterministic and lists the published locales", () => {
   const a = generateModule(registry(), catalogs());
   const b = generateModule(registry(), catalogs());

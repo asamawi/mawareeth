@@ -731,9 +731,9 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
   evidence: Split on 2026-12-02 from the Epic 12 deferred-work build so the legacy-page CSP and local assets change ships as its own spec; this bundle is built next as a separate spec.
   resolution: Resolved 2026-12-02 by `_bmad-output/implementation-artifacts/spec-deferred-12-small-cleanups.md`.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-deferred-review-edit-placeholder-conversion.md`
-  summary: The CI validator `validatePo` (`npm run i18n:check`) checks only missing placeholder names, so a .po file edited by hand that turns `%(total)s` into `%(total)d` still passes and makes the Django page raise TypeError; it also reads an escaped `%%(x)s` as an active placeholder.
-  evidence: `web/src/i18n/validate.ts:333-337,367-368`. The review tool's `checkEdit` now refuses conversion changes (per name, flags and `i`/`u` as `d`), but the direct-file path is unguarded (medium). Escaped `%%` is low and also affects `checkEdit`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-deferred-validate-po-conversion-types.md`
+  summary: The CI validator `validatePo` (`npm run i18n`) accepts a msgstr that replaces `%(total)s` with the brace form `{total}` (the page shows the literal text), and one that adds a named placeholder the msgid lacks, such as `%(unknown)d` (Django raises KeyError). The review tool's `checkEdit` refuses the first; neither path checks the second.
+  evidence: `web/src/i18n/validate.ts` (`validatePo`, conversion check compares only names converted in both texts; no extra-name check). An extra-name check must allow msgstr[0] to use the count name from msgid_plural.
 
 ## Story 13.1
 

@@ -340,9 +340,26 @@ export function parsePo(text: string): PoFile {
   return { header, entries };
 }
 
+const PO_CONVERSION = String.raw`%%|%\(([A-Za-z_][A-Za-z0-9_]*)\)[#0 +\-]*\d*(?:\.\d+)?[hlL]?([diouxXeEfFgGcrsa])`;
+
 export function poPlaceholders(text: string): Set<string> {
   const found = new Set<string>();
-  for (const match of text.matchAll(/%\(([A-Za-z_][A-Za-z0-9_]*)\)[sdifr]|\{([A-Za-z_][A-Za-z0-9_]*)\}/g)) found.add(match[1] ?? match[2]);
+  for (const match of text.matchAll(new RegExp(String.raw`${PO_CONVERSION}|\{([A-Za-z_][A-Za-z0-9_]*)\}`, "g"))) {
+    if (match[0] === "%%") continue;
+    found.add(match[1] ?? match[3]);
+  }
+  return found;
+}
+
+/** Name -> conversion characters used for each named python-format placeholder (i and u count as d; %% is literal). */
+export function poConversions(text: string): Map<string, Set<string>> {
+  const found = new Map<string, Set<string>>();
+  for (const match of text.matchAll(new RegExp(PO_CONVERSION, "g"))) {
+    if (match[0] === "%%") continue;
+    const set = found.get(match[1]) ?? new Set<string>();
+    set.add(match[2] === "i" || match[2] === "u" ? "d" : match[2]);
+    found.set(match[1], set);
+  }
   return found;
 }
 
@@ -378,6 +395,14 @@ export function validatePo(files: Record<string, string>, registry: Registry): s
         const missing = [...poPlaceholders(source)].filter((name) => !mine.has(name));
         if (missing.length > 0) {
           errors.push(`${file}: ${code}: msgid ${where}: msgstr lacks placeholders ${fmt(missing)} of the msgid`);
+        }
+        const theirs = poConversions(msgstr);
+        const wanted = poConversions(source);
+        for (const [name, used] of theirs) {
+          const types = wanted.get(name);
+          if (types === undefined || (used.size === types.size && [...used].every((t) => types.has(t)))) continue;
+          const forms = (set: Set<string>) => [...set].map((t) => `%(${name})${t}`).sort().join(", ");
+          errors.push(`${file}: ${code}: msgid ${where}: placeholder %(${name}) uses ${forms(used)} instead of ${forms(types)} of the msgid`);
         }
       }
     }

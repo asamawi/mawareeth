@@ -253,6 +253,13 @@ test("an item awaiting a scholar accepts only pending among owner outcomes, but 
   assert.equal(recordOutcome(review(), "catalog:basis.z", "ar", "native-reviewed", { ...proof, nativeBy: "A" }).ok, true);
 });
 
+test("checkEdit treats an escaped %% as literal text", () => {
+  assert.match(checkEdit("%(x)s", "%%(x)s", "po") ?? "", /lacks \{x\}/);
+  assert.equal(checkEdit("100%% %(x)s", "100%% %(x)s", "po"), null);
+  assert.equal(checkEdit("%(x)s", "%(x)s %%(x)d", "po"), null);
+  assert.equal(checkEdit("%(n)d", "%(n)u", "po"), null);
+});
+
 test("checkEdit refuses a changed gettext conversion type", () => {
   assert.equal(checkEdit("Total: %(total)s", "Total : %(total)s", "po"), null);
   const changed = checkEdit("Total: %(total)s", "Total : %(total)d", "po") ?? "";
