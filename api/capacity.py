@@ -6,6 +6,7 @@ import json
 import math
 import multiprocessing
 import os
+import random
 import secrets
 import select
 import signal
@@ -71,6 +72,13 @@ AUTOSAVE_PACE_S = 1.0
 # A plain os.fork, not multiprocessing.Process: the test runner's --parallel workers are daemonic, and
 # a daemonic process may not start a multiprocessing child. The context only supplies shared Events.
 FORK = multiprocessing.get_context("fork") if hasattr(os, "fork") else None
+
+# How long the contention writer rests between its edits: a random time in this range, so still several edits
+# a second, faster than a person. It used to rest 2 ms. A sample that lost the race then retried in step
+# with the writer and could lose again for seconds (Dec 2026: 109 conflicts in 20 samples and one of 16.7 s
+# failed the Saudi Arabia deploy, whose engine took 3 ms). The shortest rest leaves
+# time for a retry, and the random part keeps the two out of step.
+CONTENTION_PAUSE_S = (0.1, 0.2)
 
 
 class SetupError(Exception):
@@ -220,11 +228,14 @@ class Harness:
             durations.append((time.perf_counter()-start)*1000)
         placement = stats(durations, budget=ENGINE_BUDGET_MS)
         values = []; busy = conflicts = 0
+        first = case["revision"]
         with self.contention(client, case, expected_status, contention):
             for index in range(samples):
                 case, duration, counts = self.sample(client, case, 120000 + index%2, expected_status)
                 values.append(duration); busy += counts["busy"]; conflicts += counts["conflicts"]
-        return dict(engine=engine, placement=placement, end_to_end=stats(values, busy, conflicts, TOTAL_BUDGET_MS))
+        # Each sample writes one revision; the rest are the contention writer's, and show that it ran.
+        return dict(engine=engine, placement=placement, end_to_end=dict(
+            stats(values, busy, conflicts, TOTAL_BUDGET_MS), contending_edits=case["revision"] - first - samples))
 
     def sample(self, client, case, value, expected_status="available", step=None):
         """Time one write plus the validated preview. `step(case)` is (method, path, body) for an
@@ -257,8 +268,8 @@ class Harness:
                 if method == "DELETE" and body.get("error") == "cascade_unconfirmed":
                     attempt["outcome"] = "cascade_probe"
                     # The cascade probe: confirm the exact impact, as the Interview's dialog does. A person
-                    # takes seconds to read it, and the 2 ms contention writer would otherwise take the case
-                    # lock in that gap every time, so every sample paid a conflict no browser sees. The writer
+                    # takes seconds to read it, and the contention writer would otherwise take the case
+                    # lock in that gap, so a sample paid a conflict no browser sees. The writer
                     # holds off from here until the confirmed write is done; the wait for its write in
                     # flight is reading time, not server time, so it is left out of the sample.
                     if self.contending and not confirm:
@@ -333,15 +344,20 @@ class Harness:
             yield
             return
         stop = (FORK or threading).Event()
+        ready = (FORK or threading).Event()
         errors = []
         writer = self.client(); writer.cookies = client.cookies.copy()
         def compete():
             current = case
+            try:
+                connections["default"].ensure_connection()
+            finally:
+                ready.set()
             while not stop.is_set():
                 if self.hold.is_set():
                     self.held.set(); stop.wait(.002); continue
                 current, _, _ = self.sample(writer, current, 120002, expected_status)
-                stop.wait(.002)
+                stop.wait(random.uniform(*CONTENTION_PAUSE_S))
         if FORK:
             # The writer's process opens its own database connection; it must not share this one.
             connections.close_all()
@@ -364,6 +380,9 @@ class Harness:
             thread.start()
         self.contending = True
         try:
+            # Twenty samples can take under a second: without this they could end before its first edit.
+            if not ready.wait(10):
+                raise SetupError("the contention writer did not start")
             yield
         finally:
             self.contending = False
