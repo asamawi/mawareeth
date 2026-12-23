@@ -53,6 +53,14 @@
       "review": "pending",
       "text": "{statute}, pasal {article} menyerahkan hal-hal yang tidak diaturnya kepada mazhab bawaan. Pasal ini sendiri tidak menetapkan bagian ini."
     },
+    "citation.gap_provision_no_school": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, pasal {article} menerapkan ketentuan syariah yang paling sesuai dengan undang-undang itu pada hal-hal yang tidak diaturnya, tanpa menyebut mazhab. Mazhab bawaan adalah pilihan aplikasi ini. Pasal ini sendiri tidak menetapkan bagian ini."
+    },
     "citation.gap_school": {
       "placeholders": {
         "school": "code"
@@ -1021,7 +1029,7 @@
     "preset.sa.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "Undang-Undang Status Pribadi 2022 (Dekret Kerajaan M/73); jika undang-undang itu tidak mengatur, pengadilan menerapkan hukum Islam."
+      "text": "Undang-Undang Status Pribadi 2022 (Dekret Kerajaan M/73); jika undang-undang itu tidak mengatur, berlaku ketentuan syariah yang paling sesuai dengan undang-undang ini."
     },
     "preset.eg.notice": {
       "placeholders": {},

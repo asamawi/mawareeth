@@ -8,6 +8,8 @@ from engine.rule_set import ALL_RULE_SCHEMA
 from .money import PresentationError
 
 GAP_PROVISION = 'gap_provision'
+# Statutes whose gap provision names no School, so the default School is the app's choice.
+_NO_SCHOOL_STATUTES = ('sa_psl_m73',)
 _SCHOOL_RULE_KEYS = {
     'grandfather_blocks_siblings': 'grandfather_with_siblings',
     'grandfather_shares_with_siblings': 'grandfather_with_siblings',
@@ -53,7 +55,8 @@ def _context(locale, citations):
     provision = citations.get(GAP_PROVISION)
     if not isinstance(provision, dict) or 'statute_id' not in provision:
         return None
-    return i18n.term('citation.gap_provision', locale).format(
+    names_no_school = provision['statute_id'] in _NO_SCHOOL_STATUTES
+    return i18n.term('citation.gap_provision_no_school' if names_no_school else 'citation.gap_provision', locale).format(
         statute=i18n.term(f"statute.{provision['statute_id']}", locale), article=provision['article'])
 
 

@@ -53,6 +53,14 @@
       "review": "pending",
       "text": "{statute}, madde {article}, düzenlemediği konuları varsayılan mezhebe bırakır. Bu payı kendisi belirlemez."
     },
+    "citation.gap_provision_no_school": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, madde {article}, kanunun düzenlemediği konulara bu kanunla en uyumlu şeriat hükümlerini uygular ve mezhep adı vermez. Varsayılan mezhep bu uygulamanın seçimidir. Madde bu payı kendisi belirlemez."
+    },
     "citation.gap_school": {
       "placeholders": {
         "school": "code"
@@ -1021,7 +1029,7 @@
     "preset.sa.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "2022 tarihli Kişisel Statü Kanunu (Kraliyet Kararnamesi M/73); kanunun sustuğu yerde mahkeme İslam hukukunu uygular."
+      "text": "2022 tarihli Kişisel Statü Kanunu (Kraliyet Kararnamesi M/73); kanunun sustuğu yerde bu kanunla en uyumlu şeriat hükümleri uygulanır."
     },
     "preset.eg.notice": {
       "placeholders": {},

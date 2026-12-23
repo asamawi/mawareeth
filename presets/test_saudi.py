@@ -1,7 +1,7 @@
 """Story 14.8: the Saudi Arabia preset, tested against the real version file.
 
-Every Saudi expectation is derived from research [8] and is checked at the owner gate. The tests load
-`presets/sa/2022-06-18.toml` through `tomllib` and `engine.parse_preset` (or the registry), never a hand-built copy."""
+Every Saudi expectation is derived from research [8] and the official text the owner checked on 2026-12-23. The tests load
+`presets/sa/2022-06-17.toml` through `tomllib` and `engine.parse_preset` (or the registry), never a hand-built copy."""
 import datetime
 import logging
 import shutil
@@ -26,12 +26,13 @@ from presets import registry
 from presets.registry import REQUIRED_TOPICS, Registry
 
 ROOT = Path(settings.BASE_DIR) / 'presets'
-VERSION_PATH = ROOT / 'sa' / '2022-06-18.toml'
-CHECKLIST_PATH = ROOT / 'sa' / '2022-06-18.checklist.toml'
-PIN = {'kind': 'country', 'preset_id': 'sa', 'preset_version': '2022-06-18'}
+VERSION_PATH = ROOT / 'sa' / '2022-06-17.toml'
+CHECKLIST_PATH = ROOT / 'sa' / '2022-06-17.checklist.toml'
+PIN = {'kind': 'country', 'preset_id': 'sa', 'preset_version': '2022-06-17'}
 LOCALES = ('ar', 'en', 'fr')
 QUESTIONS = ('pregnancy', 'killing', 'mixed_religion', 'unknown_death_order')
-TODAY = datetime.date(2026, 12, 1)
+TODAY = datetime.date(2026, 12, 23)
+SUPERSEDED_CHECKLIST_PATH = ROOT / 'sa' / '2022-06-18.checklist.toml'
 
 
 def load_data():
@@ -90,7 +91,7 @@ class FileTests(SimpleTestCase):
         data = load_data()
         self.assertEqual((VERSION_PATH.parent.name, VERSION_PATH.stem), (data['id'], data['version']))
         self.assertEqual((data['schema_version'], data['id'], data['version'], data['default_school'],
-                          data['default_currency']), (1, 'sa', '2022-06-18', 'hanbali', 'SAR'))
+                          data['default_currency']), (1, 'sa', '2022-06-17', 'hanbali', 'SAR'))
 
     def test_settings_rules_and_beta(self):
         data = load_data()
@@ -111,24 +112,27 @@ class FileTests(SimpleTestCase):
     def test_citations(self):
         citations = load_data()['citations']
         articles = {'grandfather_with_siblings': '212', 'akdariyya': '212', 'mushtaraka': '227',
-                    'radd_position': '231', 'spouse_radd': '231', 'distant_kin': '235'}
+                    'radd_position': '231', 'spouse_radd': '231', 'distant_kin': '235',
+                    'father_blocks_his_mother': '214', 'malikiyya_disputed': '212', 'pregnancy': '240',
+                    'killing': '200', 'mixed_religion': '202', 'unknown_death_order': '203', 'no_heirs': '237',
+                    'gap_provision': '251'}
         for key, article in articles.items():
             self.assertEqual(citations[key], {'statute_id': 'sa_psl_m73', 'article': article,
-                                              'checked_on': '2026-11-16'}, key)
-        for key in ('father_blocks_his_mother', 'malikiyya_disputed'):
-            self.assertEqual(citations[key], {'gap_school': 'hanbali'})
-        self.assertEqual(set(citations), set(articles) | {'father_blocks_his_mother', 'malikiyya_disputed'})
-        self.assertNotIn('gap_provision', citations)
+                                              'checked_on': '2026-12-23'}, key)
+        self.assertEqual(set(citations), set(articles))
         self.assertEqual(set(RULE_SCHEMA) - set(citations), set())
         self.assertEqual(registry.citation_problems(load_data()), [])
 
-    def test_the_checklist_is_unregistered_with_no_checks_and_open_blockers(self):
+    def test_the_checklist_is_unregistered_with_owner_checks_and_closed_blockers(self):
         with open(CHECKLIST_PATH, 'rb') as handle:
             checklist = tomllib.load(handle)
         self.assertIs(checklist['registered'], False)
-        self.assertNotIn('checks', checklist)
+        checks = checklist['checks']
+        self.assertEqual([c['key'] for c in checks], [*load_data()['citations'], *REQUIRED_TOPICS])
+        self.assertEqual({(c['evidence'], c['checked_by'], c['checked_on'], c['outcome']) for c in checks},
+                         {('official', 'owner', datetime.date(2026, 12, 23), 'approved')})
         blockers = checklist['blockers']
-        self.assertEqual({b['status'] for b in blockers}, {'open'})
+        self.assertEqual({b['status'] for b in blockers}, {'closed'})
         self.assertEqual([b['id'] for b in blockers], [
             'effective-date-official-source', 'official-text-and-article-numbers', 'apostasy',
             'obligatory-bequest-absence', 'regulations-2025-effects', 'distant-kin-membership-and-cross-class-fractions',
@@ -136,10 +140,17 @@ class FileTests(SimpleTestCase):
             'simultaneous-deaths-no-mutual-inheritance', 'religion-bar', 'unknown-owner-property'])
         self.assertTrue(all(isinstance(b['note'], str) and b['note'] for b in blockers))
 
-    def test_the_comment_says_checked_on_is_the_research_date(self):
+    def test_the_comment_says_checked_on_is_the_owner_check(self):
         text = VERSION_PATH.read_text(encoding='utf-8')
-        self.assertIn('research [8]', text)
-        self.assertIn('not an owner check', text)
+        self.assertIn('laws.boe.gov.sa', text)
+        self.assertIn("the date of the owner's check", text)
+
+    def test_the_superseded_version_stays_unregistered_and_has_the_same_rules(self):
+        with open(SUPERSEDED_CHECKLIST_PATH, 'rb') as handle:
+            self.assertIs(tomllib.load(handle)['registered'], False)
+        with open(ROOT / 'sa' / '2022-06-18.toml', 'rb') as handle:
+            old = parse_preset({'reviewed_by': None, 'reviewed_on': None, **tomllib.load(handle)})
+        self.assertEqual((dict(old.rules), dict(old.settings)), (dict(SA.rules), dict(SA.settings)))
 
 
 class ArithmeticTests(SimpleTestCase):
@@ -265,6 +276,7 @@ class CitationTests(SimpleTestCase):
                  *(('227', ['husband', 'mother', 'maternal_brother', 'maternal_brother', 'brother'], i)
                    for i in (2, 3, 4)),
                  ('231', ['wife', 'daughter'], 1), ('231', ['wife'], 0),
+                 ('214', ['father', 'paternal_grandmother'], 1),
                  ('235', ['son_of_daughter', 'daughter_of_daughter'], 0),
                  ('235', ['son_of_daughter', 'daughter_of_daughter'], 1))
         for article, rels, index in cases:
@@ -279,12 +291,14 @@ class CitationTests(SimpleTestCase):
                     texts.add(found[0]['text'])
             self.assertEqual(len(texts), 3)
 
-    def test_an_heir_no_rule_decided_gets_the_hanbali_gap_text(self):
+    def test_an_heir_no_rule_decided_gets_the_hanbali_gap_text_with_art_251_as_context(self):
         for locale in LOCALES:
             with self.subTest(locale=locale):
                 found = self.sources(locale, ['wife', 'daughter'], 0)
                 expected = i18n.term('citation.gap_school', locale).format(school=i18n.term('school.hanbali', locale))
-                self.assertEqual([(s['kind'], s['text'], s['context']) for s in found], [('gap', expected, None)])
+                context = i18n.term('citation.gap_provision_no_school', locale).format(
+                    statute=i18n.term('statute.sa_psl_m73', locale), article='251')
+                self.assertEqual([(s['kind'], s['text'], s['context']) for s in found], [('gap', expected, context)])
 
 
 class GateTests(SimpleTestCase):
@@ -300,26 +314,35 @@ class GateTests(SimpleTestCase):
         self.assertEqual([c.id for c in production.choices(today)], [])
         from engine.contracts import ContractError
         with self.assertRaises(ContractError) as caught:
-            production.resolve('sa', '2022-06-18', today)
+            production.resolve('sa', '2022-06-17', today)
         self.assertEqual(caught.exception.code, 'preset_unavailable')
 
-    def test_registered_with_no_checks_is_not_eligible_and_names_everything(self):
+    def registered(self, drop=None):
+        """A temp registry with the real files and `registered = true`, without the `drop` tables."""
         folder = self.root / 'sa'
         folder.mkdir()
-        shutil.copy(VERSION_PATH, folder / '2022-06-18.toml')
+        shutil.copy(VERSION_PATH, folder / '2022-06-17.toml')
         text = CHECKLIST_PATH.read_text(encoding='utf-8').replace('registered = false', 'registered = true')
-        (folder / '2022-06-18.checklist.toml').write_text(text, encoding='utf-8')
-        built = Registry(self.root)
+        if drop:
+            text = '\n\n'.join(part for part in text.split('\n\n') if f'[[{drop}]]' not in part)
+        (folder / '2022-06-17.checklist.toml').write_text(text, encoding='utf-8')
+        return Registry(self.root)
+
+    def test_registering_the_real_checklist_makes_it_eligible_as_beta(self):
+        built = self.registered()
+        self.assertEqual(built.problems_on(TODAY), ())
+        self.assertEqual([(c.id, c.version, c.beta) for c in built.choices(TODAY)], [('sa', '2022-06-17', True)])
+
+    def test_it_is_not_eligible_before_the_owner_check_date(self):
+        self.assertEqual(self.registered().choices(TODAY - datetime.timedelta(days=1)), [])
+
+    def test_registered_with_no_checks_is_not_eligible_and_names_everything(self):
+        built = self.registered(drop='checks')
         self.assertEqual(built.choices(TODAY), [])
         reasons = [reason for _, reason in built.problems_on(TODAY)]
-        for key in load_data()['citations']:
-            self.assertTrue(any(r.startswith(f'registered but not eligible: {key}:') for r in reasons), key)
-        for topic in REQUIRED_TOPICS:
-            self.assertTrue(any(f': {topic}: no passed owner check' in r for r in reasons), topic)
-        blockers = [b['id'] for b in tomllib.loads(text)['blockers']]
-        for blocker_id in blockers:
-            self.assertTrue(any(f'blocker {blocker_id}:' in r for r in reasons), blocker_id)
-        self.assertEqual(len(reasons), len(load_data()['citations']) + len(REQUIRED_TOPICS) + len(blockers))
+        for key in (*load_data()['citations'], *REQUIRED_TOPICS):
+            self.assertTrue(any(f': {key}: no passed owner check' in r for r in reasons), key)
+        self.assertEqual(len(reasons), len(load_data()['citations']) + len(REQUIRED_TOPICS))
 
 
 def passing_checklist():
@@ -329,10 +352,10 @@ def passing_checklist():
     for key, citation in data['citations'].items():
         outcome = 'gap_fallback' if 'gap_school' in citation else 'approved'
         out.append(f'[[checks]]\nkey = "{key}"\nevidence = "official"\nchecked_by = "owner"\noutcome = "{outcome}"\n'
-                   f'checked_on = 2026-11-30\n')
+                   f'checked_on = 2026-12-23\n')
     for topic in REQUIRED_TOPICS:
         out.append(f'[[checks]]\nkey = "{topic}"\nevidence = "official"\nchecked_by = "owner"\noutcome = "approved"\n'
-                   f'checked_on = 2026-11-30\n')
+                   f'checked_on = 2026-12-23\n')
     return '\n'.join(out)
 
 
@@ -342,8 +365,8 @@ def eligible_registry(test):
     test.addCleanup(directory.cleanup)
     folder = Path(directory.name) / 'sa'
     folder.mkdir()
-    shutil.copy(VERSION_PATH, folder / '2022-06-18.toml')
-    (folder / '2022-06-18.checklist.toml').write_text(passing_checklist(), encoding='utf-8')
+    shutil.copy(VERSION_PATH, folder / '2022-06-17.toml')
+    (folder / '2022-06-17.checklist.toml').write_text(passing_checklist(), encoding='utf-8')
     built = Registry(directory.name)
     test.assertEqual(built.problems_on(datetime.date.today()), ())
     patcher = patch('presets.registry.default_registry', return_value=built)
@@ -408,7 +431,7 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
                 response = self.client.get('/api/v1/presets/', secure=True, headers={'Accept-Language': locale})
                 choices = response.json()['choices']
                 self.assertEqual([(c['preset_id'], c['preset_version'], c['beta']) for c in choices],
-                                 [('sa', '2022-06-18', True)])
+                                 [('sa', '2022-06-17', True)])
                 self.assertTrue(choices[0]['name'])
                 self.assertTrue(choices[0]['version_label'])
         names = {self.client.get('/api/v1/presets/', secure=True, headers={'Accept-Language': loc})
@@ -423,7 +446,7 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
         self.assertEqual(self.fractions(body), [(1, 1), (0, 1)])
         presented = body['presented']
         self.assertEqual((presented['basis']['preset_id'], presented['basis']['preset_version']),
-                         ('sa', '2022-06-18'))
+                         ('sa', '2022-06-17'))
         self.assertIn('country_beta', [n['code'] for n in presented['notices']])
         heirs = presented['evidence'][0]['heirs']
         self.assertEqual(len(heirs), 2)
@@ -480,7 +503,7 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
                 view = self.client.post('/api/v1/shares/view/', {'token': token}, format='json', secure=True,
                                         headers={**self.csrf(self.client), 'Accept-Language': locale})
                 self.assertEqual(view.status_code, 200, view.content)
-                self.assertEqual(view.json()['case']['country'], {'preset_id': 'sa', 'preset_version': '2022-06-18'})
+                self.assertEqual(view.json()['case']['country'], {'preset_id': 'sa', 'preset_version': '2022-06-17'})
                 self.assertCitedAndBeta(view.json()['preview'], locale)
         row.refresh_from_db()
         self.assertEqual(row.snapshot['basis'], PIN)
@@ -499,11 +522,11 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
                                                 headers={**self.csrf(self.client), 'Accept-Language': locale})
                 self.assertEqual(response.status_code, 200)
                 html = response.content.decode()
-                stamp = i18n.term('basis.country_stamp', locale).format(preset_id='sa', preset_version='2022-06-18')
+                stamp = i18n.term('basis.country_stamp', locale).format(preset_id='sa', preset_version='2022-06-17')
                 article = i18n.term('citation.statute', locale).format(
                     statute=i18n.term('statute.sa_psl_m73', locale), article='212')
                 self.assertIn(escape(stamp), html)
-                self.assertIn('sa 2022-06-18', html)
+                self.assertIn('sa 2022-06-17', html)
                 self.assertIn(escape(i18n.term('basis.beta', locale)), html)
                 self.assertIn(escape(article), html)
                 from django.utils import translation
