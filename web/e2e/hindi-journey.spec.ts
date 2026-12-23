@@ -92,12 +92,13 @@ test.describe("Hindi journey", () => {
     api.set({ session: sessionAnonymous });
     await page.goto("/en/");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await page.getByRole("navigation").locator("summary").click();
     const choice = page.getByRole("navigation").getByRole("link", { name: "हिन्दी" });
     await expect(choice).toHaveAttribute("lang", "hi");
     await choice.click();
     await expect(page).toHaveURL(/\/hi\/$/);
     await isHindi(page);
-    await expect(page.getByRole("navigation").locator("[aria-current]", { hasText: "हिन्दी" })).toBeVisible();
+    await expect(page.getByRole("navigation").locator("summary", { hasText: "हिन्दी" })).toBeVisible();
     await expect(page.locator("footer [data-notice='locale_beta']")).toBeVisible();
   });
 

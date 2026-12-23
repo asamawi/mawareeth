@@ -6,6 +6,7 @@ import { messages } from "@/i18n/messages";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type Locale, type Messages } from "@/i18n/messages";
+import { rememberLanguage } from "@/i18n/remember";
 import { switcherEntries } from "@/i18n/switcher";
 import { authLinks, pathForLocale, casesPath } from "@/i18n/paths";
 import { autosave } from "@/interview/autosave";
@@ -31,6 +32,20 @@ export function SiteNav({ locale, nav }: { locale: Locale; nav: Messages["nav"] 
     window.addEventListener("popstate", sync);
     return () => { window.removeEventListener("hashchange", sync); window.removeEventListener("popstate", sync); };
   }, [pathname]);
+
+  // The language menu is a native disclosure; it also closes on Escape and on a press or focus outside it.
+  const languageMenu = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const closeOutside = (event: Event) => {
+      const menu = languageMenu.current;
+      if (menu?.open && !menu.contains(event.target as Node)) menu.open = false;
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("focusin", closeOutside);
+    return () => { document.removeEventListener("pointerdown", closeOutside); document.removeEventListener("focusin", closeOutside); };
+  }, []);
+  const languages = switcherEntries();
+  const currentLanguage = languages.find((entry) => entry.code === locale);
 
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
@@ -80,7 +95,7 @@ export function SiteNav({ locale, nav }: { locale: Locale; nav: Messages["nav"] 
           {nav.interview}
         </Link>
       </div>
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="ms-auto flex flex-wrap items-center gap-4">
         {authenticated && <Link href={casesPath(locale)} prefetch={false} className={linkClass}>{nav.cases}</Link>}
         {authenticated && <a href={`/${locale}/account/`} className={linkClass}>{nav.account}</a>}
         {authenticated && <button className={linkClass} disabled={loggingOut} onClick={(event) => void requestLogout(event.currentTarget)}>{loggingOut ? messages[locale].auth.pending : messages[locale].auth.logout}</button>}
@@ -100,34 +115,51 @@ export function SiteNav({ locale, nav }: { locale: Locale; nav: Messages["nav"] 
             {nav[link.kind]}
           </a>
         ))}
-        <ul aria-label={nav.language} className="flex flex-wrap items-center gap-3">
-          {switcherEntries().map((entry) => { const target = entry.code as Locale; return (
-            <li key={target}>
-              {target === locale ? (
-                <span aria-current="true" lang={entry.lang} dir={entry.dir} className="inline-flex min-h-11 items-center font-semibold">
-                  {entry.ownName}
-                </span>
-              ) : (
-                <Link
-                  href={pathForLocale(pathname, target, suffix)}
-                  prefetch={false}
-                  onClick={(event) => {
-                    // Pages may rewrite the URL with replaceState, which fires no event: use the live one.
-                    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                    event.preventDefault();
-                    router.push(pathForLocale(pathname, target, window.location.search + window.location.hash));
-                  }}
-                  lang={entry.lang}
-                  dir={entry.dir}
-                  hrefLang={entry.lang}
-                  className={`${linkClass} inline-flex min-h-11 items-center`}
-                >
-                  {entry.ownName}
-                </Link>
-              )}
-            </li>
-          ); })}
-        </ul>
+        <details
+          ref={languageMenu}
+          className="group relative ms-auto"
+          onKeyDown={(event) => {
+            if (event.key !== "Escape" || !event.currentTarget.open) return;
+            event.currentTarget.open = false;
+            event.currentTarget.querySelector("summary")?.focus();
+          }}
+        >
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md border border-line px-3 hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current [&::-webkit-details-marker]:hidden">
+            <span className="sr-only">{nav.language}: </span>
+            <span lang={currentLanguage?.lang} dir={currentLanguage?.dir}>{currentLanguage?.ownName}</span>
+            <svg aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3 group-open:rotate-180"><path d="m2.5 4.5 3.5 3.5 3.5-3.5" /></svg>
+          </summary>
+          <ul aria-label={nav.language} className="absolute end-0 top-full z-50 mt-1 w-max min-w-full rounded-lg border border-line bg-background py-1 text-foreground shadow-lg">
+            {languages.map((entry) => { const target = entry.code as Locale; return (
+              <li key={target}>
+                {target === locale ? (
+                  <span aria-current="true" lang={entry.lang} dir={entry.dir} className="flex min-h-11 items-center px-4 font-semibold">
+                    {entry.ownName}
+                  </span>
+                ) : (
+                  <Link
+                    href={pathForLocale(pathname, target, suffix)}
+                    prefetch={false}
+                    onClick={(event) => {
+                      rememberLanguage(target);
+                      // Pages may rewrite the URL with replaceState, which fires no event: use the live one.
+                      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                      event.preventDefault();
+                      if (languageMenu.current) languageMenu.current.open = false;
+                      router.push(pathForLocale(pathname, target, window.location.search + window.location.hash));
+                    }}
+                    lang={entry.lang}
+                    dir={entry.dir}
+                    hrefLang={entry.lang}
+                    className={"flex min-h-11 items-center px-4 hover:bg-surface focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current"}
+                  >
+                    {entry.ownName}
+                  </Link>
+                )}
+              </li>
+            ); })}
+          </ul>
+        </details>
       </div>
     </nav>
   );

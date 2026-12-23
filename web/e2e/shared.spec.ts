@@ -123,6 +123,7 @@ for (const locale of ["en", "ar"] as const) {
       });
       await page.goto(`/${locale}/received/#9`);
       await expect(page.locator("#results-family")).toBeVisible();
+      await page.getByRole("navigation").locator("summary").click();
       await page.getByRole("navigation").locator(`a[hreflang=${other}]`).click();
       await expect(page).toHaveURL(new RegExp(`/${other}/received/#9$`));
       await expect(page.locator("#results-family")).toBeVisible();
@@ -134,6 +135,7 @@ for (const locale of ["en", "ar"] as const) {
       api.set({ session: sessionAnonymous, postShareView: json(200, shared) });
       await page.goto(`/${locale}/shared/#tok123`);
       await expect(page.locator("[data-component=shared-case-banner]")).toBeVisible();
+      await page.getByRole("navigation").locator("summary").click();
       await page.getByRole("navigation").locator(`a[hreflang=${other}]`).click();
       // The shared page moves its token into sessionStorage and drops the fragment itself.
       await expect(page).toHaveURL(new RegExp(`/${other}/shared/$`));

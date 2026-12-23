@@ -79,13 +79,18 @@ test.describe("Urdu journey (UJ-4)", () => {
     api.set({ session: sessionAnonymous });
     await page.goto("/en/");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await page.getByRole("navigation").locator("summary").click();
     const choice = page.getByRole("navigation").getByRole("link", { name: "اردو" });
     await expect(choice).toHaveAttribute("lang", "ur");
     await expect(choice).toHaveAttribute("dir", "rtl");
     await choice.click();
     await expect(page).toHaveURL(/\/ur\/$/);
     await isUrdu(page);
-    await expect(page.getByRole("navigation").locator("[aria-current]", { hasText: "اردو" })).toBeVisible();
+    // The choice is kept for the next visit to `/`, which Django redirects by this cookie.
+    const saved = (await page.context().cookies()).find((cookie) => cookie.name === "django_language");
+    expect(saved).toMatchObject({ value: "ur", path: "/", sameSite: "Lax" });
+    expect(saved!.expires).toBeGreaterThan(Date.now() / 1000 + 300 * 24 * 3600);
+    await expect(page.getByRole("navigation").locator("summary", { hasText: "اردو" })).toBeVisible();
     await expect(page.locator("footer [data-notice='locale_beta']")).toBeVisible();
   });
 
