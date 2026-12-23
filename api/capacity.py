@@ -79,6 +79,10 @@ FORK = multiprocessing.get_context("fork") if hasattr(os, "fork") else None
 # failed the Saudi Arabia deploy, whose engine took 3 ms). The shortest rest leaves
 # time for a retry, and the random part keeps the two out of step.
 CONTENTION_PAUSE_S = (0.1, 0.2)
+# Before every fifth sample the sampler waits, outside the timer, until the writer has landed another edit.
+# Samples follow each other without a person's pause, so on the production host the writer's edits kept
+# meeting a newer revision and it often landed none: the workload then passed without any contention.
+CONTENTION_EVERY = 5
 
 
 class SetupError(Exception):
@@ -128,6 +132,9 @@ class Harness:
         self.hold = (FORK or threading).Event()
         self.held = (FORK or threading).Event()
         self.contending = False
+        # The edits the contention writer has landed, and whether it has ended. Shared with its process too.
+        self.edits = (FORK or multiprocessing).Value("i", 0)
+        self.writer_ended = (FORK or threading).Event()
         hosts = [h for h in settings.ALLOWED_HOSTS if h != "*"]
         self.host = hosts[0].lstrip(".") if hosts else "localhost"
 
@@ -231,6 +238,8 @@ class Harness:
         first = case["revision"]
         with self.contention(client, case, expected_status, contention):
             for index in range(samples):
+                if index % CONTENTION_EVERY == 0:
+                    self.await_edit()
                 case, duration, counts = self.sample(client, case, 120000 + index%2, expected_status)
                 values.append(duration); busy += counts["busy"]; conflicts += counts["conflicts"]
         # Each sample writes one revision; the rest are the contention writer's, and show that it ran.
@@ -334,6 +343,18 @@ class Harness:
         model = 2*NETWORK["rtt_ms"] + up*8/NETWORK["up_kbps"] + down*8/NETWORK["down_kbps"] + NETWORK["render_ms"]
         return case, server + model, counts
 
+    def await_edit(self, timeout=10):
+        """Wait until the contention writer, if one runs, has landed another edit. The next sample then starts
+        from a revision that is no longer current, as a tab does when the Case was edited elsewhere."""
+        before = self.edits.value
+        deadline = time.monotonic() + timeout
+        while self.contending and self.edits.value == before:
+            if self.writer_ended.is_set():
+                return  # It failed: `contention` reports that when it closes.
+            if time.monotonic() > deadline:
+                raise SetupError("the contention writer landed no edit")
+            time.sleep(.002)
+
     @contextmanager
     def contention(self, client, case, expected_status, enabled=True):
         """Run a second writer on the same Case, as the other deployment slot does during a handover.
@@ -344,20 +365,21 @@ class Harness:
             yield
             return
         stop = (FORK or threading).Event()
-        ready = (FORK or threading).Event()
+        self.writer_ended.clear()
         errors = []
         writer = self.client(); writer.cookies = client.cookies.copy()
         def compete():
             current = case
             try:
-                connections["default"].ensure_connection()
+                while not stop.is_set():
+                    if self.hold.is_set():
+                        self.held.set(); stop.wait(.002); continue
+                    current, _, _ = self.sample(writer, current, 120002, expected_status)
+                    with self.edits.get_lock():
+                        self.edits.value += 1
+                    stop.wait(random.uniform(*CONTENTION_PAUSE_S))
             finally:
-                ready.set()
-            while not stop.is_set():
-                if self.hold.is_set():
-                    self.held.set(); stop.wait(.002); continue
-                current, _, _ = self.sample(writer, current, 120002, expected_status)
-                stop.wait(random.uniform(*CONTENTION_PAUSE_S))
+                self.writer_ended.set()
         if FORK:
             # The writer's process opens its own database connection; it must not share this one.
             connections.close_all()
@@ -380,9 +402,6 @@ class Harness:
             thread.start()
         self.contending = True
         try:
-            # Twenty samples can take under a second: without this they could end before its first edit.
-            if not ready.wait(10):
-                raise SetupError("the contention writer did not start")
             yield
         finally:
             self.contending = False
@@ -636,7 +655,7 @@ class Harness:
                 start_autosave()
                 autosave[name] = saves
                 for action in INTERVIEW_ACTIONS:
-                    values = []; busy = conflicts = 0; phases = []
+                    values = []; busy = conflicts = 0; phases = []; edits = self.edits.value
                     for _ in range(samples):
                         # Resetting, and the change an Undo reverses, happen outside the timer.
                         case = self.command(client, case, "POST", "restore/", dict(snapshot=snapshot))
@@ -647,7 +666,7 @@ class Harness:
                         phases.append(counts["attempts"])
                     evidence[name][action] = dict(
                         stats(values, busy, conflicts, TOTAL_BUDGET_MS), samples_ms=[round(v, 2) for v in values],
-                        attempts=phases)
+                        attempts=phases, contending_edits=self.edits.value - edits)
         return evidence, meta, autosave
 
     def run(self, samples=20, contention=True, interview=False, device="model", network="model",

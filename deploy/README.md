@@ -1415,8 +1415,10 @@ time: before December 2026 it was a thread everywhere, and `two_later_deaths` sa
 p95 and failed four of seven deploys on noise alone. It starts before the autosave worker's thread,
 because a fork copies only the calling thread. It rests a random 100-200 ms between its edits: still faster
 than a person, but it cannot keep winning against the same sample, as it did when it rested 2 ms (that failed
-the first Saudi Arabia deploy on 109 conflicts, with a 3 ms engine). In `workloads`, `contending_edits` counts
-the edits it made during the samples.
+the first Saudi Arabia deploy on 109 conflicts, with a 3 ms engine). In `workloads`, the
+harness waits, outside the timer, for a new edit before every fifth sample, so 20 samples meet at least four;
+a writer that lands none within 10 seconds is a setup failure. `contending_edits` counts its edits. The
+Interview mix reports that count too, but guarantees no minimum: 0 there means the action met no edit.
 
 `--no-contention` is diagnostic only. The harness deletes its own Session rows,
 even on failure, and never modifies Saved cases, shares or invitations. Its requests never
