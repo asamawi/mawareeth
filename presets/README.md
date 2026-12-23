@@ -121,14 +121,19 @@ and is never registered.
 
 ## Morocco
 
-`presets/ma/2004-02-05.toml` is the Morocco version (Family Code, Law 70-03, BO 5184). The version date is an agent
+`presets/ma/2021-07-29.toml` is the Morocco version (Family Code, Law 70-03, BO 5184, last amended by Law 65.21). Its
+checklist, `presets/ma/2021-07-29.checklist.toml`, records the owner's checks of 2026-12-23, closes every blocker and has
+`registered = true`, so the version goes live, as Beta, with the next deploy. The Morocco capacity test was not run on
+production before registering: every deploy runs it on the candidate slot before that slot serves traffic. Maliki is the
+default School for gaps (art. 400), but no rule rests on it. Recheck the Moudawana reform by 2027-01.
+
+`presets/ma/2004-02-05.toml` is the superseded first version and is never registered. Its version date is an agent
 choice that an open blocker confirms. Maliki is the default School for gaps (art. 400). It uses four generic rule
 values: `grandfather_with_siblings = "shares_with_malikiyya"` (arts. 354-361 plus the codified cases of arts. 362-363),
 `spouse_radd = "included"`, `distant_kin = "excluded"` and `bequest_offsets = "credit_and_top_up_with_approval"`, and the
 two-phase Obligatory bequest (arts. 369-372). The two-phase method, the spouse in radd and the daughter's line at one
-generation rest on the commentary, not on article text. Its checklist, `presets/ma/2004-02-05.checklist.toml`, lists
-every open blocker and has `registered = false`. Every `checked_on` is a research date, not an owner check. The version
-stays off in production until the owner's checks pass and every blocker is closed. Recheck the Moudawana reform by 2027-01.
+generation rest on the commentary, not on article text. Its checklist, `presets/ma/2004-02-05.checklist.toml`, keeps
+its open blockers and `registered = false`. Every `checked_on` is a research date, not an owner check.
 
 ## Lebanon (Sunni)
 

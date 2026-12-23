@@ -310,7 +310,7 @@ class GateTests(SimpleTestCase):
     def test_the_repo_lists_it_as_beta_and_has_no_problems(self):
         production = Registry(ROOT)
         self.assertEqual(production.problems_on(TODAY), ())
-        self.assertEqual([(c.id, c.version, c.beta) for c in production.choices(TODAY)], [('sa', '2022-06-17', True)])
+        self.assertIn(('sa', '2022-06-17', True), [(c.id, c.version, c.beta) for c in production.choices(TODAY)])
         self.assertEqual(production.resolve('sa', '2022-06-17', TODAY).id, 'sa')
         from engine.contracts import ContractError
         with self.assertRaises(ContractError) as caught:

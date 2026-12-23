@@ -298,20 +298,13 @@ class CorrectedVersionTests(SimpleTestCase):
             own = i18n.term('bequest.step.split_male_double_own_gifts', locale).split('{amount}')
             self.assertTrue(split and all(part in text for text in split for part in own), split)
 
-    def test_registering_it_now_names_only_the_open_blockers(self):
-        with tempfile.TemporaryDirectory() as root:
-            folder = Path(root) / 'ma'
-            folder.mkdir()
-            shutil.copy(self.PATH, folder)
-            text = self.PATH.with_name('2021-07-29.checklist.toml').read_text(encoding='utf-8')
-            self.assertIn('registered = false', text)
-            (folder / '2021-07-29.checklist.toml').write_text(
-                text.replace('registered = false', 'registered = true'), encoding='utf-8')
-            still_open = [b['id'] for b in tomllib.loads(text)['blockers'] if b['status'] == 'open']
-            reasons = [reason for _path, reason in Registry(root).problems_on(datetime.date(2026, 12, 23))]
-            self.assertTrue(still_open)
-            self.assertEqual(reasons, [f'registered but not eligible: blocker {name}: not closed with source, date and '
-                                       'statute citation' for name in still_open])
+    def test_the_checklist_is_registered_with_owner_checks_and_closed_blockers(self):
+        with open(self.PATH.with_name('2021-07-29.checklist.toml'), 'rb') as handle:
+            checklist = tomllib.load(handle)
+        self.assertIs(checklist['registered'], True)
+        self.assertEqual({(c['evidence'], c['checked_by']) for c in checklist['checks']}, {('official', 'owner')})
+        self.assertEqual({b['status'] for b in checklist['blockers']}, {'closed'})
+        self.assertLessEqual({'moudawana-reform-recheck', 'later-estate-bequest'}, {b['id'] for b in checklist['blockers']})
 
 
 class CommentaryExampleTests(SimpleTestCase):
@@ -615,11 +608,13 @@ class GateTests(SimpleTestCase):
         self.addCleanup(self._tmp.cleanup)
         self.root = Path(self._tmp.name)
 
-    def test_the_repo_does_not_list_it_and_has_no_problems(self):
+    def test_the_repo_lists_only_the_corrected_version_as_beta_and_has_no_problems(self):
         production = Registry(ROOT)
         today = datetime.date.today()
         self.assertEqual(production.problems_on(today), ())
-        self.assertNotIn('ma', [choice.id for choice in production.choices(today)])
+        self.assertEqual([(choice.version, choice.beta) for choice in production.choices(today) if choice.id == 'ma'],
+                         [('2021-07-29', True)])
+        self.assertEqual(production.resolve('ma', '2021-07-29', today).id, 'ma')
         from engine.contracts import ContractError
         with self.assertRaises(ContractError) as caught:
             production.resolve('ma', '2004-02-05', today)

@@ -1,7 +1,8 @@
-# Go-live checklist for ma 2021-07-29. Not registered: the version stays off in production until every blocker is closed.
+# Go-live checklist for ma 2021-07-29. Registered on the owner's instruction of 2026-12-23. The Morocco capacity test has not
+# been run on production beforehand: every deploy runs it on the candidate slot before that slot serves traffic.
 # The owner's decisions and check date are recorded in _bmad-output/implementation-artifacts/ma-go-live-review-sheet.md.
 # Beta stays: only a qualified reviewer's sign-off removes it.
-registered = false
+registered = true
 recheck_by = "2027-01"
 recheck_trigger = "any adopted reform of the Moudawana (Family Code)"
 
@@ -344,9 +345,11 @@ note = "Two or more wives, and other families phase 1 cannot place, are refused 
 
 [[blockers]]
 id = "moudawana-reform-recheck"
-status = "open"
+status = "closed"
+source = "TelQuel, 2026-12-16, https://telquel.ma/instant-t/2026/12/16/moudawana-abdellatif-ouahbi-annonce-que-le-texte-est-pret-certaines-questions-soumises-a-larbitrage-royal_2023300 (news, not law)"
+resolved_on = 2026-12-23
 citation = "gap_provision"
-note = "No adopted reform was found on 2026-12-23. Launching without waiting is approved. Check again on launch day before closing this, and again in 2027-01."
+note = "Searched again on 2026-12-23, when the version was registered: no adopted reform was found. The draft is ready, with some points left to the King. Launching without waiting is approved. Check again if the deploy is on a later day, and in 2027-01."
 
 [[blockers]]
 id = "commentary-examples-known-answer"
@@ -358,6 +361,8 @@ note = "Confirmed: 13/144 and 49/960, with the dead child's spouse given to the 
 
 [[blockers]]
 id = "later-estate-bequest"
-status = "open"
+status = "closed"
+source = "Owner decision, 2026-12-23; engine/later_bequest.py, tested by engine/tests/test_later_bequest.py"
+resolved_on = 2026-12-23
 citation = "bequest_method"
-note = "Decided 2026-12-23: show no shares when a later estate may owe a bequest. The protection is written but not merged. Close this when it is."
+note = "No shares are shown when a later estate may owe a bequest (manasikhat_unsupported)."
