@@ -1695,6 +1695,7 @@ test("setBasis and setMadhab turn a 400 errors body into a typed invalid result,
   assert.deepEqual(await setBasis(signal(), { kind: "compare" }, "abc123", 4, withToken), { kind: "invalid", errors: { currency: "offsets_precision" } });
   assert.equal(currencyFault({ currency: "offsets_precision" }), "currency_offsets");
   assert.equal(currencyFault(errors), "currency_estate");
+  assert.equal(currencyFault({ estate: "too_large" }), "estate_too_large");
   assert.equal(currencyFault({ gender: "invalid" }), null);
   for (const body of [{ errors: {} }, { errors: [] }, { errors: "x" }, { detail: "no" }]) {
     stubFetch(async () => Response.json(body, { status: 400 }));

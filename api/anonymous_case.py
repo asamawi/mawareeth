@@ -737,9 +737,14 @@ def _decimals_of(amount):
     return len(amount.partition('.')[2])
 
 
+def _over_safe(amount, digits):
+    """Whether an amount that fits `digits` decimals has more minor units than the contracts can carry."""
+    return Decimal(amount).scaleb(digits) > MAX_SAFE
+
+
 def _precision_errors(case):
     """The field errors of a would-be Case whose amounts do not fit its effective currency: `estate` as
-    `currency_precision` and `currency` as `offsets_precision`. A legacy Case (no `currency` key) is SAR, two
+    `currency_precision` or `too_large`, and `currency` as `offsets_precision`. A legacy Case (no `currency` key) is SAR, two
     decimals."""
     from calc.adapters import session_currency
     digits = precision(session_currency(case)['code'])
@@ -747,6 +752,8 @@ def _precision_errors(case):
     estate = (case.get('deceased') or {}).get('estate')
     if estate is not None and _decimals_of(estate) > digits:
         errors['estate'] = 'currency_precision'
+    elif estate is not None and _over_safe(estate, digits):
+        errors['estate'] = 'too_large'
     if any(_decimals_of(offset['amount']) > digits for offset in case.get('offsets') or ()):
         errors['currency'] = 'offsets_precision'
     return errors
@@ -754,7 +761,7 @@ def _precision_errors(case):
 
 def _check_redefault(current, changes):
     """A Basis change re-defaults an implicit currency (the pinned Country's, else the Locale's): refuse it,
-    writing nothing, when the estate or an offset has more decimals than the new currency allows."""
+    writing nothing, when the estate or an offset does not fit the new currency."""
     if 'currency' in current and current['currency'] is None:
         errors = _precision_errors({**current, **changes})
         if errors:
@@ -846,8 +853,11 @@ def set_offset(request, kind, person, amount, asked_of, case_id=None):
             errors.update(invalid.errors)
         if cleaned is not None and 'currency' in current:
             from calc.adapters import session_currency
-            if _decimals_of(cleaned) > precision(session_currency(current)['code']):
+            digits = precision(session_currency(current)['code'])
+            if _decimals_of(cleaned) > digits:
                 errors['amount'] = 'currency_precision'
+            elif _over_safe(cleaned, digits):
+                errors['amount'] = 'too_large'
     if errors:
         raise FieldErrors(errors)
     kept = [o for o in current.get('offsets', []) if (o['kind'], o['person']) != (kind, person)]

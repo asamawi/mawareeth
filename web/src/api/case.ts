@@ -355,13 +355,14 @@ export type MadhabResult =
 
 /**
  * A Basis or School change the server refused with field errors (400): the new law's currency cannot hold the estate
- * or an offset as it is (`estate: currency_precision`, `currency: offsets_precision`). Nothing was written.
+ * or an offset as it is (`estate: currency_precision` or `too_large`, `currency: offsets_precision`). Nothing was written.
  */
 export type BasisInvalid = { kind: "invalid"; errors: Record<string, string> };
 
 /** Which currency-fit field the refusal names: the estate first, else the offsets; null for any other refusal. */
-export function currencyFault(errors: Record<string, string> | undefined): "currency_estate" | "currency_offsets" | null {
+export function currencyFault(errors: Record<string, string> | undefined): "currency_estate" | "estate_too_large" | "currency_offsets" | null {
   if (errors?.estate === "currency_precision") return "currency_estate";
+  if (errors?.estate === "too_large") return "estate_too_large";
   if (errors?.currency === "offsets_precision") return "currency_offsets";
   return null;
 }

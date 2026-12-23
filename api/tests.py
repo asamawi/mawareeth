@@ -649,7 +649,7 @@ class InterviewAnswerTests(InterviewBase):
 
     def test_estate_limits(self):
         case = self.start()
-        for estate in ('1', '0.01', '999999999999999', '999999999999999.99', '  12  '):
+        for estate in ('1', '0.01', '90071992547409', '90071992547409.91', '  12  '):
             with self.subTest(estate=estate):
                 self.assertEqual(self.deceased(case, estate=estate).status_code, 200)
         self.assertEqual(self.send('put', DECEASED_URL, {'case_id': case['id'], 'gender': 'male', 'estate': ''}).status_code, 200)
@@ -657,6 +657,7 @@ class InterviewAnswerTests(InterviewBase):
         self.deceased(case, 'female', '5')
         bad = {
             '0': 'not_positive', '0.00': 'not_positive', '-5': 'invalid', '1.234': 'decimals',
+            '90071992547409.92': 'too_large', '100000000000000': 'too_large',
             '1000000000000000': 'too_large', 'abc': 'invalid', '1e5': 'invalid', '1,000': 'invalid',
             '.5': 'invalid', '5.': 'invalid',
         }

@@ -635,7 +635,7 @@ export const messages: Record<Locale, Messages> = {
         estate: {
           invalid: "أدخل مبلغًا صحيحًا بالأرقام وفاصلة عشرية واحدة على الأكثر، بدون فاصل للآلاف.",
           not_positive: "يجب أن يكون المبلغ أكبر من صفر.",
-          too_large: "المبلغ كبير جدًا. الحد الأقصى 15 رقمًا قبل الفاصلة.",
+          too_large: "المبلغ كبير جدًا.",
           decimals: "يُسمح بخانتين عشريتين على الأكثر.",
           currency_precision: "لا تسمح هذه العملة بهذا العدد من الخانات العشرية. عدّل المبلغ أو اختر عملة أخرى.",
         },
@@ -1080,7 +1080,7 @@ export const messages: Record<Locale, Messages> = {
         estate: {
           invalid: "Enter a valid amount using digits and at most one decimal separator. Do not use thousands separators.",
           not_positive: "The amount must be greater than zero.",
-          too_large: "The amount is too large. Use at most 15 digits before the decimal point.",
+          too_large: "The amount is too large.",
           decimals: "Use at most 2 decimal places.",
           currency_precision: "This currency does not allow that many decimal places. Change the amount or choose another currency.",
         },
@@ -1526,7 +1526,7 @@ export const messages: Record<Locale, Messages> = {
         estate: {
           invalid: "Saisissez un montant valide : des chiffres et au plus un séparateur décimal, sans séparateur de milliers.",
           not_positive: "Le montant doit être supérieur à zéro.",
-          too_large: "Le montant est trop grand. Utilisez au plus 15 chiffres avant la virgule.",
+          too_large: "Le montant est trop grand.",
           decimals: "Utilisez au plus 2 décimales.",
           currency_precision: "Cette devise n'admet pas autant de décimales. Modifiez le montant ou choisissez une autre devise.",
         },
@@ -1974,7 +1974,7 @@ export const messages: Record<Locale, Messages> = {
         estate: {
           invalid: "اعداد اور زیادہ سے زیادہ ایک اعشاری علامت کے ساتھ درست رقم درج کریں۔ ہزاروں کی علامت استعمال نہ کریں۔",
           not_positive: "رقم صفر سے زیادہ ہونی چاہیے۔",
-          too_large: "رقم بہت بڑی ہے۔ اعشاریہ سے پہلے زیادہ سے زیادہ 15 ہندسے استعمال کریں۔",
+          too_large: "رقم بہت بڑی ہے۔",
           decimals: "زیادہ سے زیادہ 2 اعشاری مقامات استعمال کریں۔",
           currency_precision: "یہ کرنسی اتنے اعشاری مقامات کی اجازت نہیں دیتی۔ رقم تبدیل کریں یا دوسری کرنسی منتخب کریں۔",
         },
@@ -2560,7 +2560,7 @@ export const messages: Record<Locale, Messages> = {
         estate: {
           invalid: "अंकों और अधिकतम एक दशमलव चिह्न वाली मान्य रकम लिखें। हज़ार के विभाजक न लगाएँ।",
           not_positive: "रकम शून्य से अधिक होनी चाहिए।",
-          too_large: "रकम बहुत बड़ी है। दशमलव बिंदु से पहले अधिकतम 15 अंक रखें।",
+          too_large: "रकम बहुत बड़ी है।",
           decimals: "दशमलव के बाद अधिकतम 2 अंक रखें।",
           currency_precision: "यह मुद्रा इतने दशमलव स्थानों की अनुमति नहीं देती। रकम बदलें या कोई दूसरी मुद्रा चुनें।",
         },
@@ -3037,7 +3037,7 @@ export const messages: Record<Locale, Messages> = {
         estate: {
           invalid: "Masukkan jumlah yang valid dengan angka dan paling banyak satu pemisah desimal. Jangan gunakan pemisah ribuan.",
           not_positive: "Jumlah harus lebih besar dari nol.",
-          too_large: "Jumlah terlalu besar. Gunakan paling banyak 15 digit sebelum tanda desimal.",
+          too_large: "Jumlah terlalu besar.",
           decimals: "Gunakan paling banyak 2 angka desimal.",
           currency_precision: "Mata uang ini tidak mengizinkan angka desimal sebanyak itu. Ubah jumlahnya atau pilih mata uang lain.",
         },
@@ -3483,7 +3483,7 @@ export const messages: Record<Locale, Messages> = {
         estate: {
           invalid: "Masukkan jumlah yang sah menggunakan digit dan paling banyak satu pemisah perpuluhan. Jangan gunakan pemisah ribu.",
           not_positive: "Jumlah mesti lebih besar daripada sifar.",
-          too_large: "Jumlah terlalu besar. Gunakan paling banyak 15 digit sebelum titik perpuluhan.",
+          too_large: "Jumlah terlalu besar.",
           decimals: "Gunakan paling banyak 2 tempat perpuluhan.",
           currency_precision: "Mata wang ini tidak membenarkan tempat perpuluhan sebanyak itu. Ubah jumlah atau pilih mata wang lain.",
         },
@@ -3929,7 +3929,7 @@ export const messages: Record<Locale, Messages> = {
         estate: {
           invalid: "Rakamlarla ve en fazla bir ondalık ayırıcıyla geçerli bir tutar girin. Binlik ayırıcı kullanmayın.",
           not_positive: "Tutar sıfırdan büyük olmalıdır.",
-          too_large: "Tutar çok büyük. Ondalık ayırıcıdan önce en fazla 15 basamak kullanın.",
+          too_large: "Tutar çok büyük.",
           decimals: "En fazla 2 ondalık basamak kullanın.",
           currency_precision: "Bu para birimi bu kadar ondalık basamağa izin vermiyor. Tutarı değiştirin veya başka bir para birimi seçin.",
         },
