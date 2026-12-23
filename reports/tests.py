@@ -768,8 +768,8 @@ class CountryReportTests(SimpleTestCase):
             self.assertIn(expected, flat)
         self.assertIn(block['remainder']['text'].split('.')[0].split()[0], flat)
         # pdftotext may break a whole Arabic sentence, so one distinctive undiacritised word of the notice stands for it.
-        self.assertIn('دستوري', notice)
-        self.assertEqual(flat.count('دستوري'), 1)
+        self.assertIn('لشريعتها', notice)
+        self.assertEqual(flat.count('لشريعتها'), 1)
 
     def test_the_country_header_replaces_the_school_label(self):
         with translation.override('en'):

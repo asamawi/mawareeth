@@ -982,12 +982,26 @@
       "review": "pending",
       "text": "Le montant de la branche, soit {amount} de la succession après le plafonnement et toute donation au parent, est partagé de sorte que chaque homme reçoive le double de la part d'une femme."
     },
+    "bequest.step.split_male_double_own_gifts": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "Le montant de la branche, soit {amount} de la succession après le plafonnement, est partagé de sorte que chaque homme reçoive le double de la part d'une femme."
+    },
     "bequest.step.split_equal": {
       "placeholders": {
         "amount": "code"
       },
       "review": "pending",
       "text": "Le montant de la branche, soit {amount} de la succession après le plafonnement et toute donation au parent, est partagé à parts égales."
+    },
+    "bequest.step.split_equal_own_gifts": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "Le montant de la branche, soit {amount} de la succession après le plafonnement, est partagé à parts égales."
     },
     "bequest.remainder": {
       "placeholders": {
@@ -1034,7 +1048,7 @@
     "preset.eg.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "Une contestation constitutionnelle de l'article sur le legs a été signalée."
+      "text": "Loi sur les successions n° 77 de 1943 et loi sur les testaments n° 71 de 1946 ; lorsqu'elles sont silencieuses, l'école hanafite s'applique (loi n° 1 de 2000). Ce sont les règles générales ; certaines familles non musulmanes peuvent suivre leur propre droit religieux. Un testament en faveur d'autres personnes ou d'œuvres caritatives n'est pas pris en compte dans ces parts."
     },
     "preset.jo.notice": {
       "placeholders": {},

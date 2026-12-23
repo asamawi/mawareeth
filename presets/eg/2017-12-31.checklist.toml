@@ -1,0 +1,358 @@
+# Go-live checklist for eg 2017-12-31. Not registered yet: the version stays off in production until the launch work in step 5
+# of the review sheet is done (the Epic 15 go-live actions, and the Egypt capacity test on both production slots).
+# The owner's decisions and check date are recorded in _bmad-output/implementation-artifacts/eg-go-live-review-sheet.md.
+# Beta stays: only a qualified reviewer's sign-off removes it.
+registered = false
+recheck_by = "2027-06"
+recheck_trigger = "the family law now before parliament passes"
+
+[[checks]]
+key = "grandfather_with_siblings"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "akdariyya"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Value kept, citation corrected to art. 22."
+
+[[checks]]
+key = "mushtaraka"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Value corrected to true, art. 10."
+
+[[checks]]
+key = "spouse_radd"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "radd_position"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "distant_kin"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "father_blocks_his_mother"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Value kept, citation corrected to art. 25."
+
+[[checks]]
+key = "malikiyya_disputed"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Value kept, citation corrected to art. 22. Art. 26 lets the grandfather exclude the maternal siblings."
+
+[[checks]]
+key = "bequest_method"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "bequest_lines"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "bequest_son_line_depth"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "bequest_daughter_line_depth"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "bequest_ancestor_blocking"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "bequest_excluded_if_heir"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Fatwa 3228: a grandchild who is an heir but is left with nothing takes the bequest."
+
+[[checks]]
+key = "bequest_cap"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "bequest_split"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "bequest_offsets"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "A gift to the dead parent is not deducted."
+
+[[checks]]
+key = "bequest_competing"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "pregnancy"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "killing"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "mixed_religion"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "unknown_death_order"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "no_heirs"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "gap_provision"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Hanafi stays the default School. No rule in this version rests on it."
+
+[[checks]]
+key = "unborn_child"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Art. 42. Refusing is accepted for launch."
+
+[[checks]]
+key = "simultaneous_deaths"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Art. 3. Refusing is accepted for launch. A child who died together with the deceased counts as dead before them (Law 71/1946 art. 76)."
+
+[[checks]]
+key = "killer_bar"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Art. 5, and Law 71/1946 art. 17. Refusing every killing, including by accident, is accepted for launch."
+
+[[checks]]
+key = "apostate_bar"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "No article names apostasy. Covered by the difference of religion question (Law 1/2000 art. 3); no separate question."
+
+[[checks]]
+key = "difference_of_religion"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Art. 6. Refusing is accepted for launch."
+
+[[checks]]
+key = "no_heir_outcome"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Art. 4. Refusing is accepted for launch."
+
+[[blockers]]
+id = "effective-date-official-source"
+status = "closed"
+source = "Law 71/1946, issuing art. 2, Official Gazette no. 65 of 1 July 1946, https://manshurat.org/node/12495"
+resolved_on = 2026-12-23
+citation = "bequest_method"
+note = "The bequest applies from 1946-08-01. The version date is 2017-12-31 because a merged file cannot be edited."
+
+[[blockers]]
+id = "art-76-text-and-memorandum"
+status = "closed"
+source = "Art. 76, https://manshurat.org/node/12495"
+resolved_on = 2026-12-23
+citation = "bequest_son_line_depth"
+note = "Sons' line at any depth, daughters' line at the first generation. The original memorandum was not found, only the parts Dar al-Ifta and the court quote."
+
+[[blockers]]
+id = "art-76-constitutional-challenge"
+status = "closed"
+source = "Supreme Constitutional Court, case 216 of year 30, 8 May 2021, https://qadaya.net/?p=12696 (unofficial copy)"
+resolved_on = 2026-12-23
+citation = "bequest_method"
+note = "Rejected. Art. 76 stands."
+
+[[blockers]]
+id = "law-219-2017-effects"
+status = "closed"
+source = "Law 219/2017, https://manshurat.org/en/node/22420 (unofficial text)"
+resolved_on = 2026-12-23
+citation = "no_heirs"
+note = "Adds art. 49, a penalty for withholding an heir's share. No share changes."
+
+[[blockers]]
+id = "simultaneous-death-scope"
+status = "closed"
+source = "Law 77/1943 art. 3, https://manshurat.org/node/12494, and Law 71/1946 art. 76, https://manshurat.org/node/12495"
+resolved_on = 2026-12-23
+citation = "unknown_death_order"
+note = "A child who died together with the deceased counts as dead before them. An unknown order of death is refused."
+
+[[blockers]]
+id = "arts-77-79-competing-bequests"
+status = "closed"
+source = "Arts. 77-79, https://manshurat.org/node/12495"
+resolved_on = 2026-12-23
+citation = "bequest_competing"
+note = "The obligatory bequest comes first; voluntary bequests share the rest of the third."
+
+[[blockers]]
+id = "art-22-case-reading"
+status = "closed"
+source = "Art. 22, https://manshurat.org/node/12494"
+resolved_on = 2026-12-23
+citation = "grandfather_with_siblings"
+note = "The case reading is approved. A full sister with a paternal brother beside the grandfather could be read another way; no ruling was found."
+
+[[blockers]]
+id = "arts-31-38-class-membership"
+status = "closed"
+source = "Arts. 31-38, https://manshurat.org/node/12494"
+resolved_on = 2026-12-23
+citation = "distant_kin"
+note = "The six relatives offered are in the right classes. The third class cannot be entered."
+
+[[blockers]]
+id = "mushtaraka-akdariyya-hanafi-gaps"
+status = "closed"
+source = "Arts. 10 and 22, https://manshurat.org/node/12494"
+resolved_on = 2026-12-23
+citation = "mushtaraka"
+note = "Neither is a gap. Art. 10 orders the sharing; art. 22 settles akdariyya."
+
+[[blockers]]
+id = "hanafi-gap-default"
+status = "closed"
+source = "Law 1/2000 art. 3, https://www.manshurat.org/node/27318"
+resolved_on = 2026-12-23
+citation = "gap_provision"
+note = "The law names the Hanafi School."
+
+[[blockers]]
+id = "required-topics"
+status = "closed"
+source = "Arts. 3-6 and 42-45, https://manshurat.org/node/12494"
+resolved_on = 2026-12-23
+citation = "killing"
+note = "Refused for launch. A missing heir (art. 45) is not asked about: accepted for Beta, a question comes later."
+
+[[blockers]]
+id = "fatwa-8330-known-answer"
+status = "closed"
+source = "Dar al-Ifta fatwa 8330, https://www.dar-alifta.org/ar/fatwa/details/20658"
+resolved_on = 2026-12-23
+citation = "bequest_cap"
+note = "Confirmed: 5,824 of 59,904."
+
+[[blockers]]
+id = "zero-residue-heir-status"
+status = "closed"
+source = "Dar al-Ifta fatwa 3228, https://www.dar-alifta.org/ar/fatwa/details/12421"
+resolved_on = 2026-12-23
+citation = "bequest_excluded_if_heir"
+note = "Follows the fatwa: a grandchild who is an heir but is left with nothing takes the bequest (if_share)."
+
+[[blockers]]
+id = "gift-to-the-dead-parent"
+status = "closed"
+source = "Art. 76, https://manshurat.org/node/12495"
+resolved_on = 2026-12-23
+citation = "bequest_offsets"
+note = "The article counts only what the branch was given. The app neither asks for nor deducts a gift to the dead parent (credit_own_and_top_up)."
+
+[[blockers]]
+id = "bequests-to-others-message"
+status = "closed"
+source = "Arts. 78-79, https://manshurat.org/node/12495"
+resolved_on = 2026-12-23
+citation = "bequest_competing"
+note = "The Egypt notice says a will to other people or charities is not included. Calculating it comes later."
+
+[[blockers]]
+id = "later-estate-bequest"
+status = "closed"
+source = "Dar al-Ifta fatwas 2047, https://www.dar-alifta.org/ar/fatwa/details/11516, and 2152, https://www.dar-alifta.org/ar/fatwa/details/12382"
+resolved_on = 2026-12-23
+citation = "bequest_method"
+note = "No shares are shown when a later estate may owe a bequest. Calculating it comes later."

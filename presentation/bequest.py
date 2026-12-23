@@ -6,6 +6,7 @@ rule the preset does not cite as a statute raises `PresentationError('citation_m
 from fractions import Fraction
 
 import i18n
+from engine.bequest import OFFSETS, OWN_ONLY
 from engine.contracts.values import dump_fraction
 
 from .citations import statute_source
@@ -74,7 +75,7 @@ def build(fmt, evidence, result, rows, money, rounding_minor, citations, rules):
         text = term('bequest.step.cap_within')
     steps.append(step('cap', text.format(cap=fmt.fraction(cap), before=fmt.fraction(before),
                                          after=fmt.fraction(after))))
-    if rules['bequest_offsets'] in ('credit_and_top_up', 'credit_and_top_up_with_approval'):
+    if rules['bequest_offsets'] in OFFSETS:
         recorded = False
         for branch in branches:
             offset = _value(branch['offset'])
@@ -94,7 +95,8 @@ def build(fmt, evidence, result, rows, money, rounding_minor, citations, rules):
     if evidence.get('offsets_rounded'):
         steps.append(step('offset', term('bequest.step.offsets_rounded').format(
             unit=fmt.fraction(_value(evidence['offsets_rounded'])))))
-    split = term('bequest.step.split_' + rules['bequest_split'])
+    split = term('bequest.step.split_' + rules['bequest_split']
+                 + ('_own_gifts' if rules['bequest_offsets'] == OWN_ONLY else ''))
     for branch in branches:
         members = [p['person'] for p in evidence['beneficiaries'] if p['branch'] == branch['root']]
         steps.append(step('split', split.format(amount=fmt.fraction(_value(branch['capped']) - _value(branch['offset']))), members))

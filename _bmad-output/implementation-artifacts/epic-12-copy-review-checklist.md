@@ -393,7 +393,7 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `catalog:bequest` | The Obligatory bequest group row, remainder line, table note and proof steps on the Share preview, Full results and the draft PDF | 22 strings; first: Beneficiaries | 22 strings; first: المستفيدون | 22 strings; first: Bénéficiaires | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `catalog:bequest` | The Obligatory bequest group row, remainder line, table note and proof steps on the Share preview, Full results and the draft PDF | 24 strings; first: Beneficiaries | 24 strings; first: المستفيدون | 24 strings; first: Bénéficiaires | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: Story 15.6 — Native review of the Obligatory bequest prompt text
 

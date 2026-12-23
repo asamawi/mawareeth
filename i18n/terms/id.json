@@ -982,12 +982,26 @@
       "review": "pending",
       "text": "Jumlah cabang ini sebesar {amount} dari harta warisan, setelah batas dan hibah apa pun kepada orang tua, dibagi sehingga setiap laki-laki menerima dua kali bagian perempuan."
     },
+    "bequest.step.split_male_double_own_gifts": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "Jumlah cabang ini sebesar {amount} dari harta warisan, setelah batas, dibagi sehingga setiap laki-laki menerima dua kali bagian perempuan."
+    },
     "bequest.step.split_equal": {
       "placeholders": {
         "amount": "code"
       },
       "review": "pending",
       "text": "Jumlah cabang ini sebesar {amount} dari harta warisan, setelah batas dan hibah apa pun kepada orang tua, dibagi sama rata."
+    },
+    "bequest.step.split_equal_own_gifts": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "Jumlah cabang ini sebesar {amount} dari harta warisan, setelah batas, dibagi sama rata."
     },
     "bequest.remainder": {
       "placeholders": {
@@ -1034,7 +1048,7 @@
     "preset.eg.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "Telah dilaporkan adanya gugatan konstitusional terhadap pasal wasiat."
+      "text": "Undang-Undang Waris No. 77 Tahun 1943 dan Undang-Undang Wasiat No. 71 Tahun 1946; jika keduanya tidak mengatur, berlaku mazhab Hanafi (Undang-Undang No. 1 Tahun 2000). Ini adalah aturan umum; sebagian keluarga nonmuslim dapat mengikuti hukum agamanya sendiri. Wasiat untuk orang lain atau lembaga amal tidak termasuk dalam bagian-bagian ini."
     },
     "preset.jo.notice": {
       "placeholders": {},

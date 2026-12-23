@@ -15,6 +15,7 @@ from .contracts.family import Estate, LayerHeir
 from .contracts.codes import CONTRACT_VERSIONS
 from .contracts.result import Allocation, Layer, Param, Result, Stage, Step
 from .facts import facts_refusal
+from .later_bequest import may_owe
 from .rule_set import RuleSet
 from .single import Refused, solve
 
@@ -147,6 +148,14 @@ def _estate(estate, rule_set):
     return Evaluation(evaluation.result, freeze(evaluation.proof), freeze(evaluation.table))
 
 
+def later_estate_may_owe(family, rule_set):
+    """Whether a later estate may owe an Obligatory bequest: it is calculated in the first estate only."""
+    people = {person.id: person for person in family.persons}
+    return any(may_owe(family, rule_set.bequest, estate, _solve_estate(
+        estate, rule_set, _places(estate, people, family.edges)).result.allocations)
+        for estate in family.estates if estate.order > 1)
+
+
 def evaluate(family, rule_set):
     """Solve in death order, carrying exact running totals between estates.
 
@@ -182,6 +191,12 @@ def evaluate(family, rule_set):
     reason = facts_refusal(family, rule_set)
     if reason is not None:
         return _refused(rule_set, reason)
+    if rule_set.bequest:
+        try:
+            if later_estate_may_owe(family, rule_set):
+                return _refused(rule_set, 'manasikhat_unsupported')
+        except Refused as refusal:
+            return _refused(rule_set, refusal.reason)
     totals, identities, entries, tables, layers = {}, {}, [], [], []
     root = None
     def places_for(entries):

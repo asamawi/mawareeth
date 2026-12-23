@@ -982,12 +982,26 @@
       "review": "pending",
       "text": "Jumlah cabang ini, iaitu {amount} daripada harta pusaka, selepas had dan sebarang hadiah kepada ibu atau bapa, dibahagikan supaya setiap lelaki menerima dua kali ganda bahagian perempuan."
     },
+    "bequest.step.split_male_double_own_gifts": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "Jumlah cabang ini, iaitu {amount} daripada harta pusaka, selepas had, dibahagikan supaya setiap lelaki menerima dua kali ganda bahagian perempuan."
+    },
     "bequest.step.split_equal": {
       "placeholders": {
         "amount": "code"
       },
       "review": "pending",
       "text": "Jumlah cabang ini, iaitu {amount} daripada harta pusaka, selepas had dan sebarang hadiah kepada ibu atau bapa, dibahagikan sama rata."
+    },
+    "bequest.step.split_equal_own_gifts": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "Jumlah cabang ini, iaitu {amount} daripada harta pusaka, selepas had, dibahagikan sama rata."
     },
     "bequest.remainder": {
       "placeholders": {
@@ -1034,7 +1048,7 @@
     "preset.eg.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "Cabaran perlembagaan terhadap fasal wasiat dilaporkan telah dibuat."
+      "text": "Undang-undang Pusaka No. 77 Tahun 1943 dan Undang-undang Wasiat No. 71 Tahun 1946; apabila kedua-duanya tidak memperuntukkan sesuatu, mazhab Hanafi terpakai (Undang-undang No. 1 Tahun 2000). Ini ialah peraturan umum; sesetengah keluarga bukan Islam mungkin mengikut undang-undang agama mereka sendiri. Wasiat kepada orang lain atau badan amal tidak termasuk dalam bahagian-bahagian ini."
     },
     "preset.jo.notice": {
       "placeholders": {},

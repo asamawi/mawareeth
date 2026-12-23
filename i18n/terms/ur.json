@@ -982,12 +982,26 @@
       "review": "pending",
       "text": "حد اور والد یا والدہ کو دیے گئے کسی ہدیے کے بعد اس شاخ کی رقم، ترکے کا {amount}، اس طرح تقسیم ہوتی ہے کہ ہر مرد کو عورت کے حصے سے دگنا ملے۔"
     },
+    "bequest.step.split_male_double_own_gifts": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "حد کے بعد اس شاخ کی رقم، ترکے کا {amount}، اس طرح تقسیم ہوتی ہے کہ ہر مرد کو عورت کے حصے سے دگنا ملے۔"
+    },
     "bequest.step.split_equal": {
       "placeholders": {
         "amount": "code"
       },
       "review": "pending",
       "text": "حد اور والد یا والدہ کو دیے گئے کسی ہدیے کے بعد اس شاخ کی رقم، ترکے کا {amount}، برابر تقسیم ہوتی ہے۔"
+    },
+    "bequest.step.split_equal_own_gifts": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "حد کے بعد اس شاخ کی رقم، ترکے کا {amount}، برابر تقسیم ہوتی ہے۔"
     },
     "bequest.remainder": {
       "placeholders": {
@@ -1034,7 +1048,7 @@
     "preset.eg.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "وصیت کی دفعہ کو آئینی طور پر چیلنج کیے جانے کی اطلاع ملی ہے۔"
+      "text": "قانونِ میراث نمبر 77 سال 1943 اور قانونِ وصیت نمبر 71 سال 1946؛ جہاں یہ خاموش ہوں وہاں حنفی مسلک لاگو ہوتا ہے (قانون نمبر 1 سال 2000)۔ یہ عمومی احکام ہیں؛ بعض غیر مسلم خاندان اپنے مذہبی قانون کے تابع ہو سکتے ہیں۔ دوسرے افراد یا خیراتی اداروں کے لیے کی گئی وصیت ان حصوں میں شامل نہیں۔"
     },
     "preset.jo.notice": {
       "placeholders": {},

@@ -1,0 +1,68 @@
+# Egypt, Inheritance Law 77/1943 and Wills Law 71/1946 (arts. 76-79: the obligatory bequest).
+# Version date: 2017-12-31, the day after Law 219/2017 was published (owner decision, 2026-12-23). That law is the last
+# amendment of Law 77/1943 and changes no share. The rules are older: Law 77/1943 was published on 1943-08-12 and
+# applies one month later; Law 71/1946, with the bequest, applies from 1946-08-01.
+# Source: Official Gazette scans hosted by Manshurat. Every `checked_on` below is the date of the owner's check.
+# Corrects 1946-08-01, which stays unregistered. `mushtaraka` is now true: art. 10 makes full brothers share the third
+# with the maternal siblings (Dar al-Ifta fatwa 3980), so shares change in that case. `akdariyya` (art. 22),
+# `father_blocks_his_mother` (art. 25) and `malikiyya_disputed` (arts. 22 and 26) keep their values and are no longer
+# cited as Hanafi gaps.
+# Art. 22 uses the case reading (owner decision, 2026-12-12), not "the better of": the grandfather joins an
+# unblocked residuary sibling group as one more brother, or else takes the residue left after the sisters' fixed
+# shares, and in either case never less than a sixth.
+# `bequest_excluded_if_heir`: "not an heir" means a grandchild who receives nothing (Dar al-Ifta fatwa 3228, owner
+# decision, 2026-12-23), so one the fixed shares leave with nothing takes the bequest.
+# `bequest_offsets`: art. 76 covers gifts made in life, art. 77 what the will gave. Only what the grandchild was given
+# counts: a gift to the dead parent is not deducted (owner decision, 2026-12-23).
+# `gap_provision`: Law 1/2000 art. 3 sends what these laws do not settle to the Hanafi School. No rule below rests on it.
+schema_version = 1
+id = "eg"
+version = "2017-12-31"
+default_school = "hanafi"
+default_currency = "EGP"
+
+[settings]
+
+[rules]
+grandfather_with_siblings = "by_siblings_present"
+akdariyya = false
+mushtaraka = true
+spouse_radd = "last"
+radd_position = "radd"
+distant_kin = "ranked_classes"
+bequest_method = "two_pass"
+bequest_lines = "sons_and_daughters"
+bequest_son_line_depth = "unlimited"
+bequest_daughter_line_depth = 1
+bequest_ancestor_blocking = "own_descendants"
+bequest_excluded_if_heir = "if_share"
+bequest_cap = "one_third"
+bequest_split = "male_double"
+bequest_offsets = "credit_own_and_top_up"
+bequest_competing = "obligatory_first"
+
+[citations]
+grandfather_with_siblings = { statute_id = "eg_inheritance_77_1943", article = "22", checked_on = "2026-12-23" }
+akdariyya = { statute_id = "eg_inheritance_77_1943", article = "22", checked_on = "2026-12-23" }
+mushtaraka = { statute_id = "eg_inheritance_77_1943", article = "10", checked_on = "2026-12-23" }
+spouse_radd = { statute_id = "eg_inheritance_77_1943", article = "30", checked_on = "2026-12-23" }
+radd_position = { statute_id = "eg_inheritance_77_1943", article = "30", checked_on = "2026-12-23" }
+distant_kin = { statute_id = "eg_inheritance_77_1943", article = "31", checked_on = "2026-12-23" }
+father_blocks_his_mother = { statute_id = "eg_inheritance_77_1943", article = "25", checked_on = "2026-12-23" }
+malikiyya_disputed = { statute_id = "eg_inheritance_77_1943", article = "22", checked_on = "2026-12-23" }
+bequest_method = { statute_id = "eg_wills_71_1946", article = "76", checked_on = "2026-12-23" }
+bequest_lines = { statute_id = "eg_wills_71_1946", article = "76", checked_on = "2026-12-23" }
+bequest_son_line_depth = { statute_id = "eg_wills_71_1946", article = "76", checked_on = "2026-12-23" }
+bequest_daughter_line_depth = { statute_id = "eg_wills_71_1946", article = "76", checked_on = "2026-12-23" }
+bequest_ancestor_blocking = { statute_id = "eg_wills_71_1946", article = "76", checked_on = "2026-12-23" }
+bequest_excluded_if_heir = { statute_id = "eg_wills_71_1946", article = "76", checked_on = "2026-12-23" }
+bequest_cap = { statute_id = "eg_wills_71_1946", article = "76", checked_on = "2026-12-23" }
+bequest_split = { statute_id = "eg_wills_71_1946", article = "76", checked_on = "2026-12-23" }
+bequest_offsets = { statute_id = "eg_wills_71_1946", article = "76-77", checked_on = "2026-12-23" }
+bequest_competing = { statute_id = "eg_wills_71_1946", article = "78", checked_on = "2026-12-23" }
+pregnancy = { statute_id = "eg_inheritance_77_1943", article = "42", checked_on = "2026-12-23" }
+killing = { statute_id = "eg_inheritance_77_1943", article = "5", checked_on = "2026-12-23" }
+mixed_religion = { statute_id = "eg_inheritance_77_1943", article = "6", checked_on = "2026-12-23" }
+unknown_death_order = { statute_id = "eg_inheritance_77_1943", article = "3", checked_on = "2026-12-23" }
+no_heirs = { statute_id = "eg_inheritance_77_1943", article = "4", checked_on = "2026-12-23" }
+gap_provision = { statute_id = "eg_law_1_2000", article = "3", checked_on = "2026-12-23" }

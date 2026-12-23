@@ -1,4 +1,4 @@
-# Go-live checklist for eg 1946-08-01. Not registered: the version stays off in production.
+# Go-live checklist for eg 1946-08-01. Superseded by 2017-12-31 (owner decision, 2026-12-23): never register this version.
 # No owner check has happened. AI research never counts as one, so there are no [[checks]] here.
 registered = false
 recheck_by = "2027-01"

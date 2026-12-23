@@ -982,12 +982,26 @@
       "review": "pending",
       "text": "يُقسم مقدار الفرع، وهو {amount} من التركة بعد الحد الأعلى وبعد أي هبة للأصل، بحيث يأخذ الذكر ضعف نصيب الأنثى."
     },
+    "bequest.step.split_male_double_own_gifts": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "يُقسم مقدار الفرع، وهو {amount} من التركة بعد الحد الأعلى، بحيث يأخذ الذكر ضعف نصيب الأنثى."
+    },
     "bequest.step.split_equal": {
       "placeholders": {
         "amount": "code"
       },
       "review": "pending",
       "text": "يُقسم مقدار الفرع، وهو {amount} من التركة بعد الحد الأعلى وبعد أي هبة للأصل، بالتساوي."
+    },
+    "bequest.step.split_equal_own_gifts": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "يُقسم مقدار الفرع، وهو {amount} من التركة بعد الحد الأعلى، بالتساوي."
     },
     "bequest.remainder": {
       "placeholders": {
@@ -1034,7 +1048,7 @@
     "preset.eg.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "أُفيد بوجود طعن دستوري في المادة الخاصة بالوصية."
+      "text": "قانون المواريث رقم 77 لسنة 1943 وقانون الوصية رقم 71 لسنة 1946؛ وفيما لم يرد فيه نص، يعمل بأرجح الأقوال من مذهب الإمام أبي حنيفة (القانون رقم 1 لسنة 2000). هذه هي الأحكام العامة، وقد تخضع بعض الأسر غير المسلمة لشريعتها الخاصة. ولا تشمل هذه الأنصبة ما أوصى به المتوفى لأشخاص آخرين أو لجهات خيرية."
     },
     "preset.jo.notice": {
       "placeholders": {},
