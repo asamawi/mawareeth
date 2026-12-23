@@ -1,0 +1,363 @@
+# Go-live checklist for ma 2021-07-29. Not registered: the version stays off in production until every blocker is closed.
+# The owner's decisions and check date are recorded in _bmad-output/implementation-artifacts/ma-go-live-review-sheet.md.
+# Beta stays: only a qualified reviewer's sign-off removes it.
+registered = false
+recheck_by = "2027-01"
+recheck_trigger = "any adopted reform of the Moudawana (Family Code)"
+
+[[checks]]
+key = "grandfather_with_siblings"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "akdariyya"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "malikiyya_disputed"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Arts. 362-363, including several full siblings."
+
+[[checks]]
+key = "mushtaraka"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "spouse_radd"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Art. 349, no. 6, read with art. 337."
+
+[[checks]]
+key = "radd_position"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "distant_kin"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Arts. 337-340 and art. 349, no. 6."
+
+[[checks]]
+key = "father_blocks_his_mother"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Value kept, citation corrected to art. 358, no. 15."
+
+[[checks]]
+key = "bequest_method"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Two phases. How the dead child's own family is entered is a separate, open blocker (phase-1-heir-mapping)."
+
+[[checks]]
+key = "bequest_lines"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "bequest_son_line_depth"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "bequest_daughter_line_depth"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "bequest_ancestor_blocking"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "bequest_excluded_if_heir"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Art. 371. A grandchild heir left with nothing refuses the family (item 15 of the sheet)."
+
+[[checks]]
+key = "bequest_offsets"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Art. 371. A gift to the dead parent is not deducted; a will above the part is refused (items 16 and 17 of the sheet)."
+
+[[checks]]
+key = "bequest_cap"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "bequest_split"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "bequest_competing"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Value corrected to obligatory_first, citation corrected to art. 302."
+
+[[checks]]
+key = "pregnancy"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "killing"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "mixed_religion"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "unknown_death_order"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "no_heirs"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "gap_provision"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Maliki stays the default School. No rule in this version rests on it."
+
+[[checks]]
+key = "unborn_child"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Art. 331. Refusing is accepted for launch."
+
+[[checks]]
+key = "simultaneous_deaths"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Art. 328. Refusing is accepted for launch. A child who died together with the deceased counts as dead before them (art. 369)."
+
+[[checks]]
+key = "killer_bar"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Art. 333. Refusing every killing, including by mistake, is accepted for launch."
+
+[[checks]]
+key = "apostate_bar"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "No article names apostasy. Covered by the difference of religion question (arts. 332 and 400); no separate question."
+
+[[checks]]
+key = "difference_of_religion"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Art. 332. Refusing is accepted for launch."
+
+[[checks]]
+key = "no_heir_outcome"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Art. 349, no. 6. Refusing is accepted for launch."
+
+[[blockers]]
+id = "effective-date"
+status = "closed"
+source = "Ministry of Justice, what the Code changed, page 5, https://adala.justice.gov.ma/api/uploads/adala/%D9%85%D8%AF%D9%88%D9%86%D8%A9-%D8%A7%D9%84%D8%A7%D8%B3%D8%B1%D8%A9-%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D8%AC%D8%AF%D8%A7%D8%AA.pdf"
+resolved_on = 2026-12-23
+citation = "gap_provision"
+note = "The Code has applied since 2004-02-05. The version date is 2021-07-29, the latest amendment, because a merged file cannot be edited."
+
+[[blockers]]
+id = "official-arabic-text"
+status = "closed"
+source = "Official Bulletin 5184, http://www.sgg.gov.ma/BO/bo_ar/2004/BO_5184_Ar.pdf, and the consolidated version, https://adala.justice.gov.ma/api/uploads/2024/07/22/%D9%85%D8%AF%D9%88%D9%86%D8%A9%20%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%D8%A9-1721646687560.pdf"
+resolved_on = 2026-12-23
+citation = "gap_provision"
+note = "Every cited article was read in Arabic. Two citations were corrected: arts. 358 and 302."
+
+[[blockers]]
+id = "art-372-lineage"
+status = "closed"
+source = "Art. 372, https://adala.justice.gov.ma/api/uploads/2024/07/22/%D9%85%D8%AF%D9%88%D9%86%D8%A9%20%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%D8%A9-1721646687560.pdf"
+resolved_on = 2026-12-23
+citation = "bequest_son_line_depth"
+note = "The son's line at any depth, the daughter's line at one generation."
+
+[[blockers]]
+id = "phase-1-heir-mapping"
+status = "closed"
+source = "Art. 370, https://adala.justice.gov.ma/api/uploads/2024/07/22/%D9%85%D8%AF%D9%88%D9%86%D8%A9%20%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%D8%A9-1721646687560.pdf, and its commentary (guidance, not law)"
+resolved_on = 2026-12-23
+citation = "bequest_method"
+note = "The app asks whether the dead child's husband or wife survives, whether the deceased's spouse is that child's parent (or, with no spouse, whether the other parent is alive), and about half siblings where they would change the share. No shares are shown when the family is not the single marriage the commentary describes."
+
+[[blockers]]
+id = "art-349-spouse-radd"
+status = "closed"
+source = "Arts. 337-340 and 349, https://adala.justice.gov.ma/api/uploads/2024/07/22/%D9%85%D8%AF%D9%88%D9%86%D8%A9%20%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%D8%A9-1721646687560.pdf"
+resolved_on = 2026-12-23
+citation = "spouse_radd"
+note = "The surplus goes to the fixed-share heirs, and art. 337 lists the spouses among them. Distant kin are on none of the lists. No court ruling was found."
+
+[[blockers]]
+id = "art-371-accounting-and-approval"
+status = "closed"
+source = "Art. 371, https://adala.justice.gov.ma/api/uploads/2024/07/22/%D9%85%D8%AF%D9%88%D9%86%D8%A9%20%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%D8%A9-1721646687560.pdf"
+resolved_on = 2026-12-23
+citation = "bequest_offsets"
+note = "A will above the part is refused, because the heirs' approval is not modelled. It now has its own message (bequest_above_part_unsupported)."
+
+[[blockers]]
+id = "gift-to-the-dead-parent"
+status = "closed"
+source = "Art. 371, https://adala.justice.gov.ma/api/uploads/2024/07/22/%D9%85%D8%AF%D9%88%D9%86%D8%A9%20%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%D8%A9-1721646687560.pdf"
+resolved_on = 2026-12-23
+citation = "bequest_offsets"
+note = "The app neither asks for nor deducts a gift to the dead parent, and still refuses a will above the part (credit_own_and_top_up_with_approval)."
+
+[[blockers]]
+id = "zero-share-grandson"
+status = "closed"
+source = "Art. 371, https://adala.justice.gov.ma/api/uploads/2024/07/22/%D9%85%D8%AF%D9%88%D9%86%D8%A9%20%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%D8%A9-1721646687560.pdf"
+resolved_on = 2026-12-23
+citation = "bequest_excluded_if_heir"
+note = "No shares are shown when a grandchild is an heir but is left with nothing (refused_if_no_share). No Moroccan ruling was found."
+
+[[blockers]]
+id = "arts-369-302-proportional-sharing"
+status = "closed"
+source = "Art. 302, https://adala.justice.gov.ma/api/uploads/2024/07/22/%D9%85%D8%AF%D9%88%D9%86%D8%A9%20%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%D8%A9-1721646687560.pdf, and court rulings quoted in https://www.bibliotdroit.com/2016/10/blog-post_2.html (unofficial)"
+resolved_on = 2026-12-23
+citation = "bequest_competing"
+note = "The obligatory bequest comes first. The rulings were not read in full: a Moroccan lawyer must confirm them before bequests to other people are calculated."
+
+[[blockers]]
+id = "bequests-to-others-message"
+status = "closed"
+source = "Arts. 2, 302, 315 and 400, https://adala.justice.gov.ma/api/uploads/2024/07/22/%D9%85%D8%AF%D9%88%D9%86%D8%A9%20%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%D8%A9-1721646687560.pdf"
+resolved_on = 2026-12-23
+citation = "bequest_competing"
+note = "The notice in all eight languages says a will to other people or charities is not included, and that Moroccan Jews follow their own rules. The six languages other than English and Arabic are AI drafts awaiting review."
+
+[[blockers]]
+id = "simultaneous-deaths"
+status = "closed"
+source = "Arts. 328 and 369, https://adala.justice.gov.ma/api/uploads/2024/07/22/%D9%85%D8%AF%D9%88%D9%86%D8%A9%20%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%D8%A9-1721646687560.pdf"
+resolved_on = 2026-12-23
+citation = "unknown_death_order"
+note = "A child who died together with the deceased counts as dead before them. An unknown order of death is refused."
+
+[[blockers]]
+id = "arts-362-363-reading"
+status = "closed"
+source = "Arts. 362-363, https://adala.justice.gov.ma/api/uploads/2024/07/22/%D9%85%D8%AF%D9%88%D9%86%D8%A9%20%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%D8%A9-1721646687560.pdf"
+resolved_on = 2026-12-23
+citation = "malikiyya_disputed"
+note = "The grandfather takes the rest and excludes every sibling. Art. 363 names one full brother; applying it to several is approved."
+
+[[blockers]]
+id = "required-topics"
+status = "closed"
+source = "Arts. 326-328 and 331-333, https://adala.justice.gov.ma/api/uploads/2024/07/22/%D9%85%D8%AF%D9%88%D9%86%D8%A9%20%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%D8%A9-1721646687560.pdf"
+resolved_on = 2026-12-23
+citation = "killing"
+note = "Refused for launch. A missing heir (arts. 326-327) is not asked about: accepted for Beta, a question comes later. No article on apostasy was found."
+
+[[blockers]]
+id = "refused-family-messages"
+status = "closed"
+source = "Art. 370, https://adala.justice.gov.ma/api/uploads/2024/07/22/%D9%85%D8%AF%D9%88%D9%86%D8%A9%20%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%D8%A9-1721646687560.pdf, and its commentary (guidance, not law)"
+resolved_on = 2026-12-23
+citation = "bequest_method"
+note = "Two or more wives, and other families phase 1 cannot place, are refused for Beta with their own message (bequest_family_unsupported)."
+
+[[blockers]]
+id = "moudawana-reform-recheck"
+status = "open"
+citation = "gap_provision"
+note = "No adopted reform was found on 2026-12-23. Launching without waiting is approved. Check again on launch day before closing this, and again in 2027-01."
+
+[[blockers]]
+id = "commentary-examples-known-answer"
+status = "closed"
+source = "Commentary on art. 370, https://www.idpbarcelona.net/docs/recerca/marroc/pdf/nor_loi_70_03.pdf (guidance, not law)"
+resolved_on = 2026-12-23
+citation = "bequest_method"
+note = "Confirmed: 13/144 and 49/960, with the dead child's spouse given to the engine directly."
+
+[[blockers]]
+id = "later-estate-bequest"
+status = "open"
+citation = "bequest_method"
+note = "Decided 2026-12-23: show no shares when a later estate may owe a bequest. The protection is written but not merged. Close this when it is."

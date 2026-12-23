@@ -11,6 +11,7 @@ from fractions import Fraction
 from math import lcm
 from types import MappingProxyType
 
+from . import facts as facts_module
 from .contracts.values import MAX_SAFE
 from .contracts.result import Param, Result, Step, Stage, Allocation
 from .kinship import is_impossible
@@ -20,12 +21,12 @@ from .single import Refused, solve
 STEP = 'obligatory_bequest'
 # The rounding unit (1/OFFSET_UNIT of the estate) used when the exact gifts and bequests overflow the safe bound.
 OFFSET_UNIT = 10000
-# The offsets values that credit gifts and voluntary bequests and top up a shortfall; the second also refuses a
-# voluntary bequest above the beneficiary's part, because the heirs' approval of the excess is not modelled. The
-# third credits only what a beneficiary was given: a gift to the dead parent is neither asked for nor deducted.
-OWN_ONLY = 'credit_own_and_top_up'
-OFFSETS = ('credit_and_top_up', 'credit_and_top_up_with_approval', OWN_ONLY)
-APPROVAL = 'credit_and_top_up_with_approval'
+# The offsets values that credit gifts and voluntary bequests and top up a shortfall. APPROVAL also refuses a
+# voluntary bequest above the beneficiary's part, because the heirs' approval of the excess is not modelled.
+# OWN_ONLY credits only what a beneficiary was given: a gift to the dead parent is neither asked for nor deducted.
+OWN_ONLY = ('credit_own_and_top_up', 'credit_own_and_top_up_with_approval')
+APPROVAL = ('credit_and_top_up_with_approval', 'credit_own_and_top_up_with_approval')
+OFFSETS = ('credit_and_top_up', 'credit_and_top_up_with_approval', *OWN_ONLY)
 # What the deceased's first-estate relatives are to a branch root in the root's own estate (phase 1 of two_phase),
 # whatever the deceased's gender: the deceased's other children are the root's full siblings.
 SIBLING_OF_ROOT = {'son': 'brother', 'daughter': 'sister', 'son_of_son': 'son_of_brother'}
@@ -39,6 +40,7 @@ LINEAGE = {
     'daughter': ('son_of_daughter', 'daughter_of_daughter'),
     'son_of_son': ('son_of_son_of_son', 'daughter_of_son_of_son'),
 }
+GRANDCHILDREN = frozenset(relationship for below in LINEAGE.values() for relationship in below)
 # The proof keys of the evidence, in order, with the `bequest_*` rule each rests on.
 PROOF_KEYS = (('eligibility', 'bequest_lines'), ('hypothetical_share', 'bequest_method'), ('cap', 'bequest_cap'),
               ('offset', 'bequest_offsets'), ('split', 'bequest_split'), ('remainder', 'bequest_competing'))
@@ -50,6 +52,11 @@ class UnsafeBequestFraction(RuntimeError):
 
 def _invalid():
     return Refused('invalid_family')
+
+
+def _unplaced():
+    """A possible family whose dead child's own estate (phase 1) cannot be worked out."""
+    return Refused('bequest_family_unsupported')
 
 
 class _Node:
@@ -155,13 +162,14 @@ def _below(children, root):
 def _others(family, root, spouses, tree, rule_set, below):
     """The first estate's heirs placed relative to the root, as heirs of the root's own hypothetical estate:
     the deceased's husband or wife is the root's father or mother, the deceased's parents the root's grandparents,
-    and the deceased's other children the root's siblings. Raises `Refused` for a family that cannot be placed."""
+    and the deceased's other children the root's full siblings (`_child_facts` asks whether that holds). Raises
+    `Refused` for a family that cannot be placed."""
     heirs = [h for h in family.estates[0].heirs if h.person not in below and h.person not in spouses
              and h.person != root.id]
     heirs.sort(key=lambda h: h.person)
     wives = [h for h in heirs if h.relationship == 'wife']
     if len(wives) > 1:
-        raise _invalid()  # which wife is the root's mother is not known
+        raise _unplaced()  # which wife is the root's mother is not known
     # the family holds no gender for the deceased: a wife means a male deceased, a husband a female one
     gender = 'male' if wives else ('female' if any(h.relationship == 'husband' for h in heirs) else None)
     male_child = any(child.male for child in tree)
@@ -175,7 +183,7 @@ def _others(family, root, spouses, tree, rule_set, below):
             entries.append((heir.person, 'mother'))
         elif relationship in ('father', 'mother'):
             if gender is None:
-                raise _invalid()  # the root's grandparents depend on a gender the family does not hold
+                raise _unplaced()  # the root's grandparents depend on a gender the family does not hold
             male = gender == 'male'
             entries.append((heir.person, ('grandfather' if male else 'maternal_grandfather') if relationship == 'father'
                             else ('paternal_grandmother' if male else 'maternal_grandmother')))
@@ -184,13 +192,14 @@ def _others(family, root, spouses, tree, rule_set, below):
         elif male_child or (distant_ignored and relationship in DISTANT_TO_ROOT):
             continue  # a relative the root's own estate has no code for, shut out by a son or not an heir
         else:
-            raise _invalid()
+            raise _unplaced()
     return entries
 
 
 def _factor(family, people, root, children, rule_set, below=frozenset()):
     """The descendants' total in the root's own hypothetical estate (phase 1): its spouses, its kept children
-    and the deceased's other heirs placed relative to the root."""
+    and the deceased's other heirs placed relative to the root. A spouse the family does not hold is known only by
+    the answer to `child_spouse_alive`: how many wives there are changes nothing, because they share one share."""
     entries = []
     spouses = _spouses(family, people, root)
     for spouse in spouses:
@@ -198,6 +207,8 @@ def _factor(family, people, root, children, rule_set, below=frozenset()):
         if gender == root.gender:
             raise _invalid()
         entries.append((spouse, 'wife' if gender == 'female' else 'husband'))
+    if not spouses and facts_module.valid_answer(family, _fact('child_spouse_alive', root)):
+        entries.append((f'{root.id}/spouse', 'wife' if root.gender == 'male' else 'husband'))
     for child in children:
         entries.append((child.id, 'son' if child.male else 'daughter'))
     entries.extend(_others(family, root, set(spouses), children, rule_set, below))
@@ -208,6 +219,36 @@ def _factor(family, people, root, children, rule_set, below=frozenset()):
         raise _invalid()
     solved = solve(entries, rule_set.rules)
     return sum((solved.final[child.id] for child in children), Fraction(0))
+
+
+def _fact(question, root):
+    return facts_module.Fact(question, root.id, facts_module.options_of(question))
+
+
+def _child_facts(family, rule_set, branches):
+    """What phase 1 must ask about each branch root, whose own family the interview does not hold: whether a husband
+    or wife survives, whether the deceased's own spouse is the root's parent (or, with none, whether that parent is
+    alive), and whether the deceased's other children are full siblings where half siblings would change the share.
+    Raises `Refused` for a family that cannot be placed whatever the answers are."""
+    if rule_set.bequest['bequest_method'] != 'two_phase':
+        return ()
+    people = {p.id: p for p in family.persons}
+    children = _children_map(family)
+    heirs = family.estates[0].heirs
+    spouse = any(h.relationship in ('husband', 'wife') for h in heirs)
+    asked = []
+    for root, tree in branches:
+        below = _below(children, root.id)
+        _factor(family, people, root, tree, rule_set, below)
+        if not _spouses(family, people, root):
+            asked.append(_fact('child_spouse_alive', root))
+        asked.append(_fact('child_other_parent' if spouse else 'child_parent_alive', root))
+        # Beside the root's father or a son of the root no sibling inherits, and a male deceased's other children stay
+        # residuary as paternal siblings: only with no spouse could they be maternal siblings, whom a daughter shuts out.
+        if not spouse and not any(child.male for child in tree) and any(
+                h.relationship in SIBLING_OF_ROOT and h.person not in below for h in heirs):
+            asked.append(_fact('child_half_siblings', root))
+    return tuple(asked)
 
 
 def _amounts(family, amount, unit=None):
@@ -290,7 +331,7 @@ class OffsetFact:
 def _asked(branches, rules):
     asked = []
     for root, tree in branches:
-        if rules['bequest_offsets'] != OWN_ONLY:
+        if rules['bequest_offsets'] not in OWN_ONLY:
             asked.append(OffsetFact('gift', root.id))
         for leaf in sorted(_leaves(tree), key=lambda node: node.id):
             asked.append(OffsetFact('gift', leaf.id))
@@ -298,8 +339,13 @@ def _asked(branches, rules):
     return tuple(asked)
 
 
-def _counted_heirs(allocations, rules):
-    """Who counts as an heir. Under `if_share`, an unblocked heir whom the fixed shares leave with nothing does not."""
+def _counted_heirs(estate, allocations, rules):
+    """Who counts as an heir. Under `if_share`, an unblocked heir whom the fixed shares leave with nothing does not.
+    Under `refused_if_no_share` a grandchild in that place refuses the family: the law does not say which it is."""
+    if rules['bequest_excluded_if_heir'] == 'refused_if_no_share':
+        relationships = {h.person: h.relationship for h in estate.heirs}
+        if any(a.rule != 'blocked' and a.share == 0 and relationships[a.person] in GRANDCHILDREN for a in allocations):
+            raise Refused('heir_without_share_unsupported')
     if_share = rules['bequest_excluded_if_heir'] == 'if_share'
     return {a.person: a.rule != 'blocked' and (a.share > 0 or not if_share) for a in allocations}
 
@@ -309,23 +355,37 @@ def _ordinary_heirs(family, rule_set):
     people = {p.id: p for p in family.persons}
     estate = family.estates[0]
     evaluation = core._solve_estate(estate, rule_set, core._places(estate, people, family.edges))
-    return _counted_heirs(evaluation.result.allocations, rule_set.bequest)
+    return _counted_heirs(estate, evaluation.result.allocations, rule_set.bequest)
+
+
+def _open_branches(family, rule_set):
+    """(branches, child facts) of a family nothing refuses yet, or ((), ()): then nothing is worth asking."""
+    if facts_module.facts_refusal(family, rule_set) not in (None, 'facts_required'):
+        return (), ()  # an answered fact already refuses the family
+    from . import core
+    try:
+        if core.later_estate_may_owe(family, rule_set):
+            return (), ()  # refused whatever the answers are
+        _roots_found, branches, _beneficiaries, _excluded = _discover(
+            family, rule_set, _ordinary_heirs(family, rule_set))
+        return branches, _child_facts(family, rule_set, branches)
+    except Refused:
+        return (), ()
+
+
+def child_facts(family, rule_set):
+    """The questions the rule set asks about the children who died before or with the Deceased; () when none."""
+    if rule_set.bequest is None or rule_set.bequest['bequest_method'] != 'two_phase':
+        return ()
+    return _open_branches(family, rule_set)[1]
 
 
 def offset_facts(family, rule_set):
     """The gifts and voluntary bequests the rule set asks the family for, in a fixed order; () when none."""
     if rule_set.bequest is None or rule_set.bequest['bequest_offsets'] not in OFFSETS:
         return ()
-    from .facts import facts_refusal
-    if facts_refusal(family, rule_set) not in (None, 'facts_required'):
-        return ()  # an answered fact already refuses the family: no offsets are worth asking
-    from . import core
-    try:
-        if core.later_estate_may_owe(family, rule_set):
-            return ()  # refused whatever the offsets are
-        _roots_found, branches, _beneficiaries, _excluded = _discover(
-            family, rule_set, _ordinary_heirs(family, rule_set))
-    except Refused:
+    branches, asked = _open_branches(family, rule_set)
+    if facts_module.refusal_of(family, asked) not in (None, 'facts_required'):
         return ()
     return _asked(branches, rule_set.bequest)
 
@@ -339,7 +399,7 @@ def apply(family, rule_set, ordinary, proof, places_for):
     people = {p.id: p for p in family.persons}
     estate = family.estates[0]
     heirs = [(h.person, h.relationship) for h in estate.heirs]
-    non_blocked = _counted_heirs(ordinary.allocations, rules)
+    non_blocked = _counted_heirs(estate, ordinary.allocations, rules)
     roots, branches, beneficiaries, excluded = _discover(family, rule_set, non_blocked)
     nonzero = [item for item in (*family.gifts, *family.bequests) if item.amount_minor]
     if not branches:
@@ -350,13 +410,17 @@ def apply(family, rule_set, ordinary, proof, places_for):
         evidence = _evidence(rules, Fraction(0), [], [], excluded)
         return ordinary, dict(proof, obligatory_bequest=evidence)
 
+    reason = facts_module.refusal_of(family, _child_facts(family, rule_set, branches))
+    if reason is not None:
+        raise Refused(reason)
+
     # gifts and voluntary bequests: who may receive, and what the estate amount must be
     gifts, voluntary = {}, {}
     if nonzero:
         if rules['bequest_offsets'] == 'none':
             raise _invalid()
         recipients = set(beneficiaries)
-        given = recipients if rules['bequest_offsets'] == OWN_ONLY else recipients | {r.id for r, _ in branches}
+        given = recipients if rules['bequest_offsets'] in OWN_ONLY else recipients | {r.id for r, _ in branches}
         if any(item.branch not in given for item in family.gifts if item.amount_minor):
             raise _invalid()
         if any(item.branch not in recipients for item in family.bequests if item.amount_minor):
@@ -443,10 +507,10 @@ def _compute(rules, rule_set, heirs, branches, beneficiaries, excluded, family, 
                      'factor': None if root.id not in factor else fraction_body(factor[root.id]),
                      'capped': fraction_body(capped), 'offset': fraction_body(offset)})
 
-    if rules['bequest_offsets'] == APPROVAL and any(
+    if rules['bequest_offsets'] in APPROVAL and any(
             voluntary.get(p, Fraction(0)) > max(Fraction(0), entitlement[p] - gifts.get(p, Fraction(0)))
             for p in beneficiaries):
-        raise _invalid()  # the heirs' approval of a bequest above the part is not modelled
+        raise Refused('bequest_above_part_unsupported')  # the heirs' approval of the excess is not modelled
 
     credit, top_up, pay = {}, {}, {}
     for person in beneficiaries:

@@ -29,7 +29,8 @@ DISTANT_KIN_UNSUPPORTED = 'distant_kin_unsupported'
 # What a Country refuses: facts it needs asked, and situations its law does not cover.
 COUNTRY_REASONS = ('facts_required', 'sect_shia_unsupported', 'sect_other_religion', 'sect_unknown',
                    'pregnancy_unsupported', 'killing_unsupported', 'mixed_religion_unsupported',
-                   'unknown_death_order_unsupported', 'no_heirs_unsupported')
+                   'unknown_death_order_unsupported', 'no_heirs_unsupported',
+                   'heir_without_share_unsupported', 'bequest_family_unsupported', 'bequest_above_part_unsupported')
 
 # The school rules a proof can name where the schools diverge. Stable codes, never translated here.
 GRANDFATHER_BLOCKS_SIBLINGS = 'grandfather_blocks_siblings'

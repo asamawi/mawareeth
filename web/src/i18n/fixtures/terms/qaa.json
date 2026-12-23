@@ -605,6 +605,21 @@
       "review": "pending",
       "text": "[qaa] When it is not known who died first, Mawareeth cannot say who inherits, so no shares are shown."
     },
+    "refusal.bequest_family_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] This country's law works out the Obligatory bequest from what the child who died first would have left to their own family. Mawareeth cannot do that for this family yet, so no shares are shown."
+    },
+    "refusal.bequest_above_part_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] The will gives a grandchild more than their Obligatory bequest. Under this country's law, the extra needs the other heirs' agreement. Mawareeth cannot take that into account yet, so no shares are shown."
+    },
+    "refusal.heir_without_share_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] A grandchild is an heir here, but the fixed shares leave nothing for them. It is not settled whether they are then owed an Obligatory bequest, so no shares are shown."
+    },
     "refusal.no_heirs_unsupported": {
       "placeholders": {},
       "review": "pending",
@@ -1099,7 +1114,7 @@
     "preset.ma.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "[qaa] Family Code of 2004; a reform is pending."
+      "text": "[qaa] Family Code of 2004 (Law 70-03); where it is silent, the Maliki School and ijtihad apply. A reform is being prepared but is not yet law. Moroccan Jews follow their own personal status rules. A will that leaves something to other people or charities is not included in these shares."
     },
     "preset.lb.notice": {
       "placeholders": {},

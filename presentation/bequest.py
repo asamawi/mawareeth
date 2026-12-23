@@ -116,7 +116,7 @@ def build(fmt, evidence, result, rows, money, rounding_minor, citations, rules):
         steps.append(step('offset', term('bequest.step.offsets_rounded').format(
             unit=fmt.fraction(_value(evidence['offsets_rounded'])))))
     split = term('bequest.step.split_' + rules['bequest_split']
-                 + ('_own_gifts' if rules['bequest_offsets'] == OWN_ONLY else ''))
+                 + ('_own_gifts' if rules['bequest_offsets'] in OWN_ONLY else ''))
     for branch in branches:
         members = [p['person'] for p in evidence['beneficiaries'] if p['branch'] == branch['root']]
         steps.append(step('split', split.format(amount=fmt.fraction(_value(branch['capped']) - _value(branch['offset']))), members))

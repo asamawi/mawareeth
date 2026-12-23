@@ -236,6 +236,84 @@ class FileTests(SimpleTestCase):
             self.assertIn(fragment, text)
 
 
+class CorrectedVersionTests(SimpleTestCase):
+    """`2021-07-29`, the corrected version: what the owner's decisions of 2026-12-23 change.
+    The other classes still load the first version."""
+    PATH = ROOT / 'ma' / '2021-07-29.toml'
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.data = load_data(cls.PATH)
+        cls.rules = parse_preset(cls.data)
+
+    def test_only_three_rule_values_differ_from_the_first_version(self):
+        changed = {key: value for key, value in self.data['rules'].items() if value != load_data()['rules'][key]}
+        self.assertEqual(changed, {'bequest_excluded_if_heir': 'refused_if_no_share',
+                                   'bequest_offsets': 'credit_own_and_top_up_with_approval',
+                                   'bequest_competing': 'obligatory_first'})
+        self.assertEqual(registry.citation_problems(self.data), [])
+        self.assertEqual({key: self.data['citations'][key]['article'] for key in (
+            'father_blocks_his_mother', 'bequest_competing', 'bequest_offsets', 'bequest_excluded_if_heir')},
+            {'father_blocks_his_mother': '358', 'bequest_competing': '302', 'bequest_offsets': '371',
+             'bequest_excluded_if_heir': '371'})
+
+    def test_the_commentary_examples_still_match(self):
+        for document, units, total in ((ex1(), EX1_UNITS, EX1_TOTAL), (ex2(), EX2_UNITS, EX2_TOTAL)):
+            got = person_shares(run(document, self.rules))
+            self.assertEqual({who: share * total for who, share in got.items()}, units)
+
+    def test_a_gift_to_the_dead_daughter_is_neither_asked_nor_accepted(self):
+        asked = filled(ex2(amount=EX2_TOTAL), self.rules)
+        self.assertEqual({item['branch'] for item in asked['gifts']}, {'N1', 'N2', 'M'})
+        self.assertIn('D', {item['branch'] for item in filled(ex2(amount=EX2_TOTAL), MA)['gifts']})
+        self.assertEqual(run(ex2(amount=EX2_TOTAL, gifts=[('D', 7056)]), self.rules).status, 'refused')
+        got = person_shares(run(ex2(amount=EX2_TOTAL, gifts=[('N1', 1000)]), self.rules))
+        self.assertEqual((got['N1'], got['N2']), (F(6056, EX2_TOTAL), F(7056, EX2_TOTAL)))
+
+    def test_a_will_above_the_part_is_still_refused(self):
+        for amount, status in ((7056, 'calculated'), (7057, 'refused')):
+            result = run(ex2(amount=EX2_TOTAL, bequests=[('N1', amount)]), self.rules)
+            self.assertEqual(result.status, status)
+
+    def test_a_grandson_left_with_nothing_shows_no_shares(self):
+        def family_with(grandchild):
+            return doc([('H', 'husband', 'alive'), ('F', 'father', 'alive'), ('M', 'mother', 'alive'),
+                        ('A', 'daughter', 'alive'), ('B', 'daughter', 'alive'), ('S', 'son', 'died_before_or_with'),
+                        ('G', grandchild, 'alive')], ['H', 'F', 'M', 'A', 'B', 'G'], [('parent_of', 'S', 'G')])
+        refused = run(family_with('son_of_son'), self.rules)
+        self.assertEqual((refused.status, refused.refusal, refused.allocations),
+                         ('refused', 'heir_without_share_unsupported', ()))
+        self.assertEqual(person_shares(run(family_with('son_of_son')))['G'], 0)  # the first version shows him 0
+        self.assertEqual(person_shares(run(family_with('daughter_of_son'), self.rules))['G'], F(5, 48))
+
+    def test_the_presented_bequest_text_does_not_mention_a_gift_to_the_parent(self):
+        for locale in LOCALES:
+            resolved = c.resolve_basis({**PIN, 'preset_version': '2021-07-29'}, {('ma', '2021-07-29'): 'maliki'})
+            out = p.outcome(answer_all(c.parse_family(filled(ex2(), self.rules)), self.rules), resolved, self.rules)
+            name, label = country_label('ma', '2021-07-29', locale)
+            shown = p.present(out, resolved, locale, None, country={
+                'name': name, 'version_label': label, 'beta': True, 'citations': self.data['citations']})
+            split = [step['text'] for step in dump_presented_result(shown)['bequest']['steps'] if step['key'] == 'split']
+            own = i18n.term('bequest.step.split_male_double_own_gifts', locale).split('{amount}')
+            self.assertTrue(split and all(part in text for text in split for part in own), split)
+
+    def test_registering_it_now_names_only_the_open_blockers(self):
+        with tempfile.TemporaryDirectory() as root:
+            folder = Path(root) / 'ma'
+            folder.mkdir()
+            shutil.copy(self.PATH, folder)
+            text = self.PATH.with_name('2021-07-29.checklist.toml').read_text(encoding='utf-8')
+            self.assertIn('registered = false', text)
+            (folder / '2021-07-29.checklist.toml').write_text(
+                text.replace('registered = false', 'registered = true'), encoding='utf-8')
+            still_open = [b['id'] for b in tomllib.loads(text)['blockers'] if b['status'] == 'open']
+            reasons = [reason for _path, reason in Registry(root).problems_on(datetime.date(2026, 12, 23))]
+            self.assertTrue(still_open)
+            self.assertEqual(reasons, [f'registered but not eligible: blocker {name}: not closed with source, date and '
+                                       'statute citation' for name in still_open])
+
+
 class CommentaryExampleTests(SimpleTestCase):
     """The two examples under art. 370, with every per-person unit asserted."""
 
@@ -287,7 +365,7 @@ class CommentaryExampleTests(SimpleTestCase):
 
     def test_two_wives_are_refused(self):
         result = run(ex2(wives=2))
-        self.assertEqual((result.status, result.refusal, result.allocations), ('refused', 'invalid_family', ()))
+        self.assertEqual((result.status, result.refusal, result.allocations), ('refused', 'bequest_family_unsupported', ()))
 
     def test_maliki_school_gives_no_bequest(self):
         document = ex2()
@@ -307,7 +385,7 @@ class BequestRowTests(SimpleTestCase):
             return doc([('L', 'son', 'alive'), ('S', 'son', 'died_before_or_with'), row, ('B', 'brother', 'alive')],
                        ['L', 'G', 'B'], [('parent_of', 'S', 'G')])
         refused = run(family_of('daughter_of_son', 'female'))
-        self.assertEqual((refused.status, refused.refusal, refused.allocations), ('refused', 'invalid_family', ()))
+        self.assertEqual((refused.status, refused.refusal, refused.allocations), ('refused', 'bequest_family_unsupported', ()))
         calculated = run(family_of('son_of_son', 'male'))
         self.assertEqual(person_shares(calculated), {'L': F(2, 3), 'G': F(1, 3), 'B': F(0)})
         self.assertEqual(calculated.allocations[2].blocked_by, 'male_descendant')
@@ -325,7 +403,7 @@ class BequestRowTests(SimpleTestCase):
 
     def test_a_bequest_above_the_part_is_refused_for_the_heirs_approval(self):
         result = run(ex2(amount=EX2_TOTAL, bequests=[('N1', 7057)]))
-        self.assertEqual((result.status, result.refusal, result.allocations), ('refused', 'invalid_family', ()))
+        self.assertEqual((result.status, result.refusal, result.allocations), ('refused', 'bequest_above_part_unsupported', ()))
 
     def test_a_bequest_equal_to_the_part_keeps_the_total(self):
         document = ex2(amount=EX2_TOTAL, bequests=[('N1', 7056)])
@@ -596,28 +674,6 @@ def eligible_registry(test):
     return built
 
 
-def with_the_daughters_husband(test):
-    """The Interview has no way yet to add the husband of a predeceased daughter (Epic 15 follow-up), so the served
-    preview, report and share views read the session Family with that husband added. Snapshots are not changed."""
-    from api import preview
-    real = preview.family_from_session
-
-    def wrapper(case, names=True, offsets=None):
-        family_, currency = real(case, names=names, offsets=offsets)
-        data = c.dump_family(family_)
-        daughter = next((row['id'] for row in data['persons']
-                         if row['status'] == 'died_before_or_with' and row['relationship'] == 'daughter'), None)
-        if daughter is None:
-            return family_, currency
-        data['persons'].append({'id': 'dh', 'gender': 'male', 'name': None, 'relationship': None,
-                                'status': 'alive', 'death_order': None})
-        data['edges'].append({'kind': 'spouse_of', 'from': 'dh', 'to': daughter})
-        return c.parse_family(data), currency
-    patcher = patch.object(preview, 'family_from_session', wrapper)
-    patcher.start()
-    test.addCleanup(patcher.stop)
-
-
 class CaptureLogs(logging.Handler):
     def __init__(self):
         super().__init__(logging.DEBUG)
@@ -644,7 +700,6 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
         registry._build.cache_clear()
         self.addCleanup(registry._build.cache_clear)
         eligible_registry(self)
-        with_the_daughters_husband(self)
         self.owner = get_user_model().objects.create_user('ma-owner', password='pw-for-test-only')
         self.client.force_login(self.owner)
         self.logs = CaptureLogs()
@@ -657,8 +712,16 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
                 'question': question, 'person': None, 'value': False}})
             self.assertEqual(response.status_code, 200, response.content)
 
+    def answer_child(self, case, child, **values):
+        """The questions about a dead child: a husband or wife survives, and the deceased's spouse is the parent."""
+        for question, value in {'child_spouse_alive': True, 'child_other_parent': False, **values}.items():
+            response = self.send('patch', CASE_URL, {'case_id': case['id'], 'answer': {
+                'question': question, 'person': child, 'value': value}})
+            self.assertEqual(response.status_code, 200, response.content)
+
     def ex2_case(self, estate='345600', offsets=True):
-        """Commentary ex. 2 pinned to Morocco, every fact answered no, and every offset a confirmed zero."""
+        """Commentary ex. 2 pinned to Morocco, every fact answered (the daughter's husband survives), and every offset
+        a confirmed zero."""
         case = self.ready()
         self.assertEqual(self.deceased(case, estate=estate).status_code, 200)
         self.assertEqual(self.heir(case, 'wife', name=self.NAME).status_code, 201)
@@ -675,6 +738,7 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
         kids = [h['id'] for h in live['heirs'] if h['relationship'] in ('son_of_daughter', 'daughter_of_daughter')]
         ids = self.ids = {'D': dead, 'N1': kids[0], 'N2': kids[1], 'M': kids[2]}
         self.answer_facts(case)
+        self.answer_child(case, dead)
         self.assertEqual(self.send('patch', CASE_URL, {'case_id': case['id'], 'basis': PIN}).status_code, 200)
         if offsets:
             for kind, who in SEVEN:
@@ -723,6 +787,38 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
                 self.assertEqual([(ch['preset_id'], ch['preset_version'], ch['beta']) for ch in choices],
                                  [('ma', '2004-02-05', True)])
                 self.assertTrue(choices[0]['name'])
+
+    def test_the_dead_daughters_questions_decide_the_shares(self):
+        case = self.ex2_case()
+        dead = self.ids['D']
+        asked = [(f['question'], f['value']) for f in self.preview(case).json()['country_facts'] if f['person'] == dead]
+        self.assertEqual(asked, [('child_spouse_alive', True), ('child_other_parent', False)])
+
+        def block():
+            return self.preview(case).json()['presented']['bequest']['share']['fraction']
+        self.assertEqual(block(), {'numerator': 49, 'denominator': 960})
+        self.answer_child(case, dead, child_spouse_alive=False)
+        self.assertEqual(block(), {'numerator': 7, 'denominator': 96})
+        for value, reason in ((None, 'facts_required'), (True, 'bequest_family_unsupported')):
+            self.answer_child(case, dead, child_other_parent=value)
+            body = self.preview(case).json()
+            self.assertEqual((body['status'], body['reason'], body['presented']['rows']), ('unavailable', reason, []))
+            # the question stays, so the answer can still be changed
+            self.assertIn('child_other_parent', [f['question'] for f in body['country_facts']])
+
+    def test_a_dead_childs_answers_need_a_dead_child_and_go_with_them(self):
+        case = self.ex2_case(offsets=False)
+        dead, living = self.ids['D'], self.live()['heirs'][0]['id']
+        for question, person in (('child_spouse_alive', None), ('child_spouse_alive', living), ('killing', dead)):
+            response = self.send('patch', CASE_URL, {'case_id': case['id'], 'answer': {
+                'question': question, 'person': person, 'value': False}})
+            self.assertEqual((response.status_code, response.json()['errors']), (400, {'person': 'invalid'}))
+        from api import anonymous_case
+        stored = {'heirs': [], 'deaths': [], 'died_before': [{'id': dead, 'relationship': 'daughter'}]}
+        answers = [{'question': 'child_spouse_alive', 'person': dead, 'value': True},
+                   {'question': 'killing', 'person': None, 'value': False}]
+        self.assertEqual(len(anonymous_case._clean_answers(stored, answers)), 2)
+        self.assertEqual(anonymous_case._clean_answers({**stored, 'died_before': []}, answers), answers[1:])
 
     def test_unknown_offsets_give_no_numbers(self):
         case = self.ex2_case(offsets=False)
@@ -816,6 +912,19 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
             'kind': 'bequest', 'person': self.ids[who], 'amount': amount}})
         self.assertEqual(response.status_code, 200, response.content)
 
+    def test_the_served_preview_carries_the_country_notice(self):
+        case = self.ex2_case()
+        others = {'ar': 'لجهات خيرية', 'en': 'other people or charities', 'fr': "d'œuvres caritatives"}
+        for locale in ('ar', 'en', 'fr', 'ur', 'hi', 'id', 'ms', 'tr'):
+            with self.subTest(locale=locale):
+                text = i18n.term('preset.ma.notice', locale)
+                self.assertIn(others.get(locale, '2004'), text)
+                self.assertRegex(text, r'70[.-]03')
+                notices = self.preview(case, locale).json()['presented']['notices']
+                self.assertEqual(notices[1], {'code': 'country_notice', 'text': text})
+                refusal = i18n.term('refusal.bequest_above_part_unsupported', locale)
+                self.assertNotEqual(refusal, i18n.term('refusal.invalid_family', locale))
+
     def test_a_bequest_equal_to_the_part_is_available_and_one_unit_over_is_refused(self):
         case = self.ex2_case()
         self.set_bequest(case, 'N1', '7056')
@@ -824,7 +933,7 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
         self.assertEx2(body, 'fr')  # 49/960 unchanged, and no top-up for him
         self.set_bequest(case, 'N1', '7056.01')
         body = self.preview(case, 'fr').json()
-        self.assertEqual((body['status'], body['reason']), ('unavailable', 'invalid_family'))
+        self.assertEqual((body['status'], body['reason']), ('unavailable', 'bequest_above_part_unsupported'))
         self.assertEqual(body['presented']['rows'], [])
         c.parse_presented_result(body['presented'])
         self.assertEqual(self.client.get('/api/v1/reports/draft/', {'case_id': case['id']}, secure=True).status_code, 409)
@@ -922,6 +1031,9 @@ class FiftyHeirBudgetTests(InterviewHelpers, TransactionTestCase):
         for question in QUESTIONS:
             case = harness.write(client, case, 'PATCH', '', {
                 'answer': {'question': question, 'person': None, 'value': False}})
+        for question in ('child_spouse_alive', 'child_other_parent'):
+            case = harness.write(client, case, 'PATCH', '', {
+                'answer': {'question': question, 'person': karim, 'value': False}})
         for kind, who in (('gift', 'K'), ('gift', 'G'), ('bequest', 'G'), ('gift', 'H'), ('bequest', 'H')):
             case = harness.write(client, case, 'PATCH', '', {
                 'offset': {'kind': kind, 'person': ids[who], 'amount': '0'}})

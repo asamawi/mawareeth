@@ -202,16 +202,20 @@ def refusal(family, rule_set):
     return calculate(family, rule_set).refusal
 
 
+def _asked_facts(family, rule_set):
+    return facts.asked_facts(family, rule_set) + bequest.child_facts(family, rule_set)
+
+
 def fact_questions(family, rule_set):
     """Every fact the rule set asks of the family, answered or not. Empty for a School."""
     _rules(family, rule_set)
-    return facts.asked_facts(family, rule_set)
+    return _asked_facts(family, rule_set)
 
 
 def required_facts(family, rule_set):
     """The asked facts with no valid answer. Empty for a School."""
     _rules(family, rule_set)
-    return facts.missing_facts(family, rule_set)
+    return tuple(fact for fact in _asked_facts(family, rule_set) if not facts.answered(family, fact))
 
 
 def offset_questions(family, rule_set):
@@ -262,7 +266,7 @@ def _answered(family, candidate):
     """The stored answers, plus the non-refusing answer for each asked fact with no valid one. An answered
     refusing value is kept, so it still refuses."""
     answers = list(family.answers)
-    for fact in facts.asked_facts(family, candidate):
+    for fact in _asked_facts(family, candidate):
         if not facts.answered(family, fact):
             answers.append(Answer(fact.question, fact.person, 'sunni' if fact.question == 'sect' else False))
     return tuple(answers)

@@ -23,6 +23,11 @@ export type FactsView = { items: CountryFact[]; labels: Record<string, string>; 
   currency?: string;
 };
 
+/** A question about a child who died before the deceased, whose own estate is never divided here. */
+function isChildQuestion(question: FactQuestion): boolean {
+  return question.startsWith("child_");
+}
+
 function optionLabel(messages: Messages["interview"]["countryFacts"], fact: CountryFact, option: FactValue): string {
   if (fact.question === "sect") return messages.sect[option as keyof typeof messages.sect];
   return option === true ? messages.yes : messages.no;
@@ -30,7 +35,7 @@ function optionLabel(messages: Messages["interview"]["countryFacts"], fact: Coun
 
 /**
  * The questions the pinned Country's law needs answered, one radio group per question. A later estate's questions sit
- * under a heading naming that person. Choosing an option asks the owner to store the answer (`onAnswer`); the radios
+ * under a heading naming that person, and so do the questions about a child who died before the deceased. Choosing an option asks the owner to store the answer (`onAnswer`); the radios
  * show what the server holds, so a refused or stale write never looks saved. Owners only: a shared or received view
  * never mounts this.
  */
@@ -55,6 +60,7 @@ export function CountryFacts({
 }) {
   const text = messages.countryFacts;
   const failure = basisFailureText(messages, failed);
+  const nameOf = (person: string) => facts.labels[person] ?? NO_NAME;
   const groups: { person: string | null; items: CountryFact[] }[] = [];
   for (const fact of facts.items) {
     const group = groups.find((entry) => entry.person === fact.person);
@@ -67,13 +73,13 @@ export function CountryFacts({
       {groups.map((group) => (
         <div key={group.person ?? "root"} data-country-facts-estate={group.person ?? "root"} className="flex flex-col gap-4">
           {group.person !== null && (
-            <h5 className="font-semibold">{fill(text.estateHeading, { name: facts.labels[group.person] ?? NO_NAME })}</h5>
+            <h5 className="font-semibold">{isChildQuestion(group.items[0].question) ? nameOf(group.person) : fill(text.estateHeading, { name: nameOf(group.person) })}</h5>
           )}
           {group.items.map((fact) => {
             const name = `fact-${fact.question}-${fact.person ?? "root"}`;
             return (
               <fieldset key={name} data-fact={fact.question} data-fact-person={fact.person ?? ""} aria-disabled={saving} className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
-                <legend className="mb-2 font-medium">{text.legends[fact.question]}</legend>
+                <legend className="mb-2 font-medium">{fact.person === null ? text.legends[fact.question] : fill(text.legends[fact.question], { name: nameOf(fact.person) })}</legend>
                 <div className="flex flex-wrap gap-3">
                   {fact.options.map((option) => (
                     <label

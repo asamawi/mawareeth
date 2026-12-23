@@ -88,7 +88,7 @@ test("the fixtures cover every refusal reason and each kind of answer", () => {
   assert.deepEqual([...PREVIEW_REASONS], contract.previewReasons);
   const seen = new Set(fixtures.map((fixture) => (fixture.response as Preview & { reason?: string }).reason).filter(Boolean));
   // The Country reasons (Story 14.7) come only from a pinned Country, which the School fixtures never are.
-  const country = ["facts_required", "sect_shia_unsupported", "sect_other_religion", "sect_unknown", "pregnancy_unsupported", "killing_unsupported", "mixed_religion_unsupported", "unknown_death_order_unsupported", "no_heirs_unsupported"];
+  const country = ["facts_required", "sect_shia_unsupported", "sect_other_religion", "sect_unknown", "pregnancy_unsupported", "killing_unsupported", "mixed_religion_unsupported", "unknown_death_order_unsupported", "no_heirs_unsupported", "heir_without_share_unsupported", "bequest_family_unsupported", "bequest_above_part_unsupported"];
   assert.deepEqual([...seen].sort(), PREVIEW_REASONS.filter((reason) => !country.includes(reason)).sort());
   const statuses = new Set(fixtures.map((fixture) => (fixture.response as Preview).status));
   assert.deepEqual([...statuses].sort(), ["available", "choose_school", "not_ready", "unavailable"]);

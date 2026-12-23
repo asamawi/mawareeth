@@ -605,6 +605,21 @@
       "review": "pending",
       "text": "Kimin önce öldüğü bilinmediğinde Mawareeth kimin miras alacağını söyleyemez, bu yüzden pay gösterilmiyor."
     },
+    "refusal.bequest_family_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bu ülkenin hukuku vacip vasiyeti, önce ölen çocuğun kendi ailesine bırakacağı paylardan hesaplar. Mawareeth bunu bu aile için henüz yapamıyor, bu yüzden pay gösterilmiyor."
+    },
+    "refusal.bequest_above_part_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Vasiyet, bir toruna vacip vasiyetinden fazlasını veriyor. Bu ülkenin hukukuna göre fazlası için diğer mirasçıların onayı gerekir. Mawareeth bunu henüz hesaba katamıyor, bu yüzden pay gösterilmiyor."
+    },
+    "refusal.heir_without_share_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Burada bir torun mirasçıdır, ancak sabit paylardan sonra ona bir şey kalmaz. Bu durumda vacip vasiyet alıp almayacağı kesinleşmediğinden pay gösterilmiyor."
+    },
     "refusal.no_heirs_unsupported": {
       "placeholders": {},
       "review": "pending",
@@ -1099,7 +1114,7 @@
     "preset.ma.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "2004 tarihli Aile Kanunu; bir reform beklemede."
+      "text": "2004 tarihli Aile Kanunu (70-03 sayılı Kanun); kanunun sustuğu yerde Maliki mezhebi ve içtihat uygulanır. Bir reform hazırlanıyor, ancak henüz yasalaşmadı. Faslı Yahudiler kendi kişisel statü kurallarına tabidir. Başka kişilere veya hayır kurumlarına yapılan vasiyetler bu paylara dahil değildir."
     },
     "preset.lb.notice": {
       "placeholders": {},

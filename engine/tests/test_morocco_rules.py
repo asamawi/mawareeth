@@ -10,7 +10,8 @@ import random
 import unittest
 from fractions import Fraction as F
 
-from engine import calculate, contracts as c, evaluate, parse_preset, school_rule_set, thaw
+from engine import (calculate, contracts as c, evaluate, fact_questions, offset_questions, parse_preset, required_facts,
+                    school_rule_set, thaw)
 from engine.contracts import ContractError, codes, dump_result, parse_result
 from engine.single import solve
 from engine.tests.test_bequest import BASE, doc, filled, rules as bequest_rules
@@ -397,13 +398,13 @@ class PhaseOneTests(unittest.TestCase):
         self.assertEqual(factor('mother', 'MO'), {'numerator': 5, 'denominator': 6})
 
     def test_two_wives_are_refused(self):
-        self.assertEqual(solve_document(two_phase_family(wives=2), self.RULES).refusal, 'invalid_family')
+        self.assertEqual(solve_document(two_phase_family(wives=2), self.RULES).refusal, 'bequest_family_unsupported')
 
     def test_the_parents_of_an_unknown_gender_are_refused(self):
         persons = [('F', 'father', 'alive'), ('L', 'son', 'alive'), ('S', 'son', 'died_before_or_with'),
                    ('G', 'son_of_son', 'alive')]
         document = doc(persons, ['F', 'L', 'G'], [('parent_of', 'S', 'G')])
-        self.assertEqual(solve_document(document, self.RULES).refusal, 'invalid_family')
+        self.assertEqual(solve_document(document, self.RULES).refusal, 'bequest_family_unsupported')
 
     def test_unmapped_kin_are_refused_without_a_son_and_ignored_with_one(self):
         def family_of(child_relationship, child_gender):
@@ -413,7 +414,7 @@ class PhaseOneTests(unittest.TestCase):
                            ['L', 'G', 'B'], [('parent_of', 'S', 'G')])
             return document
         refused = solve_document(family_of('daughter_of_son', 'female'), self.RULES)
-        self.assertEqual(refused.refusal, 'invalid_family')
+        self.assertEqual(refused.refusal, 'bequest_family_unsupported')
         calculated = solve_document(family_of('son_of_son', 'male'), self.RULES)
         self.assertEqual(calculated.status, 'calculated')
         self.assertEqual(shares_of(calculated), {'L': F(2, 3), 'G': F(1, 3), 'B': F(0)})
@@ -424,7 +425,7 @@ class PhaseOneTests(unittest.TestCase):
                    ('G', 'daughter_of_son', 'alive')]
         document = doc(persons, ['L', 'LD', 'G'], [('parent_of', 'S', 'G'), ('parent_of', 'L', 'LD')])
         # LD is not in S's tree: under the default distant-kin value she cannot be placed
-        self.assertEqual(solve_document(document, morocco_rules(distant_kin='refused')).refusal, 'invalid_family')
+        self.assertEqual(solve_document(document, morocco_rules(distant_kin='refused')).refusal, 'bequest_family_unsupported')
         self.assertEqual(solve_document(document, self.RULES).status, 'calculated')
 
     def test_the_root_own_spouse_and_children_stay_as_before(self):
@@ -451,6 +452,92 @@ class PhaseOneTests(unittest.TestCase):
         self.assertLessEqual(sum(a.share for a in result.allocations if a.kind == 'bequest'), F(1, 3))
 
 
+class ChildFactsTests(unittest.TestCase):
+    """What phase 1 asks about a dead child, whose own family the interview does not hold."""
+    RULES = morocco_rules()
+
+    def without_husband(self):
+        document = two_phase_family()
+        document['persons'] = [row for row in document['persons'] if row['id'] != 'DH']
+        document['edges'] = [edge for edge in document['edges'] if edge['kind'] != 'spouse_of']
+        return document
+
+    def asked(self, document, rule_set=None):
+        rule_set = rule_set or self.RULES
+        return [(f.question, f.person) for f in fact_questions(c.parse_family(document), rule_set) if f.question.startswith('child_')]
+
+    def answered(self, document, **answers):
+        fam = c.parse_family(filled(document, self.RULES))
+        return calculate(answer_all(fam, self.RULES, **answers), self.RULES)
+
+    def bequest(self, document, **answers):
+        return sum(a.share for a in self.answered(document, **answers).allocations if a.kind == 'bequest')
+
+    def test_the_spouse_is_known_from_the_answer(self):
+        document = self.without_husband()
+        self.assertEqual(self.asked(document), [('child_spouse_alive', 'D'), ('child_other_parent', 'D')])
+        self.assertEqual(self.bequest(document, child_spouse_alive=True), F(49, 960))
+        self.assertEqual(self.bequest(document), F(7, 96))
+        self.assertEqual(shares_of(self.answered(document, child_spouse_alive=True)),
+                         shares_of(solve_document(two_phase_family(), self.RULES)))
+
+    def test_a_dead_sons_wife_is_a_wife_however_many_there_were(self):
+        def family_of(wives):
+            persons = [('W', 'wife', 'alive'), ('L', 'son', 'alive'), ('S', 'son', 'died_before_or_with'),
+                       ('G', 'son_of_son', 'alive')] + [(f'V{i}', 'spouse_f', 'alive') for i in range(wives)]
+            return doc(persons, ['W', 'L', 'G'], [('parent_of', 'S', 'G')] + [('spouse_of', f'V{i}', 'S') for i in range(wives)])
+        # S's estate: his mother 1/6, a wife or wives 1/8, his son 17/24; S would have taken 7/16
+        expected = min(F(7, 16) * F(17, 24), F(1, 3))
+        self.assertEqual(self.bequest(family_of(0), child_spouse_alive=True), expected)
+        self.assertEqual([self.bequest(family_of(n)) for n in (1, 2)], [expected] * 2)
+
+    def test_a_spouse_in_the_family_is_not_asked_about(self):
+        self.assertEqual(self.asked(two_phase_family()), [('child_other_parent', 'D')])
+
+    def test_each_refusing_answer_refuses_and_keeps_its_question_but_asks_no_offsets(self):
+        with_wife = self.without_husband()
+        no_spouse = doc([('L', 'son', 'alive'), ('D', 'daughter', 'died_before_or_with'), ('M', 'daughter_of_daughter', 'alive')],
+                        ['L'], [('parent_of', 'D', 'M')])
+        self.assertEqual([q for q, _p in self.asked(no_spouse)],
+                         ['child_spouse_alive', 'child_parent_alive', 'child_half_siblings'])
+        for document, question in ((with_wife, 'child_other_parent'), (no_spouse, 'child_parent_alive'),
+                                   (no_spouse, 'child_half_siblings')):
+            with self.subTest(question=question):
+                result = self.answered(document, **{question: True})
+                self.assertEqual((result.refusal, result.allocations), ('bequest_family_unsupported', ()))
+                fam = answer_all(c.parse_family(document), self.RULES, **{question: True})
+                self.assertIn(question, [f.question for f in fact_questions(fam, self.RULES)])
+                self.assertEqual(offset_questions(fam, self.RULES), ())
+
+    def test_half_siblings_are_asked_about_only_where_they_change_the_share(self):
+        def family_of(grandchild, others, parent='daughter'):
+            persons = [*others, ('D', parent, 'died_before_or_with'), ('M', grandchild, 'alive')]
+            return doc(persons, [row[0] for row in others], [('parent_of', 'D', 'M')])
+        son = ('L', 'son', 'alive')
+        self.assertIn('child_half_siblings', dict(self.asked(family_of('daughter_of_daughter', [son]))))
+        self.assertNotIn('child_half_siblings', dict(self.asked(family_of('son_of_daughter', [son]))))
+        for spouse in ('husband', 'wife'):
+            self.assertNotIn('child_half_siblings', dict(self.asked(family_of('daughter_of_daughter', [('P', spouse, 'alive'), son]))))
+
+    def test_nothing_is_calculated_until_every_question_is_answered(self):
+        fam = answer_all(c.parse_family(filled(self.without_husband(), self.RULES)), self.RULES)
+        for question in ('child_spouse_alive', 'child_other_parent'):
+            missing = c.parse_family({**c.dump_family(fam), 'answers': [
+                a for a in c.dump_family(fam)['answers'] if a['question'] != question]})
+            self.assertEqual(calculate(missing, self.RULES).refusal, 'facts_required')
+            self.assertEqual([f.question for f in required_facts(missing, self.RULES)], [question])
+
+    def test_a_family_that_cannot_be_placed_is_refused_at_once_and_asks_nothing_more(self):
+        document = two_phase_family(wives=2)
+        self.assertEqual(self.asked(document), [])
+        self.assertEqual(offset_questions(c.parse_family(document), self.RULES), ())
+
+    def test_other_methods_ask_nothing(self):
+        two_pass = bequest_rules(bequest_lines='sons_and_daughters')
+        self.assertEqual(self.asked(self.without_husband(), two_pass), [])
+        self.assertEqual(self.asked(self.without_husband(), MALIKI), [])
+
+
 class ApprovalTests(unittest.TestCase):
     RULES = morocco_rules()
     TOTAL = 345600  # the commentary's unit: the estate is 345,600 minor units
@@ -471,7 +558,7 @@ class ApprovalTests(unittest.TestCase):
 
     def test_a_bequest_above_the_part_is_refused(self):
         document = two_phase_family(bequest_to=[('N1', 7057)], amount=self.TOTAL)
-        self.assertEqual(solve_document(document, self.RULES).refusal, 'invalid_family')
+        self.assertEqual(solve_document(document, self.RULES).refusal, 'bequest_above_part_unsupported')
 
     def test_a_bequest_equal_to_the_part_keeps_the_total_and_adds_no_top_up(self):
         document = two_phase_family(bequest_to=[('N1', 7056)], amount=self.TOTAL)
@@ -486,7 +573,7 @@ class ApprovalTests(unittest.TestCase):
         ok = two_phase_family(gift_to=[('N1', 6000)], bequest_to=[('N1', 1056)], amount=self.TOTAL)
         self.assertEqual(solve_document(ok, self.RULES).status, 'calculated')
         over = two_phase_family(gift_to=[('N1', 6000)], bequest_to=[('N1', 1057)], amount=self.TOTAL)
-        self.assertEqual(solve_document(over, self.RULES).refusal, 'invalid_family')
+        self.assertEqual(solve_document(over, self.RULES).refusal, 'bequest_above_part_unsupported')
 
     def test_the_plain_value_accepts_the_same_excess(self):
         plain = morocco_rules(bequest_offsets='credit_and_top_up')

@@ -605,6 +605,21 @@
       "review": "pending",
       "text": "Quand on ne sait pas qui est décédé en premier, Mawareeth ne peut pas dire qui hérite ; aucune part n'est donc affichée."
     },
+    "refusal.bequest_family_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "La loi de ce pays calcule le legs obligatoire à partir de ce que l'enfant décédé en premier aurait laissé à sa propre famille. Mawareeth ne peut pas encore le faire pour cette famille ; aucune part n'est donc affichée."
+    },
+    "refusal.bequest_above_part_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Le testament donne à un petit-enfant plus que son legs obligatoire. Selon la loi de ce pays, l'excédent exige l'accord des autres héritiers. Mawareeth ne peut pas encore en tenir compte ; aucune part n'est donc affichée."
+    },
+    "refusal.heir_without_share_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Un petit-enfant est héritier ici, mais les parts fixes ne lui laissent rien. Il n'est pas établi qu'il ait alors droit à un legs obligatoire ; aucune part n'est donc affichée."
+    },
     "refusal.no_heirs_unsupported": {
       "placeholders": {},
       "review": "pending",
@@ -1099,7 +1114,7 @@
     "preset.ma.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "Code de la famille de 2004 ; une réforme est en attente."
+      "text": "Code de la famille de 2004 (loi n° 70-03) ; lorsqu'il est silencieux, l'école malikite et l'ijtihad s'appliquent. Une réforme est en préparation, mais elle n'a pas encore force de loi. Les Marocains juifs suivent leurs propres règles de statut personnel. Un testament en faveur d'autres personnes ou d'œuvres caritatives n'est pas pris en compte dans ces parts."
     },
     "preset.lb.notice": {
       "placeholders": {},
