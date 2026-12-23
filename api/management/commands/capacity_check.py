@@ -15,6 +15,8 @@ class Command(BaseCommand):
         parser.add_argument("--no-interview", action="store_true")
         # The Interview mix is reported, but only decides the exit code with this flag.
         parser.add_argument("--enforce-interview", action="store_true")
+        # Also measure this Country version, registered or not (repeatable). Live versions are always measured.
+        parser.add_argument("--country", dest="countries", action="append", default=[], metavar="ID@YYYY-MM-DD")
         # Labels only: the device and network the evidence was measured on ("model" is the harness model).
         parser.add_argument("--device", default="model")
         parser.add_argument("--network", default="model")
@@ -22,7 +24,7 @@ class Command(BaseCommand):
     def handle(self, **options):
         try:
             evidence = Harness().run(options["samples"], not options["no_contention"], not options["no_interview"],
-                                   options["device"], options["network"])
+                                   options["device"], options["network"], options["countries"])
             text = json.dumps(evidence, sort_keys=True)
             if options["json_path"]:
                 Path(options["json_path"]).write_text(text + "\n", encoding="utf-8")

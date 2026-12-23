@@ -1,6 +1,8 @@
 # Saudi Arabia go-live review sheet
 
-Prepared 2026-12-23 for the owner's review of `presets/sa/2022-06-18.toml`. **Nothing here is an owner check.** Every "Suggested" answer is AI research. An item counts only once you have read the article and filled in your decision.
+Prepared 2026-12-23 for the owner's review of `presets/sa/2022-06-18.toml`. Every "Suggested" answer is AI research; only the ticks and dates record the owner's check. An item counts only once you have read the article, ticked your decision and dated it.
+
+**Status, 2026-12-23:** the owner accepted every suggested option and gave 2026-12-23 as the date they checked the articles, for all 22 decisions.
 
 ## Summary
 
@@ -24,7 +26,7 @@ A script compared the two Arabic copies. Articles 197 to 251 have the same numbe
 
 ## How to fill this in
 
-For each item, open the official text, read the article, then write **Approved** or **Change: …** with the date. The date must be the day you checked it.
+For each item, open the official text, read the article, then tick one option (`[x]`) and write the date. The suggested option is in bold. A tick records your decision. The date records your own check, so it must be the day you read the article.
 
 ---
 
@@ -39,14 +41,25 @@ For each item, open the official text, read the article, then write **Approved**
 - **Effect:** the date appears as the version label on results, saved cases and PDFs. It changes no share.
 - **Suggested:** 2022-06-17.
 
-**Decision:** ____________________ **Date:** __________
+**Decision:**
+
+- [x] **2022-06-17 (suggested).** The new file also carries the corrected citations.
+- [ ] Keep 2022-06-18. Items 9 and 10 would then need another way in, because CI forbids editing that file.
+- [ ] Another date: ____________________
+
+**Date:** 2026-12-23
 
 ### 2. Official text and article numbers
 
 - **Evidence:** the official text is now reachable, and all the article numbers in the file match it.
 - **Suggested:** approve.
 
-**Decision:** ____________________ **Date:** __________
+**Decision:**
+
+- [x] **Approved (suggested)**
+- [ ] Change: ____________________
+
+**Date:** 2026-12-23
 
 ---
 
@@ -66,7 +79,12 @@ The examples are real output from the engine using the current file.
 - **Also checked:** with a husband, mother and grandfather, the mother takes 1/3 of the whole estate (1/2, 1/3, 1/6), as the last sentence requires.
 - **Suggested:** approve.
 
-**Decision:** ____________________ **Date:** __________
+**Decision:**
+
+- [x] **Approved (suggested)**
+- [ ] Change: ____________________
+
+**Date:** 2026-12-23
 
 ### 4. No akdariyya (`akdariyya = false`)
 
@@ -74,7 +92,12 @@ The examples are real output from the engine using the current file.
 - **Example:** husband, mother, grandfather, sister: 1/2, 1/3, 1/6, 0.
 - **Suggested:** approve.
 
-**Decision:** ____________________ **Date:** __________
+**Decision:**
+
+- [x] **Approved (suggested)**
+- [ ] Change: ____________________
+
+**Date:** 2026-12-23
 
 ### 5. Full brothers do not share with maternal siblings (`mushtaraka = false`)
 
@@ -83,7 +106,12 @@ The examples are real output from the engine using the current file.
 - **Example:** husband, mother, two maternal brothers, full brother: 1/2, 1/6, 1/6, 1/6, 0.
 - **Suggested:** approve.
 
-**Decision:** ____________________ **Date:** __________
+**Decision:**
+
+- [x] **Approved (suggested)**
+- [ ] Change: ____________________
+
+**Date:** 2026-12-23
 
 ### 6. The surplus returns to blood heirs, not the spouse (`radd_position = "radd"`)
 
@@ -94,7 +122,12 @@ The examples are real output from the engine using the current file.
 - **Example:** wife and daughter: 1/8 and 7/8.
 - **Suggested:** approve. This is paragraph 1.
 
-**Decision:** ____________________ **Date:** __________
+**Decision:**
+
+- [x] **Approved (suggested)**
+- [ ] Change: ____________________
+
+**Date:** 2026-12-23
 
 ### 7. A spouse takes the surplus only when nobody else is left (`spouse_radd = "last"`)
 
@@ -102,7 +135,12 @@ The examples are real output from the engine using the current file.
 - **Examples:** wife alone: the whole estate. Wife and a daughter's son: 1/4 and 3/4.
 - **Suggested:** approve.
 
-**Decision:** ____________________ **Date:** __________
+**Decision:**
+
+- [x] **Approved (suggested)**
+- [ ] Change: ____________________
+
+**Date:** 2026-12-23
 
 ### 8. Distant kin take the place of the heir they are linked through, male and female equally (`distant_kin = "tanzil_equal"`)
 
@@ -169,7 +207,12 @@ The examples are real output from the engine using the current file.
 - **Please check closely:** the article doesn't give the fractions across different sides. They follow from art. 235 plus the ordinary shares.
 - **Suggested:** approve.
 
-**Decision:** ____________________ **Date:** __________
+**Decision:**
+
+- [x] **Approved (suggested)**
+- [ ] Change: ____________________
+
+**Date:** 2026-12-23
 
 ### 9. The father does not exclude his mother (`father_blocks_his_mother = false`): citation needs correcting
 
@@ -182,7 +225,13 @@ The examples are real output from the engine using the current file.
 - **Example:** father and father's mother: 5/6 and 1/6.
 - **Suggested:** approve the value and cite art. 214.
 
-**Decision:** ____________________ **Date:** __________
+**Decision:**
+
+- [x] **Keep the value and cite art. 214 (suggested)**
+- [ ] Keep the value and the Hanbali gap citation
+- [ ] Change: ____________________
+
+**Date:** 2026-12-23
 
 ### 10. The disputed Maliki case does not apply (`malikiyya_disputed = false`): citation needs correcting
 
@@ -190,7 +239,13 @@ The examples are real output from the engine using the current file.
 - **Problem:** this case is about brothers inheriting beside a grandfather. Art. 212 excludes them, so it can't arise.
 - **Suggested:** approve the value and cite art. 212.
 
-**Decision:** ____________________ **Date:** __________
+**Decision:**
+
+- [x] **Keep the value and cite art. 212 (suggested)**
+- [ ] Keep the value and the Hanbali gap citation
+- [ ] Change: ____________________
+
+**Date:** 2026-12-23
 
 ---
 
@@ -215,11 +270,26 @@ For the cases in items 11, 12 and 14, the app asks about the situation or detect
 - **Unknown order of death:** neither inherits from the other. The question asks whether it is unknown who died first. It doesn't mention deaths at the same moment, which art. 203 also covers.
 - **Suggested:** approve refusing all three.
 
-**Unborn child:** ____________________ **Date:** __________
+**Unborn child:**
 
-**Killing:** ____________________ **Date:** __________
+- [x] **Approve refusing (suggested)**
+- [ ] Change: ____________________
 
-**Unknown order of death:** ____________________ **Date:** __________
+**Date:** 2026-12-23
+
+**Killing:**
+
+- [x] **Approve refusing (suggested)**
+- [ ] Change: ____________________
+
+**Date:** 2026-12-23
+
+**Unknown order of death:**
+
+- [x] **Approve refusing (suggested)**
+- [ ] Change: ____________________
+
+**Date:** 2026-12-23
 
 ### 12. Difference of religion
 
@@ -228,7 +298,12 @@ For the cases in items 11, 12 and 14, the app asks about the situation or detect
 - **The app asks:** "Do the deceased and any heir follow different religions?" and refuses if yes.
 - **Suggested:** approve.
 
-**Decision:** ____________________ **Date:** __________
+**Decision:**
+
+- [x] **Approve refusing (suggested)**
+- [ ] Change: ____________________
+
+**Date:** 2026-12-23
 
 ### 13. Apostasy: your judgement needed
 
@@ -236,7 +311,13 @@ For the cases in items 11, 12 and 14, the app asks about the situation or detect
 - **Option A (suggested):** treat it as covered by item 12. An heir who left Islam has a different religion from a Muslim deceased, so the honest answer is "yes" and the app refuses. The basis is art. 202, with art. 251 for what the law leaves unsaid.
 - **Option B:** add a separate question first. This delays launch.
 
-**Decision:** ____________________ **Date:** __________
+**Decision:**
+
+- [x] **Option A (suggested):** covered by item 12, no separate question
+- [ ] Option B: add a separate question before launch
+- [ ] Change: ____________________
+
+**Date:** 2026-12-23
 
 ### 14. Nobody left to inherit
 
@@ -246,7 +327,12 @@ For the cases in items 11, 12 and 14, the app asks about the situation or detect
 - **When it applies:** rarely, because a lone spouse takes everything (item 7).
 - **Suggested:** approve.
 
-**Decision:** ____________________ **Date:** __________
+**Decision:**
+
+- [x] **Approve refusing (suggested)**
+- [ ] Change: ____________________
+
+**Date:** 2026-12-23
 
 ---
 
@@ -260,7 +346,13 @@ For the cases in items 11, 12 and 14, the app asks about the situation or detect
 - **Effect:** if you approve items 9 and 10, none of the eight rules depends on it. It would still appear as "Default School for gaps: Hanbali" beside heirs whose share no listed rule decided, such as a wife's 1/8, even though the law states that share itself.
 - **Suggested:** keep Hanbali and cite art. 251 as context, so users see that the law names no School.
 
-**Decision:** ____________________ **Date:** __________
+**Decision:**
+
+- [x] **Keep Hanbali and cite art. 251 as context (suggested)**
+- [ ] Keep Hanbali without citing art. 251
+- [ ] Another School: ____________________
+
+**Date:** 2026-12-23
 
 ### 16. No obligatory bequest, and the 2025 regulations
 
@@ -268,9 +360,19 @@ For the cases in items 11, 12 and 14, the app asks about the situation or detect
 - **2025 regulations:** I read all 41 articles. Only two come near this subject: art. 39 (redirecting a bequest) and art. 40 (heirs' right to information about the estate). Neither changes a share.
 - **Suggested:** approve both.
 
-**Obligatory bequest:** ____________________ **Date:** __________
+**Obligatory bequest:**
 
-**2025 regulations:** ____________________ **Date:** __________
+- [x] **Approved: none applies (suggested)**, after skimming the wills part
+- [ ] Change: ____________________
+
+**Date:** 2026-12-23
+
+**2025 regulations:**
+
+- [x] **Approved: no share changes (suggested)**
+- [ ] Change: ____________________
+
+**Date:** 2026-12-23
 
 ### 17. The notice users see: your judgement needed
 
@@ -280,7 +382,13 @@ For the cases in items 11, 12 and 14, the app asks about the situation or detect
 - **Suggested Arabic:** «نظام الأحوال الشخصية لعام 2022 (المرسوم الملكي م/73)؛ وفيما لم يرد فيه نص، تطبق أحكام الشريعة الإسلامية الأكثر ملاءمة لترجيحات هذا النظام.»
 - The other languages would be updated to match.
 
-**Decision:** ____________________ **Date:** __________
+**Decision:**
+
+- [x] **Use the suggested English and Arabic wording (suggested)**
+- [ ] Keep the current wording
+- [ ] Other wording: ____________________
+
+**Date:** 2026-12-23
 
 ---
 
@@ -290,8 +398,23 @@ These aren't on the current checklist. Please confirm you accept them for a Beta
 
 - **Divorce (art. 201):** a wife still in her waiting period after a revocable divorce inherits, and so can one divorced during the husband's final illness. The app relies on the user to enter her as a wife.
 - **Missing heir (art. 238):** the law reserves a missing person's share. The app doesn't ask.
+- **Suggested:** accept both for Beta. Neither changes a rule value in the file. The risk is that the app shows shares without a warning: a user may leave out a divorced wife who still inherits, or enter a missing heir as an ordinary one. Add a question for each after launch.
 
-**Decision:** ____________________ **Date:** __________
+**Divorce:**
+
+- [x] **Accept for Beta, add a question later (suggested)**
+- [ ] Add a question before launch. This delays launch.
+- [ ] Change: ____________________
+
+**Date:** 2026-12-23
+
+**Missing heir:**
+
+- [x] **Accept for Beta, add a question later (suggested)**
+- [ ] Add a question before launch. This delays launch.
+- [ ] Change: ____________________
+
+**Date:** 2026-12-23
 
 ---
 

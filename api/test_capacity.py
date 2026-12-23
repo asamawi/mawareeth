@@ -9,8 +9,10 @@ from django.contrib.sessions.models import Session
 from django.core.management import call_command
 from django.db import connection
 from django.test import TransactionTestCase, override_settings
-from api.capacity import Harness, SetupError, WORKLOADS, stats
+from api.capacity import COUNTRY_WORKLOADS, Harness, SetupError, WORKLOADS, stats
 from api.models import SavedCase
+from engine.contracts import ContractError
+from presets import registry
 
 @skipUnless(connection.vendor == "postgresql", "requires PostgreSQL")
 class CapacityTests(TransactionTestCase):
@@ -20,7 +22,8 @@ class CapacityTests(TransactionTestCase):
         harness = Harness()
         with patch("api.capacity.TOTAL_BUDGET_MS", 100000):
             result = harness.run(2)
-        self.assertEqual(set(result["workloads"]), set(WORKLOADS))
+        live = {f"country_{item.id}_{item.version}_{name}" for item in registry.choices() for name in COUNTRY_WORKLOADS}
+        self.assertEqual(set(result["workloads"]), set(WORKLOADS) | live)
         self.assertTrue(result["passed"])
         self.assertEqual(set(Session.objects.values_list("pk", flat=True)), before)
         self.assertEqual(SavedCase.objects.count(), saved)
@@ -113,6 +116,65 @@ class CapacityTests(TransactionTestCase):
         self.assertEqual(statuses, ["choose_school"])
         self.assertTrue(result["passed"])
         self.assertEqual(result["workloads"]["disagree_compare"]["end_to_end"]["n"], 1)
+
+    SA = "sa@2022-06-17"
+
+    def test_the_country_workload_measures_an_unregistered_version_without_making_it_available(self):
+        original = Harness.request
+        bodies = []
+
+        def request(harness, client, method, path, data=None):
+            response, sent, received = original(harness, client, method, path, data)
+            if path.startswith("/api/v1/case/preview/"):
+                bodies.append(response.json())
+            return response, sent, received
+
+        before = set(Session.objects.values_list("pk", flat=True))
+        # Not live here, whatever the repository's checklist says.
+        with patch.object(registry.Registry, "choices", return_value=[]), patch("api.capacity.WORKLOADS", ()), \
+                patch.object(Harness, "request", request), patch("api.capacity.TOTAL_BUDGET_MS", 100000):
+            result = Harness().run(2, False, countries=[self.SA])
+        self.assertEqual(result["countries"], [dict(preset_id="sa", preset_version="2022-06-17", live=False)])
+        self.assertEqual(set(result["workloads"]), {f"country_sa_2022-06-17_{name}" for name in ("standard", "fifty")})
+        self.assertTrue(result["passed"])
+        for workload in result["workloads"].values():
+            self.assertEqual({phase: workload[phase]["n"] for phase in workload},
+                             {"engine": 2, "placement": 2, "end_to_end": 2})
+        # Real Saudi answers were timed, up to 50 Heirs, not refusals or a School's.
+        self.assertEqual([body["status"] for body in bodies], ["available"] * 4)
+        self.assertEqual({(body["presented"]["basis"]["preset_id"], body["presented"]["basis"]["preset_version"])
+                          for body in bodies}, {("sa", "2022-06-17")})
+        self.assertEqual([len(body["presented"]["rows"]) for body in bodies], [5, 5, 50, 50])
+        self.assertEqual(set(Session.objects.values_list("pk", flat=True)), before)
+
+    def test_the_country_scope_ends_with_the_run(self):
+        built = registry.default_registry()
+        empty = patch.object(registry.Registry, "_status", return_value=({}, ()))
+        with empty, patch("api.capacity.WORKLOADS", ()), patch("api.capacity.TOTAL_BUDGET_MS", 100000):
+            Harness().run(1, False, countries=[self.SA])
+            self.assertIs(registry.default_registry(), built)
+            with self.assertRaises(ContractError):
+                registry.resolve("sa", "2022-06-17")
+
+    def test_the_country_workload_runs_beside_the_contention_writer(self):
+        with patch("api.capacity.WORKLOADS", ()), patch("api.capacity.TOTAL_BUDGET_MS", 100000):
+            result = Harness().run(2, True, countries=[self.SA])
+        self.assertTrue(result["passed"])
+
+    def test_a_country_budget_miss_fails_the_command(self):
+        out = io.StringIO()
+        with patch("api.capacity.WORKLOADS", ()), patch("api.capacity.TOTAL_BUDGET_MS", 0), \
+                self.assertRaises(SystemExit) as error:
+            call_command("capacity_check", "--country", self.SA, "--samples", "1", "--no-contention",
+                         "--no-interview", stdout=out)
+        self.assertEqual(error.exception.code, 1)
+        self.assertIn("budget missed: country_sa_2022-06-17_fifty end_to_end", out.getvalue().splitlines())
+
+    def test_an_unknown_country_version_is_a_setup_error(self):
+        for text in ("sa", "sa@2020-01-01", "../sa@2022-06-17"):
+            with self.subTest(text=text), patch("api.capacity.WORKLOADS", ()), \
+                    self.assertRaisesRegex(SetupError, "no Country version file"):
+                Harness().run(1, False, countries=[text])
 
     def test_failure_cleanup(self):
         before = Session.objects.count()

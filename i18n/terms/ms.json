@@ -53,6 +53,14 @@
       "review": "pending",
       "text": "{statute}, fasal {article} merujuk perkara yang tidak dibincangkannya kepada mazhab lalai. Fasal ini sendiri tidak menetapkan bahagian ini."
     },
+    "citation.gap_provision_no_school": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, fasal {article} menggunakan hukum syariah yang paling selaras dengan undang-undang itu bagi perkara yang tidak dibincangkannya, tanpa menamakan mazhab. Mazhab lalai ialah pilihan aplikasi ini. Fasal ini sendiri tidak menetapkan bahagian ini."
+    },
     "citation.gap_school": {
       "placeholders": {
         "school": "code"
@@ -1021,7 +1029,7 @@
     "preset.sa.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "Undang-undang Status Peribadi 2022 (Dekri Diraja M/73); apabila ia tidak memperuntukkan sesuatu, mahkamah menggunakan undang-undang Islam."
+      "text": "Undang-undang Status Peribadi 2022 (Dekri Diraja M/73); apabila ia tidak memperuntukkan sesuatu, hukum syariah yang paling selaras dengan undang-undang ini terpakai."
     },
     "preset.eg.notice": {
       "placeholders": {},
