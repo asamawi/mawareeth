@@ -955,13 +955,54 @@
       "review": "pending",
       "text": "Ebeveyne sağlığında yapılan bir bağış, bu dalın vacip vasiyetini terekenin {offset} kadar azaltır."
     },
-    "bequest.step.offset_person": {
+    "bequest.voluntary_label": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Vacip kısmı aşan ihtiyari vasiyet"
+    },
+    "bequest.step.offset_gift": {
       "placeholders": {
-        "credit": "code",
+        "gift": "code"
+      },
+      "review": "pending",
+      "text": "Sağlığında alınmış bağışlar mahsup edilir: terekenin {gift} kadarı."
+    },
+    "bequest.step.offset_voluntary": {
+      "placeholders": {
+        "voluntary": "code"
+      },
+      "review": "pending",
+      "text": "Miras bırakanın yaptığı ihtiyari vasiyet mahsup edilir: terekenin {voluntary} kadarı."
+    },
+    "bequest.step.offset_top_up": {
+      "placeholders": {
         "top_up": "code"
       },
       "review": "pending",
-      "text": "Daha önce alınmış bir bağış veya ihtiyari vasiyet mahsup edilir: terekenin {credit}. Vacip vasiyet, terekenin {top_up} kadar tamamlanır."
+      "text": "Vacip vasiyet, terekenin {top_up} kadarıyla tamamlanır."
+    },
+    "bequest.step.reduced_obligatory_first": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code"
+      },
+      "review": "pending",
+      "text": "İhtiyari vasiyetlerle birlikte toplam, terekenin {before} kadarı olurdu; bu, {cap} üst sınırının üzerindedir. Önce vacip kısım ödenir, yalnızca ihtiyari kısım azaltılır."
+    },
+    "bequest.step.reduced_proportional": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code"
+      },
+      "review": "pending",
+      "text": "İhtiyari vasiyetlerle birlikte toplam, terekenin {before} kadarı olurdu; bu, {cap} üst sınırının üzerindedir. Bütün vasiyetler aynı oranda azaltılır."
+    },
+    "bequest.step.reduced_person": {
+      "placeholders": {
+        "final": "code"
+      },
+      "review": "pending",
+      "text": "Bu azaltmadan sonra bu kişi terekenin {final} kadarını alır."
     },
     "bequest.step.offset_none": {
       "placeholders": {},
@@ -982,12 +1023,26 @@
       "review": "pending",
       "text": "Dalın tutarı olan terekenin {amount} kadarı (üst sınır ve ebeveyne yapılan bağıştan sonra), her erkek bir kadının payının iki katını alacak şekilde bölünür."
     },
+    "bequest.step.split_male_double_own_gifts": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "Dalın tutarı olan terekenin {amount} kadarı (üst sınırdan sonra), her erkek bir kadının payının iki katını alacak şekilde bölünür."
+    },
     "bequest.step.split_equal": {
       "placeholders": {
         "amount": "code"
       },
       "review": "pending",
       "text": "Dalın tutarı olan terekenin {amount} kadarı (üst sınır ve ebeveyne yapılan bağıştan sonra), eşit olarak bölünür."
+    },
+    "bequest.step.split_equal_own_gifts": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "Dalın tutarı olan terekenin {amount} kadarı (üst sınırdan sonra), eşit olarak bölünür."
     },
     "bequest.remainder": {
       "placeholders": {
@@ -1034,7 +1089,7 @@
     "preset.eg.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "Vasiyet maddesine karşı anayasal bir itiraz bildirildi."
+      "text": "1943 tarihli 77 sayılı Miras Kanunu ve 1946 tarihli 71 sayılı Vasiyet Kanunu; kanunların sustuğu yerde Hanefi mezhebi uygulanır (2000 tarihli 1 sayılı Kanun). Bunlar genel kurallardır; Müslüman olmayan bazı aileler kendi dinî hukuklarına tabi olabilir. Başka kişilere veya hayır kurumlarına yapılan vasiyetler bu paylara dahil değildir."
     },
     "preset.jo.notice": {
       "placeholders": {},

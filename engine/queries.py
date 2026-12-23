@@ -281,13 +281,14 @@ def _qualifies(family, candidate, baselines):
     return all(final != shares for shares in baselines)
 
 
-def share_changing_presets(family, rule_set, presets, require_bequest=False):
+def share_changing_presets(family, rule_set, presets, require_bequest=False, baseline_shares=None):
     """The candidate RuleSets that change per-person shares from the baseline.
 
     With `require_bequest`, `rule_set` may be a tuple of baselines, and a candidate is kept only when its own
     completed result awards a positive Obligatory bequest and differs from every baseline. The baselines
     are calculated without offsets; a candidate gets the offsets it asks, an unanswered one taken as 0, and
-    an unanswered Country fact is taken as its non-refusing answer."""
+    an unanswered Country fact is taken as its non-refusing answer. A caller that already holds each baseline's
+    `final_shares` on the family without offsets passes them as `baseline_shares`, in the same order."""
     if require_bequest:
         _family(family)
         baselines = _baselines(rule_set)
@@ -303,7 +304,10 @@ def share_changing_presets(family, rule_set, presets, require_bequest=False):
         if not _has_branch(family) or not any(c.bequest is not None for c in candidates):
             return ()
         bare = _bare(family)
-        shares = tuple(final_shares(calculate(bare, base)) for base in baselines)
+        shares = (tuple(final_shares(calculate(bare, base)) for base in baselines) if baseline_shares is None
+                  else tuple(baseline_shares))
+        if len(shares) != len(baselines):
+            _invalid()
         return tuple(c for c in candidates if c.bequest is not None and _qualifies(family, c, shares))
     result = calculate(family, rule_set)
     signature = (final_shares(result), result.refusal)

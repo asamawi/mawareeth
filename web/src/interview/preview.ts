@@ -150,7 +150,9 @@ export type BequestView = {
   /** The group's fraction of the whole estate, and its amount when the case has an estate. */
   fraction: string;
   amount: string | null;
-  /** True when the group has a positive share: only then is the group row shown. */
+  /** The voluntary part above the obligatory one, on a line of its own, or null. */
+  voluntary: { label: string; fraction: string; amount: string | null } | null;
+  /** True when the group has a positive share, obligatory or voluntary: only then is the group row shown. */
   positive: boolean;
   method: string;
   sources: string[];
@@ -204,7 +206,8 @@ function bequestView(block: NonNullable<NonNullable<Extract<Preview, { status: "
     label: block.label,
     fraction: block.share.text,
     amount: block.amount ? block.amount.text : null,
-    positive: block.share.fraction.numerator > 0,
+    voluntary: block.voluntary ? { label: block.voluntary.label, fraction: block.voluntary.share.text, amount: block.voluntary.amount ? block.voluntary.amount.text : null } : null,
+    positive: block.share.fraction.numerator > 0 || block.voluntary !== undefined,
     method: block.method.text,
     sources: block.sources.map((source) => source.text),
     // only a beneficiary who is paid something is named: a fully credited one is not shown as receiving a bequest

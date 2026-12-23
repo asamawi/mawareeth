@@ -21,8 +21,10 @@ STEP = 'obligatory_bequest'
 # The rounding unit (1/OFFSET_UNIT of the estate) used when the exact gifts and bequests overflow the safe bound.
 OFFSET_UNIT = 10000
 # The offsets values that credit gifts and voluntary bequests and top up a shortfall; the second also refuses a
-# voluntary bequest above the beneficiary's part, because the heirs' approval of the excess is not modelled.
-OFFSETS = ('credit_and_top_up', 'credit_and_top_up_with_approval')
+# voluntary bequest above the beneficiary's part, because the heirs' approval of the excess is not modelled. The
+# third credits only what a beneficiary was given: a gift to the dead parent is neither asked for nor deducted.
+OWN_ONLY = 'credit_own_and_top_up'
+OFFSETS = ('credit_and_top_up', 'credit_and_top_up_with_approval', OWN_ONLY)
 APPROVAL = 'credit_and_top_up_with_approval'
 # What the deceased's first-estate relatives are to a branch root in the root's own estate (phase 1 of two_phase),
 # whatever the deceased's gender: the deceased's other children are the root's full siblings.
@@ -224,7 +226,7 @@ def _amounts(family, amount, unit=None):
 
 def _discover(family, rule_set, non_blocked):
     """The branches the step grows: (roots, branches, beneficiaries, excluded). `non_blocked` maps each
-    first-estate heir to whether the ordinary solve gives them a share. Raises `Refused` for a bad lineage."""
+    first-estate heir to whether they count as an heir (`_counted_heirs`). Raises `Refused` for a bad lineage."""
     rules = rule_set.bequest
     people = {p.id: p for p in family.persons}
     children = _children_map(family)
@@ -285,22 +287,29 @@ class OffsetFact:
     person: str
 
 
-def _asked(branches):
+def _asked(branches, rules):
     asked = []
     for root, tree in branches:
-        asked.append(OffsetFact('gift', root.id))
+        if rules['bequest_offsets'] != OWN_ONLY:
+            asked.append(OffsetFact('gift', root.id))
         for leaf in sorted(_leaves(tree), key=lambda node: node.id):
             asked.append(OffsetFact('gift', leaf.id))
             asked.append(OffsetFact('bequest', leaf.id))
     return tuple(asked)
 
 
-def _ordinary_non_blocked(family, rule_set):
+def _counted_heirs(allocations, rules):
+    """Who counts as an heir. Under `if_share`, an unblocked heir whom the fixed shares leave with nothing does not."""
+    if_share = rules['bequest_excluded_if_heir'] == 'if_share'
+    return {a.person: a.rule != 'blocked' and (a.share > 0 or not if_share) for a in allocations}
+
+
+def _ordinary_heirs(family, rule_set):
     from . import core  # core imports this module: the ordinary solve is needed only here
     people = {p.id: p for p in family.persons}
     estate = family.estates[0]
     evaluation = core._solve_estate(estate, rule_set, core._places(estate, people, family.edges))
-    return {a.person: a.rule != 'blocked' for a in evaluation.result.allocations}
+    return _counted_heirs(evaluation.result.allocations, rule_set.bequest)
 
 
 def offset_facts(family, rule_set):
@@ -310,12 +319,15 @@ def offset_facts(family, rule_set):
     from .facts import facts_refusal
     if facts_refusal(family, rule_set) not in (None, 'facts_required'):
         return ()  # an answered fact already refuses the family: no offsets are worth asking
+    from . import core
     try:
+        if core.later_estate_may_owe(family, rule_set):
+            return ()  # refused whatever the offsets are
         _roots_found, branches, _beneficiaries, _excluded = _discover(
-            family, rule_set, _ordinary_non_blocked(family, rule_set))
+            family, rule_set, _ordinary_heirs(family, rule_set))
     except Refused:
         return ()
-    return _asked(branches)
+    return _asked(branches, rule_set.bequest)
 
 
 def apply(family, rule_set, ordinary, proof, places_for):
@@ -327,7 +339,7 @@ def apply(family, rule_set, ordinary, proof, places_for):
     people = {p.id: p for p in family.persons}
     estate = family.estates[0]
     heirs = [(h.person, h.relationship) for h in estate.heirs]
-    non_blocked = {a.person: a.rule != 'blocked' for a in ordinary.allocations}
+    non_blocked = _counted_heirs(ordinary.allocations, rules)
     roots, branches, beneficiaries, excluded = _discover(family, rule_set, non_blocked)
     nonzero = [item for item in (*family.gifts, *family.bequests) if item.amount_minor]
     if not branches:
@@ -344,7 +356,8 @@ def apply(family, rule_set, ordinary, proof, places_for):
         if rules['bequest_offsets'] == 'none':
             raise _invalid()
         recipients = set(beneficiaries)
-        if any(item.branch not in recipients | {r.id for r, _ in branches} for item in family.gifts if item.amount_minor):
+        given = recipients if rules['bequest_offsets'] == OWN_ONLY else recipients | {r.id for r, _ in branches}
+        if any(item.branch not in given for item in family.gifts if item.amount_minor):
             raise _invalid()
         if any(item.branch not in recipients for item in family.bequests if item.amount_minor):
             raise _invalid()
@@ -356,7 +369,7 @@ def apply(family, rule_set, ordinary, proof, places_for):
     if rules['bequest_offsets'] in OFFSETS:
         answered = ({('gift', item.branch) for item in family.gifts}
                     | {('bequest', item.branch) for item in family.bequests})
-        if any((fact.kind, fact.person) not in answered for fact in _asked(branches)):
+        if any((fact.kind, fact.person) not in answered for fact in _asked(branches, rules)):
             raise Refused('facts_required')  # a missing entry is unknown, never zero
 
     exact = _compute(rules, rule_set, heirs, branches, beneficiaries, excluded, family, people, ordinary, places_for,

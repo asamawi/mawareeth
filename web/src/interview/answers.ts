@@ -49,7 +49,8 @@ export function normalizeDigits(text: string): string {
  * The estate to send, canonical: null when left out. `code` is set when it breaks a rule.
  * `minorDigits` is the minor digits of the currency in force (the server's list): with it, up to three decimals
  * are read and more than the currency has is `currency_precision`; without it the legacy two-decimal rule applies
- * (`decimals`, whose message names two places).
+ * (`decimals`, whose message names two places). An estate whose minor units pass the largest safe integer cannot be
+ * calculated, so it is `too_large`, as on the server.
  */
 export function parseEstate(raw: string, minorDigits?: number): { value: string | null; code: string | null } {
   const text = normalizeDigits(raw.trim());
@@ -64,6 +65,7 @@ export function parseEstate(raw: string, minorDigits?: number): { value: string 
   if (whole.length > 15) return { value: null, code: "too_large" };
   if (fraction !== undefined && fraction.length > (minorDigits ?? 2)) return { value: null, code: minorDigits === undefined ? "decimals" : "currency_precision" };
   if (/^0*$/.test(whole) && /^0*$/.test(fraction ?? "")) return { value: null, code: "not_positive" };
+  if (!Number.isSafeInteger(Number(whole + (fraction ?? "").padEnd(minorDigits ?? 2, "0")))) return { value: null, code: "too_large" };
   return { value: fraction === undefined ? whole : `${whole}.${fraction}`, code: null };
 }
 

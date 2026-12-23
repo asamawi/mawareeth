@@ -1,8 +1,8 @@
-# Go-live checklist for sa 2022-06-17. Not registered yet: the version stays off in production until the Saudi capacity
-# test has passed on both production slots.
+# Go-live checklist for sa 2022-06-17. Registered: the Saudi capacity test passed on the live production slot (app-green)
+# on 2026-12-23, and every deploy repeats it on the other slot before that slot serves traffic.
 # The owner's decisions and check date are recorded in _bmad-output/implementation-artifacts/sa-go-live-review-sheet.md.
 # Beta stays: only a qualified reviewer's sign-off removes it.
-registered = false
+registered = true
 
 [[checks]]
 key = "grandfather_with_siblings"

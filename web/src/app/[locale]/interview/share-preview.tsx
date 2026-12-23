@@ -8,6 +8,7 @@ import { caseBasis, fetchPreview, type Basis, type Case, type CountryFact, type 
 import type { Messages } from "@/i18n/messages";
 import type { AnnounceKind } from "@/interview/announce";
 import { noticeText, servedCivilLawNotice, servedCountryNotice, servedLocaleBetaNotice } from "@/interview/notices";
+import { bequestLabels } from "@/interview/bequest";
 import { rowLabels } from "@/interview/layers";
 import { barFits, useObstruction, useObstructionHeight } from "@/interview/obstruction";
 import {
@@ -241,6 +242,9 @@ export function useSharePreview({
     [kase, messages.relationships, messages.heirNumbered, messages.previewOf],
   );
 
+  // The gifts panel also asks about the child who died before, who has no row.
+  const factLabels = useMemo(() => bequestLabels(kase, labels, messages.relationships), [kase, labels, messages.relationships]);
+
   useEffect(() => { names.current = { labels }; });
   const basisNow = caseBasis(kase);
   const askedNow = preview !== null && "country_facts" in preview ? preview.country_facts : undefined;
@@ -249,7 +253,7 @@ export function useSharePreview({
   const factItems = askedNow ?? keptFacts?.items;
   const offsetItems = askedOffsets ?? keptFacts?.offsets;
   const facts: FactsView | undefined = factItems?.length || offsetItems
-    ? { items: factItems ?? [], labels, ...(kase.currency && !(kase.currency.code === "SAR" && kase.currency.explicit) ? { currency: kase.currency.code } : {}), ...(offsetItems ? { offsets: { items: offsetItems.items, estateRequired: offsetItems.estate_required } } : {}) }
+    ? { items: factItems ?? [], labels: factLabels, ...(kase.currency && !(kase.currency.code === "SAR" && kase.currency.explicit) ? { currency: kase.currency.code } : {}), ...(offsetItems ? { offsets: { items: offsetItems.items, estateRequired: offsetItems.estate_required } } : {}) }
     : undefined;
   const kept = (pending || (!online && outcome?.kind === "failed")) && last !== null && last.caseId === caseId ? last : null;
 

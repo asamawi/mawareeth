@@ -768,8 +768,8 @@ class CountryReportTests(SimpleTestCase):
             self.assertIn(expected, flat)
         self.assertIn(block['remainder']['text'].split('.')[0].split()[0], flat)
         # pdftotext may break a whole Arabic sentence, so one distinctive undiacritised word of the notice stands for it.
-        self.assertIn('دستوري', notice)
-        self.assertEqual(flat.count('دستوري'), 1)
+        self.assertIn('لشريعتها', notice)
+        self.assertEqual(flat.count('لشريعتها'), 1)
 
     def test_the_country_header_replaces_the_school_label(self):
         with translation.override('en'):
@@ -970,6 +970,20 @@ class BequestReportTests(SimpleTestCase):
         html = render_html(case, body)
         self.assertNotIn('data-bequest-group', html)
         self.assertIn('data-bequest-steps', html)
+
+    def test_a_voluntary_part_is_a_line_of_its_own(self):
+        case, body = self.case_and_body()
+        self.assertNotIn('data-bequest-voluntary', render_html(case, body))
+
+        def voluntary(presented):
+            block = presented['bequest']
+            block['share']['fraction'] = {'numerator': 0, 'denominator': 1}
+            block['voluntary'] = {'label': 'Voluntary part', 'amount': block['amount'],
+                                  'share': {'fraction': {'numerator': 1, 'denominator': 10}, 'text': '1/10', 'dir': 'ltr'}}
+        html = render_html(*self.case_and_body(voluntary))
+        self.assertIn('data-bequest-group', html)
+        self.assertIn('data-bequest-voluntary', html)
+        self.assertIn('Voluntary part', html)
 
     def test_a_school_report_has_none_of_it(self):
         case, body = self.case_and_body()

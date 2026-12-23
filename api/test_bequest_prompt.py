@@ -13,21 +13,23 @@ import i18n
 from api import anonymous_case, preview as preview_module
 from api.models import SavedCase
 from api.tests import CASE_URL, DECEASED_URL, HEIRS_URL, InterviewHelpers
-from engine import contracts as c
+from calc.adapters import basis_from_madhab, family_from_session
+from engine import calculate, contracts as c
+from presentation import outcome as evaluate_outcome
 from presets import registry
 from presets.registry import Registry
-from presets.test_egypt import CaptureLogs, ROOT, VERSION_PATH, passing_checklist
+from presets.test_egypt import CaptureLogs, ROOT, VERSION, VERSION_PATH, passing_checklist
 
 import datetime
 import shutil
 import tempfile
 from pathlib import Path
 
-EG = {'kind': 'country', 'preset_id': 'eg', 'preset_version': '1946-08-01'}
-EG_PIN = {'preset_id': 'eg', 'preset_version': '1946-08-01'}
+EG = {'kind': 'country', 'preset_id': 'eg', 'preset_version': VERSION}
+EG_PIN = {'preset_id': 'eg', 'preset_version': VERSION}
 ZY_PIN = {'preset_id': 'zy', 'preset_version': '2026-01-01'}
 QUESTIONS = ('pregnancy', 'killing', 'mixed_religion', 'unknown_death_order')
-FIVE = (('gift', 'K'), ('gift', 'G'), ('bequest', 'G'), ('gift', 'H'), ('bequest', 'H'))
+OFFSETS = (('gift', 'G'), ('bequest', 'G'), ('gift', 'H'), ('bequest', 'H'))
 RESTORE_URL = '/api/v1/case/restore/'
 SAVED_URL = '/api/v1/saved-cases/'
 PREVIEW_URL = '/api/v1/case/preview/'
@@ -41,8 +43,8 @@ def registry_of(test, with_eg=True, unchecked=False):
     if with_eg:
         folder = Path(directory.name) / 'eg'
         folder.mkdir()
-        shutil.copy(VERSION_PATH, folder / '1946-08-01.toml')
-        (folder / '1946-08-01.checklist.toml').write_text(passing_checklist(), encoding='utf-8')
+        shutil.copy(VERSION_PATH, folder / f'{VERSION}.toml')
+        (folder / f'{VERSION}.checklist.toml').write_text(passing_checklist(), encoding='utf-8')
     built = Registry(directory.name, testing_root=ROOT / 'testing', allow_unchecked=unchecked)
     test.assertEqual(built.problems_on(datetime.date.today()), ())
     patcher = patch('presets.registry.default_registry', return_value=built)
@@ -151,7 +153,7 @@ class PromptPreviewTests(Base):
         self.assertPrompt(body)
         choice = body['bequest_prompt']['choices'][0]
         self.assertEqual(set(choice), {'preset_id', 'preset_version', 'name', 'version_label', 'beta'})
-        self.assertEqual((choice['name'], choice['version_label'], choice['beta']), ('Egypt', 'August 1, 1946', True))
+        self.assertEqual((choice['name'], choice['version_label'], choice['beta']), ('Egypt', 'December 31, 2017', True))
         plain = self.without_registry()
         self.assertNoPrompt(plain)
         shown = {k: v for k, v in body['presented'].items() if k != 'notices'}
@@ -269,7 +271,7 @@ class PromptPreviewTests(Base):
 
     def test_choosing_the_law_from_the_prompt_pins_it_and_hides_the_prompt(self):
         case = self.uj1()
-        self.amounts([(kind, who, '0') for kind, who in FIVE])  # the law asks for them once it is chosen
+        self.amounts([(kind, who, '0') for kind, who in OFFSETS])  # the law asks for them once it is chosen
         choice = self.body()['bequest_prompt']['choices'][0]
         chosen = self.send('patch', CASE_URL, {'case_id': case['id'], 'basis': {
             'kind': 'country', 'preset_id': choice['preset_id'], 'preset_version': choice['preset_version']}})
@@ -286,7 +288,7 @@ class PromptPreviewTests(Base):
 
     def test_covering_offsets_remove_the_prompt(self):
         self.uj1()
-        self.amounts([('gift', 'K', '0'), ('gift', 'G', '36000'), ('bequest', 'G', '0'),
+        self.amounts([('gift', 'G', '36000'), ('bequest', 'G', '0'),
                       ('gift', 'H', '36000'), ('bequest', 'H', '0')])
         self.assertNoPrompt(self.body())
         self.amounts([('gift', 'G', '0'), ('gift', 'H', '0')])
@@ -313,6 +315,20 @@ class PromptPreviewTests(Base):
         self.uj1(madhab='shafii')
         self.assertEqual(self.live().get('offsets'), None)
         self.assertPrompt(self.body())
+
+    def test_the_prompt_reuses_the_school_answers_and_decides_the_same(self):
+        for madhab in (None, 'shafii'):
+            self.uj1(madhab=madhab)
+            case = self.live()
+            family, _currency = family_from_session(case, names=False)
+            out = evaluate_outcome(family, basis_from_madhab(madhab))
+            alone = preview_module.bequest_choices(case)
+            with patch('engine.queries.calculate', wraps=calculate) as counted:
+                reused = preview_module.bequest_choices(case, out)
+            with self.subTest(madhab=madhab):
+                self.assertEqual([x['preset_id'] for x in alone], ['eg'])
+                self.assertEqual(reused, alone)
+                self.assertEqual(counted.call_count, 1)  # Egypt only: no School is calculated again
 
     def test_a_pin_less_case_without_a_ready_family_has_no_prompt(self):
         case = self.start()

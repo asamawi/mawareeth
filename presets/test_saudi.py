@@ -123,10 +123,10 @@ class FileTests(SimpleTestCase):
         self.assertEqual(set(RULE_SCHEMA) - set(citations), set())
         self.assertEqual(registry.citation_problems(load_data()), [])
 
-    def test_the_checklist_is_unregistered_with_owner_checks_and_closed_blockers(self):
+    def test_the_checklist_is_registered_with_owner_checks_and_closed_blockers(self):
         with open(CHECKLIST_PATH, 'rb') as handle:
             checklist = tomllib.load(handle)
-        self.assertIs(checklist['registered'], False)
+        self.assertIs(checklist['registered'], True)
         checks = checklist['checks']
         self.assertEqual([c['key'] for c in checks], [*load_data()['citations'], *REQUIRED_TOPICS])
         self.assertEqual({(c['evidence'], c['checked_by'], c['checked_on'], c['outcome']) for c in checks},
@@ -307,22 +307,22 @@ class GateTests(SimpleTestCase):
         self.addCleanup(self._tmp.cleanup)
         self.root = Path(self._tmp.name)
 
-    def test_the_repo_lists_nothing_and_has_no_problems(self):
+    def test_the_repo_lists_it_as_beta_and_has_no_problems(self):
         production = Registry(ROOT)
-        today = datetime.date.today()
-        self.assertEqual(production.problems_on(today), ())
-        self.assertEqual([c.id for c in production.choices(today)], [])
+        self.assertEqual(production.problems_on(TODAY), ())
+        self.assertEqual([(c.id, c.version, c.beta) for c in production.choices(TODAY)], [('sa', '2022-06-17', True)])
+        self.assertEqual(production.resolve('sa', '2022-06-17', TODAY).id, 'sa')
         from engine.contracts import ContractError
         with self.assertRaises(ContractError) as caught:
-            production.resolve('sa', '2022-06-17', today)
+            production.resolve('sa', '2022-06-18', TODAY)
         self.assertEqual(caught.exception.code, 'preset_unavailable')
 
     def registered(self, drop=None):
-        """A temp registry with the real files and `registered = true`, without the `drop` tables."""
+        """A temp registry with the real files, without the `drop` tables."""
         folder = self.root / 'sa'
         folder.mkdir()
         shutil.copy(VERSION_PATH, folder / '2022-06-17.toml')
-        text = CHECKLIST_PATH.read_text(encoding='utf-8').replace('registered = false', 'registered = true')
+        text = CHECKLIST_PATH.read_text(encoding='utf-8')
         if drop:
             text = '\n\n'.join(part for part in text.split('\n\n') if f'[[{drop}]]' not in part)
         (folder / '2022-06-17.checklist.toml').write_text(text, encoding='utf-8')

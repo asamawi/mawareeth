@@ -955,13 +955,54 @@
       "review": "pending",
       "text": "A lifetime gift to the parent reduces this branch's bequest by {offset} of the estate."
     },
-    "bequest.step.offset_person": {
+    "bequest.voluntary_label": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Voluntary bequest above the obligatory part"
+    },
+    "bequest.step.offset_gift": {
       "placeholders": {
-        "credit": "code",
+        "gift": "code"
+      },
+      "review": "pending",
+      "text": "Lifetime gifts already received are credited: {gift} of the estate."
+    },
+    "bequest.step.offset_voluntary": {
+      "placeholders": {
+        "voluntary": "code"
+      },
+      "review": "pending",
+      "text": "A voluntary bequest made by the deceased is credited: {voluntary} of the estate."
+    },
+    "bequest.step.offset_top_up": {
+      "placeholders": {
         "top_up": "code"
       },
       "review": "pending",
-      "text": "A gift or voluntary bequest already received is credited: {credit} of the estate. The bequest is topped up by {top_up} of the estate."
+      "text": "The bequest is topped up by {top_up} of the estate."
+    },
+    "bequest.step.reduced_obligatory_first": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code"
+      },
+      "review": "pending",
+      "text": "With the voluntary bequests, the total would be {before} of the estate, above the cap of {cap}. The obligatory part is paid first, and only the voluntary part is reduced."
+    },
+    "bequest.step.reduced_proportional": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code"
+      },
+      "review": "pending",
+      "text": "With the voluntary bequests, the total would be {before} of the estate, above the cap of {cap}. Every bequest is reduced in the same proportion."
+    },
+    "bequest.step.reduced_person": {
+      "placeholders": {
+        "final": "code"
+      },
+      "review": "pending",
+      "text": "After this reduction, this person receives {final} of the estate."
     },
     "bequest.step.offset_none": {
       "placeholders": {},
@@ -982,12 +1023,26 @@
       "review": "pending",
       "text": "The branch's amount of {amount} of the estate, after the cap and any gift to the parent, is divided so that each male receives twice a female's share."
     },
+    "bequest.step.split_male_double_own_gifts": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "The branch's amount of {amount} of the estate, after the cap, is divided so that each male receives twice a female's share."
+    },
     "bequest.step.split_equal": {
       "placeholders": {
         "amount": "code"
       },
       "review": "pending",
       "text": "The branch's amount of {amount} of the estate, after the cap and any gift to the parent, is divided equally."
+    },
+    "bequest.step.split_equal_own_gifts": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "The branch's amount of {amount} of the estate, after the cap, is divided equally."
     },
     "bequest.remainder": {
       "placeholders": {
@@ -1034,7 +1089,7 @@
     "preset.eg.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "A constitutional challenge to the bequest article has been reported."
+      "text": "Inheritance Law 77 of 1943 and Wills Law 71 of 1946; where they are silent, the Hanafi School applies (Law 1 of 2000). These are the general rules; some non-Muslim families may follow their own religious law. A will that leaves something to other people or charities is not included in these shares."
     },
     "preset.jo.notice": {
       "placeholders": {},

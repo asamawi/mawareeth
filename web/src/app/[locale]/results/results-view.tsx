@@ -284,7 +284,7 @@ function ResultsCountryLaw({
     }, { question: "offset", person: value.person, kind: value.kind });
   };
   const labels = useMemo(
-    () => rowLabels(kase, messages.interview.relationships, messages.interview.heirNumbered, messages.interview.previewOf),
+    () => bequestLabels(kase, rowLabels(kase, messages.interview.relationships, messages.interview.heirNumbered, messages.interview.previewOf), messages.interview.relationships),
     [kase, messages.interview.relationships, messages.interview.heirNumbered, messages.interview.previewOf],
   );
   return (

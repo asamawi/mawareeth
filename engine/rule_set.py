@@ -33,10 +33,10 @@ BEQUEST_SCHEMA = {
     'bequest_son_line_depth': DEPTH,
     'bequest_daughter_line_depth': DEPTH,
     'bequest_ancestor_blocking': ('own_descendants',),
-    'bequest_excluded_if_heir': bool,
+    'bequest_excluded_if_heir': (True, False, 'if_share'),
     'bequest_cap': ('one_third',),
     'bequest_split': ('male_double', 'equal'),
-    'bequest_offsets': ('none', 'credit_and_top_up', 'credit_and_top_up_with_approval'),
+    'bequest_offsets': ('none', 'credit_and_top_up', 'credit_and_top_up_with_approval', 'credit_own_and_top_up'),
     'bequest_competing': ('refused', 'obligatory_first', 'proportional'),
 }
 ALL_RULE_SCHEMA = {**RULE_SCHEMA, **BEQUEST_SCHEMA}
@@ -75,8 +75,8 @@ def _check(values, schema, what):
         elif accepted == DEPTH:
             if not ((isinstance(value, int) and not isinstance(value, bool) and value >= 1) or value == UNLIMITED):
                 raise _invalid(f'{what}.{key}: must be an integer of 1 or more, or {UNLIMITED}')
-        elif not isinstance(value, str) or value not in accepted:
-            raise _invalid(f'{what}.{key}: must be one of {", ".join(accepted)}')
+        elif not any(type(value) is type(option) and value == option for option in accepted):
+            raise _invalid(f'{what}.{key}: must be one of {", ".join(map(str, accepted))}')
 
 
 @dataclass(frozen=True)

@@ -10,7 +10,7 @@ import { secondaryButton } from "../ui";
 import { buttonClass } from "./form-bits";
 
 /** Why a Basis change did not apply; the list stays open and says so. */
-export type BasisFailure = "failed" | "throttled" | "unavailable" | "currency_estate" | "currency_offsets" | null;
+export type BasisFailure = "failed" | "throttled" | "unavailable" | "currency_estate" | "estate_too_large" | "currency_offsets" | null;
 
 const COMPARE: Basis = { kind: "compare" };
 
@@ -77,6 +77,7 @@ export function fill(template: string, values: Record<string, string>): string {
 /** The text of a refused or failed Basis change. */
 export function basisFailureText(messages: Messages["interview"], failed: BasisFailure): string | null {
   if (failed === "currency_estate") return `${messages.fieldErrors.estate.currency_precision} ${messages.currencyFit}`;
+  if (failed === "estate_too_large") return `${messages.fieldErrors.estate.too_large} ${messages.currencyFit}`;
   if (failed === "currency_offsets") return `${messages.fieldErrors.currency.offsets_precision} ${messages.currencyFit}`;
   return failed === "throttled" ? messages.throttled : failed === "unavailable" ? messages.countryLawGone : failed ? messages.failed : null;
 }

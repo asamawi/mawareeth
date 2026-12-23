@@ -8,6 +8,9 @@ import type { OffsetFault, OffsetInput } from "@/interview/flow";
 
 import { basisFailureText, fill, type BasisFailure } from "./country-law";
 
+/** Stands for a person with no name or relationship to show: a raw id is never printed. */
+const NO_NAME = "\u2014";
+
 /** What the visitor chose: `value` is null only for clearing, which these controls never do. */
 export type FactAnswer = { question: FactQuestion; person: string | null; value: FactValue | null };
 
@@ -64,7 +67,7 @@ export function CountryFacts({
       {groups.map((group) => (
         <div key={group.person ?? "root"} data-country-facts-estate={group.person ?? "root"} className="flex flex-col gap-4">
           {group.person !== null && (
-            <h5 className="font-semibold">{fill(text.estateHeading, { name: facts.labels[group.person] ?? group.person })}</h5>
+            <h5 className="font-semibold">{fill(text.estateHeading, { name: facts.labels[group.person] ?? NO_NAME })}</h5>
           )}
           {group.items.map((fact) => {
             const name = `fact-${fact.question}-${fact.person ?? "root"}`;
@@ -152,7 +155,7 @@ function CountryOffsets({
       <p data-offsets-note>{text.estateNote}</p>
       {offsets.estateRequired && <p data-offsets-estate-required role="status">{text.estateRequired}</p>}
       {groups.map((group) => {
-        const name = labels[group.person] ?? group.person;
+        const name = labels[group.person] ?? NO_NAME;
         return (
           <div key={group.person} data-offsets-person={group.person} className="flex flex-col gap-4">
             <h6 className="font-semibold">{name}</h6>

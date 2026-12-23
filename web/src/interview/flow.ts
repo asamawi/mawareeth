@@ -60,8 +60,8 @@ export type Action =
   | "undo";
 
 /** A write that did not go through, or a list that changed under the visitor. */
-/** `currency_estate` and `currency_offsets`: a Basis change refused because the new currency cannot hold the estate or an offset. */
-export type Notice = "throttled" | "failed" | "heirGone" | "unavailable" | "currency_estate" | "currency_offsets";
+/** `currency_estate`, `estate_too_large` and `currency_offsets`: a Basis change refused because the new currency cannot hold the estate or an offset. */
+export type Notice = "throttled" | "failed" | "heirGone" | "unavailable" | "currency_estate" | "estate_too_large" | "currency_offsets";
 
 /** What the screen-reader live region says; `seq` makes a repeat count as new. */
 export type Announcement = {

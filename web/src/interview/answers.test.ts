@@ -56,8 +56,9 @@ test("estate: table of amounts", () => {
     ["1250000.5", "1250000.5", null],
     [" 12 ", "12", null],
     ["١٢٣٤٫٥", "1234.5", null],
-    ["999999999999999", "999999999999999", null],
-    ["999999999999999.99", "999999999999999.99", null],
+    ["90071992547409.91", "90071992547409.91", null],
+    ["90071992547409.92", null, "too_large"],
+    ["100000000000000", null, "too_large"],
     ["0", null, "not_positive"],
     ["007", "7", null],
     ["00.50", "0.50", null],
@@ -557,6 +558,10 @@ test("an estate is read against the minor digits of the currency in force", () =
     ["12.3456", 0, null, "currency_precision"],
     ["12.345", undefined, null, "decimals"],
     ["1,2345", 3, null, "invalid"],
+    ["9007199254740.991", 3, "9007199254740.991", null],
+    ["9007199254740.992", 3, null, "too_large"],
+    ["100000000000000", 2, null, "too_large"],
+    ["999999999999999", 0, "999999999999999", null],
   ];
   for (const [raw, digits, value, code] of table) {
     assert.deepEqual(parseEstate(raw, digits), { value, code }, `${raw} @ ${digits}`);

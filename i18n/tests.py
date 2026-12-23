@@ -47,8 +47,9 @@ def required_keys():
             'statute.eg_inheritance_77_1943', 'statute.eg_wills_71_1946', 'statute.eg_law_1_2000', 'statute.jo_personal_status_15_2019', 'statute.ae_personal_status_41_2024', 'statute.dz_family_code_84_11', 'statute.ma_family_code_70_03',
             'bequest.label', 'bequest.method.two_pass', 'bequest.method.two_phase', 'bequest.step.eligibility', 'bequest.step.excluded_heirs',
             'bequest.step.hypothetical_share', 'bequest.step.hypothetical_share_factor', 'bequest.step.cap_within', 'bequest.step.cap_reduced',
-            'bequest.step.offset_root', 'bequest.step.offset_person', 'bequest.step.offset_none', 'bequest.step.offsets_rounded', 'bequest.step.split_male_double',
-            'bequest.step.split_equal', 'bequest.remainder', 'bequest.step.eligibility_none',
+            'bequest.step.offset_root', 'bequest.voluntary_label', 'bequest.step.offset_gift', 'bequest.step.offset_voluntary', 'bequest.step.offset_top_up',
+            'bequest.step.reduced_obligatory_first', 'bequest.step.reduced_proportional', 'bequest.step.reduced_person', 'bequest.step.offset_none', 'bequest.step.offsets_rounded', 'bequest.step.split_male_double',
+            'bequest.step.split_equal', 'bequest.step.split_male_double_own_gifts', 'bequest.step.split_equal_own_gifts', 'bequest.remainder', 'bequest.step.eligibility_none',
             'bequest.beneficiary_note', 'bequest.beneficiaries', 'bequest.steps_heading', 'bequest.steps_toggle', 'bequest.source'] + [
             f'preset.{c}.notice' for c in ('sa', 'eg', 'jo', 'ma', 'lb', 'ae', 'dz')]
 

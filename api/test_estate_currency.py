@@ -193,6 +193,30 @@ class ActiveTests(CurrencyHelpers, TestCase):
         self.assertEqual((response.status_code, response.json()['errors']), (400, {'estate': 'currency_precision'}))
         self.assertEqual(self.estate(self.live(), '12.345', currency='JOD').status_code, 200)
 
+    def test_an_estate_too_large_to_calculate_is_refused_and_the_largest_one_previews(self):
+        case = self.start()
+        for currency, largest, over in (('USD', '90071992547409.91', '100000000000000'),
+                                        ('JOD', '9007199254740.991', '9007199254740.992')):
+            with self.subTest(currency=currency):
+                response = self.estate(self.live(), over, currency=currency)
+                self.assertEqual((response.status_code, response.json()['errors']), (400, {'estate': 'too_large'}))
+                self.assertEqual(self.estate(self.live(), largest, currency=currency).status_code, 200)
+        self.assertEqual(self.estate(case, '999999999999999', currency='LBP').status_code, 200)
+        # A pick that makes the stored estate too large changes nothing.
+        response = self.estate(self.live(), '999999999999999', currency='USD')
+        self.assertEqual((response.status_code, response.json()['errors']), (400, {'estate': 'too_large'}))
+        self.family_heirs(self.live())
+        self.amounts(self.live())
+
+    def test_a_stored_estate_too_large_to_calculate_can_still_be_corrected(self):
+        case = self.start()
+        self.estate(case, '5')
+        self.plant(deceased={'gender': 'male', 'estate': '100000000000000'})
+        self.assertEqual(self.client.get(CASE_URL, secure=True).status_code, 200)
+        self.assertEqual(self.estate(self.live(), '90000000000000').status_code, 200)
+        self.family_heirs(self.live())
+        self.amounts(self.live())
+
     def test_an_unknown_code_is_refused(self):
         case = self.start()
         for code in ('XXX', 'JPY', 'sar', 5, ''):

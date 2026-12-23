@@ -29,11 +29,17 @@ bequest, and every built-in School has none). Each is cited and owner-checked li
 - `bequest_lines`: `sons` or `sons_and_daughters` (which predeceased children head a branch).
 - `bequest_son_line_depth`, `bequest_daughter_line_depth`: an integer of 1 or more, or `unlimited` (generations below the predeceased child).
 - `bequest_ancestor_blocking`: `own_descendants`.
-- `bequest_excluded_if_heir`: `true` or `false`.
+- `bequest_excluded_if_heir`: `true`, `false` or `if_share` (only an heir who receives a share is excluded: one the fixed shares leave with nothing takes the bequest).
 - `bequest_cap`: `one_third`.
 - `bequest_split`: `male_double` or `equal`.
-- `bequest_offsets`: `none`, `credit_and_top_up`, or `credit_and_top_up_with_approval` (the same, and a voluntary bequest above the beneficiary's part is refused: the heirs' approval is not modelled).
+- `bequest_offsets`: `none`, `credit_and_top_up`, `credit_and_top_up_with_approval` (the same, and a voluntary bequest above the beneficiary's part is refused: the heirs' approval is not modelled), or `credit_own_and_top_up` (as `credit_and_top_up`, but a gift to the dead parent is neither asked for nor deducted).
 - `bequest_competing`: `refused`, `obligatory_first` or `proportional`.
+
+The bequest is calculated in the first estate only. Under any preset with these rules, a later estate that may owe one
+is refused (`manasikhat_unsupported`), and an unknown parentage counts as possible.
+
+Before Jordan, the UAE, Morocco or Algeria goes live, decide from its official text whether `if_share` and
+`credit_own_and_top_up` apply there too. Only Egypt uses them now (fatwa 3228 and the owner's decision of 2026-12-23).
 
 ## Radd and distant-kin values
 
@@ -76,19 +82,24 @@ citation fix is a new version. CI runs `scripts/check_preset_immutability.py <ba
 ## Saudi Arabia
 
 `presets/sa/2022-06-17.toml` is the Saudi Arabia version (Royal Decree M/73). Its checklist,
-`presets/sa/2022-06-17.checklist.toml`, records the owner's checks of 2026-12-23 and closes every blocker, but has
-`registered = false`: the version stays off in production until the Saudi capacity test passes on both production slots.
-It would launch as Beta. `presets/sa/2022-06-18.toml` is the superseded first version (a wrong date and two wrong
-citations, the same shares) and is never registered.
+`presets/sa/2022-06-17.checklist.toml`, records the owner's checks of 2026-12-23, closes every blocker and has
+`registered = true`, so the version is live, as Beta. The Saudi capacity test passed on the live production slot on
+2026-12-23, and every deploy repeats it on the other slot before that slot serves traffic.
+`presets/sa/2022-06-18.toml` is the superseded first version (a wrong date and two wrong citations, the same shares)
+and is never registered.
 
 ## Egypt
 
-`presets/eg/1946-08-01.toml` is the Egypt version (Inheritance Law 77/1943 and Wills Law 71/1946). Hanafi is the default
-School for gaps (Law 1/2000 art. 3). It uses two generic rule values, `grandfather_with_siblings = "by_siblings_present"`
-and `distant_kin = "ranked_classes"`, and the Obligatory bequest rules (arts. 76-79). Its checklist,
-`presets/eg/1946-08-01.checklist.toml`, lists every open blocker and has `registered = false`. Every `checked_on` is the
-research date, not an owner check. The version stays off in production until the owner's checks pass and every blocker is
-closed. Re-check art. 76 by 2027-01.
+`presets/eg/2017-12-31.toml` is the Egypt version (Inheritance Law 77/1943, last amended by Law 219/2017, and Wills Law
+71/1946). Hanafi is the default School (Law 1/2000 art. 3), but no rule rests on it. It uses two generic rule values,
+`grandfather_with_siblings = "by_siblings_present"` and `distant_kin = "ranked_classes"`, `mushtaraka = true` (art. 10)
+and the Obligatory bequest rules (arts. 76-79). Its checklist, `presets/eg/2017-12-31.checklist.toml`, records the
+owner's checks of 2026-12-23, closes every blocker, and has `registered = false` until the Epic 15 go-live actions
+are done and the Egypt capacity test passes on both production slots. A grandchild heir left with nothing takes the bequest (`if_share`), and a gift to the dead parent
+is not deducted (`credit_own_and_top_up`). The notice says a will to others is not included.
+It would launch as Beta. Recheck by 2027-06, or when the family law now before parliament passes. `presets/eg/1946-08-01.toml` is the superseded first
+version (`mushtaraka = false`, which art. 10 contradicts, four wrong gap citations and the older bequest values)
+and is never registered.
 
 ## Jordan
 

@@ -28,7 +28,7 @@ export function SchoolChoice({
   labels: Record<string, string>;
   /** A save is in flight: the button does nothing. */
   disabled: boolean;
-  failed: "failed" | "throttled" | "currency_estate" | "currency_offsets" | null;
+  failed: "failed" | "throttled" | "currency_estate" | "estate_too_large" | "currency_offsets" | null;
   onChoose: (madhab: SunniId) => void;
 }) {
   const [picked, setPicked] = useState<SunniId | null>(null);

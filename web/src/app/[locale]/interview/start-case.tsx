@@ -896,7 +896,7 @@ export function StartCase({
             <SharePreviewController
               showBar={layer?.id === null}
               saving={frozen}
-              failed={choiceFailed && (started.notice === "failed" || started.notice === "throttled" || started.notice === "unavailable" || started.notice === "currency_estate" || started.notice === "currency_offsets") ? started.notice : null}
+              failed={choiceFailed && (started.notice === "failed" || started.notice === "throttled" || started.notice === "unavailable" || started.notice === "currency_estate" || started.notice === "estate_too_large" || started.notice === "currency_offsets") ? started.notice : null}
               onChooseSchool={(madhab) => void perform("choose", { madhab, from: started })}
               onChooseBasis={(basis) => void perform("choose", { basis, from: started })}
               onDismissBequestPrompt={dismissPrompt}
