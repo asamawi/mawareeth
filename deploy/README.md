@@ -1413,7 +1413,10 @@ in its own forked process, as a slot does, and the evidence says `"contention_wr
 Elsewhere it is a thread (`"thread"`), which shares the timed requests' GIL and so overstates their
 time: before December 2026 it was a thread everywhere, and `two_later_deaths` sat at 930-1040 ms
 p95 and failed four of seven deploys on noise alone. It starts before the autosave worker's thread,
-because a fork copies only the calling thread.
+because a fork copies only the calling thread. It rests a random 100-200 ms between its edits: still faster
+than a person, but it cannot keep winning against the same sample, as it did when it rested 2 ms (that failed
+the first Saudi Arabia deploy on 109 conflicts, with a 3 ms engine). In `workloads`, `contending_edits` counts
+the edits it made during the samples.
 
 `--no-contention` is diagnostic only. The harness deletes its own Session rows,
 even on failure, and never modifies Saved cases, shares or invitations. Its requests never
