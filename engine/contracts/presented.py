@@ -10,7 +10,7 @@ from . import codes
 from .basis import dump_basis, parse_basis
 from .result import _param
 from .values import (CURRENCY_RE, LANG_RE, array, boolean, check_version, code, fail, fraction,
-                     ident, integer, nullable, obj, pattern, snake, string, unique)
+                     ident, integer, nullable, obj, obj_optional, pattern, snake, string, unique)
 
 TABLE_COLUMNS = ('base', 'awl', 'radd', 'remainder', 'radd_calc', 'radd_union', 'correction')
 
@@ -215,15 +215,18 @@ def _sources(v, p, empty=False):
             fail(q + '.context', 'only a gap source has context')
 
 
-BEQUEST_STEPS = ('eligibility', 'excluded_heirs', 'hypothetical_share', 'cap', 'offset', 'split', 'remainder')
+BEQUEST_STEPS = ('eligibility', 'excluded_heirs', 'hypothetical_share', 'cap', 'offset', 'split', 'reduction', 'remainder')
 BEQUEST_METHODS = ('two_pass', 'two_phase')
 
 
 def _bequest(v, p, rows, evidence):
-    """The separate Obligatory bequest block of a Country answer: its group total, beneficiaries, remainder and steps."""
+    """The separate Obligatory bequest block of a Country answer: its group total, beneficiaries, remainder and steps.
+
+    `voluntary` is there only when voluntary bequests exceed the obligatory part; `share` never includes it."""
     if not rows:
         fail(p, 'a bequest block needs the rows it summarises')
-    obj(v, p, ('label', 'share', 'amount', 'beneficiaries', 'method', 'sources', 'remainder', 'steps'))
+    obj_optional(v, p, ('label', 'share', 'amount', 'beneficiaries', 'method', 'sources', 'remainder', 'steps'),
+                 ('voluntary',))
     string(v['label'], p + '.label', True)
     _fraction(v['share'], p + '.share')
     _money(v['amount'], p + '.amount')
@@ -249,14 +252,26 @@ def _bequest(v, p, rows, evidence):
         for j, person in enumerate(array(step['persons'], q + '.persons')):
             ident(person, f'{q}.persons[{j}]')
         _sources(step['sources'], q + '.sources')
-    share = fraction(v['share']['fraction'], p + '.share')
+    share = total = fraction(v['share']['fraction'], p + '.share')
+    if 'voluntary' in v:
+        extra, q = v['voluntary'], p + '.voluntary'
+        obj(extra, q, ('label', 'share', 'amount'))
+        string(extra['label'], q + '.label', True)
+        _fraction(extra['share'], q + '.share')
+        _money(extra['amount'], q + '.amount')
+        above = fraction(extra['share']['fraction'], q + '.share')
+        if above <= 0:
+            fail(q + '.share', 'a voluntary part is listed only when it is positive')
+        if (extra['amount'] is None) != (v['amount'] is None):
+            fail(q + '.amount', 'the voluntary amount is present exactly when the obligatory one is')
+        total += above
     if beneficiaries != [r['person'] for r in rows if r['kind'] == 'bequest']:
         fail(p + '.beneficiaries', 'the beneficiaries are exactly the bequest rows, in row order')
-    if len(evidence) == 1 and share != sum(
+    if len(evidence) == 1 and total != sum(
             (fraction(r['share']['fraction'], p) for r in rows if r['kind'] == 'bequest'), Fraction(0)):
-        fail(p + '.share', 'the bequest share is the sum of the beneficiaries\' shares')
-    if fraction(remainder['share']['fraction'], p + '.remainder.share') != 1 - share:
-        fail(p + '.remainder.share', 'the remainder is one minus the bequest share')
+        fail(p + '.share', 'the bequest shares are the sum of the beneficiaries\' shares')
+    if fraction(remainder['share']['fraction'], p + '.remainder.share') != 1 - total:
+        fail(p + '.remainder.share', 'the remainder is one minus the bequest shares')
     if (v['amount'] is None) != (remainder['amount'] is None) or (v['amount'] is None) != (rows[0]['amount'] is None):
         fail(p + '.amount', 'the bequest and remainder amounts are both present exactly when the rows have amounts')
     for where, listed in [(p + '.sources', v['sources'])] + [(f'{p}.steps[{i}].sources', st['sources']) for i, st in enumerate(steps)]:

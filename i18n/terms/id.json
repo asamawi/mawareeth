@@ -955,13 +955,54 @@
       "review": "pending",
       "text": "Hibah semasa hidup kepada orang tua mengurangi wasiat cabang ini sebesar {offset} dari harta warisan."
     },
-    "bequest.step.offset_person": {
+    "bequest.voluntary_label": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Wasiat sukarela di atas bagian wajibah"
+    },
+    "bequest.step.offset_gift": {
       "placeholders": {
-        "credit": "code",
+        "gift": "code"
+      },
+      "review": "pending",
+      "text": "Hibah semasa hidup yang sudah diterima diperhitungkan: {gift} dari harta warisan."
+    },
+    "bequest.step.offset_voluntary": {
+      "placeholders": {
+        "voluntary": "code"
+      },
+      "review": "pending",
+      "text": "Wasiat sukarela yang dibuat pewaris diperhitungkan: {voluntary} dari harta warisan."
+    },
+    "bequest.step.offset_top_up": {
+      "placeholders": {
         "top_up": "code"
       },
       "review": "pending",
-      "text": "Hibah atau wasiat sukarela yang sudah diterima diperhitungkan: {credit} dari harta warisan. Wasiat ditambah sebesar {top_up} dari harta warisan."
+      "text": "Wasiat ditambah sebesar {top_up} dari harta warisan."
+    },
+    "bequest.step.reduced_obligatory_first": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code"
+      },
+      "review": "pending",
+      "text": "Bersama wasiat sukarela, totalnya akan mencapai {before} dari harta warisan, melebihi batas {cap}. Bagian wajibah dibayar lebih dahulu, dan hanya bagian sukarela yang dikurangi."
+    },
+    "bequest.step.reduced_proportional": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code"
+      },
+      "review": "pending",
+      "text": "Bersama wasiat sukarela, totalnya akan mencapai {before} dari harta warisan, melebihi batas {cap}. Semua wasiat dikurangi dengan perbandingan yang sama."
+    },
+    "bequest.step.reduced_person": {
+      "placeholders": {
+        "final": "code"
+      },
+      "review": "pending",
+      "text": "Setelah pengurangan ini, orang ini menerima {final} dari harta warisan."
     },
     "bequest.step.offset_none": {
       "placeholders": {},

@@ -34,10 +34,12 @@ type Evidence = {
   steps: { step: string; text: string; params: Record<string, { type: string; value: unknown }> }[];
   unallocated: FractionText | null;
 };
-export type BequestStepKey = "eligibility" | "excluded_heirs" | "hypothetical_share" | "cap" | "offset" | "split" | "remainder";
+export type BequestStepKey = "eligibility" | "excluded_heirs" | "hypothetical_share" | "cap" | "offset" | "split" | "reduction" | "remainder";
 export type BequestStep = { key: BequestStepKey; text: string; persons: string[]; sources: Source[] };
 export type Bequest = {
   label: string; share: FractionText; amount: Money | null; beneficiaries: string[];
+  /** The voluntary part above the obligatory one; absent when there is none. `share` never includes it. */
+  voluntary?: { label: string; share: FractionText; amount: Money | null };
   method: { code: "two_pass" | "two_phase"; text: string }; sources: Source[];
   remainder: { share: FractionText; amount: Money | null; text: string };
   steps: BequestStep[];
@@ -197,15 +199,13 @@ const sourceList = (v: unknown, p: string, empty = false): void => {
   });
 };
 const sources: Reader = (v, p) => sourceList(v, p);
-const BEQUEST_STEPS = ["eligibility", "excluded_heirs", "hypothetical_share", "cap", "offset", "split", "remainder"] as const;
+const BEQUEST_STEPS = ["eligibility", "excluded_heirs", "hypothetical_share", "cap", "offset", "split", "reduction", "remainder"] as const;
 const BEQUEST_METHODS = ["two_pass", "two_phase"] as const;
 const ZERO = BigInt(0), ONE = BigInt(1);
 const gcd = (a: bigint, b: bigint): bigint => (b === ZERO ? a : gcd(b, a % b));
-/** Whether two exact fractions are equal, with no float and no overflow. */
-const same = (a: Fraction, b: Fraction): boolean => BigInt(a.numerator) * BigInt(b.denominator) === BigInt(b.numerator) * BigInt(a.denominator);
 const bequestReader = (v: unknown, p: string, rows: Row[], evidenceCount: number): void => {
   if (!rows.length) fail(p, "a bequest block needs the rows it summarises");
-  const b = obj(v, p, ["label", "share", "amount", "beneficiaries", "method", "sources", "remainder", "steps"]);
+  const b = obj(v, p, ["label", "share", "amount", "beneficiaries", "method", "sources", "remainder", "steps"], ["voluntary"]);
   string(b.label, `${p}.label`, true); fractionText(b.share, `${p}.share`); money(b.amount, `${p}.amount`);
   const beneficiaries = array(b.beneficiaries, `${p}.beneficiaries`).map((x, i) => ident(x, `${p}.beneficiaries[${i}]`));
   unique(beneficiaries, `${p}.beneficiaries`, "person");
@@ -224,6 +224,15 @@ const bequestReader = (v: unknown, p: string, rows: Row[], evidenceCount: number
     sourceList(step.sources, `${q}.sources`);
   });
   const share = (b.share as FractionText).fraction;
+  let total: { n: bigint; d: bigint } = { n: BigInt(share.numerator), d: BigInt(share.denominator) };
+  if ("voluntary" in b) {
+    const extra = obj(b.voluntary, `${p}.voluntary`, ["label", "share", "amount"]);
+    string(extra.label, `${p}.voluntary.label`, true); fractionText(extra.share, `${p}.voluntary.share`); money(extra.amount, `${p}.voluntary.amount`);
+    const above = (extra.share as FractionText).fraction;
+    if (above.numerator <= 0) fail(`${p}.voluntary.share`, "a voluntary part is listed only when it is positive");
+    if ((extra.amount === null) !== (b.amount === null)) fail(`${p}.voluntary.amount`, "the voluntary amount is present exactly when the obligatory one is");
+    total = { n: total.n * BigInt(above.denominator) + BigInt(above.numerator) * total.d, d: total.d * BigInt(above.denominator) };
+  }
   const bequestRows = rows.filter((r) => r.kind === "bequest");
   if (beneficiaries.join("\u0000") !== bequestRows.map((r) => r.person).join("\u0000")) fail(`${p}.beneficiaries`, "the beneficiaries are exactly the bequest rows, in row order");
   if (evidenceCount === 1) {
@@ -233,10 +242,11 @@ const bequestReader = (v: unknown, p: string, rows: Row[], evidenceCount: number
       d *= BigInt(r.share.fraction.denominator);
       const g = gcd(n, d) || ONE; n /= g; d /= g;
     }
-    if (BigInt(share.numerator) * d !== n * BigInt(share.denominator)) fail(`${p}.share`, "the bequest share is the sum of the beneficiaries' shares");
+    if (total.n * d !== n * total.d) fail(`${p}.share`, "the bequest shares are the sum of the beneficiaries' shares");
   }
-  if (!same((remainder.share as FractionText).fraction, { numerator: share.denominator - share.numerator, denominator: share.denominator })) {
-    fail(`${p}.remainder.share`, "the remainder is one minus the bequest share");
+  const left = (remainder.share as FractionText).fraction;
+  if (BigInt(left.numerator) * total.d !== (total.d - total.n) * BigInt(left.denominator)) {
+    fail(`${p}.remainder.share`, "the remainder is one minus the bequest shares");
   }
   if ((b.amount === null) !== (remainder.amount === null) || (b.amount === null) !== (rows[0].amount === null)) {
     fail(`${p}.amount`, "the bequest and remainder amounts are both present exactly when the rows have amounts");

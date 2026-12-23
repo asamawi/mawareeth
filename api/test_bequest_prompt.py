@@ -13,7 +13,9 @@ import i18n
 from api import anonymous_case, preview as preview_module
 from api.models import SavedCase
 from api.tests import CASE_URL, DECEASED_URL, HEIRS_URL, InterviewHelpers
-from engine import contracts as c
+from calc.adapters import basis_from_madhab, family_from_session
+from engine import calculate, contracts as c
+from presentation import outcome as evaluate_outcome
 from presets import registry
 from presets.registry import Registry
 from presets.test_egypt import CaptureLogs, ROOT, VERSION, VERSION_PATH, passing_checklist
@@ -313,6 +315,20 @@ class PromptPreviewTests(Base):
         self.uj1(madhab='shafii')
         self.assertEqual(self.live().get('offsets'), None)
         self.assertPrompt(self.body())
+
+    def test_the_prompt_reuses_the_school_answers_and_decides_the_same(self):
+        for madhab in (None, 'shafii'):
+            self.uj1(madhab=madhab)
+            case = self.live()
+            family, _currency = family_from_session(case, names=False)
+            out = evaluate_outcome(family, basis_from_madhab(madhab))
+            alone = preview_module.bequest_choices(case)
+            with patch('engine.queries.calculate', wraps=calculate) as counted:
+                reused = preview_module.bequest_choices(case, out)
+            with self.subTest(madhab=madhab):
+                self.assertEqual([x['preset_id'] for x in alone], ['eg'])
+                self.assertEqual(reused, alone)
+                self.assertEqual(counted.call_count, 1)  # Egypt only: no School is calculated again
 
     def test_a_pin_less_case_without_a_ready_family_has_no_prompt(self):
         case = self.start()

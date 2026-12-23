@@ -37,6 +37,12 @@ afterEach(async () => {
 const { Available } = await import("./results-view.tsx");
 const { parseServedPreview, parseCase } = await import("@/api/case");
 
+const { parsePresentedResult } = await import("@/contracts/presented");
+const { bequestLabels } = await import("@/interview/bequest");
+const voluntaryFixture = JSON.parse(
+  readFileSync(new URL("../../../../../contracts/fixtures/presented_result/country-bequest-voluntary.json", import.meta.url), "utf8"),
+);
+
 const NAMES = { W: "Wafa", X: "Xavier", G: "Ghada", H: "Hamza" };
 function kase() {
   const heirs = [["W", "wife", "female"], ["X", "son", "male"], ["G", "son_of_son", "male"], ["H", "daughter_of_son", "female"]]
@@ -122,4 +128,27 @@ test("a result without a bequest block shows none of it", async () => {
   assert.equal(container.querySelector("[data-bequest-steps]"), null);
   assert.equal(container.querySelector("[data-bequest-remainder]"), null);
   assert.equal(container.querySelector("[data-bequest-table-note]"), null);
+});
+
+test("a voluntary part above the obligatory one is a line of its own, and none shows without it", async () => {
+  await render(preview());
+  assert.equal(container.querySelector("[data-bequest-voluntary]"), null);
+  await render(preview(undefined, voluntaryFixture));
+  const line = container.querySelector("[data-bequest-voluntary]")!;
+  const { voluntary, share } = voluntaryFixture.bequest;
+  assert.equal(line.textContent, voluntary.label + voluntary.share.text + voluntary.amount.text);
+  assert.ok(container.querySelector("[data-bequest-group] strong + span")!.textContent!.startsWith(share.text));
+  assert.equal(container.querySelectorAll("[data-bequest-step=reduction]").length, 3);
+});
+
+test("the contract refuses a voluntary part that does not reconcile with the rows", () => {
+  assert.throws(() => parsePresentedResult({ ...voluntaryFixture, bequest: { ...voluntaryFixture.bequest, voluntary: { ...voluntaryFixture.bequest.voluntary, share: voluntaryFixture.bequest.share } } }));
+  const { voluntary: _voluntary, ...without } = voluntaryFixture.bequest; // eslint-disable-line @typescript-eslint/no-unused-vars
+  assert.throws(() => parsePresentedResult({ ...voluntaryFixture, bequest: without }));
+  assert.ok(parsePresentedResult(voluntaryFixture));
+});
+
+test("the gifts panel names a child who died before the deceased, who has no row", () => {
+  const names = bequestLabels({ persons: [{ id: "S", name: "Salim", relationship: "son" }, { id: "T", name: null, relationship: "son" }] } as never, { G: "Ghada" }, en.interview.relationships);
+  assert.deepEqual(names, { G: "Ghada", S: "Salim", T: en.interview.relationships.son });
 });

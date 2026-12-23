@@ -172,6 +172,36 @@ class CapacityTests(TransactionTestCase):
         self.assertEqual(error.exception.code, 1)
         self.assertIn("budget missed: country_sa_2022-06-17_fifty end_to_end", out.getvalue().splitlines())
 
+    @override_settings(SNAPSHOT_WRITE_VERSION=1)
+    def test_the_bequest_workload_says_which_setting_it_needs(self):
+        with patch("api.capacity.WORKLOADS", ()), patch("api.capacity.COUNTRY_WORKLOADS", ()), \
+                self.assertRaisesRegex(SetupError, "SNAPSHOT_WRITE_VERSION=2"):
+            Harness().run(1, False, countries=["eg@2017-12-31"])
+
+    @override_settings(SNAPSHOT_WRITE_VERSION=2, SNAPSHOT_WRITE_EXTENDED=True)
+    def test_a_bequest_country_measures_its_bequest_and_the_prompt(self):
+        original = Harness.request
+        bodies = []
+
+        def request(harness, client, method, path, data=None):
+            response, sent, received = original(harness, client, method, path, data)
+            if path.startswith("/api/v1/case/preview/"):
+                bodies.append(response.json())
+            return response, sent, received
+
+        with patch.object(registry.Registry, "_status", return_value=({}, ())), patch("api.capacity.WORKLOADS", ()), \
+                patch("api.capacity.COUNTRY_WORKLOADS", ()), patch.object(Harness, "request", request), \
+                patch("api.capacity.TOTAL_BUDGET_MS", 100000):
+            result = Harness().run(1, False, countries=["eg@2017-12-31"])
+        self.assertEqual(list(result["workloads"]), ["country_eg_2017-12-31_bequest", "bequest_prompt_school",
+                                                     "bequest_prompt_compare"])
+        self.assertTrue(result["passed"])
+        bequest, school, compare = bodies
+        self.assertGreater(bequest["presented"]["bequest"]["share"]["fraction"]["numerator"], 0)
+        self.assertEqual([body["presented"]["basis"]["kind"] for body in (school, compare)], ["school", "compare"])
+        for body in (school, compare):
+            self.assertEqual([c["preset_id"] for c in body["bequest_prompt"]["choices"]], ["eg"])
+
     def test_an_unknown_country_version_is_a_setup_error(self):
         for text in ("sa", "sa@2020-01-01", "../sa@2022-06-17"):
             with self.subTest(text=text), patch("api.capacity.WORKLOADS", ()), \

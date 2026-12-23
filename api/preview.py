@@ -292,7 +292,9 @@ def preview(case, offer_prompt=True):
     if facts:
         # Outside PresentedResult, like `country_update`; a School or compare body never carries it.
         served['country_facts'] = facts
-    offsets = None if item is None else country_offsets(case, item)
+    # A family refused whatever the amounts are is asked for none.
+    refused = item is None or _impossible(case) or body.get('reason') == 'manasikhat_unsupported'
+    offsets = None if refused else country_offsets(case, item)
     if offsets:
         served['country_offsets'] = offsets
     return served
@@ -401,23 +403,26 @@ def _pins(choices):
     return sorted((c['preset_id'], c['preset_version']) for c in choices)
 
 
-def bequest_choices(case):
+def bequest_choices(case, out=None):
     """The live Country versions whose completed result would award this family's descendants an Obligatory
     bequest and change per-person shares, as `[{preset_id, preset_version, name, version_label, beta}]`.
 
     Empty when the case is not ready, is impossible, or is pinned to a Country version. The engine decides;
     the baselines are the evaluated Schools (the chosen one, or all four under compare) on the family without
-    offsets. Never logged."""
+    offsets. `out` is that evaluation when the caller already holds it, so no School is calculated twice. Never
+    logged."""
     if case.get('country') or not _ready(case) or _impossible(case):
         return []
     items = registry.choices()
     if not items:
         return []
     family, _currency = family_from_session(case, names=False, offsets=True)
-    baselines = tuple(engine.school_rule_set(school) for school in (
-        (case['madhab'],) if case['madhab'] else codes.SUNNI_SCHOOLS))
+    compared = (case['madhab'],) if case['madhab'] else codes.SUNNI_SCHOOLS
+    baselines = tuple(engine.school_rule_set(school) for school in compared)
+    held = {} if out is None else dict(out.evaluations)
+    shares = tuple(engine.final_shares(held[s].result) for s in compared) if all(s in held for s in compared) else None
     found = engine.share_changing_presets(family, baselines, tuple(item.rule_set for item in items),
-                                          require_bequest=True)
+                                          require_bequest=True, baseline_shares=shares)
     locale = get_language() or 'en'
     choices = []
     for item in items:
@@ -428,9 +433,9 @@ def bequest_choices(case):
     return choices
 
 
-def shown_bequest_choices(case):
+def shown_bequest_choices(case, out=None):
     """`bequest_choices` unless the family dismissed exactly this set."""
-    choices = bequest_choices(case)
+    choices = bequest_choices(case, out)
     stored = sorted((p['preset_id'], p['preset_version']) for p in case.get('bequest_prompt_dismissed') or ())
     return choices if choices and _pins(choices) != stored else []
 
@@ -446,7 +451,7 @@ def served_bequest_choices(case):
     if all(e.result.status == 'refused' for school, e in out.evaluations
            if case['madhab'] is None or school == resolved.school):
         return []
-    return shown_bequest_choices(case)
+    return shown_bequest_choices(case, out)
 
 
 def full_preview(case, item=None, offer_prompt=True):
@@ -468,7 +473,7 @@ def full_preview(case, item=None, offer_prompt=True):
            else evaluate_outcome(family, resolved))
     asked = [evaluation for school, evaluation in out.evaluations if case['madhab'] is None or school == resolved.school]
     # A prompt goes only with a result that has shares: its notice and `bequest_prompt` appear together or not at all.
-    choices = [] if not offer_prompt or all(e.result.status == 'refused' for e in asked) else shown_bequest_choices(case)
+    choices = [] if not offer_prompt or all(e.result.status == 'refused' for e in asked) else shown_bequest_choices(case, out)
     shown = dump_fresh_presented_result(present(out, resolved, get_language() or 'en', currency,
                                                 bequest_prompt=bool(choices)))
     prompt = {'bequest_prompt': {'choices': choices}} if choices else {}
