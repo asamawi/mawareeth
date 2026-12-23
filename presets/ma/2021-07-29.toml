@@ -1,0 +1,77 @@
+# Morocco, Law 70-03, the Family Code (arts. 321-400 on succession, arts. 369-372 on the obligatory bequest).
+# Version date: 2021-07-29, when Law 65.21, the latest amendment, was published (owner decision, 2026-12-23). That law
+# changes only art. 15 and no share. The rules are older: they have applied since 2004-02-05 (Official Bulletin 5184).
+# Source: the official Arabic text (Official Bulletin 5184, and the Ministry of Justice's consolidated version). Every
+# `checked_on` below is the date of the owner's check, recorded in
+# _bmad-output/implementation-artifacts/ma-go-live-review-sheet.md.
+# Corrects 2004-02-05, which stays unregistered. `father_blocks_his_mother` keeps its value and is no longer cited as a
+# Maliki gap: art. 358, no. 15, settles it. `bequest_competing` is now "obligatory_first", citing art. 302, which changes
+# no share the app can calculate today. `bequest_offsets` and `bequest_excluded_if_heir` have new values, explained below.
+# `bequest_offsets`: art. 371 counts what the deceased gave the grandchildren, so a gift to the dead parent is not
+# deducted (owner decision, 2026-12-23). A will above the part needs the heirs' approval, which is not modelled: refused.
+# `bequest_excluded_if_heir`: art. 371 excludes heirs. It does not say whether that covers a grandchild who is an heir but
+# is left with nothing, and no Moroccan ruling was found, so that family is refused (owner decision, 2026-12-23).
+# `bequest_method`: art. 370 gives the grandchildren their portion of what their parent would have inherited had the parent
+# died right after the deceased. The two phases rest on those words; the detailed calculation follows the commentary
+# (idpbarcelona.net, nor_loi_70_03.pdf), whose two examples are the known answers.
+# `spouse_radd`: art. 349, no. 6, returns the surplus to the fixed-share heirs, and art. 337 lists the spouses among them.
+# `distant_kin`: arts. 337-340 are closed lists of heirs, and art. 349, no. 6, then names the state.
+# `bequest_daughter_line_depth`: art. 372 names only the daughter's children, but the son's line at any depth.
+# `malikiyya_disputed`: art. 362 covers paternal brothers and art. 363 a full brother; also applied to several full
+# siblings (owner decision, 2026-12-23).
+# `bequest_competing`: art. 302 covers bequests of equal rank. Court of Cassation rulings 1175 (2001), 155 (2007) and 128
+# (2012), known only from two articles that quote them, pay the obligatory bequest first. The commentary reduces all
+# bequests together. A Moroccan lawyer must confirm this before the app calculates bequests to other people.
+# `gap_provision`: art. 400 sends what the Code does not settle to the Maliki School and ijtihad. No rule below rests on it.
+schema_version = 1
+id = "ma"
+version = "2021-07-29"
+default_school = "maliki"
+default_currency = "MAD"
+
+[settings]
+
+[rules]
+grandfather_with_siblings = "shares_with_malikiyya"
+akdariyya = true
+mushtaraka = true
+malikiyya_disputed = false
+spouse_radd = "included"
+radd_position = "radd"
+distant_kin = "excluded"
+bequest_method = "two_phase"
+bequest_lines = "sons_and_daughters"
+bequest_son_line_depth = "unlimited"
+bequest_daughter_line_depth = 1
+bequest_ancestor_blocking = "own_descendants"
+bequest_excluded_if_heir = "refused_if_no_share"
+bequest_cap = "one_third"
+bequest_split = "male_double"
+bequest_offsets = "credit_own_and_top_up_with_approval"
+bequest_competing = "obligatory_first"
+
+[citations]
+grandfather_with_siblings = { statute_id = "ma_family_code_70_03", article = "354", checked_on = "2026-12-23" }
+akdariyya = { statute_id = "ma_family_code_70_03", article = "361", checked_on = "2026-12-23" }
+malikiyya_disputed = { statute_id = "ma_family_code_70_03", article = "362", checked_on = "2026-12-23" }
+mushtaraka = { statute_id = "ma_family_code_70_03", article = "365", checked_on = "2026-12-23" }
+spouse_radd = { statute_id = "ma_family_code_70_03", article = "349", checked_on = "2026-12-23" }
+radd_position = { statute_id = "ma_family_code_70_03", article = "349", checked_on = "2026-12-23" }
+distant_kin = { statute_id = "ma_family_code_70_03", article = "349", checked_on = "2026-12-23" }
+father_blocks_his_mother = { statute_id = "ma_family_code_70_03", article = "358", checked_on = "2026-12-23" }
+bequest_method = { statute_id = "ma_family_code_70_03", article = "370", checked_on = "2026-12-23" }
+bequest_lines = { statute_id = "ma_family_code_70_03", article = "369", checked_on = "2026-12-23" }
+bequest_son_line_depth = { statute_id = "ma_family_code_70_03", article = "372", checked_on = "2026-12-23" }
+bequest_daughter_line_depth = { statute_id = "ma_family_code_70_03", article = "372", checked_on = "2026-12-23" }
+bequest_ancestor_blocking = { statute_id = "ma_family_code_70_03", article = "372", checked_on = "2026-12-23" }
+bequest_excluded_if_heir = { statute_id = "ma_family_code_70_03", article = "371", checked_on = "2026-12-23" }
+bequest_cap = { statute_id = "ma_family_code_70_03", article = "369", checked_on = "2026-12-23" }
+bequest_split = { statute_id = "ma_family_code_70_03", article = "372", checked_on = "2026-12-23" }
+bequest_offsets = { statute_id = "ma_family_code_70_03", article = "371", checked_on = "2026-12-23" }
+bequest_competing = { statute_id = "ma_family_code_70_03", article = "302", checked_on = "2026-12-23" }
+pregnancy = { statute_id = "ma_family_code_70_03", article = "331", checked_on = "2026-12-23" }
+killing = { statute_id = "ma_family_code_70_03", article = "333", checked_on = "2026-12-23" }
+mixed_religion = { statute_id = "ma_family_code_70_03", article = "332", checked_on = "2026-12-23" }
+unknown_death_order = { statute_id = "ma_family_code_70_03", article = "328", checked_on = "2026-12-23" }
+no_heirs = { statute_id = "ma_family_code_70_03", article = "349", checked_on = "2026-12-23" }
+gap_provision = { statute_id = "ma_family_code_70_03", article = "400", checked_on = "2026-12-23" }

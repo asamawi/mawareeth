@@ -338,10 +338,16 @@ class PromptPreviewTests(Base):
 
 @override_settings(SNAPSHOT_WRITE_VERSION=2, SNAPSHOT_WRITE_EXTENDED=True)
 class UnregisteredTests(Base):
-    def test_the_production_registry_serves_no_prompt(self):
+    def test_the_production_registry_offers_only_the_live_bequest_law(self):
         self.uj1()
-        self.assertNoPrompt(self.body())
-        self.assertEqual(self.dismiss().status_code, 400)
+        self.assertEqual([(c['preset_id'], c['preset_version']) for c in self.body()['bequest_prompt']['choices']],
+                         [('ma', '2021-07-29')])
+
+    def test_a_registry_without_a_bequest_law_serves_no_prompt(self):
+        self.uj1()
+        with patch('presets.registry.choices', return_value=[c for c in registry.choices() if c.id == 'sa']):
+            self.assertNoPrompt(self.body())
+            self.assertEqual(self.dismiss().status_code, 400)
 
     def test_a_non_bequest_preset_gives_no_prompt_though_shares_change(self):
         with override_settings(PRESETS_ALLOW_UNCHECKED=True):

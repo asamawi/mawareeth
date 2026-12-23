@@ -33,10 +33,11 @@ BEQUEST_SCHEMA = {
     'bequest_son_line_depth': DEPTH,
     'bequest_daughter_line_depth': DEPTH,
     'bequest_ancestor_blocking': ('own_descendants',),
-    'bequest_excluded_if_heir': (True, False, 'if_share'),
+    'bequest_excluded_if_heir': (True, False, 'if_share', 'refused_if_no_share'),
     'bequest_cap': ('one_third',),
     'bequest_split': ('male_double', 'equal'),
-    'bequest_offsets': ('none', 'credit_and_top_up', 'credit_and_top_up_with_approval', 'credit_own_and_top_up'),
+    'bequest_offsets': ('none', 'credit_and_top_up', 'credit_and_top_up_with_approval', 'credit_own_and_top_up',
+                        'credit_own_and_top_up_with_approval'),
     'bequest_competing': ('refused', 'obligatory_first', 'proportional'),
 }
 ALL_RULE_SCHEMA = {**RULE_SCHEMA, **BEQUEST_SCHEMA}

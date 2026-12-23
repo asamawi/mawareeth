@@ -157,6 +157,11 @@ test("the language switcher shows each locale's own name and marks the current o
   const root = createRoot(node);
   try {
     await act(async () => root.render(<SiteNav locale="fr" nav={messages.fr.nav} />));
+    const menu = node.querySelector("details")!;
+    const trigger = menu.querySelector("summary")!;
+    assert.equal(menu.open, false);
+    assert.equal(trigger.textContent, `${messages.fr.nav.language}: ${localeConfig.fr.ownName}`);
+    assert.ok(trigger.className.includes("min-h-11"), "the selector is 44px high");
     const items = [...node.querySelectorAll("ul li")].map((li) => li.textContent);
     assert.deepEqual(items, locales.map((code) => localeConfig[code].ownName));
     const current = node.querySelector('[aria-current="true"]')!;

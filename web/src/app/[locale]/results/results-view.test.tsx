@@ -776,7 +776,7 @@ test("Full results: a refused Country result shows its served notice once, and n
   const pinned = previewFixture("Hanbali wife and son with an estate");
   const pin = { kind: "country", preset_id: "zz", preset_version: "2026-01-01" };
   const answer = pinned.response as { basis: object; presented: Record<string, unknown> };
-  const text = "Family Code of 2004; a reform is pending.";
+  const text = "Family Code of 2004 (Law 70-03); where it is silent, the Maliki School and ijtihad apply. A reform is being prepared but is not yet law. Moroccan Jews follow their own personal status rules. A will that leaves something to other people or charities is not included in these shares.";
   const served = (notices: unknown[]) => ({
     status: "unavailable", madhab: null, reason: "facts_required", revision: 3,
     basis: { ...answer.basis, madhab: null, country: { preset_id: "zz", preset_version: "2026-01-01" } },

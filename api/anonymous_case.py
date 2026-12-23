@@ -21,6 +21,7 @@ from engine.contracts.codes import FACT_QUESTIONS, SECT_ANSWERS
 from engine.contracts.errors import ContractError
 from engine.contracts.family import EDGE_KINDS
 from engine.contracts.values import ID_RE, MAX_SAFE
+from engine.facts import CHILD_QUESTIONS
 from engine.placement import ANCHORS
 from engine.queries import placement_options
 from engine.rule_set import school_rule_set
@@ -579,12 +580,13 @@ def read_snapshot(snapshot, case_id, started_at, decorate=True, backfill=True):
     result['basis'] = case_basis(result)
     result['heir_options'] = heir_options(case_school(result), deceased, heirs)
     _read_deaths(result, snapshot.get('deaths'), backfill)
-    answers = _clean_answers(result, snapshot.get('answers'))
-    if answers:
-        result['answers'] = answers
     died_before = _read_died_before(snapshot.get('died_before'), set(_rows(result)))
     if died_before:
         result['died_before'] = died_before
+    # After the children who died before: some answers are about them.
+    answers = _clean_answers(result, snapshot.get('answers'))
+    if answers:
+        result['answers'] = answers
     offsets = _clean_offsets(result, snapshot.get('offsets'))
     if offsets:
         result['offsets'] = offsets
@@ -608,23 +610,31 @@ def _valid_answer_value(question, value):
     return type(value) is bool
 
 
+def _answer_orders(case, question):
+    """Whom `question` can be about, each with its sort key: a child who died before or with the deceased for a
+    CHILD_QUESTIONS question, else the first estate (None) or a current later death."""
+    if question in CHILD_QUESTIONS:
+        return {p['id']: (0, p['id']) for p in case.get('died_before') or () if p['relationship'] in ('son', 'daughter')}
+    return {None: (1, ''), **{d['heir_id']: (d['order'], '') for d in case.get('deaths', [])}}
+
+
 def _clean_answers(case, value):
-    """The stored Country answers that still belong to this case: a known question, the first estate or a current
-    later death, and a value among the options. One per (question, person), sorted by estate and question."""
+    """The stored Country answers that still belong to this case: a known question, someone it can be about
+    (`_answer_orders`), and a value among the options. One per (question, person), sorted by person and question."""
     if not isinstance(value, list):
         return []
-    orders = {None: 1, **{d['heir_id']: d['order'] for d in case.get('deaths', [])}}
     kept = {}
     for item in value:
         if not isinstance(item, dict) or set(item) != {'question', 'person', 'value'}:
             continue
         question, person = item['question'], item['person']
         if (not isinstance(question, str) or question not in FACT_QUESTIONS
-                or not (person is None or (isinstance(person, str) and person in orders))
+                or not (person is None or isinstance(person, str)) or person not in _answer_orders(case, question)
                 or not _valid_answer_value(question, item['value'])):
             continue
         kept.setdefault((question, person), {'question': question, 'person': person, 'value': item['value']})
-    return sorted(kept.values(), key=lambda a: (orders[a['person']], FACT_QUESTIONS.index(a['question'])))
+    return sorted(kept.values(), key=lambda a: (_answer_orders(case, a['question'])[a['person']],
+                                                FACT_QUESTIONS.index(a['question'])))
 
 
 OFFSET_KINDS = ('gift', 'bequest')
@@ -809,7 +819,7 @@ def set_answer(request, question, person, value, case_id=None):
     """Store, replace or clear (`value` None) one Country fact answer and return the case, or None without one.
 
     `question`, `person` and `value` are checked against the engine's vocabulary: the question is one of
-    FACT_QUESTIONS, the person is None (the first estate) or a current later death, and the value is one of the
+    FACT_QUESTIONS, the person is someone it can be about (`_answer_orders`), and the value is one of the
     question's options. Raises FieldErrors (code `invalid`) and StaleCase. Nothing is written in either of those
     or the None case. The value is never logged."""
     current = _live(request, case_id)
@@ -820,7 +830,7 @@ def set_answer(request, question, person, value, case_id=None):
         errors['question'] = 'invalid'
     elif value is not None and not _valid_answer_value(question, value):
         errors['value'] = 'invalid'
-    if person is not None and not (isinstance(person, str) and any(d['heir_id'] == person for d in current['deaths'])):
+    if not (person is None or isinstance(person, str)) or person not in _answer_orders(current, question):
         errors['person'] = 'invalid'
     if errors:
         raise FieldErrors(errors)

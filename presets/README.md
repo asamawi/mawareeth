@@ -29,17 +29,23 @@ bequest, and every built-in School has none). Each is cited and owner-checked li
 - `bequest_lines`: `sons` or `sons_and_daughters` (which predeceased children head a branch).
 - `bequest_son_line_depth`, `bequest_daughter_line_depth`: an integer of 1 or more, or `unlimited` (generations below the predeceased child).
 - `bequest_ancestor_blocking`: `own_descendants`.
-- `bequest_excluded_if_heir`: `true`, `false` or `if_share` (only an heir who receives a share is excluded: one the fixed shares leave with nothing takes the bequest).
+- `bequest_excluded_if_heir`: `true`, `false`, `if_share` (only an heir who receives a share is excluded: one the fixed shares leave with nothing takes the bequest) or `refused_if_no_share` (as `true`, but a grandchild heir left with nothing refuses the family, `heir_without_share_unsupported`).
 - `bequest_cap`: `one_third`.
 - `bequest_split`: `male_double` or `equal`.
-- `bequest_offsets`: `none`, `credit_and_top_up`, `credit_and_top_up_with_approval` (the same, and a voluntary bequest above the beneficiary's part is refused: the heirs' approval is not modelled), or `credit_own_and_top_up` (as `credit_and_top_up`, but a gift to the dead parent is neither asked for nor deducted).
+- `bequest_offsets`: `none`, `credit_and_top_up`, `credit_and_top_up_with_approval` (the same, and a voluntary bequest above the beneficiary's part is refused, `bequest_above_part_unsupported`: the heirs' approval is not modelled), `credit_own_and_top_up` (as `credit_and_top_up`, but a gift to the dead parent is neither asked for nor deducted), or `credit_own_and_top_up_with_approval` (both of these).
 - `bequest_competing`: `refused`, `obligatory_first` or `proportional`.
+
+`two_phase` divides the dead child's own estate, which the interview does not hold, so it asks about each such child:
+`child_spouse_alive`, `child_other_parent` (or `child_parent_alive` when the deceased left no spouse) and, where half
+siblings would change the share, `child_half_siblings`. A family it cannot place is refused (`bequest_family_unsupported`).
 
 The bequest is calculated in the first estate only. Under any preset with these rules, a later estate that may owe one
 is refused (`manasikhat_unsupported`), and an unknown parentage counts as possible.
 
-Before Jordan, the UAE, Morocco or Algeria goes live, decide from its official text whether `if_share` and
-`credit_own_and_top_up` apply there too. Only Egypt uses them now (fatwa 3228 and the owner's decision of 2026-12-23).
+Before Jordan, the UAE or Algeria goes live, decide from its official text how it treats a gift to the dead parent and a
+grandchild heir left with nothing. Egypt uses `credit_own_and_top_up` and `if_share` (fatwa 3228 and the owner's decision
+of 2026-12-23); Morocco's `2021-07-29` uses `credit_own_and_top_up_with_approval` and `refused_if_no_share` (the owner's
+decision of 2026-12-23).
 
 ## Radd and distant-kin values
 
@@ -115,14 +121,19 @@ and is never registered.
 
 ## Morocco
 
-`presets/ma/2004-02-05.toml` is the Morocco version (Family Code, Law 70-03, BO 5184). The version date is an agent
+`presets/ma/2021-07-29.toml` is the Morocco version (Family Code, Law 70-03, BO 5184, last amended by Law 65.21). Its
+checklist, `presets/ma/2021-07-29.checklist.toml`, records the owner's checks of 2026-12-23, closes every blocker and has
+`registered = true`, so the version goes live, as Beta, with the next deploy. The Morocco capacity test was not run on
+production before registering: every deploy runs it on the candidate slot before that slot serves traffic. Maliki is the
+default School for gaps (art. 400), but no rule rests on it. Recheck the Moudawana reform by 2027-01.
+
+`presets/ma/2004-02-05.toml` is the superseded first version and is never registered. Its version date is an agent
 choice that an open blocker confirms. Maliki is the default School for gaps (art. 400). It uses four generic rule
 values: `grandfather_with_siblings = "shares_with_malikiyya"` (arts. 354-361 plus the codified cases of arts. 362-363),
 `spouse_radd = "included"`, `distant_kin = "excluded"` and `bequest_offsets = "credit_and_top_up_with_approval"`, and the
 two-phase Obligatory bequest (arts. 369-372). The two-phase method, the spouse in radd and the daughter's line at one
-generation rest on the commentary, not on article text. Its checklist, `presets/ma/2004-02-05.checklist.toml`, lists
-every open blocker and has `registered = false`. Every `checked_on` is a research date, not an owner check. The version
-stays off in production until the owner's checks pass and every blocker is closed. Recheck the Moudawana reform by 2027-01.
+generation rest on the commentary, not on article text. Its checklist, `presets/ma/2004-02-05.checklist.toml`, keeps
+its open blockers and `registered = false`. Every `checked_on` is a research date, not an owner check.
 
 ## Lebanon (Sunni)
 

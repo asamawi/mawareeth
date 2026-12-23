@@ -605,6 +605,21 @@
       "review": "pending",
       "text": "Jika tidak diketahui siapa yang meninggal lebih dahulu, Mawareeth tidak dapat menentukan siapa yang mewarisi, sehingga tidak ada bagian yang ditampilkan."
     },
+    "refusal.bequest_family_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Hukum negara ini menghitung wasiat wajibah dari apa yang akan ditinggalkan anak yang meninggal lebih dulu kepada keluarganya sendiri. Mawareeth belum dapat menghitungnya untuk keluarga ini, sehingga tidak ada bagian yang ditampilkan."
+    },
+    "refusal.bequest_above_part_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Wasiat memberi seorang cucu lebih dari wasiat wajibahnya. Menurut hukum negara ini, kelebihannya memerlukan persetujuan ahli waris lain. Mawareeth belum dapat memperhitungkannya, sehingga tidak ada bagian yang ditampilkan."
+    },
+    "refusal.heir_without_share_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Seorang cucu adalah ahli waris di sini, tetapi bagian tetap tidak menyisakan apa pun untuknya. Belum ada kepastian apakah ia lalu berhak atas wasiat wajibah, sehingga tidak ada bagian yang ditampilkan."
+    },
     "refusal.no_heirs_unsupported": {
       "placeholders": {},
       "review": "pending",
@@ -1099,7 +1114,7 @@
     "preset.ma.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "Kode Keluarga 2004; sebuah reformasi sedang menunggu."
+      "text": "Kode Keluarga 2004 (Undang-Undang No. 70-03); jika kode itu tidak mengatur, berlaku mazhab Maliki dan ijtihad. Sebuah reformasi sedang disiapkan tetapi belum menjadi undang-undang. Orang Yahudi Maroko mengikuti aturan status pribadi mereka sendiri. Wasiat untuk orang lain atau lembaga amal tidak termasuk dalam bagian-bagian ini."
     },
     "preset.lb.notice": {
       "placeholders": {},

@@ -532,7 +532,7 @@ test("Share preview shows no prompt when the answer carries none", async () => {
 
 test("the served Country notice shows in the preview body, and a School result removes it", async () => {
   const base = available();
-  const text = "Family Code of 2004; a reform is pending.";
+  const text = "Family Code of 2004 (Law 70-03); where it is silent, the Maliki School and ijtihad apply. A reform is being prepared but is not yet law. Moroccan Jews follow their own personal status rules. A will that leaves something to other people or charities is not included in these shares.";
   const country = { ...base.presented!, basis: PIN, school_line: { code: "country", text: "Country law" },
     notices: [{ code: "disclaimer", text: "d" }, { code: "country_notice", text }, { code: "country_beta", text: null }] } as unknown as Available["presented"];
   const preview: Available = { ...base, presented: country };
@@ -559,13 +559,13 @@ test("a change to another Country shows only the new Country's served notice", a
   const shaped = (pin: Basis, text: string) => ({ ...base.presented!, basis: pin, school_line: { code: "country", text: "Country law" },
     notices: [{ code: "disclaimer", text: "d" }, { code: "country_notice", text }] }) as unknown as Available["presented"];
   const egypt: Available = { ...base, presented: shaped(EG_PIN, "A constitutional challenge to the bequest article has been reported.") };
-  const morocco: Available = { ...base, presented: shaped(MA_PIN, "Family Code of 2004; a reform is pending.") };
+  const morocco: Available = { ...base, presented: shaped(MA_PIN, "Family Code of 2004 (Law 70-03); where it is silent, the Maliki School and ijtihad apply. A reform is being prepared but is not yet law. Moroccan Jews follow their own personal status rules. A will that leaves something to other people or charities is not included in these shares.") };
   const r = await mount(<SharePreviewBody {...view({ kind: "available", preview: egypt, labels: labelsOf(egypt) }, { basis: EG_PIN })} messages={en} locale="en" />);
   try {
     await r.draw(<SharePreviewBody {...view({ kind: "available", preview: morocco, labels: labelsOf(morocco) }, { basis: MA_PIN })} messages={en} locale="en" />);
     const shown = r.node.querySelectorAll("[data-notice=country_notice]");
     assert.equal(shown.length, 1);
-    assert.equal(shown[0].textContent, "Family Code of 2004; a reform is pending.");
+    assert.equal(shown[0].textContent, "Family Code of 2004 (Law 70-03); where it is silent, the Maliki School and ijtihad apply. A reform is being prepared but is not yet law. Moroccan Jews follow their own personal status rules. A will that leaves something to other people or charities is not included in these shares.");
     assert.ok(!r.node.textContent?.includes("constitutional challenge"));
   } finally { await r.done(); }
 });

@@ -92,12 +92,13 @@ test.describe("Indonesian journey", () => {
     api.set({ session: sessionAnonymous });
     await page.goto("/en/");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await page.getByRole("navigation").locator("summary").click();
     const choice = page.getByRole("navigation").getByRole("link", { name: "Bahasa Indonesia" });
     await expect(choice).toHaveAttribute("lang", "id");
     await choice.click();
     await expect(page).toHaveURL(/\/id\/$/);
     await isLocale(page);
-    await expect(page.getByRole("navigation").locator("[aria-current]", { hasText: "Bahasa Indonesia" })).toBeVisible();
+    await expect(page.getByRole("navigation").locator("summary", { hasText: "Bahasa Indonesia" })).toBeVisible();
     await expect(page.locator("footer [data-notice='locale_beta']")).toBeVisible();
   });
 

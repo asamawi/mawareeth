@@ -730,11 +730,20 @@ class WebRootRedirectTests(TestCase):
         response = self.client.get("/", secure=True, headers={"accept-language": "de"})
         self.assertRedirectsTo(response, "/ar/")
 
-    def test_ignores_accept_language(self):
-        for header in ("fr-FR,fr;q=0.9", "en-US,en;q=0.9"):
+    def test_first_visit_uses_the_browser_language(self):
+        cases = {
+            "fr-FR,fr;q=0.9": "/fr/",
+            "en-US,en;q=0.9": "/en/",
+            "ms-MY": "/ms/",
+            "de-DE,de;q=0.9,tr;q=0.8,en;q=0.7": "/tr/",
+            "en;q=0.5,ur;q=0.9": "/ur/",
+            "*": "/ar/",
+            "not a header;;q=x": "/ar/",
+        }
+        for header, location in cases.items():
             with self.subTest(header=header):
                 response = self.client.get("/", secure=True, headers={"accept-language": header})
-                self.assertRedirectsTo(response, "/ar/")
+                self.assertRedirectsTo(response, location)
 
     def test_language_cookie_wins(self):
         self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
@@ -745,15 +754,25 @@ class WebRootRedirectTests(TestCase):
         self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "de"
         self.assertRedirectsTo(self.client.get("/", secure=True), "/ar/")
 
+    def test_unsupported_language_cookie_falls_back_to_the_browser_language(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "de"
+        response = self.client.get("/", secure=True, headers={"accept-language": "fr"})
+        self.assertRedirectsTo(response, "/fr/")
+
+    def test_the_web_app_writes_the_cookie_django_reads(self):
+        source = (settings.BASE_DIR / "web/src/i18n/remember.ts").read_text(encoding="utf-8")
+        self.assertIn(f'"{settings.LANGUAGE_COOKIE_NAME}"', source)
+
     def test_keeps_the_query_string(self):
         response = self.client.get('/?utm=x&a=1', secure=True, headers={'Accept-Language': 'fr'})
-        self.assertEqual(response['Location'], '/ar/?utm=x&a=1')
+        self.assertEqual(response['Location'], '/fr/?utm=x&a=1')
 
     def test_redirect_is_not_cached_or_indexed(self):
         response = self.client.get("/", secure=True)
         self.assertIn("no-store", response["Cache-Control"])
         self.assertEqual(response["X-Robots-Tag"], "noindex")
         self.assertIn("Cookie", response["Vary"])
+        self.assertIn("Accept-Language", response["Vary"])
 
     def test_post_is_rejected(self):
         self.assertEqual(self.client.post("/", secure=True).status_code, 405)
@@ -775,7 +794,7 @@ class LegacyAppRedirectTests(TestCase):
 
     def test_bare_prefix_keeps_the_query_string(self):
         response = self.client.get("/app/?utm=x", secure=True, headers={"accept-language": "fr"})
-        self.assertEqual(response["Location"], "/ar/?utm=x")
+        self.assertEqual(response["Location"], "/fr/?utm=x")
 
     def test_double_slash_never_becomes_a_protocol_relative_location(self):
         for path in ("/app//evil.com/", "/app///evil.com/", "/app//evil.com"):

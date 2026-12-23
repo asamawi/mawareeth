@@ -335,8 +335,9 @@ export function countryPin(value: { basis?: Basis } | null | undefined): Country
   return basis?.kind === "country" ? { preset_id: basis.preset_id, preset_version: basis.preset_version } : null;
 }
 
-/** One answer to a Country fact question. `person` is null for the first estate, else the later estate's deceased. */
-export type FactQuestion = "sect" | "pregnancy" | "killing" | "mixed_religion" | "unknown_death_order";
+/** One answer to a Country fact question. `person` is null for the first estate, else the later estate's deceased, or the dead child a `child_` question is about. */
+export type FactQuestion = "sect" | "pregnancy" | "killing" | "mixed_religion" | "unknown_death_order"
+  | "child_spouse_alive" | "child_other_parent" | "child_parent_alive" | "child_half_siblings";
 export type FactValue = boolean | string;
 export type CaseAnswer = { question: FactQuestion; person: string | null; value: FactValue };
 
@@ -1351,6 +1352,9 @@ export const PREVIEW_REASONS = [
   "mixed_religion_unsupported",
   "unknown_death_order_unsupported",
   "no_heirs_unsupported",
+  "heir_without_share_unsupported",
+  "bequest_family_unsupported",
+  "bequest_above_part_unsupported",
 ] as const;
 
 export type PreviewReason = (typeof PREVIEW_REASONS)[number];

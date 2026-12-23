@@ -37,6 +37,39 @@ test.describe("navbar", () => {
   });
 });
 
+test.describe("language selector", () => {
+  for (const locale of ["en", "ar"] as const) {
+    for (const width of [320, 390, 768, 1280]) {
+      test(`the /${locale}/ menu opens inside a ${width}px viewport and closes on Escape or an outside press`, async ({ page, api }) => {
+        api.set({ session: sessionAnonymous });
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(`/${locale}/`);
+        await expect.poll(() => api.sessionGets).toBeGreaterThan(0);
+        const nav = page.getByRole("navigation", { name: messages[locale].nav.label });
+        const trigger = nav.locator("summary");
+        const menu = nav.getByRole("list", { name: messages[locale].nav.language });
+        await expect(menu).toBeHidden();
+
+        await trigger.click();
+        await expect(menu.getByRole("listitem")).toHaveCount(locales.length);
+        const box = (await menu.boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(width);
+
+        await menu.getByRole("link").first().focus();
+        await page.keyboard.press("Escape");
+        await expect(menu).toBeHidden();
+        await expect(trigger).toBeFocused();
+
+        await trigger.click();
+        await expect(menu).toBeVisible();
+        await page.mouse.click(width / 2, 890);
+        await expect(menu).toBeHidden();
+      });
+    }
+  }
+});
+
 test.describe("direction", () => {
   for (const locale of locales) {
     test(`/${locale}/ is ${directionOf(locale)}`, async ({ page, api }) => {

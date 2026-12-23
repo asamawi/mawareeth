@@ -10,12 +10,15 @@ from django.contrib.sessions.models import Session
 from django.core.management import call_command
 from django.db import connection
 from django.test import TransactionTestCase, override_settings
-from api.capacity import CONTENTION_PAUSE_S, COUNTRY_WORKLOADS, Harness, SetupError, WORKLOADS, stats
+from api.capacity import (BEQUEST_WORKLOAD, CONTENTION_PAUSE_S, COUNTRY_WORKLOADS, PROMPT_WORKLOADS, Harness, SetupError,
+                          WORKLOADS, stats)
 from api.models import SavedCase
 from engine.contracts import ContractError
 from presets import registry
 
+# Schema 2, as in production: a live Country version with an Obligatory bequest (Morocco) has bequest workloads, which need it.
 @skipUnless(connection.vendor == "postgresql", "requires PostgreSQL")
+@override_settings(SNAPSHOT_WRITE_VERSION=2)
 class CapacityTests(TransactionTestCase):
     def test_workloads_cleanup_and_evidence(self):
         before = set(Session.objects.values_list("pk", flat=True))
@@ -24,7 +27,9 @@ class CapacityTests(TransactionTestCase):
         with patch("api.capacity.TOTAL_BUDGET_MS", 100000):
             result = harness.run(2)
         live = {f"country_{item.id}_{item.version}_{name}" for item in registry.choices() for name in COUNTRY_WORKLOADS}
-        self.assertEqual(set(result["workloads"]), set(WORKLOADS) | live)
+        bequest = {f"country_{item.id}_{item.version}_{BEQUEST_WORKLOAD}" for item in registry.choices() if item.rule_set.bequest}
+        self.assertTrue(bequest)
+        self.assertEqual(set(result["workloads"]), set(WORKLOADS) | live | bequest | set(PROMPT_WORKLOADS))
         self.assertTrue(result["passed"])
         self.assertEqual(set(Session.objects.values_list("pk", flat=True)), before)
         self.assertEqual(SavedCase.objects.count(), saved)
@@ -69,8 +74,19 @@ class CapacityTests(TransactionTestCase):
     def test_the_contention_writer_edits_the_case_being_measured(self):
         with patch("api.capacity.WORKLOADS", ("standard_school",)), patch("api.capacity.TOTAL_BUDGET_MS", 100000), \
                 patch("api.capacity.COUNTRY_WORKLOADS", ()):
-            result = Harness().run(20)
-        self.assertGreater(result["workloads"]["standard_school"]["end_to_end"]["contending_edits"], 0)
+            result = Harness().run(11)
+        # One before each of samples 1, 6 and 11, however fast the host is; and the samples do meet them.
+        phase = result["workloads"]["standard_school"]["end_to_end"]
+        self.assertGreaterEqual(phase["contending_edits"], 3)
+        self.assertGreaterEqual(phase["conflicts"], 3)
+
+    def test_a_contention_writer_that_lands_no_edit_is_a_setup_error(self):
+        harness = Harness(); harness.contending = True
+        with self.assertRaisesRegex(SetupError, "landed no edit"):
+            harness.await_edit(timeout=.01)
+        # A writer that ended is reported by `contention` itself, and without a writer there is nothing to await.
+        harness.writer_ended.set(); harness.await_edit(timeout=0)
+        harness.writer_ended.clear(); harness.contending = False; harness.await_edit(timeout=0)
 
     def test_the_contention_writer_waits_a_random_time_after_each_edit(self):
         harness = Harness(); edits = []; pauses = []
@@ -231,6 +247,16 @@ class CapacityTests(TransactionTestCase):
         self.assertEqual([body["presented"]["basis"]["kind"] for body in (school, compare)], ["school", "compare"])
         for body in (school, compare):
             self.assertEqual([c["preset_id"] for c in body["bequest_prompt"]["choices"]], ["eg"])
+
+    @override_settings(SNAPSHOT_WRITE_VERSION=2, SNAPSHOT_WRITE_EXTENDED=True)
+    def test_every_morocco_workload_calculates(self):
+        # Live, so every deploy measures it: a workload it refused would stop the deploy.
+        with patch("api.capacity.WORKLOADS", ()), patch("api.capacity.TOTAL_BUDGET_MS", 100000):
+            result = Harness().run(1, False)
+        self.assertIn(dict(preset_id="ma", preset_version="2021-07-29", live=True), result["countries"])
+        self.assertLessEqual({f"country_ma_2021-07-29_{name}" for name in ("standard", "fifty", "bequest")},
+                             set(result["workloads"]))
+        self.assertTrue(result["passed"])
 
     def test_an_unknown_country_version_is_a_setup_error(self):
         for text in ("sa", "sa@2020-01-01", "../sa@2022-06-17"):

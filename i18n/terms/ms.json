@@ -605,6 +605,21 @@
       "review": "pending",
       "text": "Apabila tidak diketahui siapa yang meninggal dunia dahulu, Mawareeth tidak dapat menentukan siapa yang mewarisi, maka tiada bahagian ditunjukkan."
     },
+    "refusal.bequest_family_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Undang-undang negara ini mengira wasiat wajibah daripada apa yang akan ditinggalkan oleh anak yang meninggal dahulu kepada keluarganya sendiri. Mawareeth belum dapat mengiranya untuk keluarga ini, maka tiada bahagian ditunjukkan."
+    },
+    "refusal.bequest_above_part_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Wasiat memberi seorang cucu lebih daripada wasiat wajibahnya. Di bawah undang-undang negara ini, lebihannya memerlukan persetujuan waris lain. Mawareeth belum dapat mengambil kiranya, maka tiada bahagian ditunjukkan."
+    },
+    "refusal.heir_without_share_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Seorang cucu ialah waris di sini, tetapi bahagian tetap tidak meninggalkan apa-apa untuknya. Belum ada kepastian sama ada dia kemudian layak menerima wasiat wajibah, maka tiada bahagian ditunjukkan."
+    },
     "refusal.no_heirs_unsupported": {
       "placeholders": {},
       "review": "pending",
@@ -1099,7 +1114,7 @@
     "preset.ma.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "Kanun Keluarga 2004; pembaharuan sedang menunggu."
+      "text": "Kanun Keluarga 2004 (Undang-undang No. 70-03); apabila ia tidak memperuntukkan sesuatu, mazhab Maliki dan ijtihad terpakai. Satu pembaharuan sedang disediakan tetapi belum menjadi undang-undang. Orang Yahudi Maghribi mengikut peraturan status peribadi mereka sendiri. Wasiat kepada orang lain atau badan amal tidak termasuk dalam bahagian-bahagian ini."
     },
     "preset.lb.notice": {
       "placeholders": {},

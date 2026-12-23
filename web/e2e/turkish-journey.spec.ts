@@ -92,12 +92,13 @@ test.describe("Turkish journey", () => {
     api.set({ session: sessionAnonymous });
     await page.goto("/en/");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await page.getByRole("navigation").locator("summary").click();
     const choice = page.getByRole("navigation").getByRole("link", { name: "Türkçe" });
     await expect(choice).toHaveAttribute("lang", "tr");
     await choice.click();
     await expect(page).toHaveURL(/\/tr\/$/);
     await isLocale(page);
-    await expect(page.getByRole("navigation").locator("[aria-current]", { hasText: "Türkçe" })).toBeVisible();
+    await expect(page.getByRole("navigation").locator("summary", { hasText: "Türkçe" })).toBeVisible();
     await expect(page.locator("footer [data-notice='locale_beta']")).toBeVisible();
   });
 

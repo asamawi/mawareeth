@@ -1437,7 +1437,7 @@ function refusedCountryBody(over: Record<string, unknown> = {}) {
 }
 
 test("the Country refusal reasons are accepted, and mirror the server's list", () => {
-  for (const reason of ["facts_required", "sect_shia_unsupported", "sect_other_religion", "sect_unknown", "pregnancy_unsupported", "killing_unsupported", "mixed_religion_unsupported", "unknown_death_order_unsupported", "no_heirs_unsupported"]) {
+  for (const reason of ["facts_required", "sect_shia_unsupported", "sect_other_religion", "sect_unknown", "pregnancy_unsupported", "killing_unsupported", "mixed_religion_unsupported", "unknown_death_order_unsupported", "no_heirs_unsupported", "heir_without_share_unsupported", "bequest_family_unsupported", "bequest_above_part_unsupported"]) {
     assert.ok(isPreviewReason(reason), reason);
   }
 });
@@ -1540,7 +1540,7 @@ test("setOffset patches the offset with the CSRF token, the case id and the revi
   assert.deepEqual(await setOffset(signal(), offset, "abc123", 4, withToken), { kind: "failed" });
 });
 
-const COUNTRY_REASONS = ["facts_required", "sect_shia_unsupported", "sect_other_religion", "sect_unknown", "pregnancy_unsupported", "killing_unsupported", "mixed_religion_unsupported", "unknown_death_order_unsupported", "no_heirs_unsupported"];
+const COUNTRY_REASONS = ["facts_required", "sect_shia_unsupported", "sect_other_religion", "sect_unknown", "pregnancy_unsupported", "killing_unsupported", "mixed_religion_unsupported", "unknown_death_order_unsupported", "no_heirs_unsupported", "heir_without_share_unsupported", "bequest_family_unsupported", "bequest_above_part_unsupported"];
 const UPDATE_BODY = {
   pinned: { preset_id: "zz", preset_version: "2026-01-01", version_label: "January 1, 2026" },
   newer: { preset_id: "zz", preset_version: "2026-06-01", version_label: "June 1, 2026" },

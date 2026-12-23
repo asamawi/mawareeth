@@ -1,8 +1,7 @@
-from django.conf import settings
 from django.contrib.auth.decorators import login_not_required
 from django.http import HttpResponseRedirect
 from django.utils.cache import patch_vary_headers
-from django.utils.translation import get_language
+from django.utils.translation import get_language, get_language_from_request
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
@@ -12,7 +11,7 @@ import i18n
 def _language_redirect(language, query):
     response = HttpResponseRedirect(f'/{language}/' + (f'?{query}' if query else ''))
     response['X-Robots-Tag'] = 'noindex'
-    patch_vary_headers(response, ('Cookie',))
+    patch_vary_headers(response, ('Cookie', 'Accept-Language'))
     return response
 
 
@@ -20,15 +19,13 @@ def _language_redirect(language, query):
 @never_cache
 @require_safe
 def site_root(request):
-    """Send / to the Arabic landing page, or to the language saved in the language cookie.
+    """Send / to the landing page in the visitor's language.
 
-    The browser's Accept-Language is deliberately ignored: Arabic is the default for
-    every first visit. A static index.html cannot read the cookie, so Django owns this path.
+    Owner decision 2026-12-23: the language last picked in the nav (the language cookie, which
+    web/src/i18n/remember.ts writes), then the browser's Accept-Language, then LANGUAGE_CODE (Arabic).
+    A static index.html cannot read either one, so Django owns this path.
     """
-    language = request.COOKIES.get(settings.LANGUAGE_COOKIE_NAME)
-    if language not in dict(settings.LANGUAGES):
-        language = settings.LANGUAGE_CODE
-    return _language_redirect(language, request.META.get('QUERY_STRING'))
+    return _language_redirect(get_language_from_request(request), request.META.get('QUERY_STRING'))
 
 
 @login_not_required

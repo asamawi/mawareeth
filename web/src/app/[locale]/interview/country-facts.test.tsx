@@ -82,6 +82,19 @@ test("a later estate's questions sit under a heading naming that person, bidi-is
   } finally { await r.done(); }
 });
 
+test("a dead child's questions name the child in the heading and in each question", async () => {
+  const items = [...ROOT, fact("child_spouse_alive", "d1"), fact("child_other_parent", "d1", false)];
+  const r = await mount(<CountryFacts messages={en} facts={{ items, labels: { d1: "Salma" } }} saving={false} failed={null} onAnswer={() => {}} />);
+  try {
+    const group = r.node.querySelector('[data-country-facts-estate="d1"]')!;
+    assert.equal(group.querySelector("h5")?.textContent, "Salma");
+    assert.deepEqual([...group.querySelectorAll("legend")].map((l) => l.textContent), [
+      "Did \u2068Salma\u2069 leave a husband or wife who was still alive when the deceased died?",
+      "Is \u2068Salma\u2069's father or mother someone other than the deceased's husband or wife entered here?",
+    ]);
+  } finally { await r.done(); }
+});
+
 test("saving blocks a choice, and a failure shows the existing alert text", async () => {
   const asked: unknown[] = [];
   const r = await mount(<CountryFacts messages={en} facts={{ items: ROOT, labels: {} }} saving failed={null} onAnswer={(a) => asked.push(a)} />);
@@ -100,6 +113,9 @@ test("every language has the legends, the options and the estate heading", () =>
     const text = messages[locale].interview.countryFacts;
     for (const value of [text.heading, text.estateHeading, text.yes, text.no, ...Object.values(text.legends), ...Object.values(text.sect)]) assert.ok(value.length > 0, locale);
     assert.ok(text.estateHeading.includes("{name}"), locale);
+  }
+  for (const { interview } of Object.values(messages)) {
+    for (const [question, legend] of Object.entries(interview.countryFacts.legends)) assert.equal(legend.includes("{name}"), question.startsWith("child_"), legend);
   }
 });
 

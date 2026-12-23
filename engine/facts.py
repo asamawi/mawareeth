@@ -19,13 +19,18 @@ ANSWER_REFUSALS = {
     ('killing', True): 'killing_unsupported',
     ('mixed_religion', True): 'mixed_religion_unsupported',
     ('unknown_death_order', True): 'unknown_death_order_unsupported',
+    ('child_other_parent', True): 'bequest_family_unsupported',
+    ('child_parent_alive', True): 'bequest_family_unsupported',
+    ('child_half_siblings', True): 'bequest_family_unsupported',
 }
+# Asked about a child who died before or with the Deceased, never about an estate (`bequest.child_facts`).
+CHILD_QUESTIONS = ('child_spouse_alive', 'child_other_parent', 'child_parent_alive', 'child_half_siblings')
 
 
 @dataclass(frozen=True)
 class Fact:
     """One question the law asks about one estate. `person` is None for the first estate and the later
-    estate's deceased id for a later one."""
+    estate's deceased id for a later one; a `CHILD_QUESTIONS` question names the dead child."""
     question: str
     person: Optional[str]
     options: Tuple[object, ...]
@@ -78,9 +83,13 @@ def answered(family, fact):
 
 
 def facts_refusal(family, rule_set):
-    """The refusal reason of the facts, or None. The first answer that refuses decides; otherwise a
+    """The refusal reason of the estates' facts, or None (`refusal_of`)."""
+    return refusal_of(family, asked_facts(family, rule_set))
+
+
+def refusal_of(family, facts):
+    """The refusal reason of these facts, or None. The first answer that refuses decides; otherwise a
     missing answer gives `facts_required`."""
-    facts = asked_facts(family, rule_set)
     missing = False
     for fact in facts:
         if not answered(family, fact):
@@ -90,7 +99,3 @@ def facts_refusal(family, rule_set):
         if reason is not None:
             return reason
     return 'facts_required' if missing else None
-
-
-def missing_facts(family, rule_set):
-    return tuple(fact for fact in asked_facts(family, rule_set) if not answered(family, fact))

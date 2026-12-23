@@ -73,7 +73,10 @@
     "killing_unsupported",
     "mixed_religion_unsupported",
     "unknown_death_order_unsupported",
-    "no_heirs_unsupported"
+    "no_heirs_unsupported",
+    "heir_without_share_unsupported",
+    "bequest_family_unsupported",
+    "bequest_above_part_unsupported"
   ],
   "allocation_kinds": [
     "fixed",
@@ -220,7 +223,11 @@
     "pregnancy",
     "killing",
     "mixed_religion",
-    "unknown_death_order"
+    "unknown_death_order",
+    "child_spouse_alive",
+    "child_other_parent",
+    "child_parent_alive",
+    "child_half_siblings"
   ],
   "sect_answers": [
     "sunni",
