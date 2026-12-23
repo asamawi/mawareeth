@@ -559,11 +559,11 @@ class GateTests(SimpleTestCase):
         self.addCleanup(self._tmp.cleanup)
         self.root = Path(self._tmp.name)
 
-    def test_the_repo_lists_nothing_and_has_no_problems(self):
+    def test_the_repo_does_not_list_it_and_has_no_problems(self):
         production = Registry(ROOT)
         today = datetime.date.today()
         self.assertEqual(production.problems_on(today), ())
-        self.assertEqual([choice.id for choice in production.choices(today)], [])
+        self.assertNotIn('eg', [choice.id for choice in production.choices(today)])
         from engine.contracts import ContractError
         with self.assertRaises(ContractError) as caught:
             production.resolve('eg', '1946-08-01', today)

@@ -110,7 +110,9 @@ class CapacityTests(TransactionTestCase):
                 statuses.append(response.json()["status"])
             return response, sent, received
 
-        with patch("api.capacity.WORKLOADS", ("disagree_compare",)), patch.object(
+        # Only the School workload: live Country versions would add their own previews.
+        with patch.object(registry.Registry, "choices", return_value=[]), \
+                patch("api.capacity.WORKLOADS", ("disagree_compare",)), patch.object(
                 Harness, "request", request), patch("api.capacity.TOTAL_BUDGET_MS", 100000):
             result = Harness().run(1, False)
         self.assertEqual(statuses, ["choose_school"])
@@ -395,7 +397,9 @@ class CapacityTests(TransactionTestCase):
         self.assertEqual(set(evidence["workload"]), set(self.REQUIRED))
 
     def test_interview_miss_is_report_only_unless_enforced(self):
-        with patch("api.capacity.WORKLOADS", ()), patch("api.capacity.TOTAL_BUDGET_MS", 0):
+        # No live Country version, so the zero budget is missed by the Interview mix alone.
+        with patch.object(registry.Registry, "choices", return_value=[]), patch("api.capacity.WORKLOADS", ()), \
+                patch("api.capacity.TOTAL_BUDGET_MS", 0):
             code, evidence, lines = self.run_command()
             self.assertEqual(code, 0)
             self.assertIs(evidence["passed"], True)

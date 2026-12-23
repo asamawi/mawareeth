@@ -76,10 +76,11 @@ citation fix is a new version. CI runs `scripts/check_preset_immutability.py <ba
 ## Saudi Arabia
 
 `presets/sa/2022-06-17.toml` is the Saudi Arabia version (Royal Decree M/73). Its checklist,
-`presets/sa/2022-06-17.checklist.toml`, records the owner's checks of 2026-12-23 and closes every blocker, but has
-`registered = false`: the version stays off in production until the Saudi capacity test passes on both production slots.
-It would launch as Beta. `presets/sa/2022-06-18.toml` is the superseded first version (a wrong date and two wrong
-citations, the same shares) and is never registered.
+`presets/sa/2022-06-17.checklist.toml`, records the owner's checks of 2026-12-23, closes every blocker and has
+`registered = true`, so the version is live, as Beta. The Saudi capacity test passed on the live production slot on
+2026-12-23, and every deploy repeats it on the other slot before that slot serves traffic.
+`presets/sa/2022-06-18.toml` is the superseded first version (a wrong date and two wrong citations, the same shares)
+and is never registered.
 
 ## Egypt
 
