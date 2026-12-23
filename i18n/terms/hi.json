@@ -955,13 +955,54 @@
       "review": "pending",
       "text": "माता या पिता को जीवनकाल में दिया गया उपहार इस शाखा की वसीयत को संपत्ति के {offset} से घटा देता है।"
     },
-    "bequest.step.offset_person": {
+    "bequest.voluntary_label": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "अनिवार्य भाग से ऊपर की स्वैच्छिक वसीयत"
+    },
+    "bequest.step.offset_gift": {
       "placeholders": {
-        "credit": "code",
+        "gift": "code"
+      },
+      "review": "pending",
+      "text": "जीवनकाल में पहले मिले उपहार जमा किए जाते हैं: संपत्ति का {gift}।"
+    },
+    "bequest.step.offset_voluntary": {
+      "placeholders": {
+        "voluntary": "code"
+      },
+      "review": "pending",
+      "text": "मृतक की की हुई स्वैच्छिक वसीयत जमा की जाती है: संपत्ति का {voluntary}।"
+    },
+    "bequest.step.offset_top_up": {
+      "placeholders": {
         "top_up": "code"
       },
       "review": "pending",
-      "text": "पहले मिला उपहार या स्वैच्छिक वसीयत जमा की जाती है: संपत्ति का {credit}। वसीयत में संपत्ति का {top_up} जोड़ा जाता है।"
+      "text": "वसीयत में संपत्ति का {top_up} जोड़ा जाता है।"
+    },
+    "bequest.step.reduced_obligatory_first": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code"
+      },
+      "review": "pending",
+      "text": "स्वैच्छिक वसीयतों के साथ कुल संपत्ति का {before} होता, जो {cap} की सीमा से अधिक है। अनिवार्य भाग पहले दिया जाता है और केवल स्वैच्छिक भाग घटाया जाता है।"
+    },
+    "bequest.step.reduced_proportional": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code"
+      },
+      "review": "pending",
+      "text": "स्वैच्छिक वसीयतों के साथ कुल संपत्ति का {before} होता, जो {cap} की सीमा से अधिक है। सभी वसीयतें समान अनुपात में घटाई जाती हैं।"
+    },
+    "bequest.step.reduced_person": {
+      "placeholders": {
+        "final": "code"
+      },
+      "review": "pending",
+      "text": "इस कटौती के बाद इस व्यक्ति को संपत्ति का {final} मिलता है।"
     },
     "bequest.step.offset_none": {
       "placeholders": {},

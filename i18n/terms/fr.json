@@ -955,13 +955,54 @@
       "review": "pending",
       "text": "Une donation faite de son vivant au parent réduit le legs de cette branche de {offset} de la succession."
     },
-    "bequest.step.offset_person": {
+    "bequest.voluntary_label": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Legs volontaire au-delà de la part obligatoire"
+    },
+    "bequest.step.offset_gift": {
       "placeholders": {
-        "credit": "code",
+        "gift": "code"
+      },
+      "review": "pending",
+      "text": "Les donations déjà reçues du vivant du défunt sont imputées : {gift} de la succession."
+    },
+    "bequest.step.offset_voluntary": {
+      "placeholders": {
+        "voluntary": "code"
+      },
+      "review": "pending",
+      "text": "Le legs volontaire fait par le défunt est imputé : {voluntary} de la succession."
+    },
+    "bequest.step.offset_top_up": {
+      "placeholders": {
         "top_up": "code"
       },
       "review": "pending",
-      "text": "Une donation ou un legs volontaire déjà reçu est imputé : {credit} de la succession. Le legs est complété de {top_up} de la succession."
+      "text": "Le legs est complété de {top_up} de la succession."
+    },
+    "bequest.step.reduced_obligatory_first": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code"
+      },
+      "review": "pending",
+      "text": "Avec les legs volontaires, le total serait de {before} de la succession, au-delà de la limite de {cap}. La part obligatoire est servie en premier et seule la part volontaire est réduite."
+    },
+    "bequest.step.reduced_proportional": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code"
+      },
+      "review": "pending",
+      "text": "Avec les legs volontaires, le total serait de {before} de la succession, au-delà de la limite de {cap}. Tous les legs sont réduits dans la même proportion."
+    },
+    "bequest.step.reduced_person": {
+      "placeholders": {
+        "final": "code"
+      },
+      "review": "pending",
+      "text": "Après cette réduction, cette personne reçoit {final} de la succession."
     },
     "bequest.step.offset_none": {
       "placeholders": {},

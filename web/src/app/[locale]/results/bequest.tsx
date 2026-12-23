@@ -45,6 +45,15 @@ export function BequestGroup({
           {bequest.amount !== null && <bdi dir="auto">{bequest.amount}</bdi>}
         </span>
       </span>
+      {bequest.voluntary !== null && (
+        <span data-bequest-voluntary className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <span>{bequest.voluntary.label}</span>
+          <span className="flex flex-wrap items-baseline gap-x-3">
+            <bdi dir="ltr">{bequest.voluntary.fraction}</bdi>
+            {bequest.voluntary.amount !== null && <bdi dir="auto">{bequest.voluntary.amount}</bdi>}
+          </span>
+        </span>
+      )}
       <small className="text-muted">
         {bequest.sources.map((source, index) => (
           <span key={index} data-bequest-source className="block">{source}</span>

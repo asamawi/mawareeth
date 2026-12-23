@@ -24,13 +24,14 @@ from django.db import connection, connections
 from django.test import Client
 
 from api import snapshots
+from api.preview import bequest_choices
 from api.throttling import CaseWriteThrottle, CasePreviewThrottle
 from metrics import record as metrics_record
 from calc.adapters import family_from_session, basis_from_madhab
 from presentation import outcome as evaluate_outcome
 from engine.contracts.basis import CountryBasis, ResolvedBasis
 from engine.contracts.errors import ContractError
-from engine import fact_questions
+from engine import fact_questions, offset_questions
 from engine.queries import placement_options
 from engine.rule_set import school_rule_set
 from engine.contracts.presented import parse_presented_result
@@ -42,6 +43,10 @@ TOTAL_BUDGET_MS = 1000
 WORKLOADS = ("standard_school", "standard_compare", "fifty_compare", "later_deaths_compare", "disagree_compare")
 # Measured for every live Country version, and for any version named with `--country`.
 COUNTRY_WORKLOADS = ("standard", "fifty")
+# Beside those, for every measured version with Obligatory-bequest rules; and, when there is one, the School and
+# compare answers that offer it in the bequest prompt.
+BEQUEST_WORKLOAD = "bequest"
+PROMPT_WORKLOADS = ("bequest_prompt_school", "bequest_prompt_compare")
 INTERVIEW_WORKLOADS = ("school", "compare", "two_later_deaths")
 INTERVIEW_ACTIONS = ("add", "bulk_add", "edit", "delete", "drop", "undo")
 INTERVIEW_BASE_HEIRS = 47
@@ -157,14 +162,23 @@ class Harness:
         client = self.client()
         case = self.write(client, None, "POST", "", {})
         case = self.write(client, case, "PUT", "deceased/", dict(gender="male", estate="120000"))
-        if name == "standard_school":
+        if name in ("standard_school", "bequest_prompt_school"):
             case = self.write(client, case, "PATCH", "", dict(madhab="hanbali"))
         relationships = (["wife"] + ["son"]*25 + ["daughter"]*24 if name in ("fifty_compare", "fifty") else
                          ["wife", "son"] if name == "later_deaths_compare" else
                          ["grandfather", "brother"] if name == "disagree_compare" else
+                         ["wife", "son", "daughter", "son"] if name in (BEQUEST_WORKLOAD, *PROMPT_WORKLOADS) else
                          ["wife", "father", "mother", "son", "daughter"])
         for relationship in relationships:
             case = self.write(client, case, "POST", "heirs/", dict(relationship=relationship))
+        if name in (BEQUEST_WORKLOAD, *PROMPT_WORKLOADS):
+            if settings.SNAPSHOT_WRITE_VERSION == 1:
+                raise SetupError("the bequest workloads need SNAPSHOT_WRITE_VERSION=2: schema 1 has no lineage")
+            # The second son died before the deceased and left a son and a daughter.
+            parent = [r["id"] for r in case["heirs"] if r["relationship"] == "son"][-1]
+            case = self.write(client, case, "PUT", f"heirs/{parent}/", dict(relationship="son", status="died_before_or_with"))
+            for relationship in ("son_of_son", "daughter_of_son"):
+                case = self.write(client, case, "POST", "heirs/", dict(relationship=relationship, anchor=parent))
         if name == "later_deaths_compare":
             son = next(r["id"] for r in case["heirs"] if r["relationship"] == "son")
             case = self.write(client, case, "POST", "deaths/", dict(heir_id=son))
@@ -183,12 +197,15 @@ class Harness:
         for fact in fact_questions(family, item.rule_set):
             case = self.write(client, case, "PATCH", "", dict(answer=dict(
                 question=fact.question, person=fact.person, value="sunni" if fact.question == "sect" else False)))
+        family, _ = family_from_session(case, names=False)
+        for fact in offset_questions(family, item.rule_set):
+            case = self.write(client, case, "PATCH", "", dict(offset=dict(kind=fact.kind, person=fact.person, amount="0")))
         return client, case
 
     def measure(self, client, case, samples, contention, resolved, rule_set=None, expected_status="available",
                 engine_budget=None):
         """The engine, placement and end-to-end phases of one workload."""
-        family, _ = family_from_session(case, names=False)
+        family, _ = family_from_session(case, names=False, offsets=bool(case.get("offsets")))
         durations = []
         for _ in range(samples):
             start = time.perf_counter(); evaluate_outcome(family, resolved, rule_set)
@@ -646,11 +663,17 @@ class Harness:
                 with patch.object(registry, "default_registry", lambda: scoped):
                     for item in versions:
                         resolved = ResolvedBasis(CountryBasis(item.id, item.version), item.rule_set.school)
-                        for name in COUNTRY_WORKLOADS:
+                        for name in (*COUNTRY_WORKLOADS, *((BEQUEST_WORKLOAD,) if item.rule_set.bequest else ())):
                             client, case = self.build_country(name, item)
                             result["workloads"][f"country_{item.id}_{item.version}_{name}"] = self.measure(
                                 client, case, samples, contention, resolved, item.rule_set,
-                                engine_budget=ENGINE_BUDGET_MS if name == "standard" else None)
+                                engine_budget=ENGINE_BUDGET_MS if name in ("standard", BEQUEST_WORKLOAD) else None)
+                    for name in PROMPT_WORKLOADS if any(item.rule_set.bequest for item in versions) else ():
+                        client, case = self.build(name)
+                        if not bequest_choices(case):
+                            raise SetupError("the bequest prompt is not offered, so it cannot be measured")
+                        result["workloads"][name] = self.measure(
+                            client, case, samples, contention, basis_from_madhab(case["madhab"]))
                 if interview:
                     result["interview"], result["workload"], autosave = self.run_interview(samples, contention)
                     if contention:

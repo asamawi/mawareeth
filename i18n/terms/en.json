@@ -955,13 +955,54 @@
       "review": "pending",
       "text": "A lifetime gift to the parent reduces this branch's bequest by {offset} of the estate."
     },
-    "bequest.step.offset_person": {
+    "bequest.voluntary_label": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Voluntary bequest above the obligatory part"
+    },
+    "bequest.step.offset_gift": {
       "placeholders": {
-        "credit": "code",
+        "gift": "code"
+      },
+      "review": "pending",
+      "text": "Lifetime gifts already received are credited: {gift} of the estate."
+    },
+    "bequest.step.offset_voluntary": {
+      "placeholders": {
+        "voluntary": "code"
+      },
+      "review": "pending",
+      "text": "A voluntary bequest made by the deceased is credited: {voluntary} of the estate."
+    },
+    "bequest.step.offset_top_up": {
+      "placeholders": {
         "top_up": "code"
       },
       "review": "pending",
-      "text": "A gift or voluntary bequest already received is credited: {credit} of the estate. The bequest is topped up by {top_up} of the estate."
+      "text": "The bequest is topped up by {top_up} of the estate."
+    },
+    "bequest.step.reduced_obligatory_first": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code"
+      },
+      "review": "pending",
+      "text": "With the voluntary bequests, the total would be {before} of the estate, above the cap of {cap}. The obligatory part is paid first, and only the voluntary part is reduced."
+    },
+    "bequest.step.reduced_proportional": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code"
+      },
+      "review": "pending",
+      "text": "With the voluntary bequests, the total would be {before} of the estate, above the cap of {cap}. Every bequest is reduced in the same proportion."
+    },
+    "bequest.step.reduced_person": {
+      "placeholders": {
+        "final": "code"
+      },
+      "review": "pending",
+      "text": "After this reduction, this person receives {final} of the estate."
     },
     "bequest.step.offset_none": {
       "placeholders": {},

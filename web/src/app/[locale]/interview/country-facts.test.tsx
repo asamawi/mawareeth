@@ -224,11 +224,11 @@ test("offsets: one fieldset per fact under a heading per person, with None and A
   } finally { await r.done(); }
 });
 
-test("offsets: a person with no label falls back to the id, and the estate-required line shows", async () => {
+test("offsets: a person with no label never shows the raw id, and the estate-required line shows", async () => {
   const facts = { ...offsetFacts({ estateRequired: true }), labels: {} };
   const r = await mount(<CountryFacts messages={en} facts={facts} saving={false} failed={null} onAnswer={() => {}} onOffset={() => {}} />);
   try {
-    assert.deepEqual([...r.node.querySelectorAll("[data-offsets-person] > h6")].map((h) => h.textContent), ["s1", "g1"]);
+    assert.deepEqual([...r.node.querySelectorAll("[data-offsets-person] > h6")].map((h) => h.textContent), ["\u2014", "\u2014"]);
     assert.equal(r.node.querySelector("[data-offsets-estate-required]")?.textContent, en.countryFacts.offsets.estateRequired);
   } finally { await r.done(); }
 });

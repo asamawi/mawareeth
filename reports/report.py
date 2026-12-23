@@ -83,7 +83,8 @@ def build_context(case, body):
 
         bequest = {
             'label': block['label'], 'share': block['share'], 'amount': block['amount'], 'method': block['method']['text'],
-            'show': block['share']['fraction']['numerator'] > 0, 'sources': block['sources'],
+            'voluntary': block.get('voluntary'),
+            'show': block['share']['fraction']['numerator'] > 0 or 'voluntary' in block, 'sources': block['sources'],
             'beneficiaries': named([person for person in block['beneficiaries'] if person in paid]), 'remainder': block['remainder'],
             'steps': [{**step, 'names': named(step['persons'])} for step in block['steps']],
             'terms': {key: i18n.term(f'bequest.{key}', locale)

@@ -955,13 +955,54 @@
       "review": "pending",
       "text": "Hadiah semasa hayat kepada ibu atau bapa mengurangkan wasiat cabang ini sebanyak {offset} daripada harta pusaka."
     },
-    "bequest.step.offset_person": {
+    "bequest.voluntary_label": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Wasiat sukarela melebihi bahagian wajibah"
+    },
+    "bequest.step.offset_gift": {
       "placeholders": {
-        "credit": "code",
+        "gift": "code"
+      },
+      "review": "pending",
+      "text": "Hadiah semasa hayat yang sudah diterima diambil kira: {gift} daripada harta pusaka."
+    },
+    "bequest.step.offset_voluntary": {
+      "placeholders": {
+        "voluntary": "code"
+      },
+      "review": "pending",
+      "text": "Wasiat sukarela yang dibuat oleh si mati diambil kira: {voluntary} daripada harta pusaka."
+    },
+    "bequest.step.offset_top_up": {
+      "placeholders": {
         "top_up": "code"
       },
       "review": "pending",
-      "text": "Hadiah atau wasiat sukarela yang sudah diterima diambil kira: {credit} daripada harta pusaka. Wasiat ditambah sebanyak {top_up} daripada harta pusaka."
+      "text": "Wasiat ditambah sebanyak {top_up} daripada harta pusaka."
+    },
+    "bequest.step.reduced_obligatory_first": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code"
+      },
+      "review": "pending",
+      "text": "Bersama wasiat sukarela, jumlahnya ialah {before} daripada harta pusaka, melebihi had {cap}. Bahagian wajibah dibayar dahulu, dan hanya bahagian sukarela dikurangkan."
+    },
+    "bequest.step.reduced_proportional": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code"
+      },
+      "review": "pending",
+      "text": "Bersama wasiat sukarela, jumlahnya ialah {before} daripada harta pusaka, melebihi had {cap}. Semua wasiat dikurangkan mengikut kadar yang sama."
+    },
+    "bequest.step.reduced_person": {
+      "placeholders": {
+        "final": "code"
+      },
+      "review": "pending",
+      "text": "Selepas pengurangan ini, orang ini menerima {final} daripada harta pusaka."
     },
     "bequest.step.offset_none": {
       "placeholders": {},

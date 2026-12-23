@@ -955,13 +955,54 @@
       "review": "pending",
       "text": "والد یا والدہ کو زندگی میں دیا گیا ہدیہ اس شاخ کی وصیت کو ترکے کے {offset} سے کم کر دیتا ہے۔"
     },
-    "bequest.step.offset_person": {
+    "bequest.voluntary_label": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "واجب حصے سے زائد رضاکارانہ وصیت"
+    },
+    "bequest.step.offset_gift": {
       "placeholders": {
-        "credit": "code",
+        "gift": "code"
+      },
+      "review": "pending",
+      "text": "زندگی میں پہلے وصول کیے گئے ہدیے شمار کیے جاتے ہیں: ترکے کا {gift}۔"
+    },
+    "bequest.step.offset_voluntary": {
+      "placeholders": {
+        "voluntary": "code"
+      },
+      "review": "pending",
+      "text": "مرحوم کی کی ہوئی رضاکارانہ وصیت شمار کی جاتی ہے: ترکے کا {voluntary}۔"
+    },
+    "bequest.step.offset_top_up": {
+      "placeholders": {
         "top_up": "code"
       },
       "review": "pending",
-      "text": "پہلے وصول کیا گیا ہدیہ یا رضاکارانہ وصیت شمار کی جاتی ہے: ترکے کا {credit}۔ وصیت میں ترکے کے {top_up} کا اضافہ کیا جاتا ہے۔"
+      "text": "وصیت میں ترکے کے {top_up} کا اضافہ کیا جاتا ہے۔"
+    },
+    "bequest.step.reduced_obligatory_first": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code"
+      },
+      "review": "pending",
+      "text": "رضاکارانہ وصیتوں کے ساتھ کل ترکے کا {before} بنتا، جو {cap} کی حد سے زیادہ ہے۔ واجب حصہ پہلے ادا کیا جاتا ہے، اور صرف رضاکارانہ حصہ گھٹایا جاتا ہے۔"
+    },
+    "bequest.step.reduced_proportional": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code"
+      },
+      "review": "pending",
+      "text": "رضاکارانہ وصیتوں کے ساتھ کل ترکے کا {before} بنتا، جو {cap} کی حد سے زیادہ ہے۔ تمام وصیتیں ایک ہی تناسب سے گھٹائی جاتی ہیں۔"
+    },
+    "bequest.step.reduced_person": {
+      "placeholders": {
+        "final": "code"
+      },
+      "review": "pending",
+      "text": "اس کمی کے بعد اس شخص کو ترکے کا {final} ملتا ہے۔"
     },
     "bequest.step.offset_none": {
       "placeholders": {},

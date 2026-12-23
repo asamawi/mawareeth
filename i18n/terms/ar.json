@@ -955,13 +955,54 @@
       "review": "pending",
       "text": "الهبة التي قُدمت للأصل في حياته تخصم من وصية هذا الفرع {offset} من التركة."
     },
-    "bequest.step.offset_person": {
+    "bequest.voluntary_label": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "وصية اختيارية زائدة على الوصية الواجبة"
+    },
+    "bequest.step.offset_gift": {
       "placeholders": {
-        "credit": "code",
+        "gift": "code"
+      },
+      "review": "pending",
+      "text": "تُحتسب الهبات التي تلقاها صاحبها في حياة المتوفى: {gift} من التركة."
+    },
+    "bequest.step.offset_voluntary": {
+      "placeholders": {
+        "voluntary": "code"
+      },
+      "review": "pending",
+      "text": "تُحتسب الوصية الاختيارية التي أوصى بها المتوفى: {voluntary} من التركة."
+    },
+    "bequest.step.offset_top_up": {
+      "placeholders": {
         "top_up": "code"
       },
       "review": "pending",
-      "text": "تُحتسب الهبة أو الوصية الاختيارية التي تلقاها صاحبها: {credit} من التركة. ويُكمَّل نصيبه من الوصية بمقدار {top_up} من التركة."
+      "text": "يُكمَّل نصيبه من الوصية بمقدار {top_up} من التركة."
+    },
+    "bequest.step.reduced_obligatory_first": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code"
+      },
+      "review": "pending",
+      "text": "مع الوصايا الاختيارية كان المجموع سيبلغ {before} من التركة، وهو فوق الحد الأعلى {cap}. فتُقدَّم الوصية الواجبة، ولا يُخفَّض إلا الجزء الاختياري."
+    },
+    "bequest.step.reduced_proportional": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code"
+      },
+      "review": "pending",
+      "text": "مع الوصايا الاختيارية كان المجموع سيبلغ {before} من التركة، وهو فوق الحد الأعلى {cap}. فتُخفَّض الوصايا كلها بالنسبة نفسها."
+    },
+    "bequest.step.reduced_person": {
+      "placeholders": {
+        "final": "code"
+      },
+      "review": "pending",
+      "text": "بعد هذا التخفيض يتلقى هذا الشخص {final} من التركة."
     },
     "bequest.step.offset_none": {
       "placeholders": {},

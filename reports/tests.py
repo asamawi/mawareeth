@@ -971,6 +971,20 @@ class BequestReportTests(SimpleTestCase):
         self.assertNotIn('data-bequest-group', html)
         self.assertIn('data-bequest-steps', html)
 
+    def test_a_voluntary_part_is_a_line_of_its_own(self):
+        case, body = self.case_and_body()
+        self.assertNotIn('data-bequest-voluntary', render_html(case, body))
+
+        def voluntary(presented):
+            block = presented['bequest']
+            block['share']['fraction'] = {'numerator': 0, 'denominator': 1}
+            block['voluntary'] = {'label': 'Voluntary part', 'amount': block['amount'],
+                                  'share': {'fraction': {'numerator': 1, 'denominator': 10}, 'text': '1/10', 'dir': 'ltr'}}
+        html = render_html(*self.case_and_body(voluntary))
+        self.assertIn('data-bequest-group', html)
+        self.assertIn('data-bequest-voluntary', html)
+        self.assertIn('Voluntary part', html)
+
     def test_a_school_report_has_none_of_it(self):
         case, body = self.case_and_body()
         fixture = next(f for f in AVAILABLE if f['title'] == 'Hanbali wife and son with an estate')

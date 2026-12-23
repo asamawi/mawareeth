@@ -107,10 +107,78 @@ class WorkedExampleTests(unittest.TestCase):
         self.assertTrue(all(r['amount'] is None for r in shown.rows))
         self.assertEqual([frac(by_person(shown)[x]['share']) for x in 'GH'], [F(2, 9), F(1, 9)])
 
+    def reconciles(self, shown):
+        block = shown.bequest
+        extra = block.get('voluntary')
+        rows = [r for r in shown.rows if r['kind'] == 'bequest']
+        self.assertEqual(frac(block['share']) + (frac(extra['share']) if extra else 0),
+                         sum(frac(r['share']) for r in rows))
+        self.assertEqual(block['amount']['amount_minor'] + (extra['amount']['amount_minor'] if extra else 0),
+                         sum(r['amount']['amount_minor'] for r in rows))
+        return block
+
+    def one_grandson(self, **kw):
+        """Four living sons and a predeceased son's only son G, who is due 1/5: under the cap of 1/3."""
+        document = doc([(f'X{i}', 'son', 'alive') for i in range(4)] + [('S', 'son', 'died_before_or_with'),
+                       ('G', 'son_of_son', 'alive')], [f'X{i}' for i in range(4)] + ['G'], [('parent_of', 'S', 'G')], **kw)
+        return document
+
+    def test_a_voluntary_bequest_above_the_part_is_a_line_of_its_own(self):
+        # G is due 1/5 of 900: a bequest of 270 (3/10) is 1/5 obligatory and 1/10 voluntary
+        block = self.reconciles(country(self.one_grandson(amount=90000, bequests=[('G', 27000)])))
+        self.assertEqual((frac(block['share']), block['amount']['amount_minor']), (F(1, 5), 18000))
+        self.assertEqual((frac(block['voluntary']['share']), block['voluntary']['amount']['amount_minor']), (F(1, 10), 9000))
+        self.assertEqual(block['voluntary']['label'], i18n.term('bequest.voluntary_label', 'en'))
+        self.assertEqual(frac(block['remainder']['share']), F(7, 10))
+        self.assertNotIn('reduction', [s['key'] for s in block['steps']])
+
+    def test_a_voluntary_bequest_within_the_part_counts_toward_it(self):
+        block = self.reconciles(country(self.one_grandson(amount=90000, bequests=[('G', 9000)])))
+        self.assertEqual(frac(block['share']), F(1, 5))
+        self.assertNotIn('voluntary', block)
+        texts = [s['text'] for s in block['steps'] if s['key'] == 'offset']
+        self.assertEqual(texts, [i18n.term('bequest.step.offset_voluntary', 'en').format(voluntary='1/10'),
+                                 i18n.term('bequest.step.offset_top_up', 'en').format(top_up='1/10')])
+
+    def test_a_gift_and_a_voluntary_bequest_are_separate_steps(self):
+        # the gift of 90 leaves 1/10 due, so a bequest of 180 (1/5) is 1/10 obligatory and 1/10 voluntary
+        block = self.reconciles(country(self.one_grandson(amount=90000, gifts=[('G', 9000)], bequests=[('G', 18000)])))
+        self.assertEqual((frac(block['share']), frac(block['voluntary']['share'])), (F(1, 10), F(1, 10)))
+        texts = [s['text'] for s in block['steps'] if s['key'] == 'offset']
+        self.assertEqual(texts[0], i18n.term('bequest.step.offset_gift', 'en').format(gift='1/10'))
+        self.assertEqual(texts[1], i18n.term('bequest.step.offset_voluntary', 'en').format(voluntary='1/5'))
+
+    def test_a_gift_that_covers_the_part_leaves_only_a_voluntary_share(self):
+        block = self.reconciles(country(self.one_grandson(amount=90000, gifts=[('G', 18000)], bequests=[('G', 9000)])))
+        self.assertEqual((frac(block['share']), frac(block['voluntary']['share'])), (F(0), F(1, 10)))
+
+    def test_bequests_reduced_to_the_cap_are_explained_with_each_final_share(self):
+        for competing, want in (('obligatory_first', (F(1, 5), F(2, 15))), ('proportional', (F(1, 6), F(1, 6)))):
+            for locale in ('ar', 'en', 'fr', 'hi', 'id', 'ms', 'tr', 'ur'):
+                with self.subTest(competing=competing, locale=locale):
+                    fmt = p.formatting.formatter(locale)
+                    block = self.reconciles(country(self.one_grandson(amount=90000, bequests=[('G', 36000)]), locale,
+                                                    rule_overrides={'bequest_competing': competing}))
+                    self.assertEqual((frac(block['share']), frac(block['voluntary']['share'])), want)
+                    steps = [s for s in block['steps'] if s['key'] == 'reduction']
+                    self.assertEqual([s['text'] for s in steps], [
+                        i18n.term(f'bequest.step.reduced_{competing}', locale).format(
+                            before=fmt.fraction(F(2, 5)), cap=fmt.fraction(F(1, 3))),
+                        i18n.term('bequest.step.reduced_person', locale).format(final=fmt.fraction(F(1, 3)))])
+                    self.assertEqual([s['persons'] for s in steps], [[], ['G']])
+                    self.assertTrue(all(s['sources'][0]['key'] == 'bequest_competing' for s in steps))
+
+    def test_rounded_amounts_still_add_up(self):
+        for amount in (7, 100, 90001, 99999):
+            for bequest in (1, amount // 3, amount // 2, amount):
+                with self.subTest(amount=amount, bequest=bequest):
+                    self.reconciles(country(cap_split(amount=amount, bequests=[('G', bequest)])))
+                    self.reconciles(country(self.one_grandson(amount=amount, bequests=[('G', bequest)])))
+
     def test_gift_gives_an_offset_step(self):
         shown = country(cap_split(amount=90000, gifts=[('G', 5000)]))
         offsets = [s for s in shown.bequest['steps'] if s['key'] == 'offset']
-        self.assertEqual([s['persons'] for s in offsets], [['G']])
+        self.assertEqual([s['persons'] for s in offsets], [['G'], ['G']])
         self.assertEqual(frac(by_person(shown)['G']['share']), F(150, 900))
         self.assertEqual(by_person(shown)['G']['amount']['amount_minor'] + by_person(shown)['H']['amount']['amount_minor'],
                          shown.bequest['amount']['amount_minor'])
@@ -123,7 +191,7 @@ class WorkedExampleTests(unittest.TestCase):
         self.assertNotIn('offsets_rounded', proof['obligatory_bequest'])
         for locale in LOCALES:
             plain = country(cap_split(amount=90000, gifts=[('G', 5000)]), locale)
-            self.assertEqual(sum(s['key'] == 'offset' for s in plain.bequest['steps']), 1)
+            self.assertEqual(sum(s['key'] == 'offset' for s in plain.bequest['steps']), 2)
         import presentation.bequest as pb
         original = pb.evidence_of
 
@@ -326,6 +394,23 @@ class ParserTests(unittest.TestCase):
         self.assertInvalid(set_(['steps', 0, 'sources'], []))
         self.assertInvalid(set_(['steps', 0, 'key'], 'other'))
         self.assertInvalid(set_(['method', 'code'], 'three_pass'))
+
+    def test_a_voluntary_part_must_reconcile(self):
+        document = doc([('X', 'son', 'alive'), ('Y', 'son', 'alive'), ('Z', 'son', 'alive'),
+                        ('S', 'son', 'died_before_or_with'), ('G', 'son_of_son', 'alive')], ['X', 'Y', 'Z', 'G'],
+                       [('parent_of', 'S', 'G')], amount=90000, bequests=[('G', 27000)])
+        data = c.dump_presented_result(country(document))
+        self.assertEqual(c.dump_presented_result(c.parse_presented_result(data)), data)
+        zero = {'fraction': {'numerator': 0, 'denominator': 1}, 'text': '0', 'dir': 'ltr'}
+        for key, value in (('share', zero), ('amount', None), ('label', ''), ('share', data['bequest']['share'])):
+            broken = copy.deepcopy(data)
+            broken['bequest']['voluntary'][key] = value
+            with self.subTest(key=key), self.assertRaises(ContractError):
+                c.parse_presented_result(broken)
+        broken = copy.deepcopy(data)
+        del broken['bequest']['voluntary']
+        with self.assertRaises(ContractError):
+            c.parse_presented_result(broken)
 
     def test_only_a_country_answer(self):
         data = self.dumped()

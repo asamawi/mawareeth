@@ -181,6 +181,23 @@ class SchoolIsolationTests(OffsetBase):
         self.assertEqual(len(self.live()['offsets']), 5)
 
 
+class RefusedFamilyTests(OffsetBase):
+    def test_a_family_refused_whatever_the_amounts_are_is_asked_for_none(self):
+        self.lineage()
+        self.assertIn('country_offsets', self.body())
+        with patch('api.preview._impossible', return_value=True):
+            self.assertNotIn('country_offsets', self.body())
+        with patch('api.preview._country_preview', return_value={'status': 'unavailable',
+                                                                 'reason': 'manasikhat_unsupported'}):
+            self.assertNotIn('country_offsets', self.body())
+
+    def test_a_refusal_the_amounts_can_cure_still_asks(self):
+        self.lineage()
+        body = self.body()
+        self.assertEqual((body['status'], body['reason']), ('unavailable', 'facts_required'))
+        self.assertIn('country_offsets', body)
+
+
 class SetOffsetTests(OffsetBase):
     def test_stores_a_canonical_amount_and_bumps_the_revision_once(self):
         case = self.lineage()
