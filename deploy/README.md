@@ -1363,6 +1363,17 @@ remain in measured samples. The model uses 150 ms RTT, 1600 kbps down, 750 kbps 
 rendering. Response bodies are counted gzip-compressed (level 5), as Caddy's `encode zstd gzip`
 sends them.
 
+`workloads` also holds two Country workloads for each live Country version, so every deploy measures them:
+`country_<id>_<version>_standard` (the five-heir family, engine p95 below 200 ms) and
+`country_<id>_<version>_fifty` (50 Heirs), both with preview p95 below 1000 ms. `countries` lists the versions
+measured and whether each is live. To measure a version before its go-live, name it with `--country`. It becomes
+usable only inside that command's process: visitors are never offered it. The slot's image must hold the version file.
+
+```console
+docker compose -p mawareeth exec -T app-blue python manage.py capacity_check --no-interview --samples 20 --country sa@2022-06-17
+docker compose -p mawareeth exec -T app-green python manage.py capacity_check --no-interview --samples 20 --country sa@2022-06-17
+```
+
 `interview` (Story 9.12) holds the Interview action mix. For each of `school` (the five-heir
 standard family, Hanbali, grown to 47 Heirs), `compare` (all four Schools) and
 `two_later_deaths` (two later estates), it times `add`, `bulk_add` (three more Heirs), `edit`,

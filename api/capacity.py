@@ -1,5 +1,6 @@
 """Repeatable release-image capacity workloads; the only saved-case writes are the autosave worker's."""
 import base64
+import copy
 import gzip
 import json
 import math
@@ -27,15 +28,20 @@ from api.throttling import CaseWriteThrottle, CasePreviewThrottle
 from metrics import record as metrics_record
 from calc.adapters import family_from_session, basis_from_madhab
 from presentation import outcome as evaluate_outcome
+from engine.contracts.basis import CountryBasis, ResolvedBasis
 from engine.contracts.errors import ContractError
+from engine import fact_questions
 from engine.queries import placement_options
 from engine.rule_set import school_rule_set
 from engine.contracts.presented import parse_presented_result
+from presets import registry
 
 NETWORK = dict(rtt_ms=150, down_kbps=1600, up_kbps=750, render_ms=100)
 ENGINE_BUDGET_MS = 200
 TOTAL_BUDGET_MS = 1000
 WORKLOADS = ("standard_school", "standard_compare", "fifty_compare", "later_deaths_compare", "disagree_compare")
+# Measured for every live Country version, and for any version named with `--country`.
+COUNTRY_WORKLOADS = ("standard", "fifty")
 INTERVIEW_WORKLOADS = ("school", "compare", "two_later_deaths")
 INTERVIEW_ACTIONS = ("add", "bulk_add", "edit", "delete", "drop", "undo")
 INTERVIEW_BASE_HEIRS = 47
@@ -64,6 +70,31 @@ FORK = multiprocessing.get_context("fork") if hasattr(os, "fork") else None
 
 class SetupError(Exception):
     pass
+
+
+def country_versions(named=()):
+    """The Country versions to measure and a registry that resolves them: every live one, plus `named`
+    ("sa@2022-06-17"), which may be unregistered. The registry is a copy for this process only, so measuring a
+    version before its go-live never offers it to a visitor: the app's own processes keep their registry."""
+    today = registry._today()
+    built = registry.default_registry()
+    live = built.choices(today)
+    extra = {}
+    for text in named:
+        preset_id, _, version = text.partition("@")
+        candidate = built._candidates.get((preset_id, version))
+        if candidate is None:
+            raise SetupError(f"no Country version file {text!r}")
+        if version > today.isoformat():
+            raise SetupError(f"Country version {text!r} is not in force yet")
+        extra[(preset_id, version)] = candidate.version
+    measured = {(item.id, item.version): item for item in live} | extra
+    scoped = copy.copy(built)
+    def status(day):
+        eligible, problems = built._status(day)
+        return {**eligible, **extra}, problems
+    scoped._status = status
+    return [measured[key] for key in sorted(measured)], {(item.id, item.version) for item in live}, scoped
 
 
 def stats(values, busy=0, conflicts=0, budget=None):
@@ -128,7 +159,7 @@ class Harness:
         case = self.write(client, case, "PUT", "deceased/", dict(gender="male", estate="120000"))
         if name == "standard_school":
             case = self.write(client, case, "PATCH", "", dict(madhab="hanbali"))
-        relationships = (["wife"] + ["son"]*25 + ["daughter"]*24 if name == "fifty_compare" else
+        relationships = (["wife"] + ["son"]*25 + ["daughter"]*24 if name in ("fifty_compare", "fifty") else
                          ["wife", "son"] if name == "later_deaths_compare" else
                          ["grandfather", "brother"] if name == "disagree_compare" else
                          ["wife", "father", "mother", "son", "daughter"])
@@ -142,6 +173,41 @@ class Harness:
             case = self.write(client, case, "POST", "deaths/", dict(heir_id=grandson, first=son))
             case = self.write(client, case, "POST", "heirs/", dict(relationship="son", layer=grandson))
         return client, case
+
+    def build_country(self, name, item):
+        """A Case pinned to the Country version `item`, with every fact it asks answered so that it calculates."""
+        client, case = self.build(name)
+        case = self.write(client, case, "PATCH", "", dict(basis=dict(
+            kind="country", preset_id=item.id, preset_version=item.version)))
+        family, _ = family_from_session(case, names=False)
+        for fact in fact_questions(family, item.rule_set):
+            case = self.write(client, case, "PATCH", "", dict(answer=dict(
+                question=fact.question, person=fact.person, value="sunni" if fact.question == "sect" else False)))
+        return client, case
+
+    def measure(self, client, case, samples, contention, resolved, rule_set=None, expected_status="available",
+                engine_budget=None):
+        """The engine, placement and end-to-end phases of one workload."""
+        family, _ = family_from_session(case, names=False)
+        durations = []
+        for _ in range(samples):
+            start = time.perf_counter(); evaluate_outcome(family, resolved, rule_set)
+            durations.append((time.perf_counter()-start)*1000)
+        engine = stats(durations, budget=engine_budget)
+        # The Interview's per-person placement query, on the same family and under the same budget.
+        rules = rule_set or school_rule_set(case["madhab"] or "hanbali")
+        durations = []
+        for _ in range(samples):
+            start = time.perf_counter()
+            placement_options(family, rules, estate=1, deceased_gender=case["deceased"]["gender"])
+            durations.append((time.perf_counter()-start)*1000)
+        placement = stats(durations, budget=ENGINE_BUDGET_MS)
+        values = []; busy = conflicts = 0
+        with self.contention(client, case, expected_status, contention):
+            for index in range(samples):
+                case, duration, counts = self.sample(client, case, 120000 + index%2, expected_status)
+                values.append(duration); busy += counts["busy"]; conflicts += counts["conflicts"]
+        return dict(engine=engine, placement=placement, end_to_end=stats(values, busy, conflicts, TOTAL_BUDGET_MS))
 
     def sample(self, client, case, value, expected_status="available", step=None):
         """Time one write plus the validated preview. `step(case)` is (method, path, body) for an
@@ -548,7 +614,8 @@ class Harness:
                         attempts=phases)
         return evidence, meta, autosave
 
-    def run(self, samples=20, contention=True, interview=False, device="model", network="model"):
+    def run(self, samples=20, contention=True, interview=False, device="model", network="model",
+            countries=()):
         if connection.vendor != "postgresql" or samples < 1:
             raise SetupError()
         result = dict(commit=settings.RELEASE_COMMIT_SHA, model=NETWORK.copy(), device=device,
@@ -569,32 +636,26 @@ class Harness:
                 for name in WORKLOADS:
                     client, case = self.build(name)
                     expected_status = "choose_school" if name == "disagree_compare" else "available"
-                    family, _ = family_from_session(case, names=False)
-                    basis = basis_from_madhab(case["madhab"])
-                    durations = []
-                    for _ in range(samples):
-                        start = time.perf_counter(); evaluate_outcome(family, basis)
-                        durations.append((time.perf_counter()-start)*1000)
-                    engine = stats(durations, budget=ENGINE_BUDGET_MS if name.startswith("standard_") else None)
-                    # The Interview's per-person placement query, on the same family and under the same budget.
-                    rules = school_rule_set(case["madhab"] or "hanbali")
-                    durations = []
-                    for _ in range(samples):
-                        start = time.perf_counter()
-                        placement_options(family, rules, estate=1, deceased_gender=case["deceased"]["gender"])
-                        durations.append((time.perf_counter()-start)*1000)
-                    placement = stats(durations, budget=ENGINE_BUDGET_MS)
-                    values = []; busy = conflicts = 0
-                    with self.contention(client, case, expected_status, contention):
-                        for index in range(samples):
-                            case, duration, counts = self.sample(client, case, 120000 + index%2, expected_status)
-                            values.append(duration); busy += counts["busy"]; conflicts += counts["conflicts"]
-                    result["workloads"][name] = dict(engine=engine, placement=placement, end_to_end=stats(values, busy, conflicts, TOTAL_BUDGET_MS))
+                    result["workloads"][name] = self.measure(
+                        client, case, samples, contention, basis_from_madhab(case["madhab"]),
+                        expected_status=expected_status,
+                        engine_budget=ENGINE_BUDGET_MS if name.startswith("standard_") else None)
+                versions, live, scoped = country_versions(countries)
+                result["countries"] = [dict(preset_id=item.id, preset_version=item.version,
+                                            live=(item.id, item.version) in live) for item in versions]
+                with patch.object(registry, "default_registry", lambda: scoped):
+                    for item in versions:
+                        resolved = ResolvedBasis(CountryBasis(item.id, item.version), item.rule_set.school)
+                        for name in COUNTRY_WORKLOADS:
+                            client, case = self.build_country(name, item)
+                            result["workloads"][f"country_{item.id}_{item.version}_{name}"] = self.measure(
+                                client, case, samples, contention, resolved, item.rule_set,
+                                engine_budget=ENGINE_BUDGET_MS if name == "standard" else None)
                 if interview:
                     result["interview"], result["workload"], autosave = self.run_interview(samples, contention)
                     if contention:
                         result["autosave"] = autosave
-            # Only the 8.11 workloads decide `passed`; the Interview mix is reported beside it.
+            # The 8.11 and Country workloads decide `passed`; the Interview mix is reported beside it.
             result["passed"] = all(phase["passed"] for workload in result["workloads"].values() for phase in workload.values())
             if "interview" in result:
                 result["interview_passed"] = all(

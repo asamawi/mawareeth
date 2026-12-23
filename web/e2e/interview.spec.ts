@@ -2953,7 +2953,8 @@ test.describe("Story 11.4: summary controls at narrow widths and high zoom", () 
     await open(page, api, "en", kase);
     await page.addStyleTag({ content: spacing });
     api.set({ getPreview: async (route) => { await new Promise((resolve) => setTimeout(resolve, 20_000)); try { await json(200, agree.response)(route); } catch {} }, postHeir: json(201, { case: added(kase) }) });
-    await page.locator('[data-focus="add:son"]').click({ force: true });
+    // No forced clicks: the page scrolls smoothly to the new Heir, and a forced click can land where the button was.
+    await page.locator('[data-focus="add:son"]').click();
     const toast = page.locator("[data-undo-toast]");
     await expect(toast).toHaveAttribute("data-toast-placement", "flow");
     // The bar alone would not fit in a quarter of the viewport, so nothing fixed covers the content.
@@ -2962,7 +2963,7 @@ test.describe("Story 11.4: summary controls at narrow widths and high zoom", () 
     await expect.poll(() => scrollPadding(page)).toBeCloseTo(Math.min((await box(toast)).height, 100), 0);
     await expect.poll(() => scrollPadding(page)).toBeCloseTo(await variable(page), 0);
     api.set({ postRestore: json(200, { case: stamp(kase, 7) }) });
-    await toast.getByRole("button", { name: en.undoAction, exact: true }).click({ force: true });
+    await toast.getByRole("button", { name: en.undoAction, exact: true }).click();
     await expect.poll(() => api.restorePosts.length).toBe(1);
     // Once the viewport is tall enough for the bar's last height, the bar comes back.
     await page.setViewportSize({ width: 320, height: 800 });

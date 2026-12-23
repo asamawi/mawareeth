@@ -147,12 +147,13 @@ class CountrySourcesTests(unittest.TestCase):
         for locale in LOCALES:
             with self.subTest(locale=locale):
                 shown, _ = country(family(['husband', 'sister', 'mother']), LB, locale, extra=extra)
-                context = i18n.term('citation.gap_provision', locale).format(
+                context = i18n.term('citation.gap_provision_no_school', locale).format(
                     statute=i18n.term(f'statute.{STATUTE}', locale), article='1')
                 for entries in sources_by_person(shown).values():
                     self.assertEqual(entries[0]['context'], context)
                     self.assertIn('1', entries[0]['context'])
-        self.assertNotRegex(i18n.term('citation.gap_provision', 'en'), r'prescrib|fraction|\d/\d')
+        for key in ('citation.gap_provision', 'citation.gap_provision_no_school'):
+            self.assertNotRegex(i18n.term(key, 'en'), r'prescrib|fraction|\d/\d')
 
     def test_school_and_compare_answers_have_no_sources(self):
         fam = family(['wife', 'son'])
