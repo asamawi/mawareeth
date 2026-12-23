@@ -2,6 +2,7 @@ import io
 import json
 import os
 import tempfile
+import threading
 from pathlib import Path
 from unittest import skipUnless
 from unittest.mock import patch
@@ -9,7 +10,7 @@ from django.contrib.sessions.models import Session
 from django.core.management import call_command
 from django.db import connection
 from django.test import TransactionTestCase, override_settings
-from api.capacity import COUNTRY_WORKLOADS, Harness, SetupError, WORKLOADS, stats
+from api.capacity import CONTENTION_PAUSE_S, COUNTRY_WORKLOADS, Harness, SetupError, WORKLOADS, stats
 from api.models import SavedCase
 from engine.contracts import ContractError
 from presets import registry
@@ -64,6 +65,35 @@ class CapacityTests(TransactionTestCase):
             with self.assertRaisesRegex(SetupError, "the contention writer failed"):
                 Harness().run(2, True)
         self.assertEqual(set(Session.objects.values_list("pk", flat=True)), before)
+
+    def test_the_contention_writer_edits_the_case_being_measured(self):
+        with patch("api.capacity.WORKLOADS", ("standard_school",)), patch("api.capacity.TOTAL_BUDGET_MS", 100000), \
+                patch("api.capacity.COUNTRY_WORKLOADS", ()):
+            result = Harness().run(20)
+        self.assertGreater(result["workloads"]["standard_school"]["end_to_end"]["contending_edits"], 0)
+
+    def test_the_contention_writer_waits_a_random_time_after_each_edit(self):
+        harness = Harness(); edits = []; pauses = []
+        done = threading.Event()
+
+        def sample(client, case, value, *args):
+            edits.append(value)
+            if len(edits) == 4:
+                done.set()
+            return case, 0, {}
+
+        def uniform(low, high):
+            pauses.append((low, high))
+            return 0
+        with patch("api.capacity.FORK", None), patch.object(harness, "sample", sample), \
+                patch("api.capacity.random.uniform", uniform):
+            with harness.contention(harness.client(), {}, "available"):
+                self.assertTrue(done.wait(10))
+        self.assertEqual(set(pauses), {CONTENTION_PAUSE_S})
+        self.assertEqual(len(pauses), len(edits))
+        low, high = CONTENTION_PAUSE_S
+        self.assertGreaterEqual(low, .1)
+        self.assertGreater(high, low)
 
     def test_unusable_preview_fails(self):
         faults = (
