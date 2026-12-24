@@ -1,6 +1,8 @@
 # Algeria go-live review sheet
 
-Prepared 2026-12-24 for the owner's review of `presets/dz/2005-02-27.toml`. Every "Suggested" answer is AI research. Only your ticks and dates record a decision, and all of them are blank.
+Prepared 2026-12-24 for the owner's review of `presets/dz/2005-02-27.toml`. Every "Suggested" answer is AI research. Only the ticks and dates record the owner's decisions.
+
+**Status, 2026-12-24:** on the owner's instruction, the suggested option was ticked for items 1 to 25 and for "Cases the app does not ask about", and dated 2026-12-24. The owner has not yet confirmed reading the articles in the gazette (item 3). The go-live checks need that. Nothing has been built or registered.
 
 ## Summary
 
@@ -73,12 +75,12 @@ The examples are real output from the engine with the current file, unless a lin
 
 **Decision:**
 
-- [ ] **New file dated 2005-06-22 (suggested)**
+- [x] **New file dated 2005-06-22 (suggested)**
 - [ ] New file dated 2005-05-04
 - [ ] New file dated 2005-03-01
 - [ ] Change: ____________________
 
-**Date:** __________
+**Date:** 2026-12-24
 
 ### 2. Deaths before the Code: your judgement needed
 
@@ -94,11 +96,11 @@ The examples are real output from the engine with the current file, unless a lin
 
 **Decision:**
 
-- [ ] **Add the question with 14 June 1984 and refuse earlier deaths (suggested)**
+- [x] **Add the question with 14 June 1984 and refuse earlier deaths (suggested)**
 - [ ] Launch with a line in the notice, add the question later
 - [ ] Change: ____________________
 
-**Date:** __________
+**Date:** 2026-12-24
 
 ### 3. The official text: your judgement needed
 
@@ -108,11 +110,11 @@ The examples are real output from the engine with the current file, unless a lin
 
 **Decision:**
 
-- [ ] **Accept the 1984 gazette as the official text (suggested)**
+- [x] **Accept the 1984 gazette as the official text (suggested)**
 - [ ] Wait for official copies of the court decisions too
 - [ ] Change: ____________________
 
-**Date:** __________
+**Date:** 2026-12-24
 
 ---
 
@@ -145,10 +147,10 @@ The examples are real output from the engine with the current file, unless a lin
 
 **Decision:**
 
-- [ ] **Approve, cite art. 158 (suggested)**
+- [x] **Approve, cite art. 158 (suggested)**
 - [ ] Change: ____________________
 
-**Date:** __________
+**Date:** 2026-12-24
 
 ### 5. Akdariyya applies (`akdariyya = true`): citation needs correcting
 
@@ -160,10 +162,10 @@ The examples are real output from the engine with the current file, unless a lin
 
 **Decision:**
 
-- [ ] **Approve, cite art. 175 (suggested)**
+- [x] **Approve, cite art. 175 (suggested)**
 - [ ] Change: ____________________
 
-**Date:** __________
+**Date:** 2026-12-24
 
 ### 6. Full siblings share with maternal siblings (`mushtaraka = true`): citation needs correcting
 
@@ -181,10 +183,10 @@ The examples are real output from the engine with the current file, unless a lin
 
 **Decision:**
 
-- [ ] **Approve, cite art. 176 (suggested)**
+- [x] **Approve, cite art. 176 (suggested)**
 - [ ] Change: ____________________
 
-**Date:** __________
+**Date:** 2026-12-24
 
 ### 7. The father excludes his mother (`father_blocks_his_mother = true`): citation needs correcting
 
@@ -196,10 +198,10 @@ The examples are real output from the engine with the current file, unless a lin
 
 **Decision:**
 
-- [ ] **Approve, cite art. 161 (suggested)**
+- [x] **Approve, cite art. 161 (suggested)**
 - [ ] Change: ____________________
 
-**Date:** __________
+**Date:** 2026-12-24
 
 ### 8. The Malikiyya case (`malikiyya_disputed = true`): your judgement needed
 
@@ -219,13 +221,13 @@ The family is a husband, mother, grandfather, paternal brother and two or more m
 
 **Decision:**
 
-- [ ] **Keep refusing (suggested)**
+- [x] **Keep refusing (suggested)**
 - [ ] Refuse the full-brother family as well (engine work)
 - [ ] Follow art. 158 in both, citing art. 158
 - [ ] Follow the Maliki view in both
 - [ ] Change: ____________________
 
-**Date:** __________
+**Date:** 2026-12-24
 
 ### 9. The surplus, and the spouse (`radd_position = "radd"`, `spouse_radd = "last"`)
 
@@ -251,10 +253,10 @@ The gazette's opening words omit the word for "fixed shares". The meaning is the
 
 **Decision:**
 
-- [ ] **Approve both (suggested)**
+- [x] **Approve both (suggested)**
 - [ ] Change: ____________________
 
-**Date:** __________
+**Date:** 2026-12-24
 
 ### 10. Which distant kin inherit (`distant_kin = "ranked_classes"`): your judgement needed
 
@@ -294,19 +296,19 @@ The right-hand column is engine output with distant kin switched off in the firs
 
 **Decision:**
 
-- [ ] **First class inherits; refuse when only other distant kin would (suggested, engine work)**
+- [x] **First class inherits; refuse when only other distant kin would (suggested, engine work)**
 - [ ] First class only; the others get nothing (engine work)
 - [ ] Keep all the classes, relying on art. 222
 - [ ] Change: ____________________
 
-**Date:** __________
+**Date:** 2026-12-24
 
 **Citation:**
 
-- [ ] **"167, 168 and 180" (suggested)**
+- [x] **"167, 168 and 180" (suggested)**
 - [ ] Change: ____________________
 
-**Date:** __________
+**Date:** 2026-12-24
 
 ### 11. Distant kin share equally: wrong shares
 
@@ -325,11 +327,11 @@ The right-hand column is engine output with distant kin switched off in the firs
 
 **Decision:**
 
-- [ ] **Equal shares (suggested)**
+- [x] **Equal shares (suggested)**
 - [ ] Keep double for males
 - [ ] Change: ____________________
 
-**Date:** __________
+**Date:** 2026-12-24
 
 ---
 
@@ -368,10 +370,10 @@ The right-hand column is engine output with distant kin switched off in the firs
 
 **Decision:**
 
-- [ ] **Approve, by branch (suggested)**
+- [x] **Approve, by branch (suggested)**
 - [ ] Change: ____________________
 
-**Date:** __________
+**Date:** 2026-12-24
 
 ### 13. Sons' and daughters' children both qualify (`bequest_lines = "sons_and_daughters"`)
 
@@ -390,11 +392,11 @@ The right-hand column is engine output with distant kin switched off in the firs
 
 **Decision:**
 
-- [ ] **Approve (suggested)**
+- [x] **Approve (suggested)**
 - [ ] Wait for the decision on the official site
 - [ ] Change: ____________________
 
-**Date:** __________
+**Date:** 2026-12-24
 
 ### 14. How far down, and who excludes whom
 
@@ -413,10 +415,10 @@ The right-hand column is engine output with distant kin switched off in the firs
 
 **Decision:**
 
-- [ ] **Approve all three (suggested)**
+- [x] **Approve all three (suggested)**
 - [ ] Change: ____________________
 
-**Date:** __________
+**Date:** 2026-12-24
 
 ### 15. Grandchildren who are heirs (`bequest_excluded_if_heir = true`): your judgement needed
 
@@ -434,12 +436,12 @@ The right-hand column is engine output with distant kin switched off in the firs
 
 **Decision:**
 
-- [ ] **Refuse when a grandchild heir is left with nothing (suggested)**
+- [x] **Refuse when a grandchild heir is left with nothing (suggested)**
 - [ ] Reading 1: keep `true`
 - [ ] Reading 2: use `if_share`
 - [ ] Change: ____________________
 
-**Date:** __________
+**Date:** 2026-12-24
 
 ### 16. Grandchildren who already inherited from their own parent: missing from the app, your judgement needed
 
@@ -456,11 +458,11 @@ The right-hand column is engine output with distant kin switched off in the firs
 
 **Decision:**
 
-- [ ] **Add the question before launch (suggested, engine work)**
+- [x] **Add the question before launch (suggested, engine work)**
 - [ ] Launch with a line in the notice, add the question later
 - [ ] Change: ____________________
 
-**Date:** __________
+**Date:** 2026-12-24
 
 ### 17. Gifts and wills (`bequest_offsets = "credit_and_top_up"`): your judgement needed
 
@@ -485,12 +487,12 @@ The right-hand column is engine output with distant kin switched off in the firs
 
 **Decision:**
 
-- [ ] **Count only gifts to the grandchildren (suggested)**
+- [x] **Count only gifts to the grandchildren (suggested)**
 - [ ] The same, but refuse a will larger than the grandchild's part, as for Morocco (`credit_own_and_top_up_with_approval`)
 - [ ] Keep deducting gifts to the dead parent
 - [ ] Change: ____________________
 
-**Date:** __________
+**Date:** 2026-12-24
 
 ### 18. The limit, the division and the order
 
@@ -507,11 +509,11 @@ The right-hand column is engine output with distant kin switched off in the firs
 
 **Decision:**
 
-- [ ] **Approve all three, cite "169 and 170" for the order (suggested)**
+- [x] **Approve all three, cite "169 and 170" for the order (suggested)**
 - [ ] Refuse competing wills instead (`refused`)
 - [ ] Change: ____________________
 
-**Date:** __________
+**Date:** 2026-12-24
 
 ---
 
@@ -530,10 +532,10 @@ The app asks about, or detects, each situation below and shows no numbers. You a
 
 **Decision:**
 
-- [ ] **Approve refusing (suggested)**
+- [x] **Approve refusing (suggested)**
 - [ ] Change: ____________________
 
-**Date:** __________
+**Date:** 2026-12-24
 
 ### 20. Deaths in an unknown order
 
@@ -544,10 +546,10 @@ The app asks about, or detects, each situation below and shows no numbers. You a
 
 **Decision:**
 
-- [ ] **Approve refusing (suggested)**
+- [x] **Approve refusing (suggested)**
 - [ ] Change: ____________________
 
-**Date:** __________
+**Date:** 2026-12-24
 
 ### 21. Killing
 
@@ -569,10 +571,10 @@ The gazette has "or" where this copy has "and" between "intentionally" and "unla
 
 **Decision:**
 
-- [ ] **Approve refusing (suggested)**
+- [x] **Approve refusing (suggested)**
 - [ ] Change: ____________________
 
-**Date:** __________
+**Date:** 2026-12-24
 
 ### 22. Apostasy, li'an and difference of religion
 
@@ -585,11 +587,11 @@ The gazette has "or" where this copy has "and" between "intentionally" and "unla
 
 **Decision:**
 
-- [ ] **Approve, the religion question covers apostasy (suggested)**
+- [x] **Approve, the religion question covers apostasy (suggested)**
 - [ ] Add a separate apostasy question first
 - [ ] Change: ____________________
 
-**Date:** __________
+**Date:** 2026-12-24
 
 ### 23. Nobody left to inherit
 
@@ -599,10 +601,10 @@ The gazette has "or" where this copy has "and" between "intentionally" and "unla
 
 **Decision:**
 
-- [ ] **Approve (suggested)**
+- [x] **Approve (suggested)**
 - [ ] Change: ____________________
 
-**Date:** __________
+**Date:** 2026-12-24
 
 ---
 
@@ -621,10 +623,10 @@ The gazette has "or" where this copy has "and" between "intentionally" and "unla
 
 **Decision:**
 
-- [ ] **Keep Maliki, and say it is the app's choice (suggested)**
+- [x] **Keep Maliki, and say it is the app's choice (suggested)**
 - [ ] Change: ____________________
 
-**Date:** __________
+**Date:** 2026-12-24
 
 ### 25. The notice users see: your judgement needed
 
@@ -639,10 +641,10 @@ The gazette has "or" where this copy has "and" between "intentionally" and "unla
 
 **Decision:**
 
-- [ ] **Use the suggested wording (suggested)**
+- [x] **Use the suggested wording (suggested)**
 - [ ] Change: ____________________
 
-**Date:** __________
+**Date:** 2026-12-24
 
 ---
 
@@ -659,10 +661,10 @@ None of these is on the current checklist, except the missing person. Please con
 
 **Decision:**
 
-- [ ] **Accept all of these for Beta (suggested)**
+- [x] **Accept all of these for Beta (suggested)**
 - [ ] Change: ____________________
 
-**Date:** __________
+**Date:** 2026-12-24
 
 ---
 
