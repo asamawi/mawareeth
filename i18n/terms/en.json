@@ -366,6 +366,11 @@
       "review": "pending",
       "text": "Fourth class: the paternal aunts and the maternal uncles and aunts. The father's side takes two thirds and the mother's side one third (a lone side takes all), and males take double within a side"
     },
+    "proof.condition.distant_class_4_equal": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Fourth class: the paternal aunts and the maternal uncles and aunts. The father's side takes two thirds and the mother's side one third (a lone side takes all), and males and females take equal shares within a side"
+    },
     "proof.group.shared": {
       "placeholders": {
         "count": "int",
@@ -614,6 +619,11 @@
       "placeholders": {},
       "review": "pending",
       "text": "The will gives a grandchild more than their Obligatory bequest. Under this country's law, the extra needs the other heirs' agreement. Mawareeth cannot take that into account yet, so no shares are shown."
+    },
+    "refusal.death_before_law_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "This country's law does not cover a death this early. The law in force on the day of death applies, and Mawareeth does not have it, so no shares are shown."
     },
     "refusal.heir_without_share_unsupported": {
       "placeholders": {},
@@ -1109,7 +1119,7 @@
     "preset.jo.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "Personal Status Law 15 of 2019; where it is silent, the court applies the preferred Hanafi opinion."
+      "text": "Personal Status Law 15 of 2019, for Muslim families and deaths on or after 2 July 2019; where it is silent, the court applies the preferred Hanafi opinion."
     },
     "preset.ma.notice": {
       "placeholders": {},

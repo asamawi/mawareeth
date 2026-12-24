@@ -553,7 +553,9 @@ class CitationTests(SimpleTestCase):
                  ('22', ['daughter', 'grandfather', 'sister'], 2), ('30', ['wife'], 0),
                  ('31', ['son_of_daughter', 'daughter_of_daughter'], 0),
                  ('31', ['son_of_daughter', 'daughter_of_daughter'], 1),
-                 ('31', ['paternal_aunt', 'maternal_uncle', 'maternal_aunt'], 2))
+                 ('31', ['paternal_aunt', 'maternal_uncle', 'maternal_aunt'], 2),
+                 # shut out by nearer heirs
+                 ('31', ['son', 'son_of_daughter'], 1))
         for article, rels, index in cases:
             texts = set()
             for locale in LOCALES:

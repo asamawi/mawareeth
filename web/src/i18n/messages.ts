@@ -21,7 +21,7 @@ export function directionFrom(registry: { locales: readonly { code: string; dire
 // The ids in the order the screens list them. The catalog owns the text of every one.
 const RELATIONSHIPS = ["father", "mother", "husband", "wife", "son", "daughter", "son_of_son", "daughter_of_son", "grandfather", "paternal_grandmother", "maternal_grandmother", "brother", "sister", "paternal_brother", "paternal_sister", "maternal_brother", "maternal_sister", "son_of_brother", "son_of_paternal_brother", "uncle", "paternal_uncle", "son_of_uncle", "son_of_paternal_uncle", "maternal_grandfather", "son_of_daughter", "daughter_of_daughter", "son_of_son_of_son", "daughter_of_son_of_son", "paternal_aunt", "maternal_uncle", "maternal_aunt"] as const satisfies readonly RelationshipId[];
 const MADHABS = ["hanafi", "maliki", "shafii", "hanbali", "jafari"] as const satisfies readonly MadhabId[];
-const REASONS = ["manasikhat_unsupported", "school_not_supported", "malikiyya_disputed", "invalid_family", "distant_kin_unsupported", "facts_required", "sect_shia_unsupported", "sect_other_religion", "sect_unknown", "pregnancy_unsupported", "killing_unsupported", "mixed_religion_unsupported", "unknown_death_order_unsupported", "no_heirs_unsupported", "heir_without_share_unsupported", "bequest_family_unsupported", "bequest_above_part_unsupported"] as const satisfies readonly PreviewReason[];
+const REASONS = ["manasikhat_unsupported", "school_not_supported", "malikiyya_disputed", "invalid_family", "distant_kin_unsupported", "facts_required", "sect_shia_unsupported", "sect_other_religion", "sect_unknown", "pregnancy_unsupported", "killing_unsupported", "mixed_religion_unsupported", "unknown_death_order_unsupported", "no_heirs_unsupported", "heir_without_share_unsupported", "bequest_family_unsupported", "bequest_above_part_unsupported", "death_before_law_unsupported"] as const satisfies readonly PreviewReason[];
 
 const term = (locale: Locale, key: string): string => terms[locale][key as TermKey];
 
@@ -295,7 +295,7 @@ export type Messages = {
     /** The dismissal was not saved; the prompt stays. */
     bequestPromptDismissFailed: string;
     bequest: { beneficiaryNote: string; beneficiaries: string; stepsHeading: string; stepsToggle: string; source: string };
-    /** The questions a Country's law needs answered; shown with the refusal. `{name}` is a person's name, in the estate heading and in the `child_` legends. */
+    /** The questions a Country's law needs answered; shown with the refusal. `{name}` is a person's name, in the estate heading and in the `child_` legends; `{date}` is the day the law took effect, in `died_before_law`. */
     countryFacts: {
       heading: string;
       estateHeading: string;
@@ -756,7 +756,7 @@ export const messages: Record<Locale, Messages> = {
       countryFacts: {
         heading: "أسئلة يحتاج إليها قانون هذا البلد",
         estateHeading: "لتركة {name}",
-        legends: { sect: "هل كان المتوفى سنيًا؟", pregnancy: "هل هناك جنين لم يولد بعد قد يرث؟", killing: "هل قتل أحد الورثة المتوفى؟", mixed_religion: "هل يختلف دين المتوفى عن دين أحد ورثته؟", unknown_death_order: "هل يُجهل من مات أولًا؟",
+        legends: { died_before_law: "هل كانت الوفاة قبل {date}؟", sect: "هل كان المتوفى سنيًا؟", pregnancy: "هل هناك جنين لم يولد بعد قد يرث؟", killing: "هل قتل أحد الورثة المتوفى؟", mixed_religion: "هل يختلف دين المتوفى عن دين أحد ورثته؟", unknown_death_order: "هل يُجهل من مات أولًا؟",
           child_spouse_alive: "هل ترك {name} زوجًا أو زوجة على قيد الحياة عند وفاة المتوفى؟",
           child_other_parent: "هل والد {name} أو والدته شخص آخر غير الزوج أو الزوجة المدخل هنا للمتوفى؟",
           child_parent_alive: "هل كان الوالد الآخر لـ{name} (غير المتوفى) على قيد الحياة عند وفاة المتوفى؟",
@@ -1206,7 +1206,7 @@ export const messages: Record<Locale, Messages> = {
       countryFacts: {
         heading: "Questions this country's law needs answered",
         estateHeading: "For {name}'s estate",
-        legends: { sect: "Was the deceased Sunni?", pregnancy: "Is there an unborn child who could inherit?", killing: "Did an heir kill the deceased?", mixed_religion: "Do the deceased and any heir follow different religions?", unknown_death_order: "Is it unknown who died first?",
+        legends: { died_before_law: "Did the deceased die before {date}?", sect: "Was the deceased Sunni?", pregnancy: "Is there an unborn child who could inherit?", killing: "Did an heir kill the deceased?", mixed_religion: "Do the deceased and any heir follow different religions?", unknown_death_order: "Is it unknown who died first?",
           child_spouse_alive: "Did {name} leave a husband or wife who was still alive when the deceased died?",
           child_other_parent: "Is {name}'s father or mother someone other than the deceased's husband or wife entered here?",
           child_parent_alive: "Was {name}'s other parent (not the deceased) alive when the deceased died?",
@@ -1658,7 +1658,7 @@ export const messages: Record<Locale, Messages> = {
       countryFacts: {
         heading: "Questions dont le droit de ce pays a besoin",
         estateHeading: "Pour la succession de {name}",
-        legends: { sect: "Le défunt était-il sunnite ?", pregnancy: "Y a-t-il un enfant à naître qui pourrait hériter ?", killing: "Un héritier a-t-il tué le défunt ?", mixed_religion: "Le défunt et un héritier ont-ils des religions différentes ?", unknown_death_order: "Ignore-t-on qui est décédé en premier ?",
+        legends: { died_before_law: "Le défunt est-il décédé avant le {date} ?", sect: "Le défunt était-il sunnite ?", pregnancy: "Y a-t-il un enfant à naître qui pourrait hériter ?", killing: "Un héritier a-t-il tué le défunt ?", mixed_religion: "Le défunt et un héritier ont-ils des religions différentes ?", unknown_death_order: "Ignore-t-on qui est décédé en premier ?",
           child_spouse_alive: "{name} a-t-il ou a-t-elle laissé un mari ou une épouse encore en vie au décès du défunt ?",
           child_other_parent: "Le père ou la mère de {name} est-il une autre personne que le mari ou l'épouse du défunt indiqué ici ?",
           child_parent_alive: "L'autre parent de {name} (pas le défunt) était-il en vie au décès du défunt ?",
@@ -2108,7 +2108,7 @@ export const messages: Record<Locale, Messages> = {
       countryFacts: {
         heading: "اس ملک کے قانون کو جن سوالات کے جواب درکار ہیں",
         estateHeading: "{name} کے ترکے کے لیے",
-        legends: { sect: "کیا متوفی سنی تھا؟", pregnancy: "کیا کوئی ایسا غیر پیدا شدہ بچہ ہے جو وارث بن سکتا ہو؟", killing: "کیا کسی وارث نے متوفی کو قتل کیا؟", mixed_religion: "کیا متوفی اور کوئی وارث مختلف مذاہب کے پیروکار ہیں؟", unknown_death_order: "کیا یہ معلوم نہیں کہ پہلے کون فوت ہوا؟",
+        legends: { died_before_law: "کیا متوفی کی وفات {date} سے پہلے ہوئی؟", sect: "کیا متوفی سنی تھا؟", pregnancy: "کیا کوئی ایسا غیر پیدا شدہ بچہ ہے جو وارث بن سکتا ہو؟", killing: "کیا کسی وارث نے متوفی کو قتل کیا؟", mixed_religion: "کیا متوفی اور کوئی وارث مختلف مذاہب کے پیروکار ہیں؟", unknown_death_order: "کیا یہ معلوم نہیں کہ پہلے کون فوت ہوا؟",
           child_spouse_alive: "کیا {name} نے ایسا شوہر یا بیوی چھوڑی جو متوفی کی وفات کے وقت زندہ تھی یا تھا؟",
           child_other_parent: "کیا {name} کے والد یا والدہ یہاں درج متوفی کے شوہر یا بیوی کے علاوہ کوئی اور ہیں؟",
           child_parent_alive: "کیا {name} کے دوسرے والد یا والدہ (متوفی کے علاوہ) متوفی کی وفات کے وقت زندہ تھے؟",
@@ -2708,6 +2708,7 @@ export const messages: Record<Locale, Messages> = {
         heading: "वे सवाल जिनके जवाब इस देश के कानून को चाहिए",
         estateHeading: "{name} की संपत्ति के लिए",
         legends: {
+          died_before_law: "क्या मृतक की मृत्यु {date} से पहले हुई थी?",
           sect: "क्या मृतक सुन्नी था?",
           pregnancy: "क्या कोई अजन्मा बच्चा है जो वारिस बन सकता है?",
           killing: "क्या किसी वारिस ने मृतक की हत्या की?",
@@ -3179,7 +3180,7 @@ export const messages: Record<Locale, Messages> = {
       countryFacts: {
         heading: "Pertanyaan yang perlu dijawab menurut hukum negara ini",
         estateHeading: "Untuk harta warisan {name}",
-        legends: { sect: "Apakah pewaris beraliran Sunni?", pregnancy: "Adakah anak dalam kandungan yang dapat mewarisi?", killing: "Apakah ada ahli waris yang membunuh pewaris?", mixed_religion: "Apakah pewaris dan salah satu ahli waris memeluk agama yang berbeda?", unknown_death_order: "Apakah tidak diketahui siapa yang meninggal lebih dulu?",
+        legends: { died_before_law: "Apakah pewaris meninggal sebelum {date}?", sect: "Apakah pewaris beraliran Sunni?", pregnancy: "Adakah anak dalam kandungan yang dapat mewarisi?", killing: "Apakah ada ahli waris yang membunuh pewaris?", mixed_religion: "Apakah pewaris dan salah satu ahli waris memeluk agama yang berbeda?", unknown_death_order: "Apakah tidak diketahui siapa yang meninggal lebih dulu?",
           child_spouse_alive: "Apakah {name} meninggalkan suami atau istri yang masih hidup ketika pewaris meninggal?",
           child_other_parent: "Apakah ayah atau ibu {name} adalah orang lain, bukan suami atau istri pewaris yang dimasukkan di sini?",
           child_parent_alive: "Apakah orang tua {name} yang lain (bukan pewaris) masih hidup ketika pewaris meninggal?",
@@ -3629,7 +3630,7 @@ export const messages: Record<Locale, Messages> = {
       countryFacts: {
         heading: "Soalan yang perlu dijawab oleh undang-undang negara ini",
         estateHeading: "Untuk harta pusaka {name}",
-        legends: { sect: "Adakah si mati penganut Sunni?", pregnancy: "Adakah terdapat anak dalam kandungan yang boleh mewarisi?", killing: "Adakah seorang waris membunuh si mati?", mixed_religion: "Adakah si mati dan mana-mana waris menganut agama yang berbeza?", unknown_death_order: "Adakah tidak diketahui siapa yang meninggal dunia dahulu?",
+        legends: { died_before_law: "Adakah si mati meninggal dunia sebelum {date}?", sect: "Adakah si mati penganut Sunni?", pregnancy: "Adakah terdapat anak dalam kandungan yang boleh mewarisi?", killing: "Adakah seorang waris membunuh si mati?", mixed_religion: "Adakah si mati dan mana-mana waris menganut agama yang berbeza?", unknown_death_order: "Adakah tidak diketahui siapa yang meninggal dunia dahulu?",
           child_spouse_alive: "Adakah {name} meninggalkan suami atau isteri yang masih hidup ketika si mati meninggal dunia?",
           child_other_parent: "Adakah bapa atau ibu {name} orang lain, bukan suami atau isteri si mati yang dimasukkan di sini?",
           child_parent_alive: "Adakah seorang lagi ibu atau bapa {name} (bukan si mati) masih hidup ketika si mati meninggal dunia?",
@@ -4079,7 +4080,7 @@ export const messages: Record<Locale, Messages> = {
       countryFacts: {
         heading: "Bu ülkenin hukukunun yanıt beklediği sorular",
         estateHeading: "{name} kişisinin terekesi için",
-        legends: { sect: "Miras bırakan Sünni miydi?", pregnancy: "Miras alabilecek doğmamış bir çocuk var mı?", killing: "Bir mirasçı miras bırakanı öldürdü mü?", mixed_religion: "Miras bırakan ile herhangi bir mirasçı farklı dinlere mi mensup?", unknown_death_order: "Kimin önce öldüğü bilinmiyor mu?",
+        legends: { died_before_law: "Miras bırakan {date} tarihinden önce mi öldü?", sect: "Miras bırakan Sünni miydi?", pregnancy: "Miras alabilecek doğmamış bir çocuk var mı?", killing: "Bir mirasçı miras bırakanı öldürdü mü?", mixed_religion: "Miras bırakan ile herhangi bir mirasçı farklı dinlere mi mensup?", unknown_death_order: "Kimin önce öldüğü bilinmiyor mu?",
           child_spouse_alive: "{name}, miras bırakan öldüğünde hayatta olan bir koca veya karı bıraktı mı?",
           child_other_parent: "{name} için anne veya baba, burada girilen miras bırakanın karısı veya kocasından başka biri mi?",
           child_parent_alive: "{name} için diğer ebeveyn (miras bırakan değil), miras bırakan öldüğünde hayatta mıydı?",

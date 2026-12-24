@@ -1,0 +1,254 @@
+# Go-live checklist for sa 2025-02-21. Registered on the owner's approval of 2026-12-24. Every deploy runs its capacity test
+# on the candidate slot before that slot serves traffic.
+# The checks and closed blockers are those of 2022-06-17, whose rules are the same. The owner's decisions and check date
+# are recorded in _bmad-output/implementation-artifacts/sa-go-live-review-sheet.md (item 8 covers arts. 233-236).
+# Beta stays: only a qualified reviewer's sign-off removes it.
+registered = true
+
+[[checks]]
+key = "grandfather_with_siblings"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "akdariyya"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "mushtaraka"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "radd_position"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "spouse_radd"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "distant_kin"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "father_blocks_his_mother"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Value kept, citation corrected to art. 214."
+
+[[checks]]
+key = "malikiyya_disputed"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Value kept, citation corrected to art. 212."
+
+[[checks]]
+key = "pregnancy"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "killing"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "mixed_religion"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "unknown_death_order"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "no_heirs"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+
+[[checks]]
+key = "gap_provision"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Art. 251 is context only. It names no School; Hanbali is the owner's choice."
+
+[[checks]]
+key = "unborn_child"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Art. 240. Refusing is accepted for launch."
+
+[[checks]]
+key = "simultaneous_deaths"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Art. 203. Refusing is accepted for launch."
+
+[[checks]]
+key = "killer_bar"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Art. 200. Refusing every killing, including by mistake, is accepted for launch."
+
+[[checks]]
+key = "apostate_bar"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "No article names apostasy. Covered by the difference of religion question (art. 202, with art. 251); no separate question."
+
+[[checks]]
+key = "difference_of_religion"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Art. 202. Refusing is accepted for launch."
+
+[[checks]]
+key = "no_heir_outcome"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-23
+outcome = "approved"
+note = "Art. 237. Refusing is accepted for launch."
+
+# `citation` must name a key of the version file. Where no key carries the deciding article, it is `gap_provision` and
+# `source` names the article.
+
+[[blockers]]
+id = "effective-date-official-source"
+status = "closed"
+source = "Umm al-Qura, 2022-03-18, https://www.uqn.gov.sa/details?p=19139; art. 252, https://laws.boe.gov.sa/BoeLaws/Laws/LawDetails/4d72d829-947b-45d5-b9b5-ae5800d6bac2/1"
+resolved_on = 2026-12-23
+citation = "gap_provision"
+note = "2022-06-17: the day after ninety days have passed. Derived; no official statement of the date itself was found."
+
+[[blockers]]
+id = "official-text-and-article-numbers"
+status = "closed"
+source = "https://laws.boe.gov.sa/BoeLaws/Laws/LawDetails/4d72d829-947b-45d5-b9b5-ae5800d6bac2/1"
+resolved_on = 2026-12-23
+citation = "gap_provision"
+note = "Every article number in the version file matches the official text."
+
+[[blockers]]
+id = "apostasy"
+status = "closed"
+source = "Arts. 202 and 251, https://laws.boe.gov.sa/BoeLaws/Laws/LawDetails/4d72d829-947b-45d5-b9b5-ae5800d6bac2/1"
+resolved_on = 2026-12-23
+citation = "mixed_religion"
+note = "The law does not name apostasy. Covered by the difference of religion question."
+
+[[blockers]]
+id = "obligatory-bequest-absence"
+status = "closed"
+source = "https://laws.boe.gov.sa/BoeLaws/Laws/LawDetails/4d72d829-947b-45d5-b9b5-ae5800d6bac2/1"
+resolved_on = 2026-12-23
+citation = "gap_provision"
+note = "The law provides no obligatory bequest. A finding of absence."
+
+[[blockers]]
+id = "regulations-2025-effects"
+status = "closed"
+source = "Umm al-Qura, 2025-02-21, https://www.uqn.gov.sa/details?p=27013"
+resolved_on = 2026-12-23
+citation = "gap_provision"
+note = "None of the 41 articles changes a share."
+
+[[blockers]]
+id = "distant-kin-membership-and-cross-class-fractions"
+status = "closed"
+source = "Arts. 233-236, https://laws.boe.gov.sa/BoeLaws/Laws/LawDetails/4d72d829-947b-45d5-b9b5-ae5800d6bac2/1"
+resolved_on = 2026-12-23
+citation = "distant_kin"
+note = "The six relatives offered are in the right classes. The fractions across classes are derived from art. 235, not stated."
+
+[[blockers]]
+id = "hanbali-gap-default"
+status = "closed"
+source = "Art. 251, https://laws.boe.gov.sa/BoeLaws/Laws/LawDetails/4d72d829-947b-45d5-b9b5-ae5800d6bac2/1"
+resolved_on = 2026-12-23
+citation = "gap_provision"
+note = "Owner decision: Hanbali stays the default. The law names no School."
+
+[[blockers]]
+id = "killing-accidental-estate-vs-diya"
+status = "closed"
+source = "Art. 200, https://laws.boe.gov.sa/BoeLaws/Laws/LawDetails/4d72d829-947b-45d5-b9b5-ae5800d6bac2/1"
+resolved_on = 2026-12-23
+citation = "killing"
+note = "Every killing is refused."
+
+[[blockers]]
+id = "unborn-medical-report-reserve"
+status = "closed"
+source = "Art. 240, https://laws.boe.gov.sa/BoeLaws/Laws/LawDetails/4d72d829-947b-45d5-b9b5-ae5800d6bac2/1"
+resolved_on = 2026-12-23
+citation = "pregnancy"
+note = "Refused."
+
+[[blockers]]
+id = "simultaneous-deaths-no-mutual-inheritance"
+status = "closed"
+source = "Art. 203, https://laws.boe.gov.sa/BoeLaws/Laws/LawDetails/4d72d829-947b-45d5-b9b5-ae5800d6bac2/1"
+resolved_on = 2026-12-23
+citation = "unknown_death_order"
+note = "Refused."
+
+[[blockers]]
+id = "religion-bar"
+status = "closed"
+source = "Art. 202, https://laws.boe.gov.sa/BoeLaws/Laws/LawDetails/4d72d829-947b-45d5-b9b5-ae5800d6bac2/1"
+resolved_on = 2026-12-23
+citation = "mixed_religion"
+note = "Refused."
+
+[[blockers]]
+id = "unknown-owner-property"
+status = "closed"
+source = "Art. 237, https://laws.boe.gov.sa/BoeLaws/Laws/LawDetails/4d72d829-947b-45d5-b9b5-ae5800d6bac2/1"
+resolved_on = 2026-12-23
+citation = "no_heirs"
+note = "Refused, with no recipient named."

@@ -366,6 +366,11 @@
       "review": "pending",
       "text": "Golongan keempat: ibu saudara sebelah bapa serta bapa saudara dan ibu saudara sebelah ibu. Pihak bapa mengambil dua pertiga dan pihak ibu satu pertiga (pihak yang bersendirian mengambil semuanya), dan lelaki mengambil dua kali ganda dalam satu pihak"
     },
+    "proof.condition.distant_class_4_equal": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Golongan keempat: ibu saudara sebelah bapa serta bapa saudara dan ibu saudara sebelah ibu. Pihak bapa mengambil dua pertiga dan pihak ibu satu pertiga (pihak yang bersendirian mengambil semuanya), dan lelaki dan perempuan mengambil bahagian yang sama dalam satu pihak"
+    },
     "proof.group.shared": {
       "placeholders": {
         "count": "int",
@@ -614,6 +619,11 @@
       "placeholders": {},
       "review": "pending",
       "text": "Wasiat memberi seorang cucu lebih daripada wasiat wajibahnya. Di bawah undang-undang negara ini, lebihannya memerlukan persetujuan waris lain. Mawareeth belum dapat mengambil kiranya, maka tiada bahagian ditunjukkan."
+    },
+    "refusal.death_before_law_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Undang-undang negara ini tidak meliputi kematian seawal ini. Undang-undang yang berkuat kuasa pada hari kematian terpakai, dan Mawareeth tidak memilikinya, maka tiada bahagian ditunjukkan."
     },
     "refusal.heir_without_share_unsupported": {
       "placeholders": {},
@@ -1109,7 +1119,7 @@
     "preset.jo.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "Undang-undang Status Peribadi 15 Tahun 2019; apabila ia tidak memperuntukkan sesuatu, mahkamah menggunakan pendapat Hanafi yang diutamakan."
+      "text": "Undang-undang Status Peribadi 15 Tahun 2019, untuk keluarga Islam dan kematian pada atau selepas 2 Julai 2019; apabila ia tidak memperuntukkan sesuatu, mahkamah menggunakan pendapat Hanafi yang diutamakan."
     },
     "preset.ma.notice": {
       "placeholders": {},

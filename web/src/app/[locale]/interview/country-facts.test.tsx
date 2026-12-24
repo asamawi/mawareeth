@@ -37,7 +37,7 @@ async function mount(element: React.ReactElement) {
 
 test("each question is a fieldset with a legend and a radio group of 44px choices", async () => {
   const items = [fact("sect", null, "sunni"), ...ROOT];
-  const r = await mount(<CountryFacts messages={en} facts={{ items, labels: {} }} saving={false} failed={null} onAnswer={() => {}} />);
+  const r = await mount(<CountryFacts messages={en} locale="en" facts={{ items, labels: {} }} saving={false} failed={null} onAnswer={() => {}} />);
   try {
     const sets = [...r.node.querySelectorAll("fieldset")];
     assert.equal(sets.length, 5);
@@ -55,7 +55,7 @@ test("each question is a fieldset with a legend and a radio group of 44px choice
 test("choosing an option asks for exactly that answer; the stored one stays the checked one", async () => {
   const asked: unknown[] = [];
   const items = [fact("sect", null, "shia"), fact("pregnancy", null, false)];
-  const r = await mount(<CountryFacts messages={en} facts={{ items, labels: {} }} saving={false} failed={null} onAnswer={(a) => asked.push(a)} />);
+  const r = await mount(<CountryFacts messages={en} locale="en" facts={{ items, labels: {} }} saving={false} failed={null} onAnswer={(a) => asked.push(a)} />);
   try {
     const radios = [...r.node.querySelectorAll<HTMLInputElement>("input")];
     await act(async () => { radios[0].click(); }); // sect: Sunni
@@ -70,7 +70,7 @@ test("choosing an option asks for exactly that answer; the stored one stays the 
 
 test("a later estate's questions sit under a heading naming that person, bidi-isolated", async () => {
   const items = [...ROOT, ...YES_NO.map((question) => fact(question, "son1"))];
-  const r = await mount(<CountryFacts messages={en} facts={{ items, labels: { son1: "Ahmad" } }} saving={false} failed={null} onAnswer={() => {}} />);
+  const r = await mount(<CountryFacts messages={en} locale="en" facts={{ items, labels: { son1: "Ahmad" } }} saving={false} failed={null} onAnswer={() => {}} />);
   try {
     const groups = [...r.node.querySelectorAll("[data-country-facts-estate]")];
     assert.deepEqual(groups.map((g) => g.getAttribute("data-country-facts-estate")), ["root", "son1"]);
@@ -84,7 +84,7 @@ test("a later estate's questions sit under a heading naming that person, bidi-is
 
 test("a dead child's questions name the child in the heading and in each question", async () => {
   const items = [...ROOT, fact("child_spouse_alive", "d1"), fact("child_other_parent", "d1", false)];
-  const r = await mount(<CountryFacts messages={en} facts={{ items, labels: { d1: "Salma" } }} saving={false} failed={null} onAnswer={() => {}} />);
+  const r = await mount(<CountryFacts messages={en} locale="en" facts={{ items, labels: { d1: "Salma" } }} saving={false} failed={null} onAnswer={() => {}} />);
   try {
     const group = r.node.querySelector('[data-country-facts-estate="d1"]')!;
     assert.equal(group.querySelector("h5")?.textContent, "Salma");
@@ -97,13 +97,13 @@ test("a dead child's questions name the child in the heading and in each questio
 
 test("saving blocks a choice, and a failure shows the existing alert text", async () => {
   const asked: unknown[] = [];
-  const r = await mount(<CountryFacts messages={en} facts={{ items: ROOT, labels: {} }} saving failed={null} onAnswer={(a) => asked.push(a)} />);
+  const r = await mount(<CountryFacts messages={en} locale="en" facts={{ items: ROOT, labels: {} }} saving failed={null} onAnswer={(a) => asked.push(a)} />);
   try {
     await act(async () => { r.node.querySelector<HTMLInputElement>("input")!.click(); });
     assert.equal(asked.length, 0);
   } finally { await r.done(); }
   for (const [failed, text] of [["failed", en.failed], ["throttled", en.throttled]] as const) {
-    const f = await mount(<CountryFacts messages={en} facts={{ items: ROOT, labels: {} }} saving={false} failed={failed} onAnswer={() => {}} />);
+    const f = await mount(<CountryFacts messages={en} locale="en" facts={{ items: ROOT, labels: {} }} saving={false} failed={failed} onAnswer={() => {}} />);
     try { assert.equal(f.node.querySelector("[role=alert]")?.textContent, text); } finally { await f.done(); }
   }
 });
@@ -214,7 +214,7 @@ const setValue = async (input: HTMLInputElement, value: string) => {
 };
 
 test("offsets: one fieldset per fact under a heading per person, with None and An amount radios of 44px", async () => {
-  const r = await mount(<CountryFacts messages={en} facts={offsetFacts()} saving={false} failed={null} onAnswer={() => {}} onOffset={() => {}} />);
+  const r = await mount(<CountryFacts messages={en} locale="en" facts={offsetFacts()} saving={false} failed={null} onAnswer={() => {}} onOffset={() => {}} />);
   try {
     assert.deepEqual([...r.node.querySelectorAll("[data-offsets-person] > h6")].map((h) => h.textContent), ["Salem", "Ghada"]);
     const sets = [...r.node.querySelectorAll("fieldset")];
@@ -242,7 +242,7 @@ test("offsets: one fieldset per fact under a heading per person, with None and A
 
 test("offsets: a person with no label never shows the raw id, and the estate-required line shows", async () => {
   const facts = { ...offsetFacts({ estateRequired: true }), labels: {} };
-  const r = await mount(<CountryFacts messages={en} facts={facts} saving={false} failed={null} onAnswer={() => {}} onOffset={() => {}} />);
+  const r = await mount(<CountryFacts messages={en} locale="en" facts={facts} saving={false} failed={null} onAnswer={() => {}} onOffset={() => {}} />);
   try {
     assert.deepEqual([...r.node.querySelectorAll("[data-offsets-person] > h6")].map((h) => h.textContent), ["\u2014", "\u2014"]);
     assert.equal(r.node.querySelector("[data-offsets-estate-required]")?.textContent, en.countryFacts.offsets.estateRequired);
@@ -252,7 +252,7 @@ test("offsets: a person with no label never shows the raw id, and the estate-req
 test("offsets: the amount label names the case currency when it is not the legacy SAR", async () => {
   for (const [currency, expected] of [[undefined, en.countryFacts.offsets.amountLabel], ["JOD", "Amount in JOD"]] as const) {
     const facts = { ...offsetFacts(), ...(currency ? { currency } : {}) };
-    const r = await mount(<CountryFacts messages={en} facts={facts} saving={false} failed={null} onAnswer={() => {}} onOffset={() => {}} />);
+    const r = await mount(<CountryFacts messages={en} locale="en" facts={facts} saving={false} failed={null} onAnswer={() => {}} onOffset={() => {}} />);
     try {
       const first = r.node.querySelectorAll("fieldset")[0];
       await act(async () => { first.querySelector<HTMLInputElement>("input[value=amount]")!.click(); });
@@ -263,7 +263,7 @@ test("offsets: the amount label names the case currency when it is not the legac
 
 test("offsets: None stores \"0\"; An amount reveals the field and Save stores the typed text, by keyboard too", async () => {
   const stored: unknown[] = [];
-  const r = await mount(<CountryFacts messages={en} facts={offsetFacts()} saving={false} failed={null} onAnswer={() => {}} onOffset={(o) => stored.push(o)} />);
+  const r = await mount(<CountryFacts messages={en} locale="en" facts={offsetFacts()} saving={false} failed={null} onAnswer={() => {}} onOffset={(o) => stored.push(o)} />);
   try {
     const first = r.node.querySelectorAll("fieldset")[0];
     await act(async () => { first.querySelector<HTMLInputElement>("input[value=none]")!.click(); });
@@ -287,7 +287,7 @@ test("offsets: None stores \"0\"; An amount reveals the field and Save stores th
 
 test("offsets: a refusal is tied to its field, keeps the typed text, and the radios still show the server's state", async () => {
   const fault = { kind: "bequest" as const, person: "g1", code: "decimals" };
-  const r = await mount(<CountryFacts messages={en} facts={offsetFacts()} saving={false} failed={null} onAnswer={() => {}} onOffset={() => {}} offsetFault={fault} />);
+  const r = await mount(<CountryFacts messages={en} locale="en" facts={offsetFacts()} saving={false} failed={null} onAnswer={() => {}} onOffset={() => {}} offsetFault={fault} />);
   try {
     const set = r.node.querySelectorAll("fieldset")[2];
     const field = set.querySelector<HTMLInputElement>("input[type=text]")!;
@@ -301,7 +301,7 @@ test("offsets: a refusal is tied to its field, keeps the typed text, and the rad
     // A fact that was not refused shows no error.
     assert.equal(r.node.querySelectorAll("[data-offset-error]").length, 1);
     // An unknown fact that was refused stays open on its field, with neither radio checked.
-    const unknown = await mount(<CountryFacts messages={en} facts={offsetFacts()} saving={false} failed={null} onAnswer={() => {}} onOffset={() => {}} offsetFault={{ kind: "gift", person: "s1", code: "invalid" }} />);
+    const unknown = await mount(<CountryFacts messages={en} locale="en" facts={offsetFacts()} saving={false} failed={null} onAnswer={() => {}} onOffset={() => {}} offsetFault={{ kind: "gift", person: "s1", code: "invalid" }} />);
     try {
       const own = unknown.node.querySelectorAll("fieldset")[0];
       assert.ok(own.querySelector("input[type=text]"));
@@ -313,13 +313,13 @@ test("offsets: a refusal is tied to its field, keeps the typed text, and the rad
 
 test("offsets: saving blocks every control, and without onOffset nothing is drawn", async () => {
   const stored: unknown[] = [];
-  const r = await mount(<CountryFacts messages={en} facts={offsetFacts()} saving failed={null} onAnswer={() => {}} onOffset={(o) => stored.push(o)} />);
+  const r = await mount(<CountryFacts messages={en} locale="en" facts={offsetFacts()} saving failed={null} onAnswer={() => {}} onOffset={(o) => stored.push(o)} />);
   try {
     await act(async () => { r.node.querySelectorAll("fieldset")[0].querySelector<HTMLInputElement>("input[value=none]")!.click(); });
     await act(async () => { r.node.querySelectorAll("fieldset")[2].querySelector("button")!.click(); });
     assert.equal(stored.length, 0);
   } finally { await r.done(); }
-  const none = await mount(<CountryFacts messages={en} facts={offsetFacts()} saving={false} failed={null} onAnswer={() => {}} />);
+  const none = await mount(<CountryFacts messages={en} locale="en" facts={offsetFacts()} saving={false} failed={null} onAnswer={() => {}} />);
   try { assert.equal(none.node.querySelector("[data-country-offsets]"), null); } finally { await none.done(); }
 });
 
@@ -348,4 +348,28 @@ test("a refused Country result shows its served notice once, and none without it
     await r.draw(<SharePreviewBody {...view(without)} messages={en} locale="en" />);
     assert.equal(r.node.querySelector("[data-notice=country_notice]"), null);
   } finally { await r.done(); }
+});
+
+// The date as each Locale writes it: Gregorian and Western digits, never shifted by a time zone.
+const LONG_DATES: Record<string, RegExp> = {
+  ar: /^2 يوليو 2019$/, en: /^July 2, 2019$/, fr: /^2 juillet 2019$/, ur: /^2 جولائی،? 2019$/,
+  hi: /^2 जुलाई 2019$/, id: /^2 Juli 2019$/, ms: /^2 Julai 2019$/, tr: /^2 Temmuz 2019$/,
+};
+
+test("the date-of-death question names the law's date as each Locale writes it", async () => {
+  for (const [locale, expected] of Object.entries(LONG_DATES)) {
+    const text = messages[locale as keyof typeof messages].interview;
+    const items: CountryFact[] = [{ ...fact("died_before_law"), date: "2019-07-02" }];
+    const r = await mount(<CountryFacts messages={text} locale={locale} facts={{ items, labels: {} }} saving={false} failed={null} onAnswer={() => {}} />);
+    try {
+      const legend = r.node.querySelector("legend")?.textContent ?? "";
+      const [start, end] = text.countryFacts.legends.died_before_law.split("{date}");
+      assert.ok(legend.startsWith(start) && legend.endsWith(end), `${locale}: ${legend}`);
+      // The date is isolated (FSI ... PDI), so it reads correctly inside a right-to-left sentence.
+      const shown = legend.slice(start.length, legend.length - end.length);
+      assert.ok(shown.startsWith("\u2068") && shown.endsWith("\u2069"), `${locale}: ${legend}`);
+      assert.match(shown.slice(1, -1), expected, locale);
+      assert.equal(r.node.querySelectorAll("input").length, 2);
+    } finally { await r.done(); }
+  }
 });

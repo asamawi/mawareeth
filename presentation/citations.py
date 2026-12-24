@@ -41,7 +41,8 @@ def used_keys(allocation, relationship):
         found.add('grandfather_with_siblings')
     if allocation.rule == 'obligatory_bequest':
         found.update(BEQUEST_KEYS)
-    if allocation.blocked_by in ('nearer_distant_kin', 'not_an_heir'):
+    # `heirs` marks only a distant relative shut out by nearer heirs or a spouse
+    if allocation.blocked_by in ('heirs', 'nearer_distant_kin', 'not_an_heir'):
         found.add('distant_kin')
     return [key for key in ALL_RULE_SCHEMA if key in found]
 

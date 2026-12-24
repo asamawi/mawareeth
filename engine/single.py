@@ -14,12 +14,13 @@ from fractions import Fraction
 from typing import Dict, List, Optional, Tuple
 
 from . import proof
-from .kinship import DISTANT_CLASSES, DISTANT_KIN, DISTANT_PLACES
+from .kinship import (DISTANT_CLASSES, DISTANT_KIN, DISTANT_PLACES, RANKED_CLASSES, SPOUSE_BEFORE_DISTANT_KIN,
+                      SPOUSE_IN_RADD)
 
 ZERO = Fraction(0)
 ONE = Fraction(1)
 # The distant-kin methods the engine can apply; any other value refuses the estate.
-DISTANT_METHODS = ('tanzil_equal', 'ranked_classes')
+DISTANT_METHODS = ('tanzil_equal', *RANKED_CLASSES)
 # The grandfather positions that share with siblings (arts. 354-361 add the codified cases of arts. 362-363).
 SHARING = ('shares', 'shares_with_malikiyya')
 MOTHERS = frozenset({'mother', 'paternal_grandmother', 'maternal_grandmother'})
@@ -459,18 +460,20 @@ class Case:
         if self.rules['distant_kin'] == 'excluded':
             self.block(h, 'not_an_heir')
             return
-        if self.rules['spouse_radd'] == 'before_distant_kin' and any(not o.blocked and o.rel in SPOUSES for o in self.heirs):
+        if self.rules['spouse_radd'] in SPOUSE_BEFORE_DISTANT_KIN and any(not o.blocked and o.rel in SPOUSES for o in self.heirs):
             self.block(h, 'heirs')
             return
         if any(not o.blocked and o.rel not in SPOUSES and o.rel not in DISTANT_KIN for o in self.heirs):
             self.block(h, 'heirs')
             return
-        if self.rules['distant_kin'] == 'ranked_classes':
+        if self.rules['distant_kin'] in RANKED_CLASSES:
             klass = DISTANT_CLASSES[h.rel]
             if any(o.rel in DISTANT_KIN and DISTANT_CLASSES[o.rel] < klass for o in self.heirs):
                 self.block(h, 'nearer_distant_kin')
                 return
-            h.set_basis(proof.DISTANT_KIN_RANKED, f'distant_class_{klass}')
+            # only the fourth class's explanation says how males and females divide
+            equal = '_equal' if klass == 4 and self.rules['distant_kin'] == 'ranked_classes_equal' else ''
+            h.set_basis(proof.DISTANT_KIN_RANKED, f'distant_class_{klass}{equal}')
             return
         if self.rules['distant_kin'] == 'tanzil_equal':
             place, degree = DISTANT_KIN[h.rel]
@@ -502,7 +505,7 @@ class Case:
             for heir in members:
                 final[heir.id] = heir.quote / len(members)
             spouse_total += members[0].quote
-        if self.rules['distant_kin'] == 'ranked_classes':
+        if self.rules['distant_kin'] in RANKED_CLASSES:
             self._share_ranked_classes(final, ONE - spouse_total)
             base = lcm_list([f.denominator for f in final.values() if f > 0] or [1])
             return final, None, {'base': base, 'awl': None, 'radd': None, 'correction': None, 'unallocated': None}
@@ -524,7 +527,8 @@ class Case:
         return final, None, {'base': base, 'awl': None, 'radd': None, 'correction': None, 'unallocated': None}
 
     def _share_ranked_classes(self, final, rest):
-        """Share `rest` among the lowest present class of distant kin: male double female by head. In the
+        """Share `rest` among the lowest present class of distant kin: male double female by head, or equal
+        shares under `ranked_classes_equal`. In the
         fourth class the father's side (paternal aunts) takes two thirds and the mother's side one third;
         a lone side takes all."""
         kin = [h for h in self.heirs if h.rel in DISTANT_KIN and not h.blocked]
@@ -539,7 +543,8 @@ class Case:
         for members, part in sides:
             if not members:
                 continue
-            weights = [2 if h.is_male() else 1 for h in members]
+            male = 1 if self.rules['distant_kin'] == 'ranked_classes_equal' else 2
+            weights = [male if h.is_male() else 1 for h in members]
             for heir, weight in zip(members, weights):
                 final[heir.id] = rest * part * weight / sum(weights)
 
@@ -803,7 +808,7 @@ class Case:
                     extra_remainder = residual
                 elif residual > 0:
                     radd_groups = [g for g in groups if not g.is_spouse()]
-                    if self.rules['spouse_radd'] == 'included':
+                    if self.rules['spouse_radd'] in SPOUSE_IN_RADD:
                         radd_groups = [g for g in groups if g.amount > 0]
                     elif not radd_groups and self.rules['spouse_radd'] in ('last', 'before_distant_kin'):
                         radd_groups = [g for g in groups if g.is_spouse() and g.amount > 0]

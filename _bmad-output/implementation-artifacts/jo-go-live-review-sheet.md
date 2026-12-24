@@ -4,7 +4,7 @@ Prepared 2026-12-24 for the owner's review of `presets/jo/2019-06-02.toml`. Ever
 
 **Status, 2026-12-24:** on the owner's instruction, the suggested option was ticked for items 1 to 18 and dated 2026-12-24. Two items were then settled separately:
 
-- **Item 3, decided:** the owner accepted the Iftaa Department's copy of Law 15 of 2019 as the official text for Beta. The owner confirmed reading the articles listed in item 3 there on 2026-12-24. That is the date for the go-live checks.
+- **Item 3, decided:** the owner accepted the Iftaa Department's copy of Law 15 of 2019 as the official text for Beta. The owner confirmed reading the articles listed in item 3, and arts. 282 and 284, there on 2026-12-24. That is the date for the go-live checks.
 - **Item 10, decided:** the owner chose to follow the Iftaa Department. Its current text points to method B, so B is ticked in place of "ask a court or lawyer first". The owner confirmed B on 2026-12-24, knowing it makes the app refuse some families. That is a reading of the wording: the Iftaa pages I read have no worked example.
 
 "Cases the app does not ask about": the owner accepted all three for Beta on 2026-12-24, with a notice line saying the result is for Muslim families. When this sheet was committed, nothing had been built or registered.

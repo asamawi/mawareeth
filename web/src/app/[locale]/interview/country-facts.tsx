@@ -33,6 +33,18 @@ function optionLabel(messages: Messages["interview"]["countryFacts"], fact: Coun
   return option === true ? messages.yes : messages.no;
 }
 
+/** A YYYY-MM-DD day written out in the Locale: Gregorian, Western digits, and no time zone to move it. */
+function longDate(locale: string, date: string): string {
+  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC", calendar: "gregory", numberingSystem: "latn" })
+    .format(new Date(`${date}T00:00:00Z`));
+}
+
+function legendText(messages: Messages["interview"]["countryFacts"], locale: string, fact: CountryFact, name: string): string {
+  const text = messages.legends[fact.question];
+  if (fact.date !== undefined) return fill(text, { date: longDate(locale, fact.date) });
+  return fact.person === null ? text : fill(text, { name });
+}
+
 /**
  * The questions the pinned Country's law needs answered, one radio group per question. A later estate's questions sit
  * under a heading naming that person, and so do the questions about a child who died before the deceased. Choosing an option asks the owner to store the answer (`onAnswer`); the radios
@@ -41,6 +53,7 @@ function optionLabel(messages: Messages["interview"]["countryFacts"], fact: Coun
  */
 export function CountryFacts({
   messages,
+  locale,
   facts,
   saving,
   failed,
@@ -49,6 +62,8 @@ export function CountryFacts({
   offsetFault = null,
 }: {
   messages: Messages["interview"];
+  /** The page's Locale: the date a question names is written its way. */
+  locale: string;
   facts: FactsView;
   saving: boolean;
   failed: BasisFailure;
@@ -79,7 +94,7 @@ export function CountryFacts({
             const name = `fact-${fact.question}-${fact.person ?? "root"}`;
             return (
               <fieldset key={name} data-fact={fact.question} data-fact-person={fact.person ?? ""} aria-disabled={saving} className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
-                <legend className="mb-2 font-medium">{fact.person === null ? text.legends[fact.question] : fill(text.legends[fact.question], { name: nameOf(fact.person) })}</legend>
+                <legend className="mb-2 font-medium">{legendText(text, locale, fact, fact.person === null ? NO_NAME : nameOf(fact.person))}</legend>
                 <div className="flex flex-wrap gap-3">
                   {fact.options.map((option) => (
                     <label

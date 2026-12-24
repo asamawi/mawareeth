@@ -1,6 +1,7 @@
 import { parseBasis as parseBasisContract, type Basis } from "../contracts/basis.ts";
 import { CODES } from "../contracts/codes.ts";
 import { parsePresentedResult, type PresentedResult } from "../contracts/presented.ts";
+import { isoDate } from "../contracts/values.ts";
 import { fetchSession } from "./session.ts";
 
 /** In display order. The server accepts exactly these. */
@@ -336,7 +337,7 @@ export function countryPin(value: { basis?: Basis } | null | undefined): Country
 }
 
 /** One answer to a Country fact question. `person` is null for the first estate, else the later estate's deceased, or the dead child a `child_` question is about. */
-export type FactQuestion = "sect" | "pregnancy" | "killing" | "mixed_religion" | "unknown_death_order"
+export type FactQuestion = "died_before_law" | "sect" | "pregnancy" | "killing" | "mixed_religion" | "unknown_death_order"
   | "child_spouse_alive" | "child_other_parent" | "child_parent_alive" | "child_half_siblings";
 export type FactValue = boolean | string;
 export type CaseAnswer = { question: FactQuestion; person: string | null; value: FactValue };
@@ -1355,6 +1356,7 @@ export const PREVIEW_REASONS = [
   "heir_without_share_unsupported",
   "bequest_family_unsupported",
   "bequest_above_part_unsupported",
+  "death_before_law_unsupported",
 ] as const;
 
 export type PreviewReason = (typeof PREVIEW_REASONS)[number];
@@ -1396,7 +1398,8 @@ export type CountryVersion = { preset_id: string; preset_version: string; versio
 export type CountryUpdate = { pinned: CountryVersion; newer: CountryVersion | null };
 
 /** One question the pinned Country law asks about one estate, with the stored valid answer or null. `person` is null for the first estate. */
-export type CountryFact = { question: FactQuestion; person: string | null; options: readonly FactValue[]; value: FactValue | null };
+/** `date` is carried by `died_before_law` alone: the YYYY-MM-DD the pinned law took effect, which the question names. */
+export type CountryFact = { question: FactQuestion; person: string | null; options: readonly FactValue[]; value: FactValue | null; date?: string };
 
 /** One gift or voluntary bequest the pinned Country law asks about, with the stored amount (a canonical string) or null when unknown. */
 export type CountryOffset = { kind: OffsetKind; person: string; amount: string | null };
@@ -1635,18 +1638,32 @@ function parseCountryOffsets(value: unknown): CountryOffsets | null {
   return { items: parsed, estate_required: required };
 }
 
-/** Strict: each entry names a known question, a person or null, the question's own options and a value among them or null. */
+/** A real calendar day, as the preset contract reads it. */
+function isCalendarDate(value: unknown): boolean {
+  try {
+    isoDate(value, "date");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Strict: each entry names a known question, a person or null, the question's own options and a value among them or null.
+ * `died_before_law` alone also has a real `date`, and is only ever about the first estate. */
 function parseCountryFacts(value: unknown): CountryFact[] | null {
   if (!Array.isArray(value) || value.length === 0) return null;
   const facts: CountryFact[] = [];
   for (const item of value as unknown[]) {
-    if (typeof item !== "object" || item === null || Array.isArray(item) || !hasExactKeys(item, ["question", "person", "options", "value"])) return null;
-    const { question, person, options, value: answer } = item as Record<string, unknown>;
+    if (typeof item !== "object" || item === null || Array.isArray(item)) return null;
+    const dated = (item as Record<string, unknown>).question === "died_before_law";
+    if (!hasExactKeys(item, dated ? ["question", "person", "options", "value", "date"] : ["question", "person", "options", "value"])) return null;
+    const { question, person, options, value: answer, date } = item as Record<string, unknown>;
     if (!isFactQuestion(question) || !(person === null || typeof person === "string")) return null;
     const expected = factOptions(question);
     if (!expected || !Array.isArray(options) || options.length !== expected.length || options.some((option, index) => option !== expected[index])) return null;
     if (answer !== null && !isFactValue(question, answer)) return null;
-    facts.push({ question, person, options: expected, value: answer as FactValue | null });
+    if (dated && (person !== null || !isCalendarDate(date))) return null;
+    facts.push({ question, person, options: expected, value: answer as FactValue | null, ...(dated ? { date: date as string } : {}) });
   }
   return facts;
 }

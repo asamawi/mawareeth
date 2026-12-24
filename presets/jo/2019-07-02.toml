@@ -1,0 +1,72 @@
+# Jordan, Personal Status Law 15 of 2019 (arts. 279-327 on inheritance and the obligatory bequest).
+# Version date: 2019-07-02, the day the law took effect: 30 days after publication in Official Gazette no. 5578 of
+# 2019-06-02 (Constitution art. 93; owner decision, 2026-12-24).
+# Source: the Iftaa Department's copy of the law, accepted by the owner as the official text for Beta. The gazette itself
+# has not been read. Every `checked_on` below is the date of the owner's check, recorded in
+# _bmad-output/implementation-artifacts/jo-go-live-review-sheet.md.
+# Corrects 2019-06-02, which was built from the 2010 text and stays unregistered.
+# `applies_from`: art. 327 leaves an earlier death to the law in force on that day, so the app asks and refuses.
+# `spouse_radd`: art. 312 returns the surplus to every fixed-share heir, the surviving spouse included. Art. 301 lets
+# distant kin inherit only when there is no fixed-share heir, and a spouse is one.
+# `distant_kin`: art. 310 gives male and female distant kin equal shares, within the classes of arts. 301-309.
+# `akdariyya` and `malikiyya_disputed`: art. 290 settles both. `father_blocks_his_mother`: art. 291 (b).
+# `bequest_method`: art. 279 (a) gives the grandchildren their share of what their father would inherit had he died just
+# after, following the Iftaa Department's current text (owner decision, 2026-12-24). No worked example was found.
+# `bequest_excluded_if_heir`: art. 279 (b) excludes an heir unless the fixed shares use up the estate.
+# `bequest_offsets`: art. 279 (c) counts what was left or given to the grandchildren, not to their father.
+# `bequest_daughter_line_depth` is required by the schema and unused while bequest_lines = "sons".
+# `gap_provision`: art. 325 sends what the law does not settle to the preferred Hanafi opinion. No rule below rests on it.
+schema_version = 1
+id = "jo"
+version = "2019-07-02"
+default_school = "hanafi"
+default_currency = "JOD"
+
+[settings]
+applies_from = "2019-07-02"
+
+[rules]
+grandfather_with_siblings = "by_siblings_present"
+akdariyya = false
+mushtaraka = true
+father_blocks_his_mother = true
+malikiyya_disputed = false
+spouse_radd = "included_before_distant_kin"
+radd_position = "radd"
+distant_kin = "ranked_classes_equal"
+bequest_method = "two_phase"
+bequest_lines = "sons"
+bequest_son_line_depth = "unlimited"
+bequest_daughter_line_depth = 1
+bequest_ancestor_blocking = "own_descendants"
+bequest_excluded_if_heir = "if_share"
+bequest_cap = "one_third"
+bequest_split = "male_double"
+bequest_offsets = "credit_own_and_top_up"
+bequest_competing = "obligatory_first"
+
+[citations]
+grandfather_with_siblings = { statute_id = "jo_personal_status_15_2019", article = "290", checked_on = "2026-12-24" }
+akdariyya = { statute_id = "jo_personal_status_15_2019", article = "290", checked_on = "2026-12-24" }
+mushtaraka = { statute_id = "jo_personal_status_15_2019", article = "296", checked_on = "2026-12-24" }
+father_blocks_his_mother = { statute_id = "jo_personal_status_15_2019", article = "291", checked_on = "2026-12-24" }
+malikiyya_disputed = { statute_id = "jo_personal_status_15_2019", article = "290", checked_on = "2026-12-24" }
+spouse_radd = { statute_id = "jo_personal_status_15_2019", article = "312", checked_on = "2026-12-24" }
+radd_position = { statute_id = "jo_personal_status_15_2019", article = "312", checked_on = "2026-12-24" }
+distant_kin = { statute_id = "jo_personal_status_15_2019", article = "301-310", checked_on = "2026-12-24" }
+bequest_method = { statute_id = "jo_personal_status_15_2019", article = "279", checked_on = "2026-12-24" }
+bequest_lines = { statute_id = "jo_personal_status_15_2019", article = "279", checked_on = "2026-12-24" }
+bequest_son_line_depth = { statute_id = "jo_personal_status_15_2019", article = "279", checked_on = "2026-12-24" }
+bequest_daughter_line_depth = { statute_id = "jo_personal_status_15_2019", article = "279", checked_on = "2026-12-24" }
+bequest_ancestor_blocking = { statute_id = "jo_personal_status_15_2019", article = "279", checked_on = "2026-12-24" }
+bequest_excluded_if_heir = { statute_id = "jo_personal_status_15_2019", article = "279", checked_on = "2026-12-24" }
+bequest_cap = { statute_id = "jo_personal_status_15_2019", article = "279", checked_on = "2026-12-24" }
+bequest_split = { statute_id = "jo_personal_status_15_2019", article = "279", checked_on = "2026-12-24" }
+bequest_offsets = { statute_id = "jo_personal_status_15_2019", article = "279", checked_on = "2026-12-24" }
+bequest_competing = { statute_id = "jo_personal_status_15_2019", article = "279", checked_on = "2026-12-24" }
+applies_from = { statute_id = "jo_personal_status_15_2019", article = "327", checked_on = "2026-12-24" }
+killing = { statute_id = "jo_personal_status_15_2019", article = "281", checked_on = "2026-12-24" }
+mixed_religion = { statute_id = "jo_personal_status_15_2019", article = "281", checked_on = "2026-12-24" }
+unknown_death_order = { statute_id = "jo_personal_status_15_2019", article = "282", checked_on = "2026-12-24" }
+no_heirs = { statute_id = "jo_personal_status_15_2019", article = "284", checked_on = "2026-12-24" }
+gap_provision = { statute_id = "jo_personal_status_15_2019", article = "325", checked_on = "2026-12-24" }

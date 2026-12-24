@@ -76,7 +76,8 @@
     "no_heirs_unsupported",
     "heir_without_share_unsupported",
     "bequest_family_unsupported",
-    "bequest_above_part_unsupported"
+    "bequest_above_part_unsupported",
+    "death_before_law_unsupported"
   ],
   "allocation_kinds": [
     "fixed",
@@ -128,7 +129,8 @@
     "in_place_of_mother",
     "distant_class_1",
     "distant_class_2",
-    "distant_class_4"
+    "distant_class_4",
+    "distant_class_4_equal"
   ],
   "blocked_by": [
     "male_descendant",
@@ -219,6 +221,7 @@
     "bequest_competing"
   ],
   "fact_questions": [
+    "died_before_law",
     "sect",
     "pregnancy",
     "killing",

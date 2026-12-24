@@ -316,12 +316,18 @@ def _resolved(case):
 def country_facts(case, item):
     """The facts the pinned Country version `item` asks of this case, each with its stored valid answer or None.
 
-    `[{question, person, options, value}]`, in the engine's order; empty when the version asks nothing. The values
-    are never logged."""
+    `[{question, person, options, value}]`, in the engine's order; empty when the version asks nothing. The
+    `died_before_law` fact also carries `date`, the day the version's law took effect, which its question names.
+    The values are never logged."""
     family, _currency = family_from_session(case, names=False)
-    return [{'question': fact.question, 'person': fact.person, 'options': list(fact.options),
-             'value': engine.facts.valid_answer(family, fact)}
-            for fact in engine.fact_questions(family, item.rule_set)]
+    served = []
+    for fact in engine.fact_questions(family, item.rule_set):
+        row = {'question': fact.question, 'person': fact.person, 'options': list(fact.options),
+               'value': engine.facts.valid_answer(family, fact)}
+        if fact.question == 'died_before_law':
+            row['date'] = item.rule_set.settings['applies_from']
+        served.append(row)
+    return served
 
 
 def asked_offsets(family, item):

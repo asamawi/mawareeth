@@ -10,6 +10,7 @@ from typing import Mapping, Optional
 
 from .contracts import codes
 from .contracts.errors import ContractError
+from .contracts.values import iso_date
 from .contracts.preset import parse_preset as parse_preset_contract
 
 # rule key -> the values it accepts: a tuple of codes, or `bool`.
@@ -20,13 +21,15 @@ RULE_SCHEMA = {
     'malikiyya_disputed': bool,
     'radd_position': ('radd', 'radd_later_scholars'),
     'akdariyya': bool,
-    'spouse_radd': ('excluded', 'last', 'included', 'before_distant_kin'),
-    'distant_kin': ('refused', 'tanzil_equal', 'ranked_classes', 'excluded'),
+    'spouse_radd': ('excluded', 'last', 'included', 'before_distant_kin', 'included_before_distant_kin'),
+    'distant_kin': ('refused', 'tanzil_equal', 'ranked_classes', 'ranked_classes_equal', 'excluded'),
 }
 # The optional Obligatory bequest keys: all of them or none. A rule set with none applies no bequest.
 # `DEPTH` is an int of 1 or more (a bool is not one), or `UNLIMITED`.
 DEPTH = 'depth'
 UNLIMITED = 'unlimited'
+# A setting that is a real calendar date, written YYYY-MM-DD.
+DATE = 'date'
 BEQUEST_SCHEMA = {
     'bequest_method': ('two_pass', 'two_phase'),
     'bequest_lines': ('sons', 'sons_and_daughters'),
@@ -49,6 +52,8 @@ SETTING_SCHEMA = {
     'mixed_religion': ('refused',),
     'unknown_death_order': ('refused',),
     'no_heirs': ('refused',),
+    # The day the law took effect. No default: absent means the date of death is not asked about.
+    'applies_from': DATE,
 }
 # What a preset's settings are laid over: an undeclared situation refuses, whatever `default_school` is.
 COUNTRY_SETTING_DEFAULTS = {
@@ -76,6 +81,8 @@ def _check(values, schema, what):
         elif accepted == DEPTH:
             if not ((isinstance(value, int) and not isinstance(value, bool) and value >= 1) or value == UNLIMITED):
                 raise _invalid(f'{what}.{key}: must be an integer of 1 or more, or {UNLIMITED}')
+        elif accepted == DATE:
+            iso_date(value, f'{what}.{key}')
         elif not any(type(value) is type(option) and value == option for option in accepted):
             raise _invalid(f'{what}.{key}: must be one of {", ".join(map(str, accepted))}')
 
