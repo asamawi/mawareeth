@@ -353,14 +353,14 @@ class RegistryCase(SimpleTestCase):
         self.put(version_text(), checklist=checklist_text(registered=False))
         self.unavailable(self.registry())
 
-    def test_real_repo_has_no_problems_and_lists_only_morocco_and_saudi_arabia_in_production(self):
+    def test_real_repo_has_no_problems_and_lists_only_the_registered_versions_in_production(self):
         r = Registry(Path(settings.BASE_DIR) / 'presets')
         self.assertEqual(r.problems, ())
         self.assertEqual(r.choices(TODAY), [])
         self.assertEqual(r.basis_presets(TODAY), {})
         with patch.object(settings, 'PRESETS_ALLOW_UNCHECKED', False):
             reg._build.cache_clear()
-            live = [('ma', '2021-07-29'), ('sa', '2022-06-17')]
+            live = [('eg', '2017-12-31'), ('ma', '2021-07-29'), ('sa', '2022-06-17')]
             self.assertEqual([(c.id, c.version) for c in reg.choices()], live)
             self.assertEqual(list(reg.basis_presets()), live)
 
@@ -376,7 +376,7 @@ class RegistryCase(SimpleTestCase):
             reg._build.cache_clear()
             self.addCleanup(reg._build.cache_clear)
             self.assertIn(('zz', '2026-01-01'), reg.basis_presets())
-            self.assertEqual([c.id for c in reg.choices()], ['ma', 'sa', 'zy', 'zz'])
+            self.assertEqual([c.id for c in reg.choices()], ['eg', 'ma', 'sa', 'zy', 'zz'])
             self.assertEqual(reg.resolve('zz', '2026-01-01').id, 'zz')
 
     def test_real_fixture_parses_when_allowed(self):
