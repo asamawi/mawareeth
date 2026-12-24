@@ -2,7 +2,7 @@
 title: 'Algeria step 1: first-class distant kin with equal shares, and an art. 222 sentence that names no School'
 type: 'feature'
 created: '2026-12-24'
-status: 'in-review'
+status: 'done'
 baseline_commit: '5d42cabde79f076da22ff23fd6c5f916baff44bd'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -76,7 +76,7 @@ Rules: Maliki default, `spouse_radd = "last"`, `distant_kin = "first_class_equal
 ## Implementation Notes
 
 - `npm run i18n:write` also regenerated `epic-12-copy-review-checklist.md` (the `catalog:citation` row now counts 5 strings).
-- Not run: the `slow` tests in `api` and `calc` (legacy sweeps). The slow `presentation` parity tests pass.
+- The full Django suite (fast and both slow groups) and the web checks passed on 2026-12-25, on `development` with Jordan registered and Algeria step 2 on top.
 
 ## Spec Change Log
 

@@ -2,8 +2,8 @@
 title: 'Algeria step 2: tie the date-of-death answer to the date its question named'
 type: 'bugfix'
 created: '2026-12-24'
-status: 'in-review'
-baseline_commit: '68468a02e625cc0f0bf93e350b4a9bb38a59c73a'
+status: 'done'
+baseline_commit: '80564fb4c861bf31de897b1fb87a418beb4c3072'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
