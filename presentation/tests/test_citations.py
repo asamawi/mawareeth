@@ -162,7 +162,7 @@ class CountrySourcesTests(unittest.TestCase):
         allocation = UsedKeysTests.A()
         for statute_id, article, school, key in cases:
             citations = {'gap_provision': {'statute_id': statute_id, 'article': article}}
-            for locale in LOCALES:
+            for locale in i18n.published_codes():
                 with self.subTest(statute=statute_id, locale=locale):
                     context = sources_of(locale, allocation, 'x', citations, school)[0]['context']
                     name = i18n.term(f'school.{school}', locale)

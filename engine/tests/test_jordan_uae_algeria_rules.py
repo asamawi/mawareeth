@@ -214,6 +214,9 @@ class FirstClassEqualTests(unittest.TestCase):
     CALCULATED = (
         (['son_of_daughter', 'daughter_of_daughter'], [F(1, 2), F(1, 2)], [None, None]),
         (['wife', 'son_of_daughter', 'daughter_of_daughter'], [F(1, 4), F(3, 8), F(3, 8)], [None, None, None]),
+        (['son_of_daughter', 'son_of_daughter', 'daughter_of_daughter'], [F(1, 3)] * 3, [None] * 3),
+        (['wife', 'wife', 'son_of_daughter', 'daughter_of_daughter'],
+         [F(1, 8), F(1, 8), F(3, 8), F(3, 8)], [None] * 4),
         (['son_of_daughter', 'maternal_grandfather', 'paternal_aunt'], [F(1), F(0), F(0)],
          [None, 'nearer_distant_kin', 'nearer_distant_kin']),
         (['daughter', 'paternal_aunt'], [F(1), F(0)], [None, 'heirs']),
@@ -236,6 +239,10 @@ class FirstClassEqualTests(unittest.TestCase):
                     found = {a.person: a for a in result.allocations}
                     got = [(rel, found[f'h{i}'].share, found[f'h{i}'].blocked_by) for i, rel in enumerate(order)]
                     self.assertEqual(sorted(got, key=repr), expected)
+                    for i, rel in enumerate(order):
+                        a = found[f'h{i}']
+                        if rel in ('son_of_daughter', 'daughter_of_daughter') and a.blocked_by is None:
+                            self.assertEqual((a.rule, a.condition), ('distant_kin_ranked', 'distant_class_1'))
                     conserved(self, result)
 
     def test_only_other_distant_kin_is_refused_with_no_shares(self):

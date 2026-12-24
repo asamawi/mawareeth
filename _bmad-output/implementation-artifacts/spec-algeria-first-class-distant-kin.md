@@ -82,6 +82,23 @@ Rules: Maliki default, `spouse_radd = "last"`, `distant_kin = "first_class_equal
 
 ## Review Triage Log
 
+One combined read-only Codex pass covered all the review layers. It found no product bug.
+
+| Finding | Verdict | Evidence and route |
+|---|---|---|
+| The rendering test for the no-School sentence covers 3 of 8 languages | medium | Patched: it loops over the published languages. |
+| No calculated family repeats a first-class relationship | low | Patched: two daughters' sons and a daughter's daughter get 1/3 each. |
+| No calculated family has two wives | low | Patched: 1/8, 1/8, 3/8, 3/8. |
+| The proof condition of the first class is not asserted | low | Patched: `distant_kin_ranked` with `distant_class_1`. |
+| The README does not say the app offers only part of the first class | low | Patched. |
+| Extra School lookup for the other countries | false | `_gap` already looks up the same term. |
+| The gap School could differ from the default School | false | The gate refuses such a preset. |
+| The label test does not check availability | false | `_options` in `engine/queries.py` does not depend on `distant_kin`. |
+| Spec wording about the checklist and `validate.test.ts` | false | Record only; the implementation notes state what changed. |
+| "Blocked by a nearer distant relative of the same class" is wrong when the nearer relative is in another class | medium | Existing text that also affects the ranked-class countries. Deferred. |
+
+No contract shape changed for other stories.
+
 ## Verification
 
 **Commands:**

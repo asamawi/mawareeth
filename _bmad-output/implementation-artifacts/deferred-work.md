@@ -1222,3 +1222,9 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-algeria-first-class-distant-kin.md`
   summary: UAE art. 1 also names no School (only Islamic Sharia), but the app shows the sentence saying the article refers gaps to the default School.
   evidence: `presentation/citations.py` `_NO_SCHOOL_STATUTES` has no `ae_personal_status_41_2024`; `presets/ae/2025-04-15.toml` `gap_provision`; `presets/README.md` UAE section.
+- source_spec: `_bmad-output/implementation-artifacts/spec-algeria-first-class-distant-kin.md`
+  summary: Fix before Algeria launches: the proof says "Blocked by a nearer distant relative of the same class" even when the nearer relative is in another class, which is the usual case under the ranked-class rules. Existing text; it also affects the countries that already use those rules.
+  evidence: `proof.blocked_by.nearer_distant_kin` in `i18n/terms/*.json`; `engine/single.py` uses the one reason for both cases.
+- source_spec: `_bmad-output/implementation-artifacts/spec-algeria-first-class-distant-kin.md`
+  summary: `test_matrix_and_determinism` allows 1 second of wall time and fails now and then on a busy machine. Not caused by the Algeria work: the commit before it also failed one of three solo runs (1.017 s).
+  evidence: `calc/tests.py` `ManasikhatTests.test_matrix_and_determinism`.

@@ -73,7 +73,7 @@ and one third for the mother's). Jordan art. 310.
 `first_class_equal` is for a law that names only the first class (daughters' and son's daughters' descendants): that
 class inherits in equal shares and excludes every other distant relative. When only other distant kin would inherit,
 alone or beside a spouse, the family is refused (`distant_kin_unsupported`). Algeria art. 168; no version file uses it
-yet.
+yet. The app only allows entry of a daughter's own son and daughter in this class.
 
 ## Jordan, UAE and Algeria value matrix
 
