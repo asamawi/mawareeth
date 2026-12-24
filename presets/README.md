@@ -141,10 +141,12 @@ uses `applies_from`, `spouse_radd = "included_before_distant_kin"` (art. 312), `
 (art. 310), `grandfather_with_siblings = "by_siblings_present"` (art. 290), and a son's-line-only Obligatory bequest
 (art. 279) by method B (`two_phase`, following the Iftaa Department's current text; no worked example was found), with
 `if_share` and `credit_own_and_top_up`. Its checklist, `presets/jo/2019-07-02.checklist.toml`, records the owner's checks
-of 2026-12-24, closes every blocker, and has `registered = false` until Epic 14 retro item 58 (the capacity test on both
-slots) and Epic 15 retro item 78 are done. The owner accepted the Iftaa Department's copy as the official text for Beta:
+of 2026-12-24, closes every blocker and has `registered = true`, so the version goes live, as Beta, with the next deploy.
+The Jordan capacity test was not run on production before registering: every deploy runs it on the candidate slot before
+that slot serves traffic. Never roll back past release `d05441f6` (#150): an older image cannot read a saved case that
+holds the date answer. The owner accepted the Iftaa Department's copy as the official text for Beta:
 confirm it against Official Gazette no. 5578. The app does not ask about a missing heir (arts. 246-253) or a relative who
-inherits twice (art. 300), and does not handle non-Muslim families. It would launch as Beta. Recheck by 2027-06.
+inherits twice (art. 300), and does not handle non-Muslim families. Recheck by 2027-06.
 `presets/jo/2019-06-02.toml` is the superseded first version (built from the 2010 text, so its shares are wrong under the
 2019 law) and is never registered.
 

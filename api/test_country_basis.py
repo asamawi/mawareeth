@@ -61,7 +61,7 @@ class PresetsEndpointTests(CountryBase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response['Cache-Control'], 'max-age=0, no-cache, no-store, must-revalidate, private')
         choices = [c for c in response.json()['choices'] if c['preset_id'] == 'zz']
-        self.assertEqual({c['preset_id'] for c in response.json()['choices']}, {'eg', 'ma', 'sa', 'zy', 'zz'})  # zy, zz: fixtures
+        self.assertEqual({c['preset_id'] for c in response.json()['choices']}, {'eg', 'jo', 'ma', 'sa', 'zy', 'zz'})  # zy, zz: fixtures
         self.assertEqual(len(choices), 1)
         self.assertEqual({k: choices[0][k] for k in ('preset_id', 'preset_version', 'beta')},
                          {'preset_id': 'zz', 'preset_version': '2026-01-01', 'beta': True})
@@ -76,7 +76,8 @@ class PresetsEndpointTests(CountryBase):
             registry._build.cache_clear()
             response = self.client.get(PRESETS_URL, secure=True)
         self.assertEqual([(c['preset_id'], c['preset_version'], c['beta']) for c in response.json()['choices']],
-                         [('eg', '2017-12-31', True), ('ma', '2021-07-29', True), ('sa', '2025-02-21', True)])
+                         [('eg', '2017-12-31', True), ('jo', '2019-07-02', True), ('ma', '2021-07-29', True),
+                          ('sa', '2025-02-21', True)])
 
     def test_an_empty_registry_lists_nothing(self):
         from unittest.mock import patch

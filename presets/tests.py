@@ -376,7 +376,7 @@ class RegistryCase(SimpleTestCase):
         self.assertEqual(r.basis_presets(TODAY), {})
         with patch.object(settings, 'PRESETS_ALLOW_UNCHECKED', False):
             reg._build.cache_clear()
-            live = [('eg', '2017-12-31'), ('ma', '2021-07-29'), ('sa', '2025-02-21')]
+            live = [('eg', '2017-12-31'), ('jo', '2019-07-02'), ('ma', '2021-07-29'), ('sa', '2025-02-21')]
             self.assertEqual([(c.id, c.version) for c in reg.choices()], live)
             # the earlier Saudi version still resolves for the cases pinned to it
             self.assertEqual(sorted(reg.basis_presets()), sorted([*live, ('sa', '2022-06-17')]))
@@ -393,7 +393,7 @@ class RegistryCase(SimpleTestCase):
             reg._build.cache_clear()
             self.addCleanup(reg._build.cache_clear)
             self.assertIn(('zz', '2026-01-01'), reg.basis_presets())
-            self.assertEqual([c.id for c in reg.choices()], ['eg', 'ma', 'sa', 'zy', 'zz'])
+            self.assertEqual([c.id for c in reg.choices()], ['eg', 'jo', 'ma', 'sa', 'zy', 'zz'])
             self.assertEqual(reg.resolve('zz', '2026-01-01').id, 'zz')
 
     def test_real_fixture_parses_when_allowed(self):
