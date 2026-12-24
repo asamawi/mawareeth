@@ -33,7 +33,7 @@ LOCALES = ('ar', 'en', 'fr')
 QUESTIONS = ('pregnancy', 'killing', 'mixed_religion', 'unknown_death_order')
 TODAY = datetime.date(2026, 12, 23)
 SUPERSEDED_CHECKLIST_PATH = ROOT / 'sa' / '2022-06-18.checklist.toml'
-# the same rules with arts. 234-236 cited for distant kin; not registered
+# the version offered: the same rules with arts. 234-236 cited for distant kin
 NEW_VERSION_PATH = ROOT / 'sa' / '2025-02-21.toml'
 NEW_CHECKLIST_PATH = ROOT / 'sa' / '2025-02-21.checklist.toml'
 
@@ -310,17 +310,13 @@ def read_toml(path):
 
 
 def both_registered(test):
-    """A temp registry with both real versions, the new one's checklist switched to registered."""
+    """A temp registry with both real versions and their real checklists."""
     directory = tempfile.TemporaryDirectory()
     test.addCleanup(directory.cleanup)
     folder = Path(directory.name) / 'sa'
     folder.mkdir()
-    for path in (VERSION_PATH, CHECKLIST_PATH, NEW_VERSION_PATH):
+    for path in (VERSION_PATH, CHECKLIST_PATH, NEW_VERSION_PATH, NEW_CHECKLIST_PATH):
         shutil.copy(path, folder / path.name)
-    text = NEW_CHECKLIST_PATH.read_text(encoding='utf-8')
-    test.assertEqual(text.count('registered = false'), 1)
-    (folder / NEW_CHECKLIST_PATH.name).write_text(
-        text.replace('registered = false', 'registered = true'), encoding='utf-8')
     return Registry(directory.name)
 
 
@@ -338,10 +334,10 @@ class NewVersionTests(SimpleTestCase):
         self.assertIn('applied since 2022-06-17', header)
         self.assertIn('change no share', header)
 
-    def test_the_checklist_carries_the_owner_checks_and_is_not_registered(self):
+    def test_the_checklist_carries_the_owner_checks_and_is_registered(self):
         live, new = read_toml(CHECKLIST_PATH), read_toml(NEW_CHECKLIST_PATH)
-        self.assertIs(new['registered'], False)
-        self.assertEqual({**new, 'registered': True}, live)
+        self.assertIs(new['registered'], True)
+        self.assertEqual(new, live)
 
     def test_each_version_cites_its_own_articles_for_distant_kin(self):
         for path, article in ((VERSION_PATH, '235'), (NEW_VERSION_PATH, '234-236')):
@@ -357,13 +353,7 @@ class NewVersionTests(SimpleTestCase):
                         self.assertEqual([(s['key'], s['kind'], s['text'], s['context']) for s in found],
                                          [('distant_kin', 'statute', text, None)])
 
-    def test_the_production_registry_does_not_offer_it(self):
-        production = Registry(ROOT)
-        self.assertEqual(production.problems_on(TODAY), ())
-        self.assertEqual([c.version for c in production.choices(TODAY) if c.id == 'sa'], ['2022-06-17'])
-        self.assertNotIn(('sa', '2025-02-21'), production.basis_presets(TODAY))
-
-    def test_once_registered_new_cases_get_it_and_the_old_pin_still_resolves(self):
+    def test_new_cases_get_it_and_the_old_pin_still_resolves(self):
         built = both_registered(self)
         self.assertEqual(built.problems_on(TODAY), ())
         self.assertEqual([(c.id, c.version, c.beta) for c in built.choices(TODAY)], [('sa', '2025-02-21', True)])
@@ -380,7 +370,7 @@ class GateTests(SimpleTestCase):
     def test_the_repo_lists_it_as_beta_and_has_no_problems(self):
         production = Registry(ROOT)
         self.assertEqual(production.problems_on(TODAY), ())
-        self.assertIn(('sa', '2022-06-17', True), [(c.id, c.version, c.beta) for c in production.choices(TODAY)])
+        self.assertEqual([(c.version, c.beta) for c in production.choices(TODAY) if c.id == 'sa'], [('2025-02-21', True)])
         self.assertEqual(production.resolve('sa', '2022-06-17', TODAY).id, 'sa')
         from engine.contracts import ContractError
         with self.assertRaises(ContractError) as caught:

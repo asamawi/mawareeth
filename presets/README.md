@@ -109,14 +109,15 @@ citation fix is a new version. CI runs `scripts/check_preset_immutability.py <ba
 
 `presets/sa/2022-06-17.toml` is the Saudi Arabia version (Royal Decree M/73). Its checklist,
 `presets/sa/2022-06-17.checklist.toml`, records the owner's checks of 2026-12-23, closes every blocker and has
-`registered = true`, so the version is live, as Beta. The Saudi capacity test passed on the live production slot on
-2026-12-23, and every deploy repeats it on the other slot before that slot serves traffic.
+`registered = true`: cases pinned to it keep resolving, and new cases get `2025-02-21`. The Saudi capacity test passed on the live production slot on
+2026-12-23.
 `presets/sa/2022-06-18.toml` is the superseded first version (a wrong date and two wrong citations, the same shares)
 and is never registered.
 `presets/sa/2025-02-21.toml` has the same rules and cites arts. 234-236, not art. 235 alone, for `distant_kin`. It is
 dated the day the 2025 regulations were published, which change no share; the rules have applied since 2022-06-17. Its
-checklist carries the owner's checks of 2026-12-23 and has `registered = false` until the owner approves its launch.
-`2022-06-17` stays registered, so cases pinned to it keep resolving.
+checklist carries the owner's checks of 2026-12-23 and has `registered = true` (approved by the owner on 2026-12-24), so it
+is the version offered, as Beta, from the next deploy. Every deploy runs its capacity test on the candidate slot before that
+slot serves traffic.
 
 ## Egypt
 

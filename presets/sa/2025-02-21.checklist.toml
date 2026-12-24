@@ -1,8 +1,9 @@
-# Go-live checklist for sa 2025-02-21. Not registered: the owner approves its launch.
+# Go-live checklist for sa 2025-02-21. Registered on the owner's approval of 2026-12-24. Every deploy runs its capacity test
+# on the candidate slot before that slot serves traffic.
 # The checks and closed blockers are those of 2022-06-17, whose rules are the same. The owner's decisions and check date
 # are recorded in _bmad-output/implementation-artifacts/sa-go-live-review-sheet.md (item 8 covers arts. 233-236).
 # Beta stays: only a qualified reviewer's sign-off removes it.
-registered = false
+registered = true
 
 [[checks]]
 key = "grandfather_with_siblings"
