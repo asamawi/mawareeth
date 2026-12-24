@@ -70,6 +70,10 @@ decision of 2026-12-23).
 of the heir they are related through), `ranked_classes` (the nearest class inherits, male double female) and
 `ranked_classes_equal` (the same classes, male and female equal; the fourth class keeps two thirds for the father's side
 and one third for the mother's). Jordan art. 310.
+`first_class_equal` is for a law that names only the first class (daughters' and son's daughters' descendants): that
+class inherits in equal shares and excludes every other distant relative. When only other distant kin would inherit,
+alone or beside a spouse, the family is refused (`distant_kin_unsupported`). Algeria art. 168; no version file uses it
+yet.
 
 ## Jordan, UAE and Algeria value matrix
 
@@ -85,6 +89,7 @@ Derived from the addendum section A digests and, for Jordan's 2019 rules, the ow
 | UAE, Algeria | `bequest_offsets`, `bequest_excluded_if_heir`, `bequest_method` | `credit_and_top_up`, `true`, `two_pass` (the parent's-share reading, proven by fixture) | supported |
 | UAE | `distant_kin` | `ranked_classes` (arts. 234-238, [TO CONFIRM]) | supported |
 | Jordan | `distant_kin` (arts. 301-310) | `ranked_classes_equal` | new |
+| Algeria | `distant_kin` (art. 168; the version that uses it is still to be added) | `first_class_equal` | new |
 | UAE | distant kin beside a sole spouse (art. 236) | existing behaviour | supported |
 | UAE | `spouse_radd` (art. 233) | `excluded` | supported |
 | Algeria | `spouse_radd` (art. 167) | `last` (a spouse takes radd only when no other heir remains; paraphrase, [TO CONFIRM]) | supported |

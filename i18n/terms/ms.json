@@ -61,6 +61,15 @@
       "review": "pending",
       "text": "{statute}, fasal {article} menggunakan hukum syariah yang paling selaras dengan undang-undang itu bagi perkara yang tidak dibincangkannya, tanpa menamakan mazhab. Mazhab lalai ialah pilihan aplikasi ini. Fasal ini sendiri tidak menetapkan bahagian ini."
     },
+    "citation.gap_provision_sharia": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code",
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, fasal {article} merujuk perkara yang tidak dibincangkannya kepada syariah Islam, tanpa menamakan mazhab. Penggunaan mazhab {school} ialah pilihan aplikasi ini. Fasal ini sendiri tidak menetapkan bahagian ini."
+    },
     "citation.gap_school": {
       "placeholders": {
         "school": "code"

@@ -22,7 +22,8 @@ RULE_SCHEMA = {
     'radd_position': ('radd', 'radd_later_scholars'),
     'akdariyya': bool,
     'spouse_radd': ('excluded', 'last', 'included', 'before_distant_kin', 'included_before_distant_kin'),
-    'distant_kin': ('refused', 'tanzil_equal', 'ranked_classes', 'ranked_classes_equal', 'excluded'),
+    'distant_kin': ('refused', 'tanzil_equal', 'ranked_classes', 'ranked_classes_equal', 'first_class_equal',
+                    'excluded'),
 }
 # The optional Obligatory bequest keys: all of them or none. A rule set with none applies no bequest.
 # `DEPTH` is an int of 1 or more (a bool is not one), or `UNLIMITED`.

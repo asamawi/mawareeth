@@ -61,6 +61,15 @@
       "review": "pending",
       "text": "{statute}, madde {article}, kanunun düzenlemediği konulara bu kanunla en uyumlu şeriat hükümlerini uygular ve mezhep adı vermez. Varsayılan mezhep bu uygulamanın seçimidir. Madde bu payı kendisi belirlemez."
     },
+    "citation.gap_provision_sharia": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code",
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, madde {article}, düzenlemediği konuları İslam şeriatına bırakır ve mezhep adı vermez. {school} mezhebini esas almak bu uygulamanın seçimidir. Madde bu payı kendisi belirlemez."
+    },
     "citation.gap_school": {
       "placeholders": {
         "school": "code"

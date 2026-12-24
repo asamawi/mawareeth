@@ -14,8 +14,8 @@ from fractions import Fraction
 from typing import Dict, List, Optional, Tuple
 
 from . import proof
-from .kinship import (DISTANT_CLASSES, DISTANT_KIN, DISTANT_PLACES, RANKED_CLASSES, SPOUSE_BEFORE_DISTANT_KIN,
-                      SPOUSE_IN_RADD)
+from .kinship import (DISTANT_CLASSES, DISTANT_KIN, DISTANT_PLACES, EQUAL_DISTANT_KIN, RANKED_CLASSES,
+                      SPOUSE_BEFORE_DISTANT_KIN, SPOUSE_IN_RADD)
 
 ZERO = Fraction(0)
 ONE = Fraction(1)
@@ -528,7 +528,7 @@ class Case:
 
     def _share_ranked_classes(self, final, rest):
         """Share `rest` among the lowest present class of distant kin: male double female by head, or equal
-        shares under `ranked_classes_equal`. In the
+        shares under `ranked_classes_equal` and `first_class_equal`. In the
         fourth class the father's side (paternal aunts) takes two thirds and the mother's side one third;
         a lone side takes all."""
         kin = [h for h in self.heirs if h.rel in DISTANT_KIN and not h.blocked]
@@ -543,7 +543,7 @@ class Case:
         for members, part in sides:
             if not members:
                 continue
-            male = 1 if self.rules['distant_kin'] == 'ranked_classes_equal' else 2
+            male = 1 if self.rules['distant_kin'] in EQUAL_DISTANT_KIN else 2
             weights = [male if h.is_male() else 1 for h in members]
             for heir, weight in zip(members, weights):
                 final[heir.id] = rest * part * weight / sum(weights)
@@ -1020,11 +1020,16 @@ def solve(entries, rules, places=None):
     """Classify and share one estate. `entries` is a list of (person id, relationship) in order of
     entry; `places` maps the id of a distant descendant to the daughter it descends from. Raises
     Refused('malikiyya_disputed') for the family the Maliki school disputes, and
-    Refused('distant_kin_unsupported') when distant kin would inherit and the rules do not reach them."""
+    Refused('distant_kin_unsupported') when distant kin would inherit and the rules do not reach them
+    (`first_class_equal` reaches the first class only)."""
     case = Case([Heir(id, rel) for id, rel in entries], rules, places)
     heirs = case.classify()
     if any(h.rel in DISTANT_KIN and not h.blocked for h in heirs):
         if rules['distant_kin'] not in DISTANT_METHODS:
+            raise Refused('distant_kin_unsupported')
+        # class blocking has run, so an unblocked relative outside the first class has nobody from it
+        if rules['distant_kin'] == 'first_class_equal' and any(
+                h.rel in DISTANT_KIN and not h.blocked and DISTANT_CLASSES[h.rel] != 1 for h in heirs):
             raise Refused('distant_kin_unsupported')
         final, table, steps = case.distribute_distant_kin()
         return Solved(tuple(heirs), final, table, steps)

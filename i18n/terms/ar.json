@@ -61,6 +61,15 @@
       "review": "pending",
       "text": "{statute}، المادة {article} تطبق على ما لم يرد فيه نص أحكام الشريعة الإسلامية الأكثر ملاءمة لترجيحات هذا النظام، ولا تسمي مذهبًا. والمذهب الافتراضي من اختيار هذا التطبيق. ولا تحدد المادة نفسها هذا النصيب."
     },
+    "citation.gap_provision_sharia": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code",
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "{statute}، المادة {article} ترجع فيما لم تنص عليه إلى أحكام الشريعة الإسلامية، ولا تسمي مذهبًا. واتباع المذهب {school} من اختيار هذا التطبيق. ولا تحدد المادة نفسها هذا النصيب."
+    },
     "citation.gap_school": {
       "placeholders": {
         "school": "code"

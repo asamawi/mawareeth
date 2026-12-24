@@ -1210,3 +1210,15 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-jo-corrected-preset-2019-07-02.md`
   summary: The rollback gate compares features, not individual question codes, so it cannot see that an older image rejects a saved case holding a new question.
   evidence: `api/snapshots.py` `FEATURES` and `mawareeth/release_gates.py` `rollback`; the child questions added for Morocco have the same gap.
+- source_spec: none
+  summary: Algeria step 2 of 4: tie the `died_before_law` answer to its `applies_from` date, so Algeria can ask about 14 June 1984 while Jordan asks about 2 July 2019.
+  evidence: Split from the Algeria engine work on 2026-12-24 at the owner's choice. `_bmad-output/implementation-artifacts/dz-go-live-review-sheet.md` item 2; the earlier entry from `spec-jo-corrected-preset-2019-07-02.md` names the files.
+- source_spec: none
+  summary: Algeria step 3 of 4: ask, for each dead child, whether that child's own children already inherited from that parent at least the parent's share (art. 172). Yes means no tanzil; less or nothing means full tanzil.
+  evidence: Split from the Algeria engine work on 2026-12-24 at the owner's choice. `_bmad-output/implementation-artifacts/dz-go-live-review-sheet.md` item 16.
+- source_spec: none
+  summary: Algeria step 4 of 4: add the version file dated 2005-06-22 with the corrected values and citations, rewrite the Algeria tests, and update the notice and `presets/README.md`. Registration is separate and needs the owner's checks.
+  evidence: Split from the Algeria engine work on 2026-12-24 at the owner's choice. `_bmad-output/implementation-artifacts/dz-go-live-review-sheet.md`, "After your decisions".
+- source_spec: `_bmad-output/implementation-artifacts/spec-algeria-first-class-distant-kin.md`
+  summary: UAE art. 1 also names no School (only Islamic Sharia), but the app shows the sentence saying the article refers gaps to the default School.
+  evidence: `presentation/citations.py` `_NO_SCHOOL_STATUTES` has no `ae_personal_status_41_2024`; `presets/ae/2025-04-15.toml` `gap_provision`; `presets/README.md` UAE section.
