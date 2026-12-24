@@ -489,7 +489,7 @@ export function SharePreviewBody({
       )}
       {beta && <LocaleBeta locale={locale} text={beta} className={box} />}
       {facts && onAnswerFact && (
-        <CountryFacts messages={messages} facts={facts} saving={saving} failed={failed} onAnswer={onAnswerFact} onOffset={onOffset} offsetFault={offsetFault} />
+        <CountryFacts messages={messages} locale={locale} facts={facts} saving={saving} failed={failed} onAnswer={onAnswerFact} onOffset={onOffset} offsetFault={offsetFault} />
       )}
       {offer && onChooseBasis && (
         <CountryRecalculate messages={messages} locale={locale} update={offer} saving={saving} failed={failed} onRecalculate={onChooseBasis} />

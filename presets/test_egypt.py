@@ -226,10 +226,10 @@ class FileTests(SimpleTestCase):
         self.assertEqual(i18n.term('statute.eg_wills_71_1946', 'en'), 'Egyptian Wills Law 71/1946')
         self.assertEqual(i18n.term('statute.eg_law_1_2000', 'en'), 'Egyptian Law 1/2000 (personal status procedure)')
 
-    def test_the_checklist_records_the_owner_checks_and_stays_unregistered(self):
+    def test_the_checklist_records_the_owner_checks_and_is_registered(self):
         with open(CHECKLIST_PATH, 'rb') as handle:
             checklist = tomllib.load(handle)
-        self.assertIs(checklist['registered'], False)
+        self.assertIs(checklist['registered'], True)
         self.assertEqual({check['key'] for check in checklist['checks']},
                          set(load_data()['citations']) | set(REQUIRED_TOPICS))
         for check in checklist['checks']:
@@ -553,7 +553,9 @@ class CitationTests(SimpleTestCase):
                  ('22', ['daughter', 'grandfather', 'sister'], 2), ('30', ['wife'], 0),
                  ('31', ['son_of_daughter', 'daughter_of_daughter'], 0),
                  ('31', ['son_of_daughter', 'daughter_of_daughter'], 1),
-                 ('31', ['paternal_aunt', 'maternal_uncle', 'maternal_aunt'], 2))
+                 ('31', ['paternal_aunt', 'maternal_uncle', 'maternal_aunt'], 2),
+                 # shut out by nearer heirs
+                 ('31', ['son', 'son_of_daughter'], 1))
         for article, rels, index in cases:
             texts = set()
             for locale in LOCALES:
@@ -624,16 +626,17 @@ class GateTests(SimpleTestCase):
         self.addCleanup(self._tmp.cleanup)
         self.root = Path(self._tmp.name)
 
-    def test_the_repo_does_not_list_it_and_has_no_problems(self):
+    def test_the_repo_lists_only_the_corrected_version_as_beta_and_has_no_problems(self):
         production = Registry(ROOT)
         today = datetime.date.today()
         self.assertEqual(production.problems_on(today), ())
-        self.assertNotIn('eg', [choice.id for choice in production.choices(today)])
+        self.assertEqual([(choice.version, choice.beta) for choice in production.choices(today) if choice.id == 'eg'],
+                         [(VERSION, True)])
+        self.assertEqual(production.resolve('eg', VERSION, today).id, 'eg')
         from engine.contracts import ContractError
-        for version in (VERSION, SUPERSEDED):
-            with self.assertRaises(ContractError) as caught:
-                production.resolve('eg', version, today)
-            self.assertEqual(caught.exception.code, 'preset_unavailable')
+        with self.assertRaises(ContractError) as caught:
+            production.resolve('eg', SUPERSEDED, today)
+        self.assertEqual(caught.exception.code, 'preset_unavailable')
 
     def flipped(self, checklist_path):
         """A temp registry with the real version file and a real checklist switched to registered."""
@@ -643,11 +646,6 @@ class GateTests(SimpleTestCase):
         text = checklist_path.read_text(encoding='utf-8').replace('registered = false', 'registered = true')
         (folder / f'{VERSION}.checklist.toml').write_text(text, encoding='utf-8')
         return Registry(self.root), tomllib.loads(text)
-
-    def test_the_real_checklist_would_register_as_beta(self):
-        built, _ = self.flipped(CHECKLIST_PATH)
-        self.assertEqual(built.problems_on(TODAY), ())
-        self.assertEqual([(ch.id, ch.version, ch.beta) for ch in built.choices(TODAY)], [('eg', VERSION, True)])
 
     def test_registered_with_no_checks_is_not_eligible_and_names_everything(self):
         built, checklist = self.flipped(SUPERSEDED_CHECKLIST_PATH)

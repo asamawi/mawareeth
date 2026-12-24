@@ -366,6 +366,11 @@
       "review": "pending",
       "text": "Dördüncü sınıf: hala, dayı ve teyzeler. Baba tarafı üçte ikiyi, anne tarafı üçte biri alır (tek başına kalan taraf tamamını alır) ve her tarafta erkekler iki katını alır"
     },
+    "proof.condition.distant_class_4_equal": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Dördüncü sınıf: hala, dayı ve teyzeler. Baba tarafı üçte ikiyi, anne tarafı üçte biri alır (tek başına kalan taraf tamamını alır) ve her tarafta erkekler ve kadınlar eşit pay alır"
+    },
     "proof.group.shared": {
       "placeholders": {
         "count": "int",
@@ -614,6 +619,11 @@
       "placeholders": {},
       "review": "pending",
       "text": "Vasiyet, bir toruna vacip vasiyetinden fazlasını veriyor. Bu ülkenin hukukuna göre fazlası için diğer mirasçıların onayı gerekir. Mawareeth bunu henüz hesaba katamıyor, bu yüzden pay gösterilmiyor."
+    },
+    "refusal.death_before_law_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bu ülkenin hukuku bu kadar eski bir ölümü kapsamaz. Ölüm günü yürürlükte olan hukuk uygulanır ve Mawareeth'te o hukuk bulunmadığından pay gösterilmiyor."
     },
     "refusal.heir_without_share_unsupported": {
       "placeholders": {},
@@ -1109,7 +1119,7 @@
     "preset.jo.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "2019 tarihli 15 sayılı Kişisel Statü Kanunu; kanunun sustuğu yerde mahkeme tercih edilen Hanefi görüşünü uygular."
+      "text": "2019 tarihli 15 sayılı Kişisel Statü Kanunu, Müslüman aileler ile 2 Temmuz 2019 ve sonrasındaki ölümler için; kanunun sustuğu yerde mahkeme tercih edilen Hanefi görüşünü uygular."
     },
     "preset.ma.notice": {
       "placeholders": {},

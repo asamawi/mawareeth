@@ -63,6 +63,22 @@ def extra_check(outcome, when):
             f'outcome = "{outcome}"\nchecked_on = {when}\n')
 
 
+class AppliesFromTests(SimpleTestCase):
+    def test_every_preset_with_a_date_of_death_question_has_the_same_date(self):
+        dates = {}
+        for path in sorted((Path(settings.BASE_DIR) / 'presets').rglob('*.toml')):
+            if path.name.endswith('.checklist.toml'):
+                continue
+            with open(path, 'rb') as handle:
+                date = tomllib.load(handle).get('settings', {}).get('applies_from')
+            if date is not None:
+                dates[f'{path.parent.name}/{path.name}'] = date
+        self.assertLessEqual(len(set(dates.values())), 1, (
+            f'{dates}: a stored died_before_law answer is not tied to its date, so a second date would reuse it. Do the '
+            'entry "Before a second preset uses `applies_from`" in _bmad-output/implementation-artifacts/'
+            'deferred-work.md first.'))
+
+
 class RegistryCase(SimpleTestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -353,16 +369,17 @@ class RegistryCase(SimpleTestCase):
         self.put(version_text(), checklist=checklist_text(registered=False))
         self.unavailable(self.registry())
 
-    def test_real_repo_has_no_problems_and_lists_only_morocco_and_saudi_arabia_in_production(self):
+    def test_real_repo_has_no_problems_and_lists_only_the_registered_versions_in_production(self):
         r = Registry(Path(settings.BASE_DIR) / 'presets')
         self.assertEqual(r.problems, ())
         self.assertEqual(r.choices(TODAY), [])
         self.assertEqual(r.basis_presets(TODAY), {})
         with patch.object(settings, 'PRESETS_ALLOW_UNCHECKED', False):
             reg._build.cache_clear()
-            live = [('ma', '2021-07-29'), ('sa', '2022-06-17')]
+            live = [('eg', '2017-12-31'), ('ma', '2021-07-29'), ('sa', '2025-02-21')]
             self.assertEqual([(c.id, c.version) for c in reg.choices()], live)
-            self.assertEqual(list(reg.basis_presets()), live)
+            # the earlier Saudi version still resolves for the cases pinned to it
+            self.assertEqual(sorted(reg.basis_presets()), sorted([*live, ('sa', '2022-06-17')]))
 
     def test_later_owner_check_with_the_expected_outcome_wins(self):
         earlier = extra_check('approved', '2026-05-01')
@@ -376,7 +393,7 @@ class RegistryCase(SimpleTestCase):
             reg._build.cache_clear()
             self.addCleanup(reg._build.cache_clear)
             self.assertIn(('zz', '2026-01-01'), reg.basis_presets())
-            self.assertEqual([c.id for c in reg.choices()], ['ma', 'sa', 'zy', 'zz'])
+            self.assertEqual([c.id for c in reg.choices()], ['eg', 'ma', 'sa', 'zy', 'zz'])
             self.assertEqual(reg.resolve('zz', '2026-01-01').id, 'zz')
 
     def test_real_fixture_parses_when_allowed(self):

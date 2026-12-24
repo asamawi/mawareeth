@@ -12,6 +12,7 @@ YES_NO = (True, False)
 
 # The refusal reason an answer brings, by (question, value). Every other valid answer lets the solve go on.
 ANSWER_REFUSALS = {
+    ('died_before_law', True): 'death_before_law_unsupported',
     ('sect', 'shia'): 'sect_shia_unsupported',
     ('sect', 'other_religion'): 'sect_other_religion',
     ('sect', 'unknown'): 'sect_unknown',
@@ -46,7 +47,10 @@ def asked_questions(rule_set):
     asked = []
     for question in FACT_QUESTIONS:
         mode = settings.get(question)
-        if (question == 'sect' and mode == 'sunni_only') or (question != 'sect' and mode == 'refused'):
+        if question == 'died_before_law':
+            if 'applies_from' in settings:
+                asked.append(question)
+        elif (question == 'sect' and mode == 'sunni_only') or (question != 'sect' and mode == 'refused'):
             asked.append(question)
     return tuple(asked)
 
@@ -55,7 +59,9 @@ def asked_facts(family, rule_set):
     """Every Fact asked of the family, estate by estate."""
     questions = asked_questions(rule_set)
     return tuple(Fact(question, None if estate.order == 1 else estate.deceased, options_of(question))
-                 for estate in family.estates for question in questions)
+                 for estate in family.estates for question in questions
+                 # a later death comes after the first one, so the first estate's answer covers it
+                 if estate.order == 1 or question != 'died_before_law')
 
 
 def _same(value, option):

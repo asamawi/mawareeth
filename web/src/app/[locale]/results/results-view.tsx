@@ -292,6 +292,7 @@ function ResultsCountryLaw({
       {((facts && facts.length > 0) || offsets) && (
         <CountryFacts
           messages={messages.interview}
+          locale={locale}
           facts={{ items: facts ?? [], labels, ...(kase.currency && !(kase.currency.code === "SAR" && kase.currency.explicit) ? { currency: kase.currency.code } : {}), ...(offsets ? { offsets: { items: offsets.items, estateRequired: offsets.estate_required } } : {}) }}
           saving={saving}
           failed={failed}

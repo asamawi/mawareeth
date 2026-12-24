@@ -40,6 +40,7 @@ CONDITIONS = (
     'with_maternal_siblings', 'no_mother', 'single', 'several', 'estate_exhausted',
     'excluded_by_full_siblings', 'with_daughter_of_son', 'with_son_of_son_of_son', 'in_place_of_daughter',
     'in_place_of_father', 'in_place_of_mother', 'distant_class_1', 'distant_class_2', 'distant_class_4',
+    'distant_class_4_equal',
 )
 
 BLOCKED_BY = (

@@ -1,0 +1,370 @@
+# Go-live checklist for jo 2019-07-02. NOT registered: the version stays off in production.
+# The owner's decisions and check date are recorded in _bmad-output/implementation-artifacts/jo-go-live-review-sheet.md.
+# What remains before registration: Epic 14 retro item 58 (the capacity test on both slots), Epic 15 retro item 78 (the
+# actions before a bequest preset goes live), then `registered = true` in a pull request. Also open, without blocking:
+# confirming the text against Official Gazette no. 5578, and native review of the new and reworded translations.
+# Before registration, this code must also be live on both production slots: an older image cannot read a saved case that
+# holds the date answer, so a rollback would make that case unreadable.
+# Beta stays: only a qualified reviewer's sign-off removes it.
+registered = false
+recheck_by = "2027-06"
+recheck_trigger = "any amendment to Law 15/2019, or a difference found against Official Gazette no. 5578"
+
+[[checks]]
+key = "grandfather_with_siblings"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-24
+outcome = "approved"
+note = "Item 4 of the sheet."
+
+[[checks]]
+key = "akdariyya"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-24
+outcome = "approved"
+note = "Item 4: art. 290 gives the answer with no pooling."
+
+[[checks]]
+key = "mushtaraka"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-24
+outcome = "approved"
+note = "Item 5. Art. 296 (d)."
+
+[[checks]]
+key = "father_blocks_his_mother"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-24
+outcome = "approved"
+note = "Item 8. Art. 291 (b)."
+
+[[checks]]
+key = "malikiyya_disputed"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-24
+outcome = "approved"
+note = "Item 9."
+
+[[checks]]
+key = "spouse_radd"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-24
+outcome = "approved"
+note = "Item 6. Art. 312 includes the surviving spouse; a spouse still excludes distant kin (art. 301)."
+
+[[checks]]
+key = "radd_position"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-24
+outcome = "approved"
+
+[[checks]]
+key = "distant_kin"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-24
+outcome = "approved"
+note = "Item 7. Art. 310: male and female take equal shares."
+
+[[checks]]
+key = "bequest_method"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-24
+outcome = "approved"
+note = "Item 10. Method B, following the Iftaa Department's current text. No worked example or ruling was found."
+
+[[checks]]
+key = "bequest_lines"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-24
+outcome = "approved"
+note = "Item 13."
+
+[[checks]]
+key = "bequest_son_line_depth"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-24
+outcome = "approved"
+note = "Item 13."
+
+[[checks]]
+key = "bequest_daughter_line_depth"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-24
+outcome = "approved"
+note = "Item 13."
+
+[[checks]]
+key = "bequest_ancestor_blocking"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-24
+outcome = "approved"
+note = "Item 13."
+
+[[checks]]
+key = "bequest_excluded_if_heir"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-24
+outcome = "approved"
+note = "Item 11. Art. 279 (b)."
+
+[[checks]]
+key = "bequest_cap"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-24
+outcome = "approved"
+note = "Item 13."
+
+[[checks]]
+key = "bequest_split"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-24
+outcome = "approved"
+note = "Item 13."
+
+[[checks]]
+key = "bequest_offsets"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-24
+outcome = "approved"
+note = "Item 12. Art. 279 (c): only gifts to the grandchildren count."
+
+[[checks]]
+key = "bequest_competing"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-24
+outcome = "approved"
+note = "Item 13."
+
+[[checks]]
+key = "applies_from"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-24
+outcome = "approved"
+note = "Item 2. Art. 327."
+
+[[checks]]
+key = "killing"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-24
+outcome = "approved"
+note = "Item 14. Refusing every killing is accepted for launch."
+
+[[checks]]
+key = "mixed_religion"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-24
+outcome = "approved"
+note = "Items 15 and 18. Art. 281 (b)."
+
+[[checks]]
+key = "unknown_death_order"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-24
+outcome = "approved"
+note = "Item 14. Art. 282."
+
+[[checks]]
+key = "no_heirs"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-24
+outcome = "approved"
+note = "Item 16. Art. 284."
+
+[[checks]]
+key = "gap_provision"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-24
+outcome = "approved"
+note = "Item 17. No rule in this version rests on it."
+
+[[checks]]
+key = "unborn_child"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-24
+outcome = "approved"
+note = "Item 14. Refusing is accepted for launch."
+
+[[checks]]
+key = "simultaneous_deaths"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-24
+outcome = "approved"
+note = "Item 14. Art. 282."
+
+[[checks]]
+key = "killer_bar"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-24
+outcome = "approved"
+note = "Item 14. Art. 281 (a). Refusing every killing is accepted for launch."
+
+[[checks]]
+key = "apostate_bar"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-24
+outcome = "approved"
+note = "Item 15. Art. 281 (c): a Muslim inherits from an apostate. The religion question covers it."
+
+[[checks]]
+key = "difference_of_religion"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-24
+outcome = "approved"
+note = "Item 15. Art. 281 (b)."
+
+[[checks]]
+key = "no_heir_outcome"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-24
+outcome = "approved"
+note = "Item 16. Art. 284."
+
+[[blockers]]
+id = "effective-date-gazette-5578"
+status = "closed"
+source = "Art. 327, the Iftaa Department's copy of Law 15 of 2019, https://www.aliftaa.jo/content/205/%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%A7%D9%84%D8%A3%D8%AD%D9%88%D8%A7%D9%84-%D8%A7%D9%84%D9%80%D8%B4%D8%AE%D8%B5%D9%80%D9%8A%D8%A9-%D8%A7%D9%84%D8%A3%D8%B1%D8%AF%D9%86%D9%8A-%D8%B1%D9%82%D9%85--15--%D9%84%D8%B9%D8%A7%D9%85-2019, and art. 93 of the Constitution"
+resolved_on = 2026-12-24
+citation = "applies_from"
+note = "Items 1 and 2. The law took effect on 2019-07-02, 30 days after publication. The app asks whether the death was earlier and shows no shares if so."
+
+[[blockers]]
+id = "article-numbering-official-gazette"
+status = "closed"
+source = "Arts. 279-327, the Iftaa Department's copy of Law 15 of 2019, https://www.aliftaa.jo/content/205/%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%A7%D9%84%D8%A3%D8%AD%D9%88%D8%A7%D9%84-%D8%A7%D9%84%D9%80%D8%B4%D8%AE%D8%B5%D9%80%D9%8A%D8%A9-%D8%A7%D9%84%D8%A3%D8%B1%D8%AF%D9%86%D9%8A-%D8%B1%D9%82%D9%85--15--%D9%84%D8%B9%D8%A7%D9%85-2019"
+resolved_on = 2026-12-24
+citation = "gap_provision"
+note = "Item 3. The copy is accepted as the official text for Beta. Confirm against Official Gazette no. 5578 when it can be read."
+
+[[blockers]]
+id = "art-281c-apostate-inherits"
+status = "closed"
+source = "Art. 281 (c), the Iftaa Department's copy of Law 15 of 2019, https://www.aliftaa.jo/content/205/%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%A7%D9%84%D8%A3%D8%AD%D9%88%D8%A7%D9%84-%D8%A7%D9%84%D9%80%D8%B4%D8%AE%D8%B5%D9%80%D9%8A%D8%A9-%D8%A7%D9%84%D8%A3%D8%B1%D8%AF%D9%86%D9%8A-%D8%B1%D9%82%D9%85--15--%D9%84%D8%B9%D8%A7%D9%85-2019, and the vowel marks of the 2019 edition, https://archive.org/download/ofsv5/ofsv5.pdf"
+resolved_on = 2026-12-24
+citation = "mixed_religion"
+note = "Item 15. It says a Muslim inherits from an apostate. The religion question refuses such a family."
+
+[[blockers]]
+id = "art-279b-fixed-share-exhaust"
+status = "closed"
+source = "Art. 279 (b), the Iftaa Department's copy of Law 15 of 2019, https://www.aliftaa.jo/content/205/%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%A7%D9%84%D8%A3%D8%AD%D9%88%D8%A7%D9%84-%D8%A7%D9%84%D9%80%D8%B4%D8%AE%D8%B5%D9%80%D9%8A%D8%A9-%D8%A7%D9%84%D8%A3%D8%B1%D8%AF%D9%86%D9%8A-%D8%B1%D9%82%D9%85--15--%D9%84%D8%B9%D8%A7%D9%85-2019"
+resolved_on = 2026-12-24
+citation = "bequest_excluded_if_heir"
+note = "Item 11. A grandchild heir the fixed shares leave with nothing takes the bequest (if_share)."
+
+[[blockers]]
+id = "art-312-lone-spouse-radd-ordering"
+status = "closed"
+source = "Arts. 301 and 312, the Iftaa Department's copy of Law 15 of 2019, https://www.aliftaa.jo/content/205/%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%A7%D9%84%D8%A3%D8%AD%D9%88%D8%A7%D9%84-%D8%A7%D9%84%D9%80%D8%B4%D8%AE%D8%B5%D9%80%D9%8A%D8%A9-%D8%A7%D9%84%D8%A3%D8%B1%D8%AF%D9%86%D9%8A-%D8%B1%D9%82%D9%85--15--%D9%84%D8%B9%D8%A7%D9%85-2019"
+resolved_on = 2026-12-24
+citation = "spouse_radd"
+note = "Item 6. The spouse shares in the surplus and takes it ahead of distant kin."
+
+[[blockers]]
+id = "art-279d-daughters-line-exclusion"
+status = "closed"
+source = "Art. 279, the Iftaa Department's copy of Law 15 of 2019, https://www.aliftaa.jo/content/205/%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%A7%D9%84%D8%A3%D8%AD%D9%88%D8%A7%D9%84-%D8%A7%D9%84%D9%80%D8%B4%D8%AE%D8%B5%D9%80%D9%8A%D8%A9-%D8%A7%D9%84%D8%A3%D8%B1%D8%AF%D9%86%D9%8A-%D8%B1%D9%82%D9%85--15--%D9%84%D8%B9%D8%A7%D9%85-2019"
+resolved_on = 2026-12-24
+citation = "bequest_lines"
+note = "Item 13. Only the children of a son take the bequest."
+
+[[blockers]]
+id = "art-290-case-reading"
+status = "closed"
+source = "Art. 290, the Iftaa Department's copy of Law 15 of 2019, https://www.aliftaa.jo/content/205/%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%A7%D9%84%D8%A3%D8%AD%D9%88%D8%A7%D9%84-%D8%A7%D9%84%D9%80%D8%B4%D8%AE%D8%B5%D9%80%D9%8A%D8%A9-%D8%A7%D9%84%D8%A3%D8%B1%D8%AF%D9%86%D9%8A-%D8%B1%D9%82%D9%85--15--%D9%84%D8%B9%D8%A7%D9%85-2019"
+resolved_on = 2026-12-24
+citation = "grandfather_with_siblings"
+note = "Item 4. The case is set by which siblings are present."
+
+[[blockers]]
+id = "arts-301-310-class-membership"
+status = "closed"
+source = "Arts. 301-310, the Iftaa Department's copy of Law 15 of 2019, https://www.aliftaa.jo/content/205/%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%A7%D9%84%D8%A3%D8%AD%D9%88%D8%A7%D9%84-%D8%A7%D9%84%D9%80%D8%B4%D8%AE%D8%B5%D9%80%D9%8A%D8%A9-%D8%A7%D9%84%D8%A3%D8%B1%D8%AF%D9%86%D9%8A-%D8%B1%D9%82%D9%85--15--%D9%84%D8%B9%D8%A7%D9%85-2019"
+resolved_on = 2026-12-24
+citation = "distant_kin"
+note = "Item 7. The relatives the app offers are in the right class; class 3 cannot be entered. Equal shares."
+
+[[blockers]]
+id = "art-296d-mushtaraka"
+status = "closed"
+source = "Art. 296 (d), the Iftaa Department's copy of Law 15 of 2019, https://www.aliftaa.jo/content/205/%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%A7%D9%84%D8%A3%D8%AD%D9%88%D8%A7%D9%84-%D8%A7%D9%84%D9%80%D8%B4%D8%AE%D8%B5%D9%80%D9%8A%D8%A9-%D8%A7%D9%84%D8%A3%D8%B1%D8%AF%D9%86%D9%8A-%D8%B1%D9%82%D9%85--15--%D9%84%D8%B9%D8%A7%D9%85-2019"
+resolved_on = 2026-12-24
+citation = "mushtaraka"
+note = "Item 5."
+
+[[blockers]]
+id = "akdariyya-hanafi-gap"
+status = "closed"
+source = "Art. 290, the Iftaa Department's copy of Law 15 of 2019, https://www.aliftaa.jo/content/205/%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%A7%D9%84%D8%A3%D8%AD%D9%88%D8%A7%D9%84-%D8%A7%D9%84%D9%80%D8%B4%D8%AE%D8%B5%D9%80%D9%8A%D8%A9-%D8%A7%D9%84%D8%A3%D8%B1%D8%AF%D9%86%D9%8A-%D8%B1%D9%82%D9%85--15--%D9%84%D8%B9%D8%A7%D9%85-2019"
+resolved_on = 2026-12-24
+citation = "akdariyya"
+note = "Item 4. Not a gap: art. 290 settles it."
+
+[[blockers]]
+id = "art-325-hanafi-gap-default"
+status = "closed"
+source = "Art. 325, the Iftaa Department's copy of Law 15 of 2019, https://www.aliftaa.jo/content/205/%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%A7%D9%84%D8%A3%D8%AD%D9%88%D8%A7%D9%84-%D8%A7%D9%84%D9%80%D8%B4%D8%AE%D8%B5%D9%80%D9%8A%D8%A9-%D8%A7%D9%84%D8%A3%D8%B1%D8%AF%D9%86%D9%8A-%D8%B1%D9%82%D9%85--15--%D9%84%D8%B9%D8%A7%D9%85-2019"
+resolved_on = 2026-12-24
+citation = "gap_provision"
+note = "Item 17. Hanafi is the default School."
+
+[[blockers]]
+id = "required-topics"
+status = "closed"
+source = "Arts. 281, 282 and 284, the Iftaa Department's copy of Law 15 of 2019, https://www.aliftaa.jo/content/205/%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%A7%D9%84%D8%A3%D8%AD%D9%88%D8%A7%D9%84-%D8%A7%D9%84%D9%80%D8%B4%D8%AE%D8%B5%D9%80%D9%8A%D8%A9-%D8%A7%D9%84%D8%A3%D8%B1%D8%AF%D9%86%D9%8A-%D8%B1%D9%82%D9%85--15--%D9%84%D8%B9%D8%A7%D9%85-2019"
+resolved_on = 2026-12-24
+citation = "killing"
+note = "Items 14 to 16. Refusals accepted for Beta. A missing heir (arts. 246-253) and a relative who inherits twice (art. 300) are not asked about: accepted for Beta."
+
+[[blockers]]
+id = "derived-fixtures"
+status = "closed"
+source = "Arts. 279, 310 and 312, the Iftaa Department's copy of Law 15 of 2019, https://www.aliftaa.jo/content/205/%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%A7%D9%84%D8%A3%D8%AD%D9%88%D8%A7%D9%84-%D8%A7%D9%84%D9%80%D8%B4%D8%AE%D8%B5%D9%80%D9%8A%D8%A9-%D8%A7%D9%84%D8%A3%D8%B1%D8%AF%D9%86%D9%8A-%D8%B1%D9%82%D9%85--15--%D9%84%D8%B9%D8%A7%D9%85-2019, with the worked figures in _bmad-output/implementation-artifacts/jo-go-live-review-sheet.md"
+resolved_on = 2026-12-24
+citation = "bequest_method"
+note = "Items 6, 7, 10 and 11. The expected answers in the tests are the figures the owner approved. No published worked example was found."
+
+[[blockers]]
+id = "son-line-depth-vocabulary"
+status = "closed"
+source = "Art. 279 (d), the Iftaa Department's copy of Law 15 of 2019, https://www.aliftaa.jo/content/205/%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%A7%D9%84%D8%A3%D8%AD%D9%88%D8%A7%D9%84-%D8%A7%D9%84%D9%80%D8%B4%D8%AE%D8%B5%D9%80%D9%8A%D8%A9-%D8%A7%D9%84%D8%A3%D8%B1%D8%AF%D9%86%D9%8A-%D8%B1%D9%82%D9%85--15--%D9%84%D8%B9%D8%A7%D9%85-2019"
+resolved_on = 2026-12-24
+citation = "bequest_son_line_depth"
+note = "Item 13. The app stops at a son of a son of a son; accepted for Beta."
+
+[[blockers]]
+id = "notice-wording-owner-review"
+status = "closed"
+source = "Owner decisions on item 18 and on the cases the app does not ask about, _bmad-output/implementation-artifacts/jo-go-live-review-sheet.md"
+resolved_on = 2026-12-24
+citation = "applies_from"
+note = "The notice names the start date and says the result is for Muslim families, in all eight languages. The translations other than English are AI drafts awaiting review."

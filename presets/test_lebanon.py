@@ -291,6 +291,15 @@ class CitationTests(SimpleTestCase):
         self.assertEqual(len({t for t, _ in texts}), 3)
         self.assertEqual(len({c for _, c in texts}), 3)
 
+    def test_a_relative_shut_out_by_nearer_heirs_rests_on_the_distant_kin_gap(self):
+        allocation = solved(LB, ['son', 'son_of_daughter']).allocations[1]
+        self.assertEqual(allocation.blocked_by, 'heirs')
+        for locale in LOCALES:
+            with self.subTest(locale=locale):
+                found = sources_of(locale, allocation, 'son_of_daughter', load_data()['citations'], 'hanafi')
+                self.assertEqual([(s['key'], s['kind'], s['text'], s['context']) for s in found],
+                                 [('distant_kin', 'gap', *self.expected(locale))])
+
 
 class GateTests(SimpleTestCase):
     def setUp(self):

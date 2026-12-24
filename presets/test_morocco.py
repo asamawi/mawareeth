@@ -536,7 +536,7 @@ class CitationTests(SimpleTestCase):
     def test_deciding_rules_cite_the_article_in_every_locale(self):
         cases = (('349', ['wife', 'maternal_grandmother', 'daughter'], 0), ('349', ['wife'], 0),
                  ('349', ['daughter', 'maternal_grandfather'], 1),
-                 ('354', ['grandfather', 'brother'], 1))
+                 ('354', ['grandfather', 'brother'], 1), ('349', ['son', 'son_of_daughter'], 1))
         for article, rels, index in cases:
             texts = set()
             for locale in LOCALES:

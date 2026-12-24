@@ -612,9 +612,12 @@ def _valid_answer_value(question, value):
 
 def _answer_orders(case, question):
     """Whom `question` can be about, each with its sort key: a child who died before or with the deceased for a
-    CHILD_QUESTIONS question, else the first estate (None) or a current later death."""
+    CHILD_QUESTIONS question, the first estate (None) alone for the date of death, else that or a current later
+    death."""
     if question in CHILD_QUESTIONS:
         return {p['id']: (0, p['id']) for p in case.get('died_before') or () if p['relationship'] in ('son', 'daughter')}
+    if question == 'died_before_law':
+        return {None: (1, '')}
     return {None: (1, ''), **{d['heir_id']: (d['order'], '') for d in case.get('deaths', [])}}
 
 

@@ -61,7 +61,7 @@ class PresetsEndpointTests(CountryBase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response['Cache-Control'], 'max-age=0, no-cache, no-store, must-revalidate, private')
         choices = [c for c in response.json()['choices'] if c['preset_id'] == 'zz']
-        self.assertEqual({c['preset_id'] for c in response.json()['choices']}, {'ma', 'sa', 'zy', 'zz'})  # zy, zz: fixtures
+        self.assertEqual({c['preset_id'] for c in response.json()['choices']}, {'eg', 'ma', 'sa', 'zy', 'zz'})  # zy, zz: fixtures
         self.assertEqual(len(choices), 1)
         self.assertEqual({k: choices[0][k] for k in ('preset_id', 'preset_version', 'beta')},
                          {'preset_id': 'zz', 'preset_version': '2026-01-01', 'beta': True})
@@ -76,7 +76,7 @@ class PresetsEndpointTests(CountryBase):
             registry._build.cache_clear()
             response = self.client.get(PRESETS_URL, secure=True)
         self.assertEqual([(c['preset_id'], c['preset_version'], c['beta']) for c in response.json()['choices']],
-                         [('ma', '2021-07-29', True), ('sa', '2022-06-17', True)])
+                         [('eg', '2017-12-31', True), ('ma', '2021-07-29', True), ('sa', '2025-02-21', True)])
 
     def test_an_empty_registry_lists_nothing(self):
         from unittest.mock import patch
@@ -90,6 +90,17 @@ class PresetsEndpointTests(CountryBase):
             response = self.client.get(PRESETS_URL, secure=True)
         self.assertEqual(response.status_code, 503)
         self.assertNotIn('choices', response.json())
+
+
+class AppliesFromTests(CountryBase):
+    def test_the_served_date_is_applies_from_not_the_version_date(self):
+        case = self.family()
+        self.assertEqual(self.basis(case, PIN).status_code, 200)
+        item = registry.resolve('zz', '2026-01-01')
+        rule_set = replace(item.rule_set, settings={**item.rule_set.settings, 'applies_from': '2019-07-02'})
+        with patch('api.preview.registry.resolve', return_value=replace(item, rule_set=rule_set)):
+            fact = self.preview(case).json()['country_facts'][0]
+        self.assertEqual((fact['question'], fact['date']), ('died_before_law', '2019-07-02'))
 
 
 class SetBasisTests(CountryBase):

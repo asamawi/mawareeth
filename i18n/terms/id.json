@@ -366,6 +366,11 @@
       "review": "pending",
       "text": "Golongan keempat: bibi dari pihak ayah serta paman dan bibi dari pihak ibu. Pihak ayah mendapat dua pertiga dan pihak ibu sepertiga (jika hanya ada satu pihak, ia mengambil semuanya), dan laki-laki mendapat dua kali lipat dalam satu pihak"
     },
+    "proof.condition.distant_class_4_equal": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Golongan keempat: bibi dari pihak ayah serta paman dan bibi dari pihak ibu. Pihak ayah mendapat dua pertiga dan pihak ibu sepertiga (jika hanya ada satu pihak, ia mengambil semuanya), dan laki-laki dan perempuan mendapat bagian yang sama dalam satu pihak"
+    },
     "proof.group.shared": {
       "placeholders": {
         "count": "int",
@@ -614,6 +619,11 @@
       "placeholders": {},
       "review": "pending",
       "text": "Wasiat memberi seorang cucu lebih dari wasiat wajibahnya. Menurut hukum negara ini, kelebihannya memerlukan persetujuan ahli waris lain. Mawareeth belum dapat memperhitungkannya, sehingga tidak ada bagian yang ditampilkan."
+    },
+    "refusal.death_before_law_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Hukum negara ini tidak mencakup kematian sedini ini. Yang berlaku adalah hukum pada hari kematian, dan Mawareeth tidak memilikinya, sehingga tidak ada bagian yang ditampilkan."
     },
     "refusal.heir_without_share_unsupported": {
       "placeholders": {},
@@ -1109,7 +1119,7 @@
     "preset.jo.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "Undang-Undang Status Pribadi 15 Tahun 2019; jika tidak mengatur, pengadilan menerapkan pendapat Hanafi yang dipilih."
+      "text": "Undang-Undang Status Pribadi 15 Tahun 2019, untuk keluarga Muslim dan kematian pada atau setelah 2 Juli 2019; jika tidak mengatur, pengadilan menerapkan pendapat Hanafi yang dipilih."
     },
     "preset.ma.notice": {
       "placeholders": {},

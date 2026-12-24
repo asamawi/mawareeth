@@ -179,6 +179,11 @@
     "sha256": "02399dd0d1bdee1ab01ff8766081dcef0b1f094d5c75b60416737990afb37453",
     "version": 7
   },
+  "fixtures/preset/zz-2019-07-02.json": {
+    "contract": "preset",
+    "sha256": "6c4c3d0b4c7e98aa41fcbbb313ce16e0ca0159355d65abab71d2dc473484ac86",
+    "version": 1
+  },
   "fixtures/preset/zz-2026-01-01.json": {
     "contract": "preset",
     "sha256": "560bc57515c3ea72ce9d81e3e64b669e744e25e9bda725c8f10695dd0257738f",
