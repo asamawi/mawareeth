@@ -16,7 +16,7 @@ from api.models import SavedCase
 from engine.contracts import ContractError
 from presets import registry
 
-# Schema 2, as in production: a live Country version with an Obligatory bequest (Egypt, Morocco) has bequest workloads, which need it.
+# Schema 2, as in production: a live Country version with an Obligatory bequest (Egypt, Jordan, Morocco) has bequest workloads, which need it.
 @skipUnless(connection.vendor == "postgresql", "requires PostgreSQL")
 @override_settings(SNAPSHOT_WRITE_VERSION=2)
 class CapacityTests(TransactionTestCase):
@@ -253,7 +253,7 @@ class CapacityTests(TransactionTestCase):
         # Live, so every deploy measures them: a workload one of them refused would stop the deploy.
         with patch("api.capacity.WORKLOADS", ()), patch("api.capacity.TOTAL_BUDGET_MS", 100000):
             result = Harness().run(1, False)
-        for preset_id, version in (("eg", "2017-12-31"), ("ma", "2021-07-29")):
+        for preset_id, version in (("eg", "2017-12-31"), ("jo", "2019-07-02"), ("ma", "2021-07-29")):
             with self.subTest(preset_id=preset_id):
                 self.assertIn(dict(preset_id=preset_id, preset_version=version, live=True), result["countries"])
                 self.assertLessEqual({f"country_{preset_id}_{version}_{name}" for name in ("standard", "fifty", "bequest")},

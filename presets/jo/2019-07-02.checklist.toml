@@ -1,12 +1,12 @@
-# Go-live checklist for jo 2019-07-02. NOT registered: the version stays off in production.
+# Go-live checklist for jo 2019-07-02. Registered on the owner's instruction of 2026-12-25. The Jordan capacity test has not
+# been run on production beforehand (Epic 14 retro item 58): every deploy runs it on the candidate slot before that slot
+# serves traffic. The code work of Epic 15 retro item 78 shipped before Egypt went live.
 # The owner's decisions and check date are recorded in _bmad-output/implementation-artifacts/jo-go-live-review-sheet.md.
-# What remains before registration: Epic 14 retro item 58 (the capacity test on both slots), Epic 15 retro item 78 (the
-# actions before a bequest preset goes live), then `registered = true` in a pull request. Also open, without blocking:
-# confirming the text against Official Gazette no. 5578, and native review of the new and reworded translations.
-# Before registration, this code must also be live on both production slots: an older image cannot read a saved case that
-# holds the date answer, so a rollback would make that case unreadable.
+# Still open, without blocking: confirming the text against Official Gazette no. 5578, and native review of the new and
+# reworded translations.
+# Rollback: never go back past release d05441f6 (#150). An older image cannot read a saved case that holds the date answer.
 # Beta stays: only a qualified reviewer's sign-off removes it.
-registered = false
+registered = true
 recheck_by = "2027-06"
 recheck_trigger = "any amendment to Law 15/2019, or a difference found against Official Gazette no. 5578"
 
