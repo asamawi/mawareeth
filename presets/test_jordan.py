@@ -50,6 +50,14 @@ BEQUEST_KEYS = ('bequest_method', 'bequest_lines', 'bequest_son_line_depth', 'be
                 'bequest_offsets', 'bequest_competing')
 
 
+def answer_body(question, value=False, person=None):
+    """The `answer` command body; the date of death question also names the date it asked about."""
+    body = {'question': question, 'person': person, 'value': value}
+    if question == 'died_before_law':
+        body['date'] = '2019-07-02'
+    return body
+
+
 def load_data(path=VERSION_PATH):
     with open(path, 'rb') as handle:
         data = tomllib.load(handle)
@@ -627,8 +635,7 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
 
     def answer_facts(self, case):
         for question in QUESTIONS:
-            response = self.send('patch', CASE_URL, {'case_id': case['id'], 'answer': {
-                'question': question, 'person': None, 'value': False}})
+            response = self.send('patch', CASE_URL, {'case_id': case['id'], 'answer': answer_body(question)})
             self.assertEqual(response.status_code, 200, response.content)
 
     def cap_case(self, estate='36000', offsets=True):
@@ -648,8 +655,9 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
         live = self.live()
         ids = {'S': dead, 'G': next(h['id'] for h in live['heirs'] if h['relationship'] == 'son_of_son'),
                'H': next(h['id'] for h in live['heirs'] if h['relationship'] == 'daughter_of_son')}
-        self.answer_facts(case)
         self.assertEqual(self.send('patch', CASE_URL, {'case_id': case['id'], 'basis': PIN}).status_code, 200)
+        # after the pin: the date of death question is only answered under its own law
+        self.answer_facts(case)
         for question in CHILD:
             response = self.send('patch', CASE_URL, {'case_id': case['id'], 'answer': {
                 'question': question, 'person': dead, 'value': False}})
@@ -765,8 +773,8 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
                 self.assertEqual(self.deceased(case, estate='36000').status_code, 200)
                 for relationship in ('grandfather', sibling):
                     self.assertEqual(self.heir(case, relationship).status_code, 201)
-                self.answer_facts(case)
                 self.assertEqual(self.send('patch', CASE_URL, {'case_id': case['id'], 'basis': PIN}).status_code, 200)
+                self.answer_facts(case)
                 for locale in LOCALES:
                     body = self.preview(self.live(), locale).json()
                     self.assertEqual(body['status'], 'available', body)
@@ -853,8 +861,7 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
         self.assertEqual(fact, {'question': 'died_before_law', 'person': None, 'options': [True, False],
                                 'value': False, 'date': '2019-07-02'})
         self.assertEqual([f for f in self.preview(case, 'en').json()['country_facts'][1:] if 'date' in f], [])
-        response = self.send('patch', CASE_URL, {'case_id': case['id'], 'answer': {
-            'question': 'died_before_law', 'person': None, 'value': True}})
+        response = self.send('patch', CASE_URL, {'case_id': case['id'], 'answer': answer_body('died_before_law', True)})
         self.assertEqual(response.status_code, 200, response.content)
         for locale in ALL_LOCALES:
             with self.subTest(locale=locale):
@@ -878,8 +885,7 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
         self.assertEqual(self.send('patch', CASE_URL, {'case_id': case['id'], 'basis': PIN}).status_code, 200)
 
         def answer(question):
-            return self.send('patch', CASE_URL, {'case_id': case['id'], 'answer': {
-                'question': question, 'person': son, 'value': False}})
+            return self.send('patch', CASE_URL, {'case_id': case['id'], 'answer': answer_body(question, person=son)})
 
         # the later death is real: it takes its own questions
         self.assertEqual(answer('killing').status_code, 200)
@@ -912,8 +918,7 @@ class CurrencyTests(InterviewHelpers, TransactionTestCase):
         for relationship in ('wife', 'son'):
             self.assertEqual(self.heir(live, relationship).status_code, 201)
         for question in QUESTIONS:
-            self.send('patch', CASE_URL, {'case_id': case['id'], 'answer': {
-                'question': question, 'person': None, 'value': False}})
+            self.send('patch', CASE_URL, {'case_id': case['id'], 'answer': answer_body(question)})
         body = self.client.get(f'/api/v1/case/preview/?case_id={case["id"]}', secure=True,
                                headers={'Accept-Language': 'en'}).json()
         self.assertEqual(body['status'], 'available', body)
@@ -954,8 +959,7 @@ class FiftyHeirBudgetTests(InterviewHelpers, TransactionTestCase):
                'H': next(h['id'] for h in case['heirs'] if h['relationship'] == 'daughter_of_son')}
         case = harness.write(client, case, 'PATCH', '', {'basis': PIN})
         for question in QUESTIONS:
-            case = harness.write(client, case, 'PATCH', '', {
-                'answer': {'question': question, 'person': None, 'value': False}})
+            case = harness.write(client, case, 'PATCH', '', {'answer': answer_body(question)})
         for question in CHILD:
             case = harness.write(client, case, 'PATCH', '', {
                 'answer': {'question': question, 'person': dead, 'value': False}})

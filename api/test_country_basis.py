@@ -104,6 +104,169 @@ class AppliesFromTests(CountryBase):
         self.assertEqual((fact['question'], fact['date']), ('died_before_law', '2019-07-02'))
 
 
+A_DATE, B_DATE = '1984-06-14', '2019-07-02'
+# Temporary fixture versions: A, A2 with A's date, B with another one, N without any; then another country with A's
+# date and with B's.
+DATED = {('zz', '2026-01-01'): A_DATE, ('zz', '2026-02-01'): A_DATE, ('zz', '2026-03-01'): B_DATE,
+         ('zz', '2026-04-01'): None, ('zy', '2026-01-01'): A_DATE, ('zy', '2026-03-01'): B_DATE}
+A, A2, B, N, OTHER_A, OTHER_B = ({**PIN, 'preset_id': iso2, 'preset_version': version} for iso2, version in DATED)
+COMPARE, SCHOOL = {'kind': 'compare'}, {'kind': 'school', 'school': 'hanafi'}
+
+
+@override_settings(SNAPSHOT_WRITE_VERSION=2, SNAPSHOT_WRITE_EXTENDED=True)
+class DateOfDeathAnswerTests(CountryBase):
+    def setUp(self):
+        super().setUp()
+        registry_with_versions(self, tuple(DATED), DATED)
+
+    def switch(self, case, basis):
+        response = self.basis(case, basis)
+        self.assertEqual(response.status_code, 200, response.content)
+
+    def dated(self, case, value=False, **extra):
+        return self.send('patch', CASE_URL, {'case_id': case['id'], 'answer': {
+            'question': 'died_before_law', 'person': None, 'value': value, **extra}})
+
+    def answered_under(self, basis, date):
+        case = self.family()
+        self.switch(case, basis)
+        response = self.dated(case, date=date)
+        self.assertEqual(response.status_code, 200, response.content)
+        return case
+
+    def stored_date_answers(self):
+        return [a for a in self.stored().get('answers', []) if a['question'] == 'died_before_law']
+
+    def assert_asked_again(self, case, date):
+        self.assertEqual(self.stored_date_answers(), [])
+        body = self.preview(case).json()
+        self.assertEqual((body['status'], body['reason']), ('unavailable', 'facts_required'))
+        self.assertEqual(body['presented']['rows'], [])
+        fact = body['country_facts'][0]
+        self.assertEqual((fact['question'], fact['value'], fact['date']), ('died_before_law', None, date))
+
+    def test_another_date_is_asked_again_in_either_direction(self):
+        for first, first_date, second, second_date in ((A, A_DATE, B, B_DATE), (B, B_DATE, A, A_DATE)):
+            with self.subTest(first=first['preset_version']):
+                case = self.answered_under(first, first_date)
+                self.assertEqual(self.preview(case).json()['status'], 'available')
+                self.switch(case, second)
+                self.assert_asked_again(case, second_date)
+
+    def test_the_same_date_keeps_the_answer(self):
+        case = self.answered_under(A, A_DATE)
+        for basis in (A, A2, A):
+            self.switch(case, basis)
+            self.assertEqual(self.stored_date_answers(),
+                             [{'question': 'died_before_law', 'person': None, 'value': False}])
+            self.assertEqual(self.preview(case).json()['status'], 'available')
+
+    def test_another_country_keeps_the_answer_only_for_the_same_date(self):
+        case = self.answered_under(A, A_DATE)
+        self.switch(case, OTHER_A)
+        self.assertEqual(self.stored_date_answers(), [{'question': 'died_before_law', 'person': None, 'value': False}])
+        self.assertEqual(self.preview(case).json()['status'], 'available')
+        self.switch(case, OTHER_B)
+        self.assert_asked_again(case, B_DATE)
+
+    def test_a_yes_is_kept_and_dropped_like_a_no(self):
+        case = self.family()
+        self.switch(case, A)
+        self.assertEqual(self.dated(case, True, date=A_DATE).status_code, 200)
+        yes = [{'question': 'died_before_law', 'person': None, 'value': True}]
+        for same in (A2, OTHER_A):
+            self.switch(case, same)
+            self.assertEqual(self.stored_date_answers(), yes)
+            self.assertEqual(self.preview(case).json()['reason'], 'death_before_law_unsupported')
+        self.switch(case, OTHER_B)
+        self.assert_asked_again(case, B_DATE)
+
+    def test_clearing_needs_the_matching_date(self):
+        case = self.answered_under(A, A_DATE)
+        before = (self.stored(), self.live()['revision'])
+        for extra in ({}, {'date': B_DATE}):
+            with self.subTest(extra=extra):
+                self.refused(case, self.dated(case, None, **extra), {'date': 'invalid'})
+                self.assertEqual((self.stored(), self.live()['revision']), before)
+        response = self.dated(case, None, date=A_DATE)
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assert_asked_again(case, A_DATE)
+
+    def test_another_basis_in_between_asks_again(self):
+        case = self.answered_under(A, A_DATE)
+        for between in (SCHOOL, COMPARE, N, 'madhab'):
+            with self.subTest(between=between):
+                if between == 'madhab':
+                    response = self.send('patch', CASE_URL, {'case_id': case['id'], 'madhab': 'hanafi'})
+                    self.assertEqual(response.status_code, 200, response.content)
+                else:
+                    self.switch(case, between)
+                self.assertEqual(self.stored_date_answers(), [])
+                self.switch(case, A)
+                self.assert_asked_again(case, A_DATE)
+                self.assertEqual(self.dated(case, date=A_DATE).status_code, 200)
+
+    def test_an_old_version_that_no_longer_resolves_counts_as_another_date(self):
+        case = self.answered_under(A, A_DATE)
+        self.plant(country={'preset_id': 'qq', 'preset_version': '2020-01-01'})
+        self.switch(case, A)
+        self.assert_asked_again(case, A_DATE)
+
+    def test_every_other_answer_is_kept(self):
+        case = self.answered_under(A, A_DATE)
+        others = [a for a in self.stored()['answers'] if a['question'] != 'died_before_law']
+        self.assertIn('killing', [a['question'] for a in others])
+        for basis in (B, SCHOOL, COMPARE):
+            self.switch(case, basis)
+            self.assertEqual(self.stored()['answers'], others)
+
+    def refused(self, case, response, errors):
+        self.assertEqual(response.status_code, 400, response.content)
+        self.assertEqual(response.json()['errors'], errors)
+
+    def test_a_wrong_or_missing_date_writes_nothing(self):
+        case = self.family()
+        self.switch(case, B)
+        before = (self.stored(), self.live()['revision'])
+        for extra in ({'date': A_DATE}, {}, {'date': None}, {'date': 20190702}):
+            with self.subTest(extra=extra):
+                self.refused(case, self.dated(case, **extra), {'date': 'invalid'})
+                self.assertEqual((self.stored(), self.live()['revision']), before)
+
+    def test_a_basis_without_a_dated_question_stores_no_date_answer(self):
+        case = self.family()
+        for basis in (N, SCHOOL, COMPARE):
+            self.switch(case, basis)
+            before = (self.stored(), self.live()['revision'])
+            for extra in ({'date': A_DATE}, {}):
+                with self.subTest(basis=basis, extra=extra):
+                    self.refused(case, self.dated(case, **extra), {'date': 'invalid'})
+                    self.assertEqual((self.stored(), self.live()['revision']), before)
+
+    def test_no_other_question_accepts_a_date(self):
+        case = self.family()
+        self.switch(case, A)
+        before = (self.stored(), self.live()['revision'])
+        for date in (A_DATE, None):
+            response = self.send('patch', CASE_URL, {'case_id': case['id'], 'answer': {
+                'question': 'killing', 'person': None, 'value': True, 'date': date}})
+            self.refused(case, response, {'answer': 'invalid'})
+        self.assertEqual((self.stored(), self.live()['revision']), before)
+
+    def test_a_saved_case_reopens_with_its_answer(self):
+        from django.contrib.auth import get_user_model
+        self.client.force_login(get_user_model().objects.create_user('date-owner', password='pw-for-test-only'))
+        case = self.answered_under(A, A_DATE)
+        answers = self.stored()['answers']
+        saved = self.send('post', SAVED_URL, {'case_id': case['id'], 'name': 'Dated'})
+        self.assertEqual(saved.status_code, 201, saved.content)
+        self.send('post', CASE_URL, {'replace': True, 'case_id': case['id']})
+        opened = self.send('post', f'{SAVED_URL}{saved.json()["id"]}/open/', {})
+        self.assertEqual(opened.status_code, 200, opened.content)
+        self.assertEqual(self.stored()['answers'], answers)
+        self.assertEqual(self.preview(opened.json()['case']).json()['status'], 'available')
+
+
 class SetBasisTests(CountryBase):
     def test_pin_then_back_to_compare_then_school(self):
         case = self.family()
@@ -314,19 +477,24 @@ class CountryPreviewTests(CountryBase):
         self.assertEqual(anonymous_case.case_school(self.live()), 'hanbali')
 
 
-def registry_with_versions(test, versions=('2026-01-01', '2026-06-01')):
-    """Make the default registry hold the fixture under each of `versions` (a temp copy; no merged file changes)."""
+def registry_with_versions(test, versions=('2026-01-01', '2026-06-01'), dates=None):
+    """Make the default registry hold the fixture under each of `versions` (a temp copy; no merged file changes).
+    A version is a date of `zz`, or an (id, date) pair. `dates` gives a version an `applies_from`."""
     import tempfile
     from pathlib import Path
     from django.conf import settings
     source = (Path(settings.BASE_DIR) / 'presets' / 'testing' / 'zz' / '2026-01-01.toml').read_text(encoding='utf-8')
     directory = tempfile.TemporaryDirectory()
     test.addCleanup(directory.cleanup)
-    folder = Path(directory.name) / 'testing' / 'zz'
-    folder.mkdir(parents=True)
-    for version in versions:
-        (folder / f'{version}.toml').write_text(source.replace('version = "2026-01-01"', f'version = "{version}"'),
-                                                encoding='utf-8')
+    for key in versions:
+        iso2, version = key if isinstance(key, tuple) else ('zz', key)
+        folder = Path(directory.name) / 'testing' / iso2
+        folder.mkdir(parents=True, exist_ok=True)
+        text = source.replace('id = "zz"', f'id = "{iso2}"').replace('version = "2026-01-01"', f'version = "{version}"')
+        date = (dates or {}).get(key)
+        if date:
+            text = text.replace('[settings]', f'[settings]\napplies_from = "{date}"')
+        (folder / f'{version}.toml').write_text(text, encoding='utf-8')
     built = registry.Registry(Path(directory.name) / 'none', testing_root=Path(directory.name) / 'testing',
                               allow_unchecked=True)
     patcher = patch('presets.registry.default_registry', return_value=built)

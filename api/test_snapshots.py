@@ -474,6 +474,23 @@ class SnapshotTests(InterviewHelpers, TestCase):
         with self.assertRaises(SnapshotError):
             decode(2, reordered, 'id', 'time')
 
+    def test_a_stored_date_of_death_answer_re_saves_unchanged(self):
+        stored = {
+            'deceased': {'gender': 'male'},
+            'family': {
+                'version': 1, 'root': 'root',
+                'persons': [{'id': 'son', 'gender': 'male', 'name': None, 'relationship': 'son', 'status': 'alive',
+                             'death_order': None}],
+                'edges': [],
+                'estates': [{'order': 1, 'deceased': 'root', 'heirs': [{'person': 'son', 'relationship': 'son', 'number': 1}]}],
+                'answers': [{'question': 'died_before_law', 'person': None, 'value': False}],
+                'gifts': [], 'bequests': [], 'estate': {'amount_minor': 120050, 'currency': {'code': 'SAR', 'explicit': True}},
+            },
+            'basis': {'kind': 'country', 'preset_id': 'jo', 'preset_version': '2019-07-02'},
+        }
+        case = decode(2, deepcopy(stored), 'id', 'time')
+        self.assertEqual(encode_v2(anonymous_case.export_snapshot(case)), stored)
+
     def test_gifts_and_bequests_decode_to_offsets_but_strangers_and_duplicates_do_not(self):
         v2 = deepcopy(fixture('estate', 2))
         heir = v2['family']['estates'][0]['heirs'][0]['person']

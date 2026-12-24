@@ -27,6 +27,14 @@ deceased died before that day (`died_before_law`; later deaths come after the fi
 (`death_before_law_unsupported`), an unanswered question shows no shares (`facts_required`), and no date of death is
 stored. The served fact carries the date, so the question can name it.
 
+A preset that sets `applies_from` must cite it, or the gate refuses it. Countries may use different dates, because the
+stored yes or no is only ever about one of them:
+
+- an answer to `died_before_law` carries the `date` its question named, and the server stores it only when that is the
+  pinned version's `applies_from` (the date is checked, not stored);
+- a change of basis drops the answer unless the old and new basis are both Country versions with the same date (an old
+  version that no longer resolves counts as another date). Every other answer is kept.
+
 ## Obligatory bequest rules
 
 A preset may add the `bequest_` rules to its `[rules]` table: all of them or none (a preset with none applies no

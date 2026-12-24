@@ -1200,6 +1200,7 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-jo-corrected-preset-2019-07-02.md`
   summary: Before a second preset uses `applies_from`: tie the `died_before_law` answer to its date. The stored yes/no survives a change of country or version, so a law with another date would reuse it and could show shares without asking. The interview can also keep the old question on screen until the new preview loads. Consider requiring a citation for `applies_from` in the gate.
   evidence: `engine/facts.py` `valid_answer`, `api/anonymous_case.py` `set_basis`, `web/src/app/[locale]/interview/share-preview.tsx`, `presets/registry.py` `citation_problems`. A test fails when two presets declare different dates.
+  resolved: `spec-algeria-date-of-death-tied-to-its-law.md` drops the answer when the date changes, checks the date each answer names, and hides questions kept from another basis; the gate requires a citation for `applies_from`.
 - source_spec: `_bmad-output/implementation-artifacts/spec-jo-corrected-preset-2019-07-02.md`
   summary: The interview's blocked labels and placement flags use a country's default School, not its own rules, so they can disagree with the result. In Jordan, a daughter's son beside a wife is not labelled as blocked, though the result gives him nothing. Affects every country.
   evidence: `api/heir_rules.py` `blocked_relationships`, `api/anonymous_case.py` `case_school` and `_describe`.
@@ -1213,6 +1214,7 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: none
   summary: Algeria step 2 of 4: tie the `died_before_law` answer to its `applies_from` date, so Algeria can ask about 14 June 1984 while Jordan asks about 2 July 2019.
   evidence: Split from the Algeria engine work on 2026-12-24 at the owner's choice. `_bmad-output/implementation-artifacts/dz-go-live-review-sheet.md` item 2; the earlier entry from `spec-jo-corrected-preset-2019-07-02.md` names the files.
+  resolved: `spec-algeria-date-of-death-tied-to-its-law.md`. Algeria's date itself is added in step 4.
 - source_spec: none
   summary: Algeria step 3 of 4: ask, for each dead child, whether that child's own children already inherited from that parent at least the parent's share (art. 172). Yes means no tanzil; less or nothing means full tanzil.
   evidence: Split from the Algeria engine work on 2026-12-24 at the owner's choice. `_bmad-output/implementation-artifacts/dz-go-live-review-sheet.md` item 16.
@@ -1228,3 +1230,6 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-algeria-first-class-distant-kin.md`
   summary: `test_matrix_and_determinism` allows 1 second of wall time and fails now and then on a busy machine. Not caused by the Algeria work: the commit before it also failed one of three solo runs (1.017 s).
   evidence: `calc/tests.py` `ManasikhatTests.test_matrix_and_determinism`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-algeria-date-of-death-tied-to-its-law.md`
+  summary: After a switch between countries, the old result kept on screen while the new one loads can still offer the previous country's newer version; pressing it would switch the case back to that country.
+  evidence: `web/src/app/[locale]/interview/share-preview.tsx` builds `offer` from the kept preview without checking `sameBasis`, unlike the notices beside it. It needs a country with a newer version available.

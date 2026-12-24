@@ -195,6 +195,24 @@ class CapacityTests(TransactionTestCase):
         self.assertEqual([len(body["presented"]["rows"]) for body in bodies], [5, 5, 50, 50])
         self.assertEqual(set(Session.objects.values_list("pk", flat=True)), before)
 
+    def test_a_country_that_asks_the_date_of_death_sets_up_and_measures(self):
+        original = Harness.request
+        bodies = []
+
+        def request(harness, client, method, path, data=None):
+            response, sent, received = original(harness, client, method, path, data)
+            if path.startswith("/api/v1/case/preview/"):
+                bodies.append(response.json())
+            return response, sent, received
+
+        with patch.object(registry.Registry, "_status", return_value=({}, ())), patch("api.capacity.WORKLOADS", ()), \
+                patch("api.capacity.COUNTRY_WORKLOADS", ("standard",)), patch.object(Harness, "request", request), \
+                patch("api.capacity.TOTAL_BUDGET_MS", 100000):
+            result = Harness().run(1, False, countries=["jo@2019-07-02"])
+        self.assertIn("country_jo_2019-07-02_standard", result["workloads"])
+        self.assertEqual(bodies[0]["status"], "available", bodies[0])
+        self.assertEqual(bodies[0]["country_facts"][0]["question"], "died_before_law")
+
     def test_the_country_scope_ends_with_the_run(self):
         built = registry.default_registry()
         empty = patch.object(registry.Registry, "_status", return_value=({}, ()))

@@ -212,7 +212,7 @@ export type Deps = {
   /** Stores or clears (`value` null) one answer to a Country fact question. */
   setAnswer: (
     signal: AbortSignal,
-    answer: { question: CaseAnswer["question"]; person: string | null; value: FactValue | null },
+    answer: { question: CaseAnswer["question"]; person: string | null; value: FactValue | null; date?: string },
     caseId: string,
     revision: number | null,
   ) => Promise<AnswerWriteResult>;
@@ -848,7 +848,7 @@ export type Choice =
   /** The "Not now" of the Obligatory-bequest prompt: the same revision-checked path; a refusal leaves the prompt up. */
   | { dismissPrompt: true; basis?: undefined; madhab?: undefined; answer?: undefined; offset?: undefined; from: StartedView }
   /** An answer to a Country fact question: it goes through the same revision-checked path as a Basis change. */
-  | { answer: { question: CaseAnswer["question"]; person: string | null; value: FactValue | null }; madhab?: undefined; basis?: undefined; offset?: undefined; dismissPrompt?: undefined; from: StartedView }
+  | { answer: { question: CaseAnswer["question"]; person: string | null; value: FactValue | null; date?: string }; madhab?: undefined; basis?: undefined; offset?: undefined; dismissPrompt?: undefined; from: StartedView }
   /** A gift or voluntary-bequest amount: the same revision-checked path; a refusal keeps the field's code for the control. */
   | { offset: OffsetInput; answer?: undefined; madhab?: undefined; basis?: undefined; dismissPrompt?: undefined; from: StartedView };
 

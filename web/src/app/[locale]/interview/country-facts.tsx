@@ -11,8 +11,8 @@ import { basisFailureText, fill, type BasisFailure } from "./country-law";
 /** Stands for a person with no name or relationship to show: a raw id is never printed. */
 const NO_NAME = "\u2014";
 
-/** What the visitor chose: `value` is null only for clearing, which these controls never do. */
-export type FactAnswer = { question: FactQuestion; person: string | null; value: FactValue | null };
+/** What the visitor chose: `value` is null only for clearing, which these controls never do. `date` is the one the question named. */
+export type FactAnswer = { question: FactQuestion; person: string | null; value: FactValue | null; date?: string };
 
 /** The offsets a view asks: each gift and voluntary bequest with its stored amount, and whether the estate amount is missing. */
 export type OffsetsView = { items: CountryOffset[]; estateRequired: boolean };
@@ -108,7 +108,7 @@ export function CountryFacts({
                         checked={fact.value === option}
                         aria-disabled={saving}
                         onChange={() => {
-                          if (!saving && fact.value !== option) onAnswer({ question: fact.question, person: fact.person, value: option });
+                          if (!saving && fact.value !== option) onAnswer({ question: fact.question, person: fact.person, value: option, ...(fact.date !== undefined ? { date: fact.date } : {}) });
                         }}
                         className="size-5 shrink-0 accent-current"
                       />

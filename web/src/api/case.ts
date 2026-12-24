@@ -931,11 +931,12 @@ export type AnswerWriteResult = MadhabResult | { kind: "invalid" };
 
 /**
  * Stores, replaces or (value null) clears one answer to a Country fact question. One attempt; never throws. It is the
- * revision-aware `set_answer` command, so a stale tab gets `replaced` and nothing is written. The value is never logged.
+ * revision-aware `set_answer` command, so a stale tab gets `replaced` and nothing is written. `date` is sent only for
+ * `died_before_law`: the date its question named, which the server checks. The value and date are never logged.
  */
 export async function setAnswer(
   signal: AbortSignal,
-  answer: { question: FactQuestion; person: string | null; value: FactValue | null },
+  answer: { question: FactQuestion; person: string | null; value: FactValue | null; date?: string },
   caseId: string,
   revision: number | null,
   options: WriteOptions = {},
@@ -946,7 +947,7 @@ export async function setAnswer(
     {
       method: "PATCH",
       body: JSON.stringify({
-        answer: { question: answer.question, person: answer.person, value: answer.value },
+        answer: { question: answer.question, person: answer.person, value: answer.value, ...(answer.date !== undefined ? { date: answer.date } : {}) },
         case_id: caseId,
         expected_revision: revision,
       }),

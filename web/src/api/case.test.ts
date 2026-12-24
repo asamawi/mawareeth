@@ -1477,6 +1477,15 @@ test("parseCase keeps valid answers and drops the rest", () => {
   assert.equal(parseCase({ case: { ...CASE, answers: [] } })?.answers, undefined);
 });
 
+test("setAnswer sends the date the date-of-death question named, and no date otherwise", async () => {
+  const calls = stubFetch(async () => Response.json({ case: CASE }));
+  const dated = { question: "died_before_law", person: null, value: false, date: "2019-07-02" } as const;
+  await setAnswer(signal(), dated, "abc123", 4, withToken);
+  await setAnswer(signal(), { question: "killing", person: null, value: false }, "abc123", 4, withToken);
+  assert.deepEqual(JSON.parse(String(calls[0].init?.body)).answer, dated);
+  assert.deepEqual(Object.keys(JSON.parse(String(calls[1].init?.body)).answer), ["question", "person", "value"]);
+});
+
 test("setAnswer patches the answer with the CSRF token, the case id and the revision, and maps each outcome", async () => {
   const answer = { question: "sect", person: null, value: "shia" } as const;
   const calls = stubFetch(async () => Response.json({ case: CASE }));
