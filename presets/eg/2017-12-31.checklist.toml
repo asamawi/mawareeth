@@ -1,8 +1,8 @@
-# Go-live checklist for eg 2017-12-31. Not registered yet: the version stays off in production until the launch work in step 5
-# of the review sheet is done (the Epic 15 go-live actions, and the Egypt capacity test on both production slots).
+# Go-live checklist for eg 2017-12-31. Registered on the owner's instruction of 2026-12-24. The Egypt capacity test has not
+# been run on production beforehand: every deploy runs it on the candidate slot before that slot serves traffic.
 # The owner's decisions and check date are recorded in _bmad-output/implementation-artifacts/eg-go-live-review-sheet.md.
 # Beta stays: only a qualified reviewer's sign-off removes it.
-registered = false
+registered = true
 recheck_by = "2027-06"
 recheck_trigger = "the family law now before parliament passes"
 

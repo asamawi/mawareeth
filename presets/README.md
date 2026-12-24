@@ -120,10 +120,11 @@ and is never registered.
 71/1946). Hanafi is the default School (Law 1/2000 art. 3), but no rule rests on it. It uses two generic rule values,
 `grandfather_with_siblings = "by_siblings_present"` and `distant_kin = "ranked_classes"`, `mushtaraka = true` (art. 10)
 and the Obligatory bequest rules (arts. 76-79). Its checklist, `presets/eg/2017-12-31.checklist.toml`, records the
-owner's checks of 2026-12-23, closes every blocker, and has `registered = false` until the Epic 15 go-live actions
-are done and the Egypt capacity test passes on both production slots. A grandchild heir left with nothing takes the bequest (`if_share`), and a gift to the dead parent
-is not deducted (`credit_own_and_top_up`). The notice says a will to others is not included.
-It would launch as Beta. Recheck by 2027-06, or when the family law now before parliament passes. `presets/eg/1946-08-01.toml` is the superseded first
+owner's checks of 2026-12-23, closes every blocker and has `registered = true`, so the version goes live, as Beta, with
+the next deploy. The Egypt capacity test was not run on production before registering: every deploy runs it on the
+candidate slot before that slot serves traffic. A grandchild heir left with nothing takes the bequest (`if_share`), and a
+gift to the dead parent is not deducted (`credit_own_and_top_up`). The notice says a will to others is not included.
+Recheck by 2027-06, or when the family law now before parliament passes. `presets/eg/1946-08-01.toml` is the superseded first
 version (`mushtaraka = false`, which art. 10 contradicts, four wrong gap citations and the older bequest values)
 and is never registered.
 
