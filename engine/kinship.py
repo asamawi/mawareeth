@@ -12,6 +12,10 @@ SECOND_OF = MappingProxyType({
     'maternal_grandfather': 'second_maternal_grandfather',
 })
 MAX_WIVES = 4
+# The rule values the engine and the labels here both read.
+SPOUSE_BEFORE_DISTANT_KIN = ('before_distant_kin', 'included_before_distant_kin')
+SPOUSE_IN_RADD = ('included', 'included_before_distant_kin')
+RANKED_CLASSES = ('ranked_classes', 'ranked_classes_equal')
 FIFTH_WIFE = 'fifth_wife'
 HUSBAND_OF_MALE = 'husband_of_male'
 WIFE_OF_FEMALE = 'wife_of_female'
@@ -228,11 +232,11 @@ def _is_blocked(relationship, rules, c):
     if relationship in DISTANT_KIN:
         if rules['distant_kin'] == 'excluded':
             return True
-        if rules['spouse_radd'] == 'before_distant_kin' and (c['husband'] or c['wife']):
+        if rules['spouse_radd'] in SPOUSE_BEFORE_DISTANT_KIN and (c['husband'] or c['wife']):
             return True
         if any(c[name] and not _is_blocked(name, rules, c) for name in ORDINARY_RELATIVES):
             return True
-        if rules['distant_kin'] == 'ranked_classes':
+        if rules['distant_kin'] in RANKED_CLASSES:
             return any(c[name] and DISTANT_CLASSES[name] < DISTANT_CLASSES[relationship] for name in DISTANT_KIN)
         if rules['distant_kin'] != 'tanzil_equal':
             return False

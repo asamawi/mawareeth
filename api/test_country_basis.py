@@ -92,6 +92,17 @@ class PresetsEndpointTests(CountryBase):
         self.assertNotIn('choices', response.json())
 
 
+class AppliesFromTests(CountryBase):
+    def test_the_served_date_is_applies_from_not_the_version_date(self):
+        case = self.family()
+        self.assertEqual(self.basis(case, PIN).status_code, 200)
+        item = registry.resolve('zz', '2026-01-01')
+        rule_set = replace(item.rule_set, settings={**item.rule_set.settings, 'applies_from': '2019-07-02'})
+        with patch('api.preview.registry.resolve', return_value=replace(item, rule_set=rule_set)):
+            fact = self.preview(case).json()['country_facts'][0]
+        self.assertEqual((fact['question'], fact['date']), ('died_before_law', '2019-07-02'))
+
+
 class SetBasisTests(CountryBase):
     def test_pin_then_back_to_compare_then_school(self):
         case = self.family()

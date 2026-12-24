@@ -151,6 +151,7 @@ test("the Egypt codes parse in a result allocation and in presented evidence", (
     ["distant_kin_ranked", "distant_class_1", null],
     ["distant_kin_ranked", "distant_class_2", null],
     ["distant_kin_ranked", "distant_class_4", null],
+    ["distant_kin_ranked", "distant_class_4_equal", null],
   ];
   const presented = readJson("fixtures/presented_result/country-bequest-eg-ar.json");
   for (const [rule, condition, option] of pairs) {
@@ -163,6 +164,21 @@ test("the Egypt codes parse in a result allocation and in presented evidence", (
     const label = (code: string | null) => (code === null ? null : { code, text: code });
     Object.assign(heir, { rule: label(rule), condition: label(condition), option: label(option), blocked_by: null });
     assert.equal(parsePresentedResult(shown).evidence[0].heirs[0].rule.code, rule);
+  }
+});
+
+test("a result refused for a death before the law parses", () => {
+  const document = readJson("fixtures/result/refused.json");
+  document.refusal = { reason: "death_before_law_unsupported" };
+  assert.equal(parseResult(document).refusal?.reason, "death_before_law_unsupported");
+});
+
+test("a preset's applies_from must be a real date", () => {
+  const document = readJson("fixtures/preset/zz-2019-07-02.json");
+  assert.equal(parsePreset(document).settings.applies_from, "2019-07-02");
+  for (const bad of ["2019-02-30", true, 2019, "2 July 2019"]) {
+    assert.throws(() => parsePreset({ ...document, settings: { applies_from: bad } }),
+      (e: unknown) => e instanceof ContractError && e.code === "invalid_contract", String(bad));
   }
 });
 

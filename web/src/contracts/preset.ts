@@ -11,11 +11,15 @@ export type Preset = {
   citations: Record<string, Citation>; reviewed_by: string | null; reviewed_on: string | null;
 };
 
-function parseValues(value: unknown, path: string): Record<string, boolean | number | string> {
+/** Setting keys whose value is a date rather than a code. */
+const DATE_SETTINGS = ["applies_from"];
+
+function parseValues(value: unknown, path: string, dates: readonly string[] = []): Record<string, boolean | number | string> {
   const result: Record<string, boolean | number | string> = {};
   for (const [key, item] of Object.entries(dict(value, path))) {
     snake(key, `${path}.${key}`);
-    if (typeof item === "boolean") result[key] = boolean(item, `${path}.${key}`);
+    if (dates.includes(key)) result[key] = isoDate(item, `${path}.${key}`);
+    else if (typeof item === "boolean") result[key] = boolean(item, `${path}.${key}`);
     else if (typeof item === "number") result[key] = integer(item, `${path}.${key}`);
     else result[key] = snake(item, `${path}.${key}`);
   }
@@ -41,7 +45,7 @@ export function parsePreset(data: unknown): Preset {
     "schema_version", "id", "version", "default_school", "default_currency", "settings", "rules", "citations",
     "reviewed_by", "reviewed_on",
   ]);
-  const settings = parseValues(r.settings, "preset.settings");
+  const settings = parseValues(r.settings, "preset.settings", DATE_SETTINGS);
   const rules = parseValues(r.rules, "preset.rules");
   const citations: Record<string, Citation> = {};
   for (const [key, item] of Object.entries(dict(r.citations, "preset.citations"))) {

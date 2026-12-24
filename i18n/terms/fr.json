@@ -366,6 +366,11 @@
       "review": "pending",
       "text": "Quatrième classe : les tantes paternelles, les oncles et les tantes maternels. Le côté du père prend les deux tiers et le côté de la mère un tiers (un côté seul prend tout), et les hommes prennent le double au sein d'un côté"
     },
+    "proof.condition.distant_class_4_equal": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Quatrième classe : les tantes paternelles, les oncles et les tantes maternels. Le côté du père prend les deux tiers et le côté de la mère un tiers (un côté seul prend tout), et les hommes et les femmes reçoivent des parts égales au sein d'un côté"
+    },
     "proof.group.shared": {
       "placeholders": {
         "count": "int",
@@ -614,6 +619,11 @@
       "placeholders": {},
       "review": "pending",
       "text": "Le testament donne à un petit-enfant plus que son legs obligatoire. Selon la loi de ce pays, l'excédent exige l'accord des autres héritiers. Mawareeth ne peut pas encore en tenir compte ; aucune part n'est donc affichée."
+    },
+    "refusal.death_before_law_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "La loi de ce pays ne couvre pas un décès aussi ancien. La loi en vigueur le jour du décès s'applique et Mawareeth ne l'a pas ; aucune part n'est donc affichée."
     },
     "refusal.heir_without_share_unsupported": {
       "placeholders": {},
@@ -1109,7 +1119,7 @@
     "preset.jo.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "Loi sur le statut personnel n° 15 de 2019 ; en son silence, le tribunal applique l'opinion prépondérante de l'école hanafite."
+      "text": "Loi sur le statut personnel n° 15 de 2019, pour les familles musulmanes et les décès à partir du 2 juillet 2019 ; en son silence, le tribunal applique l'opinion prépondérante de l'école hanafite."
     },
     "preset.ma.notice": {
       "placeholders": {},

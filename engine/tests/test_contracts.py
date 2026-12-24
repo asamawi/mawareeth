@@ -212,6 +212,14 @@ class ManifestTests(unittest.TestCase):
     def test_manifest_equals_contract_versions(self):
         self.assertEqual(load(CONTRACTS / 'manifest.json'), c.CONTRACT_VERSIONS)
 
+    def test_a_presets_applies_from_must_be_a_real_date(self):
+        document = load(FIXTURES / 'preset' / 'zz-2019-07-02.json')
+        self.assertEqual(c.parse_preset(document).settings, {'applies_from': '2019-07-02'})
+        for bad in ('2019-02-30', True, 2019, '2 July 2019'):
+            with self.subTest(bad=bad), self.assertRaises(c.ContractError) as caught:
+                c.parse_preset({**document, 'settings': {'applies_from': bad}})
+            self.assertEqual(caught.exception.code, 'invalid_contract')
+
     def test_lock_matches_the_files(self):
         lock = load(CONTRACTS / 'fixtures.lock.json')
         manifest = load(CONTRACTS / 'manifest.json')

@@ -19,6 +19,14 @@ A version is listed and runnable only when its checklist has `registered = true`
 A registered version that fails a check shows up in `registry.problems` and fails the repo test. Owner checks never
 remove Beta; a qualified reviewer's `reviewed_by` and `reviewed_on` (set together) do.
 
+## Date of death
+
+`applies_from` is an optional `[settings]` key: the day the law took effect, as a real `YYYY-MM-DD` date. It has no
+default. A preset without it asks nothing about the date. A preset with it asks, for the first estate only, whether the
+deceased died before that day (`died_before_law`; later deaths come after the first one). "Yes" refuses
+(`death_before_law_unsupported`), an unanswered question shows no shares (`facts_required`), and no date of death is
+stored. The served fact carries the date, so the question can name it.
+
 ## Obligatory bequest rules
 
 A preset may add the `bequest_` rules to its `[rules]` table: all of them or none (a preset with none applies no
@@ -42,9 +50,9 @@ siblings would change the share, `child_half_siblings`. A family it cannot place
 The bequest is calculated in the first estate only. Under any preset with these rules, a later estate that may owe one
 is refused (`manasikhat_unsupported`), and an unknown parentage counts as possible.
 
-Before Jordan, the UAE or Algeria goes live, decide from its official text how it treats a gift to the dead parent and a
+Before the UAE or Algeria goes live, decide from its official text how it treats a gift to the dead parent and a
 grandchild heir left with nothing. Egypt uses `credit_own_and_top_up` and `if_share` (fatwa 3228 and the owner's decision
-of 2026-12-23); Morocco's `2021-07-29` uses `credit_own_and_top_up_with_approval` and `refused_if_no_share` (the owner's
+of 2026-12-23), as Jordan's `2019-07-02` does (the owner's decisions of 2026-12-24); Morocco's `2021-07-29` uses `credit_own_and_top_up_with_approval` and `refused_if_no_share` (the owner's
 decision of 2026-12-23).
 
 ## Radd and distant-kin values
@@ -55,10 +63,17 @@ decision of 2026-12-23).
 - `last`: a spouse takes the radd only when no other heir remains; distant kin beside a spouse share the rest.
 - `included`: a spouse shares the radd with the other heirs.
 - `before_distant_kin`: unless `distant_kin = "excluded"`, an unblocked spouse excludes every distant relative (`blocked_by = "heirs"`). When distant kin are excluded, `blocked_by = "not_an_heir"` takes precedence. A lone spouse takes the remainder. Jordan art. 312, [TO CONFIRM] (research [11][12], medium confidence).
+- `included_before_distant_kin`: a spouse shares the radd with the other heirs, as `included`, and excludes distant kin,
+  as `before_distant_kin`. Jordan arts. 312 and 301.
+
+`distant_kin` accepts `refused` (School default), `excluded` (they never inherit), `tanzil_equal` (each takes the place
+of the heir they are related through), `ranked_classes` (the nearest class inherits, male double female) and
+`ranked_classes_equal` (the same classes, male and female equal; the fourth class keeps two thirds for the father's side
+and one third for the mother's). Jordan art. 310.
 
 ## Jordan, UAE and Algeria value matrix
 
-Derived from the addendum section A digests, never published examples. Mirrored by `VALUE_MATRIX` in `engine/tests/test_jordan_uae_algeria_rules.py`.
+Derived from the addendum section A digests and, for Jordan's 2019 rules, the owner's review sheet of 2026-12-24; never published examples. Mirrored by `VALUE_MATRIX` in `engine/tests/test_jordan_uae_algeria_rules.py`.
 
 | Country | Setting | Value | Status |
 |---|---|---|---|
@@ -66,19 +81,24 @@ Derived from the addendum section A digests, never published examples. Mirrored 
 | UAE | `bequest_lines`, `bequest_daughter_line_depth` | `sons_and_daughters`, `unlimited` | supported |
 | Algeria | `bequest_lines`, `bequest_daughter_line_depth` | `sons_and_daughters`, `1` (integer depth from retrieved arts. 169 and 172; decision 932349 open) | supported |
 | All | `person_status` (family document) | `died_before_or_with` (death before or with the grandparent) | supported |
-| All | `bequest_cap`, `bequest_split`, `bequest_offsets`, `bequest_excluded_if_heir`, `bequest_competing`, `bequest_method` | `one_third`, `male_double`, `credit_and_top_up`, `true`, `obligatory_first`, `two_pass` (the parent's-share reading, proven by fixture) | supported |
-| Jordan, UAE | `distant_kin` | `ranked_classes` (Jordan four-class 2:1; UAE arts. 234-238, [TO CONFIRM]) | supported |
+| All | `bequest_cap`, `bequest_split`, `bequest_competing` | `one_third`, `male_double`, `obligatory_first` | supported |
+| UAE, Algeria | `bequest_offsets`, `bequest_excluded_if_heir`, `bequest_method` | `credit_and_top_up`, `true`, `two_pass` (the parent's-share reading, proven by fixture) | supported |
+| UAE | `distant_kin` | `ranked_classes` (arts. 234-238, [TO CONFIRM]) | supported |
+| Jordan | `distant_kin` (arts. 301-310) | `ranked_classes_equal` | new |
 | UAE | distant kin beside a sole spouse (art. 236) | existing behaviour | supported |
 | UAE | `spouse_radd` (art. 233) | `excluded` | supported |
 | Algeria | `spouse_radd` (art. 167) | `last` (a spouse takes radd only when no other heir remains; paraphrase, [TO CONFIRM]) | supported |
-| Jordan | `grandfather_with_siblings` (art. 290) | `by_siblings_present` (Egypt case reading, owner decision 2026-12-20; akdariyya is a Hanafi gap) | supported |
+| Jordan | `grandfather_with_siblings` (art. 290) | `by_siblings_present` (Egypt case reading, owner decision 2026-12-20; art. 290 also settles akdariyya) | supported |
 | Jordan | `mushtaraka` (art. 296(d)) | `true` | supported |
-| Jordan | `spouse_radd` (art. 312) | `before_distant_kin` | new, [TO CONFIRM] |
+| Jordan | `spouse_radd` (art. 312) | `included_before_distant_kin` | new |
+| Jordan | `bequest_method` (art. 279) | `two_phase` | supported |
+| Jordan | `bequest_excluded_if_heir` (art. 279(b)) | `if_share` | supported |
+| Jordan | `bequest_offsets` (art. 279(c)) | `credit_own_and_top_up` | supported |
 | UAE | art. 240 mushtaraka male-double split | no value (the tradition is equal) | open, [TO CONFIRM] |
 | UAE | distant-kin class order and 2:1 | none | open, [TO CONFIRM] |
 | UAE | `distant_kin_spouse_radd_interaction` (art. 236) | none | open, [TO CONFIRM] |
 | UAE, Algeria | grandfather, mushtaraka, akdariyya articles | none | open, [TO CONFIRM] |
-| All | no-heir waqf/treasury, unborn reserve, simultaneous deaths | Story 14.7 refusals | open, [TO CONFIRM] |
+| UAE, Algeria | no-heir waqf/treasury, unborn reserve, simultaneous deaths | Story 14.7 refusals | open, [TO CONFIRM] |
 
 ## Immutability
 
@@ -109,7 +129,18 @@ and is never registered.
 
 ## Jordan
 
-`presets/jo/2019-06-02.toml` is the Jordan version (Personal Status Law 15/2019). Hanafi is the default School for gaps (art. 325), and akdariyya is such a gap (not found in the statute). It uses only existing rule values, including `spouse_radd = "before_distant_kin"` (art. 312) and a son's-line-only Obligatory bequest (art. 279). Art. 290 uses the Egypt case reading, `grandfather_with_siblings = "by_siblings_present"` (owner decision, 2026-12-20). The version date 2019-06-02 is the Official Gazette no. 5578 publication date, a researched date. Its checklist, `presets/jo/2019-06-02.checklist.toml`, lists every open blocker and has `registered = false`. Every `checked_on` is the research date, not an owner check. The version stays off in production until the owner's checks pass and every blocker is closed. Recheck by 2027-06.
+`presets/jo/2019-07-02.toml` is the Jordan version (Personal Status Law 15/2019, for Muslim families and deaths on or
+after 2019-07-02, the day it took effect). Hanafi is the default School for gaps (art. 325), but no rule rests on it. It
+uses `applies_from`, `spouse_radd = "included_before_distant_kin"` (art. 312), `distant_kin = "ranked_classes_equal"`
+(art. 310), `grandfather_with_siblings = "by_siblings_present"` (art. 290), and a son's-line-only Obligatory bequest
+(art. 279) by method B (`two_phase`, following the Iftaa Department's current text; no worked example was found), with
+`if_share` and `credit_own_and_top_up`. Its checklist, `presets/jo/2019-07-02.checklist.toml`, records the owner's checks
+of 2026-12-24, closes every blocker, and has `registered = false` until Epic 14 retro item 58 (the capacity test on both
+slots) and Epic 15 retro item 78 are done. The owner accepted the Iftaa Department's copy as the official text for Beta:
+confirm it against Official Gazette no. 5578. The app does not ask about a missing heir (arts. 246-253) or a relative who
+inherits twice (art. 300), and does not handle non-Muslim families. It would launch as Beta. Recheck by 2027-06.
+`presets/jo/2019-06-02.toml` is the superseded first version (built from the 2010 text, so its shares are wrong under the
+2019 law) and is never registered.
 
 ## UAE
 

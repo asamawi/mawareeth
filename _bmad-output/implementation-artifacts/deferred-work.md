@@ -1197,3 +1197,15 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-18-5-use-mawareeth-in-turkish.md`
   summary: The Turkish draft PDF could not be generated on the dev machine if WeasyPrint native libraries or the Noto fonts are unavailable; the PDF-bytes and text-extraction tests (which check İ ı ğ ş ö ü ç survive) and `uv run python -m i18n.glyphs` then need a CI run to confirm. The `django.mo` for `tr` was written with Babel because GNU gettext is not installed; regenerate it with `compilemessages -l tr` where gettext exists.
   evidence: `reports/tests.py` (`TurkishReportTests`), `locale/tr/LC_MESSAGES/django.mo`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-jo-corrected-preset-2019-07-02.md`
+  summary: Before a second preset uses `applies_from`: tie the `died_before_law` answer to its date. The stored yes/no survives a change of country or version, so a law with another date would reuse it and could show shares without asking. The interview can also keep the old question on screen until the new preview loads. Consider requiring a citation for `applies_from` in the gate.
+  evidence: `engine/facts.py` `valid_answer`, `api/anonymous_case.py` `set_basis`, `web/src/app/[locale]/interview/share-preview.tsx`, `presets/registry.py` `citation_problems`. A test fails when two presets declare different dates.
+- source_spec: `_bmad-output/implementation-artifacts/spec-jo-corrected-preset-2019-07-02.md`
+  summary: The interview's blocked labels and placement flags use a country's default School, not its own rules, so they can disagree with the result. In Jordan, a daughter's son beside a wife is not labelled as blocked, though the result gives him nothing. Affects every country.
+  evidence: `api/heir_rules.py` `blocked_relationships`, `api/anonymous_case.py` `case_school` and `_describe`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-jo-corrected-preset-2019-07-02.md`
+  summary: Approved by the owner on 2026-12-24 as a separate change, to do before registering Jordan: a distant relative shut out by a spouse shows the default School as the source. For Jordan that names Hanafi, which would let the relative inherit; the real source is art. 301. A fix changes the sources shown for countries that are already live.
+  evidence: `presentation/citations.py` `used_keys` returns no key for `blocked_by = "heirs"`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-jo-corrected-preset-2019-07-02.md`
+  summary: The rollback gate compares features, not individual question codes, so it cannot see that an older image rejects a saved case holding a new question.
+  evidence: `api/snapshots.py` `FEATURES` and `mawareeth/release_gates.py` `rollback`; the child questions added for Morocco have the same gap.

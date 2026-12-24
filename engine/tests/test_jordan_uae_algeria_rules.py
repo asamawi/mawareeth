@@ -1,8 +1,8 @@
 """Value matrix for the Jordan, UAE and Algeria presets against the shared engine (story 17.1).
 
 Every expectation here is DERIVED from the addendum section A digests. None is a published worked example.
-The Jordan ordering (art. 312: a lone spouse takes the remainder ahead of distant kin) is [TO CONFIRM]
-(research [11][12], medium confidence). The UAE class order, the 2:1 treatment and spouse-radd interaction,
+`before_distant_kin` is the older value, which the superseded jo 2019-06-02 uses (a lone spouse takes the remainder
+ahead of distant kin, research [11][12]); Jordan's 2019-07-02 rules are `JordanCorrectedValueTests`. The UAE class order, the 2:1 treatment and spouse-radd interaction,
 and the UAE art. 240 mushtaraka split are open, not guessed."""
 import copy
 import random
@@ -17,7 +17,7 @@ from engine.tests.test_bequest import cap_split, doc, filled, rules as bequest_r
 from engine.tests.test_core import answer_all, family
 from engine.tests.test_country_rules import CITE, preset
 
-JO = preset('hanafi', spouse_radd='before_distant_kin', distant_kin='ranked_classes')
+BEFORE_DISTANT_KIN = preset('hanafi', spouse_radd='before_distant_kin', distant_kin='ranked_classes')
 SA = preset(grandfather_with_siblings='blocks', mushtaraka=False, akdariyya=False, spouse_radd='last',
             distant_kin='tanzil_equal')
 UAE = preset('maliki', spouse_radd='excluded', distant_kin='ranked_classes')
@@ -35,22 +35,25 @@ VALUE_MATRIX = (
     ('all', 'person_status', 'died_before_or_with', SUPPORTED),
     ('all', 'bequest_cap', 'one_third', SUPPORTED),
     ('all', 'bequest_split', 'male_double', SUPPORTED),
-    ('all', 'bequest_offsets', 'credit_and_top_up', SUPPORTED),
-    ('all', 'bequest_excluded_if_heir', True, SUPPORTED),
+    ('ae/dz', 'bequest_offsets', 'credit_and_top_up', SUPPORTED),
+    ('ae/dz', 'bequest_excluded_if_heir', True, SUPPORTED),
     ('all', 'bequest_competing', 'obligatory_first', SUPPORTED),
-    ('all', 'bequest_method', 'two_pass', SUPPORTED),
-    ('jo', 'distant_kin', 'ranked_classes', SUPPORTED),
+    ('ae/dz', 'bequest_method', 'two_pass', SUPPORTED),
+    ('jo', 'distant_kin', 'ranked_classes_equal', NEW),
     ('ae', 'distant_kin', 'ranked_classes', SUPPORTED),
     ('ae', 'spouse_radd', 'excluded', SUPPORTED),
     ('dz', 'spouse_radd', 'last', SUPPORTED),
     ('jo', 'grandfather_with_siblings', 'by_siblings_present', SUPPORTED),
     ('jo', 'mushtaraka', True, SUPPORTED),
-    ('jo', 'spouse_radd', 'before_distant_kin', NEW),
+    ('jo', 'spouse_radd', 'included_before_distant_kin', NEW),
+    ('jo', 'bequest_method', 'two_phase', SUPPORTED),
+    ('jo', 'bequest_excluded_if_heir', 'if_share', SUPPORTED),
+    ('jo', 'bequest_offsets', 'credit_own_and_top_up', SUPPORTED),
     ('ae', 'mushtaraka_split', 'male_double (art. 240)', OPEN),
     ('ae', 'distant_kin_class_order_and_2:1', None, OPEN),
     ('ae', 'distant_kin_spouse_radd_interaction', None, OPEN),
     ('ae/dz', 'grandfather_mushtaraka_akdariyya_articles', None, OPEN),
-    ('all', 'no_heir_outcome_unborn_reserve_simultaneous_deaths', None, OPEN),
+    ('ae/dz', 'no_heir_outcome_unborn_reserve_simultaneous_deaths', None, OPEN),
 )
 
 
@@ -97,11 +100,11 @@ class ValueMatrixTests(unittest.TestCase):
             preset('hanafi', spouse_radd='lone_first')
 
 
-class JordanOrderingTests(unittest.TestCase):
-    """Derived from addendum A (art. 312) [TO CONFIRM]."""
+class BeforeDistantKinOrderingTests(unittest.TestCase):
+    """The older `before_distant_kin` value, derived from addendum A."""
 
     def test_lone_wife_beats_distant_kin(self):
-        result = by_rel(JO, ['wife', 'son_of_daughter'])
+        result = by_rel(BEFORE_DISTANT_KIN, ['wife', 'son_of_daughter'])
         self.assertEqual([a.share for a in result.allocations], [F(1), F(0)])
         wife, kin = result.allocations
         self.assertEqual(wife.school_rule, 'radd')
@@ -109,14 +112,14 @@ class JordanOrderingTests(unittest.TestCase):
         conserved(self, result)
         self.assertEqual([a.share for a in by_rel(SA, ['wife', 'son_of_daughter']).allocations], [F(1, 4), F(3, 4)])
 
-    def test_school_refuses_where_jordan_answers(self):
+    def test_school_refuses_where_the_older_value_answers(self):
         hanafi = school_rule_set('hanafi')
         result = calculate(answer_all(family(['wife', 'son_of_daughter']), hanafi), hanafi)
         self.assertEqual(result.status, 'refused')
         self.assertEqual(result.refusal, 'distant_kin_unsupported')
 
     def test_lone_husband(self):
-        result = by_rel(JO, ['husband', 'paternal_aunt'])
+        result = by_rel(BEFORE_DISTANT_KIN, ['husband', 'paternal_aunt'])
         self.assertEqual([a.share for a in result.allocations], [F(1), F(0)])
         self.assertEqual(result.allocations[0].school_rule, 'radd')
         self.assertEqual(result.allocations[1].blocked_by, 'heirs')
@@ -127,7 +130,7 @@ class JordanOrderingTests(unittest.TestCase):
         order = [0, 1, 2]
         rng = random.Random(171)
         for _ in range(6):
-            result = by_rel(JO, [rels[i] for i in order])
+            result = by_rel(BEFORE_DISTANT_KIN, [rels[i] for i in order])
             allocations = {a.person: a for a in result.allocations}
             for original, expected in enumerate((F(1, 2), F(1, 2), F(0))):
                 position = order.index(original)
@@ -141,7 +144,7 @@ class JordanOrderingTests(unittest.TestCase):
             rng.shuffle(order)
 
     def test_spouse_with_fixed_heir(self):
-        result = by_rel(JO, ['wife', 'daughter'])
+        result = by_rel(BEFORE_DISTANT_KIN, ['wife', 'daughter'])
         conserved(self, result)
         self.assertEqual([a.share for a in result.allocations], [F(1, 8), F(7, 8)])
         self.assertEqual([a.share for a in by_rel(SA, ['wife', 'daughter']).allocations], [F(1, 8), F(7, 8)])
@@ -149,35 +152,57 @@ class JordanOrderingTests(unittest.TestCase):
     def test_without_spouse_same_as_ranked_classes(self):
         plain = preset('hanafi', distant_kin='ranked_classes')
         rels = ['son_of_daughter', 'paternal_aunt']
-        self.assertEqual([a.share for a in by_rel(JO, rels).allocations],
+        self.assertEqual([a.share for a in by_rel(BEFORE_DISTANT_KIN, rels).allocations],
                          [a.share for a in by_rel(plain, rels).allocations])
 
     def test_entry_order_independence(self):
         rng = random.Random(171)
         for rels in (['wife', 'son_of_daughter'], ['husband', 'paternal_aunt'], ['wife', 'daughter'],
                      ['son_of_daughter', 'paternal_aunt']):
-            base = {r: share_of(by_rel(JO, rels), i) for i, r in enumerate(rels)}
+            base = {r: share_of(by_rel(BEFORE_DISTANT_KIN, rels), i) for i, r in enumerate(rels)}
             for _ in range(5):
                 shuffled = rels[:]
                 rng.shuffle(shuffled)
-                result = by_rel(JO, shuffled)
+                result = by_rel(BEFORE_DISTANT_KIN, shuffled)
                 self.assertEqual({r: share_of(result, i) for i, r in enumerate(shuffled)}, base)
 
     def test_kinship_mirror_agrees(self):
         from engine.single import Refused, solve
-        options = q.relationship_options(family(['wife']), JO)
+        options = q.relationship_options(family(['wife']), BEFORE_DISTANT_KIN)
         self.assertTrue({'son_of_daughter', 'daughter_of_daughter', 'maternal_grandfather', 'paternal_aunt',
                          'maternal_uncle', 'maternal_aunt'} <= set(options.blocked))
         for rels in (['wife'], ['husband'], ['wife', 'mother'], ['daughter'], ['son_of_daughter']):
-            options = q.relationship_options(family(rels), JO)
+            options = q.relationship_options(family(rels), BEFORE_DISTANT_KIN)
             for rel in ('son_of_daughter', 'paternal_aunt', 'maternal_uncle'):
                 entries = [(f'h{i}', r) for i, r in enumerate(rels)] + [('candidate', rel)]
                 try:
-                    solved = solve(entries, JO.rules)
+                    solved = solve(entries, BEFORE_DISTANT_KIN.rules)
                 except Refused as refusal:
                     self.fail((rels, rel, refusal.reason))
                 heir = next(h for h in solved.heirs if h.id == 'candidate')
                 self.assertEqual(rel in options.blocked, heir.blocked, (rels, rel))
+
+
+class JordanCorrectedValueTests(unittest.TestCase):
+    """The two 2019 rules (arts. 312 and 310), from the owner's review sheet."""
+    RULES = preset('hanafi', spouse_radd='included_before_distant_kin', distant_kin='ranked_classes_equal')
+
+    def test_the_spouse_shares_the_surplus_and_distant_kin_are_equal(self):
+        for rels, expected in ((['wife', 'daughter'], [F(1, 5), F(4, 5)]),
+                               (['husband', 'mother'], [F(3, 5), F(2, 5)]),
+                               (['wife', 'son_of_daughter'], [F(1), F(0)]),
+                               (['son_of_daughter', 'daughter_of_daughter'], [F(1, 2), F(1, 2)])):
+            with self.subTest(rels=rels):
+                result = by_rel(self.RULES, rels)
+                self.assertEqual([a.share for a in result.allocations], expected)
+                conserved(self, result)
+
+    def test_the_labels_mirror_the_engine(self):
+        blocked = q.relationship_options(family(['wife']), self.RULES).blocked
+        self.assertTrue({'son_of_daughter', 'paternal_aunt', 'maternal_uncle'} <= set(blocked))
+        blocked = q.relationship_options(family(['son_of_daughter']), self.RULES).blocked
+        self.assertIn('maternal_grandfather', blocked)
+        self.assertNotIn('daughter_of_daughter', blocked)
 
 
 class UaeAlgeriaTests(unittest.TestCase):

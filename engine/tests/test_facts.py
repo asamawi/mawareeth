@@ -41,7 +41,7 @@ def put(fam, question, value, person=None):
 
 class VocabularyTests(unittest.TestCase):
     def test_vocabularies(self):
-        self.assertEqual(FACT_QUESTIONS, ('sect', 'pregnancy', 'killing', 'mixed_religion', 'unknown_death_order',
+        self.assertEqual(FACT_QUESTIONS, ('died_before_law', 'sect', 'pregnancy', 'killing', 'mixed_religion', 'unknown_death_order',
                                           'child_spouse_alive', 'child_other_parent', 'child_parent_alive',
                                           'child_half_siblings'))
         self.assertEqual(SECT_ANSWERS, ('sunni', 'shia', 'other_religion', 'unknown'))
@@ -53,7 +53,8 @@ class VocabularyTests(unittest.TestCase):
             self.assertEqual(dict(school_rule_set(school).settings), {})
 
     def test_schema_accepts_only_declared_modes(self):
-        self.assertEqual(set(SETTING_SCHEMA), set(COUNTRY_SETTING_DEFAULTS))
+        # `applies_from` has no default: a preset without it asks nothing about the date
+        self.assertEqual(set(SETTING_SCHEMA), {*COUNTRY_SETTING_DEFAULTS, 'applies_from'})
         for bad in ({'sect': 'shia_only'}, {'pregnancy': 'reserve'}, {'no_heirs': 'treasury'}):
             with self.assertRaises(c.ContractError):
                 with_settings(**bad)
@@ -223,6 +224,24 @@ class LaterLayerTests(unittest.TestCase):
         fam = answered(c.parse_family(doc), ZZ)
         result = calculate(fam, ZZ)
         self.assertEqual((result.status, result.refusal), ('calculated', None))
+
+
+class DateOfDeathTests(unittest.TestCase):
+    DATED = with_settings(applies_from='2019-07-02')
+
+    def test_a_preset_with_the_date_asks_it_first_and_yes_refuses(self):
+        fam = family(['son'])
+        self.assertEqual(fact_questions(fam, self.DATED)[0].question, 'died_before_law')
+        self.assertNotIn('died_before_law', [f.question for f in fact_questions(fam, ZZ)])
+        self.assertEqual(calculate(fam, self.DATED).refusal, 'facts_required')
+        self.assertEqual(calculate(answered(fam, self.DATED, died_before_law=True), self.DATED).refusal,
+                         'death_before_law_unsupported')
+        self.assertEqual(calculate(answered(fam, self.DATED), self.DATED).status, 'calculated')
+
+    def test_only_a_real_date_is_accepted(self):
+        for bad in ('2019-02-30', '2019-7-2', 'refused', True, 2019):
+            with self.subTest(bad=bad), self.assertRaises(c.ContractError):
+                with_settings(applies_from=bad)
 
 
 if __name__ == '__main__':

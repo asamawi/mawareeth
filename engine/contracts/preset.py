@@ -24,13 +24,19 @@ class Preset:
     reviewed_on: Optional[str]
 
 
-def _values(value, path):
+# Setting keys whose value is a date rather than a code.
+DATE_SETTINGS = ('applies_from',)
+
+
+def _values(value, path, dates=()):
     if not isinstance(value, dict):
         fail(path, 'must be an object')
     result = {}
     for key, item in value.items():
         snake(key, f'{path}.{key}')
-        if isinstance(item, bool):
+        if key in dates:
+            result[key] = iso_date(item, f'{path}.{key}')
+        elif isinstance(item, bool):
             result[key] = item
         elif isinstance(item, int):
             result[key] = integer(item, f'{path}.{key}')
@@ -54,7 +60,7 @@ def parse_preset(data):
     check_version(data, 'schema_version', 'preset')
     obj(data, 'preset', ('schema_version', 'id', 'version', 'default_school', 'default_currency', 'settings', 'rules',
                          'citations', 'reviewed_by', 'reviewed_on'))
-    settings = _values(data['settings'], 'preset.settings')
+    settings = _values(data['settings'], 'preset.settings', DATE_SETTINGS)
     rules = _values(data['rules'], 'preset.rules')
     if not isinstance(data['citations'], dict):
         fail('preset.citations', 'must be an object')

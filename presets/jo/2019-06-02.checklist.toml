@@ -1,5 +1,6 @@
-# Go-live checklist for jo 2019-06-02. Not registered: the version stays off in production.
-# No owner check has happened. AI research never counts as one, so there are no [[checks]] here.
+# Go-live checklist for jo 2019-06-02. SUPERSEDED by 2019-07-02 and never registered: it was built from the 2010 text
+# and gives wrong shares under Law 15 of 2019. The blockers below are answered in 2019-07-02.checklist.toml.
+# No owner check happened on this version. AI research never counts as one, so there are no [[checks]] here.
 registered = false
 recheck_by = "2027-06"
 recheck_trigger = "any amendment to Law 15/2019 or an Official Gazette correction of its article numbering"

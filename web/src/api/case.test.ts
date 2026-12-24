@@ -1437,7 +1437,7 @@ function refusedCountryBody(over: Record<string, unknown> = {}) {
 }
 
 test("the Country refusal reasons are accepted, and mirror the server's list", () => {
-  for (const reason of ["facts_required", "sect_shia_unsupported", "sect_other_religion", "sect_unknown", "pregnancy_unsupported", "killing_unsupported", "mixed_religion_unsupported", "unknown_death_order_unsupported", "no_heirs_unsupported", "heir_without_share_unsupported", "bequest_family_unsupported", "bequest_above_part_unsupported"]) {
+  for (const reason of ["facts_required", "sect_shia_unsupported", "sect_other_religion", "sect_unknown", "pregnancy_unsupported", "killing_unsupported", "mixed_religion_unsupported", "unknown_death_order_unsupported", "no_heirs_unsupported", "heir_without_share_unsupported", "bequest_family_unsupported", "bequest_above_part_unsupported", "death_before_law_unsupported"]) {
     assert.ok(isPreviewReason(reason), reason);
   }
 });
@@ -1455,6 +1455,17 @@ test("a pinned preview carries country_facts, parsed strictly for any status and
   for (const bad of [null, [], {}, [{ ...FACTS[0], extra: 1 }], [{ ...FACTS[0], question: "mood" }], [{ ...FACTS[0], options: [true] }], [{ ...FACTS[0], options: [false, true] }],
     [{ ...FACTS[0], value: "yes" }], [{ ...FACTS[0], value: 1 }], [{ ...FACTS[0], person: 3 }], [{ ...sect, value: "maybe" }], [{ ...sect, options: ["sunni"] }], [{ ...FACTS[0], options: ["sunni", "shia", "other_religion", "unknown"] }]]) {
     assert.equal(parsePreview(refusedCountryBody({ country_facts: bad })), null, JSON.stringify(bad));
+  }
+});
+
+test("died_before_law alone carries the date its question names", () => {
+  const dated = { question: "died_before_law", person: null, options: [true, false], value: null, date: "2019-07-02" };
+  assert.deepEqual(parsePreview(refusedCountryBody({ country_facts: [dated, ...FACTS] }))?.country_facts?.[0], dated);
+  assert.ok(isPreviewReason("death_before_law_unsupported"));
+  const { date: _date, ...undated } = dated;
+  for (const bad of [undated, { ...dated, date: "2019-02-30" }, { ...dated, date: "0000-01-01" }, { ...dated, date: "2 July 2019" }, { ...dated, date: null },
+    { ...dated, person: "p1" }, { ...FACTS[0], date: "2019-07-02" }]) {
+    assert.equal(parsePreview(refusedCountryBody({ country_facts: [bad] })), null, JSON.stringify(bad));
   }
 });
 
@@ -1540,7 +1551,7 @@ test("setOffset patches the offset with the CSRF token, the case id and the revi
   assert.deepEqual(await setOffset(signal(), offset, "abc123", 4, withToken), { kind: "failed" });
 });
 
-const COUNTRY_REASONS = ["facts_required", "sect_shia_unsupported", "sect_other_religion", "sect_unknown", "pregnancy_unsupported", "killing_unsupported", "mixed_religion_unsupported", "unknown_death_order_unsupported", "no_heirs_unsupported", "heir_without_share_unsupported", "bequest_family_unsupported", "bequest_above_part_unsupported"];
+const COUNTRY_REASONS = ["facts_required", "sect_shia_unsupported", "sect_other_religion", "sect_unknown", "pregnancy_unsupported", "killing_unsupported", "mixed_religion_unsupported", "unknown_death_order_unsupported", "no_heirs_unsupported", "heir_without_share_unsupported", "bequest_family_unsupported", "bequest_above_part_unsupported", "death_before_law_unsupported"];
 const UPDATE_BODY = {
   pinned: { preset_id: "zz", preset_version: "2026-01-01", version_label: "January 1, 2026" },
   newer: { preset_id: "zz", preset_version: "2026-06-01", version_label: "June 1, 2026" },
@@ -1549,7 +1560,11 @@ const UPDATE_BODY = {
 test("fetchPreview reads the owner's full envelopes that carry country_facts", async () => {
   const withFacts = (value: boolean | null) => FACTS.map((f) => ({ ...f, value }));
   const refusal = (reason: string) => refusedCountryBody({ reason, presented: { ...refusedCountryBody().presented, refusals: [{ school: "hanbali", reason, text: "Refused." }] } });
+  const dated = (value: boolean | null) => [{ question: "died_before_law", person: null, options: [true, false], value, date: "2019-07-02" }, ...withFacts(false)];
   const bodies: [string, Record<string, unknown>][] = [
+    ["dated available", { ...countryBody(), country_update: UPDATE_BODY, country_facts: dated(false) }],
+    ["dated refusal", { ...refusal("death_before_law_unsupported"), country_update: UPDATE_BODY, country_facts: dated(true) }],
+    ["dated unanswered", { ...refusedCountryBody(), country_update: UPDATE_BODY, country_facts: dated(null) }],
     ["available", { ...countryBody(), country_update: UPDATE_BODY, country_facts: withFacts(false) }],
     ["facts_required", { ...refusedCountryBody(), country_update: UPDATE_BODY, country_facts: withFacts(null) }],
     ["citation_missing", { status: "unavailable", madhab: null, reason: "citation_missing", presented: null, basis: countryBody().basis, country_facts: withFacts(false) }],
@@ -1560,7 +1575,7 @@ test("fetchPreview reads the owner's full envelopes that carry country_facts", a
     const result = await fetchPreview(signal(), "abc");
     assert.ok(result.kind === "preview", name);
     assert.equal(result.revision, 5, name);
-    assert.deepEqual(result.preview.country_facts?.map((f) => f.question), FACTS.map((f) => f.question), name);
+    assert.deepEqual(result.preview.country_facts, body.country_facts, name);
     if ("country_update" in body) assert.deepEqual(result.preview.country_update, UPDATE_BODY, name);
     else assert.equal(result.preview.country_update, undefined, name);
     if (body.reason) assert.equal((result.preview as { reason: string }).reason, body.reason, name);

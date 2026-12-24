@@ -63,6 +63,22 @@ def extra_check(outcome, when):
             f'outcome = "{outcome}"\nchecked_on = {when}\n')
 
 
+class AppliesFromTests(SimpleTestCase):
+    def test_every_preset_with_a_date_of_death_question_has_the_same_date(self):
+        dates = {}
+        for path in sorted((Path(settings.BASE_DIR) / 'presets').rglob('*.toml')):
+            if path.name.endswith('.checklist.toml'):
+                continue
+            with open(path, 'rb') as handle:
+                date = tomllib.load(handle).get('settings', {}).get('applies_from')
+            if date is not None:
+                dates[f'{path.parent.name}/{path.name}'] = date
+        self.assertLessEqual(len(set(dates.values())), 1, (
+            f'{dates}: a stored died_before_law answer is not tied to its date, so a second date would reuse it. Do the '
+            'entry "Before a second preset uses `applies_from`" in _bmad-output/implementation-artifacts/'
+            'deferred-work.md first.'))
+
+
 class RegistryCase(SimpleTestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
