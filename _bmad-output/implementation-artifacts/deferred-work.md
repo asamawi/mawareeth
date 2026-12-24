@@ -1206,6 +1206,7 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-jo-corrected-preset-2019-07-02.md`
   summary: Approved by the owner on 2026-12-24 as a separate change, to do before registering Jordan: a distant relative shut out by a spouse shows the default School as the source. For Jordan that names Hanafi, which would let the relative inherit; the real source is art. 301. A fix changes the sources shown for countries that are already live.
   evidence: `presentation/citations.py` `used_keys` returns no key for `blocked_by = "heirs"`.
+  resolved: `spec-distant-kin-source-line-and-sa-version.md` cites the country's `distant_kin` source for `heirs` (shut out by a spouse or by nearer heirs) in every country. `sa@2025-02-21` cites arts. 234-236 and is not registered.
 - source_spec: `_bmad-output/implementation-artifacts/spec-jo-corrected-preset-2019-07-02.md`
   summary: The rollback gate compares features, not individual question codes, so it cannot see that an older image rejects a saved case holding a new question.
   evidence: `api/snapshots.py` `FEATURES` and `mawareeth/release_gates.py` `rollback`; the child questions added for Morocco have the same gap.

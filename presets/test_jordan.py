@@ -476,7 +476,9 @@ class CitationTests(SimpleTestCase):
         cases = (('290', ['grandfather', 'brother'], 0), ('290', ['grandfather', 'brother'], 1),
                  ('312', ['wife', 'son_of_daughter'], 0),
                  ('301-310', ['son_of_daughter', 'daughter_of_daughter'], 0),
-                 ('301-310', ['paternal_aunt', 'maternal_uncle'], 1))
+                 ('301-310', ['paternal_aunt', 'maternal_uncle'], 1),
+                 # shut out by nearer heirs and by a spouse (art. 312)
+                 ('301-310', ['son', 'son_of_daughter'], 1), ('301-310', ['wife', 'son_of_daughter'], 1))
         for article, rels, index in cases:
             texts = set()
             for locale in LOCALES:

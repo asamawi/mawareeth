@@ -1,0 +1,40 @@
+# Saudi Arabia, Personal Status Law (Royal Decree M/73), version 2025-02-21: the day the law's 2025 regulations were
+# published in Umm al-Qura (owner decision, 2026-12-24). The rules have applied since 2022-06-17, when the law took
+# effect, and the regulations change no share.
+# This version exists to cite arts. 234-236 for `distant_kin`, where 2022-06-17 cites art. 235 alone: art. 234 says when
+# distant kin inherit, art. 235 how they share and art. 236 which of them excludes another. Rules, settings and every
+# other citation are those of 2022-06-17.
+# Source: the official Arabic text at laws.boe.gov.sa. Every `checked_on` below is the date of the owner's check.
+# `gap_provision`: art. 251 refers gaps to the Sharia rulings most consistent with this law's preferences and names no
+# School. The default School (Hanbali) is the owner's decision.
+schema_version = 1
+id = "sa"
+version = "2025-02-21"
+default_school = "hanbali"
+default_currency = "SAR"
+
+[settings]
+
+[rules]
+grandfather_with_siblings = "blocks"
+akdariyya = false
+mushtaraka = false
+spouse_radd = "last"
+distant_kin = "tanzil_equal"
+radd_position = "radd"
+
+[citations]
+grandfather_with_siblings = { statute_id = "sa_psl_m73", article = "212", checked_on = "2026-12-23" }
+akdariyya = { statute_id = "sa_psl_m73", article = "212", checked_on = "2026-12-23" }
+mushtaraka = { statute_id = "sa_psl_m73", article = "227", checked_on = "2026-12-23" }
+radd_position = { statute_id = "sa_psl_m73", article = "231", checked_on = "2026-12-23" }
+spouse_radd = { statute_id = "sa_psl_m73", article = "231", checked_on = "2026-12-23" }
+distant_kin = { statute_id = "sa_psl_m73", article = "234-236", checked_on = "2026-12-23" }
+father_blocks_his_mother = { statute_id = "sa_psl_m73", article = "214", checked_on = "2026-12-23" }
+malikiyya_disputed = { statute_id = "sa_psl_m73", article = "212", checked_on = "2026-12-23" }
+pregnancy = { statute_id = "sa_psl_m73", article = "240", checked_on = "2026-12-23" }
+killing = { statute_id = "sa_psl_m73", article = "200", checked_on = "2026-12-23" }
+mixed_religion = { statute_id = "sa_psl_m73", article = "202", checked_on = "2026-12-23" }
+unknown_death_order = { statute_id = "sa_psl_m73", article = "203", checked_on = "2026-12-23" }
+no_heirs = { statute_id = "sa_psl_m73", article = "237", checked_on = "2026-12-23" }
+gap_provision = { statute_id = "sa_psl_m73", article = "251", checked_on = "2026-12-23" }

@@ -113,6 +113,10 @@ citation fix is a new version. CI runs `scripts/check_preset_immutability.py <ba
 2026-12-23, and every deploy repeats it on the other slot before that slot serves traffic.
 `presets/sa/2022-06-18.toml` is the superseded first version (a wrong date and two wrong citations, the same shares)
 and is never registered.
+`presets/sa/2025-02-21.toml` has the same rules and cites arts. 234-236, not art. 235 alone, for `distant_kin`. It is
+dated the day the 2025 regulations were published, which change no share; the rules have applied since 2022-06-17. Its
+checklist carries the owner's checks of 2026-12-23 and has `registered = false` until the owner approves its launch.
+`2022-06-17` stays registered, so cases pinned to it keep resolving.
 
 ## Egypt
 

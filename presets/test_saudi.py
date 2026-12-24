@@ -33,6 +33,9 @@ LOCALES = ('ar', 'en', 'fr')
 QUESTIONS = ('pregnancy', 'killing', 'mixed_religion', 'unknown_death_order')
 TODAY = datetime.date(2026, 12, 23)
 SUPERSEDED_CHECKLIST_PATH = ROOT / 'sa' / '2022-06-18.checklist.toml'
+# the same rules with arts. 234-236 cited for distant kin; not registered
+NEW_VERSION_PATH = ROOT / 'sa' / '2025-02-21.toml'
+NEW_CHECKLIST_PATH = ROOT / 'sa' / '2025-02-21.checklist.toml'
 
 
 def load_data():
@@ -301,6 +304,73 @@ class CitationTests(SimpleTestCase):
                 self.assertEqual([(s['kind'], s['text'], s['context']) for s in found], [('gap', expected, context)])
 
 
+def read_toml(path):
+    with open(path, 'rb') as handle:
+        return tomllib.load(handle)
+
+
+def both_registered(test):
+    """A temp registry with both real versions, the new one's checklist switched to registered."""
+    directory = tempfile.TemporaryDirectory()
+    test.addCleanup(directory.cleanup)
+    folder = Path(directory.name) / 'sa'
+    folder.mkdir()
+    for path in (VERSION_PATH, CHECKLIST_PATH, NEW_VERSION_PATH):
+        shutil.copy(path, folder / path.name)
+    text = NEW_CHECKLIST_PATH.read_text(encoding='utf-8')
+    test.assertEqual(text.count('registered = false'), 1)
+    (folder / NEW_CHECKLIST_PATH.name).write_text(
+        text.replace('registered = false', 'registered = true'), encoding='utf-8')
+    return Registry(directory.name)
+
+
+class NewVersionTests(SimpleTestCase):
+    FAMILIES = (['son', 'son_of_daughter'], ['daughter', 'daughter_of_daughter'])
+
+    def test_only_the_version_date_and_the_distant_kin_article_differ(self):
+        live, new = read_toml(VERSION_PATH), read_toml(NEW_VERSION_PATH)
+        self.assertEqual(new['version'], '2025-02-21')
+        self.assertEqual(new['citations']['distant_kin'],
+                         {**live['citations']['distant_kin'], 'article': '234-236'})
+        self.assertEqual({**new, 'version': live['version'],
+                          'citations': {**new['citations'], 'distant_kin': live['citations']['distant_kin']}}, live)
+        header = NEW_VERSION_PATH.read_text(encoding='utf-8').split('schema_version')[0]
+        self.assertIn('applied since 2022-06-17', header)
+        self.assertIn('change no share', header)
+
+    def test_the_checklist_carries_the_owner_checks_and_is_not_registered(self):
+        live, new = read_toml(CHECKLIST_PATH), read_toml(NEW_CHECKLIST_PATH)
+        self.assertIs(new['registered'], False)
+        self.assertEqual({**new, 'registered': True}, live)
+
+    def test_each_version_cites_its_own_articles_for_distant_kin(self):
+        for path, article in ((VERSION_PATH, '235'), (NEW_VERSION_PATH, '234-236')):
+            citations = read_toml(path)['citations']
+            for rels in (*self.FAMILIES, ['son_of_daughter', 'daughter_of_daughter'],
+                         ['maternal_grandfather', 'maternal_uncle']):
+                allocation = solved(SA, rels).allocations[1]
+                for locale in LOCALES:
+                    with self.subTest(article=article, rels=rels, locale=locale):
+                        found = sources_of(locale, allocation, rels[1], citations, 'hanbali')
+                        text = i18n.term('citation.statute', locale).format(
+                            statute=i18n.term('statute.sa_psl_m73', locale), article=article)
+                        self.assertEqual([(s['key'], s['kind'], s['text'], s['context']) for s in found],
+                                         [('distant_kin', 'statute', text, None)])
+
+    def test_the_production_registry_does_not_offer_it(self):
+        production = Registry(ROOT)
+        self.assertEqual(production.problems_on(TODAY), ())
+        self.assertEqual([c.version for c in production.choices(TODAY) if c.id == 'sa'], ['2022-06-17'])
+        self.assertNotIn(('sa', '2025-02-21'), production.basis_presets(TODAY))
+
+    def test_once_registered_new_cases_get_it_and_the_old_pin_still_resolves(self):
+        built = both_registered(self)
+        self.assertEqual(built.problems_on(TODAY), ())
+        self.assertEqual([(c.id, c.version, c.beta) for c in built.choices(TODAY)], [('sa', '2025-02-21', True)])
+        self.assertEqual(built.resolve('sa', '2022-06-17', TODAY).version, '2022-06-17')
+        self.assertEqual(built.newer('sa', '2022-06-17', TODAY).version, '2025-02-21')
+
+
 class GateTests(SimpleTestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -484,6 +554,31 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
                 heirs = {h['person']: h for h in body['presented']['evidence'][0]['heirs']}
                 grandson = next(h for h in self.live()['heirs'] if h['relationship'] == 'son_of_daughter')
                 self.assertIn(article, [s['text'] for s in heirs[grandson['id']]['sources']])
+
+    def test_each_pinned_version_serves_its_own_articles_for_a_shut_out_relative(self):
+        patcher = patch('presets.registry.default_registry', return_value=both_registered(self))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        case = self.ready()
+        for relationship in ('son', 'son_of_daughter'):
+            added = self.heir(case, relationship)
+            self.assertEqual(added.status_code, 201, added.content)
+        self.answer_all(case)
+        grandson = next(h['id'] for h in self.live()['heirs'] if h['relationship'] == 'son_of_daughter')
+        for version, article in (('2022-06-17', '235'), ('2025-02-21', '234-236')):
+            response = self.send('patch', CASE_URL, {'case_id': case['id'],
+                                                     'basis': {**PIN, 'preset_version': version}})
+            self.assertEqual(response.status_code, 200, response.content)
+            for locale in LOCALES:
+                with self.subTest(version=version, locale=locale):
+                    body = self.preview(case, locale).json()
+                    self.assertEqual(body['status'], 'available')
+                    self.assertEqual(body['presented']['basis']['preset_version'], version)
+                    heirs = {h['person']: h['sources'] for h in body['presented']['evidence'][0]['heirs']}
+                    text = i18n.term('citation.statute', locale).format(
+                        statute=i18n.term('statute.sa_psl_m73', locale), article=article)
+                    self.assertEqual(heirs[grandson],
+                                     [{'key': 'distant_kin', 'kind': 'statute', 'text': text, 'context': None}])
 
     def test_save_reopen_and_share_keep_the_pin_and_the_shares(self):
         from api import sharing

@@ -170,6 +170,21 @@ class CountrySourcesTests(unittest.TestCase):
             country(fam, SA, citations=citations)
         self.assertEqual((caught.exception.code, str(caught.exception)), ('citation_missing', 'citation_missing: mushtaraka'))
 
+    def test_an_uncited_distant_kin_rule_is_a_typed_failure_for_a_shut_out_relative(self):
+        citations = {k: v for k, v in SA[1].items() if k != 'distant_kin'}
+        with self.assertRaises(PresentationError) as caught:
+            country(family(['son', 'son_of_daughter']), SA, citations=citations)
+        self.assertEqual((caught.exception.code, str(caught.exception)),
+                         ('citation_missing', 'citation_missing: distant_kin'))
+
+    def test_a_relative_shut_out_by_nearer_heirs_cites_the_distant_kin_article(self):
+        for locale in LOCALES:
+            with self.subTest(locale=locale):
+                shown, _ = country(family(['son', 'son_of_daughter']), SA, locale)
+                grandson = shown.rows[1]['person']
+                self.assertEqual(sources_by_person(shown)[grandson], [
+                    {'key': 'distant_kin', 'kind': 'statute', 'text': statute_text(locale, '235'), 'context': None}])
+
     def test_an_unused_uncited_rule_does_not_matter(self):
         citations = {k: v for k, v in SA[1].items() if k != 'mushtaraka'}
         shown, _ = country(family(['wife', 'son']), SA, citations=citations)
@@ -213,6 +228,7 @@ class UsedKeysTests(unittest.TestCase):
             (a(rule='distant_kin_ranked'), 'x', ['distant_kin']),
             (a(rule='grandfather_by_siblings_present'), 'x', ['grandfather_with_siblings']),
             (a(rule='grandfather_malikiyya'), 'x', ['malikiyya_disputed']),
+            (a(blocked_by='heirs', rule='blocked'), 'x', ['distant_kin']),
             (a(blocked_by='not_an_heir', rule='blocked'), 'x', ['distant_kin']),
             (a(rule='residuary', condition='with_grandfather'), 'x', ['grandfather_with_siblings']),
             (a('mushtaraka', 'akdariyya'), 'x', ['mushtaraka', 'akdariyya']),
