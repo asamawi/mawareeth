@@ -369,12 +369,13 @@ class GateTests(SimpleTestCase):
 
     def test_the_repo_lists_it_as_beta_and_has_no_problems(self):
         production = Registry(ROOT)
-        self.assertEqual(production.problems_on(TODAY), ())
-        self.assertEqual([(c.version, c.beta) for c in production.choices(TODAY) if c.id == 'sa'], [('2025-02-21', True)])
-        self.assertEqual(production.resolve('sa', '2022-06-17', TODAY).id, 'sa')
+        today = datetime.date.today()
+        self.assertEqual(production.problems_on(today), ())
+        self.assertEqual([(c.version, c.beta) for c in production.choices(today) if c.id == 'sa'], [('2025-02-21', True)])
+        self.assertEqual(production.resolve('sa', '2022-06-17', today).id, 'sa')
         from engine.contracts import ContractError
         with self.assertRaises(ContractError) as caught:
-            production.resolve('sa', '2022-06-18', TODAY)
+            production.resolve('sa', '2022-06-18', today)
         self.assertEqual(caught.exception.code, 'preset_unavailable')
 
     def registered(self, drop=None):
