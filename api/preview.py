@@ -25,6 +25,7 @@ from calc.models import (
 )
 from engine.contracts import ContractError, codes, dump_fresh_presented_result
 from engine.contracts.basis import CountryBasis, ResolvedBasis
+from engine.contracts.values import dump_fraction
 from presentation import outcome as evaluate_outcome, present, refused_outcome
 from presentation.countries import country_label
 from presentation.money import LEGACY_CURRENCY, PresentationError, precision, round_minor
@@ -318,14 +319,19 @@ def country_facts(case, item):
 
     `[{question, person, options, value}]`, in the engine's order; empty when the version asks nothing. The
     `died_before_law` fact also carries `date`, the day the version's law took effect, which its question names.
+    A `child_already_inherited` fact also carries `share`, the fraction of the estate its question compares with.
     The values are never logged."""
     family, _currency = family_from_session(case, names=False)
-    served = []
+    served, shares = [], None
     for fact in engine.fact_questions(family, item.rule_set):
         row = {'question': fact.question, 'person': fact.person, 'options': list(fact.options),
                'value': engine.facts.valid_answer(family, fact)}
         if fact.question == 'died_before_law':
             row['date'] = item.rule_set.settings['applies_from']
+        elif fact.question == 'child_already_inherited':
+            if shares is None:
+                shares = engine.inherited_shares(family, item.rule_set)
+            row['share'] = dump_fraction(shares[fact.person])
         served.append(row)
     return served
 

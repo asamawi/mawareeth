@@ -15,6 +15,7 @@ from .money import round_minor
 EVIDENCE = 'obligatory_bequest'
 # The statute rule each step rests on.
 STEP_RULE = {'eligibility': 'bequest_lines', 'excluded_heirs': 'bequest_excluded_if_heir',
+             'already_inherited': 'bequest_excluded_if_inherited',
              'hypothetical_share': 'bequest_method', 'cap': 'bequest_cap', 'offset': 'bequest_offsets',
              'split': 'bequest_split', 'reduction': 'bequest_competing', 'remainder': 'bequest_competing'}
 
@@ -69,6 +70,9 @@ def build(fmt, evidence, result, rows, money, rounding_minor, citations, rules):
     already = [item['person'] for item in evidence['excluded'] if item['reason'] == 'heir']
     if already:
         steps.append(step('excluded_heirs', term('bequest.step.excluded_heirs'), already))
+    inherited = [item['person'] for item in evidence['excluded'] if item['reason'] == 'inherited']
+    if inherited:
+        steps.append(step('already_inherited', term('bequest.step.already_inherited'), inherited))
     for branch in branches:
         hypothetical = _value(branch['hypothetical'])
         factor = branch['factor']
@@ -110,7 +114,8 @@ def build(fmt, evidence, result, rows, money, rounding_minor, citations, rules):
                 if top_up:
                     steps.append(step('offset', term('bequest.step.offset_top_up').format(
                         top_up=fmt.fraction(top_up)), [person['person']]))
-        if not recorded:
+        # an excluded branch may hold a stored gift, so nothing can be said to be unrecorded
+        if not recorded and not inherited:
             steps.append(step('offset', term('bequest.step.offset_none')))
     if evidence.get('offsets_rounded'):
         steps.append(step('offset', term('bequest.step.offsets_rounded').format(

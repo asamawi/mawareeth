@@ -4,12 +4,14 @@ import itertools
 import random
 import unittest
 import unittest.mock
+from dataclasses import replace
 from fractions import Fraction as F
 
-from engine import (RuleSet, calculate, evaluate, final_shares, offset_questions, parse_preset, required_offsets,
+from engine import (RuleSet, calculate, evaluate, fact_questions, final_shares, offset_questions, parse_preset, required_offsets,
                     school_rule_set, thaw)
 from engine.bequest import OffsetFact
 from engine import contracts as c
+from engine.contracts.family import Answer
 from engine.contracts.result import dump_result, parse_result
 from engine.tests.test_core import FEMALE, answer_all
 
@@ -563,6 +565,33 @@ class RuleSetTests(unittest.TestCase):
             parse_preset({'schema_version': 1, 'id': 'zz', 'version': '2026-01-01', 'default_school': 'hanafi',
                           'default_currency': 'SAR', 'settings': {}, 'rules': values,
                           'citations': {k: CITE for k in values}, 'reviewed_by': None, 'reviewed_on': None})
+
+    def test_the_inherited_rule_is_optional_but_needs_the_others(self):
+        self.assertIsNone(rules().bequest['bequest_excluded_if_inherited'])
+        self.assertEqual(rules(bequest_excluded_if_inherited='at_least_share').bequest['bequest_excluded_if_inherited'],
+                         'at_least_share')
+        with self.assertRaises(c.ContractError):
+            rules(bequest_excluded_if_inherited='any')
+        with self.assertRaises(c.ContractError):
+            RuleSet('hanafi', {**school_rule_set('hanafi').rules, 'bequest_excluded_if_inherited': 'at_least_share'}, {})
+
+    def test_an_excluded_root_is_asked_no_other_child_question_under_two_phase(self):
+        rule_set = rules(bequest_method='two_phase', bequest_excluded_if_inherited='at_least_share')
+        family = c.parse_family(doc(
+            [('X', 'son', 'alive'), ('S', 'son', 'died_before_or_with'), ('G', 'son_of_son', 'alive')],
+            ['X', 'G'], [('parent_of', 'S', 'G')]))
+
+        def asked(*answers):
+            return [f.question for f in fact_questions(replace(family, answers=answers), rule_set)
+                    if f.question.startswith('child_')]
+
+        self.assertEqual(asked(), ['child_spouse_alive', 'child_parent_alive', 'child_already_inherited'])
+        said = Answer('child_already_inherited', 'S', True)
+        self.assertEqual(asked(said), ['child_already_inherited'])
+        # a stored refusing answer is kept but no longer read
+        estate_facts = tuple(a for a in answer_all(family, rule_set).answers if not a.question.startswith('child_'))
+        answers = (*estate_facts, Answer('child_parent_alive', 'S', True), said)
+        self.assertEqual(calculate(replace(family, answers=answers), rule_set).status, 'calculated')
 
     def test_values_are_checked(self):
         for key, bad in (('bequest_son_line_depth', 0), ('bequest_son_line_depth', True), ('bequest_son_line_depth', 'deep'),

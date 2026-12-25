@@ -481,3 +481,28 @@ test("the date-of-death question names the law's date as each Locale writes it",
     } finally { await r.done(); }
   }
 });
+
+test("the already-inherited question names the child and the share, left to right in every Locale", async () => {
+  for (const locale of Object.keys(LONG_DATES)) {
+    const text = messages[locale as keyof typeof messages].interview;
+    const items: CountryFact[] = [{ ...fact("child_already_inherited", "d1"), share: { numerator: 1, denominator: 4 } }];
+    const r = await mount(<CountryFacts messages={text} locale={locale} facts={{ items, labels: { d1: "Salma" } }} saving={false} failed={null} onAnswer={() => {}} />);
+    try {
+      const legend = r.node.querySelector("legend")?.textContent ?? "";
+      // FSI ... PDI around digits and a slash, which have no strong direction, so they read left to right.
+      assert.ok(legend.includes("\u20681/4\u2069"), `${locale}: ${legend}`);
+      assert.ok(legend.includes("\u2068Salma\u2069"), `${locale}: ${legend}`);
+      assert.doesNotMatch(legend, /\{|\}/);
+    } finally { await r.done(); }
+  }
+});
+
+test("answering the already-inherited question sends no share", async () => {
+  const items: CountryFact[] = [{ ...fact("child_already_inherited", "d1"), share: { numerator: 1, denominator: 4 } }];
+  const asked: unknown[] = [];
+  const r = await mount(<CountryFacts messages={en} locale="en" facts={{ items, labels: { d1: "Salma" } }} saving={false} failed={null} onAnswer={(a) => asked.push(a)} />);
+  try {
+    await act(async () => { r.node.querySelector<HTMLInputElement>('input[value="true"]')!.click(); });
+    assert.deepEqual(asked, [{ question: "child_already_inherited", person: "d1", value: true }]);
+  } finally { await r.done(); }
+});

@@ -25,7 +25,7 @@ from api.tests import CASE_URL, DEATHS_URL, HEIRS_URL, InterviewHelpers
 from engine import (calculate, contracts as c, evaluate, fact_questions, offset_questions, parse_preset,
                     required_facts, school_rule_set, thaw)
 from engine.contracts import ContractError
-from engine.rule_set import ALL_RULE_SCHEMA
+from engine.rule_set import ALL_RULE_SCHEMA, OPTIONAL_BEQUEST_SCHEMA
 from engine.tests.test_bequest import doc, filled
 from engine.tests.test_core import answer_all, family
 from engine.tests.test_layered import layered_document
@@ -218,7 +218,7 @@ class FileTests(SimpleTestCase):
                     'no_heirs': '284', 'gap_provision': '325'}
         self.assertEqual(citations, {key: {'statute_id': STATUTE, 'article': article, 'checked_on': CITED_ON}
                                      for key, article in articles.items()})
-        self.assertEqual(set(ALL_RULE_SCHEMA) - set(citations), set())
+        self.assertEqual(set(ALL_RULE_SCHEMA) - set(OPTIONAL_BEQUEST_SCHEMA) - set(citations), set())
         self.assertEqual(registry.citation_problems(load_data()), [])
         for locale in LOCALES:
             self.assertTrue(i18n.term(f'statute.{STATUTE}', locale))

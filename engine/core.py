@@ -148,6 +148,12 @@ def _estate(estate, rule_set):
     return Evaluation(evaluation.result, freeze(evaluation.proof), freeze(evaluation.table))
 
 
+def first_estate_places(family, entries):
+    """The places of the distant relatives in a first estate of these (person, relationship) entries."""
+    people = {person.id: person for person in family.persons}
+    return _places(Estate(1, family.root, tuple(LayerHeir(p, r) for p, r in entries)), people, family.edges)
+
+
 def later_estate_may_owe(family, rule_set):
     """Whether a later estate may owe an Obligatory bequest: it is calculated in the first estate only."""
     people = {person.id: person for person in family.persons}
@@ -200,7 +206,7 @@ def evaluate(family, rule_set):
     totals, identities, entries, tables, layers = {}, {}, [], [], []
     root = None
     def places_for(entries):
-        return _places(Estate(1, family.root, tuple(LayerHeir(p, r) for p, r in entries)), people, family.edges)
+        return first_estate_places(family, entries)
 
     for estate in family.estates:
         if rule_set.bequest and estate.order > 1 and estate.deceased not in totals:

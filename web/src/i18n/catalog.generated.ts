@@ -109,6 +109,7 @@ export type TermKey =
   | "bequest.method.two_phase"
   | "bequest.remainder"
   | "bequest.source"
+  | "bequest.step.already_inherited"
   | "bequest.step.cap_reduced"
   | "bequest.step.cap_within"
   | "bequest.step.eligibility"
@@ -328,6 +329,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "bequest.method.two_phase": "طريقة الطورين: تُحسب تركة الأصل الذي توفي أولًا لتحديد مقدار الوصية",
     "bequest.remainder": "يتقاسم الورثة الباقي من التركة وهو {fraction}. وكسر كل شخص المعروض هو من التركة كاملة.",
     "bequest.source": "المصدر",
+    "bequest.step.already_inherited": "سبق أن ورث هؤلاء الفروع، من ولد المتوفى الذي ينتسبون إليه، ما لا يقل عن نصيبه لو كان حيًا، فلا وصية لهم.",
     "bequest.step.cap_reduced": "كان مجموع الوصايا سيبلغ {before} من التركة، وهو فوق الحد الأعلى {cap}. فيُخفَّض إلى {after}.",
     "bequest.step.cap_within": "مجموع الوصايا {before} من التركة، وهو ضمن الحد الأعلى {cap}. وبعد الحد يبقى المجموع {after}.",
     "bequest.step.eligibility": "يستحق هؤلاء الفروع الوصية الواجبة لأن والدهم توفي قبل المتوفى أو معه.",
@@ -546,6 +548,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "bequest.method.two_phase": "Two-phase method: the succession of the parent who died first is worked out to size the bequest",
     "bequest.remainder": "The heirs share the remaining {fraction} of the estate. Each person's fraction shown is of the whole estate.",
     "bequest.source": "Source",
+    "bequest.step.already_inherited": "These descendants already inherited, from the child of the deceased through whom they descend, at least what that child would have received if alive, so they receive no bequest.",
     "bequest.step.cap_reduced": "The bequests would total {before} of the estate, above the cap of {cap}. They are reduced to {after}.",
     "bequest.step.cap_within": "The bequests total {before} of the estate, within the cap of {cap}. After the cap they total {after}.",
     "bequest.step.eligibility": "These descendants of a child who died before or at the same time as the deceased qualify for the obligatory bequest.",
@@ -764,6 +767,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "bequest.method.two_phase": "Méthode en deux phases : la succession du parent décédé en premier est calculée pour fixer le legs",
     "bequest.remainder": "Les héritiers se partagent les {fraction} restants de la succession. La fraction indiquée pour chaque personne est celle de la succession entière.",
     "bequest.source": "Source citée",
+    "bequest.step.already_inherited": "Ces descendants ont déjà hérité, de l’enfant du défunt dont ils descendent, au moins ce que cet enfant aurait reçu s’il avait été en vie ; ils ne reçoivent donc pas de legs.",
     "bequest.step.cap_reduced": "Les legs totaliseraient {before} de la succession, au-delà de la limite de {cap}. Ils sont ramenés à {after}.",
     "bequest.step.cap_within": "Les legs totalisent {before} de la succession, dans la limite de {cap}. Après plafonnement, ils totalisent {after}.",
     "bequest.step.eligibility": "Ces descendants d'un enfant décédé avant le défunt ou en même temps que lui ont droit au legs obligatoire.",
@@ -982,6 +986,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "bequest.method.two_phase": "دو مرحلہ وار طریقہ: وصیت کا حجم طے کرنے کے لیے پہلے فوت ہونے والے والد یا والدہ کی وراثت کا حساب نکالا جاتا ہے",
     "bequest.remainder": "وارث ترکے کا باقی {fraction} آپس میں بانٹتے ہیں۔ ہر شخص کا دکھایا گیا کسر پورے ترکے کا ہے۔",
     "bequest.source": "ماخذ",
+    "bequest.step.already_inherited": "ان اولاد کو متوفی کی جس اولاد سے ان کا نسب ہے، اس سے پہلے ہی کم از کم اتنا ورثہ مل چکا ہے جتنا وہ زندہ ہونے کی صورت میں پاتی، اس لیے انہیں وصیت نہیں ملتی۔",
     "bequest.step.cap_reduced": "وصیتیں مل کر ترکے کا {before} بنتیں، جو {cap} کی حد سے زیادہ ہے۔ انہیں گھٹا کر {after} کر دیا جاتا ہے۔",
     "bequest.step.cap_within": "وصیتیں مل کر ترکے کا {before} بنتی ہیں، جو {cap} کی حد کے اندر ہے۔ حد لگانے کے بعد وہ {after} بنتی ہیں۔",
     "bequest.step.eligibility": "اس بچے کی یہ اولاد جو مرحوم سے پہلے یا اسی وقت فوت ہو گیا، وصیتِ واجبہ کی حقدار ہے۔",
@@ -1200,6 +1205,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "bequest.method.two_phase": "दो-चरण (क्रमिक) विधि: वसीयत का आकार तय करने के लिए पहले गुज़रे माता या पिता की विरासत निकाली जाती है",
     "bequest.remainder": "वारिस संपत्ति का बाकी {fraction} साझा करते हैं। हर व्यक्ति का दिखाया गया अंश पूरी संपत्ति का है।",
     "bequest.source": "स्रोत",
+    "bequest.step.already_inherited": "इन वंशजों को मृतक की जिस संतान से वे निकले हैं, उससे पहले ही कम से कम उतना विरासत में मिल चुका है जितना वह संतान जीवित होने पर पाती, इसलिए इन्हें कोई वसीयत नहीं मिलती।",
     "bequest.step.cap_reduced": "वसीयतें कुल मिलाकर संपत्ति का {before} होतीं, जो {cap} की सीमा से अधिक है। उन्हें घटाकर {after} कर दिया गया है।",
     "bequest.step.cap_within": "वसीयतें कुल मिलाकर संपत्ति का {before} हैं, जो {cap} की सीमा के भीतर है। सीमा लगने के बाद वे कुल {after} हैं।",
     "bequest.step.eligibility": "मृतक से पहले या उसी समय गुज़र चुकी संतान की ये औलादें अनिवार्य वसीयत की हक़दार हैं।",
@@ -1418,6 +1424,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "bequest.method.two_phase": "Metode dua fase: pewarisan orang tua yang meninggal lebih dahulu dihitung untuk menentukan besar wasiat",
     "bequest.remainder": "Para ahli waris berbagi sisa {fraction} dari harta warisan. Pecahan yang ditampilkan untuk setiap orang adalah dari seluruh harta warisan.",
     "bequest.source": "Sumber",
+    "bequest.step.already_inherited": "Keturunan ini sudah mewarisi, dari anak pewaris yang menjadi jalur nasab mereka, sedikitnya sebesar bagian yang akan diterima anak itu seandainya masih hidup, sehingga tidak menerima wasiat.",
     "bequest.step.cap_reduced": "Total wasiat akan mencapai {before} dari harta warisan, melebihi batas {cap}. Wasiat dikurangi menjadi {after}.",
     "bequest.step.cap_within": "Total wasiat adalah {before} dari harta warisan, masih dalam batas {cap}. Setelah batas diterapkan, totalnya {after}.",
     "bequest.step.eligibility": "Keturunan dari seorang anak yang meninggal lebih dahulu atau bersamaan dengan pewaris berhak atas wasiat wajibah. Di sini wasiat wajibah diberikan kepada keturunan dari anak yang meninggal lebih dahulu atau bersamaan dengan pewaris. Di Indonesia, KHI pasal 209 memakai nama yang sama untuk anak angkat, dan itu bukan yang dimaksud di sini.",
@@ -1636,6 +1643,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "bequest.method.two_phase": "Kaedah dua fasa: pusaka ibu atau bapa yang meninggal dunia dahulu dikira untuk menentukan saiz wasiat",
     "bequest.remainder": "Waris berkongsi baki {fraction} daripada harta pusaka. Pecahan setiap orang yang ditunjukkan adalah daripada keseluruhan harta pusaka.",
     "bequest.source": "Sumber",
+    "bequest.step.already_inherited": "Keturunan ini sudah mewarisi, daripada anak si mati yang menjadi jalur nasab mereka, sekurang-kurangnya sebanyak bahagian yang akan diterima anak itu sekiranya masih hidup, maka mereka tidak menerima wasiat.",
     "bequest.step.cap_reduced": "Jumlah wasiat ialah {before} daripada harta pusaka, melebihi had {cap}. Ia dikurangkan kepada {after}.",
     "bequest.step.cap_within": "Jumlah wasiat ialah {before} daripada harta pusaka, dalam had {cap}. Selepas had, jumlahnya {after}.",
     "bequest.step.eligibility": "Keturunan seorang anak yang meninggal dunia sebelum atau pada masa yang sama dengan si mati ini layak menerima wasiat wajibah.",
@@ -1854,6 +1862,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "bequest.method.two_phase": "İki evreli yöntem: vacip vasiyetin büyüklüğünü belirlemek için önce ölen ebeveynin mirası hesaplanır",
     "bequest.remainder": "Mirasçılar terekenin kalan {fraction} kadarını paylaşır. Gösterilen her kişinin kesri terekenin tamamına göredir.",
     "bequest.source": "Kaynak",
+    "bequest.step.already_inherited": "Bu altsoy, miras bırakanın soyundan geldikleri çocuğundan, o çocuk sağ olsaydı alacağı pay kadar veya daha fazla miras zaten aldığı için vacip vasiyet almaz.",
     "bequest.step.cap_reduced": "Vacip vasiyetler toplamda terekenin {before} kadar olurdu; bu, {cap} üst sınırının üzerindedir. {after} değerine indirilirler.",
     "bequest.step.cap_within": "Vacip vasiyetler toplamda terekenin {before} kadardır ve {cap} üst sınırının içindedir. Üst sınırdan sonra toplamları {after} olur.",
     "bequest.step.eligibility": "Miras bırakandan önce veya onunla aynı anda ölen bir çocuğun bu altsoyu vacip vasiyet almaya hak kazanır. Vacip vasiyet bir fıkıh kuralıdır; Türk medeni hukukunun parçası değildir.",
@@ -2074,6 +2083,7 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "bequest.method.two_phase": {},
   "bequest.remainder": { "fraction": "code" },
   "bequest.source": {},
+  "bequest.step.already_inherited": {},
   "bequest.step.cap_reduced": { "after": "code", "before": "code", "cap": "code" },
   "bequest.step.cap_within": { "after": "code", "before": "code", "cap": "code" },
   "bequest.step.eligibility": {},

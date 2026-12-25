@@ -11,6 +11,7 @@ import shutil
 import tempfile
 import time
 import tomllib
+from dataclasses import replace
 from fractions import Fraction as F
 from pathlib import Path
 from unittest.mock import patch
@@ -22,8 +23,10 @@ from django.utils.html import escape
 import i18n
 import presentation as p
 from api.tests import CASE_URL, HEIRS_URL, InterviewHelpers
-from engine import calculate, contracts as c, evaluate, fact_questions, parse_preset, required_facts, school_rule_set, thaw
-from engine.rule_set import ALL_RULE_SCHEMA
+from engine import (calculate, contracts as c, evaluate, fact_questions, inherited_shares, offset_questions,
+                    parse_preset, required_facts, school_rule_set, thaw)
+from engine.contracts.family import Answer
+from engine.rule_set import ALL_RULE_SCHEMA, OPTIONAL_BEQUEST_SCHEMA
 from engine.tests.test_bequest import doc, filled
 from engine.tests.test_core import answer_all, family
 from presentation.citations import sources_of, used_keys
@@ -231,7 +234,7 @@ class FileTests(SimpleTestCase):
             self.assertEqual(citations[key], {'gap_school': 'maliki'}, key)
         self.assertEqual(citations['gap_provision'], {'statute_id': STATUTE, 'article': '222', 'checked_on': CITED_ON})
         self.assertEqual(set(citations), set(articles) | set(gaps) | {'gap_provision'})
-        self.assertEqual(set(ALL_RULE_SCHEMA) - set(citations), set())
+        self.assertEqual(set(ALL_RULE_SCHEMA) - set(OPTIONAL_BEQUEST_SCHEMA) - set(citations), set())
         self.assertEqual(registry.citation_problems(load_data()), [])
         self.assertEqual(i18n.term(f'statute.{STATUTE}', 'ar'), 'قانون الأسرة الجزائري (القانون رقم 84-11 المعدل سنة 2005)')
         self.assertEqual(i18n.term(f'statute.{STATUTE}', 'en'), 'Algerian Family Code (Law 84-11, as amended in 2005)')
@@ -607,9 +610,9 @@ class GateTests(SimpleTestCase):
         self.assertEqual(len(reasons), len(load_data()['citations']) + len(REQUIRED_TOPICS) + len(blockers))
 
 
-def passing_checklist():
+def passing_checklist(data=None):
     """A synthetic checklist for the temp registry only: an owner check on every key and topic, no blockers."""
-    data = load_data()
+    data = load_data() if data is None else data
     out = ['registered = true']
     for key, citation in data['citations'].items():
         outcome = 'gap_fallback' if 'gap_school' in citation else 'approved'
@@ -621,14 +624,19 @@ def passing_checklist():
     return '\n'.join(out)
 
 
-def eligible_registry(test):
+def eligible_registry(test, text=None):
     """Make the default registry hold a temp copy of the real Algeria file with a synthetic passing checklist."""
     directory = tempfile.TemporaryDirectory()
     test.addCleanup(directory.cleanup)
     folder = Path(directory.name) / 'dz'
     folder.mkdir()
-    shutil.copy(VERSION_PATH, folder / '2005-02-27.toml')
-    (folder / '2005-02-27.checklist.toml').write_text(passing_checklist(), encoding='utf-8')
+    if text is None:
+        shutil.copy(VERSION_PATH, folder / '2005-02-27.toml')
+        checklist = passing_checklist()
+    else:
+        (folder / '2005-02-27.toml').write_text(text, encoding='utf-8')
+        checklist = passing_checklist(tomllib.loads(text))
+    (folder / '2005-02-27.checklist.toml').write_text(checklist, encoding='utf-8')
     built = Registry(directory.name)
     test.assertEqual(built.problems_on(datetime.date.today()), ())
     patcher = patch('presets.registry.default_registry', return_value=built)
@@ -991,3 +999,332 @@ class FiftyHeirBudgetTests(InterviewHelpers, TransactionTestCase):
             self.assertIsNotNone(shown.bequest)
         durations.sort()
         self.assertLess(durations[18], 1000)
+
+
+INHERITED = 'child_already_inherited'
+INHERITED_KEY = 'bequest_excluded_if_inherited'
+
+
+def inherited_text():
+    """A temporary copy of the real Algeria file with the art. 172 rule set and cited. The real file is not edited."""
+    text = VERSION_PATH.read_text(encoding='utf-8')
+    rule = f'{INHERITED_KEY} = "at_least_share"'
+    citation = f'{INHERITED_KEY} = {{ statute_id = "{STATUTE}", article = "172", checked_on = "{CITED_ON}" }}'
+    return text.replace('[citations]\n', f'{rule}\n\n[citations]\n{citation}\n')
+
+
+def inherited_data():
+    data = tomllib.loads(inherited_text())
+    for key in registry.REVIEW_KEYS:
+        data.setdefault(key, None)
+    return data
+
+
+DZ_INHERITED = parse_preset(inherited_data())
+
+
+def sons_family(living=3, dead=1, amount=None, gifts=()):
+    """`living` sons S1.. and `dead` sons D1.. who died first, each leaving one son G1.."""
+    sons = [(f'S{i}', 'son', 'alive') for i in range(1, living + 1)]
+    lost = [(f'D{i}', 'son', 'died_before_or_with') for i in range(1, dead + 1)]
+    grandsons = [(f'G{i}', 'son_of_son', 'alive') for i in range(1, dead + 1)]
+    return doc(sons + lost + grandsons, [row[0] for row in sons + grandsons],
+               [('parent_of', f'D{i}', f'G{i}') for i in range(1, dead + 1)], gifts=gifts, amount=amount)
+
+
+def inherited_answers(document, rule_set=DZ_INHERITED, **said):
+    """The parsed, offset-filled Family with every fact answered; `said` gives a dead child's answer by id, and a
+    child missing from it keeps no answer."""
+    fam = answer_all(c.parse_family(filled(document, rule_set)), rule_set)
+    answers = tuple(Answer(a.question, a.person, said[a.person]) if a.question == INHERITED else a
+                    for a in fam.answers if a.question != INHERITED or a.person in said)
+    return replace(fam, answers=answers)
+
+
+class AlreadyInheritedTests(SimpleTestCase):
+    """Art. 172: no tanzil for a branch whose members already inherited from the dead child at least its share."""
+
+    def asked(self, document, rule_set=DZ_INHERITED):
+        return [f.person for f in fact_questions(c.parse_family(document), rule_set) if f.question == INHERITED]
+
+    def shares_shown(self, document, **said):
+        fam = inherited_answers(document, **said)
+        return inherited_shares(fam, DZ_INHERITED)
+
+    def outcome(self, document, **said):
+        result = calculate(inherited_answers(document, **said), DZ_INHERITED)
+        self.assertEqual(result.status, 'calculated', result.refusal)
+        return person_shares(result)
+
+    def test_unanswered_shows_no_shares_and_names_the_share(self):
+        document = sons_family()
+        self.assertEqual(self.asked(document), ['D1'])
+        result = calculate(inherited_answers(document), DZ_INHERITED)
+        self.assertEqual((result.status, result.refusal), ('refused', 'facts_required'))
+        self.assertEqual(self.shares_shown(document), {'D1': F(1, 4)})
+
+    def test_less_or_nothing_gives_the_full_tanzil(self):
+        self.assertEqual(self.outcome(sons_family(), D1=False), dict.fromkeys(('S1', 'S2', 'S3', 'G1'), F(1, 4)))
+
+    def test_at_least_the_share_excludes_the_branch_with_its_reason(self):
+        self.assertEqual(self.outcome(sons_family(), D1=True),
+                         {'S1': F(1, 3), 'S2': F(1, 3), 'S3': F(1, 3), 'G1': 0})
+        proof = thaw(evaluate(inherited_answers(sons_family(), D1=True), DZ_INHERITED).proof)
+        self.assertEqual(proof['obligatory_bequest']['excluded'],
+                         [{'person': 'G1', 'branch': 'D1', 'reason': 'inherited'}])
+
+    def test_the_share_is_named_before_the_cap(self):
+        document = sons_family(living=1)
+        self.assertEqual(self.shares_shown(document), {'D1': F(1, 2)})
+        self.assertEqual(self.outcome(document, D1=False)['G1'], F(1, 3))
+
+    def test_an_excluded_branch_does_not_size_another(self):
+        document = sons_family(living=2, dead=2)
+        self.assertEqual(self.shares_shown(document, D1=True, D2=False), {'D1': F(1, 4), 'D2': F(1, 3)})
+        self.assertEqual(self.outcome(document, D1=True, D2=False),
+                         {'S1': F(1, 3), 'S2': F(1, 3), 'G1': 0, 'G2': F(1, 3)})
+        # one answered question is not enough
+        result = calculate(inherited_answers(document, D1=True), DZ_INHERITED)
+        self.assertEqual(result.refusal, 'facts_required')
+
+    def test_every_branch_excluded(self):
+        self.assertEqual(self.outcome(sons_family(living=2, dead=2), D1=True, D2=True),
+                         {'S1': F(1, 2), 'S2': F(1, 2), 'G1': 0, 'G2': 0})
+
+    def test_an_excluded_branch_is_asked_for_no_offsets(self):
+        fam = inherited_answers(sons_family(living=2, dead=2), D1=True, D2=False)
+        self.assertEqual({f.person for f in offset_questions(replace(fam, gifts=(), bequests=()), DZ_INHERITED)},
+                         {'D2', 'G2'})
+
+    def test_nobody_would_take_so_nothing_is_asked(self):
+        heir = doc([('D1', 'son', 'died_before_or_with'), ('G1', 'son_of_son', 'alive')], ['G1'],
+                   [('parent_of', 'D1', 'G1')])
+        childless = doc([('S1', 'son', 'alive'), ('D1', 'son', 'died_before_or_with')], ['S1'])
+        for document in (heir, childless):
+            self.assertEqual(self.asked(document), [])
+
+    def test_a_deeper_line_is_asked_once_about_the_child(self):
+        document = doc([('S1', 'son', 'alive'), ('D1', 'son', 'died_before_or_with'),
+                        ('P', 'son_of_son', 'died_before_or_with'), ('GG', 'son_of_son_of_son', 'alive')],
+                       ['S1', 'GG'], [('parent_of', 'D1', 'P'), ('parent_of', 'P', 'GG')])
+        self.assertEqual(self.asked(document), ['D1'])
+        self.assertEqual(self.outcome(document, D1=True), {'S1': 1, 'GG': 0})
+
+    def test_a_dead_daughter_is_asked_about_in_the_same_way(self):
+        document = doc([('S1', 'son', 'alive'), ('D1', 'daughter', 'died_before_or_with'),
+                        ('B', 'son_of_daughter', 'alive')], ['S1', 'B'], [('parent_of', 'D1', 'B')])
+        self.assertEqual(self.asked(document), ['D1'])
+        self.assertEqual(self.shares_shown(document), {'D1': F(1, 3)})
+        self.assertEqual(self.outcome(document, D1=False), {'S1': F(2, 3), 'B': F(1, 3)})
+        self.assertEqual(self.outcome(document, D1=True), {'S1': 1, 'B': 0})
+
+    def test_without_the_rule_nothing_is_asked(self):
+        versions = [parse_preset(load_data(path)) for path in sorted(ROOT.glob('??/*.toml'))
+                    if not path.name.endswith('.checklist.toml')]
+        self.assertTrue({'eg', 'jo', 'ma', 'dz'} <= {v.preset_id for v in versions})
+        for rule_set in versions:
+            with self.subTest(preset=rule_set.preset_id, version=rule_set.preset_version):
+                self.assertNotIn(INHERITED, [f.question for f in fact_questions(
+                    c.parse_family(sons_family()), rule_set)])
+                self.assertEqual(inherited_shares(c.parse_family(sons_family()), rule_set), {})
+                # a stored "yes", left from a version with the rule, changes no result here
+                fam = answer_all(c.parse_family(filled(sons_family(), rule_set)), rule_set)
+                stored = replace(fam, answers=(*fam.answers, Answer(INHERITED, 'D1', True)))
+                result = calculate(fam, rule_set)
+                self.assertEqual(result.status, 'calculated', result.refusal)
+                self.assertEqual(calculate(stored, rule_set), result)
+
+    def test_the_gate_refuses_a_gap_school_citation_of_the_rule(self):
+        statute = f'{INHERITED_KEY} = {{ statute_id = "{STATUTE}", article = "172", checked_on = "{CITED_ON}" }}'
+        text = inherited_text()
+        self.assertEqual(text.count(statute), 1)
+        text = text.replace(statute, f'{INHERITED_KEY} = {{ gap_school = "maliki" }}')
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        folder = Path(directory.name) / 'dz'
+        folder.mkdir()
+        (folder / '2005-02-27.toml').write_text(text, encoding='utf-8')
+        (folder / '2005-02-27.checklist.toml').write_text(passing_checklist(tomllib.loads(text)), encoding='utf-8')
+        reasons = [str(r) for r in Registry(directory.name).problems_on(datetime.date.today())]
+        self.assertEqual(len(reasons), 1, reasons)
+        self.assertIn(f'{INHERITED_KEY}: a bequest rule cannot rest on the default school', reasons[0])
+
+    def test_the_rule_is_cited_and_owner_checked_by_the_gate(self):
+        data = inherited_data()
+        self.assertEqual(registry.citation_problems(data), [])
+        del data['citations'][INHERITED_KEY]
+        self.assertEqual(registry.citation_problems(data), [f'{INHERITED_KEY}: has no citation'])
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        folder = Path(directory.name) / 'dz'
+        folder.mkdir()
+        (folder / '2005-02-27.toml').write_text(inherited_text(), encoding='utf-8')
+        # a checklist that checks everything but the new rule
+        (folder / '2005-02-27.checklist.toml').write_text(passing_checklist(), encoding='utf-8')
+        reasons = [str(r) for r in Registry(directory.name).problems_on(datetime.date.today())]
+        self.assertEqual(len(reasons), 1, reasons)
+        self.assertIn(f'{INHERITED_KEY}: no passed owner check', reasons[0])
+
+
+@override_settings(SNAPSHOT_WRITE_VERSION=2, SNAPSHOT_WRITE_EXTENDED=True)
+class AlreadyInheritedAppTests(InterviewHelpers, TransactionTestCase):
+    def setUp(self):
+        super().setUp()
+        from django.contrib.auth import get_user_model
+        registry._build.cache_clear()
+        self.addCleanup(registry._build.cache_clear)
+        eligible_registry(self, inherited_text())
+        self.owner = get_user_model().objects.create_user('dz-inherited-owner', password='pw-for-test-only')
+        self.client.force_login(self.owner)
+
+    def patch_case(self, case, **body):
+        response = self.send('patch', CASE_URL, {'case_id': case['id'], **body})
+        self.assertEqual(response.status_code, 200, response.content)
+
+    def preview(self, case, locale='en'):
+        response = self.client.get(f'/api/v1/case/preview/?case_id={case["id"]}', secure=True,
+                                   headers={'Accept-Language': locale})
+        self.assertEqual(response.status_code, 200, response.content)
+        return response.json()
+
+    def sons_case(self, living, dead):
+        """An estate of 900, `living` sons and `dead` sons who died first, each with one son, pinned to Algeria.
+        Returns the case, the dead sons' ids and their sons' ids."""
+        case = self.ready()
+        self.assertEqual(self.deceased(case, estate='900').status_code, 200)
+        for _ in range(living + dead):
+            self.assertEqual(self.heir(case, 'son').status_code, 201)
+        lost = [h['id'] for h in self.live()['heirs'][living:]]
+        grandsons = []
+        for parent in lost:
+            edit = self.send('put', f'{HEIRS_URL}{parent}/', {
+                'case_id': case['id'], 'relationship': 'son', 'status': 'died_before_or_with'})
+            self.assertEqual(edit.status_code, 200, edit.content)
+            self.assertEqual(self.heir(self.live(), 'son_of_son', anchor=parent).status_code, 201)
+            grandsons += [h['id'] for h in self.live()['heirs']
+                          if h['relationship'] == 'son_of_son' and h['id'] not in grandsons]
+        for question in QUESTIONS:
+            self.patch_case(case, answer={'question': question, 'person': None, 'value': False})
+        self.patch_case(case, basis=PIN)
+        return case, lost, grandsons
+
+    def offsets(self, case, *entries):
+        for kind, who, amount in entries:
+            self.patch_case(case, offset={'kind': kind, 'person': who, 'amount': amount})
+
+    def answer(self, case, person, value):
+        self.patch_case(case, answer={'question': INHERITED, 'person': person, 'value': value})
+
+    def shares(self, body):
+        """Each person's exact share of an available preview."""
+        self.assertEqual(body['status'], 'available', body)
+        return {r['person']: F(r['share']['fraction']['numerator'], r['share']['fraction']['denominator'])
+                for r in body['presented']['rows']}
+
+    @staticmethod
+    def questions(body):
+        return {f['person']: f for f in body['country_facts'] if f['question'] == INHERITED}
+
+    def stored_gift(self, person):
+        return next(o['amount'] for o in self.stored()['offsets'] if (o['kind'], o['person']) == ('gift', person))
+
+    def stored_answers(self):
+        return {a['person']: a['value'] for a in self.stored()['answers'] if a['question'] == INHERITED}
+
+    def assertInheritedStep(self, presented, persons, locale):
+        steps = presented['bequest']['steps']
+        step = next(s for s in steps if s['key'] == 'already_inherited')
+        self.assertEqual(step['persons'], persons)
+        self.assertEqual(step['text'], i18n.term('bequest.step.already_inherited', locale))
+        self.assertEqual([(s['key'], s['text']) for s in step['sources']], [(
+            INHERITED_KEY, i18n.term('citation.statute', locale).format(
+                statute=i18n.term(f'statute.{STATUTE}', locale), article='172'))])
+        # a stored gift of an excluded branch: the answer must not say that none is recorded
+        self.assertNotIn(i18n.term('bequest.step.offset_none', locale), [s['text'] for s in steps])
+
+    def test_the_question_the_answers_and_the_gift_entered_first(self):
+        case, (dead,), (grandson,) = self.sons_case(living=3, dead=1)
+        sons = [h['id'] for h in self.live()['heirs'] if h['relationship'] == 'son' and h['id'] != dead]
+
+        body = self.preview(case)
+        self.assertEqual((body['status'], body['reason']), ('unavailable', 'facts_required'))
+        question = self.questions(body)[dead]
+        self.assertEqual(question, {'question': INHERITED, 'person': dead, 'options': [True, False],
+                                    'value': None, 'share': {'numerator': 1, 'denominator': 4}})
+        self.assertEqual([f for f in body['country_facts'] if 'share' in f], [question])
+
+        # a gift entered before the answer
+        self.offsets(case, ('gift', dead, '0'), ('gift', grandson, '90'), ('bequest', grandson, '0'))
+
+        # "No": four son lines, so the dead son's share is 1/4, inside the 1/3 cap. The gift is 90 of 900 = 1/10, so
+        # the grandson's bequest is 1/4 - 1/10 = 3/20, and the three sons divide the other 17/20: 17/60 each.
+        with_gift = {**dict.fromkeys(sons, F(17, 60)), grandson: F(3, 20)}
+        self.answer(case, dead, False)
+        self.assertEqual(self.shares(self.preview(case)), with_gift)
+
+        # "Yes": no bequest, so the three living sons divide the whole estate.
+        self.answer(case, dead, True)
+        body = self.preview(case)
+        self.assertEqual(self.shares(body), {**dict.fromkeys(sons, F(1, 3)), grandson: 0})
+        self.assertNotIn('country_offsets', body)
+        self.assertEqual(self.stored_gift(grandson), '90')
+        for locale in ('ar', 'en', 'fr', 'ur', 'hi', 'id', 'ms', 'tr'):
+            with self.subTest(locale=locale):
+                self.assertInheritedStep(self.preview(case, locale)['presented'], [grandson], locale)
+
+        self.answer(case, dead, False)
+        self.assertEqual(self.shares(self.preview(case)), with_gift)
+
+    def test_two_dead_children_are_answered_one_by_one(self):
+        case, (first, second), (g1, g2) = self.sons_case(living=2, dead=2)
+        sons = [h['id'] for h in self.live()['heirs'] if h['relationship'] == 'son' and h['id'] not in (first, second)]
+        self.offsets(case, ('gift', first, '0'), ('gift', g1, '90'), ('bequest', g1, '0'),
+                     ('gift', second, '0'), ('gift', g2, '0'), ('bequest', g2, '0'))
+        self.answer(case, first, True)
+        self.answer(case, second, False)
+        body = self.preview(case)
+        # without the first branch: two sons and the second son's line, 1/3 each
+        self.assertEqual(self.shares(body), {**dict.fromkeys(sons, F(1, 3)), g1: 0, g2: F(1, 3)})
+        self.assertEqual(self.questions(body)[second]['share'], {'numerator': 1, 'denominator': 3})
+        self.assertEqual({item['person'] for item in body['country_offsets']['items']}, {second, g2})
+        self.assertFalse(body['country_offsets']['estate_required'])
+        self.assertEqual(self.stored_gift(g1), '90')
+
+        self.answer(case, second, True)
+        body = self.preview(case)
+        self.assertEqual(self.stored_answers(), {first: True, second: True})
+        self.assertEqual(self.questions(body)[first]['share'], {'numerator': 1, 'denominator': 3})
+        self.assertEqual(self.shares(body), {**dict.fromkeys(sons, F(1, 2)), g1: 0, g2: 0})
+
+    def test_save_reopen_share_and_report_keep_the_answer_and_the_gift(self):
+        from api import sharing
+        from api.models import SavedCase, ShareLink
+        from reports.report import render_html
+        case, (dead,), (grandson,) = self.sons_case(living=3, dead=1)
+        self.offsets(case, ('gift', dead, '0'), ('gift', grandson, '90'), ('bequest', grandson, '0'))
+        self.answer(case, dead, True)
+        self.assertEqual(self.send('post', '/api/v1/saved-cases/', {'case_id': case['id'], 'name': 'DZ'}).status_code,
+                         201)
+        row = SavedCase.objects.get()
+        replaced = self.send('post', CASE_URL, {'replace': True, 'case_id': case['id']})
+        self.assertIn(replaced.status_code, (200, 201), replaced.content)
+        opened = self.send('post', f'/api/v1/saved-cases/{row.pk}/open/', {})
+        self.assertEqual(opened.status_code, 200, opened.content)
+        reopened = opened.json()['case']
+        self.assertEqual(self.stored_answers(), {dead: True})
+        self.assertEqual(self.stored_gift(grandson), '90')
+        body = self.preview(reopened)
+        self.assertEqual(self.shares(body)[grandson], 0)
+        self.assertInheritedStep(body['presented'], [grandson], 'en')
+
+        _share, token = sharing.issue(row, ShareLink.PUBLIC, self.owner)
+        view = self.client.post('/api/v1/shares/view/', {'token': token}, format='json', secure=True,
+                                headers={**self.csrf(self.client), 'Accept-Language': 'en'})
+        self.assertEqual(view.status_code, 200, view.content)
+        self.assertInheritedStep(view.json()['preview']['presented'], [grandson], 'en')
+
+        with patch('reports.views.render_pdf', side_effect=lambda c_, b: render_html(c_, b).encode()):
+            draft = self.client.get('/api/v1/reports/draft/', {'case_id': reopened['id']}, secure=True,
+                                    headers={'Accept-Language': 'en'})
+        self.assertEqual(draft.status_code, 200, draft.content)
+        self.assertIn(escape(i18n.term('bequest.step.already_inherited', 'en')), draft.content.decode())

@@ -295,7 +295,7 @@ export type Messages = {
     /** The dismissal was not saved; the prompt stays. */
     bequestPromptDismissFailed: string;
     bequest: { beneficiaryNote: string; beneficiaries: string; stepsHeading: string; stepsToggle: string; source: string };
-    /** The questions a Country's law needs answered; shown with the refusal. `{name}` is a person's name, in the estate heading and in the `child_` legends; `{date}` is the day the law took effect, in `died_before_law`. */
+    /** The questions a Country's law needs answered; shown with the refusal. `{name}` is a person's name, in the estate heading and in the `child_` legends; `{date}` is the day the law took effect, in `died_before_law`; `{share}` is the fraction of the estate compared with, in `child_already_inherited` (its wording awaits native review in every language). */
     countryFacts: {
       heading: string;
       estateHeading: string;
@@ -760,7 +760,8 @@ export const messages: Record<Locale, Messages> = {
           child_spouse_alive: "هل ترك {name} زوجًا أو زوجة على قيد الحياة عند وفاة المتوفى؟",
           child_other_parent: "هل والد {name} أو والدته شخص آخر غير الزوج أو الزوجة المدخل هنا للمتوفى؟",
           child_parent_alive: "هل كان الوالد الآخر لـ{name} (غير المتوفى) على قيد الحياة عند وفاة المتوفى؟",
-          child_half_siblings: "هل لأي من أولاد المتوفى الآخرين أب أو أم غير والدَي {name}؟" },
+          child_half_siblings: "هل لأي من أولاد المتوفى الآخرين أب أو أم غير والدَي {name}؟",
+          child_already_inherited: "هل سبق أن ورث فروع {name} من {name} ما لا يقل عن {share} من هذه التركة، وهو نصيب {name} من المتوفى في حال الحياة؟" },
         yes: "نعم",
         no: "لا",
         sect: { sunni: "سني", shia: "شيعي", other_religion: "دين آخر", unknown: "غير معروف" },
@@ -1210,7 +1211,8 @@ export const messages: Record<Locale, Messages> = {
           child_spouse_alive: "Did {name} leave a husband or wife who was still alive when the deceased died?",
           child_other_parent: "Is {name}'s father or mother someone other than the deceased's husband or wife entered here?",
           child_parent_alive: "Was {name}'s other parent (not the deceased) alive when the deceased died?",
-          child_half_siblings: "Do any of the deceased's other children have a different father or mother from {name}?" },
+          child_half_siblings: "Do any of the deceased's other children have a different father or mother from {name}?",
+          child_already_inherited: "Have the descendants of {name} already inherited from {name} at least what {name} would have received from the deceased if alive, which is {share} of this estate?" },
         yes: "Yes",
         no: "No",
         sect: { sunni: "Sunni", shia: "Shia", other_religion: "Another religion", unknown: "Not known" },
@@ -1662,7 +1664,8 @@ export const messages: Record<Locale, Messages> = {
           child_spouse_alive: "{name} a-t-il ou a-t-elle laissé un mari ou une épouse encore en vie au décès du défunt ?",
           child_other_parent: "Le père ou la mère de {name} est-il une autre personne que le mari ou l'épouse du défunt indiqué ici ?",
           child_parent_alive: "L'autre parent de {name} (pas le défunt) était-il en vie au décès du défunt ?",
-          child_half_siblings: "D'autres enfants du défunt ont-ils un père ou une mère différents de ceux de {name} ?" },
+          child_half_siblings: "D'autres enfants du défunt ont-ils un père ou une mère différents de ceux de {name} ?",
+          child_already_inherited: "Les descendants de {name} ont-ils déjà hérité de {name} au moins ce que {name} aurait reçu du défunt en étant en vie, soit {share} de cette succession ?" },
         yes: "Oui",
         no: "Non",
         sect: { sunni: "Sunnite", shia: "Chiite", other_religion: "Autre religion", unknown: "Inconnu" },
@@ -2112,7 +2115,8 @@ export const messages: Record<Locale, Messages> = {
           child_spouse_alive: "کیا {name} نے ایسا شوہر یا بیوی چھوڑی جو متوفی کی وفات کے وقت زندہ تھی یا تھا؟",
           child_other_parent: "کیا {name} کے والد یا والدہ یہاں درج متوفی کے شوہر یا بیوی کے علاوہ کوئی اور ہیں؟",
           child_parent_alive: "کیا {name} کے دوسرے والد یا والدہ (متوفی کے علاوہ) متوفی کی وفات کے وقت زندہ تھے؟",
-          child_half_siblings: "کیا متوفی کی کسی دوسری اولاد کے والد یا والدہ {name} کے والد یا والدہ سے مختلف ہیں؟" },
+          child_half_siblings: "کیا متوفی کی کسی دوسری اولاد کے والد یا والدہ {name} کے والد یا والدہ سے مختلف ہیں؟",
+          child_already_inherited: "کیا {name} کی اولاد کو {name} سے پہلے ہی کم از کم اتنا ورثہ مل چکا ہے جتنا {name} کو زندہ ہونے کی صورت میں متوفی سے ملتا، یعنی اس ترکے کا {share}؟" },
         yes: "ہاں",
         no: "نہیں",
         sect: { sunni: "سنی", shia: "شیعہ", other_religion: "کوئی اور مذہب", unknown: "معلوم نہیں" },
@@ -2718,6 +2722,7 @@ export const messages: Record<Locale, Messages> = {
           child_other_parent: "क्या {name} के पिता या माता यहाँ दर्ज मृतक के पति या पत्नी के अलावा कोई और हैं?",
           child_parent_alive: "क्या {name} के दूसरे माता या पिता (मृतक के अलावा) मृतक की मृत्यु के समय जीवित थे?",
           child_half_siblings: "क्या मृतक की किसी दूसरी संतान के पिता या माता {name} के पिता या माता से अलग हैं?",
+          child_already_inherited: "क्या {name} के वंशजों को {name} से पहले ही कम से कम उतना विरासत में मिल चुका है जितना {name} को जीवित होने पर मृतक से मिलता, यानी इस संपत्ति का {share}?",
         },
         yes: "हाँ",
         no: "नहीं",
@@ -3184,7 +3189,8 @@ export const messages: Record<Locale, Messages> = {
           child_spouse_alive: "Apakah {name} meninggalkan suami atau istri yang masih hidup ketika pewaris meninggal?",
           child_other_parent: "Apakah ayah atau ibu {name} adalah orang lain, bukan suami atau istri pewaris yang dimasukkan di sini?",
           child_parent_alive: "Apakah orang tua {name} yang lain (bukan pewaris) masih hidup ketika pewaris meninggal?",
-          child_half_siblings: "Apakah ada anak pewaris lainnya yang ayah atau ibunya berbeda dari {name}?" },
+          child_half_siblings: "Apakah ada anak pewaris lainnya yang ayah atau ibunya berbeda dari {name}?",
+          child_already_inherited: "Apakah keturunan {name} sudah mewarisi dari {name} sedikitnya sebesar bagian yang akan diterima {name} dari pewaris seandainya masih hidup, yaitu {share} dari harta warisan ini?" },
         yes: "Ya",
         no: "Tidak",
         sect: { sunni: "Sunni", shia: "Syiah", other_religion: "Agama lain", unknown: "Tidak diketahui" },
@@ -3634,7 +3640,8 @@ export const messages: Record<Locale, Messages> = {
           child_spouse_alive: "Adakah {name} meninggalkan suami atau isteri yang masih hidup ketika si mati meninggal dunia?",
           child_other_parent: "Adakah bapa atau ibu {name} orang lain, bukan suami atau isteri si mati yang dimasukkan di sini?",
           child_parent_alive: "Adakah seorang lagi ibu atau bapa {name} (bukan si mati) masih hidup ketika si mati meninggal dunia?",
-          child_half_siblings: "Adakah mana-mana anak si mati yang lain mempunyai bapa atau ibu yang berbeza daripada {name}?" },
+          child_half_siblings: "Adakah mana-mana anak si mati yang lain mempunyai bapa atau ibu yang berbeza daripada {name}?",
+          child_already_inherited: "Adakah keturunan {name} sudah mewarisi daripada {name} sekurang-kurangnya sebanyak bahagian yang akan diterima {name} daripada si mati sekiranya masih hidup, iaitu {share} daripada harta pusaka ini?" },
         yes: "Ya",
         no: "Tidak",
         sect: { sunni: "Sunni", shia: "Syiah", other_religion: "Agama lain", unknown: "Tidak diketahui" },
@@ -4084,7 +4091,8 @@ export const messages: Record<Locale, Messages> = {
           child_spouse_alive: "{name}, miras bırakan öldüğünde hayatta olan bir koca veya karı bıraktı mı?",
           child_other_parent: "{name} için anne veya baba, burada girilen miras bırakanın karısı veya kocasından başka biri mi?",
           child_parent_alive: "{name} için diğer ebeveyn (miras bırakan değil), miras bırakan öldüğünde hayatta mıydı?",
-          child_half_siblings: "Miras bırakanın diğer çocuklarından herhangi birinin annesi veya babası {name} ile farklı mı?" },
+          child_half_siblings: "Miras bırakanın diğer çocuklarından herhangi birinin annesi veya babası {name} ile farklı mı?",
+          child_already_inherited: "{name} adlı kişinin altsoyu, {name} sağ olsaydı miras bırakandan alacağı pay kadar, yani bu terekenin en az {share} kadar mirası {name} adlı kişiden zaten aldı mı?" },
         yes: "Evet",
         no: "Hayır",
         sect: { sunni: "Sünni", shia: "Şii", other_religion: "Başka bir din", unknown: "Bilinmiyor" },

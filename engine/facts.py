@@ -25,7 +25,8 @@ ANSWER_REFUSALS = {
     ('child_half_siblings', True): 'bequest_family_unsupported',
 }
 # Asked about a child who died before or with the Deceased, never about an estate (`bequest.child_facts`).
-CHILD_QUESTIONS = ('child_spouse_alive', 'child_other_parent', 'child_parent_alive', 'child_half_siblings')
+CHILD_QUESTIONS = ('child_spouse_alive', 'child_other_parent', 'child_parent_alive', 'child_half_siblings',
+                   'child_already_inherited')
 
 
 @dataclass(frozen=True)

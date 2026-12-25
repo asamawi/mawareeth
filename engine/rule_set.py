@@ -44,7 +44,13 @@ BEQUEST_SCHEMA = {
                         'credit_own_and_top_up_with_approval'),
     'bequest_competing': ('refused', 'obligatory_first', 'proportional'),
 }
-ALL_RULE_SCHEMA = {**RULE_SCHEMA, **BEQUEST_SCHEMA}
+# Bequest keys a rule set may leave out, and only beside the others. Absent, `RuleSet.bequest` holds None.
+OPTIONAL_BEQUEST_SCHEMA = {
+    # A dead child's branch takes nothing when its members already inherited from that child at least the child's share.
+    'bequest_excluded_if_inherited': ('at_least_share',),
+}
+BEQUEST_KEYS = (*BEQUEST_SCHEMA, *OPTIONAL_BEQUEST_SCHEMA)
+ALL_RULE_SCHEMA = {**RULE_SCHEMA, **BEQUEST_SCHEMA, **OPTIONAL_BEQUEST_SCHEMA}
 # Coverage of a Country: which situations the law is known to handle. `refused` is the only mode enabled now.
 SETTING_SCHEMA = {
     'sect': ('not_asked', 'sunni_only'),
@@ -105,7 +111,7 @@ class RuleSet:
         _check(rules, ALL_RULE_SCHEMA, 'rules')
         _check(settings, SETTING_SCHEMA, 'settings')
         absent = [key for key in BEQUEST_SCHEMA if key not in rules]
-        if absent and len(absent) != len(BEQUEST_SCHEMA):
+        if absent and (len(absent) != len(BEQUEST_SCHEMA) or any(key in rules for key in OPTIONAL_BEQUEST_SCHEMA)):
             raise _invalid(f'rules.{absent[0]}: is required when any bequest rule is set')
         missing = [key for key in RULE_SCHEMA if key not in rules]
         if missing:
@@ -122,7 +128,7 @@ class RuleSet:
         """The Obligatory bequest rules as a read-only mapping, or None when the rule set has none."""
         if 'bequest_method' not in self.rules:
             return None
-        return MappingProxyType({key: self.rules[key] for key in BEQUEST_SCHEMA})
+        return MappingProxyType({key: self.rules.get(key) for key in BEQUEST_KEYS})
 
 
 def _school_rules(school):

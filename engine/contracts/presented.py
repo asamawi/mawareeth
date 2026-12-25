@@ -215,7 +215,7 @@ def _sources(v, p, empty=False):
             fail(q + '.context', 'only a gap source has context')
 
 
-BEQUEST_STEPS = ('eligibility', 'excluded_heirs', 'hypothetical_share', 'cap', 'offset', 'split', 'reduction', 'remainder')
+BEQUEST_STEPS = ('eligibility', 'excluded_heirs', 'already_inherited', 'hypothetical_share', 'cap', 'offset', 'split', 'reduction', 'remainder')
 BEQUEST_METHODS = ('two_pass', 'two_phase')
 
 

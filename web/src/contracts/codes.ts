@@ -21,7 +21,7 @@ export const CODES = {
   error_codes: ["invalid_contract", "unsupported_version", "invalid_basis", "preset_unavailable"] as readonly string[],
   review_states: ["reviewed", "pending"] as readonly string[],
   param_types: ["int", "fraction", "person", "code", "citation"] as readonly string[],
-  citation_keys: ["grandfather_with_siblings", "mushtaraka", "father_blocks_his_mother", "malikiyya_disputed", "radd_position", "akdariyya", "spouse_radd", "distant_kin", "bequest_method", "bequest_lines", "bequest_son_line_depth", "bequest_daughter_line_depth", "bequest_ancestor_blocking", "bequest_excluded_if_heir", "bequest_cap", "bequest_split", "bequest_offsets", "bequest_competing"] as readonly string[],
-  fact_questions: ["died_before_law", "sect", "pregnancy", "killing", "mixed_religion", "unknown_death_order", "child_spouse_alive", "child_other_parent", "child_parent_alive", "child_half_siblings"] as readonly string[],
+  citation_keys: ["grandfather_with_siblings", "mushtaraka", "father_blocks_his_mother", "malikiyya_disputed", "radd_position", "akdariyya", "spouse_radd", "distant_kin", "bequest_method", "bequest_lines", "bequest_son_line_depth", "bequest_daughter_line_depth", "bequest_ancestor_blocking", "bequest_excluded_if_heir", "bequest_cap", "bequest_split", "bequest_offsets", "bequest_competing", "bequest_excluded_if_inherited"] as readonly string[],
+  fact_questions: ["died_before_law", "sect", "pregnancy", "killing", "mixed_religion", "unknown_death_order", "child_spouse_alive", "child_other_parent", "child_parent_alive", "child_half_siblings", "child_already_inherited"] as readonly string[],
   sect_answers: ["sunni", "shia", "other_religion", "unknown"] as readonly string[],
 };

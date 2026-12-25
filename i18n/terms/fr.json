@@ -949,6 +949,11 @@
       "review": "pending",
       "text": "Ces descendants héritent déjà ; ils ne reçoivent donc pas de legs."
     },
+    "bequest.step.already_inherited": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ces descendants ont déjà hérité, de l’enfant du défunt dont ils descendent, au moins ce que cet enfant aurait reçu s’il avait été en vie ; ils ne reçoivent donc pas de legs."
+    },
     "bequest.step.hypothetical_share": {
       "placeholders": {
         "fraction": "code"

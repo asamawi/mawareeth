@@ -42,6 +42,8 @@ function longDate(locale: string, date: string): string {
 function legendText(messages: Messages["interview"]["countryFacts"], locale: string, fact: CountryFact, name: string): string {
   const text = messages.legends[fact.question];
   if (fact.date !== undefined) return fill(text, { date: longDate(locale, fact.date) });
+  // The fill isolates each value, so a fraction of digits reads left to right inside Arabic and Urdu.
+  if (fact.share !== undefined) return fill(text, { name, share: `${fact.share.numerator}/${fact.share.denominator}` });
   return fact.person === null ? text : fill(text, { name });
 }
 

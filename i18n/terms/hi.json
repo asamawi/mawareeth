@@ -949,6 +949,11 @@
       "review": "pending",
       "text": "ये औलादें पहले से वारिस हैं, इसलिए उन्हें वसीयत नहीं मिलती।"
     },
+    "bequest.step.already_inherited": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "इन वंशजों को मृतक की जिस संतान से वे निकले हैं, उससे पहले ही कम से कम उतना विरासत में मिल चुका है जितना वह संतान जीवित होने पर पाती, इसलिए इन्हें कोई वसीयत नहीं मिलती।"
+    },
     "bequest.step.hypothetical_share": {
       "placeholders": {
         "fraction": "code"

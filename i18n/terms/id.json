@@ -949,6 +949,11 @@
       "review": "pending",
       "text": "Keturunan ini sudah mewarisi, sehingga tidak menerima wasiat."
     },
+    "bequest.step.already_inherited": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Keturunan ini sudah mewarisi, dari anak pewaris yang menjadi jalur nasab mereka, sedikitnya sebesar bagian yang akan diterima anak itu seandainya masih hidup, sehingga tidak menerima wasiat."
+    },
     "bequest.step.hypothetical_share": {
       "placeholders": {
         "fraction": "code"

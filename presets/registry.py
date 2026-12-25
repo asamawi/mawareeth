@@ -70,7 +70,7 @@ def citation_problems(preset):
     citations = preset.get('citations', {})
     known = (*engine_rules.ALL_RULE_SCHEMA, *engine_rules.SETTING_SCHEMA)
     problems = [f'{key}: has no citation' for key in engine_rules.RULE_SCHEMA if key not in citations]
-    problems += [f'{key}: has no citation' for key in engine_rules.BEQUEST_SCHEMA
+    problems += [f'{key}: has no citation' for key in engine_rules.BEQUEST_KEYS
                  if key in preset.get('rules', {}) and key not in citations]
     if 'applies_from' in preset.get('settings', {}) and 'applies_from' not in citations:
         problems.append('applies_from: has no citation')
@@ -110,7 +110,7 @@ def _gate_failures(candidate, today):
         if citation is None:
             continue
         elif 'gap_school' in citation:
-            if key in engine_rules.BEQUEST_SCHEMA:
+            if key in engine_rules.BEQUEST_KEYS:
                 failures.append(f'{key}: a bequest rule cannot rest on the default school, which has no bequest')
             elif citation['gap_school'] != preset['default_school']:
                 failures.append(f'{key}: gap_school is not the default school')

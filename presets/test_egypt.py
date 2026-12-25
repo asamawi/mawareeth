@@ -25,7 +25,7 @@ from api.tests import CASE_URL, HEIRS_URL, InterviewHelpers
 from engine import (calculate, contracts as c, evaluate, fact_questions, offset_questions, parse_preset, required_facts,
                     school_rule_set, thaw)
 from engine.contracts import dump_presented_result
-from engine.rule_set import ALL_RULE_SCHEMA
+from engine.rule_set import ALL_RULE_SCHEMA, OPTIONAL_BEQUEST_SCHEMA
 from engine.tests.test_bequest import doc, filled
 from engine.tests.test_core import answer_all, family
 from presentation.citations import sources_of, used_keys
@@ -217,7 +217,7 @@ class FileTests(SimpleTestCase):
         self.assertEqual(citations['gap_provision'], {'statute_id': 'eg_law_1_2000', 'article': '3',
                                                       'checked_on': CITED_ON})
         self.assertEqual(set(citations), set(inheritance) | set(wills) | {'gap_provision'})
-        self.assertEqual(set(ALL_RULE_SCHEMA) - set(citations), set())
+        self.assertEqual(set(ALL_RULE_SCHEMA) - set(OPTIONAL_BEQUEST_SCHEMA) - set(citations), set())
         self.assertEqual(registry.citation_problems(load_data()), [])
         for locale in LOCALES:
             for statute in ('eg_inheritance_77_1943', 'eg_wills_71_1946', 'eg_law_1_2000'):
