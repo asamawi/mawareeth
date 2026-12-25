@@ -2,7 +2,7 @@
 title: 'Algeria step 3: ask whether a dead child''s own children already inherited the parent''s share (art. 172)'
 type: 'feature'
 created: '2026-12-25'
-status: 'in-review'
+status: 'done'
 baseline_commit: 'a09b850b6ff21c81053b8f28340efc1fe732c942'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -81,6 +81,8 @@ Algeria's rules with the new rule on. S = living son, D = dead son, G = D's son.
 - Given an answer of "yes", when the visitor changes it to "no", then the full tanzil returns with the amounts entered before.
 
 ## Implementation Notes
+
+- Every GitHub check of #153 passed on 2026-12-25, including both slow test groups. The full fast suite and the web checks also passed locally.
 
 ## Spec Change Log
 
