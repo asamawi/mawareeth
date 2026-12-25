@@ -134,6 +134,7 @@ export type TermKey =
   | "bequest.voluntary_label"
   | "citation.gap_provision"
   | "citation.gap_provision_no_school"
+  | "citation.gap_provision_sharia"
   | "citation.gap_school"
   | "citation.statute"
   | "comparison.same_in_all_schools"
@@ -352,6 +353,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "bequest.voluntary_label": "وصية اختيارية زائدة على الوصية الواجبة",
     "citation.gap_provision": "{statute}، المادة {article} تحيل ما لم تتناوله إلى المذهب الافتراضي، ولا تحدد هي نفسها هذا النصيب.",
     "citation.gap_provision_no_school": "{statute}، المادة {article} تطبق على ما لم يرد فيه نص أحكام الشريعة الإسلامية الأكثر ملاءمة لترجيحات هذا النظام، ولا تسمي مذهبًا. والمذهب الافتراضي من اختيار هذا التطبيق. ولا تحدد المادة نفسها هذا النصيب.",
+    "citation.gap_provision_sharia": "{statute}، المادة {article} ترجع فيما لم تنص عليه إلى أحكام الشريعة الإسلامية، ولا تسمي مذهبًا. واتباع المذهب {school} من اختيار هذا التطبيق. ولا تحدد المادة نفسها هذا النصيب.",
     "citation.gap_school": "المذهب الافتراضي للمسائل غير المنصوص عليها: {school}",
     "citation.statute": "{statute}، المادة {article}",
     "comparison.same_in_all_schools": "النتيجة نفسها في المذاهب السنية الأربعة",
@@ -569,6 +571,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "bequest.voluntary_label": "Voluntary bequest above the obligatory part",
     "citation.gap_provision": "{statute}, art. {article} refers matters it does not address to the default School. It does not itself set this share.",
     "citation.gap_provision_no_school": "{statute}, art. {article} applies the Sharia rulings most consistent with that law to matters it does not address, and names no School. The default School is this app's choice. The article does not itself set this share.",
+    "citation.gap_provision_sharia": "{statute}, art. {article} refers matters it does not address to Islamic Sharia, and names no School. Using the {school} School is this app's choice. The article does not itself set this share.",
     "citation.gap_school": "Default School for gaps: {school}",
     "citation.statute": "{statute}, art. {article}",
     "comparison.same_in_all_schools": "Same result in all four Sunni schools",
@@ -786,6 +789,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "bequest.voluntary_label": "Legs volontaire au-delà de la part obligatoire",
     "citation.gap_provision": "{statute}, art. {article} renvoie les questions qu'elle ne traite pas à l'école par défaut. Elle ne fixe pas elle-même cette part.",
     "citation.gap_provision_no_school": "{statute}, art. {article} applique aux questions que la loi ne traite pas les règles de la charia les plus conformes à cette loi, sans nommer d'école. L'école par défaut est le choix de cette application. L'article ne fixe pas lui-même cette part.",
+    "citation.gap_provision_sharia": "{statute}, art. {article} renvoie les questions qu'elle ne traite pas à la charia islamique, sans nommer d'école. Le recours à l'école {school} est le choix de cette application. L'article ne fixe pas lui-même cette part.",
     "citation.gap_school": "École par défaut pour les lacunes : {school}",
     "citation.statute": "{statute}, art. {article}",
     "comparison.same_in_all_schools": "Même résultat dans les quatre écoles sunnites",
@@ -1003,6 +1007,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "bequest.voluntary_label": "واجب حصے سے زائد رضاکارانہ وصیت",
     "citation.gap_provision": "{statute}، دفعہ {article} جن امور کا ذکر نہیں کرتی انہیں طے شدہ مسلک کے سپرد کرتی ہے۔ یہ دفعہ خود یہ حصہ مقرر نہیں کرتی۔",
     "citation.gap_provision_no_school": "{statute}، دفعہ {article} ان امور پر جن کا قانون میں ذکر نہیں، اس قانون سے سب سے زیادہ مطابقت رکھنے والے شرعی احکام لاگو کرتی ہے اور کسی مسلک کا نام نہیں لیتی۔ طے شدہ مسلک اس ایپ کا انتخاب ہے۔ یہ دفعہ خود یہ حصہ مقرر نہیں کرتی۔",
+    "citation.gap_provision_sharia": "{statute}، دفعہ {article} جن امور کا ذکر نہیں کرتی ان میں اسلامی شریعت کی طرف رجوع کرتی ہے اور کسی مسلک کا نام نہیں لیتی۔ {school} مسلک اختیار کرنا اس ایپ کا انتخاب ہے۔ یہ دفعہ خود یہ حصہ مقرر نہیں کرتی۔",
     "citation.gap_school": "خالی مقامات کے لیے طے شدہ مسلک: {school}",
     "citation.statute": "{statute}، دفعہ {article}",
     "comparison.same_in_all_schools": "چاروں سنی مسالک میں ایک ہی نتیجہ",
@@ -1220,6 +1225,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "bequest.voluntary_label": "अनिवार्य भाग से ऊपर की स्वैच्छिक वसीयत",
     "citation.gap_provision": "{statute}, धारा {article} जिन मामलों पर कुछ नहीं कहती, उन्हें डिफ़ॉल्ट मसलक पर छोड़ देती है। यह धारा खुद यह हिस्सा तय नहीं करती।",
     "citation.gap_provision_no_school": "{statute}, धारा {article} उन मामलों पर, जिन पर कानून कुछ नहीं कहता, इस कानून के सबसे अनुरूप शरिया के नियम लागू करती है और किसी मसलक का नाम नहीं लेती। डिफ़ॉल्ट मसलक इस ऐप का चुनाव है। यह धारा खुद यह हिस्सा तय नहीं करती।",
+    "citation.gap_provision_sharia": "{statute}, धारा {article} जिन मामलों पर कुछ नहीं कहती, उन्हें इस्लामी शरीअत पर छोड़ती है और किसी मसलक का नाम नहीं लेती। {school} मसलक को अपनाना इस ऐप का चुनाव है। यह धारा खुद यह हिस्सा तय नहीं करती।",
     "citation.gap_school": "कमी की स्थिति के लिए डिफ़ॉल्ट मसलक: {school}",
     "citation.statute": "{statute}, धारा {article}",
     "comparison.same_in_all_schools": "चारों सुन्नी मसलकों में एक ही परिणाम",
@@ -1437,6 +1443,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "bequest.voluntary_label": "Wasiat sukarela di atas bagian wajibah",
     "citation.gap_provision": "{statute}, pasal {article} menyerahkan hal-hal yang tidak diaturnya kepada mazhab bawaan. Pasal ini sendiri tidak menetapkan bagian ini.",
     "citation.gap_provision_no_school": "{statute}, pasal {article} menerapkan ketentuan syariah yang paling sesuai dengan undang-undang itu pada hal-hal yang tidak diaturnya, tanpa menyebut mazhab. Mazhab bawaan adalah pilihan aplikasi ini. Pasal ini sendiri tidak menetapkan bagian ini.",
+    "citation.gap_provision_sharia": "{statute}, pasal {article} menyerahkan hal-hal yang tidak diaturnya kepada syariat Islam, tanpa menyebut mazhab. Penggunaan mazhab {school} adalah pilihan aplikasi ini. Pasal ini sendiri tidak menetapkan bagian ini.",
     "citation.gap_school": "Mazhab bawaan untuk hal yang tidak diatur: {school}",
     "citation.statute": "{statute}, pasal {article}",
     "comparison.same_in_all_schools": "Hasil yang sama dalam keempat mazhab Sunni",
@@ -1654,6 +1661,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "bequest.voluntary_label": "Wasiat sukarela melebihi bahagian wajibah",
     "citation.gap_provision": "{statute}, fasal {article} merujuk perkara yang tidak dibincangkannya kepada mazhab lalai. Fasal ini sendiri tidak menetapkan bahagian ini.",
     "citation.gap_provision_no_school": "{statute}, fasal {article} menggunakan hukum syariah yang paling selaras dengan undang-undang itu bagi perkara yang tidak dibincangkannya, tanpa menamakan mazhab. Mazhab lalai ialah pilihan aplikasi ini. Fasal ini sendiri tidak menetapkan bahagian ini.",
+    "citation.gap_provision_sharia": "{statute}, fasal {article} merujuk perkara yang tidak dibincangkannya kepada syariah Islam, tanpa menamakan mazhab. Penggunaan mazhab {school} ialah pilihan aplikasi ini. Fasal ini sendiri tidak menetapkan bahagian ini.",
     "citation.gap_school": "Mazhab lalai untuk perkara yang tidak diperuntukkan: {school}",
     "citation.statute": "{statute}, fasal {article}",
     "comparison.same_in_all_schools": "Keputusan yang sama dalam keempat-empat mazhab Sunni",
@@ -1871,6 +1879,7 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
     "bequest.voluntary_label": "Vacip kısmı aşan ihtiyari vasiyet",
     "citation.gap_provision": "{statute}, madde {article}, düzenlemediği konuları varsayılan mezhebe bırakır. Bu payı kendisi belirlemez.",
     "citation.gap_provision_no_school": "{statute}, madde {article}, kanunun düzenlemediği konulara bu kanunla en uyumlu şeriat hükümlerini uygular ve mezhep adı vermez. Varsayılan mezhep bu uygulamanın seçimidir. Madde bu payı kendisi belirlemez.",
+    "citation.gap_provision_sharia": "{statute}, madde {article}, düzenlemediği konuları İslam şeriatına bırakır ve mezhep adı vermez. {school} mezhebini esas almak bu uygulamanın seçimidir. Madde bu payı kendisi belirlemez.",
     "citation.gap_school": "Boşluklar için varsayılan mezhep: {school}",
     "citation.statute": "{statute}, madde {article}",
     "comparison.same_in_all_schools": "Dört Sünni mezhepte de aynı sonuç",
@@ -2090,6 +2099,7 @@ export const termPlaceholders: Record<TermKey, Record<string, string>> = {
   "bequest.voluntary_label": {},
   "citation.gap_provision": { "article": "code", "statute": "code" },
   "citation.gap_provision_no_school": { "article": "code", "statute": "code" },
+  "citation.gap_provision_sharia": { "article": "code", "school": "code", "statute": "code" },
   "citation.gap_school": { "school": "code" },
   "citation.statute": { "article": "code", "statute": "code" },
   "comparison.same_in_all_schools": {},

@@ -61,6 +61,15 @@
       "review": "pending",
       "text": "{statute}، دفعہ {article} ان امور پر جن کا قانون میں ذکر نہیں، اس قانون سے سب سے زیادہ مطابقت رکھنے والے شرعی احکام لاگو کرتی ہے اور کسی مسلک کا نام نہیں لیتی۔ طے شدہ مسلک اس ایپ کا انتخاب ہے۔ یہ دفعہ خود یہ حصہ مقرر نہیں کرتی۔"
     },
+    "citation.gap_provision_sharia": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code",
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "{statute}، دفعہ {article} جن امور کا ذکر نہیں کرتی ان میں اسلامی شریعت کی طرف رجوع کرتی ہے اور کسی مسلک کا نام نہیں لیتی۔ {school} مسلک اختیار کرنا اس ایپ کا انتخاب ہے۔ یہ دفعہ خود یہ حصہ مقرر نہیں کرتی۔"
+    },
     "citation.gap_school": {
       "placeholders": {
         "school": "code"

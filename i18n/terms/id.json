@@ -61,6 +61,15 @@
       "review": "pending",
       "text": "{statute}, pasal {article} menerapkan ketentuan syariah yang paling sesuai dengan undang-undang itu pada hal-hal yang tidak diaturnya, tanpa menyebut mazhab. Mazhab bawaan adalah pilihan aplikasi ini. Pasal ini sendiri tidak menetapkan bagian ini."
     },
+    "citation.gap_provision_sharia": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code",
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, pasal {article} menyerahkan hal-hal yang tidak diaturnya kepada syariat Islam, tanpa menyebut mazhab. Penggunaan mazhab {school} adalah pilihan aplikasi ini. Pasal ini sendiri tidak menetapkan bagian ini."
+    },
     "citation.gap_school": {
       "placeholders": {
         "school": "code"

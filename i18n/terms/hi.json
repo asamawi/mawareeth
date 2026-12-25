@@ -61,6 +61,15 @@
       "review": "pending",
       "text": "{statute}, धारा {article} उन मामलों पर, जिन पर कानून कुछ नहीं कहता, इस कानून के सबसे अनुरूप शरिया के नियम लागू करती है और किसी मसलक का नाम नहीं लेती। डिफ़ॉल्ट मसलक इस ऐप का चुनाव है। यह धारा खुद यह हिस्सा तय नहीं करती।"
     },
+    "citation.gap_provision_sharia": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code",
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, धारा {article} जिन मामलों पर कुछ नहीं कहती, उन्हें इस्लामी शरीअत पर छोड़ती है और किसी मसलक का नाम नहीं लेती। {school} मसलक को अपनाना इस ऐप का चुनाव है। यह धारा खुद यह हिस्सा तय नहीं करती।"
+    },
     "citation.gap_school": {
       "placeholders": {
         "school": "code"

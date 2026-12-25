@@ -5,6 +5,7 @@ Every expectation here is DERIVED from the addendum section A digests. None is a
 ahead of distant kin, research [11][12]); Jordan's 2019-07-02 rules are `JordanCorrectedValueTests`. The UAE class order, the 2:1 treatment and spouse-radd interaction,
 and the UAE art. 240 mushtaraka split are open, not guessed."""
 import copy
+import itertools
 import random
 import unittest
 from fractions import Fraction as F
@@ -40,6 +41,7 @@ VALUE_MATRIX = (
     ('all', 'bequest_competing', 'obligatory_first', SUPPORTED),
     ('ae/dz', 'bequest_method', 'two_pass', SUPPORTED),
     ('jo', 'distant_kin', 'ranked_classes_equal', NEW),
+    ('dz', 'distant_kin', 'first_class_equal', NEW),
     ('ae', 'distant_kin', 'ranked_classes', SUPPORTED),
     ('ae', 'spouse_radd', 'excluded', SUPPORTED),
     ('dz', 'spouse_radd', 'last', SUPPORTED),
@@ -203,6 +205,70 @@ class JordanCorrectedValueTests(unittest.TestCase):
         blocked = q.relationship_options(family(['son_of_daughter']), self.RULES).blocked
         self.assertIn('maternal_grandfather', blocked)
         self.assertNotIn('daughter_of_daughter', blocked)
+
+
+class FirstClassEqualTests(unittest.TestCase):
+    """Algeria art. 168, from items 10 and 11 of the owner's review sheet: only the first class of distant kin
+    inherits, in equal shares."""
+    RULES = preset('maliki', spouse_radd='last', distant_kin='first_class_equal')
+    CALCULATED = (
+        (['son_of_daughter', 'daughter_of_daughter'], [F(1, 2), F(1, 2)], [None, None]),
+        (['wife', 'son_of_daughter', 'daughter_of_daughter'], [F(1, 4), F(3, 8), F(3, 8)], [None, None, None]),
+        (['son_of_daughter', 'son_of_daughter', 'daughter_of_daughter'], [F(1, 3)] * 3, [None] * 3),
+        (['wife', 'wife', 'son_of_daughter', 'daughter_of_daughter'],
+         [F(1, 8), F(1, 8), F(3, 8), F(3, 8)], [None] * 4),
+        (['son_of_daughter', 'maternal_grandfather', 'paternal_aunt'], [F(1), F(0), F(0)],
+         [None, 'nearer_distant_kin', 'nearer_distant_kin']),
+        (['daughter', 'paternal_aunt'], [F(1), F(0)], [None, 'heirs']),
+        (['wife'], [F(1)], [None]),
+    )
+    REFUSED = (
+        ['paternal_aunt'], ['maternal_grandfather'], ['maternal_uncle', 'maternal_aunt'], ['wife', 'paternal_aunt'],
+        ['husband', 'maternal_grandfather'], ['maternal_grandfather', 'paternal_aunt'],
+    )
+
+    def orders(self, rels):
+        return sorted(set(itertools.permutations(rels)))
+
+    def test_calculated_families_in_every_entry_order(self):
+        for rels, shares, blockers in self.CALCULATED:
+            expected = sorted(zip(rels, shares, blockers), key=repr)
+            for order in self.orders(rels):
+                with self.subTest(rels=order):
+                    result = by_rel(self.RULES, list(order))
+                    found = {a.person: a for a in result.allocations}
+                    got = [(rel, found[f'h{i}'].share, found[f'h{i}'].blocked_by) for i, rel in enumerate(order)]
+                    self.assertEqual(sorted(got, key=repr), expected)
+                    for i, rel in enumerate(order):
+                        a = found[f'h{i}']
+                        if rel in ('son_of_daughter', 'daughter_of_daughter') and a.blocked_by is None:
+                            self.assertEqual((a.rule, a.condition), ('distant_kin_ranked', 'distant_class_1'))
+                    conserved(self, result)
+
+    def test_only_other_distant_kin_is_refused_with_no_shares(self):
+        for rels in self.REFUSED:
+            for order in self.orders(rels):
+                with self.subTest(rels=order):
+                    result = calculate(answer_all(family(list(order)), self.RULES), self.RULES)
+                    self.assertEqual((result.status, result.refusal, result.allocations),
+                                     ('refused', 'distant_kin_unsupported', ()))
+
+    def test_the_labels_mirror_the_engine(self):
+        from engine.single import Case, Heir
+        kin = ('son_of_daughter', 'daughter_of_daughter', 'maternal_grandfather', 'paternal_aunt', 'maternal_uncle',
+               'maternal_aunt')
+        families = [[], ['wife'], ['husband'], ['daughter'], ['mother'], ['son'], ['brother']]
+        families += [[rel] for rel in kin] + [['wife', rel] for rel in kin]
+        for rels in families:
+            blocked = q.relationship_options(family(rels), self.RULES).blocked
+            for rel in kin:
+                if rel in rels and rel == 'maternal_grandfather':
+                    continue  # there is only one
+                with self.subTest(rels=rels, candidate=rel):
+                    case = Case([Heir(f'h{i}', r) for i, r in enumerate(rels)] + [Heir('candidate', rel)],
+                                self.RULES.rules, None)
+                    heir = next(h for h in case.classify() if h.id == 'candidate')
+                    self.assertEqual(rel in blocked, heir.blocked)
 
 
 class UaeAlgeriaTests(unittest.TestCase):

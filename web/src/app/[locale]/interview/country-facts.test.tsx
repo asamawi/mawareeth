@@ -195,6 +195,114 @@ test("the Interview preview: shares, then a refusing answer, shows the questions
   } finally { await r.done(); }
 });
 
+test("answering the date-of-death question sends the date it named", async () => {
+  const asked: unknown[] = [];
+  const items: CountryFact[] = [{ ...fact("died_before_law"), date: "2019-07-02" }];
+  const r = await mount(<CountryFacts messages={en} locale="en" facts={{ items, labels: {} }} saving={false} failed={null} onAnswer={(a) => asked.push(a)} />);
+  try {
+    await act(async () => { r.node.querySelector<HTMLInputElement>("input")!.click(); });
+    assert.deepEqual(asked, [{ question: "died_before_law", person: null, value: true, date: "2019-07-02" }]);
+  } finally { await r.done(); }
+});
+
+test("a switch to another Country version removes the earlier questions while the next answer is awaited", async () => {
+  const fixture = previewFixture("Hanbali wife and son with an estate");
+  const version = (preset_version: string) => ({ kind: "country", preset_id: "zz", preset_version });
+  const base = { ...(fixture.case as object), madhab: null };
+  const body = fixture.response as { basis: object; presented: Record<string, unknown> };
+  const refused = { status: "unavailable", madhab: null, reason: "facts_required",
+    basis: { ...body.basis, madhab: null, country: { preset_id: "zz", preset_version: "2026-01-01" } },
+    country_facts: [{ ...fact("died_before_law"), value: false, date: "1984-06-14" }],
+    presented: { ...body.presented, basis: version("2026-01-01"), state: "refused", school_line: null, comparison_outcome: null, rows: [], rounding: null, unallocated: null, evidence: [], table: null,
+      notices: [{ code: "disclaimer", text: "d" }], refusals: [{ school: "hanbali", reason: "facts_required", text: "Answers needed." }] } };
+  assert.equal(parsePreview(refused)?.status, "unavailable");
+  globalThis.fetch = (() => Promise.resolve(Response.json(refused))) as typeof fetch;
+  const kase = (revision: number, preset: string) => parseCase({ case: { ...base, basis: version(preset), revision } })!;
+  const props = { messages: en, locale: "en", showBar: true, onSignal: () => {}, onChooseBasis: () => {}, onAnswerFact: () => {} };
+  const r = await mount(<SharePreviewController {...props} kase={kase(3, "2026-01-01")} />);
+  const shown = () => r.node.querySelector("dialog [data-fact=died_before_law]");
+  try {
+    await act(async () => { r.node.querySelector<HTMLElement>("[data-summary-expand]")?.click(); });
+    for (let i = 0; i < 40 && !shown(); i++) await act(async () => { await new Promise((resolve) => setTimeout(resolve, 25)); });
+    assert.ok(shown());
+    globalThis.fetch = (() => new Promise<Response>(() => {})) as typeof fetch;
+    await r.draw(<SharePreviewController {...props} kase={kase(4, "2026-01-01")} />);
+    assert.ok(shown(), "the same Basis keeps its questions");
+    await r.draw(<SharePreviewController {...props} kase={kase(5, "2026-03-01")} />);
+    assert.equal(shown(), null, "another Basis drops them at once");
+    await r.draw(<SharePreviewController {...props} kase={kase(6, "2026-01-01")} />);
+    assert.equal(shown(), null, "and switching back before an answer does not bring them back");
+  } finally { await r.done(); }
+});
+
+// A dated Country's available shares, then whatever `served` holds next.
+function datedShares() {
+  const fixture = previewFixture("Hanbali wife and son with an estate");
+  const version = (preset_version: string) => ({ kind: "country" as const, preset_id: "zz", preset_version });
+  const base = { ...(fixture.case as object), madhab: null };
+  const body = fixture.response as { basis: object; presented: Record<string, unknown> };
+  const evidence = (body.presented.evidence as { heirs: object[] }[]).map((estate) => ({
+    ...estate, heirs: estate.heirs.map((heir) => ({ ...heir, sources: [{ key: null, kind: "gap", text: "Default School for gaps: Hanbali", context: null }] })),
+  }));
+  const available = { ...body, status: "available", madhab: null, revision: 3,
+    basis: { ...body.basis, madhab: null, country: { preset_id: "zz", preset_version: "2026-01-01" } },
+    presented: { ...body.presented, basis: version("2026-01-01"), evidence, comparison_outcome: null, school_line: { code: "country", text: "Country law: Zedland" },
+      notices: [{ code: "disclaimer", text: "d" }, { code: "country_beta", text: "Beta" }] },
+    country_facts: [{ ...fact("died_before_law"), value: false, date: "1984-06-14" }] };
+  const { revision: _revision, ...bare } = available;
+  assert.equal(parsePreview(bare)?.status, "available");
+  const kase = (revision: number, preset: string, heirs = true) =>
+    parseCase({ case: { ...base, ...(heirs ? {} : { heirs: [] }), basis: version(preset), revision } })!;
+  return { available, kase };
+}
+
+const settle = async (check: () => boolean) => { for (let i = 0; i < 40 && !check(); i++) await act(async () => { await new Promise((resolve) => setTimeout(resolve, 25)); }); };
+const held = () => { globalThis.fetch = (() => new Promise<Response>(() => {})) as typeof fetch; };
+const controllerProps = { messages: en, locale: "en", showBar: true, onSignal: () => {}, onChooseBasis: () => {}, onAnswerFact: () => {} };
+
+for (const offline of [false, true]) {
+  test(`a switch from a dated Country drops its shares while the next preview is ${offline ? "failed offline" : "pending"}`, async () => {
+    const { available, kase } = datedShares();
+    globalThis.fetch = (() => Promise.resolve(Response.json(available))) as typeof fetch;
+    const r = await mount(<SharePreviewController {...controllerProps} kase={kase(3, "2026-01-01")} />);
+    const rows = () => r.node.querySelectorAll("dialog ul > li").length;
+    try {
+      await act(async () => { r.node.querySelector<HTMLElement>("[data-summary-expand]")?.click(); });
+      await settle(() => rows() > 0);
+      assert.ok(rows() > 0);
+      if (offline) {
+        Object.defineProperty(window.navigator, "onLine", { configurable: true, get: () => false });
+        globalThis.fetch = (() => Promise.reject(new TypeError("offline"))) as typeof fetch;
+      } else held();
+      await r.draw(<SharePreviewController {...controllerProps} kase={kase(4, "2026-03-01")} />);
+      if (offline) await settle(() => Boolean(r.node.querySelector("dialog")?.textContent?.includes(en.previewFailed)));
+      assert.equal(rows(), 0);
+    } finally {
+      delete (window.navigator as { onLine?: boolean }).onLine;
+      await r.done();
+    }
+  });
+}
+
+test("a switch away and back while the heirs are removed does not bring back the dropped answer or its shares", async () => {
+  const { available, kase } = datedShares();
+  globalThis.fetch = (() => Promise.resolve(Response.json(available))) as typeof fetch;
+  const r = await mount(<SharePreviewController {...controllerProps} kase={kase(3, "2026-01-01")} />);
+  const shown = () => r.node.querySelector("dialog [data-fact=died_before_law]");
+  try {
+    await act(async () => { r.node.querySelector<HTMLElement>("[data-summary-expand]")?.click(); });
+    await settle(() => Boolean(shown()));
+    assert.ok(shown());
+    held();
+    await r.draw(<SharePreviewController {...controllerProps} kase={kase(4, "2026-01-01", false)} />);
+    await r.draw(<SharePreviewController {...controllerProps} kase={kase(5, "2026-03-01", false)} />);
+    await r.draw(<SharePreviewController {...controllerProps} kase={kase(6, "2026-01-01", false)} />);
+    await r.draw(<SharePreviewController {...controllerProps} kase={kase(7, "2026-01-01")} />);
+    assert.equal(shown(), null);
+    assert.equal(r.node.querySelectorAll("dialog ul > li").length, 0);
+  } finally { await r.done(); }
+});
+
 // Offsets: the gifts and voluntary bequests of the first estate.
 const OFFSET_ITEMS = [
   { kind: "gift" as const, person: "s1", amount: null },

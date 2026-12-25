@@ -536,8 +536,9 @@ class CitationTests(SimpleTestCase):
         rels = ['husband', 'mother', 'grandfather', 'sister']
         for locale in LOCALES:
             gap = i18n.term('citation.gap_school', locale).format(school=i18n.term('school.maliki', locale))
-            context = i18n.term('citation.gap_provision', locale).format(
-                statute=i18n.term(f'statute.{STATUTE}', locale), article='222')
+            context = i18n.term('citation.gap_provision_sharia', locale).format(
+                statute=i18n.term(f'statute.{STATUTE}', locale), article='222',
+                school=i18n.term('school.maliki', locale))
             for index in (2, 3):
                 with self.subTest(locale=locale, heir=rels[index]):
                     found = self.sources(locale, rels, index)

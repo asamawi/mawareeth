@@ -61,6 +61,15 @@
       "review": "pending",
       "text": "[qaa] {statute}, art. {article} applies the Sharia rulings most consistent with that law to matters it does not address, and names no School. The default School is this app's choice. The article does not itself set this share."
     },
+    "citation.gap_provision_sharia": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code",
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "[qaa] {statute}, art. {article} refers matters it does not address to Islamic Sharia, and names no School. Using the {school} School is this app's choice. The article does not itself set this share."
+    },
     "citation.gap_school": {
       "placeholders": {
         "school": "code"

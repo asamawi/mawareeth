@@ -210,8 +210,10 @@ class Harness:
             kind="country", preset_id=item.id, preset_version=item.version)))
         family, _ = family_from_session(case, names=False)
         for fact in fact_questions(family, item.rule_set):
-            case = self.write(client, case, "PATCH", "", dict(answer=dict(
-                question=fact.question, person=fact.person, value="sunni" if fact.question == "sect" else False)))
+            answer = dict(question=fact.question, person=fact.person, value="sunni" if fact.question == "sect" else False)
+            if fact.question == "died_before_law":
+                answer["date"] = item.rule_set.settings["applies_from"]
+            case = self.write(client, case, "PATCH", "", dict(answer=answer))
         family, _ = family_from_session(case, names=False)
         for fact in offset_questions(family, item.rule_set):
             case = self.write(client, case, "PATCH", "", dict(offset=dict(kind=fact.kind, person=fact.person, amount="0")))

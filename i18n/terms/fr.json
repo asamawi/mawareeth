@@ -61,6 +61,15 @@
       "review": "pending",
       "text": "{statute}, art. {article} applique aux questions que la loi ne traite pas les règles de la charia les plus conformes à cette loi, sans nommer d'école. L'école par défaut est le choix de cette application. L'article ne fixe pas lui-même cette part."
     },
+    "citation.gap_provision_sharia": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code",
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, art. {article} renvoie les questions qu'elle ne traite pas à la charia islamique, sans nommer d'école. Le recours à l'école {school} est le choix de cette application. L'article ne fixe pas lui-même cette part."
+    },
     "citation.gap_school": {
       "placeholders": {
         "school": "code"

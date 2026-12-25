@@ -63,22 +63,6 @@ def extra_check(outcome, when):
             f'outcome = "{outcome}"\nchecked_on = {when}\n')
 
 
-class AppliesFromTests(SimpleTestCase):
-    def test_every_preset_with_a_date_of_death_question_has_the_same_date(self):
-        dates = {}
-        for path in sorted((Path(settings.BASE_DIR) / 'presets').rglob('*.toml')):
-            if path.name.endswith('.checklist.toml'):
-                continue
-            with open(path, 'rb') as handle:
-                date = tomllib.load(handle).get('settings', {}).get('applies_from')
-            if date is not None:
-                dates[f'{path.parent.name}/{path.name}'] = date
-        self.assertLessEqual(len(set(dates.values())), 1, (
-            f'{dates}: a stored died_before_law answer is not tied to its date, so a second date would reuse it. Do the '
-            'entry "Before a second preset uses `applies_from`" in _bmad-output/implementation-artifacts/'
-            'deferred-work.md first.'))
-
-
 class RegistryCase(SimpleTestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -112,6 +96,21 @@ class RegistryCase(SimpleTestCase):
         self.assertEqual(r.basis_presets(TODAY), {('xa', '2026-01-01'): 'hanbali'})
         basis = {'kind': 'country', 'preset_id': 'xa', 'preset_version': '2026-01-01'}
         self.assertEqual(resolve_basis(basis, r.basis_presets(TODAY)).school, 'hanbali')
+
+    def test_a_registered_date_of_death_needs_a_citation(self):
+        text = version_text().replace('[settings]\n', '[settings]\napplies_from = "2019-07-02"\n')
+        self.put(text, checklist=checklist_text())
+        r = self.registry()
+        self.unavailable(r)
+        self.assertIn('registered but not eligible: applies_from: has no citation',
+                      [why for _path, why in r.problems_on(TODAY)])
+        cited = text + 'applies_from = { statute_id = "law", article = "1", checked_on = "2026-01-01" }\n'
+        check = ('\n[[checks]]\nkey = "applies_from"\nevidence = "official"\nchecked_by = "owner"\n'
+                 'outcome = "approved"\nchecked_on = 2026-06-01\n')
+        self.put(cited, checklist=checklist_text() + check)
+        r = self.registry()
+        self.assertEqual(r.problems_on(TODAY), ())
+        r.resolve('xa', '2026-01-01', TODAY)
 
     def test_reviewed_version_is_not_beta(self):
         self.put(version_text(reviewed=True), checklist=checklist_text())
