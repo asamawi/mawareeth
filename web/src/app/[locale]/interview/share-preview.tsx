@@ -250,7 +250,7 @@ export function useSharePreview({
   );
 
   // The gifts panel also asks about the child who died before, who has no row.
-  const factLabels = useMemo(() => bequestLabels(kase, labels, messages.relationships), [kase, labels, messages.relationships]);
+  const factLabels = useMemo(() => bequestLabels(kase, labels, messages.relationships, messages.heirNumbered), [kase, labels, messages.relationships, messages.heirNumbered]);
 
   useEffect(() => { names.current = { labels }; });
   const askedNow = preview !== null && "country_facts" in preview ? preview.country_facts : undefined;

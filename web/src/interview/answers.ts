@@ -257,7 +257,8 @@ export function heirLabel(
 
 /**
  * The rows that share numbers with a layer's heirs: in the first layer, the died-before people join
- * the living heirs (as the tree groups them). Only the living rows' labels are used by callers.
+ * the living heirs (as the tree groups them). `rowLabels` reads the living rows' labels and
+ * `bequestLabels` the died-before people's.
  */
 export function numberingGroup<T extends Pick<Heir, "id" | "name" | "relationship" | "number">>(
   heirs: readonly T[],

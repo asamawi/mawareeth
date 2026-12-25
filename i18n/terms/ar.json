@@ -223,7 +223,7 @@
     "proof.blocked_by.nearer_distant_kin": {
       "placeholders": {},
       "review": "pending",
-      "text": "محجوب بقريب أقرب منه من ذوي الأرحام في الصنف نفسه"
+      "text": "محجوب بقريب أقرب منه من ذوي الأرحام"
     },
     "proof.blocked_by.not_an_heir": {
       "placeholders": {},

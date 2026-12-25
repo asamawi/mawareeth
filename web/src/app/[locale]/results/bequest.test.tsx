@@ -39,6 +39,8 @@ const { parseServedPreview, parseCase } = await import("@/api/case");
 
 const { parsePresentedResult } = await import("@/contracts/presented");
 const { bequestLabels } = await import("@/interview/bequest");
+const { rowLabels } = await import("@/interview/layers");
+const { estateModel, treeDescription } = await import("@/interview/tree");
 const voluntaryFixture = JSON.parse(
   readFileSync(new URL("../../../../../contracts/fixtures/presented_result/country-bequest-voluntary.json", import.meta.url), "utf8"),
 );
@@ -149,8 +151,30 @@ test("the contract refuses a voluntary part that does not reconcile with the row
 });
 
 test("the gifts panel names a child who died before the deceased, who has no row", () => {
-  const names = bequestLabels({ persons: [{ id: "S", name: "Salim", relationship: "son" }, { id: "T", name: null, relationship: "son" }] } as never, { G: "Ghada" }, en.interview.relationships);
+  const names = bequestLabels({ heirs: [], persons: [{ id: "S", name: "Salim", relationship: "son" }, { id: "T", name: null, relationship: "son" }] } as never, { G: "Ghada" }, en.interview.relationships, en.interview.heirNumbered);
   assert.deepEqual(names, { G: "Ghada", S: "Salim", T: en.interview.relationships.son });
+});
+
+test("a dead child whose name is only spaces falls back to the relationship", () => {
+  const kase = { heirs: [], persons: [{ id: "T", name: "  ", relationship: "son", status: "died_before_or_with" }] } as never;
+  assert.deepEqual(bequestLabels(kase, {}, en.interview.relationships, en.interview.heirNumbered), { T: en.interview.relationships.son });
+});
+
+test("two unnamed dead children are told apart, with the numbers the tree and the rows show", () => {
+  const dead = (id: string, relationship: string, number: number) => ({ id, name: null, relationship, gender: relationship === "son" ? "male" : "female", status: "died_before_or_with", death_order: null, number });
+  const kase = {
+    deceased: { gender: "male" }, deaths: [], heir_options: {},
+    heirs: [{ id: "L", name: null, relationship: "son", gender: "male", number: 1 }],
+    persons: [dead("A", "son", 2), dead("B", "son", 4), dead("D", "daughter", 1), { id: "N", name: null, relationship: null, status: "alive", death_order: null }],
+  } as never;
+  for (const { interview } of Object.values(messages)) {
+    const { relationships, heirNumbered, previewOf } = interview;
+    const numbered = (n: number) => heirNumbered.replace("{heir}", relationships.son).replace("{n}", String(n));
+    const names = bequestLabels(kase, rowLabels(kase, relationships, heirNumbered, previewOf), relationships, heirNumbered);
+    assert.deepEqual(names, { L: numbered(1), A: numbered(2), B: numbered(4), D: relationships.daughter });
+    const tree = treeDescription(interview, estateModel(kase, null, null)).people;
+    assert.deepEqual(Object.fromEntries(tree.map((person) => [person.id, person.label])), names);
+  }
 });
 
 test("the contract accepts the already-inherited step and its rule", () => {

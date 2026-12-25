@@ -192,8 +192,7 @@ and the shares for which the app shows no specific article (item 24). It uses `a
 `credit_own_and_top_up` and `bequest_excluded_if_inherited = "at_least_share"`. Its checklist,
 `presets/dz/2005-06-22.checklist.toml`, records no owner check and has `registered = false`: the owner decided the values
 on 2026-12-24 but has not confirmed reading the gazette, so that blocker is open. Every `checked_on` is the date of the
-research reading. Registration also needs the owner's checks, the capacity test and the two app fixes listed in
-`deferred-work.md`. Once Algeria is live, never roll back past #153: an older release cannot read a saved case that holds
+research reading. Registration also needs the owner's checks and the capacity test. Once Algeria is live, never roll back past #153: an older release cannot read a saved case that holds
 the art. 172 answer. The app does not ask about a missing heir (art. 133), divorce (arts. 131-132) or non-Muslim
 families. Recheck by 2027-06.
 `presets/dz/2005-02-27.toml` is the superseded first version (built from secondary sources; some shares and articles are

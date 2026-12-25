@@ -284,7 +284,7 @@ function ResultsCountryLaw({
     }, { question: "offset", person: value.person, kind: value.kind });
   };
   const labels = useMemo(
-    () => bequestLabels(kase, rowLabels(kase, messages.interview.relationships, messages.interview.heirNumbered, messages.interview.previewOf), messages.interview.relationships),
+    () => bequestLabels(kase, rowLabels(kase, messages.interview.relationships, messages.interview.heirNumbered, messages.interview.previewOf), messages.interview.relationships, messages.interview.heirNumbered),
     [kase, messages.interview.relationships, messages.interview.heirNumbered, messages.interview.previewOf],
   );
   return (
@@ -505,7 +505,7 @@ export function Available({
     () => rowLabels(kase, interview.relationships, interview.heirNumbered, interview.previewOf),
     [kase, interview.relationships, interview.heirNumbered, interview.previewOf],
   );
-  const bequestNames = useMemo(() => bequestLabels(kase, labels, interview.relationships), [kase, labels, interview.relationships]);
+  const bequestNames = useMemo(() => bequestLabels(kase, labels, interview.relationships, interview.heirNumbered), [kase, labels, interview.relationships, interview.heirNumbered]);
   const crumbs = useMemo(
     () => breadcrumb(kase, interview.relationships, interview.heirNumbered),
     [kase, interview.relationships, interview.heirNumbered],
