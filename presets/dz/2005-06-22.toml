@@ -1,0 +1,76 @@
+# Algeria, Family Code (Law 84-11 of 9 June 1984, as amended by Ordinance 05-02 of 27 February 2005), arts. 129-183 and 222-224.
+# Version date: 2005-06-22, the publication of Law 05-09, which approved the Ordinance (owner decision, 2026-12-24).
+# Source: the Arabic and French Official Journal (no. 24 of 1984; nos. 15 and 43 of 2005) and unofficial copies of the
+# Supreme Court decisions, recorded in _bmad-output/implementation-artifacts/dz-go-live-review-sheet.md. Every
+# `checked_on` below is 2026-12-24, the date of that research reading. It is not an owner check: the owner decided the
+# values but has not confirmed reading the articles in the gazette.
+# Corrects 2005-02-27, which was built from secondary sources and stays unregistered.
+# `applies_from`: the Code was published on 12 June 1984 (art. 224); under art. 4 of the Civil Code it bound from 14 June
+# 1984 in Algiers. The app asks about an earlier death and refuses it.
+# `distant_kin`: art. 168 names only the first class, in equal shares; art. 180 says when they inherit and art. 167 puts
+# them ahead of the spouse. A family where only other distant kin would inherit is refused.
+# `bequest_lines`: art. 169; Supreme Court decision 932349 of 2015 includes a daughter's children.
+# `bequest_excluded_if_heir`: art. 171. A grandchild heir left with nothing is not settled, so the family is refused.
+# `bequest_offsets`: art. 171 counts what was left or given to the grandchildren, not to their parent.
+# `bequest_excluded_if_inherited`: the condition in art. 172.
+# `bequest_competing`: not stated in the Code; arts. 169 and 170 are the nearest support.
+# `malikiyya_disputed`: the Code does not list this case, so it stays a Maliki gap and is refused.
+# `gap_provision`: art. 222 sends what the Code does not settle to Islamic Sharia, naming no School. Using Maliki is the
+# app's choice (owner decision, 2026-12-24).
+schema_version = 1
+id = "dz"
+version = "2005-06-22"
+default_school = "maliki"
+default_currency = "DZD"
+
+[settings]
+applies_from = "1984-06-14"
+
+[rules]
+grandfather_with_siblings = "shares"
+akdariyya = true
+mushtaraka = true
+father_blocks_his_mother = true
+malikiyya_disputed = true
+spouse_radd = "last"
+radd_position = "radd"
+distant_kin = "first_class_equal"
+bequest_method = "two_pass"
+bequest_lines = "sons_and_daughters"
+bequest_son_line_depth = "unlimited"
+bequest_daughter_line_depth = 1
+bequest_ancestor_blocking = "own_descendants"
+bequest_excluded_if_heir = "refused_if_no_share"
+bequest_cap = "one_third"
+bequest_split = "male_double"
+bequest_offsets = "credit_own_and_top_up"
+bequest_competing = "obligatory_first"
+bequest_excluded_if_inherited = "at_least_share"
+
+[citations]
+grandfather_with_siblings = { statute_id = "dz_family_code_84_11", article = "158", checked_on = "2026-12-24" }
+akdariyya = { statute_id = "dz_family_code_84_11", article = "175", checked_on = "2026-12-24" }
+mushtaraka = { statute_id = "dz_family_code_84_11", article = "176", checked_on = "2026-12-24" }
+father_blocks_his_mother = { statute_id = "dz_family_code_84_11", article = "161", checked_on = "2026-12-24" }
+malikiyya_disputed = { gap_school = "maliki" }
+spouse_radd = { statute_id = "dz_family_code_84_11", article = "167", checked_on = "2026-12-24" }
+radd_position = { statute_id = "dz_family_code_84_11", article = "167", checked_on = "2026-12-24" }
+distant_kin = { statute_id = "dz_family_code_84_11", article = "167, 168, 180", checked_on = "2026-12-24" }
+bequest_method = { statute_id = "dz_family_code_84_11", article = "170", checked_on = "2026-12-24" }
+bequest_lines = { statute_id = "dz_family_code_84_11", article = "169", checked_on = "2026-12-24" }
+bequest_son_line_depth = { statute_id = "dz_family_code_84_11", article = "169", checked_on = "2026-12-24" }
+bequest_daughter_line_depth = { statute_id = "dz_family_code_84_11", article = "169", checked_on = "2026-12-24" }
+bequest_ancestor_blocking = { statute_id = "dz_family_code_84_11", article = "169", checked_on = "2026-12-24" }
+bequest_excluded_if_heir = { statute_id = "dz_family_code_84_11", article = "171", checked_on = "2026-12-24" }
+bequest_cap = { statute_id = "dz_family_code_84_11", article = "170", checked_on = "2026-12-24" }
+bequest_split = { statute_id = "dz_family_code_84_11", article = "172", checked_on = "2026-12-24" }
+bequest_offsets = { statute_id = "dz_family_code_84_11", article = "171", checked_on = "2026-12-24" }
+bequest_competing = { statute_id = "dz_family_code_84_11", article = "169, 170", checked_on = "2026-12-24" }
+bequest_excluded_if_inherited = { statute_id = "dz_family_code_84_11", article = "172", checked_on = "2026-12-24" }
+applies_from = { statute_id = "dz_family_code_84_11", article = "224", checked_on = "2026-12-24" }
+pregnancy = { statute_id = "dz_family_code_84_11", article = "173", checked_on = "2026-12-24" }
+killing = { statute_id = "dz_family_code_84_11", article = "135", checked_on = "2026-12-24" }
+mixed_religion = { statute_id = "dz_family_code_84_11", article = "222", checked_on = "2026-12-24" }
+unknown_death_order = { statute_id = "dz_family_code_84_11", article = "129", checked_on = "2026-12-24" }
+no_heirs = { statute_id = "dz_family_code_84_11", article = "180", checked_on = "2026-12-24" }
+gap_provision = { statute_id = "dz_family_code_84_11", article = "222", checked_on = "2026-12-24" }

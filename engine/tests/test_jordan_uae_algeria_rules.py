@@ -14,6 +14,7 @@ from engine import calculate, school_rule_set, thaw
 from engine import contracts as c
 from engine import queries as q
 from engine.contracts import ContractError
+from engine.rule_set import SETTING_SCHEMA
 from engine.tests.test_bequest import cap_split, doc, filled, rules as bequest_rules, run, shares as bequest_shares
 from engine.tests.test_core import answer_all, family
 from engine.tests.test_country_rules import CITE, preset
@@ -22,7 +23,7 @@ BEFORE_DISTANT_KIN = preset('hanafi', spouse_radd='before_distant_kin', distant_
 SA = preset(grandfather_with_siblings='blocks', mushtaraka=False, akdariyya=False, spouse_radd='last',
             distant_kin='tanzil_equal')
 UAE = preset('maliki', spouse_radd='excluded', distant_kin='ranked_classes')
-DZ = preset('maliki', spouse_radd='last', distant_kin='ranked_classes')
+DZ = preset('maliki', spouse_radd='last', distant_kin='first_class_equal')
 
 SUPPORTED, NEW, OPEN = 'supported', 'new', 'open'
 # (country, rule key, value, status)
@@ -36,8 +37,11 @@ VALUE_MATRIX = (
     ('all', 'person_status', 'died_before_or_with', SUPPORTED),
     ('all', 'bequest_cap', 'one_third', SUPPORTED),
     ('all', 'bequest_split', 'male_double', SUPPORTED),
-    ('ae/dz', 'bequest_offsets', 'credit_and_top_up', SUPPORTED),
-    ('ae/dz', 'bequest_excluded_if_heir', True, SUPPORTED),
+    ('ae', 'bequest_offsets', 'credit_and_top_up', SUPPORTED),
+    ('dz', 'bequest_offsets', 'credit_own_and_top_up', SUPPORTED),
+    ('ae', 'bequest_excluded_if_heir', True, SUPPORTED),
+    ('dz', 'bequest_excluded_if_heir', 'refused_if_no_share', SUPPORTED),
+    ('dz', 'bequest_excluded_if_inherited', 'at_least_share', SUPPORTED),
     ('all', 'bequest_competing', 'obligatory_first', SUPPORTED),
     ('ae/dz', 'bequest_method', 'two_pass', SUPPORTED),
     ('jo', 'distant_kin', 'ranked_classes_equal', NEW),
@@ -45,6 +49,13 @@ VALUE_MATRIX = (
     ('ae', 'distant_kin', 'ranked_classes', SUPPORTED),
     ('ae', 'spouse_radd', 'excluded', SUPPORTED),
     ('dz', 'spouse_radd', 'last', SUPPORTED),
+    ('dz', 'grandfather_with_siblings', 'shares', SUPPORTED),
+    ('dz', 'akdariyya', True, SUPPORTED),
+    ('dz', 'mushtaraka', True, SUPPORTED),
+    ('dz', 'father_blocks_his_mother', True, SUPPORTED),
+    ('dz', 'no_heirs', 'refused', SUPPORTED),
+    ('dz', 'pregnancy', 'refused', SUPPORTED),
+    ('dz', 'unknown_death_order', 'refused', SUPPORTED),
     ('jo', 'grandfather_with_siblings', 'by_siblings_present', SUPPORTED),
     ('jo', 'mushtaraka', True, SUPPORTED),
     ('jo', 'spouse_radd', 'included_before_distant_kin', NEW),
@@ -54,8 +65,8 @@ VALUE_MATRIX = (
     ('ae', 'mushtaraka_split', 'male_double (art. 240)', OPEN),
     ('ae', 'distant_kin_class_order_and_2:1', None, OPEN),
     ('ae', 'distant_kin_spouse_radd_interaction', None, OPEN),
-    ('ae/dz', 'grandfather_mushtaraka_akdariyya_articles', None, OPEN),
-    ('ae/dz', 'no_heir_outcome_unborn_reserve_simultaneous_deaths', None, OPEN),
+    ('ae', 'grandfather_mushtaraka_akdariyya_articles', None, OPEN),
+    ('ae', 'no_heir_outcome_unborn_reserve_simultaneous_deaths', None, OPEN),
 )
 
 
@@ -87,6 +98,8 @@ class ValueMatrixTests(unittest.TestCase):
                           'bequest_split': 'male_double', 'bequest_offsets': 'credit_and_top_up',
                           'bequest_competing': 'obligatory_first', key: value}
                 bequest_rules('hanafi', **values)
+            elif key in SETTING_SCHEMA:
+                self.assertIn(value, SETTING_SCHEMA[key])
             else:
                 extra = {'akdariyya': True} if value == 'shares' else {}
                 preset('hanafi', **{key: value}, **extra)
