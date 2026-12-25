@@ -6,9 +6,7 @@
 #   1. The owner reads arts. 126-183, 221 and 222 in Official Journal no. 24 of 1984, and `official-journal-text` closes.
 #   2. An owner check is recorded here for every cited key and required topic.
 #   3. The capacity check passes on both server slots with dz@2005-06-22.
-#   4. Two app fixes (deferred-work.md): the "same class" wording of a blocked distant relative, and the labels of two
-#      unnamed dead children.
-#   5. Native review of the Arabic notice and the other translations (all AI drafts, pending).
+#   4. Native review of the Arabic notice and the other translations (all AI drafts, pending).
 # Rollback: once Algeria is live, a release older than #153 cannot read a saved case that holds the art. 172 answer
 # (`child_already_inherited`). Never roll back past it.
 # Beta stays after registration: only a qualified reviewer's sign-off removes it.
