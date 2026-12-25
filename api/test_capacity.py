@@ -11,7 +11,7 @@ from django.core.management import call_command
 from django.db import connection
 from django.test import TransactionTestCase, override_settings
 from api.capacity import (BEQUEST_WORKLOAD, CONTENTION_PAUSE_S, COUNTRY_WORKLOADS, PROMPT_WORKLOADS, Harness, SetupError,
-                          WORKLOADS, stats)
+                          WORKLOADS, contention_rest, stats)
 from api.models import SavedCase
 from engine.contracts import ContractError
 from presets import registry
@@ -71,6 +71,14 @@ class CapacityTests(TransactionTestCase):
                 Harness().run(2, True)
         self.assertEqual(set(Session.objects.values_list("pk", flat=True)), before)
 
+    def test_the_contention_writer_rests_longer_on_a_slow_host(self):
+        # A fixed rest let it win every race on a slow CI runner: one save was refused 200 times in a row.
+        for took, low, high in ((0.01, 0.1, 0.2), (0.6, 0.6, 1.2), (60, 3, 3)):
+            with self.subTest(took=took):
+                rests = [contention_rest(took) for _ in range(200)]
+                self.assertGreaterEqual(min(rests), low)
+                self.assertLessEqual(max(rests), high)
+
     def test_the_contention_writer_edits_the_case_being_measured(self):
         with patch("api.capacity.WORKLOADS", ("standard_school",)), patch("api.capacity.TOTAL_BUDGET_MS", 100000), \
                 patch("api.capacity.COUNTRY_WORKLOADS", ()):
@@ -88,7 +96,7 @@ class CapacityTests(TransactionTestCase):
         harness.writer_ended.set(); harness.await_edit(timeout=0)
         harness.writer_ended.clear(); harness.contending = False; harness.await_edit(timeout=0)
 
-    def test_the_contention_writer_waits_a_random_time_after_each_edit(self):
+    def test_the_contention_writer_rests_after_each_edit(self):
         harness = Harness(); edits = []; pauses = []
         done = threading.Event()
 
@@ -98,15 +106,17 @@ class CapacityTests(TransactionTestCase):
                 done.set()
             return case, 0, {}
 
-        def uniform(low, high):
-            pauses.append((low, high))
+        def rest(took):
+            pauses.append(took)
             return 0
         with patch("api.capacity.FORK", None), patch.object(harness, "sample", sample), \
-                patch("api.capacity.random.uniform", uniform):
+                patch("api.capacity.contention_rest", rest):
             with harness.contention(harness.client(), {}, "available"):
                 self.assertTrue(done.wait(10))
-        self.assertEqual(set(pauses), {CONTENTION_PAUSE_S})
+        # One rest after each edit, told how long that edit took.
         self.assertEqual(len(pauses), len(edits))
+        self.assertGreaterEqual(min(pauses), 0)
+        self.assertLess(max(pauses), 10)
         low, high = CONTENTION_PAUSE_S
         self.assertGreaterEqual(low, .1)
         self.assertGreater(high, low)
