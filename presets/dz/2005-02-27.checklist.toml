@@ -1,5 +1,6 @@
-# Go-live checklist for dz 2005-02-27. Not registered: the version stays off in production.
-# No owner check has happened. AI research never counts as one, so there are no [[checks]] here.
+# Go-live checklist for dz 2005-02-27. Superseded by 2005-06-22 and never registered: some of its shares and articles
+# are wrong (_bmad-output/implementation-artifacts/dz-go-live-review-sheet.md). Its blockers are kept as they were.
+# No owner check happened. AI research never counts as one, so there are no [[checks]] here.
 registered = false
 recheck_by = "2027-06"
 recheck_trigger = "any amendment to the Algerian Family Code (Law 84-11), publication of the holding of Supreme Court decision 932349, or an Official Journal correction of its article numbering"

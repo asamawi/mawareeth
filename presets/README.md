@@ -65,10 +65,11 @@ siblings would change the share, `child_half_siblings`. A family it cannot place
 The bequest is calculated in the first estate only. Under any preset with these rules, a later estate that may owe one
 is refused (`manasikhat_unsupported`), and an unknown parentage counts as possible.
 
-Before the UAE or Algeria goes live, decide from its official text how it treats a gift to the dead parent and a
+Before the UAE goes live, decide from its official text how it treats a gift to the dead parent and a
 grandchild heir left with nothing. Egypt uses `credit_own_and_top_up` and `if_share` (fatwa 3228 and the owner's decision
 of 2026-12-23), as Jordan's `2019-07-02` does (the owner's decisions of 2026-12-24); Morocco's `2021-07-29` uses `credit_own_and_top_up_with_approval` and `refused_if_no_share` (the owner's
-decision of 2026-12-23).
+decision of 2026-12-23); Algeria's `2005-06-22` uses `credit_own_and_top_up` and `refused_if_no_share` (the owner's
+decisions of 2026-12-24).
 
 ## Radd and distant-kin values
 
@@ -87,27 +88,31 @@ of the heir they are related through), `ranked_classes` (the nearest class inher
 and one third for the mother's). Jordan art. 310.
 `first_class_equal` is for a law that names only the first class (daughters' and son's daughters' descendants): that
 class inherits in equal shares and excludes every other distant relative. When only other distant kin would inherit,
-alone or beside a spouse, the family is refused (`distant_kin_unsupported`). Algeria art. 168; no version file uses it
-yet. The app only allows entry of a daughter's own son and daughter in this class.
+alone or beside a spouse, the family is refused (`distant_kin_unsupported`). Algeria art. 168, used by `dz`
+`2005-06-22`. The app only allows entry of a daughter's own son and daughter in this class.
 
 ## Jordan, UAE and Algeria value matrix
 
-Derived from the addendum section A digests and, for Jordan's 2019 rules, the owner's review sheet of 2026-12-24; never published examples. Mirrored by `VALUE_MATRIX` in `engine/tests/test_jordan_uae_algeria_rules.py`.
+Derived from the addendum section A digests and, for Jordan's 2019 rules and Algeria's `2005-06-22`, the owner's review
+sheets of 2026-12-24; never published examples. Mirrored by `VALUE_MATRIX` in `engine/tests/test_jordan_uae_algeria_rules.py`.
 
 | Country | Setting | Value | Status |
 |---|---|---|---|
 | Jordan | `bequest_lines`, `bequest_son_line_depth` | `sons`, `unlimited` | supported |
 | UAE | `bequest_lines`, `bequest_daughter_line_depth` | `sons_and_daughters`, `unlimited` | supported |
-| Algeria | `bequest_lines`, `bequest_daughter_line_depth` | `sons_and_daughters`, `1` (integer depth from retrieved arts. 169 and 172; decision 932349 open) | supported |
+| Algeria | `bequest_lines`, `bequest_daughter_line_depth` | `sons_and_daughters`, `1` (who qualifies: art. 169 and decision 932349; the depth: Ministry of Religious Affairs fatwa no. 04 of 14 March 2010, unofficial copy, as art. 169 sets none; the app has no deeper relationship) | supported |
 | All | `person_status` (family document) | `died_before_or_with` (death before or with the grandparent) | supported |
 | All | `bequest_cap`, `bequest_split`, `bequest_competing` | `one_third`, `male_double`, `obligatory_first` | supported |
-| UAE, Algeria | `bequest_offsets`, `bequest_excluded_if_heir`, `bequest_method` | `credit_and_top_up`, `true`, `two_pass` (the parent's-share reading, proven by fixture) | supported |
+| UAE | `bequest_offsets`, `bequest_excluded_if_heir` | `credit_and_top_up`, `true` | supported |
+| Algeria | `bequest_offsets`, `bequest_excluded_if_heir` (art. 171) | `credit_own_and_top_up`, `refused_if_no_share` | supported |
+| Algeria | `bequest_excluded_if_inherited` (art. 172) | `at_least_share` | supported |
+| UAE, Algeria | `bequest_method` | `two_pass` (the parent's-share reading, proven by fixture) | supported |
 | UAE | `distant_kin` | `ranked_classes` (arts. 234-238, [TO CONFIRM]) | supported |
 | Jordan | `distant_kin` (arts. 301-310) | `ranked_classes_equal` | new |
-| Algeria | `distant_kin` (art. 168; the version that uses it is still to be added) | `first_class_equal` | new |
+| Algeria | `distant_kin` (art. 168) | `first_class_equal` | new |
 | UAE | distant kin beside a sole spouse (art. 236) | existing behaviour | supported |
 | UAE | `spouse_radd` (art. 233) | `excluded` | supported |
-| Algeria | `spouse_radd` (art. 167) | `last` (a spouse takes radd only when no other heir remains; paraphrase, [TO CONFIRM]) | supported |
+| Algeria | `spouse_radd` (art. 167) | `last` (a spouse takes radd only when no other heir remains) | supported |
 | Jordan | `grandfather_with_siblings` (art. 290) | `by_siblings_present` (Egypt case reading, owner decision 2026-12-20; art. 290 also settles akdariyya) | supported |
 | Jordan | `mushtaraka` (art. 296(d)) | `true` | supported |
 | Jordan | `spouse_radd` (art. 312) | `included_before_distant_kin` | new |
@@ -117,8 +122,10 @@ Derived from the addendum section A digests and, for Jordan's 2019 rules, the ow
 | UAE | art. 240 mushtaraka male-double split | no value (the tradition is equal) | open, [TO CONFIRM] |
 | UAE | distant-kin class order and 2:1 | none | open, [TO CONFIRM] |
 | UAE | `distant_kin_spouse_radd_interaction` (art. 236) | none | open, [TO CONFIRM] |
-| UAE, Algeria | grandfather, mushtaraka, akdariyya articles | none | open, [TO CONFIRM] |
-| UAE, Algeria | no-heir waqf/treasury, unborn reserve, simultaneous deaths | Story 14.7 refusals | open, [TO CONFIRM] |
+| UAE | grandfather, mushtaraka, akdariyya articles | none | open, [TO CONFIRM] |
+| Algeria | grandfather, akdariyya, mushtaraka, father and his mother | arts. 158, 175, 176, 161 | supported |
+| UAE | no-heir waqf/treasury, unborn reserve, simultaneous deaths | Story 14.7 refusals | open, [TO CONFIRM] |
+| Algeria | no-heir treasury, unborn reserve, deaths in an unknown order (arts. 180, 173, 129) | refused | supported |
 
 ## Immutability
 
@@ -176,7 +183,21 @@ inherits twice (art. 300), and does not handle non-Muslim families. Recheck by 2
 
 ## Algeria
 
-`presets/dz/2005-02-27.toml` is the Algeria version (Family Code, Law 84-11 as amended by Ordinance 05-02 of 2005). Art. 222 names only "Islamic Sharia" for gaps, so Maliki is the default School: an assumption an open blocker confirms. It uses only existing rule values: a sons'-and-daughters'-line Obligatory bequest (arts. 169-172) with the son's line unlimited and the daughter's line at the integer depth 1, `spouse_radd = "last"` and `radd_position = "radd"` (art. 167), and `distant_kin = "ranked_classes"`. Grandfather, akdariyya and mushtaraka are Maliki gaps citing art. 222. The daughters' line is set only from retrieved text (arts. 169 and 172); the holding of Supreme Court decision 932349 is not retrieved and is an open go-live blocker. The version date 2005-02-27 is the date of Ordinance 05-02, from the agent's general knowledge and not the research digest, and a blocker confirms it. Its checklist, `presets/dz/2005-02-27.checklist.toml`, has `registered = false`. Every `checked_on` is the research date (secondary sources), not an owner check. The version stays off in production until the owner's checks pass and every blocker is closed. Recheck by 2027-06.
+`presets/dz/2005-06-22.toml` is the Algeria version (Family Code, Law 84-11 as amended in 2005, for deaths on or after
+1984-06-14). It is dated the publication of Law 05-09, which approved the 2005 Ordinance. Art. 222 names only "Islamic
+Sharia" for gaps and no School, so Maliki is the app's choice (the owner's decision). What rests
+on it: the refusal of the Malikiyya case, the counting of paternal siblings against the grandfather (review sheet item 4)
+and the shares for which the app shows no specific article (item 24). It uses `applies_from`, `distant_kin = "first_class_equal"` (arts. 167, 168 and 180), `spouse_radd =
+"last"` (art. 167), and a sons'-and-daughters'-line Obligatory bequest (arts. 169-172) with `refused_if_no_share`,
+`credit_own_and_top_up` and `bequest_excluded_if_inherited = "at_least_share"`. Its checklist,
+`presets/dz/2005-06-22.checklist.toml`, records no owner check and has `registered = false`: the owner decided the values
+on 2026-12-24 but has not confirmed reading the gazette, so that blocker is open. Every `checked_on` is the date of the
+research reading. Registration also needs the owner's checks, the capacity test and the two app fixes listed in
+`deferred-work.md`. Once Algeria is live, never roll back past #153: an older release cannot read a saved case that holds
+the art. 172 answer. The app does not ask about a missing heir (art. 133), divorce (arts. 131-132) or non-Muslim
+families. Recheck by 2027-06.
+`presets/dz/2005-02-27.toml` is the superseded first version (built from secondary sources; some shares and articles are
+wrong) and is never registered.
 
 ## Morocco
 

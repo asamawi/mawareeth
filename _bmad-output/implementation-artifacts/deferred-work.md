@@ -1222,6 +1222,10 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: none
   summary: Algeria step 4 of 4: add the version file dated 2005-06-22 with the corrected values and citations, rewrite the Algeria tests, and update the notice and `presets/README.md`. Registration is separate and needs the owner's checks. The new version must set `bequest_excluded_if_inherited = "at_least_share"` and cite art. 172 for it, and the step needs a rollback warning: an older release can't read a saved case that holds the `child_already_inherited` answer.
   evidence: Split from the Algeria engine work on 2026-12-24 at the owner's choice. `_bmad-output/implementation-artifacts/dz-go-live-review-sheet.md`, "After your decisions".
+  resolved: `spec-algeria-corrected-preset-2005-06-22.md` adds `presets/dz/2005-06-22.toml`, not registered.
+- source_spec: `_bmad-output/implementation-artifacts/spec-algeria-corrected-preset-2005-06-22.md`
+  summary: Registering `dz@2005-06-22` still needs: the owner to read arts. 126-183, 221 and 222 in Official Journal no. 24 of 1984 and close `official-journal-text`; an owner check on every cited key and required topic; the capacity check on both server slots; the two "Fix before Algeria launches" items (the "same class" wording and the unnamed dead children); native review of the Arabic notice and the other translations; `registered = true`. Once live, never roll back past #153 (an older release cannot read the art. 172 answer). Epic 14 retro item 58 and Epic 15 retro item 78 are still marked open and need a status update.
+  evidence: `presets/dz/2005-06-22.checklist.toml`; review sheet, "After your decisions".
 - source_spec: `_bmad-output/implementation-artifacts/spec-algeria-first-class-distant-kin.md`
   summary: UAE art. 1 also names no School (only Islamic Sharia), but the app shows the sentence saying the article refers gaps to the default School.
   evidence: `presentation/citations.py` `_NO_SCHOOL_STATUTES` has no `ae_personal_status_41_2024`; `presets/ae/2025-04-15.toml` `gap_provision`; `presets/README.md` UAE section.

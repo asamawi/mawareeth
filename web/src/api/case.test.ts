@@ -1469,6 +1469,12 @@ test("died_before_law alone carries the date its question names", () => {
   }
 });
 
+test("one preview holds both the date fact and the share fact", () => {
+  const dated = { question: "died_before_law", person: null, options: [true, false], value: false, date: "1984-06-14" };
+  const shared = { question: "child_already_inherited", person: "p1", options: [true, false], value: null, share: { numerator: 1, denominator: 4 } };
+  assert.deepEqual(parsePreview(refusedCountryBody({ country_facts: [dated, ...FACTS, shared] }))?.country_facts, [dated, ...FACTS, shared]);
+});
+
 test("child_already_inherited alone carries the share its question compares with", () => {
   const shared = { question: "child_already_inherited", person: "p1", options: [true, false], value: null, share: { numerator: 1, denominator: 4 } };
   assert.deepEqual(parsePreview(refusedCountryBody({ country_facts: [shared, ...FACTS] }))?.country_facts?.[0], shared);

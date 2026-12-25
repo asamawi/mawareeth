@@ -79,6 +79,10 @@ FORK = multiprocessing.get_context("fork") if hasattr(os, "fork") else None
 # failed the Saudi Arabia deploy, whose engine took 3 ms). The shortest rest leaves
 # time for a retry, and the random part keeps the two out of step.
 CONTENTION_PAUSE_S = (0.1, 0.2)
+# On a slow host one refused save and its retry outlast that rest, and the writer is back in the queue for the case
+# lock before each retry (Dec 2026: 200 refusals in a row on a slow CI runner). So it also rests at least as long
+# as its own last edit took, up to twice that, within this limit: `await_edit` gives an edit 10 seconds to land.
+CONTENTION_REST_MAX_S = 3.0
 # Before every fifth sample the sampler waits, outside the timer, until the writer has landed another edit.
 # Samples follow each other without a person's pause, so on the production host the writer's edits kept
 # meeting a newer revision and it often landed none: the workload then passed without any contention.
@@ -112,6 +116,11 @@ def country_versions(named=()):
         return {**eligible, **extra}, problems
     scoped._status = status
     return [measured[key] for key in sorted(measured)], {(item.id, item.version) for item in live}, scoped
+
+
+def contention_rest(took):
+    """How long the contention writer rests after an edit that took `took` seconds."""
+    return max(random.uniform(*CONTENTION_PAUSE_S), min(random.uniform(1, 2) * took, CONTENTION_REST_MAX_S))
 
 
 def stats(values, busy=0, conflicts=0, budget=None):
@@ -376,10 +385,11 @@ class Harness:
                 while not stop.is_set():
                     if self.hold.is_set():
                         self.held.set(); stop.wait(.002); continue
+                    began = time.perf_counter()
                     current, _, _ = self.sample(writer, current, 120002, expected_status)
                     with self.edits.get_lock():
                         self.edits.value += 1
-                    stop.wait(random.uniform(*CONTENTION_PAUSE_S))
+                    stop.wait(contention_rest(time.perf_counter() - began))
             finally:
                 self.writer_ended.set()
         if FORK:
