@@ -20,7 +20,7 @@ Every `proof.*` term. Review states live in `i18n/terms/*.json` and the review U
 | `proof.blocked_by.heirs` | Blocked by an ordinary heir | محجوب بوجود وارث من أصحاب الفروض أو العصبات | Exclu par un héritier ordinaire |
 | `proof.blocked_by.male_descendant` | Blocked by a male descendant | محجوب بفرع وارث ذكر | Exclu par un descendant masculin |
 | `proof.blocked_by.mother` | Blocked by the mother | محجوب بالأم | Exclu par la mère |
-| `proof.blocked_by.nearer_distant_kin` | Blocked by a nearer distant relative of the same class | محجوب بقريب أقرب منه من ذوي الأرحام في الصنف نفسه | Exclu par un parent éloigné plus proche de la même classe |
+| `proof.blocked_by.nearer_distant_kin` | Blocked by a nearer distant relative | محجوب بقريب أقرب منه من ذوي الأرحام | Exclu par un parent éloigné plus proche |
 | `proof.blocked_by.not_an_heir` | Not an heir under this law: distant relatives do not inherit | ليس وارثاً في هذا القانون: لا يرث ذوو الأرحام | N'est pas héritier selon cette loi : les parents éloignés n'héritent pas |
 | `proof.blocked_by.paternal_brother` | Blocked by a paternal brother | محجوب بالأخ لأب | Exclu par un frère consanguin |
 | `proof.blocked_by.paternal_sister` | Blocked by a paternal sister | محجوب بالأخت لأب | Exclu par une sœur consanguine |

@@ -1232,6 +1232,7 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-algeria-first-class-distant-kin.md`
   summary: Fix before Algeria launches: the proof says "Blocked by a nearer distant relative of the same class" even when the nearer relative is in another class, which is the usual case under the ranked-class rules. Existing text; it also affects the countries that already use those rules.
   evidence: `proof.blocked_by.nearer_distant_kin` in `i18n/terms/*.json`; `engine/single.py` uses the one reason for both cases.
+  resolved: `spec-algeria-launch-wording-fixes.md`: the text no longer names a class, in all 8 languages.
 - source_spec: `_bmad-output/implementation-artifacts/spec-algeria-first-class-distant-kin.md`
   summary: `test_matrix_and_determinism` allows 1 second of wall time and fails now and then on a busy machine. Not caused by the Algeria work: the commit before it also failed one of three solo runs (1.017 s).
   evidence: `calc/tests.py` `ManasikhatTests.test_matrix_and_determinism`.
@@ -1241,6 +1242,10 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-algeria-art-172-already-inherited.md`
   summary: Fix before Algeria launches: two dead children entered without names are both labelled "Son" (or "Daughter") in the questions about them, so a visitor cannot tell which one a question is about. Morocco and Jordan are affected too.
   evidence: `web/src/interview/bequest.ts` `bequestLabels` falls back to the bare relationship for a person with no row; `rowLabels` numbers them but returns labels for rows only.
+  resolved: `spec-algeria-launch-wording-fixes.md`: an unnamed dead child takes the family tree's number.
 - source_spec: `_bmad-output/implementation-artifacts/spec-algeria-art-172-already-inherited.md`
   summary: The Obligatory-bequest prompt can offer a country's law when the grandchild would receive only a voluntary bequest under it, because a gift already covers the obligatory part.
   evidence: `engine/queries.py` `_qualifies` counts any positive `bequest` allocation. The review reproduced it with an estate of 1,200, a gift of 400 and a will of 100.
+- source_spec: `_bmad-output/implementation-artifacts/spec-algeria-launch-wording-fixes.md`
+  summary: The PDF report shows every unnamed relative by relationship alone, so two unnamed sons are both "Son" there, while the screen shows "Son 1" and "Son 2". It affects every law, not only Algeria.
+  evidence: `reports/report.py` `own` and `named` fall back to `relationship.<id>` with no number.

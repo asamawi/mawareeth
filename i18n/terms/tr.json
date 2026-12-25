@@ -223,7 +223,7 @@
     "proof.blocked_by.nearer_distant_kin": {
       "placeholders": {},
       "review": "pending",
-      "text": "Aynı sınıftan daha yakın bir uzak akraba tarafından engellenir"
+      "text": "Daha yakın bir uzak akraba tarafından engellenir"
     },
     "proof.blocked_by.not_an_heir": {
       "placeholders": {},

@@ -223,7 +223,7 @@
     "proof.blocked_by.nearer_distant_kin": {
       "placeholders": {},
       "review": "pending",
-      "text": "Exclu par un parent éloigné plus proche de la même classe"
+      "text": "Exclu par un parent éloigné plus proche"
     },
     "proof.blocked_by.not_an_heir": {
       "placeholders": {},

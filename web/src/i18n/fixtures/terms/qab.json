@@ -223,7 +223,7 @@
     "proof.blocked_by.nearer_distant_kin": {
       "placeholders": {},
       "review": "pending",
-      "text": "[qab] Blocked by a nearer distant relative of the same class"
+      "text": "[qab] Blocked by a nearer distant relative"
     },
     "proof.blocked_by.not_an_heir": {
       "placeholders": {},

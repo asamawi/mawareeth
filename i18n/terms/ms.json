@@ -223,7 +223,7 @@
     "proof.blocked_by.nearer_distant_kin": {
       "placeholders": {},
       "review": "pending",
-      "text": "Terhalang oleh saudara jauh yang lebih hampir dalam golongan yang sama"
+      "text": "Terhalang oleh saudara jauh yang lebih hampir"
     },
     "proof.blocked_by.not_an_heir": {
       "placeholders": {},

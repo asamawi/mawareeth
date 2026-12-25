@@ -455,8 +455,9 @@ class Case:
     # -- distant kin (dhawu al-arham) --------------------------------------------------------------
     def distant_relative(self, h):
         """Block a distant relative while any ordinary heir other than a spouse is unblocked, and under
-        the equal-treatment rule while a nearer relative of the same class is present. Where the rules do
-        not let distant kin inherit at all, they are blocked as not heirs."""
+        the equal-treatment rule while a nearer relative of the same class is present, or under the ranked
+        rules while a relative of an earlier class is. Where the rules do not let distant kin inherit at
+        all, they are blocked as not heirs."""
         if self.rules['distant_kin'] == 'excluded':
             self.block(h, 'not_an_heir')
             return
