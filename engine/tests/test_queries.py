@@ -407,6 +407,24 @@ class RequireBequestTests(unittest.TestCase):
         with patch.object(bequest, 'apply', side_effect=bequest.UnsafeBequestFraction('x')):
             self.assertEqual(self.run_query(self.family(), (self.bequest,)), ())
 
+    def test_a_candidate_with_the_inherited_rule_is_offered_until_every_branch_is_yes(self):
+        from dataclasses import replace
+        from engine.contracts.family import Answer
+        candidate = self.tb.rules(bequest_excluded_if_inherited='at_least_share')
+        family = parse_family(self.tb.doc(
+            [('X', 'son', 'alive'), ('S', 'son', 'died_before_or_with'), ('G', 'son_of_son', 'alive'),
+             ('T', 'son', 'died_before_or_with'), ('H', 'son_of_son', 'alive')], ['X', 'G', 'H'],
+            [('parent_of', 'S', 'G'), ('parent_of', 'T', 'H')]))
+
+        def offered(**said):
+            answers = tuple(Answer('child_already_inherited', person, value) for person, value in said.items())
+            return self.run_query(replace(family, answers=answers), (candidate,))
+
+        self.assertEqual(offered(), (candidate,))
+        self.assertEqual(offered(S=False, T=False), (candidate,))
+        self.assertEqual(offered(S=True), (candidate,))
+        self.assertEqual(offered(S=True, T=True), ())
+
     def test_the_default_behaviour_is_unchanged(self):
         family = self.family()
         self.assertEqual(q.share_changing_presets(family, self.hanafi, (self.bequest,)),

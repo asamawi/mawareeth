@@ -34,7 +34,7 @@ type Evidence = {
   steps: { step: string; text: string; params: Record<string, { type: string; value: unknown }> }[];
   unallocated: FractionText | null;
 };
-export type BequestStepKey = "eligibility" | "excluded_heirs" | "hypothetical_share" | "cap" | "offset" | "split" | "reduction" | "remainder";
+export type BequestStepKey = "eligibility" | "excluded_heirs" | "already_inherited" | "hypothetical_share" | "cap" | "offset" | "split" | "reduction" | "remainder";
 export type BequestStep = { key: BequestStepKey; text: string; persons: string[]; sources: Source[] };
 export type Bequest = {
   label: string; share: FractionText; amount: Money | null; beneficiaries: string[];
@@ -199,7 +199,7 @@ const sourceList = (v: unknown, p: string, empty = false): void => {
   });
 };
 const sources: Reader = (v, p) => sourceList(v, p);
-const BEQUEST_STEPS = ["eligibility", "excluded_heirs", "hypothetical_share", "cap", "offset", "split", "reduction", "remainder"] as const;
+const BEQUEST_STEPS = ["eligibility", "excluded_heirs", "already_inherited", "hypothetical_share", "cap", "offset", "split", "reduction", "remainder"] as const;
 const BEQUEST_METHODS = ["two_pass", "two_phase"] as const;
 const ZERO = BigInt(0), ONE = BigInt(1);
 const gcd = (a: bigint, b: bigint): bigint => (b === ZERO ? a : gcd(b, a % b));

@@ -218,7 +218,8 @@
     "bequest_cap",
     "bequest_split",
     "bequest_offsets",
-    "bequest_competing"
+    "bequest_competing",
+    "bequest_excluded_if_inherited"
   ],
   "fact_questions": [
     "died_before_law",
@@ -230,7 +231,8 @@
     "child_spouse_alive",
     "child_other_parent",
     "child_parent_alive",
-    "child_half_siblings"
+    "child_half_siblings",
+    "child_already_inherited"
   ],
   "sect_answers": [
     "sunni",

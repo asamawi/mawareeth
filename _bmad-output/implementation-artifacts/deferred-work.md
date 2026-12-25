@@ -1218,8 +1218,9 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: none
   summary: Algeria step 3 of 4: ask, for each dead child, whether that child's own children already inherited from that parent at least the parent's share (art. 172). Yes means no tanzil; less or nothing means full tanzil.
   evidence: Split from the Algeria engine work on 2026-12-24 at the owner's choice. `_bmad-output/implementation-artifacts/dz-go-live-review-sheet.md` item 16.
+  resolved: `spec-algeria-art-172-already-inherited.md` adds the optional rule `bequest_excluded_if_inherited = "at_least_share"`. No version file sets it yet: step 4 does.
 - source_spec: none
-  summary: Algeria step 4 of 4: add the version file dated 2005-06-22 with the corrected values and citations, rewrite the Algeria tests, and update the notice and `presets/README.md`. Registration is separate and needs the owner's checks.
+  summary: Algeria step 4 of 4: add the version file dated 2005-06-22 with the corrected values and citations, rewrite the Algeria tests, and update the notice and `presets/README.md`. Registration is separate and needs the owner's checks. The new version must set `bequest_excluded_if_inherited = "at_least_share"` and cite art. 172 for it, and the step needs a rollback warning: an older release can't read a saved case that holds the `child_already_inherited` answer.
   evidence: Split from the Algeria engine work on 2026-12-24 at the owner's choice. `_bmad-output/implementation-artifacts/dz-go-live-review-sheet.md`, "After your decisions".
 - source_spec: `_bmad-output/implementation-artifacts/spec-algeria-first-class-distant-kin.md`
   summary: UAE art. 1 also names no School (only Islamic Sharia), but the app shows the sentence saying the article refers gaps to the default School.
@@ -1233,3 +1234,9 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-algeria-date-of-death-tied-to-its-law.md`
   summary: After a switch between countries, the old result kept on screen while the new one loads can still offer the previous country's newer version; pressing it would switch the case back to that country.
   evidence: `web/src/app/[locale]/interview/share-preview.tsx` builds `offer` from the kept preview without checking `sameBasis`, unlike the notices beside it. It needs a country with a newer version available.
+- source_spec: `_bmad-output/implementation-artifacts/spec-algeria-art-172-already-inherited.md`
+  summary: Fix before Algeria launches: two dead children entered without names are both labelled "Son" (or "Daughter") in the questions about them, so a visitor cannot tell which one a question is about. Morocco and Jordan are affected too.
+  evidence: `web/src/interview/bequest.ts` `bequestLabels` falls back to the bare relationship for a person with no row; `rowLabels` numbers them but returns labels for rows only.
+- source_spec: `_bmad-output/implementation-artifacts/spec-algeria-art-172-already-inherited.md`
+  summary: The Obligatory-bequest prompt can offer a country's law when the grandchild would receive only a voluntary bequest under it, because a gift already covers the obligatory part.
+  evidence: `engine/queries.py` `_qualifies` counts any positive `bequest` allocation. The review reproduced it with an estate of 1,200, a gift of 400 and a will of 100.

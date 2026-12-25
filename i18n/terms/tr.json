@@ -949,6 +949,11 @@
       "review": "pending",
       "text": "Bu altsoy zaten miras aldığı için vacip vasiyet almaz."
     },
+    "bequest.step.already_inherited": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bu altsoy, miras bırakanın soyundan geldikleri çocuğundan, o çocuk sağ olsaydı alacağı pay kadar veya daha fazla miras zaten aldığı için vacip vasiyet almaz."
+    },
     "bequest.step.hypothetical_share": {
       "placeholders": {
         "fraction": "code"

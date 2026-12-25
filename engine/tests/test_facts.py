@@ -43,7 +43,7 @@ class VocabularyTests(unittest.TestCase):
     def test_vocabularies(self):
         self.assertEqual(FACT_QUESTIONS, ('died_before_law', 'sect', 'pregnancy', 'killing', 'mixed_religion', 'unknown_death_order',
                                           'child_spouse_alive', 'child_other_parent', 'child_parent_alive',
-                                          'child_half_siblings'))
+                                          'child_half_siblings', 'child_already_inherited'))
         self.assertEqual(SECT_ANSWERS, ('sunni', 'shia', 'other_religion', 'unknown'))
 
     def test_parse_preset_lays_the_defaults_under_the_settings(self):

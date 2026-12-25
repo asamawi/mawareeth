@@ -949,6 +949,11 @@
       "review": "pending",
       "text": "هؤلاء الفروع يرثون أصلًا، فلا وصية لهم."
     },
+    "bequest.step.already_inherited": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "سبق أن ورث هؤلاء الفروع، من ولد المتوفى الذي ينتسبون إليه، ما لا يقل عن نصيبه لو كان حيًا، فلا وصية لهم."
+    },
     "bequest.step.hypothetical_share": {
       "placeholders": {
         "fraction": "code"

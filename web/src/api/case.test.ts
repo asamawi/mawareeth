@@ -1469,6 +1469,17 @@ test("died_before_law alone carries the date its question names", () => {
   }
 });
 
+test("child_already_inherited alone carries the share its question compares with", () => {
+  const shared = { question: "child_already_inherited", person: "p1", options: [true, false], value: null, share: { numerator: 1, denominator: 4 } };
+  assert.deepEqual(parsePreview(refusedCountryBody({ country_facts: [shared, ...FACTS] }))?.country_facts?.[0], shared);
+  const { share: _share, ...bare } = shared;
+  for (const bad of [bare, { ...shared, share: null }, { ...shared, share: "1/4" }, { ...shared, share: { numerator: 2, denominator: 8 } },
+    { ...shared, share: { numerator: 0, denominator: 1 } }, { ...shared, share: { numerator: 3, denominator: 2 } },
+    { ...shared, person: null }, { ...FACTS[0], share: shared.share }]) {
+    assert.equal(parsePreview(refusedCountryBody({ country_facts: [bad] })), null, JSON.stringify(bad));
+  }
+});
+
 test("parseCase keeps valid answers and drops the rest", () => {
   const answers = [{ question: "sect", person: null, value: "sunni" }, { question: "killing", person: "h1", value: false }];
   assert.deepEqual(parseCase({ case: { ...CASE, answers } })?.answers, answers);

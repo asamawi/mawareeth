@@ -38,7 +38,7 @@ stored yes or no is only ever about one of them:
 ## Obligatory bequest rules
 
 A preset may add the `bequest_` rules to its `[rules]` table: all of them or none (a preset with none applies no
-bequest, and every built-in School has none). Each is cited and owner-checked like any other rule key, and a
+bequest, and every built-in School has none). `bequest_excluded_if_inherited` alone is optional, and needs the others. Each is cited and owner-checked like any other rule key, and a
 `gap_school` citation on a bequest key fails the gate, because the default School has no bequest.
 
 - `bequest_method`: `two_pass` or `two_phase`.
@@ -50,6 +50,13 @@ bequest, and every built-in School has none). Each is cited and owner-checked li
 - `bequest_split`: `male_double` or `equal`.
 - `bequest_offsets`: `none`, `credit_and_top_up`, `credit_and_top_up_with_approval` (the same, and a voluntary bequest above the beneficiary's part is refused, `bequest_above_part_unsupported`: the heirs' approval is not modelled), `credit_own_and_top_up` (as `credit_and_top_up`, but a gift to the dead parent is neither asked for nor deducted), or `credit_own_and_top_up_with_approval` (both of these).
 - `bequest_competing`: `refused`, `obligatory_first` or `proportional`.
+- `bequest_excluded_if_inherited` (optional): `at_least_share` (Algeria art. 172). For each child who died first and
+  whose descendants would take, the interview asks (`child_already_inherited`) whether they already inherited from that
+  child at least what the child would have received if alive. Until every such question is answered no shares are shown.
+  "Yes" gives that branch nothing: it does not count when another branch is sized, and it is asked for no gifts, wills
+  or other child question (stored amounts are kept, not used). "No" (less, or nothing) gives the full bequest; there is
+  no top-up. The served fact carries `share`, the fraction of the estate to compare with, before the one-third cap,
+  sized without the branches answered "yes". No value of an inheritance is asked or compared.
 
 `two_phase` divides the dead child's own estate, which the interview does not hold, so it asks about each such child:
 `child_spouse_alive`, `child_other_parent` (or `child_parent_alive` when the deceased left no spouse) and, where half

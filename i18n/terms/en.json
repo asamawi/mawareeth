@@ -949,6 +949,11 @@
       "review": "pending",
       "text": "These descendants already inherit, so they receive no bequest."
     },
+    "bequest.step.already_inherited": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "These descendants already inherited, from the child of the deceased through whom they descend, at least what that child would have received if alive, so they receive no bequest."
+    },
     "bequest.step.hypothetical_share": {
       "placeholders": {
         "fraction": "code"

@@ -949,6 +949,11 @@
       "review": "pending",
       "text": "یہ اولاد پہلے ہی وارث ہے، اس لیے اسے وصیت نہیں ملتی۔"
     },
+    "bequest.step.already_inherited": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "ان اولاد کو متوفی کی جس اولاد سے ان کا نسب ہے، اس سے پہلے ہی کم از کم اتنا ورثہ مل چکا ہے جتنا وہ زندہ ہونے کی صورت میں پاتی، اس لیے انہیں وصیت نہیں ملتی۔"
+    },
     "bequest.step.hypothetical_share": {
       "placeholders": {
         "fraction": "code"

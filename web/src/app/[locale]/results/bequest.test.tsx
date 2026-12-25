@@ -152,3 +152,12 @@ test("the gifts panel names a child who died before the deceased, who has no row
   const names = bequestLabels({ persons: [{ id: "S", name: "Salim", relationship: "son" }, { id: "T", name: null, relationship: "son" }] } as never, { G: "Ghada" }, en.interview.relationships);
   assert.deepEqual(names, { G: "Ghada", S: "Salim", T: en.interview.relationships.son });
 });
+
+test("the contract accepts the already-inherited step and its rule", () => {
+  const step = {
+    key: "already_inherited", text: "These descendants already inherited.", persons: ["G"],
+    sources: [{ key: "bequest_excluded_if_inherited", kind: "statute", text: "Family Code, art. 172", context: null }],
+  };
+  const parsed = parsePresentedResult({ ...bequestFixture, bequest: { ...bequestFixture.bequest, steps: [...bequestFixture.bequest.steps, step] } });
+  assert.deepEqual(parsed.bequest!.steps.at(-1), step);
+});

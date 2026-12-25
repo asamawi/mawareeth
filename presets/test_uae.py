@@ -23,7 +23,7 @@ import i18n
 import presentation as p
 from api.tests import CASE_URL, HEIRS_URL, InterviewHelpers
 from engine import calculate, contracts as c, evaluate, fact_questions, parse_preset, required_facts, school_rule_set, thaw
-from engine.rule_set import ALL_RULE_SCHEMA
+from engine.rule_set import ALL_RULE_SCHEMA, OPTIONAL_BEQUEST_SCHEMA
 from engine.tests.test_bequest import doc, filled
 from engine.tests.test_core import answer_all, family
 from presentation.citations import sources_of, used_keys
@@ -207,7 +207,7 @@ class FileTests(SimpleTestCase):
             self.assertEqual(citations[key], {'gap_school': 'maliki'}, key)
         self.assertEqual(citations['gap_provision'], {'statute_id': STATUTE, 'article': '1', 'checked_on': CITED_ON})
         self.assertEqual(set(citations), set(articles) | set(gaps) | {'gap_provision'})
-        self.assertEqual(set(ALL_RULE_SCHEMA) - set(citations), set())
+        self.assertEqual(set(ALL_RULE_SCHEMA) - set(OPTIONAL_BEQUEST_SCHEMA) - set(citations), set())
         self.assertEqual(registry.citation_problems(load_data()), [])
         self.assertEqual(i18n.term(f'statute.{STATUTE}', 'ar'),
                          'المرسوم بقانون اتحادي رقم 41 لسنة 2024 في شأن الأحوال الشخصية')

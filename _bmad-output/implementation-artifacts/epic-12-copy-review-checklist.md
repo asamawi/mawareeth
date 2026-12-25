@@ -387,13 +387,13 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `messages:interview.countryFacts` | The Country fact questions (sect, pregnancy, killing, religion, death order) on Share preview and Full results | 33 strings; first: For {name}'s estate | 33 strings; first: لتركة {name} | 33 strings; first: Pour la succession de {name} | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `messages:interview.countryFacts` | The Country fact questions (sect, pregnancy, killing, religion, death order) on Share preview and Full results | 34 strings; first: For {name}'s estate | 34 strings; first: لتركة {name} | 34 strings; first: Pour la succession de {name} | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: Story 15.3 — Native and fiqh review of the Obligatory bequest label, method, step and remainder text
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `catalog:bequest` | The Obligatory bequest group row, remainder line, table note and proof steps on the Share preview, Full results and the draft PDF | 30 strings; first: Beneficiaries | 30 strings; first: المستفيدون | 30 strings; first: Bénéficiaires | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `catalog:bequest` | The Obligatory bequest group row, remainder line, table note and proof steps on the Share preview, Full results and the draft PDF | 31 strings; first: Beneficiaries | 31 strings; first: المستفيدون | 31 strings; first: Bénéficiaires | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: Story 15.6 — Native review of the Obligatory bequest prompt text
 
