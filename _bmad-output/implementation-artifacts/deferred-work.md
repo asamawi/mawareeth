@@ -1279,7 +1279,7 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 ## Lebanon corrected preset 2025-05-01
 
 - source_spec: `_bmad-output/implementation-artifacts/lb-go-live-review-sheet.md`
-  summary: Registering `lb@2025-05-01` still needs: the owner's reading of the gazette (item 3) and then the owner's checks of 16 cited keys and 6 topics; the capacity check on both server slots; native review of the notice, questions, refusal and statute name (all AI drafts); `registered = true`. Once live, never roll back past the release that added the `other_law` question.
+  summary: Registering `lb@2025-05-01` still needs: the capacity check on both server slots; native review of the notice, questions, refusal and statute name (all AI drafts); `registered = true`. Once live, never roll back past the release that added the `other_law` question.
   evidence: `presets/lb/2025-05-01.checklist.toml`.
 - source_spec: `_bmad-output/implementation-artifacts/lb-go-live-review-sheet.md`
   summary: The app cannot enter the third class of distant kin (sisters' children, brothers' daughters, maternal brothers' sons). They come before aunts and uncles, so leaving one out gives an aunt or uncle the whole estate wrongly. Only the notice says so.

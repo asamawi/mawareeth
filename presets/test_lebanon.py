@@ -202,18 +202,27 @@ class FileTests(SimpleTestCase):
         self.assertEqual(set(RULE_SCHEMA) - set(citations), {'mushtaraka'})
         self.assertEqual(registry.citation_problems(load_data()), [])
 
-    def test_the_checklist_is_unregistered_with_no_checks_and_one_open_blocker(self):
+    def test_the_checklist_is_unregistered_with_every_owner_check_and_no_open_blocker(self):
         with open(CHECKLIST_PATH, 'rb') as handle:
             checklist = tomllib.load(handle)
         self.assertIs(checklist['registered'], False)
-        self.assertNotIn('checks', checklist)
+        expected = {key: 'gap_fallback' if 'gap_school' in citation else 'approved'
+                    for key, citation in load_data()['citations'].items()}
+        expected |= dict.fromkeys(REQUIRED_TOPICS, 'approved')
+        checks = checklist['checks']
+        self.assertEqual(len(checks), 22)
+        self.assertEqual({c['key']: c['outcome'] for c in checks}, expected)
+        for check in checks:
+            self.assertEqual((check['evidence'], check['checked_by'], check['checked_on']),
+                             ('official', 'owner', datetime.date(2026, 12, 26)), check['key'])
         self.assertEqual(checklist['recheck_by'], '2027-06')
         self.assertTrue(checklist['recheck_trigger'])
         blockers = checklist['blockers']
         self.assertEqual([b['id'] for b in blockers], BLOCKERS)
-        self.assertEqual([b['id'] for b in blockers if b['status'] != 'closed'], [GAZETTE_BLOCKER])
+        self.assertEqual([b['id'] for b in blockers if b['status'] != 'closed'], [])
+        self.assertIn('read by the owner on 2026-12-26', blockers[0]['source'])
         self.assertTrue(all(isinstance(b['note'], str) and b['note'] for b in blockers))
-        for blocker in blockers[1:]:
+        for blocker in blockers:
             self.assertIn('lb-go-live-review-sheet.md', blocker['source'], blocker['id'])
             self.assertIn('statute_id', load_data()['citations'][blocker['citation']], blocker['id'])
 
@@ -419,39 +428,30 @@ class GateTests(SimpleTestCase):
             production.resolve('lb', VERSION, today)
         self.assertEqual(caught.exception.code, 'preset_unavailable')
 
-    def test_registered_with_no_checks_is_not_eligible_and_names_everything(self):
+    def write(self, text):
         folder = self.root / 'lb'
-        folder.mkdir()
+        folder.mkdir(exist_ok=True)
         shutil.copy(VERSION_PATH, folder / f'{VERSION}.toml')
-        text = CHECKLIST_PATH.read_text(encoding='utf-8').replace('registered = false', 'registered = true')
         (folder / f'{VERSION}.checklist.toml').write_text(text, encoding='utf-8')
-        built = Registry(self.root)
+        return Registry(self.root)
+
+    def test_registered_with_no_checks_is_not_eligible_and_names_everything(self):
+        real = CHECKLIST_PATH.read_text(encoding='utf-8')
+        built = self.write('registered = true\n' + real[real.index('[[blockers]]'):])
         self.assertEqual(built.choices(TODAY), [])
         reasons = [reason for _, reason in built.problems_on(TODAY)]
-        for key in load_data()['citations']:
+        for key in (*load_data()['citations'], *REQUIRED_TOPICS):
             self.assertTrue(any(r.startswith(f'registered but not eligible: {key}:') for r in reasons), key)
-        for topic in REQUIRED_TOPICS:
-            self.assertTrue(any(f': {topic}: no passed owner check' in r for r in reasons), topic)
-        self.assertEqual([r for r in reasons if 'blocker' in r and GAZETTE_BLOCKER not in r], [])
-        self.assertEqual(len(reasons), len(load_data()['citations']) + len(REQUIRED_TOPICS) + 1)
+        self.assertEqual(len(reasons), len(load_data()['citations']) + len(REQUIRED_TOPICS))
 
-    def test_with_the_owners_checks_only_the_open_gazette_blocker_is_left(self):
-        folder = self.root / 'lb'
-        folder.mkdir()
-        shutil.copy(VERSION_PATH, folder / f'{VERSION}.toml')
-        real = CHECKLIST_PATH.read_text(encoding='utf-8')
-        text = passing_checklist() + '\n' + real[real.index('[[blockers]]'):]
-        path = folder / f'{VERSION}.checklist.toml'
-        path.write_text(text, encoding='utf-8')
-        reasons = [reason for _, reason in Registry(self.root).problems_on(TODAY)]
-        self.assertEqual(len(reasons), 1, reasons)
-        self.assertIn(GAZETTE_BLOCKER, reasons[0])
-        closed = text.replace('status = "open"', 'status = "closed"\nsource = "x"\nresolved_on = 2026-12-26\n'
-                                                 'citation = "gap_provision"')
-        path.write_text(closed, encoding='utf-8')
-        built = Registry(self.root)
+    def test_the_real_checklist_passes_the_gate_once_registered_and_an_open_blocker_stops_it(self):
+        text = CHECKLIST_PATH.read_text(encoding='utf-8').replace('registered = false', 'registered = true')
+        built = self.write(text)
         self.assertEqual(built.problems_on(TODAY), ())
         self.assertEqual([(v.id, v.version, v.beta) for v in built.choices(TODAY)], [('lb', VERSION, True)])
+        reasons = [reason for _, reason in self.write(text.replace('status = "closed"', 'status = "open"', 1)).problems_on(TODAY)]
+        self.assertEqual(len(reasons), 1, reasons)
+        self.assertIn(GAZETTE_BLOCKER, reasons[0])
 
 
 def passing_checklist():

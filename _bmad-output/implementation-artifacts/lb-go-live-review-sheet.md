@@ -2,7 +2,7 @@
 
 Prepared 2026-12-26 for the owner's review of `presets/lb/2011-08-29.toml`. Every "Suggested" answer is AI research. Only the ticks and dates record the owner's decisions.
 
-**Status, 2026-12-26:** on the owner's instruction, the suggested option was ticked for items 1, 2 and 4 to 28 and for "Cases the app does not ask about", and dated 2026-12-26. Item 3 is still open: it has no suggested option, because it records the owner's own reading of the official gazette. Nothing is registered.
+**Status, 2026-12-26:** on the owner's instruction, the suggested option was ticked for items 1, 2 and 4 to 28 and for "Cases the app does not ask about", and dated 2026-12-26. Item 3 was closed later the same day: the owner said they read the official gazette and that its words match. The version file is `presets/lb/2025-05-01.toml`. Nothing is registered.
 
 ## Summary
 
@@ -135,10 +135,10 @@ Shares come from the real engine unless a table says "by hand". "File" means the
 
 **Decision:**
 
-- [ ] I read these articles in the official text and they match the quotations below
+- [x] I read these articles in the official text and they match the quotations below
 - [ ] They differ here: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-26 (confirmed by the owner the same day: the words match; arts. 391 to 453 of the gazette and arts. 18 and 242 of the 1962 law)
 
 ### 4. The order of sources and the gap sentence
 

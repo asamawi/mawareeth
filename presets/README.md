@@ -266,9 +266,9 @@ It asks how the deceased was registered (`sect = "sunni_only"`), and whether the
 outside Lebanon or the deceased was not Lebanese (`other_law`). Miri land follows an Ottoman law of 1913 with different
 shares. There is no `applies_from`: the code reaches pending cases whatever the date of death (art. 450).
 
-Its checklist, `presets/lb/2025-05-01.checklist.toml`, records the owner's decisions of 2026-12-26, no owner check, and
-`registered = false`. One blocker is open: the owner has not confirmed reading the gazette text. Registration also needs
-the owner's checks (16 cited keys, 6 topics), the capacity test and native review of the texts. A qualified review blocks only
+Its checklist, `presets/lb/2025-05-01.checklist.toml`, records the owner's decisions and all 22 owner checks, dated
+2026-12-26, and has `registered = false`. The owner read the official gazette text that day and confirmed its words, so no
+blocker is open. Registration still needs the capacity test on both server slots and native review of the texts. A qualified review blocks only
 the removal of Beta. Once Lebanon is live, never roll back past the release that added the `other_law` question.
 The app does not ask about a missing heir (art. 436), wills or divorce, and cannot enter the third class of distant kin
 (sisters' children, brothers' daughters), who come before aunts and uncles. Recheck by 2027-06.
