@@ -8,9 +8,9 @@ To review and edit the text, run `npm run i18n:review-ui` in `web/`. It opens a 
 
 ## Summary
 
-- Active entries: 172. Obsolete: 6. Not built yet: 2. Owner questions: 1.
-- Arabic: owner-reviewed 0, native-reviewed 0, awaiting scholar 45.
-- French: owner-reviewed 0, native-reviewed 0, awaiting scholar 45.
+- Active entries: 170. Obsolete: 8. Not built yet: 2. Owner questions: 1.
+- Arabic: owner-reviewed 0, native-reviewed 0, awaiting scholar 44.
+- French: owner-reviewed 0, native-reviewed 0, awaiting scholar 44.
 - The legal pages (`public:terms`, `public:privacy`) are reviewed section by section in `epic-12-legal-review-checklist.md`. The rows here record the page-level state.
 
 ## Rows by backlog reference
@@ -260,12 +260,6 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 | `messages:interview.fieldErrors.relationship` | Add and edit sheet errors on a refused relationship (second father, fifth wife and similar) | 14 strings; first: At most four wives can be recorded. Edit or remove one of the saved wives, or ch… | 14 strings; first: لا يزيد عدد الزوجات على أربع. عدّل إحدى الزوجات المسجّلات أو احذفها، أو اختر صلة… | 14 strings; first: Au plus quatre épouses peuvent être enregistrées. Modifiez ou retirez l'une des … | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 | `messages:interview.heirRelationshipBlocked` | Relationship list label for a relative who does not inherit with the family so far | {relationship} (does not inherit with the family so far) | {relationship} (لا نصيب في الإرث مع الأسرة المسجّلة حتى الآن) | {relationship} (n'hérite pas avec la famille saisie jusqu'ici) | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
-### deferred-work.md: Interview & web UI — Have a native Arabic and French speaker review the new "Cancel" label
-
-| Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `po:Cancel` | Cancel buttons on the surviving legacy Django delete pages | Cancel | إلغاء | Annuler | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
-
 ### deferred-work.md: Interview & web UI — Have a native reviewer check the preview's refusal sentences
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
@@ -320,7 +314,6 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 | `messages:interview.schoolsDifferBecause` | Share preview and Full results lines when the Schools differ | Because of: | بسبب: | En raison de : | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 | `messages:interview.chooseSchool` | Legend of the School choice group | Which school of law do you follow? | أي مذهب فقهي تتبع؟ | Quelle école juridique suivez-vous ? | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 | `messages:results.saveNeedsSchool` | Save message when no School is chosen yet | Choose a school of law before saving. | اختر المذهب قبل الحفظ. | Choisissez une école juridique avant d'enregistrer. | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
-| `po:Same result in all four Sunni schools` | Draft PDF School line when the Schools agree | Same result in all four Sunni schools | النتيجة نفسها في المذاهب السنية الأربعة | Même résultat dans les quatre écoles sunnites | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: Product scope / future epics — Request native review of the new Arabic, English and French WhatsApp
 
@@ -572,12 +565,6 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `catalog:basis` | The Basis names on Full results and the PDF | 7 strings; first: Beta | 7 strings; first: تجريبي | 7 strings; first: Bêta | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
-### deferred-work.md: Terms and Locale settings (Story 8.5) — Native review of the two empty `Cancel` msgstrs
-
-| Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `po:Cancel` | Cancel buttons on the surviving legacy Django delete pages | Cancel | إلغاء | Annuler | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
-
 ## Owner questions
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
@@ -605,3 +592,5 @@ Keys that no longer exist in any source. The checker fails if one comes back.
 | `po:Communicate with you, either directly or through one of our partners, including for customer service, to provide you with updates and other information relating to the webste, and for marketing and promotional purposes` | Retired with the Django privacy page (Story 12.1). Removed from locale/{ar,en,fr} by spec-deferred-12-small-cleanups; `git grep -n -i webste -- locale i18n` now finds only these obsolete copy-review entries. | deferred-work.md: Epic 11 follow-up review (retro action item 3, 2026-11-28) — The `locale/*/LC_MESSAGES/django.po` files still hold old |
 | `catalog:notice.country_notice` | Retired by Story 16.3: the Country notice copy lives in the `preset.<id>.notice` catalog terms, reviewed under `catalog:preset`. | deferred-work.md: Story 16.3 — Native and fiqh review of the Country notice text |
 | `po:Rounding` | Replaced by the msgid "Rounding adjustment" (Story 11.7). `git grep -n "Rounding" -- '*.py' '*.html' '*.po'` finds only "Rounding adjustment", and no msgid "Rounding" is in locale/{ar,en,fr}. | deferred-work.md: Existing consumers switched after full parity (Story 8.7) — Two new gettext msgids have no ar or fr translation yet |
+| `po:Cancel` | The Django delete pages that showed it were retired in Story 13.8. Removed from every locale/*/LC_MESSAGES/django.po on 2026-12-26; no code or template asks for this msgid. | deferred-work.md: Interview & web UI — Have a native Arabic and French speaker review the new "Cancel" label; deferred-work.md: Terms and Locale settings (Story 8.5) — Native review of the two empty `Cancel` msgstrs |
+| `po:Same result in all four Sunni schools` | The PDF now takes this line from the term catalog (`comparison.same_in_all_schools`). Removed from every locale/*/LC_MESSAGES/django.po on 2026-12-26; no code or template asks for this msgid. | deferred-work.md: Product scope / future epics — Request native Arabic, English and French review, and fiqh review for the Arabic and French wording |

@@ -34,70 +34,8 @@ msgstr "الزوج موجود"
 msgid "Can't have more than 4 wives"
 msgstr "لا يمكن اضافة اكثر من 4 زوجات"
 
-msgid "About Us"
-msgstr "من نحن"
-
-msgid ""
-"Mawareeth.com is was first launched in 2008 during which there was a clear "
-"and strong need for inheritance distribution software that produce "
-"calculation reports as per the inheritance laws and courts requirements."
-msgstr ""
-"تم إطلاق موقع المواريث لأول مرة في عام 2008 حيث كانت هناك حاجة واضحة لبرامج "
-"تقسيم المواريث و التركات التي تنتج تقارير حسابية وفقًا لقوانين الميراث "
-"المعمول بها في المحاكم الشرعية."
-
-msgid ""
-"Mawareeth.com was started to make inheritance learning easier and help "
-"people do their own calculations without the need of lawyers saving people "
-"time and money."
-msgstr ""
-"أنشئ موقع المواريث لتسهيل تعلم المواريث ومساعدة الناس بتقسيم التركات بأنفسهم"
-" توفيرا للوقت والمال."
-
-msgid ""
-"Mawareeth is the latest release for our website and it was started in 2020."
-msgstr "المواريث هو احدث اصدار للموقع و تم البدء فيه في عام 2020."
-
-msgid "Our promise"
-msgstr "مهمتنا"
-
-msgid ""
-"We promise to provide the best calculations results with accuracy, clarity "
-"and simplicity that is not matched elsewhere. Our goal is to provide to our "
-"community the best service they deserve paying attention and responding to "
-"their needs."
-msgstr ""
-"نعدكم بتقديم أفضل النتائج لتقسيم التركات بدقة ووضوح وبساطة لا مثيل لها في أي"
-" مكان آخر. هدفنا هو أن نقدم للمجتمع أفضل خدمة يستحقها مع الاهتمام باحتياجاته"
-" و التجاوب معها."
-
-msgid "Contribution"
-msgstr "المساهمة"
-
-msgid ""
-"We are open to any contribution you are willing to make. This project is "
-"open source and non-profit. To contribute to source code please visit"
-msgstr ""
-"نحن منفتحون على أي مساهمة ترغب في تقديمها. هذا المشروع مفتوح المصدر وغير "
-"ربحي. للمساهمة في البرمجة يرجى زيارة"
-
-msgid "GitHub Repository."
-msgstr "مستودع جيثب."
-
-msgid "Home"
-msgstr "الرئيسية"
-
 msgid "login"
 msgstr "تسجيل دخول"
-
-msgid "Calculation"
-msgstr "مسألة"
-
-msgid "Delete"
-msgstr "حذف"
-
-msgid "Cancel"
-msgstr "إلغاء"
 
 msgid "Deceased"
 msgstr "الميت"
@@ -105,65 +43,32 @@ msgstr "الميت"
 msgid "Mother"
 msgstr "ام"
 
-msgid " Mother"
-msgstr " ام"
-
 msgid "Father"
 msgstr "اب"
-
-msgid " Father"
-msgstr " اب"
 
 msgid "Wife"
 msgstr "زوجة"
 
-msgid " Wife"
-msgstr " زوجة"
-
 msgid "Husband"
 msgstr "زوج"
-
-msgid " Husband"
-msgstr " زوج"
 
 msgid "Daughter"
 msgstr "بنت"
 
-msgid " Daughter"
-msgstr " بنت"
-
 msgid "Son"
 msgstr "ابن"
-
-msgid " Son"
-msgstr " ابن"
-
-msgid " more"
-msgstr " المزيد"
 
 msgid "Brother"
 msgstr "أخ"
 
-msgid " Brother"
-msgstr " أخ"
-
 msgid "Sister"
 msgstr "اخت"
-
-msgid " Sister"
-msgstr " اخت"
 
 msgid "GrandFather"
 msgstr "جد"
 
-msgid " Grandfather"
-msgstr "  جد"
-
 msgid "GrandMother"
 msgstr "جدة"
-
-msgid " Grandmother"
-msgstr "  جدة"
 
 msgid "SonOfSon"
 msgstr "ابن ابن"
@@ -192,9 +97,6 @@ msgstr "ابن أخ لأب"
 msgid "Uncle"
 msgstr "عم"
 
-msgid " Uncle"
-msgstr " عم"
-
 msgid "PaternalUncle"
 msgstr "عم لأب"
 
@@ -210,20 +112,11 @@ msgstr "القرابة"
 msgid "Name"
 msgstr "الاسم"
 
-msgid "Add"
-msgstr "اضافة"
-
 msgid "Male"
 msgstr "ذكر"
 
 msgid "Female"
 msgstr "انثى"
-
-msgid "Estate:"
-msgstr "التركة:"
-
-msgid "Mother:"
-msgstr "ام:"
 
 msgid "error"
 msgstr "خطاء"
@@ -234,40 +127,6 @@ msgstr "وارث"
 #: .\calc\templates\404.html:7
 msgid "Mawareeth"
 msgstr "مواريث"
-
-msgid "Distribution of wealth according to the principles of Islam"
-msgstr "تقسيم الارث حسب الشريعة الاسلامية"
-
-msgid "Get reliable and simple results for your calculations"
-msgstr "احصل على نتائج سهلة و صحيحة للمسائل"
-
-msgid "Easy and Simple"
-msgstr "سهل و بسيط"
-
-msgid "New imporved and interactive user interface"
-msgstr "واجهة مستخدم جديدة و مطورة"
-
-msgid "Welcome to Mawareeth"
-msgstr "مرحبا بكم في المواريث"
-
-msgid ""
-"Get started now with our new interface and improved inheritance calculation "
-"algorithms."
-msgstr ""
-"ابدأ الان مع التحسينات الجديدة لموقع المواريث حيث قمنا بتحديث كامل لواجهة "
-"المستخدم و طريقة الحساب."
-
-msgid "for free or"
-msgstr "مجانا أو"
-
-msgid "if you are an exiting user."
-msgstr "اذا كنت مستخدم حالي."
-
-msgid "Result"
-msgstr "النتيجة"
-
-msgid "Quote"
-msgstr "الفرض"
 
 msgid "Shares"
 msgstr "السهام"
@@ -296,832 +155,6 @@ msgstr "عصبة"
 msgid "blocked"
 msgstr "محجوب"
 
-msgid "Privacy Policy for Mawareeth"
-msgstr "سياسة الخصوصية لموقع المواريث"
-
-msgid ""
-"At Mawareeth.com, accessible from https://www.mawareeth.com/, one of our "
-"main priorities is the privacy of our visitors. This Privacy Policy document"
-" contains types of information that is collected and recorded by "
-"Mawareeth.com and how we use it."
-msgstr ""
-"في موقع المواريث, والذي يمكن الوصل اليه عن طريق الرابط\n"
-" https://www.mawareeth.com\n"
-",نضع خصوصية الزائرين ضمن اهتماماتنا الرئيسية. تحتوي هذه النسخة من سياسة الخصوصية على أنواع من المعلومات التي تسجل و تأخذ في موقع المواريث و كيفية استخدامها."
-
-msgid ""
-"If you have additional questions or require more information about our "
-"Privacy Policy, do not hesitate to contact us."
-msgstr ""
-"اذا كان لديكم أي استفسارات او أسئلة حول سياسة الخصوصية الخاصة بنا , لا "
-"تترددوا بالاتصال بنا."
-
-msgid ""
-"This Privacy Policy applies only to our online activities and is valid for "
-"visitors to our website with regards to the information that they shared "
-"and/or collect in Mawareeth.com. This policy is not applicable to any "
-"information collected offline or via channels other than this website."
-msgstr ""
-"سياسة الخصوصية هذه تنطبق على المعاملات الالكترونية من خلال الانترنت الخاصة "
-"بنا و هي صالحة للزائرين لموقعنا بالنسبة للمعلومات التي يشاركونها/او تأخذ في "
-"موقع المواريث. لا تنطبق هذه السياسة على المعلومات التي تأخذ من دون اتصال "
-"بالأنترنت و أي قناة اتصال غير الموقع."
-
-msgid "Consent"
-msgstr "الموافقة و القبول"
-
-msgid ""
-"By using our website, you hereby consent to our Privacy Policy and agree to "
-"its terms."
-msgstr ""
-"بمجرد استخدامك لموقعنا, فانت موافق على سياسة الخصوصية و تقبل جميع ما ورد في "
-"بنودها."
-
-msgid "Information we collect"
-msgstr "المعلومات التي نجمعها"
-
-msgid ""
-"The personal information that you are asked to provide, and the reasons why "
-"you are asked to provide it, will be made clear to you at the point we ask "
-"you to provide your personal information."
-msgstr ""
-"المعلومات الشخصية التي تطلب منك و الأسباب التي طلبت من اجلها سوف يتم ايضاحها"
-" في حينها."
-
-msgid ""
-"If you contact us directly, we may receive additional information about you "
-"such as your name, email address, phone number, the contents of the message "
-"and/or attachments you may send us, and any other information you may choose"
-" to provide."
-msgstr ""
-"اذا تم التواصل معنا مباشرة, يحتمل ان نحصل على معلومات إضافية عنك مثل اسمك, "
-"عنوان البريد الالكتروني, رقم الهاتف, محتوى الرسالة و/او المرفقات التي يمكن "
-"ان ترسلها لنا, و أي معلومات أخرى تختار ان تزودنا بها."
-
-msgid ""
-"When you register for an Account, we may ask for your contact information, "
-"including items such as name, company name, address, email address, and "
-"telephone number."
-msgstr ""
-"عند تسجيلك لحساب لدينا, يحتمل ان نطلب منك معلومات الاتصال الخاصة بك, شاملة "
-"لبنود مثل الاسم, اسم الشركة, العنوان, البريد الالكتروني, ورقم الهاتف."
-
-msgid "How we use your information"
-msgstr "كيف نستخدم معلوماتك"
-
-msgid "We use the information we collect in various ways, including to:"
-msgstr "نستخدم المعلومات التي نحصل عليها بطرق مختلفة, تشمل:"
-
-msgid "Develop new products, services, features, and functionality"
-msgstr "تطوير منتجات, خدمات, مميزات, و وظائف جديدة"
-
-msgid "Send you emails"
-msgstr "ارسال رسائل بريد الكتروني"
-
-msgid "Find and prevent fraud"
-msgstr "البحث عن و منع الاحتيال"
-
-msgid "Log Files"
-msgstr "ملفات السجل"
-
-msgid ""
-"Mawareeth.com follows a standard procedure of using log files. These files "
-"log visitors when they visit websites. All hosting companies do this and a "
-"part of hosting services' analytics. The information collected by log files "
-"include internet protocol (IP) addresses, browser type, Internet Service "
-"Provider (ISP), date and time stamp, referring/exit pages, and possibly the "
-"number of clicks. These are not linked to any information that is personally"
-" identifiable. The purpose of the information is for analyzing trends, "
-"administering the site, tracking users' movement on the website, and "
-"gathering demographic information."
-msgstr ""
-"يتبع موقع المواريث اجراء قياسي / نمطي بحفظ ملفات سجل. تسجل هذه الملفات "
-"الزائين عند زيارتهم للموقع. تقوم جميع شركات الاستضافة بهذا الاجراء و جزء من "
-"اجراء تحليل خدمات الاستضافة. تشمل المعلومات التي تسجل عناوين الانترنت IP , "
-"نوع المتصفح, مزود خدمة الانترنت,التاريخ و الوقت, الصفحات المرجعية ,و عدد "
-"النقرات. لا ترتبط هذه المعلومات باي معلومات يمكن التعرف عليها شخصيا.هدف جمع "
-"هذه المعلومات هو تحليل التوجهات, ادارة الموقع, مراقبة تحركات الزوار على "
-"الموقع,و جمع البيانات الديموغرافية."
-
-msgid "Cookies and Web Beacons"
-msgstr "ملفات تعريف الارتباط و كاشف المستخدم"
-
-msgid ""
-"Like any other website, Mawareeth.com uses 'cookies'. These cookies are used"
-" to store information including visitors' preferences, and the pages on the "
-"website that the visitor accessed or visited. The information is used to "
-"optimize the users' experience by customizing our web page content based on "
-"visitors' browser type and/or other information."
-msgstr ""
-"يقوم موقع المواريث كغيره من المواقع باستخدام ملفات تعريف الارتباط .تقوم هذه "
-"الملفات بتخزين المعلومات التي تشمل تفضيلات الزوار, الصفحات التي قام الزائر "
-"بالوصول اليها او زيارتها. هذه البيانات تستخدم لتخصيص تجربة المستخدم بملائمة "
-"المحتوى حسب متصفح الزائر و/او معلومات أخرى."
-
-msgid "For more general information on cookies, please read"
-msgstr "للمزيد من المعلومات حول ملفات الارتباط, نرجو الاطلاع على"
-
-msgid "What Are Cookies"
-msgstr "ما هي ملفات الارتباط"
-
-msgid "Google DoubleClick DART Cookie"
-msgstr "ملفات تعريف ارتباط اعلانات جوجل"
-
-msgid ""
-"Google is one of a third-party vendor on our site. It also uses cookies, "
-"known as DART cookies, to serve ads to our site visitors based upon their "
-"visit to www.website.com and other sites on the internet. However, visitors "
-"may choose to decline the use of DART cookies by visiting the Google ad and "
-"content network Privacy Policy at the following URL –"
-msgstr ""
-"جوجل هو احد الاطراف الاخرى من الموردين في موقعنا. و يستخدم ايضا ملفات ارتباط"
-" تعرف ب DART cookies, وذلك للقيام بتزويدالزائرين للموقع بمحتوى اعلاني "
-"استنادا الى زيارتهم السابقة لمواقع اخرى.مع ذلك يمكن للزوار رفض استخدام هذه "
-"الملفات بزيارة جوجل  و سياسة الخصوصية لشبكة المحتوى عل الرابط التالي -"
-
-msgid "Our Advertising Partners"
-msgstr "شركائنا المعلنين"
-
-msgid ""
-"Some of advertisers on our site may use cookies and web beacons. Our "
-"advertising partners are listed below. Each of our advertising partners has "
-"their own Privacy Policy for their policies on user data. For easier access,"
-" we hyperlinked to their Privacy Policies below."
-msgstr ""
-"قد يستخدم احد المعلنين في الموقع ملفات تعريف الارتباط. لقد ادرجنا شركائنا "
-"المعلنين في اللائحة ادناه.كل من شركائنا المعلنين لديه سياسة خصوصية خاصة به "
-"لسياسته على المعلومات الخاصة بالمستخدمين.للوصول بشكل اسهل قمنا بتوفير "
-"الروابط لسياسة الخصوصية الخاص بهم ادناه."
-
-msgid "Google"
-msgstr "جوجل"
-
-msgid "Advertising Partners Privacy Policies"
-msgstr "سياسة الخصوصية للشركاء المعلنين"
-
-msgid ""
-"You may consult this list to find the Privacy Policy for each of the "
-"advertising partners of Mawareeth.com."
-msgstr ""
-"يمكنك الرجوع على هذه اللائحة للحصول على سياسة الخصوصية لكل من الشركاء "
-"المعلنين في موقع المواريث."
-
-msgid ""
-"Third-party ad servers or ad networks uses technologies like cookies, "
-"JavaScript, or Web Beacons that are used in their respective advertisements "
-"and links that appear on Mawareeth.com, which are sent directly to users' "
-"browser. They automatically receive your IP address when this occurs. These "
-"technologies are used to measure the effectiveness of their advertising "
-"campaigns and/or to personalize the advertising content that you see on "
-"websites that you visit."
-msgstr ""
-"خوادم الاطراف الاخرى او الشبكات المعلنة تستخدم تقنيات مثل ملفات تعريف "
-"الارتباط, جافاسكريب, و ملفات بيكون لعرض الاعلانات و الروابط التي تظهر في "
-"موقع المواريث Mawareeth.com,و ترسل مباشرة لمتصفح المستخدم. وهم عندها يحصلون "
-"على عنوان الانترنت الخاص بك تلقائيا.تستخدم هذه التقنيات لقياس مدى فعالية "
-"حمالاتهم الاعلانية و/او لتخصيص المحتوى الاعلاني الذي تجده عند زيارتك "
-"للمواقع."
-
-msgid ""
-"Note that Mawareeth.com has no access to or control over these cookies that "
-"are used by third-party advertisers."
-msgstr ""
-"موقع المواريث ليس لديه أي وصول او تحكم بهذه الملفات التي تستخدم من قبل "
-"الأطراف المعلنة الأخرى."
-
-msgid "Third Party Privacy Policies"
-msgstr "سياسات خصوصية الطرف الثالث"
-
-msgid ""
-"Mawareeth.com's Privacy Policy does not apply to other advertisers or "
-"websites. Thus, we are advising you to consult the respective Privacy "
-"Policies of these third-party ad servers for more detailed information. It "
-"may include their practices and instructions about how to opt-out of certain"
-" options. You may find a complete list of these Privacy Policies and their "
-"links here: Privacy Policy Links."
-msgstr ""
-"سياسة خصوصية لا تنطبق على المعلنين الآخرين أو مواقع الويب. وبالتالي ، ننصحك "
-"بالرجوع إلى سياسات الخصوصية المعنية لخوادم الإعلانات الخاصة بالأطراف الأخرى "
-"للحصول على معلومات أكثر تفصيلاً. قد تتضمن ممارساتهم وتعليماتهم حول كيفية "
-"إلغاء الاشتراك في بعض الميزات. قد تجد قائمة كاملة بسياسات الخصوصية هذه "
-"والروابط هنا: روابط سياسة الخصوصية."
-
-msgid ""
-"You can choose to disable cookies through your individual browser options. "
-"To know more detailed information about cookie management with specific web "
-"browsers, it can be found at the browsers' respective websites. What Are "
-"Cookies?"
-msgstr ""
-"يمكنك اختيار تعطيل ملفات تعريف الارتباط من خلال خيارات المتصفح الخاصة بك. "
-"لمعرفة المزيد من المعلومات التفصيلية حول إدارة ملفات تعريف الارتباط مع "
-"متصفحات ويب محددة ، يمكن العثور عليها في مواقع الويب الخاصة بالمتصفحات. ما "
-"هي ملفات تعريف الارتباط؟"
-
-msgid "CCPA Privacy Rights (Do Not Sell My Personal Information)"
-msgstr "حقوق خصوصية CCPA (لا تبيع معلوماتي الشخصية)"
-
-msgid ""
-"Under the CCPA, among other rights, California consumers have the right to:"
-msgstr "بموجب CCPA ، من بين حقوق أخرى ، يحق للمستهلكين في كاليفورنيا:"
-
-msgid ""
-"Request that a business that collects a consumer's personal data disclose "
-"the categories and specific pieces of personal data that a business has "
-"collected about consumers."
-msgstr ""
-"طلب من نشاط تجاري يجمع بيانات شخصية ان يفصح عن الفئات و بيانات محددة من "
-"المعلومات الشخصيةالتي تم جمعها."
-
-msgid ""
-"Request that a business delete any personal data about the consumer that a "
-"business has collected."
-msgstr "طلب من نشاط تجاري حذف أي معلومات شخصية عن المستهلك تم جمعها."
-
-msgid ""
-"Request that a business that sells a consumer's personal data, not sell the "
-"consumer's personal data."
-msgstr ""
-"طلب من مشاط تجاري يقوم ببيع المعلومات الخاصة بالمستهلكين , بعدم بيع معلومات "
-"المستهلك الخاصة."
-
-msgid ""
-"If you make a request, we have one month to respond to you. If you would "
-"like to exercise any of these rights, please contact us."
-msgstr ""
-"اذا قمت بطلب, يتوجب علينا الرد عليك خلال فترة شهر واحد. اذا رغبت بممارسة أي "
-"من هذه الحقوق نرجو التواصل معنا."
-
-msgid "GDPR Data Protection Rights"
-msgstr "حقوق حماية البيانات الخاصة باللائحة العامة لحماية البيانات"
-
-msgid ""
-"We would like to make sure you are fully aware of all of your data "
-"protection rights. Every user is entitled to the following:"
-msgstr ""
-"نود التأكد من أنك على دراية تامة بجميع حقوق حماية البيانات الخاصة بك. يحق "
-"لكل مستخدم ما يلي:"
-
-msgid ""
-"The right to access – You have the right to request copies of your personal "
-"data. We may charge you a small fee for this service."
-msgstr ""
-"الحق في الوصول - لديك الحق في طلب نسخ من بياناتك الشخصية. قد نفرض عليك "
-"رسومًا رمزية مقابل هذه الخدمة."
-
-msgid ""
-"The right to rectification – You have the right to request that we correct "
-"any information you believe is inaccurate. You also have the right to "
-"request that we complete the information you believe is incomplete."
-msgstr ""
-"حق التصحيح - يحق لك طلب تصحيح أي معلومات تعتقد أنها غير دقيقة. لديك أيضًا "
-"الحق في أن تطلب استكمال المعلومات التي تعتقد أنها غير مكتملة."
-
-msgid ""
-"The right to erasure – You have the right to request that we erase your "
-"personal data, under certain conditions."
-msgstr "حق المحو - يحق لك طلب مسح بياناتك الشخصية ، في ظل ظروف معينة."
-
-msgid ""
-"The right to restrict processing – You have the right to request that we "
-"restrict the processing of your personal data, under certain conditions."
-msgstr ""
-"الحق في تقييد المعالجة - يحق لك طلب تقييد معالجة بياناتك الشخصية ، في ظل "
-"ظروف معينة."
-
-msgid ""
-"The right to object to processing – You have the right to object to our "
-"processing of your personal data, under certain conditions."
-msgstr ""
-"الحق في الاعتراض على المعالجة - يحق لك الاعتراض على معالجتنا لبياناتك "
-"الشخصية ، في ظل ظروف معينة."
-
-msgid ""
-"The right to data portability – You have the right to request that we "
-"transfer the data that we have collected to another organization, or "
-"directly to you, under certain conditions."
-msgstr ""
-"الحق في نقل البيانات - يحق لك طلب نقل البيانات التي جمعناها إلى منظمة أخرى ،"
-" أو مباشرة إليك ، في ظل ظروف معينة."
-
-msgid "Children's Information"
-msgstr "معلومات الأطفال"
-
-msgid ""
-"Another part of our priority is adding protection for children while using "
-"the internet. We encourage parents and guardians to observe, participate in,"
-" and/or monitor and guide their online activity."
-msgstr ""
-"جزء آخر من أولويتنا هو إضافة حماية للأطفال أثناء استخدام الإنترنت. نشجع "
-"الآباء والأوصياء على مراقبة نشاط الأطفال عبر الإنترنت والمشاركة فيه و / أو "
-"مراقبته وتوجيهه."
-
-msgid ""
-"Mawareeth.com does not knowingly collect any Personal Identifiable "
-"Information from children under the age of 13. If you think that your child "
-"provided this kind of information on our website, we strongly encourage you "
-"to contact us immediately and we will do our best efforts to promptly remove"
-" such information from our records."
-msgstr ""
-"لا يقوم موقع المواريث بجمع أي معلومات شخصية قابلة للتعريف من الأطفال تحت سن "
-"13 عامًا. إذا كنت تعتقد أن طفلك قدم هذا النوع من المعلومات على موقعنا ،فنحن "
-"نشجعك بشدة على الاتصال بنا على الفور وسنبذل قصارى جهدنا من أجل إزالة هذه "
-"المعلومات على الفور من سجلاتنا."
-
-msgid "Welcome to Mawareeth.com!"
-msgstr "مرحبا بكم في موقع المواريث !"
-
-msgid ""
-"These terms and conditions outline the rules and regulations for the use of "
-"Mawareeth's Website, located at https://www.mawareeth.com/."
-msgstr ""
-"توضح هذه الشروط والأحكام القواعد واللوائح الخاصة باستخدام موقع المواريث ، الموجود على\n"
-" https://www.mawareeth.com/."
-
-msgid ""
-"By accessing this website we assume you accept these terms and conditions. "
-"Do not continue to use Mawareeth.com if you do not agree to take all of the "
-"terms and conditions stated on this page."
-msgstr ""
-"بدخولك إلى هذا الموقع ، نفترض أنك تقبل هذه الشروط والأحكام. لا تستمر في "
-"استخدام موقع المواريث إذا كنت لا توافق على الاخذ بجميع الشروط والأحكام "
-"المذكورة في هذه الصفحة والموافقة عليها."
-
-msgid ""
-"The following terminology applies to these Terms and Conditions, Privacy "
-"Statement and Disclaimer Notice and all Agreements: \"Client\", \"You\" and "
-"\"Your\" refers to you, the person log on this website and compliant to the "
-"Company’s terms and conditions. \"The Company\", \"Ourselves\", \"We\", "
-"\"Our\" and \"Us\", refers to our Company. \"Party\", \"Parties\", or "
-"\"Us\", refers to both the Client and ourselves. All terms refer to the "
-"offer, acceptance and consideration of payment necessary to undertake the "
-"process of our assistance to the Client in the most appropriate manner for "
-"the express purpose of meeting the Client’s needs in respect of provision of"
-" the Company’s stated services, in accordance with and subject to, "
-"prevailing law of Netherlands. Any use of the above terminology or other "
-"words in the singular, plural, capitalization and/or he/she or they, are "
-"taken as interchangeable and therefore as referring to same."
-msgstr ""
-"تنطبق المصطلحات التالية على هذه الشروط والأحكام وبيان الخصوصية وإشعار إخلاء "
-"المسؤولية وجميع الاتفاقيات: يشير \"العميل\" و \"أنت\" و \"الخاص بك\" إليك ، "
-"ويقوم الشخص بتسجيل الدخول إلى موقع الويب هذا ومتوافقًا مع شروط وأحكام "
-"الشركة. تشير \"الشركة\" و \"أنفسنا\" و \"نحن\" و \"لنا\" إلينا. تشير "
-"\"الطرف\" أو \"الأطراف\" أو \"نحن\" إلى كل من العميل وإلينا. تشير جميع "
-"الشروط إلى العرض والقبول والنظر في الدفع اللازم لإجراء عملية مساعدتنا للعميل"
-" بالطريقة الأنسب للغرض الصريح المتمثل في تلبية احتياجات العميل فيما يتعلق "
-"بتقديم الخدمات المعلنة للموقع ، وفقًا لـ ومع مراعاة القانون السائد في "
-"هولندا. أي استخدام للمصطلحات المذكورة أعلاه أو كلمات أخرى في صيغة المفرد "
-",الجمع و / أو هو أو هي أو هم ، يتم اعتبارها قابلة للتبادل وبالتالي تشير إلى "
-"نفس الشيء."
-
-msgid "Cookies"
-msgstr "ملفات تعريف الارتباط"
-
-msgid ""
-"We employ the use of cookies. By accessing Mawareeth.com, you agreed to use "
-"cookies in agreement with the Mawareeth's Privacy Policy."
-msgstr ""
-"نحن نستخدم ملفات تعريف الارتباط. من خلال زيارتك للموقع ، انت موافق على "
-"استخدام ملفات تعريف الارتباط بالتوافق مع سياسة الخصوصية لموقع المواريث."
-
-msgid ""
-"Most interactive websites use cookies to let us retrieve the user’s details "
-"for each visit. Cookies are used by our website to enable the functionality "
-"of certain areas to make it easier for people visiting our website. Some of "
-"our affiliate/advertising partners may also use cookies."
-msgstr ""
-"تستخدم معظم مواقع الويب التفاعلية ملفات تعريف الارتباط للسماح لنا باسترداد "
-"تفاصيل المستخدم لكل زيارة. يتم استخدام ملفات تعريف الارتباط من خلال موقعنا "
-"الإلكتروني لتمكين وظائف مناطق معينة لتسهيل زيارة الأشخاص لموقعنا على الويب. "
-"قد يستخدم بعض شركائنا التابعين / المعلنين ملفات تعريف الارتباط."
-
-msgid "License"
-msgstr "الرخصة"
-
-msgid ""
-"Unless otherwise stated, Mawareeth and/or its licensors own the intellectual"
-" property rights for all material on Mawareeth.com. All intellectual "
-"property rights are reserved. You may access this from Mawareeth.com for "
-"your own personal use subjected to restrictions set in these terms and "
-"conditions."
-msgstr ""
-"ما لم ينص على خلاف ذلك ، يمتلك موقع المواريث و / أو المرخصون له حقوق الملكية"
-" الفكرية لجميع المواد على الموقع. جميع حقوق الملكية الفكرية محفوظة. يمكنك "
-"الوصول إلى هذه المواد من موقع Mawareeth.com لاستخدامك الشخصي الذي يخضع لقيود"
-" محددة في هذه الشروط والأحكام."
-
-msgid "You must not:"
-msgstr "يجب أن لا:"
-
-msgid "Republish material from Mawareeth.com"
-msgstr "تعيد نشر المواد من الموقع"
-
-msgid "Sell, rent or sub-license material from Mawareeth.com"
-msgstr "تبيع أو تأجر أو تعيد ترخيص مواد من موقع المواريث"
-
-msgid "Reproduce, duplicate or copy material from Mawareeth.com"
-msgstr "تعيد إنتاج أو تنسخ أو تقلد المواد من موقع المواريث"
-
-msgid "Redistribute content from Mawareeth.com"
-msgstr "تعيد توزيع المحتوى من الموقع"
-
-msgid "This Agreement shall begin on the date hereof."
-msgstr "تبدأ هذه الاتفاقية من تاريخه."
-
-msgid ""
-"Parts of this website offer an opportunity for users to post and exchange "
-"opinions and information in certain areas of the website. Mawareeth does not"
-" filter, edit, publish or review Comments prior to their presence on the "
-"website. Comments do not reflect the views and opinions of Mawareeth,its "
-"agents and/or affiliates. Comments reflect the views and opinions of the "
-"person who post their views and opinions. To the extent permitted by "
-"applicable laws, Mawareeth shall not be liable for the Comments or for any "
-"liability, damages or expenses caused and/or suffered as a result of any use"
-" of and/or posting of and/or appearance of the Comments on this website."
-msgstr ""
-"توفر أجزاء من هذا الموقع فرصة للمستخدمين لنشر وتبادل الآراء والمعلومات في "
-"مناطق معينة من الموقع. لا يقوم موقع  المواريث بتصفية أو تحرير أو نشر أو "
-"مراجعة التعليقات قبل وجودها على الموقع. لا تعكس التعليقات آراء و توجهات موقع"
-" المواريث ووكلائه و / أو الشركات التابعة له. تعكس التعليقات آراء وتوجهات "
-"الشخص الذي ينشر وجهات نظره وآرائه. إلى الحد الذي تسمح به القوانين المعمول "
-"بها ، لن يكون موقع المواريث مسؤول عن التعليقات أو عن أي مسؤولية أو أضرار أو "
-"مصروفات نتجت و / أو تكبدت نتيجة لأي استخدام و / أو نشر و / أو ظهور التعليقات"
-" على هذا الموقع."
-
-msgid ""
-"Mawareeth reserves the right to monitor all Comments and to remove any "
-"Comments which can be considered inappropriate, offensive or causes breach "
-"of these Terms and Conditions."
-msgstr ""
-"يحتفظ موقع المواريث بالحق في مراقبة جميع التعليقات وإزالة أي تعليقات يمكن "
-"اعتبارها غير لائقة أو مسيئة أو تسبب خرقًا لهذه الشروط والأحكام."
-
-msgid "You warrant and represent that:"
-msgstr "أنت تضمن وتقر ما يلي:"
-
-msgid ""
-"You are entitled to post the Comments on our website and have all necessary "
-"licenses and consents to do so;"
-msgstr ""
-"يحق لك نشر التعليقات على موقعنا ولديك جميع التراخيص والموافقات اللازمة "
-"للقيام بذلك ؛"
-
-msgid ""
-"The Comments do not invade any intellectual property right, including "
-"without limitation copyright, patent or trademark of any third party;"
-msgstr ""
-"لا تنتهك التعليقات أي حق من حقوق الملكية الفكرية ، بما في ذلك على سبيل "
-"المثال لا الحصر حقوق الطبع والنشر أو براءة الاختراع أو العلامة التجارية لأي "
-"طرف ثالث ؛"
-
-msgid ""
-"The Comments do not contain any defamatory, libelous, offensive, indecent or"
-" otherwise unlawful material which is an invasion of privacy"
-msgstr ""
-"لا تحتوي التعليقات على أي مواد تشهيرية أو مسيئة أو غير لائقة أو غير قانونية "
-"تعد انتهاكًا للخصوصية"
-
-msgid ""
-"The Comments will not be used to solicit or promote business or custom or "
-"present commercial activities or unlawful activity."
-msgstr ""
-"لن يتم استخدام التعليقات لطلب أو الترويج لأعمال أو أنشطة تجارية أو أنشطة غير"
-" قانونية."
-
-msgid ""
-"You hereby grant Mawareeth a non-exclusive license to use, reproduce, edit "
-"and authorize others to use, reproduce and edit any of your Comments in any "
-"and all forms, formats or media."
-msgstr ""
-"بموجب هذا ، فإنك تمنح موقع المواريث ترخيصًا غير حصري لاستخدام وإعادة إنتاج "
-"وتحرير وتفويض الآخرين لاستخدام وإعادة إنتاج وتحرير أي من تعليقاتك في أي "
-"وجميع الأشكال أو التنسيقات أو الوسائط."
-
-msgid "Hyperlinking to our Content"
-msgstr "الارتباط التشعبي إلى المحتوى لدينا"
-
-msgid ""
-"The following organizations may link to our Website without prior written "
-"approval:"
-msgstr ""
-"يمكن للمنظمات التالية الارتباط بموقعنا على الويب دون موافقة كتابية مسبقة:"
-
-msgid "Government agencies;"
-msgstr "الوكالات الحكومية؛"
-
-msgid "Search engines;"
-msgstr "محركات البحث؛"
-
-msgid "News organizations;"
-msgstr "المنظمات الإخبارية ؛"
-
-msgid ""
-"Online directory distributors may link to our Website in the same manner as "
-"they hyperlink to the Websites of other listed businesses; and"
-msgstr ""
-"قد يربط موزعو الدليل عبر الإنترنت بموقعنا بنفس الطريقة التي يربطون بها مواقع"
-" الويب الخاصة بشركات أخرى مدرجة ؛ و"
-
-msgid ""
-"System wide Accredited Businesses except soliciting non-profit "
-"organizations, charity shopping malls, and charity fundraising groups which "
-"may not hyperlink to our Web site."
-msgstr ""
-"الشركات المعتمدة على مستوى النظام باستثناء طلب المؤسسات غير الربحية ومراكز "
-"التسوق الخيرية ومجموعات جمع التبرعات الخيرية التي قد لا تكون مرتبطة بموقعنا "
-"على الويب."
-
-msgid ""
-"These organizations may link to our home page, to publications or to other "
-"Website information so long as the link: (a) is not in any way deceptive; "
-"(b) does not falsely imply sponsorship, endorsement or approval of the "
-"linking party and its products and/or services; and (c) fits within the "
-"context of the linking party’s site."
-msgstr ""
-"قد ترتبط هذه المنظمات بصفحتنا الرئيسية أو بالمنشورات أو بمعلومات أخرى على "
-"موقع الويب طالما أن الرابط: (أ) ليس خادعًا بأي شكل من الأشكال ؛ (ب) لا يعني "
-"او يوحي رعاية أو تبني أو موافقة الطرف المرتبط ومنتجاته و / أو خدماته ؛ و (ج)"
-" يناسب سياق موقع الطرف المرتبط."
-
-msgid ""
-"We may consider and approve other link requests from the following types of "
-"organizations:"
-msgstr ""
-"قد ننظر في طلبات الربط الأخرى من الأنواع التالية من المنظمات ونوافق عليها:"
-
-msgid "commonly-known consumer and/or business information sources;"
-msgstr "مصادر معلومات المستهلك و / أو الأعمال التجارية المعروفة ؛"
-
-msgid "dot.com community sites;"
-msgstr "مواقع المجتمع على شبكة الإنترنت ؛"
-
-msgid "associations or other groups representing charities;"
-msgstr "الجمعيات أو المجموعات الأخرى التي تمثل الجمعيات الخيرية ؛"
-
-msgid "online directory distributors;"
-msgstr "موزعين الدليل على الانترنت؛"
-
-msgid "internet portals;"
-msgstr "بوابات الإنترنت ؛"
-
-msgid "accounting, law and consulting firms; and"
-msgstr "شركات المحاسبة والقانون والاستشارات ؛ و"
-
-msgid "educational institutions and trade associations."
-msgstr "المؤسسات التعليمية والجمعيات التجارية."
-
-msgid ""
-"We will approve link requests from these organizations if we decide that: "
-"(a) the link would not make us look unfavorably to ourselves or to our "
-"accredited businesses; (b) the organization does not have any negative "
-"records with us; (c) the benefit to us from the visibility of the hyperlink "
-"compensates the absence of Mawareeth; and (d) the link is in the context of "
-"general resource information."
-msgstr ""
-"سنوافق على طلبات الارتباط من هذه المنظمات إذا قررنا ما يلي: (أ) الرابط لن "
-"يجعلنا ننظر إلى أنفسنا أو إلى أعمالنا المعتمدة بشكل غير مستحب؛ (ب) ليس لدى "
-"المنظمة أي سجلات سلبية معنا ؛ (ج) الفائدة التي تعود علينا من ظهور الارتباط "
-"التشعبي تعوض غياب موقع المواريث؛ و (د) الرابط في السياق العام للحصول على "
-"المعلومات."
-
-msgid ""
-"These organizations may link to our home page so long as the link: (a) is "
-"not in any way deceptive; (b) does not falsely imply sponsorship, "
-"endorsement or approval of the linking party and its products or services; "
-"and (c) fits within the context of the linking party’s site."
-msgstr ""
-"قد ترتبط هذه المنظمات بصفحتنا الرئيسية طالما أن الرابط: (أ) ليس خادعًا بأي "
-"شكل من الأشكال ؛ (ب) لا يعني او يوحي رعاية أو تبني أو موافقة الطرف المرتبط "
-"ومنتجاته و / أو خدماته ؛ و (ج) يناسب سياق موقع الطرف المرتبط."
-
-msgid ""
-"If you are one of the organizations listed in paragraph 2 above and are "
-"interested in linking to our website, you must inform us by sending an "
-"e-mail to Mawareeth. Please include your name, your organization name, "
-"contact information as well as the URL of your site, a list of any URLs from"
-" which you intend to link to our Website, and a list of the URLs on our site"
-" to which you would like to link. Wait 2-3 weeks for a response."
-msgstr ""
-"إذا كنت أحد المؤسسات المذكورة في الفقرة 2 أعلاه وترغب في الارتباط بموقعنا ، "
-"فيجب عليك إبلاغنا عن طريق إرسال بريد إلكتروني إلى موقع المواريث. يُرجى تضمين"
-" اسمك واسم مؤسستك ومعلومات الاتصال بالإضافة إلى العنوان الخاص بموقعك وقائمة "
-"بأي عناوين تنوي الارتباط بها على موقعنا الإلكتروني وقائمة بالعناوين على "
-"موقعنا التي ترغب في ربطها. انتظر 2-3 أسابيع للرد."
-
-msgid "Approved organizations may hyperlink to our Website as follows:"
-msgstr "يمكن للمنظمات المعتمدة الارتباط التشعبي بموقعنا على النحو التالي:"
-
-msgid "By use of our corporate name; or"
-msgstr "باستخدام اسم شركتنا ؛ أو"
-
-msgid "By use of the uniform resource locator being linked to; or"
-msgstr "باستخدام محدد موقع الموارد المرتبط بـ ؛ أو"
-
-msgid ""
-"By use of any other description of our Website being linked to that makes "
-"sense within the context and format of content on the linking party’s site."
-msgstr ""
-"من خلال استخدام أي وصف آخر لموقعنا على الويب الذي يتم ربطه بهذا يكون منطقيًا"
-" في سياق وتنسيق المحتوى على موقع الطرف المرتبط."
-
-msgid ""
-"No use of Mawareeth's logo or other artwork will be allowed for linking "
-"absent a trademark license agreement."
-msgstr ""
-"لن يُسمح باستخدام شعار موقع المواريث أو أي عمل فني آخر للربط في غياب اتفاقية"
-" ترخيص العلامة التجارية."
-
-msgid "iFrames"
-msgstr "الإطارات المضمنة"
-
-msgid ""
-"Without prior approval and written permission, you may not create frames "
-"around our Webpages that alter in any way the visual presentation or "
-"appearance of our Website."
-msgstr ""
-"بدون الموافقة المسبقة والإذن الخطي ، لا يجوز لك إنشاء إطارات حول صفحات الويب"
-" الخاصة بنا التي تغير بأي شكل من الأشكال العرض أو المظهر المرئي لموقعنا على "
-"الويب."
-
-msgid "Content Liability"
-msgstr "مسؤولية المحتوى"
-
-msgid ""
-"We shall not be hold responsible for any content that appears on your "
-"Website. You agree to protect and defend us against all claims that is "
-"rising on your Website. No link(s) should appear on any Website that may be "
-"interpreted as libelous, obscene or criminal, or which infringes, otherwise "
-"violates, or advocates the infringement or other violation of, any third "
-"party rights."
-msgstr ""
-"لن نكون مسؤولين عن أي محتوى يظهر على موقع الويب الخاص بك. أنت توافق على "
-"حمايتنا والدفاع عنا ضد جميع المطالبات التي تنشأ على موقع الويب الخاص بك. يجب"
-" ألا يظهر أي رابط (روابط) على أي موقع ويب يمكن تفسيره على أنه تشهيري أو فاحش"
-" أو إجرامي ، أو ينتهك أو ينتهك أو يدعو إلى التعدي أو انتهاك لحقوق أي طرف "
-"ثالث."
-
-msgid "Your Privacy"
-msgstr "خصوصيتك"
-
-msgid "Please read Privacy Policy"
-msgstr "يرجى قراءة سياسة الخصوصية"
-
-msgid "Reservation of Rights"
-msgstr "حفظ الحقوق"
-
-msgid ""
-"We reserve the right to request that you remove all links or any particular "
-"link to our Website. You approve to immediately remove all links to our "
-"Website upon request. We also reserve the right to amen these terms and "
-"conditions and it’s linking policy at any time. By continuously linking to "
-"our Website, you agree to be bound to and follow these linking terms and "
-"conditions."
-msgstr ""
-"نحتفظ بالحق في طلب إزالة جميع الروابط أو أي رابط معين إلى موقعنا الإلكتروني."
-" أنت توافق على إزالة جميع الروابط إلى موقعنا الإلكتروني فورًا عند الطلب. "
-"نحتفظ أيضًا بالحق في تعديل هذه البنود والشروط وسياسة الربط في أي وقت. من "
-"خلال الربط المستمر إلى موقعنا ، فإنك توافق على الالتزام واتباع شروط وأحكام "
-"الربط هذه."
-
-msgid "Removal of links from our website"
-msgstr "إزالة الروابط من موقعنا"
-
-msgid ""
-"If you find any link on our Website that is offensive for any reason, you "
-"are free to contact and inform us any moment. We will consider requests to "
-"remove links but we are not obligated to or so or to respond to you "
-"directly."
-msgstr ""
-"إذا وجدت أي رابط على موقعنا مسيء لأي سبب من الأسباب ، فأنت حر في الاتصال "
-"وإبلاغنا في أي لحظة. سنأخذ بعين الاعتبار طلبات إزالة الروابط ولكننا لسنا "
-"ملزمين بإزالتها أو بالرد عليك مباشرة."
-
-msgid ""
-"We do not ensure that the information on this website is correct, we do not "
-"warrant its completeness or accuracy; nor do we promise to ensure that the "
-"website remains available or that the material on the website is kept up to "
-"date."
-msgstr ""
-"نحن لا نضمن صحة المعلومات الواردة في هذا الموقع ، ولا نضمن اكتمالها أو دقتها"
-" ؛ كما أننا لا نعد بضمان أن يظل الموقع متاحًا أو أن المواد الموجودة على "
-"الموقع محدثة."
-
-msgid "Disclaimer"
-msgstr "إخلاء المسؤولية"
-
-msgid ""
-"To the maximum extent permitted by applicable law, we exclude all "
-"representations, warranties and conditions relating to our website and the "
-"use of this website. Nothing in this disclaimer will:"
-msgstr ""
-"إلى أقصى حد يسمح به القانون المعمول به ، نستبعد جميع الإقرارات والضمانات "
-"والشروط المتعلقة بموقعنا واستخدام هذا الموقع. لا يوجد شيء في بيان إخلاء "
-"المسؤولية هذا :"
-
-msgid "limit or exclude our or your liability for death or personal injury;"
-msgstr "يحدد أو يستبعد مسؤوليتنا أو مسؤوليتك عن الوفاة أو الإصابة الشخصية ؛"
-
-msgid ""
-"limit or exclude our or your liability for fraud or fraudulent "
-"misrepresentation;"
-msgstr ""
-"يحدد أو يستبعد مسؤوليتنا أو مسؤوليتك عن الاحتيال أو التحريف الاحتيالي ؛"
-
-msgid ""
-"limit any of our or your liabilities in any way that is not permitted under "
-"applicable law; or"
-msgstr ""
-"يحدد أي من مسؤوليتنا أو مسؤولياتك بأي طريقة غير مسموح بها بموجب القانون "
-"المعمول به ؛ أو"
-
-msgid ""
-"exclude any of our or your liabilities that may not be excluded under "
-"applicable law."
-msgstr ""
-"يستبعد أي من مسؤوليتنا أو مسؤولياتك التي قد لا يتم استبعادها بموجب القانون "
-"المعمول به."
-
-msgid ""
-"The limitations and prohibitions of liability set in this Section and "
-"elsewhere in this disclaimer: (a) are subject to the preceding paragraph; "
-"and (b) govern all liabilities arising under the disclaimer, including "
-"liabilities arising in contract, in tort and for breach of statutory duty."
-msgstr ""
-"قيود وحظر المسئولية المنصوص عليها في هذا القسم وأماكن أخرى في هذا الإخلاء "
-"للمسؤولية: (أ) تخضع للفقرة السابقة ؛ و (ب) تحكم جميع الالتزامات الناشئة "
-"بموجب بيان إخلاء المسؤولية ، بما في ذلك الخصوم الناشئة عن العقد والتعويض عن "
-"الإخلال بالواجب القانوني."
-
-msgid ""
-"As long as the website and the information and services on the website are "
-"provided free of charge, we will not be liable for any loss or damage of any"
-" nature."
-msgstr ""
-"طالما تم توفير الموقع الإلكتروني والمعلومات والخدمات على الموقع مجانًا ، فلن"
-" نكون مسؤولين عن أي خسارة أو ضرر من أي نوع."
-
-msgid "Login"
-msgstr "تسجيل دخول"
-
-msgid "Please login to see this page."
-msgstr "الرجاء تسجيل الدخول لمشاهدة الصفحة."
-
-msgid "Sign In"
-msgstr "تسجيل الدخول"
-
-msgid "Enter your username"
-msgstr "ادخل اسم المستخدم"
-
-msgid "Username"
-msgstr "اسم المستخدم"
-
-msgid "Password"
-msgstr "كلمة المرور"
-
-msgid "Sign in"
-msgstr "تسجيل الدخول"
-
-msgid "Login with Facebook"
-msgstr "الدخول بفيسبوك"
-
-msgid "Login with LinkedIn"
-msgstr "الدخول بلينكد إن"
-
-msgid "Lost password?"
-msgstr "نسيت كلمة المرور؟"
-
-msgid "Your password has been set. You may go ahead and "
-msgstr "تم تعيين كلمة المرور الخاصة بك. يمكنك المضي قدما و "
-
-msgid "sign in"
-msgstr "تسجيل الدخول"
-
-msgid "now."
-msgstr "الان."
-
-msgid "Change password"
-msgstr "غيّر كلمة المرور"
-
-msgid ""
-"The password reset link was invalid, possibly because it has already been "
-"used. Please request a new password reset."
-msgstr ""
-"رابط إعادة تعيين كلمة المرور غير صالح ، ربما لأنه تم استخدامه بالفعل. يرجى "
-"طلب إعادة تعيين كلمة مرور جديدة."
-
-msgid ""
-"We've emailed you instructions for setting your password, if an account "
-"exists with the email you entered. You should receive them shortly."
-msgstr ""
-"لقد أرسلنا إليك عبر البريد الإلكتروني تعليمات حول تعيين كلمة المرور ، إذا "
-"كان هناك حساب بالعنوان الذي أدخلته. سوف تصلك رسالة قريبا."
-
-msgid ""
-"If you don't receive an email, please make sure you've entered the address "
-"you registered with, and check your spam folder."
-msgstr ""
-"إذا لم تتلق رسالة، فيرجى التأكد من إدخال العنوان الذي قمت بالتسجيل به ، "
-"والتحقق من مجلد الرسائل غير المرغوب فيها."
-
 msgid "To initiate the password reset process for your"
 msgstr "لبدء عملية إعادة تعيين كلمة المرور الخاصة ب"
 
@@ -1144,46 +177,6 @@ msgstr "مع تحياتنا,"
 msgid "The Mawareeth team,"
 msgstr "فريق موقع المواريث,"
 
-msgid "Forgot password"
-msgstr "نسيت كلمة المرور"
-
-msgid "submit"
-msgstr "إرسال"
-
-msgid "Sign up"
-msgstr "تسجيل"
-
-msgid "Letters, digits and @/./+/-/_ only."
-msgstr "حروف و ارقام و @/./+/-/_ فقط."
-
-msgid "Username:"
-msgstr "اسم المستخدم:"
-
-msgid "min 8 characters. Strong password required"
-msgstr "8 حروف على الاقل. يجب ان تكون كلمة مرور قوية"
-
-msgid "Password:"
-msgstr "كلمة المرور:"
-
-msgid "Enter the same password"
-msgstr "ادخل نفس كلمة المرور"
-
-msgid "Password confirmation:"
-msgstr "تاكيد كلمة المرور:"
-
-msgid "Enter email"
-msgstr "ادخل البريد الالكتروني"
-
-msgid "Email:"
-msgstr "ايميل:"
-
-msgid "Already registered"
-msgstr "تم التسجيل سابقا"
-
-#: .\calc\views.py:815
-msgid "user not allowed"
-msgstr "غير مسموح للمستخدم"
-
 #: .\mawareeth\settings.py:156
 msgid "Arabic"
 msgstr "العربية"
@@ -1204,9 +197,6 @@ msgstr "عنوان البريد الالكتروني"
 msgid "Required."
 msgstr "الزامي."
 
-msgid "Update"
-msgstr "تحديث"
-
 #: .\calc\templates\404.html:7 .\calc\templates\404.html:15
 msgid "Page not found"
 msgstr "الصفحة غير موجودة"
@@ -1224,16 +214,6 @@ msgstr "حدث خطأ ما"
 
 msgid "We couldn't complete your request. Please try again in a moment."
 msgstr "تعذّر علينا إكمال طلبك. يرجى المحاولة مرة أخرى بعد قليل."
-
-msgid ""
-"Your account doesn't have access to this page. To proceed, please login with"
-" an account that has access."
-msgstr ""
-"حسابك لا يملك إذنًا للوصول إلى هذه الصفحة. للمتابعة، يرجى تسجيل الدخول بحساب"
-" لديه إذن."
-
-msgid "Start a case without an account"
-msgstr "ابدأ حالة بدون حساب"
 
 #: api/preview.py
 msgid "Remainder"
@@ -1304,24 +284,12 @@ msgid "Deceased's parts"
 msgstr "سهام المتوفى"
 
 #: reports/templates/reports/draft.html reports/report.py
-msgid "Multipliers"
-msgstr "المضاعفات"
-
-#: reports/templates/reports/draft.html reports/report.py
-msgid "Combined base"
-msgstr "الجامعة"
-
-#: reports/templates/reports/draft.html reports/report.py
 msgid "Combined parts"
 msgstr "السهام الجامعة"
 
 #: reports/templates/reports/draft.html reports/report.py
 msgid "Proof summary"
 msgstr "ملخص الأدلة"
-
-#: reports/report.py
-msgid "Same result in all four Sunni schools"
-msgstr "النتيجة نفسها في المذاهب السنية الأربعة"
 
 #: reports/templates/reports/draft.html reports/report.py
 msgid "Equality"
@@ -1358,9 +326,6 @@ msgstr "الجامعة الجديدة"
 #: reports/templates/reports/draft.html reports/report.py
 msgid "Starting jami'a"
 msgstr "الجامعة الابتدائية"
-
-msgid "These shares follow the Hanbali school of law"
-msgstr "هذه الحصص محسوبة وفق المذهب الحنبلي"
 
 msgid "You have been invited to view a draft case"
 msgstr "تمت دعوتك لعرض مسودة حالة"

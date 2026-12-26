@@ -661,25 +661,6 @@
       }
     },
     {
-      "key": "po:Cancel",
-      "consumer": "Cancel buttons on the surviving legacy Django delete pages",
-      "backlog": [
-        "deferred-work.md: Interview & web UI — Have a native Arabic and French speaker review the new \"Cancel\" label",
-        "deferred-work.md: Terms and Locale settings (Story 8.5) — Native review of the two empty `Cancel` msgstrs"
-      ],
-      "topics": [],
-      "review": {
-        "ar": {
-          "owner": "pending",
-          "native": "pending"
-        },
-        "fr": {
-          "owner": "pending",
-          "native": "pending"
-        }
-      }
-    },
-    {
       "key": "messages:invites",
       "consumer": "Invitation UI on the share panel and Shared with me",
       "backlog": [
@@ -1250,28 +1231,6 @@
       "backlog": [
         "deferred-work.md: One presented answer (Story 8.6) — Native and fiqh review of the two new catalog keys",
         "EXPERIENCE.md Voice and Tone: Schools agree"
-      ],
-      "topics": [
-        "agreement",
-        "fiqh"
-      ],
-      "follow_up": "story-12.3",
-      "review": {
-        "ar": {
-          "owner": "awaiting-scholar",
-          "native": "pending"
-        },
-        "fr": {
-          "owner": "awaiting-scholar",
-          "native": "pending"
-        }
-      }
-    },
-    {
-      "key": "po:Same result in all four Sunni schools",
-      "consumer": "Draft PDF School line when the Schools agree",
-      "backlog": [
-        "deferred-work.md: Product scope / future epics — Request native Arabic, English and French review, and fiqh review for the Arabic and French wording"
       ],
       "topics": [
         "agreement",
@@ -3522,6 +3481,23 @@
         "deferred-work.md: Existing consumers switched after full parity (Story 8.7) — Two new gettext msgids have no ar or fr translation yet"
       ],
       "evidence": "Replaced by the msgid \"Rounding adjustment\" (Story 11.7). `git grep -n \"Rounding\" -- '*.py' '*.html' '*.po'` finds only \"Rounding adjustment\", and no msgid \"Rounding\" is in locale/{ar,en,fr}."
+    },
+    {
+      "key": "po:Cancel",
+      "status": "obsolete",
+      "backlog": [
+        "deferred-work.md: Interview & web UI — Have a native Arabic and French speaker review the new \"Cancel\" label",
+        "deferred-work.md: Terms and Locale settings (Story 8.5) — Native review of the two empty `Cancel` msgstrs"
+      ],
+      "evidence": "The Django delete pages that showed it were retired in Story 13.8. Removed from every locale/*/LC_MESSAGES/django.po on 2026-12-26; no code or template asks for this msgid."
+    },
+    {
+      "key": "po:Same result in all four Sunni schools",
+      "status": "obsolete",
+      "backlog": [
+        "deferred-work.md: Product scope / future epics — Request native Arabic, English and French review, and fiqh review for the Arabic and French wording"
+      ],
+      "evidence": "The PDF now takes this line from the term catalog (`comparison.same_in_all_schools`). Removed from every locale/*/LC_MESSAGES/django.po on 2026-12-26; no code or template asks for this msgid."
     }
   ]
 }

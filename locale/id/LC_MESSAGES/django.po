@@ -34,47 +34,8 @@ msgstr "Suami sudah ada"
 msgid "Can't have more than 4 wives"
 msgstr "Tidak boleh lebih dari 4 istri"
 
-msgid "About Us"
-msgstr "Tentang Kami"
-
-msgid "Mawareeth.com is was first launched in 2008 during which there was a clear and strong need for inheritance distribution software that produce calculation reports as per the inheritance laws and courts requirements."
-msgstr "Mawareeth.com pertama kali diluncurkan pada tahun 2008, ketika kebutuhan akan perangkat lunak pembagian waris yang menghasilkan laporan perhitungan sesuai hukum waris dan ketentuan pengadilan sangat jelas dan kuat."
-
-msgid "Mawareeth.com was started to make inheritance learning easier and help people do their own calculations without the need of lawyers saving people time and money."
-msgstr "Mawareeth.com dibuat untuk mempermudah mempelajari waris dan membantu orang menghitung sendiri tanpa memerlukan pengacara, sehingga menghemat waktu dan biaya."
-
-msgid "Mawareeth is the latest release for our website and it was started in 2020."
-msgstr "Mawareeth adalah rilis terbaru dari situs web kami dan dimulai pada tahun 2020."
-
-msgid "Our promise"
-msgstr "Janji kami"
-
-msgid "We promise to provide the best calculations results with accuracy, clarity and simplicity that is not matched elsewhere. Our goal is to provide to our community the best service they deserve paying attention and responding to their needs."
-msgstr "Kami berjanji menyajikan hasil perhitungan terbaik dengan ketelitian, kejelasan, dan kesederhanaan yang tidak ada tandingannya. Tujuan kami adalah memberikan layanan terbaik yang layak diterima komunitas kami dengan memperhatikan dan menanggapi kebutuhan mereka."
-
-msgid "Contribution"
-msgstr "Kontribusi"
-
-msgid "We are open to any contribution you are willing to make. This project is open source and non-profit. To contribute to source code please visit"
-msgstr "Kami terbuka terhadap kontribusi apa pun yang ingin Anda berikan. Proyek ini bersifat sumber terbuka dan nirlaba. Untuk berkontribusi pada kode sumber, silakan kunjungi"
-
-msgid "GitHub Repository."
-msgstr "Repositori GitHub."
-
-msgid "Home"
-msgstr "Beranda"
-
 msgid "login"
 msgstr "masuk"
-
-msgid "Calculation"
-msgstr "Perhitungan"
-
-msgid "Delete"
-msgstr "Hapus"
-
-msgid "Cancel"
-msgstr "Batal"
 
 msgid "Deceased"
 msgstr "Pewaris"
@@ -82,65 +43,32 @@ msgstr "Pewaris"
 msgid "Mother"
 msgstr "Ibu"
 
-msgid " Mother"
-msgstr " Ibu"
-
 msgid "Father"
 msgstr "Ayah"
-
-msgid " Father"
-msgstr " Ayah"
 
 msgid "Wife"
 msgstr "Istri"
 
-msgid " Wife"
-msgstr " Istri"
-
 msgid "Husband"
 msgstr "Suami"
-
-msgid " Husband"
-msgstr " Suami"
 
 msgid "Daughter"
 msgstr "Anak perempuan"
 
-msgid " Daughter"
-msgstr " Anak perempuan"
-
 msgid "Son"
 msgstr "Anak laki-laki"
-
-msgid " Son"
-msgstr " Anak laki-laki"
-
-msgid " more"
-msgstr " lagi"
 
 msgid "Brother"
 msgstr "Saudara laki-laki sekandung"
 
-msgid " Brother"
-msgstr " Saudara laki-laki sekandung"
-
 msgid "Sister"
 msgstr "Saudara perempuan sekandung"
-
-msgid " Sister"
-msgstr " Saudara perempuan sekandung"
 
 msgid "GrandFather"
 msgstr "Kakek dari pihak ayah"
 
-msgid " Grandfather"
-msgstr " Kakek dari pihak ayah"
-
 msgid "GrandMother"
 msgstr "Nenek dari pihak ayah"
-
-msgid " Grandmother"
-msgstr " Nenek dari pihak ayah"
 
 msgid "SonOfSon"
 msgstr "Cucu laki-laki dari anak laki-laki"
@@ -169,9 +97,6 @@ msgstr "Anak laki-laki dari saudara laki-laki seayah"
 msgid "Uncle"
 msgstr "Paman sekandung dari pihak ayah"
 
-msgid " Uncle"
-msgstr " Paman sekandung dari pihak ayah"
-
 msgid "PaternalUncle"
 msgstr "Paman seayah dari pihak ayah"
 
@@ -187,20 +112,11 @@ msgstr "Hubungan"
 msgid "Name"
 msgstr "Nama"
 
-msgid "Add"
-msgstr "Tambah"
-
 msgid "Male"
 msgstr "Laki-laki"
 
 msgid "Female"
 msgstr "Perempuan"
-
-msgid "Estate:"
-msgstr "Harta warisan:"
-
-msgid "Mother:"
-msgstr "Ibu:"
 
 msgid "error"
 msgstr "kesalahan"
@@ -211,36 +127,6 @@ msgstr "Ahli waris"
 #: ./calc/templates/404.html:7
 msgid "Mawareeth"
 msgstr "Mawareeth"
-
-msgid "Distribution of wealth according to the principles of Islam"
-msgstr "Pembagian harta menurut prinsip-prinsip Islam"
-
-msgid "Get reliable and simple results for your calculations"
-msgstr "Dapatkan hasil perhitungan yang andal dan sederhana"
-
-msgid "Easy and Simple"
-msgstr "Mudah dan Sederhana"
-
-msgid "New imporved and interactive user interface"
-msgstr "Antarmuka pengguna baru yang lebih baik dan interaktif"
-
-msgid "Welcome to Mawareeth"
-msgstr "Selamat datang di Mawareeth"
-
-msgid "Get started now with our new interface and improved inheritance calculation algorithms."
-msgstr "Mulailah sekarang dengan antarmuka baru dan algoritma perhitungan waris kami yang lebih baik."
-
-msgid "for free or"
-msgstr "gratis atau"
-
-msgid "if you are an exiting user."
-msgstr "jika Anda sudah menjadi pengguna."
-
-msgid "Result"
-msgstr "Hasil"
-
-msgid "Quote"
-msgstr "Bagian tetap"
 
 msgid "Shares"
 msgstr "Bagian"
@@ -269,405 +155,6 @@ msgstr "asaba"
 msgid "blocked"
 msgstr "terhalang"
 
-msgid "Privacy Policy for Mawareeth"
-msgstr "Kebijakan Privasi Mawareeth"
-
-msgid "At Mawareeth.com, accessible from https://www.mawareeth.com/, one of our main priorities is the privacy of our visitors. This Privacy Policy document contains types of information that is collected and recorded by Mawareeth.com and how we use it."
-msgstr "Di Mawareeth.com, yang dapat diakses melalui https://www.mawareeth.com/, salah satu prioritas utama kami adalah privasi pengunjung. Dokumen Kebijakan Privasi ini memuat jenis informasi yang dikumpulkan dan dicatat oleh Mawareeth.com serta cara kami menggunakannya."
-
-msgid "If you have additional questions or require more information about our Privacy Policy, do not hesitate to contact us."
-msgstr "Jika Anda memiliki pertanyaan tambahan atau memerlukan informasi lebih lanjut tentang Kebijakan Privasi kami, jangan ragu untuk menghubungi kami."
-
-msgid "This Privacy Policy applies only to our online activities and is valid for visitors to our website with regards to the information that they shared and/or collect in Mawareeth.com. This policy is not applicable to any information collected offline or via channels other than this website."
-msgstr "Kebijakan Privasi ini hanya berlaku untuk aktivitas daring kami dan berlaku bagi pengunjung situs web kami sehubungan dengan informasi yang mereka bagikan dan/atau kumpulkan di Mawareeth.com. Kebijakan ini tidak berlaku untuk informasi yang dikumpulkan secara luring atau melalui saluran selain situs web ini."
-
-msgid "Consent"
-msgstr "Persetujuan"
-
-msgid "By using our website, you hereby consent to our Privacy Policy and agree to its terms."
-msgstr "Dengan menggunakan situs web kami, Anda menyetujui Kebijakan Privasi kami dan menyepakati ketentuannya."
-
-msgid "Information we collect"
-msgstr "Informasi yang kami kumpulkan"
-
-msgid "The personal information that you are asked to provide, and the reasons why you are asked to provide it, will be made clear to you at the point we ask you to provide your personal information."
-msgstr "Informasi pribadi yang diminta dari Anda, beserta alasan permintaannya, akan dijelaskan kepada Anda pada saat kami memintanya."
-
-msgid "If you contact us directly, we may receive additional information about you such as your name, email address, phone number, the contents of the message and/or attachments you may send us, and any other information you may choose to provide."
-msgstr "Jika Anda menghubungi kami secara langsung, kami dapat menerima informasi tambahan tentang Anda, seperti nama, alamat email, nomor telepon, isi pesan dan/atau lampiran yang Anda kirimkan, serta informasi lain yang Anda pilih untuk diberikan."
-
-msgid "When you register for an Account, we may ask for your contact information, including items such as name, company name, address, email address, and telephone number."
-msgstr "Saat Anda mendaftarkan Akun, kami dapat meminta informasi kontak Anda, antara lain nama, nama perusahaan, alamat, alamat email, dan nomor telepon."
-
-msgid "How we use your information"
-msgstr "Cara kami menggunakan informasi Anda"
-
-msgid "We use the information we collect in various ways, including to:"
-msgstr "Kami menggunakan informasi yang kami kumpulkan dengan berbagai cara, termasuk untuk:"
-
-msgid "Develop new products, services, features, and functionality"
-msgstr "Mengembangkan produk, layanan, fitur, dan fungsi baru"
-
-msgid "Send you emails"
-msgstr "Mengirimkan email kepada Anda"
-
-msgid "Find and prevent fraud"
-msgstr "Menemukan dan mencegah penipuan"
-
-msgid "Log Files"
-msgstr "File Log"
-
-msgid "Mawareeth.com follows a standard procedure of using log files. These files log visitors when they visit websites. All hosting companies do this and a part of hosting services' analytics. The information collected by log files include internet protocol (IP) addresses, browser type, Internet Service Provider (ISP), date and time stamp, referring/exit pages, and possibly the number of clicks. These are not linked to any information that is personally identifiable. The purpose of the information is for analyzing trends, administering the site, tracking users' movement on the website, and gathering demographic information."
-msgstr "Mawareeth.com mengikuti prosedur standar penggunaan file log. File ini mencatat pengunjung saat mereka mengunjungi situs web. Semua perusahaan hosting melakukan hal ini sebagai bagian dari analitik layanan hosting. Informasi yang dikumpulkan oleh file log mencakup alamat protokol internet (IP), jenis peramban, Penyedia Layanan Internet (ISP), cap tanggal dan waktu, halaman rujukan/keluar, dan mungkin jumlah klik. Informasi ini tidak terhubung dengan informasi apa pun yang dapat mengidentifikasi pribadi. Tujuan informasi ini adalah untuk menganalisis tren, mengelola situs, melacak pergerakan pengguna di situs web, dan mengumpulkan informasi demografis."
-
-msgid "Cookies and Web Beacons"
-msgstr "Cookie dan Web Beacon"
-
-msgid "Like any other website, Mawareeth.com uses 'cookies'. These cookies are used to store information including visitors' preferences, and the pages on the website that the visitor accessed or visited. The information is used to optimize the users' experience by customizing our web page content based on visitors' browser type and/or other information."
-msgstr "Seperti situs web lainnya, Mawareeth.com menggunakan 'cookie'. Cookie ini digunakan untuk menyimpan informasi, termasuk preferensi pengunjung dan halaman situs web yang diakses atau dikunjungi pengunjung. Informasi ini digunakan untuk mengoptimalkan pengalaman pengguna dengan menyesuaikan konten halaman web kami berdasarkan jenis peramban pengunjung dan/atau informasi lainnya."
-
-msgid "For more general information on cookies, please read"
-msgstr "Untuk informasi umum lebih lanjut tentang cookie, silakan baca"
-
-msgid "What Are Cookies"
-msgstr "Apa Itu Cookie"
-
-msgid "Google DoubleClick DART Cookie"
-msgstr "Cookie Google DoubleClick DART"
-
-msgid "Google is one of a third-party vendor on our site. It also uses cookies, known as DART cookies, to serve ads to our site visitors based upon their visit to www.website.com and other sites on the internet. However, visitors may choose to decline the use of DART cookies by visiting the Google ad and content network Privacy Policy at the following URL –"
-msgstr "Google adalah salah satu penyedia pihak ketiga di situs kami. Google juga menggunakan cookie, yang dikenal sebagai cookie DART, untuk menayangkan iklan kepada pengunjung situs kami berdasarkan kunjungan mereka ke www.website.com dan situs lain di internet. Namun, pengunjung dapat memilih untuk menolak penggunaan cookie DART dengan mengunjungi Kebijakan Privasi jaringan iklan dan konten Google pada URL berikut –"
-
-msgid "Our Advertising Partners"
-msgstr "Mitra Periklanan Kami"
-
-msgid "Some of advertisers on our site may use cookies and web beacons. Our advertising partners are listed below. Each of our advertising partners has their own Privacy Policy for their policies on user data. For easier access, we hyperlinked to their Privacy Policies below."
-msgstr "Sebagian pengiklan di situs kami dapat menggunakan cookie dan web beacon. Mitra periklanan kami tercantum di bawah. Setiap mitra periklanan kami memiliki Kebijakan Privasi sendiri mengenai kebijakan mereka atas data pengguna. Agar lebih mudah diakses, kami menautkan Kebijakan Privasi mereka di bawah."
-
-msgid "Google"
-msgstr "Google"
-
-msgid "Advertising Partners Privacy Policies"
-msgstr "Kebijakan Privasi Mitra Periklanan"
-
-msgid "You may consult this list to find the Privacy Policy for each of the advertising partners of Mawareeth.com."
-msgstr "Anda dapat melihat daftar ini untuk menemukan Kebijakan Privasi dari setiap mitra periklanan Mawareeth.com."
-
-msgid "Third-party ad servers or ad networks uses technologies like cookies, JavaScript, or Web Beacons that are used in their respective advertisements and links that appear on Mawareeth.com, which are sent directly to users' browser. They automatically receive your IP address when this occurs. These technologies are used to measure the effectiveness of their advertising campaigns and/or to personalize the advertising content that you see on websites that you visit."
-msgstr "Server iklan atau jaringan iklan pihak ketiga menggunakan teknologi seperti cookie, JavaScript, atau Web Beacon pada iklan dan tautan masing-masing yang muncul di Mawareeth.com, yang dikirim langsung ke peramban pengguna. Mereka otomatis menerima alamat IP Anda saat hal ini terjadi. Teknologi ini digunakan untuk mengukur efektivitas kampanye iklan mereka dan/atau untuk mempersonalisasi konten iklan yang Anda lihat di situs web yang Anda kunjungi."
-
-msgid "Note that Mawareeth.com has no access to or control over these cookies that are used by third-party advertisers."
-msgstr "Perlu diketahui bahwa Mawareeth.com tidak memiliki akses ke atau kendali atas cookie yang digunakan oleh pengiklan pihak ketiga ini."
-
-msgid "Third Party Privacy Policies"
-msgstr "Kebijakan Privasi Pihak Ketiga"
-
-msgid "Mawareeth.com's Privacy Policy does not apply to other advertisers or websites. Thus, we are advising you to consult the respective Privacy Policies of these third-party ad servers for more detailed information. It may include their practices and instructions about how to opt-out of certain options. You may find a complete list of these Privacy Policies and their links here: Privacy Policy Links."
-msgstr "Kebijakan Privasi Mawareeth.com tidak berlaku untuk pengiklan atau situs web lain. Karena itu, kami menyarankan Anda membaca Kebijakan Privasi masing-masing server iklan pihak ketiga ini untuk informasi yang lebih rinci. Informasi tersebut dapat mencakup praktik dan petunjuk mereka tentang cara menolak opsi tertentu. Anda dapat menemukan daftar lengkap Kebijakan Privasi ini beserta tautannya di sini: Tautan Kebijakan Privasi."
-
-msgid "You can choose to disable cookies through your individual browser options. To know more detailed information about cookie management with specific web browsers, it can be found at the browsers' respective websites. What Are Cookies?"
-msgstr "Anda dapat memilih untuk menonaktifkan cookie melalui pengaturan peramban Anda. Untuk mengetahui informasi lebih rinci tentang pengelolaan cookie pada peramban tertentu, Anda dapat menemukannya di situs web masing-masing peramban. Apa Itu Cookie?"
-
-msgid "CCPA Privacy Rights (Do Not Sell My Personal Information)"
-msgstr "Hak Privasi CCPA (Jangan Jual Informasi Pribadi Saya)"
-
-msgid "Under the CCPA, among other rights, California consumers have the right to:"
-msgstr "Berdasarkan CCPA, antara lain, konsumen California berhak untuk:"
-
-msgid "Request that a business that collects a consumer's personal data disclose the categories and specific pieces of personal data that a business has collected about consumers."
-msgstr "Meminta bisnis yang mengumpulkan data pribadi konsumen untuk mengungkapkan kategori dan bagian spesifik data pribadi yang telah dikumpulkan bisnis tersebut tentang konsumen."
-
-msgid "Request that a business delete any personal data about the consumer that a business has collected."
-msgstr "Meminta bisnis menghapus data pribadi konsumen mana pun yang telah dikumpulkan bisnis tersebut."
-
-msgid "Request that a business that sells a consumer's personal data, not sell the consumer's personal data."
-msgstr "Meminta bisnis yang menjual data pribadi konsumen untuk tidak menjual data pribadi konsumen tersebut."
-
-msgid "If you make a request, we have one month to respond to you. If you would like to exercise any of these rights, please contact us."
-msgstr "Jika Anda mengajukan permintaan, kami memiliki waktu satu bulan untuk menanggapi Anda. Jika Anda ingin menggunakan salah satu hak ini, silakan hubungi kami."
-
-msgid "GDPR Data Protection Rights"
-msgstr "Hak Perlindungan Data GDPR"
-
-msgid "We would like to make sure you are fully aware of all of your data protection rights. Every user is entitled to the following:"
-msgstr "Kami ingin memastikan Anda sepenuhnya mengetahui semua hak perlindungan data Anda. Setiap pengguna berhak atas hal-hal berikut:"
-
-msgid "The right to access – You have the right to request copies of your personal data. We may charge you a small fee for this service."
-msgstr "Hak untuk mengakses – Anda berhak meminta salinan data pribadi Anda. Kami dapat mengenakan biaya kecil untuk layanan ini."
-
-msgid "The right to rectification – You have the right to request that we correct any information you believe is inaccurate. You also have the right to request that we complete the information you believe is incomplete."
-msgstr "Hak untuk memperbaiki – Anda berhak meminta kami memperbaiki informasi yang menurut Anda tidak akurat. Anda juga berhak meminta kami melengkapi informasi yang menurut Anda tidak lengkap."
-
-msgid "The right to erasure – You have the right to request that we erase your personal data, under certain conditions."
-msgstr "Hak untuk menghapus – Anda berhak meminta kami menghapus data pribadi Anda, dengan syarat tertentu."
-
-msgid "The right to restrict processing – You have the right to request that we restrict the processing of your personal data, under certain conditions."
-msgstr "Hak untuk membatasi pemrosesan – Anda berhak meminta kami membatasi pemrosesan data pribadi Anda, dengan syarat tertentu."
-
-msgid "The right to object to processing – You have the right to object to our processing of your personal data, under certain conditions."
-msgstr "Hak untuk menolak pemrosesan – Anda berhak menolak pemrosesan data pribadi Anda oleh kami, dengan syarat tertentu."
-
-msgid "The right to data portability – You have the right to request that we transfer the data that we have collected to another organization, or directly to you, under certain conditions."
-msgstr "Hak atas portabilitas data – Anda berhak meminta kami memindahkan data yang telah kami kumpulkan ke organisasi lain, atau langsung kepada Anda, dengan syarat tertentu."
-
-msgid "Children's Information"
-msgstr "Informasi Anak"
-
-msgid "Another part of our priority is adding protection for children while using the internet. We encourage parents and guardians to observe, participate in, and/or monitor and guide their online activity."
-msgstr "Bagian lain dari prioritas kami adalah menambah perlindungan bagi anak-anak saat menggunakan internet. Kami mendorong orang tua dan wali untuk mengamati, terlibat dalam, dan/atau memantau serta membimbing aktivitas daring mereka."
-
-msgid "Mawareeth.com does not knowingly collect any Personal Identifiable Information from children under the age of 13. If you think that your child provided this kind of information on our website, we strongly encourage you to contact us immediately and we will do our best efforts to promptly remove such information from our records."
-msgstr "Mawareeth.com tidak dengan sengaja mengumpulkan Informasi yang Dapat Mengidentifikasi Pribadi dari anak di bawah usia 13 tahun. Jika Anda menduga anak Anda memberikan informasi semacam ini di situs web kami, kami sangat menganjurkan Anda segera menghubungi kami dan kami akan berusaha sebaik mungkin untuk segera menghapus informasi tersebut dari arsip kami."
-
-msgid "Welcome to Mawareeth.com!"
-msgstr "Selamat datang di Mawareeth.com!"
-
-msgid "These terms and conditions outline the rules and regulations for the use of Mawareeth's Website, located at https://www.mawareeth.com/."
-msgstr "Syarat dan ketentuan ini menguraikan aturan dan ketentuan penggunaan Situs Web Mawareeth, yang berlokasi di https://www.mawareeth.com/."
-
-msgid "By accessing this website we assume you accept these terms and conditions. Do not continue to use Mawareeth.com if you do not agree to take all of the terms and conditions stated on this page."
-msgstr "Dengan mengakses situs web ini, kami menganggap Anda menerima syarat dan ketentuan ini. Jangan terus menggunakan Mawareeth.com jika Anda tidak setuju dengan seluruh syarat dan ketentuan yang tercantum di halaman ini."
-
-msgid "The following terminology applies to these Terms and Conditions, Privacy Statement and Disclaimer Notice and all Agreements: \"Client\", \"You\" and \"Your\" refers to you, the person log on this website and compliant to the Company’s terms and conditions. \"The Company\", \"Ourselves\", \"We\", \"Our\" and \"Us\", refers to our Company. \"Party\", \"Parties\", or \"Us\", refers to both the Client and ourselves. All terms refer to the offer, acceptance and consideration of payment necessary to undertake the process of our assistance to the Client in the most appropriate manner for the express purpose of meeting the Client’s needs in respect of provision of the Company’s stated services, in accordance with and subject to, prevailing law of Netherlands. Any use of the above terminology or other words in the singular, plural, capitalization and/or he/she or they, are taken as interchangeable and therefore as referring to same."
-msgstr "Terminologi berikut berlaku untuk Syarat dan Ketentuan ini, Pernyataan Privasi, Pemberitahuan Penafian, dan seluruh Perjanjian: \"Klien\", \"Anda\", dan \"Milik Anda\" merujuk kepada Anda, orang yang masuk ke situs web ini dan mematuhi syarat dan ketentuan Perusahaan. \"Perusahaan\", \"Kami\", dan \"Milik Kami\" merujuk kepada Perusahaan kami. \"Pihak\", \"Para Pihak\", atau \"Kita\" merujuk kepada Klien dan kami. Semua istilah merujuk pada penawaran, penerimaan, dan pertimbangan pembayaran yang diperlukan untuk menjalankan proses bantuan kami kepada Klien dengan cara yang paling tepat untuk tujuan tegas memenuhi kebutuhan Klien sehubungan dengan penyediaan layanan Perusahaan yang dinyatakan, sesuai dengan dan tunduk pada hukum yang berlaku di Belanda. Setiap penggunaan terminologi di atas atau kata lain dalam bentuk tunggal, jamak, huruf kapital, dan/atau dia atau mereka, dianggap dapat dipertukarkan dan karenanya merujuk pada hal yang sama."
-
-msgid "Cookies"
-msgstr "Cookie"
-
-msgid "We employ the use of cookies. By accessing Mawareeth.com, you agreed to use cookies in agreement with the Mawareeth's Privacy Policy."
-msgstr "Kami menggunakan cookie. Dengan mengakses Mawareeth.com, Anda setuju menggunakan cookie sesuai dengan Kebijakan Privasi Mawareeth."
-
-msgid "Most interactive websites use cookies to let us retrieve the user’s details for each visit. Cookies are used by our website to enable the functionality of certain areas to make it easier for people visiting our website. Some of our affiliate/advertising partners may also use cookies."
-msgstr "Sebagian besar situs web interaktif menggunakan cookie agar kami dapat mengambil detail pengguna pada setiap kunjungan. Cookie digunakan oleh situs web kami untuk mengaktifkan fungsi pada bagian tertentu agar lebih mudah bagi orang yang mengunjungi situs web kami. Sebagian mitra afiliasi/periklanan kami juga dapat menggunakan cookie."
-
-msgid "License"
-msgstr "Lisensi"
-
-msgid "Unless otherwise stated, Mawareeth and/or its licensors own the intellectual property rights for all material on Mawareeth.com. All intellectual property rights are reserved. You may access this from Mawareeth.com for your own personal use subjected to restrictions set in these terms and conditions."
-msgstr "Kecuali dinyatakan lain, Mawareeth dan/atau pemberi lisensinya memiliki hak kekayaan intelektual atas seluruh materi di Mawareeth.com. Seluruh hak kekayaan intelektual dilindungi. Anda dapat mengaksesnya dari Mawareeth.com untuk keperluan pribadi Anda sendiri dengan tunduk pada pembatasan yang ditetapkan dalam syarat dan ketentuan ini."
-
-msgid "You must not:"
-msgstr "Anda dilarang:"
-
-msgid "Republish material from Mawareeth.com"
-msgstr "Menerbitkan ulang materi dari Mawareeth.com"
-
-msgid "Sell, rent or sub-license material from Mawareeth.com"
-msgstr "Menjual, menyewakan, atau mensublisensikan materi dari Mawareeth.com"
-
-msgid "Reproduce, duplicate or copy material from Mawareeth.com"
-msgstr "Memperbanyak, menggandakan, atau menyalin materi dari Mawareeth.com"
-
-msgid "Redistribute content from Mawareeth.com"
-msgstr "Mendistribusikan ulang konten dari Mawareeth.com"
-
-msgid "This Agreement shall begin on the date hereof."
-msgstr "Perjanjian ini dimulai pada tanggal dokumen ini."
-
-msgid "Parts of this website offer an opportunity for users to post and exchange opinions and information in certain areas of the website. Mawareeth does not filter, edit, publish or review Comments prior to their presence on the website. Comments do not reflect the views and opinions of Mawareeth,its agents and/or affiliates. Comments reflect the views and opinions of the person who post their views and opinions. To the extent permitted by applicable laws, Mawareeth shall not be liable for the Comments or for any liability, damages or expenses caused and/or suffered as a result of any use of and/or posting of and/or appearance of the Comments on this website."
-msgstr "Sebagian situs web ini memberi kesempatan kepada pengguna untuk memposting dan bertukar pendapat serta informasi di bagian tertentu situs web. Mawareeth tidak menyaring, menyunting, menerbitkan, atau meninjau Komentar sebelum Komentar tersebut muncul di situs web. Komentar tidak mencerminkan pandangan dan pendapat Mawareeth, agennya, dan/atau afiliasinya. Komentar mencerminkan pandangan dan pendapat orang yang memposting pandangan dan pendapatnya. Sejauh diizinkan oleh hukum yang berlaku, Mawareeth tidak bertanggung jawab atas Komentar atau atas kewajiban, kerugian, atau biaya apa pun yang ditimbulkan dan/atau diderita akibat penggunaan dan/atau pemostingan dan/atau kemunculan Komentar di situs web ini."
-
-msgid "Mawareeth reserves the right to monitor all Comments and to remove any Comments which can be considered inappropriate, offensive or causes breach of these Terms and Conditions."
-msgstr "Mawareeth berhak memantau semua Komentar dan menghapus Komentar yang dapat dianggap tidak pantas, menyinggung, atau menyebabkan pelanggaran terhadap Syarat dan Ketentuan ini."
-
-msgid "You warrant and represent that:"
-msgstr "Anda menjamin dan menyatakan bahwa:"
-
-msgid "You are entitled to post the Comments on our website and have all necessary licenses and consents to do so;"
-msgstr "Anda berhak memposting Komentar di situs web kami dan memiliki semua lisensi dan persetujuan yang diperlukan untuk melakukannya;"
-
-msgid "The Comments do not invade any intellectual property right, including without limitation copyright, patent or trademark of any third party;"
-msgstr "Komentar tidak melanggar hak kekayaan intelektual apa pun, termasuk tetapi tidak terbatas pada hak cipta, paten, atau merek dagang pihak ketiga mana pun;"
-
-msgid "The Comments do not contain any defamatory, libelous, offensive, indecent or otherwise unlawful material which is an invasion of privacy"
-msgstr "Komentar tidak mengandung materi yang mencemarkan nama baik, memfitnah, menyinggung, tidak senonoh, atau melanggar hukum lainnya yang merupakan pelanggaran privasi"
-
-msgid "The Comments will not be used to solicit or promote business or custom or present commercial activities or unlawful activity."
-msgstr "Komentar tidak akan digunakan untuk meminta atau mempromosikan bisnis atau pelanggan, atau menampilkan kegiatan komersial atau kegiatan yang melanggar hukum."
-
-msgid "You hereby grant Mawareeth a non-exclusive license to use, reproduce, edit and authorize others to use, reproduce and edit any of your Comments in any and all forms, formats or media."
-msgstr "Dengan ini Anda memberi Mawareeth lisensi non-eksklusif untuk menggunakan, memperbanyak, menyunting, dan mengizinkan pihak lain menggunakan, memperbanyak, dan menyunting Komentar Anda dalam bentuk, format, atau media apa pun."
-
-msgid "Hyperlinking to our Content"
-msgstr "Menautkan ke Konten Kami"
-
-msgid "The following organizations may link to our Website without prior written approval:"
-msgstr "Organisasi berikut dapat menautkan ke Situs Web kami tanpa persetujuan tertulis sebelumnya:"
-
-msgid "Government agencies;"
-msgstr "Lembaga pemerintah;"
-
-msgid "Search engines;"
-msgstr "Mesin pencari;"
-
-msgid "News organizations;"
-msgstr "Organisasi berita;"
-
-msgid "Online directory distributors may link to our Website in the same manner as they hyperlink to the Websites of other listed businesses; and"
-msgstr "Distributor direktori daring dapat menautkan ke Situs Web kami dengan cara yang sama seperti mereka menautkan ke Situs Web bisnis terdaftar lainnya; dan"
-
-msgid "System wide Accredited Businesses except soliciting non-profit organizations, charity shopping malls, and charity fundraising groups which may not hyperlink to our Web site."
-msgstr "Bisnis Terakreditasi di seluruh sistem, kecuali organisasi nirlaba yang melakukan permintaan, pusat perbelanjaan amal, dan kelompok penggalangan dana amal, yang tidak boleh menautkan ke situs web kami."
-
-msgid "These organizations may link to our home page, to publications or to other Website information so long as the link: (a) is not in any way deceptive; (b) does not falsely imply sponsorship, endorsement or approval of the linking party and its products and/or services; and (c) fits within the context of the linking party’s site."
-msgstr "Organisasi-organisasi ini dapat menautkan ke beranda kami, publikasi, atau informasi Situs Web lainnya selama tautan tersebut: (a) tidak menyesatkan dengan cara apa pun; (b) tidak secara keliru menyiratkan sponsor, dukungan, atau persetujuan dari pihak yang menautkan serta produk dan/atau layanannya; dan (c) sesuai dengan konteks situs pihak yang menautkan."
-
-msgid "We may consider and approve other link requests from the following types of organizations:"
-msgstr "Kami dapat mempertimbangkan dan menyetujui permintaan tautan lain dari jenis organisasi berikut:"
-
-msgid "commonly-known consumer and/or business information sources;"
-msgstr "sumber informasi konsumen dan/atau bisnis yang umum dikenal;"
-
-msgid "dot.com community sites;"
-msgstr "situs komunitas dot.com;"
-
-msgid "associations or other groups representing charities;"
-msgstr "asosiasi atau kelompok lain yang mewakili lembaga amal;"
-
-msgid "online directory distributors;"
-msgstr "distributor direktori daring;"
-
-msgid "internet portals;"
-msgstr "portal internet;"
-
-msgid "accounting, law and consulting firms; and"
-msgstr "firma akuntansi, hukum, dan konsultan; dan"
-
-msgid "educational institutions and trade associations."
-msgstr "lembaga pendidikan dan asosiasi dagang."
-
-msgid "We will approve link requests from these organizations if we decide that: (a) the link would not make us look unfavorably to ourselves or to our accredited businesses; (b) the organization does not have any negative records with us; (c) the benefit to us from the visibility of the hyperlink compensates the absence of Mawareeth; and (d) the link is in the context of general resource information."
-msgstr "Kami akan menyetujui permintaan tautan dari organisasi-organisasi ini jika kami memutuskan bahwa: (a) tautan tersebut tidak akan membuat kami atau bisnis terakreditasi kami terlihat buruk; (b) organisasi tersebut tidak memiliki catatan negatif dengan kami; (c) manfaat bagi kami dari visibilitas hyperlink tersebut mengimbangi ketiadaan Mawareeth; dan (d) tautan tersebut berada dalam konteks informasi sumber daya umum."
-
-msgid "These organizations may link to our home page so long as the link: (a) is not in any way deceptive; (b) does not falsely imply sponsorship, endorsement or approval of the linking party and its products or services; and (c) fits within the context of the linking party’s site."
-msgstr "Organisasi-organisasi ini dapat menautkan ke beranda kami selama tautan tersebut: (a) tidak menyesatkan dengan cara apa pun; (b) tidak secara keliru menyiratkan sponsor, dukungan, atau persetujuan dari pihak yang menautkan serta produk atau layanannya; dan (c) sesuai dengan konteks situs pihak yang menautkan."
-
-msgid "If you are one of the organizations listed in paragraph 2 above and are interested in linking to our website, you must inform us by sending an e-mail to Mawareeth. Please include your name, your organization name, contact information as well as the URL of your site, a list of any URLs from which you intend to link to our Website, and a list of the URLs on our site to which you would like to link. Wait 2-3 weeks for a response."
-msgstr "Jika Anda termasuk salah satu organisasi yang tercantum pada paragraf 2 di atas dan berminat menautkan ke situs web kami, Anda harus memberi tahu kami dengan mengirim email ke Mawareeth. Sertakan nama Anda, nama organisasi Anda, informasi kontak, serta URL situs Anda, daftar URL yang akan Anda gunakan untuk menautkan ke Situs Web kami, dan daftar URL di situs kami yang ingin Anda tautkan. Tunggu 2-3 minggu untuk mendapatkan tanggapan."
-
-msgid "Approved organizations may hyperlink to our Website as follows:"
-msgstr "Organisasi yang disetujui dapat menautkan ke Situs Web kami dengan cara berikut:"
-
-msgid "By use of our corporate name; or"
-msgstr "Dengan menggunakan nama perusahaan kami; atau"
-
-msgid "By use of the uniform resource locator being linked to; or"
-msgstr "Dengan menggunakan uniform resource locator yang ditautkan; atau"
-
-msgid "By use of any other description of our Website being linked to that makes sense within the context and format of content on the linking party’s site."
-msgstr "Dengan menggunakan deskripsi lain tentang Situs Web kami yang ditautkan yang masuk akal dalam konteks dan format konten di situs pihak yang menautkan."
-
-msgid "No use of Mawareeth's logo or other artwork will be allowed for linking absent a trademark license agreement."
-msgstr "Penggunaan logo Mawareeth atau karya seni lainnya untuk penautan tidak diizinkan tanpa perjanjian lisensi merek dagang."
-
-msgid "iFrames"
-msgstr "iFrame"
-
-msgid "Without prior approval and written permission, you may not create frames around our Webpages that alter in any way the visual presentation or appearance of our Website."
-msgstr "Tanpa persetujuan dan izin tertulis sebelumnya, Anda tidak boleh membuat bingkai di sekitar Halaman Web kami yang mengubah dengan cara apa pun tampilan visual Situs Web kami."
-
-msgid "Content Liability"
-msgstr "Tanggung Jawab atas Konten"
-
-msgid "We shall not be hold responsible for any content that appears on your Website. You agree to protect and defend us against all claims that is rising on your Website. No link(s) should appear on any Website that may be interpreted as libelous, obscene or criminal, or which infringes, otherwise violates, or advocates the infringement or other violation of, any third party rights."
-msgstr "Kami tidak bertanggung jawab atas konten apa pun yang muncul di Situs Web Anda. Anda setuju untuk melindungi dan membela kami terhadap semua klaim yang timbul di Situs Web Anda. Tidak boleh ada tautan yang muncul di Situs Web mana pun yang dapat ditafsirkan sebagai memfitnah, cabul, atau bersifat kriminal, atau yang melanggar, atau melanggar dengan cara lain, atau menganjurkan pelanggaran hak pihak ketiga mana pun."
-
-msgid "Your Privacy"
-msgstr "Privasi Anda"
-
-msgid "Please read Privacy Policy"
-msgstr "Silakan baca Kebijakan Privasi"
-
-msgid "Reservation of Rights"
-msgstr "Pencadangan Hak"
-
-msgid "We reserve the right to request that you remove all links or any particular link to our Website. You approve to immediately remove all links to our Website upon request. We also reserve the right to amen these terms and conditions and it’s linking policy at any time. By continuously linking to our Website, you agree to be bound to and follow these linking terms and conditions."
-msgstr "Kami berhak meminta Anda menghapus semua tautan atau tautan tertentu ke Situs Web kami. Anda setuju untuk segera menghapus semua tautan ke Situs Web kami atas permintaan. Kami juga berhak mengubah syarat dan ketentuan ini serta kebijakan penautannya sewaktu-waktu. Dengan terus menautkan ke Situs Web kami, Anda setuju untuk terikat dan mengikuti syarat dan ketentuan penautan ini."
-
-msgid "Removal of links from our website"
-msgstr "Penghapusan tautan dari situs web kami"
-
-msgid "If you find any link on our Website that is offensive for any reason, you are free to contact and inform us any moment. We will consider requests to remove links but we are not obligated to or so or to respond to you directly."
-msgstr "Jika Anda menemukan tautan apa pun di Situs Web kami yang menyinggung karena alasan apa pun, Anda bebas menghubungi dan memberi tahu kami kapan saja. Kami akan mempertimbangkan permintaan penghapusan tautan, tetapi kami tidak berkewajiban melakukannya atau menanggapi Anda secara langsung."
-
-msgid "We do not ensure that the information on this website is correct, we do not warrant its completeness or accuracy; nor do we promise to ensure that the website remains available or that the material on the website is kept up to date."
-msgstr "Kami tidak menjamin bahwa informasi di situs web ini benar, kami tidak menjamin kelengkapan atau keakuratannya; kami juga tidak berjanji memastikan situs web tetap tersedia atau materi di situs web tetap mutakhir."
-
-msgid "Disclaimer"
-msgstr "Penafian"
-
-msgid "To the maximum extent permitted by applicable law, we exclude all representations, warranties and conditions relating to our website and the use of this website. Nothing in this disclaimer will:"
-msgstr "Sejauh diizinkan oleh hukum yang berlaku, kami mengecualikan semua pernyataan, jaminan, dan ketentuan yang berkaitan dengan situs web kami dan penggunaan situs web ini. Tidak ada dalam penafian ini yang akan:"
-
-msgid "limit or exclude our or your liability for death or personal injury;"
-msgstr "membatasi atau mengecualikan tanggung jawab kami atau Anda atas kematian atau cedera badan;"
-
-msgid "limit or exclude our or your liability for fraud or fraudulent misrepresentation;"
-msgstr "membatasi atau mengecualikan tanggung jawab kami atau Anda atas penipuan atau pernyataan keliru yang menipu;"
-
-msgid "limit any of our or your liabilities in any way that is not permitted under applicable law; or"
-msgstr "membatasi tanggung jawab kami atau Anda dengan cara apa pun yang tidak diizinkan oleh hukum yang berlaku; atau"
-
-msgid "exclude any of our or your liabilities that may not be excluded under applicable law."
-msgstr "mengecualikan tanggung jawab kami atau Anda yang tidak dapat dikecualikan berdasarkan hukum yang berlaku."
-
-msgid "The limitations and prohibitions of liability set in this Section and elsewhere in this disclaimer: (a) are subject to the preceding paragraph; and (b) govern all liabilities arising under the disclaimer, including liabilities arising in contract, in tort and for breach of statutory duty."
-msgstr "Pembatasan dan larangan tanggung jawab yang ditetapkan dalam Bagian ini dan di tempat lain dalam penafian ini: (a) tunduk pada paragraf sebelumnya; dan (b) mengatur semua tanggung jawab yang timbul berdasarkan penafian, termasuk tanggung jawab yang timbul dalam kontrak, perbuatan melawan hukum, dan pelanggaran kewajiban menurut undang-undang."
-
-msgid "As long as the website and the information and services on the website are provided free of charge, we will not be liable for any loss or damage of any nature."
-msgstr "Selama situs web serta informasi dan layanan di situs web disediakan secara gratis, kami tidak bertanggung jawab atas kerugian atau kerusakan apa pun."
-
-msgid "Login"
-msgstr "Masuk"
-
-msgid "Please login to see this page."
-msgstr "Silakan masuk untuk melihat halaman ini."
-
-msgid "Sign In"
-msgstr "Masuk"
-
-msgid "Enter your username"
-msgstr "Masukkan nama pengguna Anda"
-
-msgid "Username"
-msgstr "Nama pengguna"
-
-msgid "Password"
-msgstr "Kata sandi"
-
-msgid "Sign in"
-msgstr "Masuk"
-
-msgid "Login with Facebook"
-msgstr "Masuk dengan Facebook"
-
-msgid "Login with LinkedIn"
-msgstr "Masuk dengan LinkedIn"
-
-msgid "Lost password?"
-msgstr "Lupa kata sandi?"
-
-msgid "Your password has been set. You may go ahead and "
-msgstr "Kata sandi Anda telah diatur. Silakan lanjutkan untuk "
-
-msgid "sign in"
-msgstr "masuk"
-
-msgid "now."
-msgstr "sekarang."
-
-msgid "Change password"
-msgstr "Ubah kata sandi"
-
-msgid "The password reset link was invalid, possibly because it has already been used. Please request a new password reset."
-msgstr "Tautan pengaturan ulang kata sandi tidak valid, mungkin karena sudah pernah digunakan. Silakan minta pengaturan ulang kata sandi yang baru."
-
-msgid "We've emailed you instructions for setting your password, if an account exists with the email you entered. You should receive them shortly."
-msgstr "Kami telah mengirimkan petunjuk untuk mengatur kata sandi Anda melalui email, jika ada akun dengan email yang Anda masukkan. Anda akan segera menerimanya."
-
-msgid "If you don't receive an email, please make sure you've entered the address you registered with, and check your spam folder."
-msgstr "Jika Anda tidak menerima email, pastikan Anda memasukkan alamat yang digunakan saat mendaftar, dan periksa folder spam Anda."
-
 msgid "To initiate the password reset process for your"
 msgstr "Untuk memulai proses pengaturan ulang kata sandi"
 
@@ -685,46 +172,6 @@ msgstr "Hormat kami,"
 
 msgid "The Mawareeth team,"
 msgstr "Tim Mawareeth,"
-
-msgid "Forgot password"
-msgstr "Lupa kata sandi"
-
-msgid "submit"
-msgstr "kirim"
-
-msgid "Sign up"
-msgstr "Daftar"
-
-msgid "Letters, digits and @/./+/-/_ only."
-msgstr "Hanya huruf, angka, dan @/./+/-/_."
-
-msgid "Username:"
-msgstr "Nama pengguna:"
-
-msgid "min 8 characters. Strong password required"
-msgstr "minimal 8 karakter. Kata sandi yang kuat diperlukan"
-
-msgid "Password:"
-msgstr "Kata sandi:"
-
-msgid "Enter the same password"
-msgstr "Masukkan kata sandi yang sama"
-
-msgid "Password confirmation:"
-msgstr "Konfirmasi kata sandi:"
-
-msgid "Enter email"
-msgstr "Masukkan email"
-
-msgid "Email:"
-msgstr "Email:"
-
-msgid "Already registered"
-msgstr "Sudah terdaftar"
-
-#: ./calc/views.py:815
-msgid "user not allowed"
-msgstr "pengguna tidak diizinkan"
 
 #: ./mawareeth/settings.py:156
 msgid "Arabic"
@@ -746,9 +193,6 @@ msgstr "Alamat email"
 msgid "Required."
 msgstr "Wajib diisi."
 
-msgid "Update"
-msgstr "Perbarui"
-
 #: ./calc/templates/404.html:7 ./calc/templates/404.html:15
 msgid "Page not found"
 msgstr "Halaman tidak ditemukan"
@@ -766,12 +210,6 @@ msgstr "Terjadi kesalahan"
 
 msgid "We couldn't complete your request. Please try again in a moment."
 msgstr "Kami tidak dapat menyelesaikan permintaan Anda. Silakan coba lagi sebentar lagi."
-
-msgid "Your account doesn't have access to this page. To proceed, please login with an account that has access."
-msgstr "Akun Anda tidak memiliki akses ke halaman ini. Untuk melanjutkan, silakan masuk dengan akun yang memiliki akses."
-
-msgid "Start a case without an account"
-msgstr "Mulai kasus tanpa akun"
 
 #: api/preview.py
 msgid "Remainder"
@@ -842,24 +280,12 @@ msgid "Deceased's parts"
 msgstr "Bagian pewaris"
 
 #: reports/report.py reports/templates/reports/draft.html
-msgid "Multipliers"
-msgstr "Pengali"
-
-#: reports/report.py reports/templates/reports/draft.html
-msgid "Combined base"
-msgstr "Dasar gabungan"
-
-#: reports/report.py reports/templates/reports/draft.html
 msgid "Combined parts"
 msgstr "Bagian gabungan"
 
 #: reports/report.py reports/templates/reports/draft.html
 msgid "Proof summary"
 msgstr "Ringkasan pembuktian"
-
-#: reports/report.py
-msgid "Same result in all four Sunni schools"
-msgstr "Hasil yang sama dalam keempat mazhab Sunni"
 
 #: reports/report.py reports/templates/reports/draft.html
 msgid "Equality"
@@ -896,9 +322,6 @@ msgstr "Jami'a baru"
 #: reports/report.py reports/templates/reports/draft.html
 msgid "Starting jami'a"
 msgstr "Jami'a awal"
-
-msgid "These shares follow the Hanbali school of law"
-msgstr "Bagian-bagian ini mengikuti mazhab Hanbali"
 
 msgid "You have been invited to view a draft case"
 msgstr "Anda diundang untuk melihat draf kasus"

@@ -187,12 +187,12 @@ class TurkishServerTextTests(SimpleTestCase):
         self.assertEqual(turkish['School'], 'Mezhep')
         self.assertEqual(turkish['Heir'], 'Mirasçı')
         self.assertEqual(turkish['Deceased'], 'Miras bırakan')
-        for msgid, key in (('Brother', 'brother'), (' Brother', 'brother'), ('Sister', 'sister'), ('GrandFather', 'grandfather'),
-                           (' Grandfather', 'grandfather'), ('GrandMother', 'paternal_grandmother'), ('SonOfSon', 'son_of_son'),
+        for msgid, key in (('Brother', 'brother'), ('Sister', 'sister'), ('GrandFather', 'grandfather'),
+                           ('GrandMother', 'paternal_grandmother'), ('SonOfSon', 'son_of_son'),
                            ('DaughterOfSon', 'daughter_of_son'), ('PaternalSister', 'paternal_sister'),
                            ('PaternalBrother', 'paternal_brother'), ('MaternalSister', 'maternal_sister'),
                            ('MaternalBrother', 'maternal_brother'), ('SonOfBrother', 'son_of_brother'),
-                           ('SonOfPaternalBrother', 'son_of_paternal_brother'), ('Uncle', 'uncle'), (' Uncle', 'uncle'),
+                           ('SonOfPaternalBrother', 'son_of_paternal_brother'), ('Uncle', 'uncle'),
                            ('PaternalUncle', 'paternal_uncle'), ('SonOfUncle', 'son_of_uncle'),
                            ('SonOfPaternalUncle', 'son_of_paternal_uncle'), ('Wife', 'wife'), ('Husband', 'husband'),
                            ('Mother', 'mother'), ('Father', 'father'), ('Son', 'son'), ('Daughter', 'daughter')):
