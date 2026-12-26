@@ -301,6 +301,30 @@ class CapacityTests(TransactionTestCase):
         self.assertIs(answered["child_already_inherited"], False)
 
     @override_settings(SNAPSHOT_WRITE_VERSION=2, SNAPSHOT_WRITE_EXTENDED=True)
+    def test_the_uae_bequest_workload_answers_its_own_questions(self):
+        original = Harness.request
+        bodies = []
+
+        def request(harness, client, method, path, data=None):
+            response, sent, received = original(harness, client, method, path, data)
+            if path.startswith("/api/v1/case/preview/"):
+                bodies.append(response.json())
+            return response, sent, received
+
+        with patch.object(registry.Registry, "_status", return_value=({}, ())), patch("api.capacity.WORKLOADS", ()), \
+                patch("api.capacity.COUNTRY_WORKLOADS", ()), patch.object(Harness, "request", request), \
+                patch("api.capacity.TOTAL_BUDGET_MS", 100000):
+            result = Harness().run(1, False, countries=["ae@2024-10-14"])
+        self.assertIn("country_ae_2024-10-14_bequest", result["workloads"])
+        self.assertTrue(result["passed"])
+        body = bodies[0]
+        self.assertEqual(body["status"], "available", body)
+        self.assertGreater(body["presented"]["bequest"]["share"]["fraction"]["numerator"], 0)
+        answered = {fact["question"]: fact["value"] for fact in body["country_facts"]}
+        self.assertEqual(answered["religion"], "sunni")
+        self.assertIs(answered["other_law"], False)
+
+    @override_settings(SNAPSHOT_WRITE_VERSION=2, SNAPSHOT_WRITE_EXTENDED=True)
     def test_every_live_bequest_country_workload_calculates(self):
         # Live, so every deploy measures them: a workload one of them refused would stop the deploy.
         with patch("api.capacity.WORKLOADS", ()), patch("api.capacity.TOTAL_BUDGET_MS", 100000):

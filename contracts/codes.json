@@ -77,7 +77,12 @@
     "heir_without_share_unsupported",
     "bequest_family_unsupported",
     "bequest_above_part_unsupported",
-    "death_before_law_unsupported"
+    "death_before_law_unsupported",
+    "religion_shia_unsupported",
+    "religion_not_muslim",
+    "religion_unknown",
+    "other_law_unsupported",
+    "grandfather_siblings_unsupported"
   ],
   "allocation_kinds": [
     "fixed",
@@ -224,6 +229,8 @@
   "fact_questions": [
     "died_before_law",
     "sect",
+    "religion",
+    "other_law",
     "pregnancy",
     "killing",
     "mixed_religion",
@@ -238,6 +245,12 @@
     "sunni",
     "shia",
     "other_religion",
+    "unknown"
+  ],
+  "religion_answers": [
+    "sunni",
+    "shia",
+    "not_muslim",
     "unknown"
   ]
 }

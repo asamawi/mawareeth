@@ -13,6 +13,12 @@ GAP_PROVISION = 'gap_provision'
 _NO_SCHOOL_STATUTES = {
     'sa_psl_m73': 'citation.gap_provision_no_school',
     'dz_family_code_84_11': 'citation.gap_provision_sharia',
+    'ae_personal_status_41_2024': 'citation.gap_provision_sharia_suitable',
+}
+# Statutes that state these rules themselves: under them the reason names no School.
+_STATUTE_REASONS = {
+    'ae_personal_status_41_2024': ('grandfather_shares_with_siblings', 'mushtaraka',
+                                   'grandmother_inherits_with_her_son'),
 }
 _SCHOOL_RULE_KEYS = {
     'grandfather_blocks_siblings': 'grandfather_with_siblings',
@@ -49,6 +55,19 @@ def used_keys(allocation, relationship):
     if allocation.blocked_by in ('heirs', 'nearer_distant_kin', 'not_an_heir'):
         found.add('distant_kin')
     return [key for key in ALL_RULE_SCHEMA if key in found]
+
+
+def school_rule_text(locale, code, citations):
+    """The reason of a school rule code where the Country's statute states the rule itself, or None for the
+    usual text, which names the Schools that hold it."""
+    provision = (citations or {}).get(GAP_PROVISION)
+    if not isinstance(provision, dict) or code not in _STATUTE_REASONS.get(provision.get('statute_id'), ()):
+        return None
+    # a version that rests the deciding rule on a School's gap still credits that School
+    deciding = citations.get(_SCHOOL_RULE_KEYS[code])
+    if not isinstance(deciding, dict) or deciding.get('statute_id') != provision['statute_id']:
+        return None
+    return i18n.term(f'proof.school_rule_statute.{code}', locale)
 
 
 def _statute(locale, citation):

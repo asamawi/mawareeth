@@ -43,7 +43,8 @@ def answer_all(fam, rule_set, **overrides):
     maps a question to another answer for every estate."""
     from dataclasses import replace
     from engine import fact_questions
-    answers = tuple(Answer(f.question, f.person, overrides.get(f.question, 'sunni' if f.question == 'sect' else False))
+    from engine.facts import passing_answer
+    answers = tuple(Answer(f.question, f.person, overrides.get(f.question, passing_answer(f.question)))
                     for f in fact_questions(fam, rule_set))
     return replace(fam, answers=answers)
 

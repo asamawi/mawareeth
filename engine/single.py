@@ -22,7 +22,8 @@ ONE = Fraction(1)
 # The distant-kin methods the engine can apply; any other value refuses the estate.
 DISTANT_METHODS = ('tanzil_equal', *RANKED_CLASSES)
 # The grandfather positions that share with siblings (arts. 354-361 add the codified cases of arts. 362-363).
-SHARING = ('shares', 'shares_with_malikiyya')
+# `refused_except_akdariyya` classifies and shares as `shares`; `solve` then refuses all but the akdariyya.
+SHARING = ('shares', 'shares_with_malikiyya', 'refused_except_akdariyya')
 MOTHERS = frozenset({'mother', 'paternal_grandmother', 'maternal_grandmother'})
 CODIFIED_MALIKIYYA = frozenset({
     'husband', 'mother', 'paternal_grandmother', 'maternal_grandmother', 'grandfather', 'brother', 'sister',
@@ -1020,7 +1021,9 @@ class Solved:
 def solve(entries, rules, places=None):
     """Classify and share one estate. `entries` is a list of (person id, relationship) in order of
     entry; `places` maps the id of a distant descendant to the daughter it descends from. Raises
-    Refused('malikiyya_disputed') for the family the Maliki school disputes, and
+    Refused('malikiyya_disputed') for the family the Maliki school disputes,
+    Refused('grandfather_siblings_unsupported') for a grandfather with full or paternal siblings under
+    `refused_except_akdariyya` (the akdariyya excepted), and
     Refused('distant_kin_unsupported') when distant kin would inherit and the rules do not reach them
     (`first_class_equal` reaches the first class only)."""
     case = Case([Heir(id, rel) for id, rel in entries], rules, places)
@@ -1040,5 +1043,8 @@ def solve(entries, rules, places=None):
         maternal = 0
     if case.is_malikiyya_family(live, maternal):
         raise Refused('malikiyya_disputed')
+    if (rules['grandfather_with_siblings'] == 'refused_except_akdariyya' and case.gf_meets_siblings()
+            and not case.is_akdariyya([h for h in heirs if not h.blocked])):
+        raise Refused('grandfather_siblings_unsupported')
     final, table, steps = case.distribute()
     return Solved(tuple(heirs), final, table, steps)

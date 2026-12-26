@@ -30,6 +30,7 @@ function isChildQuestion(question: FactQuestion): boolean {
 
 function optionLabel(messages: Messages["interview"]["countryFacts"], fact: CountryFact, option: FactValue): string {
   if (fact.question === "sect") return messages.sect[option as keyof typeof messages.sect];
+  if (fact.question === "religion") return messages.religion[option as keyof typeof messages.religion];
   return option === true ? messages.yes : messages.no;
 }
 

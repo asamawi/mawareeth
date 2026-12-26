@@ -1074,12 +1074,15 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-17-3-deliver-the-uae-preset-with-statute-backed-tests.md`
   summary: `ae@2025-04-15` (Federal Decree-Law 41/2024) stays unregistered with 13 open blockers (effective date, official gazette text, the Maliki default under art. 1, the art. 240 mushtaraka split, the grandfather article, the art. 179 offset wording, the arts. 234-238 distant-kin order, the non-Muslim and home-country-law refusal, the Shia refusal, required topics, derived fixtures, daughter's-line depth vocabulary, statute-name review). Every `checked_on` is 2026-11-16, the research access date (unofficial translation), not an owner check. Recheck by 2027-06.
   evidence: `presets/ae/2025-04-15.toml`, `presets/ae/2025-04-15.checklist.toml`, `presets/test_uae.py`.
+  resolved: `spec-uae-corrected-preset-2024-10-14.md`: `ae@2025-04-15` is superseded by `ae@2024-10-14`.
 - source_spec: `_bmad-output/implementation-artifacts/spec-17-3-deliver-the-uae-preset-with-statute-backed-tests.md`
   summary: Follow-up story needed (owner decision 2026-12-20). Add a UAE religion/election question with a non-Muslim refusal, a home-country-law refusal and a Shia refusal, each with UAE-neutral copy. The only existing religion refusal text names Lebanon's 1959 law, and `sect = "sunni_only"` would serve it for `other_religion`. Until then `[settings]` stays empty and both refusals are open go-live blockers.
   evidence: `presets/ae/2025-04-15.checklist.toml` (`non-muslim-and-home-law-refusal`, `shia-refusal`).
+  resolved: `spec-uae-corrected-preset-2024-10-14.md`: the `religion` and `other_law` questions.
 - source_spec: `_bmad-output/implementation-artifacts/spec-17-3-deliver-the-uae-preset-with-statute-backed-tests.md`
   summary: Art. 240 mushtaraka: if the owner confirms males double, the engine needs a 2:1 mushtaraka value. The file uses equal shares (the tradition) until then.
   evidence: `presets/ae/2025-04-15.checklist.toml` (`art-240-mushtaraka-split`).
+  resolved: `spec-uae-corrected-preset-2024-10-14.md`: the Arabic of art. 240 gives equal shares, so no new value is needed.
 - source_spec: `_bmad-output/implementation-artifacts/spec-17-3-deliver-the-uae-preset-with-statute-backed-tests.md`
   summary: Native and fiqh review wanted for the new pending catalog term `statute.ae_personal_status_41_2024` in ar, en and fr (AI-drafted). `preset.ae.notice` already existed (16.3) and is unchanged. Supplying the copy does not activate the preset.
   evidence: `i18n/terms/{ar,en,fr}.json`, `i18n/copy-review.json` (`catalog:statute`).
@@ -1229,6 +1232,7 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-algeria-first-class-distant-kin.md`
   summary: UAE art. 1 also names no School (only Islamic Sharia), but the app shows the sentence saying the article refers gaps to the default School.
   evidence: `presentation/citations.py` `_NO_SCHOOL_STATUTES` has no `ae_personal_status_41_2024`; `presets/ae/2025-04-15.toml` `gap_provision`; `presets/README.md` UAE section.
+  resolved: `spec-uae-corrected-preset-2024-10-14.md`: the UAE has its own gap sentence.
 - source_spec: `_bmad-output/implementation-artifacts/spec-algeria-first-class-distant-kin.md`
   summary: Fix before Algeria launches: the proof says "Blocked by a nearer distant relative of the same class" even when the nearer relative is in another class, which is the usual case under the ranked-class rules. Existing text; it also affects the countries that already use those rules.
   evidence: `proof.blocked_by.nearer_distant_kin` in `i18n/terms/*.json`; `engine/single.py` uses the one reason for both cases.
@@ -1249,3 +1253,24 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-algeria-launch-wording-fixes.md`
   summary: The PDF report shows every unnamed relative by relationship alone, so two unnamed sons are both "Son" there, while the screen shows "Son 1" and "Son 2". It affects every law, not only Algeria.
   evidence: `reports/report.py` `own` and `named` fall back to `relationship.<id>` with no number.
+
+## UAE corrected preset 2024-10-14
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-uae-corrected-preset-2024-10-14.md`
+  summary: Registering `ae@2024-10-14` still needs: the owner to read the issuing decree and arts. 1, 173, 179, 184, 193 and 203-250 in Official Gazette no. 785, annex 2, and close `official-gazette-text`; an owner check on every cited key and required topic; the capacity check on both server slots; native review of the notice, questions, refusals and reasons (all AI drafts); `registered = true`. Once live, never roll back past the release that added the `religion` and `other_law` questions.
+  evidence: `presets/ae/2024-10-14.checklist.toml`; `_bmad-output/implementation-artifacts/ae-go-live-review-sheet.md`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-uae-corrected-preset-2024-10-14.md`
+  summary: Under the UAE preset the app cannot enter the mother of the paternal grandfather (art. 216), a sister's children, a brother's daughters, an uncle's daughters, a son's daughter's children, or deeper lines in a bequest. With distant kin sharing by side, one relative left out changes everyone's share; the decided notice only says not every distant relative can be entered.
+  evidence: review sheet items 5, 11 and 13; `preset.ae.notice`.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-uae-corrected-preset-2024-10-14.md`
+  summary: The rollback gate cannot tell an image that reads the `religion` and `other_law` questions from one that does not, because `FEATURES` lists only `answers`.
+  evidence: `api/snapshots.py` and `mawareeth/release_gates.py` compare feature names. An older image drops an unknown question and then refuses the saved case. The same was true of the art. 172 question (#153). Until this is fixed, the rollback rule in `presets/README.md` is the only guard. The API also stores these questions from a hand-made request before the UAE is registered.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-uae-corrected-preset-2024-10-14.md`
+  summary: A shared or received case sends the recipient's browser the deceased's `religion` answer, although the page does not show it.
+  evidence: The share and invitation responses include the case's `answers` and the preview's `country_facts`. Lebanon's `sect` answer already travels this way. Decide whether recipients need them.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-uae-corrected-preset-2024-10-14.md`
+  summary: When two rules cite the same article, an heir's proof shows the same source line twice (art. 239 in the UAE akdariyya).
+  evidence: `presentation/citations.py` `sources_of` gives one source per rule key, and the web and PDF print each one. The bequest rules already repeat an article this way in other Countries.

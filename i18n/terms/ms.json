@@ -70,6 +70,15 @@
       "review": "pending",
       "text": "{statute}, fasal {article} merujuk perkara yang tidak dibincangkannya kepada syariah Islam, tanpa menamakan mazhab. Penggunaan mazhab {school} ialah pilihan aplikasi ini. Fasal ini sendiri tidak menetapkan bahagian ini."
     },
+    "citation.gap_provision_sharia_suitable": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code",
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, fasal {article} daripada dekri pengisytiharan merujuk perkara yang tidak dibincangkannya kepada syariah Islam dengan memilih penyelesaian yang paling sesuai, tanpa menamakan mazhab. Penggunaan mazhab {school} ialah pilihan aplikasi ini. Fasal ini sendiri tidak menetapkan bahagian ini."
+    },
     "citation.gap_school": {
       "placeholders": {
         "school": "code"
@@ -118,7 +127,7 @@
     "statute.ae_personal_status_41_2024": {
       "placeholders": {},
       "review": "pending",
-      "text": "Dekri-Undang-undang Persekutuan UAE 41/2024 mengenai Status Peribadi"
+      "text": "Dekri-Undang-undang Persekutuan UAE 41/2024 bagi Mengisytiharkan Undang-undang Status Peribadi"
     },
     "statute.dz_family_code_84_11": {
       "placeholders": {},
@@ -509,6 +518,21 @@
       "review": "pending",
       "text": "Ulama Maliki dan Syafii kemudian: Radd, iaitu baki dikembalikan kepada waris selain pasangan, mengikut nisbah bahagian mereka"
     },
+    "proof.school_rule_statute.grandfather_shares_with_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Dalam kes ini, datuk sebelah bapa berkongsi dengan saudara perempuan si mati"
+    },
+    "proof.school_rule_statute.mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Adik-beradik seibu sebapa menyertai adik-beradik seibu dalam satu pertiga mereka"
+    },
+    "proof.school_rule_statute.grandmother_inherits_with_her_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Nenek sebelah bapa mewarisi walaupun anak lelakinya, iaitu bapa, masih hidup"
+    },
     "proof.step.awl": {
       "placeholders": {},
       "review": "pending",
@@ -633,6 +657,31 @@
       "placeholders": {},
       "review": "pending",
       "text": "Undang-undang negara ini tidak meliputi kematian seawal ini. Undang-undang yang berkuat kuasa pada hari kematian terpakai, dan Mawareeth tidak memilikinya, maka tiada bahagian ditunjukkan."
+    },
+    "refusal.religion_shia_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Mawareeth belum mengesahkan cara mahkamah UAE membahagikan harta pusaka orang Syiah, maka tiada bahagian ditunjukkan."
+    },
+    "refusal.religion_not_muslim": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Di UAE, harta pusaka orang bukan Islam boleh tertakluk kepada undang-undang yang berbeza. Mawareeth hanya meliputi harta pusaka orang Islam di sana, maka tiada bahagian ditunjukkan."
+    },
+    "refusal.religion_unknown": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Tanpa mengetahui agama si mati, Mawareeth tidak dapat menentukan peraturan yang terpakai, maka tiada bahagian ditunjukkan."
+    },
+    "refusal.other_law_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Undang-undang lain akan menentukan harta pusaka ini. Mawareeth di sini hanya meliputi Undang-undang Status Peribadi UAE, maka tiada bahagian ditunjukkan."
+    },
+    "refusal.grandfather_siblings_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Di sini terdapat datuk sebelah bapa dan juga adik-beradik seibu sebapa atau sebapa si mati. Undang-undang tidak menetapkan cara mereka berkongsi, maka tiada bahagian ditunjukkan."
     },
     "refusal.heir_without_share_unsupported": {
       "placeholders": {},
@@ -1148,7 +1197,7 @@
     "preset.ae.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "Orang bukan Islam mungkin mengikut undang-undang sivil yang berasingan."
+      "text": "Bahagian ini mengikut Undang-undang Status Peribadi UAE 2024, bagi orang Islam yang meninggal dunia pada atau selepas 15 April 2025. Waris kepada warga asing boleh meminta undang-undang lain dipakai. Jika undang-undang tidak menyatakannya, aplikasi ini mengikut mazhab Maliki. Ia tidak bertanya tentang waris yang hilang atau wasiat kepada orang lain, dan tidak dapat memasukkan setiap saudara jauh."
     },
     "preset.dz.notice": {
       "placeholders": {},

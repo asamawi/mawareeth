@@ -10,7 +10,7 @@ from engine.contracts.presented import PresentedResult
 from engine.contracts.values import dump_fraction
 
 from . import bequest as bequest_block
-from .citations import sources_of
+from .citations import school_rule_text, sources_of
 from .compare import answers, compare, row_kinds, unallocated_of
 from .formatting import formatter
 from .money import PresentationError, default_currency, precision, round_minor
@@ -76,7 +76,13 @@ def _group(fmt, a, groups):
     return {'count': count, 'fraction': _fraction(fmt, prescribed), 'share': _fraction(fmt, share), 'text': text}
 
 
-def _evidence_heir(fmt, a, groups, cite):
+def _school_rule(fmt, code, citations):
+    label = _label(fmt.locale, 'school_rule', code)
+    text = school_rule_text(fmt.locale, code, citations)
+    return label if text is None else {**label, 'text': text}
+
+
+def _evidence_heir(fmt, a, groups, cite, citations):
     locale = fmt.locale
     return {
         'person': a.person,
@@ -84,7 +90,7 @@ def _evidence_heir(fmt, a, groups, cite):
         'rule': _label(locale, 'rule', a.rule),
         'condition': _optional(locale, 'condition', a.condition),
         'blocked_by': _optional(locale, 'blocked_by', a.blocked_by),
-        'school_rule': _optional(locale, 'school_rule', a.school_rule),
+        'school_rule': None if a.school_rule is None else _school_rule(fmt, a.school_rule, citations),
         'option': _optional(locale, 'option', a.option),
         'verses': [_label(locale, 'verse', c) for c in a.citations],
         'group': _group(fmt, a, groups),
@@ -92,14 +98,14 @@ def _evidence_heir(fmt, a, groups, cite):
     }
 
 
-def _estate_evidence(fmt, order, deceased, inherited, allocations, steps, unallocated, table, cite):
+def _estate_evidence(fmt, order, deceased, inherited, allocations, steps, unallocated, table, cite, citations):
     groups = _groups(table)
     estate_cite = cite(order)
     return {
         'order': order, 'deceased': deceased,
         'inherited': None if inherited is None else _fraction(fmt, inherited),
-        'heirs': [_evidence_heir(fmt, a, groups, estate_cite) for a in allocations],
-        'school_rules': [_label(fmt.locale, 'school_rule', code)
+        'heirs': [_evidence_heir(fmt, a, groups, estate_cite, citations) for a in allocations],
+        'school_rules': [_school_rule(fmt, code, citations)
                          for code in sorted({a.school_rule for a in allocations if a.school_rule})],
         'steps': _steps(fmt.locale, steps),
         'unallocated': None if unallocated is None else _fraction(fmt, unallocated),
@@ -118,11 +124,11 @@ def _estate_table(table, order):
     return table['layers'][order - 1]['table'] if order <= len(table['layers']) else None
 
 
-def _evidence(fmt, result, table, cite):
+def _evidence(fmt, result, table, cite, citations):
     entries = [_estate_evidence(fmt, 1, None, None, result.allocations, result.steps, result.unallocated,
-                                _estate_table(table, 1), cite)]
+                                _estate_table(table, 1), cite, citations)]
     entries += [_estate_evidence(fmt, layer.order, layer.deceased, layer.inherited, layer.allocations, layer.steps,
-                                 layer.unallocated, _estate_table(table, layer.order), cite)
+                                 layer.unallocated, _estate_table(table, layer.order), cite, citations)
                 for layer in result.layers]
     return entries
 
@@ -274,7 +280,8 @@ def present(out, basis, locale, currency, country=None, bequest_prompt=False):
         if not rows:
             raise PresentationError('no_heirs', 'there is no one to show an answer for')
         shown['rows'] = tuple(rows)
-        shown['evidence'] = tuple(_evidence(fmt, result, table, _citer(fmt, family, basis, country)))
+        shown['evidence'] = tuple(_evidence(fmt, result, table, _citer(fmt, family, basis, country),
+                                               country['citations'] if is_country else None))
         left = unallocated_of(result)
         left_minor = money.of(left) if left > 0 else 0
         if left > 0:

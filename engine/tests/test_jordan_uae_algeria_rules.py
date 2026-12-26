@@ -2,8 +2,8 @@
 
 Every expectation here is DERIVED from the addendum section A digests. None is a published worked example.
 `before_distant_kin` is the older value, which the superseded jo 2019-06-02 uses (a lone spouse takes the remainder
-ahead of distant kin, research [11][12]); Jordan's 2019-07-02 rules are `JordanCorrectedValueTests`. The UAE class order, the 2:1 treatment and spouse-radd interaction,
-and the UAE art. 240 mushtaraka split are open, not guessed."""
+ahead of distant kin, research [11][12]); Jordan's 2019-07-02 rules are `JordanCorrectedValueTests`. The owner decided the UAE class order, the 2:1 treatment, the
+spouse-radd interaction and the art. 240 mushtaraka split; only reading the UAE official gazette text is open."""
 import copy
 import itertools
 import random
@@ -22,7 +22,8 @@ from engine.tests.test_country_rules import CITE, preset
 BEFORE_DISTANT_KIN = preset('hanafi', spouse_radd='before_distant_kin', distant_kin='ranked_classes')
 SA = preset(grandfather_with_siblings='blocks', mushtaraka=False, akdariyya=False, spouse_radd='last',
             distant_kin='tanzil_equal')
-UAE = preset('maliki', spouse_radd='excluded', distant_kin='ranked_classes')
+UAE = preset('maliki', spouse_radd='excluded', distant_kin='tanzil_equal', father_blocks_his_mother=False,
+             grandfather_with_siblings='refused_except_akdariyya')
 DZ = preset('maliki', spouse_radd='last', distant_kin='first_class_equal')
 
 SUPPORTED, NEW, OPEN = 'supported', 'new', 'open'
@@ -37,16 +38,17 @@ VALUE_MATRIX = (
     ('all', 'person_status', 'died_before_or_with', SUPPORTED),
     ('all', 'bequest_cap', 'one_third', SUPPORTED),
     ('all', 'bequest_split', 'male_double', SUPPORTED),
-    ('ae', 'bequest_offsets', 'credit_and_top_up', SUPPORTED),
+    ('ae', 'bequest_offsets', 'credit_own_and_top_up', SUPPORTED),
     ('dz', 'bequest_offsets', 'credit_own_and_top_up', SUPPORTED),
-    ('ae', 'bequest_excluded_if_heir', True, SUPPORTED),
+    ('ae', 'bequest_excluded_if_heir', 'if_share', SUPPORTED),
     ('dz', 'bequest_excluded_if_heir', 'refused_if_no_share', SUPPORTED),
     ('dz', 'bequest_excluded_if_inherited', 'at_least_share', SUPPORTED),
     ('all', 'bequest_competing', 'obligatory_first', SUPPORTED),
-    ('ae/dz', 'bequest_method', 'two_pass', SUPPORTED),
+    ('dz', 'bequest_method', 'two_pass', SUPPORTED),
+    ('ae', 'bequest_method', 'two_phase', SUPPORTED),
     ('jo', 'distant_kin', 'ranked_classes_equal', NEW),
     ('dz', 'distant_kin', 'first_class_equal', NEW),
-    ('ae', 'distant_kin', 'ranked_classes', SUPPORTED),
+    ('ae', 'distant_kin', 'tanzil_equal', SUPPORTED),
     ('ae', 'spouse_radd', 'excluded', SUPPORTED),
     ('dz', 'spouse_radd', 'last', SUPPORTED),
     ('dz', 'grandfather_with_siblings', 'shares', SUPPORTED),
@@ -62,11 +64,12 @@ VALUE_MATRIX = (
     ('jo', 'bequest_method', 'two_phase', SUPPORTED),
     ('jo', 'bequest_excluded_if_heir', 'if_share', SUPPORTED),
     ('jo', 'bequest_offsets', 'credit_own_and_top_up', SUPPORTED),
-    ('ae', 'mushtaraka_split', 'male_double (art. 240)', OPEN),
-    ('ae', 'distant_kin_class_order_and_2:1', None, OPEN),
-    ('ae', 'distant_kin_spouse_radd_interaction', None, OPEN),
-    ('ae', 'grandfather_mushtaraka_akdariyya_articles', None, OPEN),
-    ('ae', 'no_heir_outcome_unborn_reserve_simultaneous_deaths', None, OPEN),
+    ('ae', 'grandfather_with_siblings', 'refused_except_akdariyya', NEW),
+    ('ae', 'father_blocks_his_mother', False, SUPPORTED),
+    ('ae', 'mushtaraka', True, SUPPORTED),
+    ('ae', 'religion', 'sunni_muslim_only', NEW),
+    ('ae', 'other_law', 'refused', NEW),
+    ('ae', 'official_gazette_text', None, OPEN),
 )
 
 
@@ -101,14 +104,11 @@ class ValueMatrixTests(unittest.TestCase):
             elif key in SETTING_SCHEMA:
                 self.assertIn(value, SETTING_SCHEMA[key])
             else:
-                extra = {'akdariyya': True} if value == 'shares' else {}
+                extra = {'akdariyya': True} if value in ('shares', 'refused_except_akdariyya') else {}
                 preset('hanafi', **{key: value}, **extra)
 
     def test_open_items_are_recorded_only(self):
-        self.assertEqual({key for _, key, _, status in VALUE_MATRIX if status == OPEN}, {
-            'mushtaraka_split', 'distant_kin_class_order_and_2:1', 'distant_kin_spouse_radd_interaction',
-            'grandfather_mushtaraka_akdariyya_articles', 'no_heir_outcome_unborn_reserve_simultaneous_deaths',
-        })
+        self.assertEqual({key for _, key, _, status in VALUE_MATRIX if status == OPEN}, {'official_gazette_text'})
 
     def test_unknown_value_is_invalid(self):
         with self.assertRaises(ContractError):

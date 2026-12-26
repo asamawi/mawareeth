@@ -23,7 +23,8 @@ const en = messages.en.interview;
 
 const YES_NO = ["pregnancy", "killing", "mixed_religion", "unknown_death_order"] as const;
 const fact = (question: CountryFact["question"], person: string | null = null, value: CountryFact["value"] = null): CountryFact => ({
-  question, person, options: question === "sect" ? ["sunni", "shia", "other_religion", "unknown"] : [true, false], value,
+  question, person, value,
+  options: question === "sect" ? ["sunni", "shia", "other_religion", "unknown"] : question === "religion" ? ["sunni", "shia", "not_muslim", "unknown"] : [true, false],
 });
 const ROOT = YES_NO.map((question) => fact(question));
 
@@ -65,6 +66,18 @@ test("choosing an option asks for exactly that answer; the stored one stays the 
     // The checked one does not ask again.
     await act(async () => { radios[1].click(); });
     assert.equal(asked.length, 2);
+  } finally { await r.done(); }
+});
+
+test("the religion and other-law questions have their own wording and answers", async () => {
+  const asked: unknown[] = [];
+  const items = [fact("religion"), fact("other_law")];
+  const r = await mount(<CountryFacts messages={en} locale="en" facts={{ items, labels: {} }} saving={false} failed={null} onAnswer={(a) => asked.push(a)} />);
+  try {
+    assert.deepEqual([...r.node.querySelectorAll("legend")].map((l) => l.textContent), ["What was the deceased's religion?", "Will another law decide this estate, such as the law of the deceased's home country?"]);
+    assert.deepEqual([...r.node.querySelectorAll("label")].map((l) => l.textContent), ["Sunni Muslim", "Shia Muslim", "Not Muslim", "Not known", "Yes", "No"]);
+    await act(async () => { r.node.querySelectorAll<HTMLInputElement>("input")[2].click(); });
+    assert.deepEqual(asked, [{ question: "religion", person: null, value: "not_muslim" }]);
   } finally { await r.done(); }
 });
 
@@ -111,7 +124,7 @@ test("saving blocks a choice, and a failure shows the existing alert text", asyn
 test("every language has the legends, the options and the estate heading", () => {
   for (const locale of ["ar", "en", "fr"] as const) {
     const text = messages[locale].interview.countryFacts;
-    for (const value of [text.heading, text.estateHeading, text.yes, text.no, ...Object.values(text.legends), ...Object.values(text.sect)]) assert.ok(value.length > 0, locale);
+    for (const value of [text.heading, text.estateHeading, text.yes, text.no, ...Object.values(text.legends), ...Object.values(text.sect), ...Object.values(text.religion)]) assert.ok(value.length > 0, locale);
     assert.ok(text.estateHeading.includes("{name}"), locale);
   }
   for (const { interview } of Object.values(messages)) {

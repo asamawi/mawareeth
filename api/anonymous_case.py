@@ -17,11 +17,11 @@ from django.utils import timezone
 from api import heir_rules
 from api.kinship import derive
 from engine.contracts.basis import CompareBasis, CountryBasis, SchoolBasis, dump_basis, parse_basis
-from engine.contracts.codes import FACT_QUESTIONS, SECT_ANSWERS
+from engine.contracts.codes import FACT_QUESTIONS
 from engine.contracts.errors import ContractError
 from engine.contracts.family import EDGE_KINDS
 from engine.contracts.values import ID_RE, MAX_SAFE
-from engine.facts import CHILD_QUESTIONS
+from engine.facts import CHILD_QUESTIONS, options_of
 from engine.placement import ANCHORS
 from engine.queries import placement_options
 from engine.rule_set import school_rule_set
@@ -605,9 +605,7 @@ def read_snapshot(snapshot, case_id, started_at, decorate=True, backfill=True):
 
 def _valid_answer_value(question, value):
     """Whether `value` is one of the engine's options for `question`. The vocabularies come from the engine."""
-    if question == 'sect':
-        return isinstance(value, str) and value in SECT_ANSWERS
-    return type(value) is bool
+    return any(type(value) is type(option) and value == option for option in options_of(question))
 
 
 def _answer_orders(case, question):

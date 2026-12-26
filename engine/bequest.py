@@ -217,7 +217,12 @@ def _factor(family, people, root, children, rule_set, below=frozenset()):
         counts[relationship] = counts.get(relationship, 0) + 1
     if is_impossible(counts, root.gender):
         raise _invalid()
-    solved = solve(entries, rule_set.rules)
+    rules = rule_set.rules
+    if rules['grandfather_with_siblings'] == 'refused_except_akdariyya':
+        # Only the children's total is read here, and how a grandfather and siblings split the rest never
+        # changes it, so the unsettled split is no reason to refuse.
+        rules = {**rules, 'grandfather_with_siblings': 'shares'}
+    solved = solve(entries, rules)
     return sum((solved.final[child.id] for child in children), Fraction(0))
 
 

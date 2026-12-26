@@ -1437,7 +1437,7 @@ function refusedCountryBody(over: Record<string, unknown> = {}) {
 }
 
 test("the Country refusal reasons are accepted, and mirror the server's list", () => {
-  for (const reason of ["facts_required", "sect_shia_unsupported", "sect_other_religion", "sect_unknown", "pregnancy_unsupported", "killing_unsupported", "mixed_religion_unsupported", "unknown_death_order_unsupported", "no_heirs_unsupported", "heir_without_share_unsupported", "bequest_family_unsupported", "bequest_above_part_unsupported", "death_before_law_unsupported"]) {
+  for (const reason of ["facts_required", "sect_shia_unsupported", "sect_other_religion", "sect_unknown", "pregnancy_unsupported", "killing_unsupported", "mixed_religion_unsupported", "unknown_death_order_unsupported", "no_heirs_unsupported", "heir_without_share_unsupported", "bequest_family_unsupported", "bequest_above_part_unsupported", "death_before_law_unsupported", "religion_shia_unsupported", "religion_not_muslim", "religion_unknown", "other_law_unsupported", "grandfather_siblings_unsupported"]) {
     assert.ok(isPreviewReason(reason), reason);
   }
 });
@@ -1452,6 +1452,11 @@ test("a pinned preview carries country_facts, parsed strictly for any status and
   assert.deepEqual(parsePreview(refusedCountryBody({ country_facts: [{ ...FACTS[0], person: "p1" }] }))?.country_facts?.[0].person, "p1");
   assert.equal(parsePreview(refusedCountryBody())?.country_facts, undefined);
   assert.equal(parsePreview(previewFixture("Hanbali wife and son with an estate").response)?.country_facts, undefined);
+  const religion = { question: "religion", person: null, options: ["sunni", "shia", "not_muslim", "unknown"], value: "not_muslim" };
+  assert.deepEqual(parsePreview(refusedCountryBody({ country_facts: [religion, ...FACTS] }))?.country_facts?.[0], religion);
+  for (const bad of [{ ...religion, value: "other_religion" }, { ...religion, options: sect.options }]) {
+    assert.equal(parsePreview(refusedCountryBody({ country_facts: [bad] })), null, JSON.stringify(bad));
+  }
   for (const bad of [null, [], {}, [{ ...FACTS[0], extra: 1 }], [{ ...FACTS[0], question: "mood" }], [{ ...FACTS[0], options: [true] }], [{ ...FACTS[0], options: [false, true] }],
     [{ ...FACTS[0], value: "yes" }], [{ ...FACTS[0], value: 1 }], [{ ...FACTS[0], person: 3 }], [{ ...sect, value: "maybe" }], [{ ...sect, options: ["sunni"] }], [{ ...FACTS[0], options: ["sunni", "shia", "other_religion", "unknown"] }]]) {
     assert.equal(parsePreview(refusedCountryBody({ country_facts: bad })), null, JSON.stringify(bad));
@@ -1487,7 +1492,7 @@ test("child_already_inherited alone carries the share its question compares with
 });
 
 test("parseCase keeps valid answers and drops the rest", () => {
-  const answers = [{ question: "sect", person: null, value: "sunni" }, { question: "killing", person: "h1", value: false }];
+  const answers = [{ question: "sect", person: null, value: "sunni" }, { question: "religion", person: null, value: "not_muslim" }, { question: "other_law", person: "h1", value: true }, { question: "killing", person: "h1", value: false }];
   assert.deepEqual(parseCase({ case: { ...CASE, answers } })?.answers, answers);
   assert.deepEqual(parseCase({ case: { ...CASE, answers: [...answers, { question: "sect", person: null, value: "maybe" }, { question: "x", person: null, value: true }, { question: "killing", person: null, value: 1 }, { question: "killing", person: null }] } })?.answers, answers);
   assert.equal(parseCase({ case: CASE })?.answers, undefined);
@@ -1520,6 +1525,13 @@ test("setAnswer patches the answer with the CSRF token, the case id and the revi
   assert.deepEqual(await setAnswer(signal(), answer, "abc123", 4, withToken), { kind: "invalid" });
   stubFetch(async () => Response.json({ detail: "boom" }, { status: 500 }));
   assert.deepEqual(await setAnswer(signal(), { ...answer, value: null }, "abc123", 4, withToken), { kind: "failed" });
+  for (const uaeAnswer of [{ question: "religion", person: null, value: "shia" }, { question: "other_law", person: null, value: true }] as const) {
+    const sent = stubFetch(async () => Response.json({ case: CASE }));
+    assert.equal((await setAnswer(signal(), uaeAnswer, "abc123", 4, withToken)).kind, "updated", uaeAnswer.question);
+    assert.deepEqual(JSON.parse(String(sent[0].init?.body)), { answer: uaeAnswer, case_id: "abc123", expected_revision: 4 });
+    stubFetch(async () => Response.json({ case: CASE }, { status: 409 }));
+    assert.equal((await setAnswer(signal(), uaeAnswer, "abc123", 4, withToken)).kind, "replaced", uaeAnswer.question);
+  }
 });
 
 const OFFSETS = {
@@ -1577,11 +1589,19 @@ test("setOffset patches the offset with the CSRF token, the case id and the revi
   assert.deepEqual(await setOffset(signal(), offset, "abc123", 4, withToken), { kind: "failed" });
 });
 
-const COUNTRY_REASONS = ["facts_required", "sect_shia_unsupported", "sect_other_religion", "sect_unknown", "pregnancy_unsupported", "killing_unsupported", "mixed_religion_unsupported", "unknown_death_order_unsupported", "no_heirs_unsupported", "heir_without_share_unsupported", "bequest_family_unsupported", "bequest_above_part_unsupported", "death_before_law_unsupported"];
+const COUNTRY_REASONS = ["facts_required", "sect_shia_unsupported", "sect_other_religion", "sect_unknown", "pregnancy_unsupported", "killing_unsupported", "mixed_religion_unsupported", "unknown_death_order_unsupported", "no_heirs_unsupported", "heir_without_share_unsupported", "bequest_family_unsupported", "bequest_above_part_unsupported", "death_before_law_unsupported", "religion_shia_unsupported", "religion_not_muslim", "religion_unknown", "other_law_unsupported", "grandfather_siblings_unsupported"];
 const UPDATE_BODY = {
   pinned: { preset_id: "zz", preset_version: "2026-01-01", version_label: "January 1, 2026" },
   newer: { preset_id: "zz", preset_version: "2026-06-01", version_label: "June 1, 2026" },
 };
+
+const RELIGIONS = ["sunni", "shia", "not_muslim", "unknown"];
+const uae = (religion: string | null, otherLaw: boolean | null) => [
+  { question: "died_before_law", person: null, options: [true, false], value: religion === null ? null : false, date: "2025-04-15" },
+  { question: "religion", person: null, options: RELIGIONS, value: religion },
+  { question: "other_law", person: null, options: [true, false], value: otherLaw },
+  ...FACTS.map((f) => ({ ...f, value: religion === null ? null : false })),
+];
 
 test("fetchPreview reads the owner's full envelopes that carry country_facts", async () => {
   const withFacts = (value: boolean | null) => FACTS.map((f) => ({ ...f, value }));
@@ -1595,6 +1615,15 @@ test("fetchPreview reads the owner's full envelopes that carry country_facts", a
     ["facts_required", { ...refusedCountryBody(), country_update: UPDATE_BODY, country_facts: withFacts(null) }],
     ["citation_missing", { status: "unavailable", madhab: null, reason: "citation_missing", presented: null, basis: countryBody().basis, country_facts: withFacts(false) }],
     ...COUNTRY_REASONS.map((reason): [string, Record<string, unknown>] => [reason, { ...refusal(reason), country_update: UPDATE_BODY, country_facts: withFacts(true) }]),
+    ["UAE available", { ...countryBody(), country_facts: uae("sunni", false) }],
+    ["UAE unanswered", { ...refusedCountryBody(), country_facts: uae(null, null) }],
+    ["UAE citation_missing", { status: "unavailable", madhab: null, reason: "citation_missing", presented: null, basis: countryBody().basis, country_facts: uae("sunni", false) }],
+    ["UAE religion_shia_unsupported", { ...refusal("religion_shia_unsupported"), country_facts: uae("shia", false) }],
+    ["UAE religion_not_muslim", { ...refusal("religion_not_muslim"), country_facts: uae("not_muslim", false) }],
+    ["UAE religion_unknown", { ...refusal("religion_unknown"), country_facts: uae("unknown", false) }],
+    ["UAE other_law_unsupported", { ...refusal("other_law_unsupported"), country_facts: uae("sunni", true) }],
+    ["UAE grandfather_siblings_unsupported", { ...refusal("grandfather_siblings_unsupported"), country_facts: uae("sunni", false) }],
+    ["UAE later person", { ...refusal("religion_shia_unsupported"), country_facts: [...uae("sunni", false), { question: "religion", person: "h1", options: RELIGIONS, value: "shia" }] }],
   ];
   for (const [name, body] of bodies) {
     stubFetch(async () => Response.json({ ...body, revision: 5 }));

@@ -70,6 +70,15 @@
       "review": "pending",
       "text": "{statute}, art. {article} renvoie les questions qu'elle ne traite pas à la charia islamique, sans nommer d'école. Le recours à l'école {school} est le choix de cette application. L'article ne fixe pas lui-même cette part."
     },
+    "citation.gap_provision_sharia_suitable": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code",
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, art. {article} du décret de promulgation renvoie les questions non traitées à la charia islamique, en choisissant la solution la plus appropriée, sans nommer d'école. Le recours à l'école {school} est le choix de cette application. L'article ne fixe pas lui-même cette part."
+    },
     "citation.gap_school": {
       "placeholders": {
         "school": "code"
@@ -118,7 +127,7 @@
     "statute.ae_personal_status_41_2024": {
       "placeholders": {},
       "review": "pending",
-      "text": "Décret-loi fédéral n° 41/2024 sur le statut personnel (Émirats arabes unis)"
+      "text": "Décret-loi fédéral n° 41/2024 portant promulgation de la loi sur le statut personnel (Émirats arabes unis)"
     },
     "statute.dz_family_code_84_11": {
       "placeholders": {},
@@ -509,6 +518,21 @@
       "review": "pending",
       "text": "Les savants malikites et chaféites tardifs : le reste est rendu aux héritiers autres que le conjoint, au prorata de leurs parts"
     },
+    "proof.school_rule_statute.grandfather_shares_with_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Dans ce cas, le grand-père partage avec la sœur du défunt"
+    },
+    "proof.school_rule_statute.mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Les frères et sœurs germains rejoignent les utérins dans leur tiers"
+    },
+    "proof.school_rule_statute.grandmother_inherits_with_her_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "La grand-mère paternelle hérite même si son fils, le père, est vivant"
+    },
     "proof.step.awl": {
       "placeholders": {},
       "review": "pending",
@@ -633,6 +657,31 @@
       "placeholders": {},
       "review": "pending",
       "text": "La loi de ce pays ne couvre pas un décès aussi ancien. La loi en vigueur le jour du décès s'applique et Mawareeth ne l'a pas ; aucune part n'est donc affichée."
+    },
+    "refusal.religion_shia_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Mawareeth n'a pas confirmé comment les tribunaux émiriens partagent la succession d'un défunt chiite ; aucune part n'est donc affichée."
+    },
+    "refusal.religion_not_muslim": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Aux Émirats arabes unis, la succession d'un non-musulman peut relever d'une autre loi. Mawareeth n'y couvre que les successions de musulmans ; aucune part n'est donc affichée."
+    },
+    "refusal.religion_unknown": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Sans connaître la religion du défunt, Mawareeth ne peut pas déterminer quelles règles s'appliquent ; aucune part n'est donc affichée."
+    },
+    "refusal.other_law_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Une autre loi s'appliquera à cette succession. Mawareeth ne couvre ici que la loi émirienne sur le statut personnel ; aucune part n'est donc affichée."
+    },
+    "refusal.grandfather_siblings_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Un grand-père et des frères ou sœurs germains ou consanguins du défunt sont tous deux présents. La loi ne règle pas la manière dont ils se partagent la succession ; aucune part n'est donc affichée."
     },
     "refusal.heir_without_share_unsupported": {
       "placeholders": {},
@@ -1148,7 +1197,7 @@
     "preset.ae.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "Les non-musulmans peuvent relever d'un droit civil distinct."
+      "text": "Ces parts suivent la loi émirienne de 2024 sur le statut personnel, pour les musulmans décédés à partir du 15 avril 2025. Un héritier d'un ressortissant étranger peut demander l'application d'une autre loi. Lorsque la loi est muette, cette application suit l'école malikite. Elle ne demande rien sur les héritiers disparus ni sur les testaments en faveur d'autres personnes, et ne permet pas de saisir tous les parents éloignés."
     },
     "preset.dz.notice": {
       "placeholders": {},

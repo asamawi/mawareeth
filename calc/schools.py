@@ -31,7 +31,8 @@ COUNTRY_REASONS = ('facts_required', 'sect_shia_unsupported', 'sect_other_religi
                    'pregnancy_unsupported', 'killing_unsupported', 'mixed_religion_unsupported',
                    'unknown_death_order_unsupported', 'no_heirs_unsupported',
                    'heir_without_share_unsupported', 'bequest_family_unsupported', 'bequest_above_part_unsupported',
-                   'death_before_law_unsupported')
+                   'death_before_law_unsupported', 'religion_shia_unsupported', 'religion_not_muslim',
+                   'religion_unknown', 'other_law_unsupported', 'grandfather_siblings_unsupported')
 
 # The school rules a proof can name where the schools diverge. Stable codes, never translated here.
 GRANDFATHER_BLOCKS_SIBLINGS = 'grandfather_blocks_siblings'

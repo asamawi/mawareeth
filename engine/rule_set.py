@@ -15,7 +15,8 @@ from .contracts.preset import parse_preset as parse_preset_contract
 
 # rule key -> the values it accepts: a tuple of codes, or `bool`.
 RULE_SCHEMA = {
-    'grandfather_with_siblings': ('blocks', 'shares', 'by_siblings_present', 'shares_with_malikiyya'),
+    'grandfather_with_siblings': ('blocks', 'shares', 'by_siblings_present', 'shares_with_malikiyya',
+                                  'refused_except_akdariyya'),
     'mushtaraka': bool,
     'father_blocks_his_mother': bool,
     'malikiyya_disputed': bool,
@@ -54,6 +55,9 @@ ALL_RULE_SCHEMA = {**RULE_SCHEMA, **BEQUEST_SCHEMA, **OPTIONAL_BEQUEST_SCHEMA}
 # Coverage of a Country: which situations the law is known to handle. `refused` is the only mode enabled now.
 SETTING_SCHEMA = {
     'sect': ('not_asked', 'sunni_only'),
+    # No default for these two: absent means the question is not asked.
+    'religion': ('sunni_muslim_only',),
+    'other_law': ('refused',),
     'pregnancy': ('refused',),
     'killing': ('refused',),
     'mixed_religion': ('refused',),
@@ -116,7 +120,8 @@ class RuleSet:
         missing = [key for key in RULE_SCHEMA if key not in rules]
         if missing:
             raise _invalid(f'rules.{missing[0]}: is required')
-        if rules['grandfather_with_siblings'] in ('shares', 'shares_with_malikiyya') and not rules['akdariyya']:
+        if rules['grandfather_with_siblings'] in ('shares', 'shares_with_malikiyya',
+                                                    'refused_except_akdariyya') and not rules['akdariyya']:
             raise _invalid('rules.akdariyya: a grandfather who shares with siblings needs akdariyya')
         if rules['grandfather_with_siblings'] == 'shares_with_malikiyya' and rules['malikiyya_disputed']:
             raise _invalid('rules.malikiyya_disputed: the codified Malikiyya cases are not disputed')

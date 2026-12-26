@@ -274,7 +274,7 @@ def _answered(family, candidate):
     answers = list(family.answers)
     for fact in _asked_facts(family, candidate):
         if not facts.answered(family, fact):
-            answers.append(Answer(fact.question, fact.person, 'sunni' if fact.question == 'sect' else False))
+            answers.append(Answer(fact.question, fact.person, facts.passing_answer(fact.question)))
     return tuple(answers)
 
 

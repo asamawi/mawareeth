@@ -1,0 +1,74 @@
+# UAE, Federal Decree-Law 41/2024 issuing the Personal Status Law (arts. 1, 179, 203, 205, 216, 233, 235-241, 243).
+# Version date: 2024-10-14, the publication in Official Gazette no. 785 as search results give it (owner decision, 2026-12-26).
+# Source: an unofficial Arabic copy of the law, recorded with every decision in
+# _bmad-output/implementation-artifacts/ae-go-live-review-sheet.md. The official text was not opened. Every `checked_on`
+# below is 2026-12-26, the date of that research reading. It is not an owner check.
+# Corrects 2025-04-15, which followed the repealed 2005 law in several rules and stays unregistered.
+# `applies_from`: in force six months after publication (issuing decree, art. 5). An earlier death is refused.
+# `religion`: a non-Muslim can fall under a different law. Refusing a Shia estate is the app's own caution, not a
+# requirement of the law.
+# `other_law`: art. 1(3) lets a party to a foreigner's estate invoke another law.
+# `grandfather_with_siblings`: the law does not settle how they share. No shares, except the akdariyya (art. 239).
+# `mushtaraka`: the Arabic of art. 240 gives equal shares.
+# `malikiyya_disputed`: the law has no article on this case, so it stays a Maliki gap and is refused.
+# `gap_provision`: article 1 of the issuing decree sends what the law does not settle to Islamic Sharia and the most
+# suitable solution, naming no School. Using Maliki is the app's choice (owner decision, 2026-12-26).
+schema_version = 1
+id = "ae"
+version = "2024-10-14"
+default_school = "maliki"
+default_currency = "AED"
+
+[settings]
+applies_from = "2025-04-15"
+religion = "sunni_muslim_only"
+other_law = "refused"
+
+[rules]
+grandfather_with_siblings = "refused_except_akdariyya"
+akdariyya = true
+mushtaraka = true
+father_blocks_his_mother = false
+malikiyya_disputed = true
+spouse_radd = "excluded"
+radd_position = "radd"
+distant_kin = "tanzil_equal"
+bequest_method = "two_phase"
+bequest_lines = "sons_and_daughters"
+bequest_son_line_depth = "unlimited"
+bequest_daughter_line_depth = "unlimited"
+bequest_ancestor_blocking = "own_descendants"
+bequest_excluded_if_heir = "if_share"
+bequest_cap = "one_third"
+bequest_split = "male_double"
+bequest_offsets = "credit_own_and_top_up"
+bequest_competing = "obligatory_first"
+
+[citations]
+grandfather_with_siblings = { statute_id = "ae_personal_status_41_2024", article = "239", checked_on = "2026-12-26" }
+akdariyya = { statute_id = "ae_personal_status_41_2024", article = "239", checked_on = "2026-12-26" }
+mushtaraka = { statute_id = "ae_personal_status_41_2024", article = "240", checked_on = "2026-12-26" }
+father_blocks_his_mother = { statute_id = "ae_personal_status_41_2024", article = "216", checked_on = "2026-12-26" }
+malikiyya_disputed = { gap_school = "maliki" }
+spouse_radd = { statute_id = "ae_personal_status_41_2024", article = "233", checked_on = "2026-12-26" }
+radd_position = { statute_id = "ae_personal_status_41_2024", article = "233", checked_on = "2026-12-26" }
+distant_kin = { statute_id = "ae_personal_status_41_2024", article = "235, 236, 237, 238", checked_on = "2026-12-26" }
+bequest_method = { statute_id = "ae_personal_status_41_2024", article = "179", checked_on = "2026-12-26" }
+bequest_lines = { statute_id = "ae_personal_status_41_2024", article = "179", checked_on = "2026-12-26" }
+bequest_son_line_depth = { statute_id = "ae_personal_status_41_2024", article = "179", checked_on = "2026-12-26" }
+bequest_daughter_line_depth = { statute_id = "ae_personal_status_41_2024", article = "179", checked_on = "2026-12-26" }
+bequest_ancestor_blocking = { statute_id = "ae_personal_status_41_2024", article = "179", checked_on = "2026-12-26" }
+bequest_excluded_if_heir = { statute_id = "ae_personal_status_41_2024", article = "179", checked_on = "2026-12-26" }
+bequest_cap = { statute_id = "ae_personal_status_41_2024", article = "179", checked_on = "2026-12-26" }
+bequest_split = { statute_id = "ae_personal_status_41_2024", article = "179", checked_on = "2026-12-26" }
+bequest_offsets = { statute_id = "ae_personal_status_41_2024", article = "179", checked_on = "2026-12-26" }
+bequest_competing = { statute_id = "ae_personal_status_41_2024", article = "179", checked_on = "2026-12-26" }
+applies_from = { statute_id = "ae_personal_status_41_2024", article = "1", checked_on = "2026-12-26" }
+religion = { statute_id = "ae_personal_status_41_2024", article = "1", checked_on = "2026-12-26" }
+other_law = { statute_id = "ae_personal_status_41_2024", article = "1", checked_on = "2026-12-26" }
+pregnancy = { statute_id = "ae_personal_status_41_2024", article = "243", checked_on = "2026-12-26" }
+killing = { statute_id = "ae_personal_status_41_2024", article = "203", checked_on = "2026-12-26" }
+mixed_religion = { statute_id = "ae_personal_status_41_2024", article = "205", checked_on = "2026-12-26" }
+unknown_death_order = { statute_id = "ae_personal_status_41_2024", article = "205", checked_on = "2026-12-26" }
+no_heirs = { statute_id = "ae_personal_status_41_2024", article = "241", checked_on = "2026-12-26" }
+gap_provision = { statute_id = "ae_personal_status_41_2024", article = "1", checked_on = "2026-12-26" }

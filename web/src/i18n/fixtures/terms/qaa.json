@@ -70,6 +70,15 @@
       "review": "pending",
       "text": "[qaa] {statute}, art. {article} refers matters it does not address to Islamic Sharia, and names no School. Using the {school} School is this app's choice. The article does not itself set this share."
     },
+    "citation.gap_provision_sharia_suitable": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code",
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "[qaa] {statute}, art. {article} of the issuing decree refers matters it does not address to Islamic Sharia, choosing the most suitable solution, and names no School. Using the {school} School is this app's choice. The article does not itself set this share."
+    },
     "citation.gap_school": {
       "placeholders": {
         "school": "code"
@@ -118,7 +127,7 @@
     "statute.ae_personal_status_41_2024": {
       "placeholders": {},
       "review": "pending",
-      "text": "[qaa] UAE Federal Decree-Law 41/2024 on Personal Status"
+      "text": "[qaa] UAE Federal Decree-Law 41/2024 Issuing the Personal Status Law"
     },
     "statute.dz_family_code_84_11": {
       "placeholders": {},
@@ -509,6 +518,21 @@
       "review": "pending",
       "text": "[qaa] Later Maliki and Shafi'i scholars: the remainder is returned to the heirs other than a spouse, in proportion to their shares"
     },
+    "proof.school_rule_statute.grandfather_shares_with_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] In this case, the grandfather shares with the deceased's sister"
+    },
+    "proof.school_rule_statute.mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] The full siblings join the maternal siblings in their third"
+    },
+    "proof.school_rule_statute.grandmother_inherits_with_her_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] The paternal grandmother inherits although her son, the father, is alive"
+    },
     "proof.step.awl": {
       "placeholders": {},
       "review": "pending",
@@ -633,6 +657,31 @@
       "placeholders": {},
       "review": "pending",
       "text": "[qaa] This country's law does not cover a death this early. The law in force on the day of death applies, and Mawareeth does not have it, so no shares are shown."
+    },
+    "refusal.religion_shia_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Mawareeth has not confirmed how UAE courts divide a Shia estate, so no shares are shown."
+    },
+    "refusal.religion_not_muslim": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] In the UAE, a non-Muslim's estate can fall under a different law. Mawareeth covers only Muslim estates there, so no shares are shown."
+    },
+    "refusal.religion_unknown": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Without knowing the deceased's religion, Mawareeth cannot tell which rules apply, so no shares are shown."
+    },
+    "refusal.other_law_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Another law will decide this estate. Mawareeth covers only the UAE Personal Status Law here, so no shares are shown."
+    },
+    "refusal.grandfather_siblings_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] A grandfather and the deceased's full or paternal siblings are both here. The law does not settle how they share, so no shares are shown."
     },
     "refusal.heir_without_share_unsupported": {
       "placeholders": {},
@@ -1148,7 +1197,7 @@
     "preset.ae.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "[qaa] Non-Muslims may follow a separate civil law."
+      "text": "[qaa] This follows the UAE Personal Status Law of 2024, for Muslims who died on or after 15 April 2025. An heir of a foreign national can ask for another law to apply. Where the law is silent, this app follows the Maliki School. It does not ask about missing heirs or wills to other people, and it cannot enter every distant relative."
     },
     "preset.dz.notice": {
       "placeholders": {},

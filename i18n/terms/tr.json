@@ -70,6 +70,15 @@
       "review": "pending",
       "text": "{statute}, madde {article}, düzenlemediği konuları İslam şeriatına bırakır ve mezhep adı vermez. {school} mezhebini esas almak bu uygulamanın seçimidir. Madde bu payı kendisi belirlemez."
     },
+    "citation.gap_provision_sharia_suitable": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code",
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, yürürlüğe koyma kararnamesinin {article}. maddesi, düzenlemediği konuları en uygun çözümü seçerek İslam şeriatına bırakır ve mezhep adı vermez. {school} mezhebini esas almak bu uygulamanın seçimidir. Madde bu payı kendisi belirlemez."
+    },
     "citation.gap_school": {
       "placeholders": {
         "school": "code"
@@ -118,7 +127,7 @@
     "statute.ae_personal_status_41_2024": {
       "placeholders": {},
       "review": "pending",
-      "text": "BAE 41/2024 sayılı Kişisel Statü Federal Kararnamesi-Kanunu"
+      "text": "Kişisel Statü Kanunu'nu yürürlüğe koyan BAE 41/2024 sayılı Federal Kararname-Kanun"
     },
     "statute.dz_family_code_84_11": {
       "placeholders": {},
@@ -509,6 +518,21 @@
       "review": "pending",
       "text": "Sonraki dönem Maliki ve Şafii alimleri: Redd, yani kalan, eş dışındaki mirasçılara paylarıyla orantılı olarak iade edilir"
     },
+    "proof.school_rule_statute.grandfather_shares_with_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bu meselede baba tarafından dede, miras bırakanın kız kardeşiyle paylaşır"
+    },
+    "proof.school_rule_statute.mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Anne-baba bir kardeşler, anne bir kardeşlerin üçte birine katılır"
+    },
+    "proof.school_rule_statute.grandmother_inherits_with_her_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Oğlu olan baba hayatta olsa da babaanne miras alır"
+    },
     "proof.step.awl": {
       "placeholders": {},
       "review": "pending",
@@ -633,6 +657,31 @@
       "placeholders": {},
       "review": "pending",
       "text": "Bu ülkenin hukuku bu kadar eski bir ölümü kapsamaz. Ölüm günü yürürlükte olan hukuk uygulanır ve Mawareeth'te o hukuk bulunmadığından pay gösterilmiyor."
+    },
+    "refusal.religion_shia_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Mawareeth, BAE mahkemelerinin Şii bir kişinin terekesini nasıl paylaştırdığını doğrulamadı, bu yüzden pay gösterilmiyor."
+    },
+    "refusal.religion_not_muslim": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "BAE'de gayrimüslim bir kişinin terekesi farklı bir hukuka tabi olabilir. Mawareeth orada yalnızca Müslümanların terekelerini kapsar, bu yüzden pay gösterilmiyor."
+    },
+    "refusal.religion_unknown": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Miras bırakanın dini bilinmeden Mawareeth hangi kuralların uygulanacağını söyleyemez, bu yüzden pay gösterilmiyor."
+    },
+    "refusal.other_law_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bu terekeye başka bir hukuk uygulanacak. Mawareeth burada yalnızca BAE Kişisel Statü Kanunu'nu kapsar, bu yüzden pay gösterilmiyor."
+    },
+    "refusal.grandfather_siblings_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Burada hem baba tarafından dede hem de miras bırakanın anne-baba bir veya baba bir kardeşleri var. Kanun nasıl paylaşacaklarını belirlemiyor, bu yüzden pay gösterilmiyor."
     },
     "refusal.heir_without_share_unsupported": {
       "placeholders": {},
@@ -1148,7 +1197,7 @@
     "preset.ae.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "Gayrimüslimler ayrı bir medeni hukuka tabi olabilir."
+      "text": "Bu paylar, 15 Nisan 2025 veya sonrasında vefat eden Müslümanlar için BAE'nin 2024 tarihli Kişisel Statü Kanunu'na dayanır. Yabancı uyruklu bir kişinin mirasçısı başka bir hukukun uygulanmasını isteyebilir. Kanunun sustuğu yerde bu uygulama Maliki mezhebini izler. Kayıp mirasçıları veya başka kişilere yapılan vasiyetleri sormaz ve her uzak akraba girilemez."
     },
     "preset.dz.notice": {
       "placeholders": {},

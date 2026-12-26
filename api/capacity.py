@@ -33,6 +33,7 @@ from presentation import outcome as evaluate_outcome
 from engine.contracts.basis import CountryBasis, ResolvedBasis
 from engine.contracts.errors import ContractError
 from engine import fact_questions, offset_questions
+from engine.facts import passing_answer
 from engine.queries import placement_options
 from engine.rule_set import school_rule_set
 from engine.contracts.presented import parse_presented_result
@@ -219,7 +220,7 @@ class Harness:
             kind="country", preset_id=item.id, preset_version=item.version)))
         family, _ = family_from_session(case, names=False)
         for fact in fact_questions(family, item.rule_set):
-            answer = dict(question=fact.question, person=fact.person, value="sunni" if fact.question == "sect" else False)
+            answer = dict(question=fact.question, person=fact.person, value=passing_answer(fact.question))
             if fact.question == "died_before_law":
                 answer["date"] = item.rule_set.settings["applies_from"]
             case = self.write(client, case, "PATCH", "", dict(answer=answer))

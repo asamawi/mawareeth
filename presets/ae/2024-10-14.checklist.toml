@@ -1,0 +1,134 @@
+# Go-live checklist for ae 2024-10-14. Not registered: the version stays off in production.
+# No owner check is recorded here, so there are no [[checks]]. The owner decided the values on 2026-12-26
+# (_bmad-output/implementation-artifacts/ae-go-live-review-sheet.md) but has not confirmed reading the articles in the
+# official text (item 3). The closed blockers below record those decisions and their sources; every Arabic quotation
+# they rest on was read in an unofficial copy.
+# Before registration:
+#   1. The owner reads the issuing decree and arts. 1, 173, 179, 184, 193 and 203-250 in Official Gazette no. 785,
+#      annex 2, and `official-gazette-text` closes.
+#   2. An owner check is recorded here for every cited key and required topic.
+#   3. The capacity check passes on both server slots with ae@2024-10-14.
+#   4. Native review of the Arabic notice, questions and refusals and of the other translations (all AI drafts, pending).
+# Rollback: once the UAE is live, a release without the `religion` and `other_law` questions cannot read a saved UAE
+# case. Never roll back past the release that added them.
+# Beta stays after registration: only a qualified reviewer's sign-off removes it.
+registered = false
+recheck_by = "2027-06"
+recheck_trigger = "any amendment to Federal Decree-Law 41/2024, an official gazette correction of its article numbering, or a court decision on the grandfather with siblings, the obligatory bequest or a Shia estate"
+
+[[blockers]]
+id = "effective-date-2024-10-14"
+status = "closed"
+source = "Art. 1 and art. 5 of the issuing decree, unofficial Arabic copy, https://ahmedazimelgamel.blogspot.com/2025/01/41-2024.html; the official text was not read; _bmad-output/implementation-artifacts/ae-go-live-review-sheet.md"
+resolved_on = 2026-12-26
+citation = "applies_from"
+note = "Items 1 and 2. The version is dated 2024-10-14. The app asks whether the death was before 15 April 2025 and shows no shares if so. Replaces effective-date-2025-04-15."
+
+[[blockers]]
+id = "official-gazette-text"
+status = "open"
+note = "Item 3. The owner has not confirmed reading the articles in the official text. Every article was read in an unofficial Arabic copy."
+
+[[blockers]]
+id = "maliki-default-art-1"
+status = "closed"
+source = "Art. 1 of the issuing decree, unofficial Arabic copy, https://ahmedazimelgamel.blogspot.com/2025/01/41-2024.html; the official text was not read; _bmad-output/implementation-artifacts/ae-go-live-review-sheet.md"
+resolved_on = 2026-12-26
+citation = "gap_provision"
+note = "Item 4. It names no School. Maliki is the app's choice, and the UAE gap sentence says so."
+
+[[blockers]]
+id = "father-and-paternal-grandmother"
+status = "closed"
+source = "Art. 216, unofficial Arabic copy, https://ahmedazimelgamel.blogspot.com/2025/01/41-2024.html; the official text was not read; _bmad-output/implementation-artifacts/ae-go-live-review-sheet.md"
+resolved_on = 2026-12-26
+citation = "father_blocks_his_mother"
+note = "Item 5. The father does not exclude his mother."
+
+[[blockers]]
+id = "art-240-mushtaraka-split"
+status = "closed"
+source = "Art. 240, unofficial Arabic copy, https://ahmedazimelgamel.blogspot.com/2025/01/41-2024.html; the official text was not read; _bmad-output/implementation-artifacts/ae-go-live-review-sheet.md"
+resolved_on = 2026-12-26
+citation = "mushtaraka"
+note = "Item 9. The Arabic gives equal shares."
+
+[[blockers]]
+id = "grandfather-with-siblings-article"
+status = "closed"
+source = "Arts. 208, 214, 219 and 239, unofficial Arabic copy, https://ahmedazimelgamel.blogspot.com/2025/01/41-2024.html; the official text was not read; _bmad-output/implementation-artifacts/ae-go-live-review-sheet.md"
+resolved_on = 2026-12-26
+citation = "grandfather_with_siblings"
+note = "Items 6 to 8. No shares for a grandfather with full or paternal siblings, except the akdariyya. The Malikiyya stays refused."
+
+[[blockers]]
+id = "art-179-offset-wording"
+status = "closed"
+source = "Arts. 179 and 207, unofficial Arabic copy, https://ahmedazimelgamel.blogspot.com/2025/01/41-2024.html; the official text was not read; _bmad-output/implementation-artifacts/ae-go-live-review-sheet.md"
+resolved_on = 2026-12-26
+citation = "bequest_offsets"
+note = "Items 14 to 17. Two-phase method; a grandchild heir left with nothing takes the bequest; only gifts and wills to the grandchildren count."
+
+[[blockers]]
+id = "arts-234-238-distant-kin-order"
+status = "closed"
+source = "Arts. 233 and 235-238, unofficial Arabic copy, https://ahmedazimelgamel.blogspot.com/2025/01/41-2024.html; the official text was not read; _bmad-output/implementation-artifacts/ae-go-live-review-sheet.md"
+resolved_on = 2026-12-26
+citation = "distant_kin"
+note = "Items 10 to 12. Distant kin take the place of the heir, equal shares; a spouse never takes the surplus."
+
+[[blockers]]
+id = "non-muslim-and-home-law-refusal"
+status = "closed"
+source = "Art. 1, unofficial Arabic copy, https://ahmedazimelgamel.blogspot.com/2025/01/41-2024.html; the official text was not read; _bmad-output/implementation-artifacts/ae-go-live-review-sheet.md"
+resolved_on = 2026-12-26
+citation = "other_law"
+note = "Items 18, 19 and 21. The app asks the religion and whether another law will apply, and shows no shares for a non-Muslim or another law."
+
+[[blockers]]
+id = "shia-refusal"
+status = "closed"
+source = "Art. 1, unofficial Arabic copy, https://ahmedazimelgamel.blogspot.com/2025/01/41-2024.html; the official text was not read; _bmad-output/implementation-artifacts/ae-go-live-review-sheet.md"
+resolved_on = 2026-12-26
+citation = "religion"
+note = "Items 20 and 21. A Shia estate is refused as the app's own limit. The law does not require it."
+
+[[blockers]]
+id = "required-topics"
+status = "closed"
+source = "Arts. 179, 203, 205, 241, 242 and 243, unofficial Arabic copy, https://ahmedazimelgamel.blogspot.com/2025/01/41-2024.html; the official text was not read; _bmad-output/implementation-artifacts/ae-go-live-review-sheet.md"
+resolved_on = 2026-12-26
+citation = "killing"
+note = "Items 22 to 28. Killing, a different religion, deaths in an unknown order, no heirs and an unborn child are refused; a missing heir is mentioned in the notice; apostasy rests on the religion question."
+
+[[blockers]]
+id = "derived-fixtures"
+status = "closed"
+source = "Arts. 179 and 216-240, unofficial Arabic copy, https://ahmedazimelgamel.blogspot.com/2025/01/41-2024.html; the official text was not read; _bmad-output/implementation-artifacts/ae-go-live-review-sheet.md"
+resolved_on = 2026-12-26
+citation = "bequest_method"
+note = "Item 31. No published UAE example was found: the examples in the review sheet are the basis of the tests."
+
+[[blockers]]
+id = "daughter-line-depth-vocabulary"
+status = "closed"
+source = "Art. 179, unofficial Arabic copy, https://ahmedazimelgamel.blogspot.com/2025/01/41-2024.html; the official text was not read; _bmad-output/implementation-artifacts/ae-go-live-review-sheet.md"
+resolved_on = 2026-12-26
+citation = "bequest_daughter_line_depth"
+note = "Item 13 and \"Cases the app does not ask about\". The app's relationships stop short of the law's unlimited lines; accepted for launch."
+
+[[blockers]]
+id = "country-notice-owner-review"
+status = "closed"
+source = "Art. 1 of the issuing decree, unofficial Arabic copy, https://ahmedazimelgamel.blogspot.com/2025/01/41-2024.html; the official text was not read; _bmad-output/implementation-artifacts/ae-go-live-review-sheet.md"
+resolved_on = 2026-12-26
+citation = "gap_provision"
+note = "Item 29. The notice wording is decided. Native review of the translations is still wanted."
+
+[[blockers]]
+id = "statute-name-owner-review"
+status = "closed"
+source = "Title of the issuing decree, unofficial Arabic copy, https://ahmedazimelgamel.blogspot.com/2025/01/41-2024.html; the official text was not read; _bmad-output/implementation-artifacts/ae-go-live-review-sheet.md"
+resolved_on = 2026-12-26
+citation = "gap_provision"
+note = "Item 30. The statute name is decided. Native review of the translations is still wanted."

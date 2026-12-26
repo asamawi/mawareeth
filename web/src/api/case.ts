@@ -337,7 +337,7 @@ export function countryPin(value: { basis?: Basis } | null | undefined): Country
 }
 
 /** One answer to a Country fact question. `person` is null for the first estate, else the later estate's deceased, or the dead child a `child_` question is about. */
-export type FactQuestion = "died_before_law" | "sect" | "pregnancy" | "killing" | "mixed_religion" | "unknown_death_order"
+export type FactQuestion = "died_before_law" | "sect" | "religion" | "other_law" | "pregnancy" | "killing" | "mixed_religion" | "unknown_death_order"
   | "child_spouse_alive" | "child_other_parent" | "child_parent_alive" | "child_half_siblings" | "child_already_inherited";
 export type FactValue = boolean | string;
 export type CaseAnswer = { question: FactQuestion; person: string | null; value: FactValue };
@@ -621,6 +621,7 @@ export function parseEdges(value: unknown, persons: readonly Person[]): Edge[] {
 /** The vocabulary of a fact question's answers, mirrored from the engine's codes. No fiqh table lives here. */
 export function factOptions(question: string): readonly FactValue[] | null {
   if (!(CODES.fact_questions as readonly string[]).includes(question)) return null;
+  if (question === "religion") return CODES.religion_answers;
   return question === "sect" ? CODES.sect_answers : [true, false];
 }
 
@@ -1358,6 +1359,11 @@ export const PREVIEW_REASONS = [
   "bequest_family_unsupported",
   "bequest_above_part_unsupported",
   "death_before_law_unsupported",
+  "religion_shia_unsupported",
+  "religion_not_muslim",
+  "religion_unknown",
+  "other_law_unsupported",
+  "grandfather_siblings_unsupported",
 ] as const;
 
 export type PreviewReason = (typeof PREVIEW_REASONS)[number];

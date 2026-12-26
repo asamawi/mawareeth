@@ -70,6 +70,15 @@
       "review": "pending",
       "text": "{statute}، المادة {article} ترجع فيما لم تنص عليه إلى أحكام الشريعة الإسلامية، ولا تسمي مذهبًا. واتباع المذهب {school} من اختيار هذا التطبيق. ولا تحدد المادة نفسها هذا النصيب."
     },
+    "citation.gap_provision_sharia_suitable": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code",
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "{statute}، المادة {article} من مرسوم الإصدار ترجع فيما لم تنص عليه إلى أحكام الشريعة الإسلامية مع تخيّر أنسب الحلول، ولا تسمي مذهبًا. واتباع المذهب {school} من اختيار هذا التطبيق. ولا تحدد المادة نفسها هذا النصيب."
+    },
     "citation.gap_school": {
       "placeholders": {
         "school": "code"
@@ -118,7 +127,7 @@
     "statute.ae_personal_status_41_2024": {
       "placeholders": {},
       "review": "pending",
-      "text": "المرسوم بقانون اتحادي رقم 41 لسنة 2024 في شأن الأحوال الشخصية"
+      "text": "المرسوم بقانون اتحادي رقم 41 لسنة 2024 في شأن إصدار قانون الأحوال الشخصية"
     },
     "statute.dz_family_code_84_11": {
       "placeholders": {},
@@ -509,6 +518,21 @@
       "review": "pending",
       "text": "المتأخرون من المالكية والشافعية: يُردّ الباقي على الورثة من غير الزوجين بنسبة أنصبتهم"
     },
+    "proof.school_rule_statute.grandfather_shares_with_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "في هذه المسألة، يقاسم الجدُّ أختَ المتوفى"
+    },
+    "proof.school_rule_statute.mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "الإخوة الأشقاء يشاركون الإخوة لأمّ في ثلثهم"
+    },
+    "proof.school_rule_statute.grandmother_inherits_with_her_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "الجدة لأب ترث مع وجود ابنها، وهو الأب"
+    },
     "proof.step.awl": {
       "placeholders": {},
       "review": "pending",
@@ -633,6 +657,31 @@
       "placeholders": {},
       "review": "pending",
       "text": "لا يشمل قانون هذا البلد وفاةً بهذا القِدَم. ينطبق القانون النافذ يوم الوفاة، وهو غير متوفر لدى «مواريث»، فلا تُعرض أنصبة."
+    },
+    "refusal.religion_shia_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "لم تتحقق «مواريث» من كيفية تقسيم محاكم الإمارات لتركة المتوفى الشيعي، فلا تُعرض أنصبة."
+    },
+    "refusal.religion_not_muslim": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "في دولة الإمارات، قد تخضع تركة غير المسلم لقانون مختلف. ولا تغطي «مواريث» فيها إلا تركات المسلمين، فلا تُعرض أنصبة."
+    },
+    "refusal.religion_unknown": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "دون معرفة ديانة المتوفى، لا تستطيع «مواريث» تحديد الأحكام الواجبة التطبيق، فلا تُعرض أنصبة."
+    },
+    "refusal.other_law_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "سيُطبَّق على هذه التركة قانون آخر. ولا تغطي «مواريث» هنا إلا قانون الأحوال الشخصية الإماراتي، فلا تُعرض أنصبة."
+    },
+    "refusal.grandfather_siblings_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "اجتمع هنا الجد وإخوة المتوفى الأشقاء أو لأب. ولم يحسم القانون كيف يقتسمون، فلا تُعرض أنصبة."
     },
     "refusal.heir_without_share_unsupported": {
       "placeholders": {},
@@ -1148,7 +1197,7 @@
     "preset.ae.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "قد يخضع غير المسلمين لقانون مدني منفصل."
+      "text": "تتبع هذه الأنصبة قانون الأحوال الشخصية الإماراتي لسنة 2024، للمسلمين المتوفين في 15 أبريل 2025 أو بعده. ويجوز لأحد ورثة غير المواطن أن يتمسك بتطبيق قانون آخر. وفيما سكت عنه القانون يتبع هذا التطبيق المذهب المالكي. ولا يسأل التطبيق عن الورثة المفقودين ولا عن الوصايا لأشخاص آخرين، ولا يمكن إدخال جميع ذوي الأرحام."
     },
     "preset.dz.notice": {
       "placeholders": {},

@@ -401,6 +401,18 @@ class RequireBequestTests(unittest.TestCase):
         refusing = replace(bare, answers=(Answer('killing', killing[0].person, True),))
         self.assertEqual(self.run_query(refusing, (self.bequest,)), ())
 
+    def test_unanswered_religion_still_qualifies_and_a_stored_refusing_answer_does_not(self):
+        from dataclasses import replace
+        from engine.contracts.family import Answer
+        candidate = replace(self.bequest, settings={**self.bequest.settings, 'religion': 'sunni_muslim_only',
+                                                    'other_law': 'refused'})
+        bare = replace(self.family(), answers=())
+        self.assertEqual(self.run_query(bare, (candidate,)), (candidate,))
+        for question, value in (('religion', 'shia'), ('other_law', True)):
+            with self.subTest(question=question):
+                stored = replace(bare, answers=(Answer(question, None, value),))
+                self.assertEqual(self.run_query(stored, (candidate,)), ())
+
     def test_an_unsafe_calculation_never_qualifies(self):
         from unittest.mock import patch
         from engine import bequest
