@@ -341,7 +341,7 @@ class UnregisteredTests(Base):
     def test_the_production_registry_offers_only_the_live_bequest_laws(self):
         self.uj1()
         self.assertEqual([(c['preset_id'], c['preset_version']) for c in self.body()['bequest_prompt']['choices']],
-                         [('eg', '2017-12-31'), ('jo', '2019-07-02'), ('ma', '2021-07-29')])
+                         [('ae', '2024-10-14'), ('eg', '2017-12-31'), ('jo', '2019-07-02'), ('ma', '2021-07-29')])
 
     def test_a_registry_without_a_bequest_law_serves_no_prompt(self):
         self.uj1()

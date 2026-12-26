@@ -201,10 +201,10 @@ class FileTests(SimpleTestCase):
         self.assertEqual(set(RULE_SCHEMA) - set(citations), {'mushtaraka'})
         self.assertEqual(registry.citation_problems(load_data()), [])
 
-    def test_the_checklist_is_unregistered_with_every_owner_check_and_no_open_blocker(self):
+    def test_the_checklist_is_registered_with_every_owner_check_and_no_open_blocker(self):
         with open(CHECKLIST_PATH, 'rb') as handle:
             checklist = tomllib.load(handle)
-        self.assertIs(checklist['registered'], False)
+        self.assertIs(checklist['registered'], True)
         expected = {key: 'gap_fallback' if 'gap_school' in citation else 'approved'
                     for key, citation in load_data()['citations'].items()}
         expected |= dict.fromkeys(REQUIRED_TOPICS, 'approved')
@@ -417,14 +417,15 @@ class GateTests(SimpleTestCase):
         self.addCleanup(self._tmp.cleanup)
         self.root = Path(self._tmp.name)
 
-    def test_the_repo_does_not_list_it_and_has_no_problems(self):
+    def test_the_repo_lists_only_the_corrected_version_as_beta_and_has_no_problems(self):
         production = Registry(ROOT)
         today = datetime.date.today()
         self.assertEqual(production.problems_on(today), ())
-        self.assertNotIn('lb', [c.id for c in production.choices(today)])
+        self.assertEqual([(c.version, c.beta) for c in production.choices(today) if c.id == 'lb'], [(VERSION, True)])
+        self.assertEqual(production.resolve('lb', VERSION, today).id, 'lb')
         from engine.contracts import ContractError
         with self.assertRaises(ContractError) as caught:
-            production.resolve('lb', VERSION, today)
+            production.resolve('lb', '2011-08-29', today)
         self.assertEqual(caught.exception.code, 'preset_unavailable')
 
     def write(self, text):
@@ -443,8 +444,8 @@ class GateTests(SimpleTestCase):
             self.assertTrue(any(r.startswith(f'registered but not eligible: {key}:') for r in reasons), key)
         self.assertEqual(len(reasons), len(load_data()['citations']) + len(REQUIRED_TOPICS))
 
-    def test_the_real_checklist_passes_the_gate_once_registered_and_an_open_blocker_stops_it(self):
-        text = CHECKLIST_PATH.read_text(encoding='utf-8').replace('registered = false', 'registered = true')
+    def test_the_real_checklist_passes_the_gate_and_an_open_blocker_stops_it(self):
+        text = CHECKLIST_PATH.read_text(encoding='utf-8')
         built = self.write(text)
         self.assertEqual(built.problems_on(TODAY), ())
         self.assertEqual([(v.id, v.version, v.beta) for v in built.choices(TODAY)], [('lb', VERSION, True)])

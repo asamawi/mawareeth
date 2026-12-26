@@ -1,15 +1,15 @@
-# Go-live checklist for ae 2024-10-14. Not registered: the version stays off in production.
+# Go-live checklist for ae 2024-10-14. Registered on the owner's instruction of 2026-12-26. The UAE capacity test has not
+# been run on production beforehand: every deploy runs it on the candidate slot before that slot serves traffic.
 # The owner approved all 33 checks below (27 cited keys, 6 required topics) on 2026-12-26, after deciding the values
 # (_bmad-output/implementation-artifacts/ae-go-live-review-sheet.md). The closed blockers below record those decisions and
 # their sources. "The official text was not read" in a source is about the AI research, which used an unofficial copy.
 # The owner read the official gazette on 2026-12-25 and confirmed its words (item 3, `official-gazette-text`).
-# Before registration:
-#   1. The capacity check passes on both server slots with ae@2024-10-14.
-#   2. Native review of the Arabic notice, questions and refusals and of the other translations (all AI drafts, pending).
-# Rollback: once the UAE is live, a release without the `religion` and `other_law` questions cannot read a saved UAE
-# case. Never roll back past the release that added them.
+# Still open, without blocking: native review of the Arabic notice, questions and refusals and of the other translations
+# (all AI drafts, pending).
+# Rollback: never go back past release b2092ca5 (#157). An older image cannot read a saved case that holds the
+# `religion` and `other_law` questions.
 # Beta stays after registration: only a qualified reviewer's sign-off removes it.
-registered = false
+registered = true
 recheck_by = "2027-06"
 recheck_trigger = "any amendment to Federal Decree-Law 41/2024, an official gazette correction of its article numbering, or a court decision on the grandfather with siblings, the obligatory bequest or a Shia estate"
 
