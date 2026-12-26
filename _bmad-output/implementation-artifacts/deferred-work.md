@@ -372,7 +372,7 @@ Completed and obsolete items are removed; their history is in git.
   evidence: `calc/templates/calc/_presented_result.html` is shared by both pages. Later deaths are still refused on these pages (the existing `manasikhat_unsupported` page). The pages render `percentage` and `blocked` with the existing msgids; `Unallocated remainder` is reused for the unallocated row.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-8-7-switch-existing-calculation-consumers-only-after-full-parity.md`
-  summary: Still awaiting removal: the legacy preview fields (`shares`, `unallocated`, `proof`, `table`, `schools`, `rules` beside `presented`; next release, once no cached bundle needs them). `Calculation.legacy_compute`, `calc.manasikhat` and `calc/legacy_preview_reference.py` were removed on 2026-12-26. The ORM derived columns go with migration `calc.0029`, a contract migration: deploy it with `release.sh deploy --allow-contract`, after a release without the old calculation is serving.
+  summary: Still awaiting removal: the ORM derived columns and the legacy preview fields (`shares`, `unallocated`, `proof`, `table`, `schools`, `rules` beside `presented`; next release, once no cached bundle needs them). `Calculation.legacy_compute`, `calc.manasikhat` and `calc/legacy_preview_reference.py` were removed on 2026-12-26.
   evidence: `api/test_preview_corpus.py` holds the preview, legacy fields included, to the engine, and `engine/tests/frozen_answers.json` keeps the removed calculation's answers.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-8-7-switch-existing-calculation-consumers-only-after-full-parity.md`

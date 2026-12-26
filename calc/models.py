@@ -207,6 +207,19 @@ class Marriage(models.Model):
 class Calculation(models.Model):
     """Calculation for bequest class"""
     parent = models.ForeignKey("self", null=True, blank=True, on_delete=models.CASCADE, related_name="layers")
+    shares = models.IntegerField(default=0)      # LCM for all prescribed shares
+    excess = models.BooleanField(default=False)       # if prescribed shares is greater than gcm
+    shortage = models.BooleanField(default=False)
+    residual_shares = models.IntegerField(default=0)
+    correction = models.BooleanField(default=False)  # shares and heirs number division should give no fractions
+    shortage_calc = models.BooleanField(default=False)
+    shortage_calc_shares = models.IntegerField(default=0)
+    shortage_union_shares = models.IntegerField(default=0)
+    shares_excess = models.IntegerField(default=0)
+    shares_corrected = models.IntegerField(default=0)
+    shares_shorted = models.IntegerField(default=0)
+    maternal_quote = models.BooleanField(default=False)
+    common_quote = models.BooleanField(default=False) # siblings share quote with maternal siblings in case of no remainder
     user = models.ForeignKey(User,on_delete=models.CASCADE,null=True)
     name = models.CharField(max_length=200)
 
@@ -330,6 +343,19 @@ class Heir(Person):
     # Free the inherited Person.heir name for Deceased.heir.
     person_ptr = models.OneToOneField(Person, on_delete=models.CASCADE, parent_link=True, primary_key=True, related_name="heir_row")
     same_person = models.ForeignKey("self", null=True, blank=True, on_delete=NON_POLYMORPHIC_CASCADE, related_name="person_rows")
+    quote = models.DecimalField(max_digits=11, decimal_places=10, default=0)  #prescribed share
+    shared_quote = models.BooleanField(default=False)    #prescribed share is shared with other heir like 2 daughters
+    share = models.IntegerField(default=0)
+    corrected_share = models.IntegerField(default=0)
+    shorted_share = models.IntegerField(default=0)
+    amount = models.DecimalField(max_digits=20, decimal_places=2, default=0)
+    asaba = models.BooleanField(default=False)           #agnate or residuary
+    blocked = models.BooleanField(default=False)         # restricted from inheritance
+    quote_reason = models.CharField(max_length=255, default="")
+    correction = models.BooleanField(default=False)
+    shortage_calc = models.BooleanField(default = False)
+    shortage_calc_share = models.IntegerField(default=0)
+    shortage_union_share = models.IntegerField(default=0)
     abstract = True
     calc = models.ForeignKey(Calculation, on_delete=NON_POLYMORPHIC_CASCADE,null=True)
     def get_absolute_url(self):
