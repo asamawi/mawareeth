@@ -317,7 +317,7 @@ test("Full results: one action row in order PDF (primary), Save, Share link, Wha
   assert.equal(notice.querySelector("button"), null);
 });
 
-test("Shared view (no gate): PDF is primary, with no Save and no disclaimer", async () => {
+test("Shared view (no gate): PDF is primary, with no Save, and the disclaimer shows", async () => {
   await act(() => {
     root.render(<Available messages={en} locale="en" kase={hanafiCase()} preview={availablePreview} back={null} gate={false} />);
   });
@@ -325,7 +325,7 @@ test("Shared view (no gate): PDF is primary, with no Save and no disclaimer", as
   const labels = [...container.querySelectorAll("button")].map((b) => b.textContent);
   assert.ok(labels.includes(en.results.pdfDownload));
   assert.ok(!labels.includes(en.results.save));
-  assert.equal(container.querySelector("[data-notice=disclaimer]"), null);
+  assert.equal(container.querySelectorAll("[data-notice=disclaimer]").length, 1);
   const pdf = [...container.querySelectorAll("button")].find((b) => b.textContent === en.results.pdfDownload)!;
   assert.ok(pdf.className.includes("bg-accent"));
 });
@@ -592,6 +592,7 @@ test("Full results asks the Country facts beside a facts_required refusal, with 
   await act(async () => { root.render(<ResultsView messages={en} locale="en" />); });
   await settle();
   assert.ok(container.textContent?.includes("needs a few answers"));
+  assert.equal(container.querySelector("[data-notice=disclaimer]")?.textContent, "d");
   assert.equal(container.querySelectorAll("[data-country-facts] fieldset").length, 4);
   assert.ok(container.querySelector("[data-country-law-link]"), "the way back to the Schools stays");
   assert.ok([...container.querySelectorAll("a")].some((a) => a.getAttribute("href") === "/en/contact/"), "Contact us stays");

@@ -471,11 +471,34 @@ class CountryPreviewTests(CountryBase):
         row.refresh_from_db()
         self.assertEqual((row.snapshot, row.revision), before)
 
-    def test_admissibility_follows_the_presets_school(self):
+    def test_admissibility_follows_the_presets_rules(self):
         case = self.start()
         self.deceased(case)
         self.basis(case, PIN)
-        self.assertEqual(anonymous_case.case_school(self.live()), 'hanbali')
+        self.assertIs(anonymous_case.case_rules(self.live()), registry.resolve('zz', '2026-01-01').rule_set)
+
+    def test_a_country_override_drives_the_blocked_labels(self):
+        # Saudi law (art. 212): the grandfather excludes the full siblings; its default School, Hanbali, lets them share.
+        case = self.start()
+        self.deceased(case)
+        for relationship in ('mother', 'grandfather', 'brother'):  # sisters are offered at the mother
+            self.assertEqual(self.heir(case, relationship).status_code, 201)
+
+        def labels():
+            live = self.live()
+            brother = next(h for h in live['heirs'] if h['relationship'] == 'brother')
+            offered = {o['blocked'] for entries in live['placement'].values() for o in entries
+                       if o['relationship'] == 'sister'}
+            return ('sister' in live['heir_options']['blocked'], 'sister' in brother['edit_options']['blocked'], offered)
+
+        self.basis(case, {'kind': 'school', 'school': 'hanbali'})
+        self.assertEqual(labels(), (False, False, {False}))
+        self.assertEqual(self.basis(case, {'kind': 'country', 'preset_id': 'sa', 'preset_version': '2025-02-21'}).status_code, 200)
+        self.assertEqual(labels(), (True, True, {True}))
+
+    def test_a_version_no_longer_resolved_blocks_nothing(self):
+        case = {'country': {'preset_id': 'sa', 'preset_version': '1999-01-01'}}
+        self.assertIsNone(anonymous_case.case_rules(case))
 
 
 def registry_with_versions(test, versions=('2026-01-01', '2026-06-01'), dates=None):

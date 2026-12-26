@@ -367,12 +367,12 @@ def _read_edges(value, known):
     return edges
 
 
-def heir_options(madhab, deceased, heirs, locked_gender=None):
+def heir_options(rules, deceased, heirs, locked_gender=None):
     """What adding a relative to the whole family would meet: {'blocked': [...], 'invalid': {...}, 'room': {...}}.
 
     `blocked` lists the relationships the engine would give nothing (hajb): they are labelled,
-    never refused. `invalid` maps a relationship to the code of the kinship rule it would
-    break. The two never overlap: kinship comes first.
+    never refused. `rules` decides them: the case's RuleSet, a School id, or None for none. `invalid` maps a
+    relationship to the code of the kinship rule it would break. The two never overlap: kinship comes first.
 
     With `locked_gender` (a person linked into another row, or named as a later deceased), every
     relationship of the other gender is `invalid` as `gender_locked`, ahead of any kinship code,
@@ -388,7 +388,7 @@ def heir_options(madhab, deceased, heirs, locked_gender=None):
             invalid[relationship] = 'gender_locked'
         elif code is not None:
             invalid[relationship] = code
-    blocked = heir_rules.blocked_relationships(madhab, counts)
+    blocked = heir_rules.blocked_relationships(rules, counts)
     return {
         'blocked': [name for name in RELATIONSHIPS if name in blocked and name not in invalid],
         'invalid': invalid,
@@ -518,13 +518,14 @@ def case_basis(case):
     return dump_basis(CompareBasis() if case['madhab'] is None else SchoolBasis(case['madhab']))
 
 
-def case_school(case):
-    """The School whose rules govern admissibility: the case's own, else the pinned preset's, else None."""
+def case_rules(case):
+    """The RuleSet that decides which relatives are blocked: the chosen School's, else the pinned Country version's own
+    (its overrides included, never only its default School), else None: compare, or a version no longer resolved."""
     if case.get('madhab'):
-        return case['madhab']
+        return school_rule_set(case['madhab'])
     pin = case.get('country')
     if pin:
-        return registry.basis_presets().get((pin['preset_id'], pin['preset_version']))
+        return registry.rule_set(pin['preset_id'], pin['preset_version'])
     return None
 
 
@@ -578,7 +579,7 @@ def read_snapshot(snapshot, case_id, started_at, decorate=True, backfill=True):
     if country is not None:
         result['country'] = country
     result['basis'] = case_basis(result)
-    result['heir_options'] = heir_options(case_school(result), deceased, heirs)
+    result['heir_options'] = heir_options(case_rules(result), deceased, heirs)
     _read_deaths(result, snapshot.get('deaths'), backfill)
     died_before = _read_died_before(snapshot.get('died_before'), set(_rows(result)))
     if died_before:
@@ -989,7 +990,7 @@ def _edit_options(case, rows, deceased, layer, i, locked=None):
     row = layer[i]
     if locked is None:
         locked = _is_locked(case, rows, row)
-    return heir_options(case_school(case), deceased, layer[:i] + layer[i + 1:],
+    return heir_options(case_rules(case), deceased, layer[:i] + layer[i + 1:],
                         row['gender'] if locked else None)
 
 
@@ -1117,7 +1118,7 @@ def _decorate(case):
                                             index.locked(row))
     for death in case['deaths']:
         death['gender'] = index.rows[death['heir_id']]['gender']
-        death['heir_options'] = heir_options(case_school(case), death, death['heirs'])
+        death['heir_options'] = heir_options(case_rules(case), death, death['heirs'])
         for i, row in enumerate(death['heirs']):
             row['edit_options'] = _edit_options(case, index.rows, death, death['heirs'], i, index.locked(row))
             row['link_candidates'] = index.candidates(death['heir_id'], death['heirs'], row)
@@ -1145,12 +1146,12 @@ def _describe(case):
                             'status': p.status, 'death_order': p.death_order,
                             **({'number': p.number} if p.number is not None else {})} for p in family.persons]
         # An undecided school has no blocked relatives, as in `heir_options`.
-        madhab = case_school(case)
-        rules = school_rule_set(madhab or 'hanbali')
+        rules = case_rules(case)
 
         def serve(estate, gender):
-            found = _placement(placement_options(family, rules, estate=estate, deceased_gender=gender))
-            if madhab is None:
+            found = _placement(placement_options(family, rules or school_rule_set('hanbali'), estate=estate,
+                                                 deceased_gender=gender))
+            if rules is None:
                 for entries in found.values():
                     for entry in entries:
                         entry['blocked'] = False

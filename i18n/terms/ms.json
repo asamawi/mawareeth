@@ -538,6 +538,26 @@
       "review": "pending",
       "text": "Nenek sebelah bapa mewarisi walaupun anak lelakinya, iaitu bapa, masih hidup"
     },
+    "proof.school_rule_statute.father_blocks_his_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bapa menghalang ibunya sendiri, iaitu nenek sebelah bapa"
+    },
+    "proof.school_rule_statute.grandfather_blocks_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Datuk sebelah bapa menghalang adik-beradik seibu sebapa dan sebapa"
+    },
+    "proof.school_rule_statute.no_mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Adik-beradik seibu sebapa kekal sebagai waris asabah dan tidak menyertai satu pertiga adik-beradik seibu"
+    },
+    "proof.school_rule_statute.grandfather_shares_with_all_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Datuk sebelah bapa berkongsi harta pusaka dengan adik-beradik seibu sebapa dan sebapa"
+    },
     "proof.step.awl": {
       "placeholders": {},
       "review": "pending",

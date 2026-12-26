@@ -148,6 +148,8 @@ export function ResultsView({ messages, locale }: { messages: Messages; locale: 
 
   const { kase, outcome } = current;
   const state = resultsState(kase, outcome);
+  const refused = outcome?.kind === "preview" && outcome.preview.status === "unavailable" ? outcome.preview : null;
+  const refusedDisclaimer = refused && noticeText(refused.presented ?? undefined, "disclaimer", locale);
   // The link is offered in every state that has a case to change, except one with no live case behind it.
   const countryLaw =
     kase !== null && state.kind !== "empty" && state.kind !== "loading" && !(state.kind === "error" && state.error === "gone") ? (
@@ -197,6 +199,7 @@ export function ResultsView({ messages, locale }: { messages: Messages; locale: 
     ) : state.kind === "unavailable" ? (
       <>
         {countryLaw}
+        {refusedDisclaimer && <p data-notice="disclaimer" className="rounded-[6px] border border-current/60 p-3 font-semibold">{refusedDisclaimer}</p>}
         {state.countryNotice && <p data-notice="country_notice" className="rounded-[6px] border border-current/60 p-3">{state.countryNotice}</p>}
         {state.civilLaw && <p data-notice="civil_law" className="rounded-[6px] border border-current/60 p-3">{state.civilLaw}</p>}
         {state.localeBeta && <LocaleBeta locale={locale} text={state.localeBeta} className="rounded-[6px] border border-current/60 p-3" />}
@@ -539,7 +542,7 @@ export function Available({
     <div className="mx-auto flex w-full flex-col gap-6">
       <p>{schoolLine?.code === "school" ? text.school.split("{school}").join(schoolLine.text) : schoolLine?.text}</p>
       {gate && onBasisChanged && <ResultsCountryLaw key={kase.id} messages={messages} locale={locale} kase={kase} update={preview.country_update} facts={preview.country_facts} offsets={preview.country_offsets} onChanged={onBasisChanged} />}
-      {gate && disclaimer && <p data-notice="disclaimer" className="rounded-[6px] border border-current/60 p-3 font-semibold">{disclaimer}</p>}
+      {disclaimer && <p data-notice="disclaimer" className="rounded-[6px] border border-current/60 p-3 font-semibold">{disclaimer}</p>}
       {countryNotice && <p data-notice="country_notice" className="rounded-[6px] border border-current/60 p-3">{countryNotice}</p>}
       {civilLaw && <p data-notice="civil_law" className="rounded-[6px] border border-current/60 p-3">{civilLaw}</p>}
       {countryBeta && (

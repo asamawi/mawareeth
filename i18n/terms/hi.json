@@ -538,6 +538,26 @@
       "review": "pending",
       "text": "दादी वारिस बनती हैं, भले ही उनके बेटे, यानी पिता, जीवित हों"
     },
+    "proof.school_rule_statute.father_blocks_his_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "पिता अपनी माता, यानी दादी, को वंचित कर देते हैं"
+    },
+    "proof.school_rule_statute.grandfather_blocks_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "दादा सगे भाई-बहनों और पिता की ओर से भाई-बहनों को वंचित कर देते हैं"
+    },
+    "proof.school_rule_statute.no_mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "सगे भाई-बहन असबा वारिस ही रहते हैं और माता की ओर से भाई-बहनों के तिहाई में शामिल नहीं होते"
+    },
+    "proof.school_rule_statute.grandfather_shares_with_all_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "दादा संपत्ति को सगे भाई-बहनों और पिता की ओर से भाई-बहनों के साथ साझा करते हैं"
+    },
     "proof.step.awl": {
       "placeholders": {},
       "review": "pending",

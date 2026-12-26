@@ -6,7 +6,7 @@ from engine.kinship import (
 )
 from engine.kinship import is_impossible, blocked
 from engine.queries import relationship_options
-from engine.rule_set import school_rule_set
+from engine.rule_set import RuleSet, school_rule_set
 from engine.contracts.codes import SCHOOLS
 from engine.contracts.family import Family, Person, Estate, LayerHeir, EstateFacts
 
@@ -23,8 +23,13 @@ def is_impossible_family(gender, counts):
     return is_impossible(counts, gender)
 
 
-def blocked_relationships(madhab, counts):
-    if madhab not in SCHOOLS:
+def blocked_relationships(basis, counts):
+    """`basis` is the RuleSet that governs the case, or a School id. Anything else (an undecided School) blocks nothing."""
+    if isinstance(basis, RuleSet):
+        rules = basis
+    elif basis in SCHOOLS:
+        rules = school_rule_set(basis)
+    else:
         return set()
     # Unknown relationship ids were ignored by the old tables; keep ignoring them.
     counts = {r: count for r, count in counts.items() if r in RELATIONSHIP_GENDERS}
@@ -33,7 +38,6 @@ def blocked_relationships(madhab, counts):
                     for i, r in enumerate(relationships))
     heirs = tuple(LayerHeir(p.id, p.relationship) for p in persons)
     family = Family(1, 'root', persons, (), (Estate(1, 'root', heirs),), (), (), (), EstateFacts(None, None))
-    rules = school_rule_set(madhab)
     options = relationship_options(family, rules)
     # Legacy callers filter impossible candidates separately. Preserve their raw
     # blocked set even when a candidate is also impossible; queries keep them disjoint.

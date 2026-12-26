@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-16-2026 21:00
-last_updated: "12-26-2026 22:04"
+last_updated: "12-26-2026 22:36"
 project: mawareeth
 project_key: NOKEY
 tracking_system: file-system
@@ -585,14 +585,14 @@ action_items:
       overrides drive editor blocking; Saudi grandfather + full brother test. Before
       Saudi go-live (F-3)"
     owner: "dev"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-14-retro-2026-12-10.md"
   - id: "epic-14-retro-item-56-cite-art-231-spouse_radd-for-a-spouse-ke"
     epic: 14
     action: "Cite art. 231 (spouse_radd) for a spouse kept out of radd; Saudi wife
       + daughter proof assertion. Before Saudi go-live (F-4)"
     owner: "dev"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-14-retro-2026-12-10.md"
   - id: "epic-14-retro-item-57-show-per-estate-proof-for-layered-countr"
     epic: 14
@@ -665,7 +665,7 @@ action_items:
       (Saudi proof says Hanafi school for art. 212); assert school_rule text in sa/lb
       proof tests. Before any preset go-live (F-16)"
     owner: "dev"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-14-retro-2026-12-10.md"
   - id: "epic-14-retro-item-67-tidy-country-refusal-screens-drop-keep-a"
     epic: 14
@@ -781,7 +781,7 @@ action_items:
     action: "Show the disclaimer on shared, received and refused results views wherever
       a served notice or shares appear, with a test per view (A-1)"
     owner: "dev"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-16-retro-2026-12-19.md"
   - id: "epic-16-retro-item-83-create-a-story-for-the-estate_currency-w"
     epic: 16

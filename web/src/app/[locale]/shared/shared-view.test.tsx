@@ -246,6 +246,8 @@ test("a shared refused Country result shows its served notice once, and none wit
   const without = await renderShared(() => ok({ status: "ok", visibility: "private", case: fixture.case, preview: refused([{ code: "disclaimer", text: "d" }]) }));
   try {
     assert.equal(without.container.querySelector("[data-notice=country_notice]"), null);
+    assert.equal(without.container.querySelectorAll("[data-notice=disclaimer]").length, 1);
+    assert.equal(without.container.querySelector("[data-notice=disclaimer]")?.textContent, "d");
   } finally { await without.done(); }
 });
 

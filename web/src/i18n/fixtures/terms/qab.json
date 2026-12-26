@@ -538,6 +538,26 @@
       "review": "pending",
       "text": "[qab] The paternal grandmother inherits although her son, the father, is alive"
     },
+    "proof.school_rule_statute.father_blocks_his_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qab] Hanafi, Maliki and Shafi'i schools: the father blocks his own mother, the paternal grandmother"
+    },
+    "proof.school_rule_statute.grandfather_blocks_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qab] Hanafi school: the grandfather blocks the full and paternal siblings"
+    },
+    "proof.school_rule_statute.no_mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qab] Hanafi and Hanbali schools: the full siblings stay residuary heirs and do not join the maternal siblings' third"
+    },
+    "proof.school_rule_statute.grandfather_shares_with_all_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qab] Hanbali, Maliki and Shafi'i schools: the grandfather shares the estate with the full and paternal siblings"
+    },
     "proof.step.awl": {
       "placeholders": {},
       "review": "pending",
