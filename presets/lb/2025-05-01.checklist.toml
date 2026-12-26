@@ -1,0 +1,108 @@
+# Go-live checklist for lb 2025-05-01. Not registered: the version stays off in production.
+# The owner decided the values on 2026-12-26 (_bmad-output/implementation-artifacts/lb-go-live-review-sheet.md). The closed
+# blockers below record those decisions and their sources. They are not owner checks of the official text.
+# There are no [[checks]] here: the owner has not confirmed reading the gazette (item 3, `official-gazette-text`).
+# Before registration:
+#   1. The owner reads the gazette articles of item 3. That closes the open blocker, and the owner's checks of the 16
+#      cited keys and 6 required topics are then recorded.
+#   2. The capacity check passes on both server slots with lb@2025-05-01.
+#   3. Native review of the Arabic notice, questions and refusals and of the other translations (all AI drafts, pending).
+# Rollback: once Lebanon is live, a release without the `other_law` question cannot read a saved Lebanese case. Never roll
+# back past the release that added it.
+# Beta stays after registration: only a qualified reviewer's sign-off removes it (item 28). It does not block the launch.
+registered = false
+recheck_by = "2027-06"
+recheck_trigger = "any new Supreme Sunni Islamic Council decision on Decision 13/2025, a gazette correction of it, or a change to the miri land law"
+
+[[blockers]]
+id = "official-gazette-text"
+status = "open"
+note = "Item 3. AI research read the gazette scan and typed the Arabic by eye. The owner has not yet confirmed the words of arts. 392, 403, 411, 442, 447 and 452."
+
+[[blockers]]
+id = "effective-date-2025-05-01"
+status = "closed"
+source = "Art. 453. Supreme Sunni Islamic Council Decision 13/2025, Official Gazette no. 19, 1 May 2025, scan at https://pcm.gov.lb/wp-content/uploads/2026/11/gz2025-j19-kmc13.pdf, read by AI research; _bmad-output/implementation-artifacts/lb-go-live-review-sheet.md"
+resolved_on = 2026-12-26
+citation = "gap_provision"
+note = "Items 1 and 2. The code took effect on publication. Earlier deaths are not asked about. Replaces effective-date-official-source."
+
+[[blockers]]
+id = "sources-of-law-order"
+status = "closed"
+source = "Art. 242 of the 1962 law as amended by Law 177/2011, https://legiliban.ul.edu.lb/LawView.aspx?opt=view&LawID=229134; art. 452. Supreme Sunni Islamic Council Decision 13/2025, Official Gazette no. 19, 1 May 2025, scan at https://pcm.gov.lb/wp-content/uploads/2026/11/gz2025-j19-kmc13.pdf, read by AI research; _bmad-output/implementation-artifacts/lb-go-live-review-sheet.md"
+resolved_on = 2026-12-26
+citation = "gap_provision"
+note = "Item 4. Council decisions come first, then Hanafi through art. 452. The text of the 1917 Ottoman law was not opened. Replaces later-council-decisions, ottoman-family-rights-law-1917 and articles-382-492."
+
+[[blockers]]
+id = "share-rules"
+status = "closed"
+source = "Arts. 392, 393, 403, 411, 413, 415, 424, 441, 442. Supreme Sunni Islamic Council Decision 13/2025, Official Gazette no. 19, 1 May 2025, scan at https://pcm.gov.lb/wp-content/uploads/2026/11/gz2025-j19-kmc13.pdf, read by AI research; _bmad-output/implementation-artifacts/lb-go-live-review-sheet.md"
+resolved_on = 2026-12-26
+citation = "grandfather_with_siblings"
+note = "Items 5 to 9. The code sets every rule except the mushtaraka, which is a Hanafi gap."
+
+[[blockers]]
+id = "lone-spouse-radd"
+status = "closed"
+source = "Arts. 392, 393, 442. Supreme Sunni Islamic Council Decision 13/2025, Official Gazette no. 19, 1 May 2025, scan at https://pcm.gov.lb/wp-content/uploads/2026/11/gz2025-j19-kmc13.pdf, read by AI research; _bmad-output/implementation-artifacts/lb-go-live-review-sheet.md"
+resolved_on = 2026-12-26
+citation = "spouse_radd"
+note = "Item 10. A spouse alone is refused. No court judgment was found."
+
+[[blockers]]
+id = "distant-kin"
+status = "closed"
+source = "Arts. 443 to 448. Supreme Sunni Islamic Council Decision 13/2025, Official Gazette no. 19, 1 May 2025, scan at https://pcm.gov.lb/wp-content/uploads/2026/11/gz2025-j19-kmc13.pdf, read by AI research; _bmad-output/implementation-artifacts/lb-go-live-review-sheet.md"
+resolved_on = 2026-12-26
+citation = "distant_kin"
+note = "Item 11. Four ranked classes, males double. The third class cannot be entered, and the notice says so."
+
+[[blockers]]
+id = "obligatory-bequest-absence"
+status = "closed"
+source = "Arts. 353 to 376 and 452. Supreme Sunni Islamic Council Decision 13/2025, Official Gazette no. 19, 1 May 2025, scan at https://pcm.gov.lb/wp-content/uploads/2026/11/gz2025-j19-kmc13.pdf, read by AI research. Decision 46/2011, https://legiliban.ul.edu.lb/LawView.aspx?opt=view&LawID=230626; _bmad-output/implementation-artifacts/lb-go-live-review-sheet.md"
+resolved_on = 2026-12-26
+citation = "gap_provision"
+note = "Item 12. No article creates one. The code does not say so in terms. Replaces council-decision-46-2011."
+
+[[blockers]]
+id = "sect-boundary"
+status = "closed"
+source = "Arts. 60 and 242 of the 1962 law, https://legiliban.ul.edu.lb/LawView.aspx?opt=view&LawID=244292; Decision 60 L.R./1936, art. 11, https://legiliban.ul.edu.lb/LawView.aspx?opt=view&LawID=183853; _bmad-output/implementation-artifacts/lb-go-live-review-sheet.md"
+resolved_on = 2026-12-26
+citation = "sect"
+note = "Items 13 to 15. The question asks how the deceased was registered. Whether the 1936 decision applies to Muslims was not confirmed. Replaces sect-conversion."
+
+[[blockers]]
+id = "miri-land"
+status = "closed"
+source = "Ottoman law of 1331 AH, https://legiliban.ul.edu.lb/LawView.aspx?opt=view&LawID=258038; Property Code, art. 6, https://legiliban.ul.edu.lb/LawView.aspx?opt=view&LawID=177709; _bmad-output/implementation-artifacts/lb-go-live-review-sheet.md"
+resolved_on = 2026-12-26
+citation = "other_law"
+note = "Item 16. Asked with `other_law`; yes shows no shares. The cited key covers foreigners. The miri law is in the source."
+
+[[blockers]]
+id = "foreign-property"
+status = "closed"
+source = "Decision 60 L.R./1936, art. 10, https://legiliban.ul.edu.lb/LawView.aspx?opt=view&LawID=183853; Property Code, art. 231, https://legiliban.ul.edu.lb/LawView.aspx?opt=view&LawID=177709; 1962 law, art. 18, https://legiliban.ul.edu.lb/LawView.aspx?opt=view&LawID=244292; _bmad-output/implementation-artifacts/lb-go-live-review-sheet.md"
+resolved_on = 2026-12-26
+citation = "other_law"
+note = "Item 17. Asked in the same question. No Lebanese article on property abroad was found."
+
+[[blockers]]
+id = "required-topics"
+status = "closed"
+source = "Arts. 393, 394, 435, 439. Supreme Sunni Islamic Council Decision 13/2025, Official Gazette no. 19, 1 May 2025, scan at https://pcm.gov.lb/wp-content/uploads/2026/11/gz2025-j19-kmc13.pdf, read by AI research; _bmad-output/implementation-artifacts/lb-go-live-review-sheet.md"
+resolved_on = 2026-12-26
+citation = "no_heirs"
+note = "Items 18 to 24. Every asked situation is refused. Leaving Islam has no question of its own. A missing person is only in the notice. The owner checks of the six topics are still to be recorded."
+
+[[blockers]]
+id = "texts-owner-review"
+status = "closed"
+source = "_bmad-output/implementation-artifacts/lb-go-live-review-sheet.md"
+resolved_on = 2026-12-26
+citation = "gap_provision"
+note = "Items 25 to 27. The notice, the statute name and LBP. The translations are AI drafts, pending."

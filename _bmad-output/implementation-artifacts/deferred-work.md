@@ -916,6 +916,7 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 
 ## Deferred from: story 14.9 (Lebanon Sunni preset)
 
+- Resolved 2026-12-26: `lb@2011-08-29` is superseded by `lb@2025-05-01`, which follows the 2025 family code. See "Lebanon corrected preset 2025-05-01" below. The entries here are history.
 - The version date 2011-08-29 is the date of Law 177/2011 (owner choice). It was published in Official Gazette no. 41 on 2011-09-03. Confirm against the Gazette (checklist blocker `effective-date-official-source`).
 - Every `checked_on` (2026-11-16) is the access date of the Lebanon research, not an owner check. The preset has no `[[checks]]`, so it stays unregistered and off in production.
 - Open checklist blockers in `presets/lb/2011-08-29.checklist.toml`: Council decision 46/2011, later Council decisions, arts. 382-492, the 1917 Ottoman Family Rights Law, obligatory-bequest absence [ASSUMPTION, TO CONFIRM], lone-spouse radd, distant kin, mixed religion, sect conversion, miri land, foreign property, the Hanafi fallbacks (unborn child, simultaneous deaths, killer bar, difference of religion, no-heir outcome), apostasy, the 2007 practice source and qualified review.
@@ -1274,3 +1275,18 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-uae-corrected-preset-2024-10-14.md`
   summary: When two rules cite the same article, an heir's proof shows the same source line twice (art. 239 in the UAE akdariyya).
   evidence: `presentation/citations.py` `sources_of` gives one source per rule key, and the web and PDF print each one. The bequest rules already repeat an article this way in other Countries.
+
+## Lebanon corrected preset 2025-05-01
+
+- source_spec: `_bmad-output/implementation-artifacts/lb-go-live-review-sheet.md`
+  summary: Registering `lb@2025-05-01` still needs: the owner's reading of the gazette (item 3) and then the owner's checks of 16 cited keys and 6 topics; the capacity check on both server slots; native review of the notice, questions, refusal and statute name (all AI drafts); `registered = true`. Once live, never roll back past the release that added the `other_law` question.
+  evidence: `presets/lb/2025-05-01.checklist.toml`.
+- source_spec: `_bmad-output/implementation-artifacts/lb-go-live-review-sheet.md`
+  summary: The app cannot enter the third class of distant kin (sisters' children, brothers' daughters, maternal brothers' sons). They come before aunts and uncles, so leaving one out gives an aunt or uncle the whole estate wrongly. Only the notice says so.
+  evidence: Decision 13/2025 arts. 443 and 446; review sheet item 11. Egypt's `ranked_classes` has the same limit.
+- source_spec: `_bmad-output/implementation-artifacts/lb-go-live-review-sheet.md`
+  summary: Later improvements the owner did not choose for launch: show a lone spouse's own share and say where the rest goes; leave a barred heir of another religion out and divide the rest; calculate miri land shares.
+  evidence: review sheet items 10, 16 and 21.
+- source_spec: `_bmad-output/implementation-artifacts/lb-go-live-review-sheet.md`
+  summary: Not confirmed by the research: whether Decision 60 L.R./1936 (change of community) applies to Muslims, the text of the 1917 Ottoman law, and any court judgment on a lone spouse or a convert's estate.
+  evidence: review sheet items 4, 10 and 15. Ask a Lebanese lawyer first about these and about miri land.

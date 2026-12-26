@@ -104,6 +104,11 @@
       "review": "pending",
       "text": "Loi libanaise portant organisation de la justice charaïque sunnite et jaafarite (1962, modifiée par la loi 177/2011)"
     },
+    "statute.lb_family_code_13_2025": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Code de la famille pour les tribunaux charaïques sunnites au Liban (décision n° 13/2025 du Conseil supérieur islamique sunnite)"
+    },
     "statute.eg_inheritance_77_1943": {
       "placeholders": {},
       "review": "pending",
@@ -616,7 +621,7 @@
     "refusal.sect_other_religion": {
       "placeholders": {},
       "review": "pending",
-      "text": "La succession d'une personne d'une autre religion relève de la loi de 1959 pour les non-musulmans, que Mawareeth ne couvre pas ; aucune part n'est donc affichée."
+      "text": "La communauté du défunt a ses propres règles de succession. Les Druzes ont leur propre loi, et la loi de 1959 concerne les non-musulmans. Mawareeth ne couvre ni l'une ni l'autre ; aucune part n'est donc affichée."
     },
     "refusal.sect_unknown": {
       "placeholders": {},
@@ -677,6 +682,11 @@
       "placeholders": {},
       "review": "pending",
       "text": "Une autre loi s'appliquera à cette succession. Mawareeth ne couvre ici que la loi émirienne sur le statut personnel ; aucune part n'est donc affichée."
+    },
+    "refusal.other_law_unsupported_lb": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Une autre loi peut régir cette succession ou une partie de celle-ci ; aucune part n'est donc affichée. Si seule une partie des biens est constituée de terres miri ou se trouve hors du Liban, laissez-la de côté et recalculez le reste."
     },
     "refusal.grandfather_siblings_unsupported": {
       "placeholders": {},
@@ -1192,7 +1202,7 @@
     "preset.lb.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "Les tribunaux sunnites libanais appliquent les règles hanafites ; les familles chiites relèvent des tribunaux ja'farites ; changer de confession change la loi applicable."
+      "text": "Ce calcul suit le code de la famille de 2025 des tribunaux sunnites libanais, et l'école hanafite lorsque le code est muet. Il concerne une personne libanaise inscrite comme sunnite à son décès. Les terres miri suivent une autre loi, avec des parts différentes, et les biens situés hors du Liban peuvent aussi relever d'une autre loi. L'application n'interroge pas sur les héritiers disparus ni sur les testaments, et ne permet pas de saisir tous les parents éloignés, comme les nièces et les enfants des sœurs."
     },
     "preset.ae.notice": {
       "placeholders": {},

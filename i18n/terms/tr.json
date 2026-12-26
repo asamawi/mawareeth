@@ -104,6 +104,11 @@
       "review": "pending",
       "text": "Lübnan Sünni ve Caferi Şer'i Mahkemelerinin Teşkilatı Hakkında Kanun (1962; 177/2011 sayılı Kanunla değişik)"
     },
+    "statute.lb_family_code_13_2025": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Lübnan Sünni Şer'i Mahkemeleri Aile Kanunu (Yüksek Sünni İslam Konseyi'nin 13/2025 sayılı Kararı)"
+    },
     "statute.eg_inheritance_77_1943": {
       "placeholders": {},
       "review": "pending",
@@ -616,7 +621,7 @@
     "refusal.sect_other_religion": {
       "placeholders": {},
       "review": "pending",
-      "text": "Başka bir dinden birinin mirası, Mawareeth'in kapsamadığı gayrimüslimlere ilişkin 1959 tarihli kanuna tabidir, bu yüzden pay gösterilmiyor."
+      "text": "Miras bırakanın mensup olduğu cemaatin kendi miras kuralları vardır. Dürzilerin kendi kanunu vardır; 1959 tarihli kanun ise gayrimüslimleri kapsar. Mawareeth ikisini de kapsamaz, bu yüzden pay gösterilmiyor."
     },
     "refusal.sect_unknown": {
       "placeholders": {},
@@ -677,6 +682,11 @@
       "placeholders": {},
       "review": "pending",
       "text": "Bu terekeye başka bir hukuk uygulanacak. Mawareeth burada yalnızca BAE Kişisel Statü Kanunu'nu kapsar, bu yüzden pay gösterilmiyor."
+    },
+    "refusal.other_law_unsupported_lb": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bu terekeye veya bir kısmına başka bir hukuk uygulanabilir, bu yüzden pay gösterilmiyor. Malların yalnızca bir kısmı miri arazi ise veya Lübnan dışındaysa, o kısmı dışarıda bırakıp kalanı yeniden hesaplayın."
     },
     "refusal.grandfather_siblings_unsupported": {
       "placeholders": {},
@@ -1192,7 +1202,7 @@
     "preset.lb.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "Lübnan Sünni mahkemeleri Hanefi kurallarını uygular; Şii aileler Caferi mahkemelerine tabidir; mezhep değiştirmek geçerli hukuku değiştirir."
+      "text": "Bu hesap, Lübnan Sünni mahkemelerinin 2025 tarihli aile kanununu, kanunun sustuğu yerde ise Hanefi mezhebini izler. Vefat ettiğinde Sünni olarak kayıtlı olan Lübnanlı bir kişi içindir. Miri arazi, payları farklı olan başka bir kanuna tabidir; Lübnan dışındaki mallar da başka bir hukuka tabi olabilir. Uygulama kayıp mirasçıları veya vasiyetleri sormaz ve erkek kardeşin kızları ile kız kardeşin çocukları gibi her uzak akraba girilemez."
     },
     "preset.ae.notice": {
       "placeholders": {},

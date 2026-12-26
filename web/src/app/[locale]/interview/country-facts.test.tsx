@@ -42,8 +42,8 @@ test("each question is a fieldset with a legend and a radio group of 44px choice
   try {
     const sets = [...r.node.querySelectorAll("fieldset")];
     assert.equal(sets.length, 5);
-    assert.equal(sets[0].querySelector("legend")?.textContent, "Was the deceased Sunni?");
-    assert.deepEqual([...sets[0].querySelectorAll("label")].map((l) => l.textContent), ["Sunni", "Shia", "Another religion", "Not known"]);
+    assert.equal(sets[0].querySelector("legend")?.textContent, "Was the deceased registered as Sunni when they died? If you are not sure, choose “Not known”.");
+    assert.deepEqual([...sets[0].querySelectorAll("label")].map((l) => l.textContent), ["Sunni", "Shia or Alawite", "Another community (Druze, Christian or other)", "Not known"]);
     assert.deepEqual([...sets[0].querySelectorAll<HTMLInputElement>("input")].map((i) => i.checked), [true, false, false, false]);
     assert.deepEqual([...sets[1].querySelectorAll("label")].map((l) => l.textContent), ["Yes", "No"]);
     for (const label of r.node.querySelectorAll("label")) assert.ok(label.className.includes("min-h-11") && label.className.includes("has-focus-visible:outline-2"));
@@ -79,6 +79,24 @@ test("the religion and other-law questions have their own wording and answers", 
     await act(async () => { r.node.querySelectorAll<HTMLInputElement>("input")[2].click(); });
     assert.deepEqual(asked, [{ question: "religion", person: null, value: "not_muslim" }]);
   } finally { await r.done(); }
+});
+
+test("Lebanon has its own wording of two questions, in every language; another Country keeps the shared one", async () => {
+  const items = [fact("other_law"), fact("killing"), fact("pregnancy")];
+  for (const [locale, { interview }] of Object.entries(messages)) {
+    const text = interview.countryFacts;
+    for (const [country, expected] of [["lb", [text.countryLegends.lb.other_law, text.countryLegends.lb.killing, text.legends.pregnancy]], ["ae", [text.legends.other_law, text.legends.killing, text.legends.pregnancy]], [undefined, [text.legends.other_law, text.legends.killing, text.legends.pregnancy]]] as const) {
+      const r = await mount(<CountryFacts messages={interview} locale={locale} facts={{ items, labels: {}, country }} saving={false} failed={null} onAnswer={() => {}} />);
+      try {
+        assert.deepEqual([...r.node.querySelectorAll("legend")].map((l) => l.textContent), expected, `${locale} ${country}`);
+      } finally { await r.done(); }
+    }
+    assert.notEqual(text.countryLegends.lb.other_law, text.legends.other_law, locale);
+    // The hint names the option by its label.
+    assert.ok(text.legends.sect.includes(text.sect.unknown), locale);
+  }
+  assert.ok(en.countryFacts.countryLegends.lb.other_law?.includes("miri"));
+  assert.ok(en.countryFacts.countryLegends.lb.killing?.includes("accident"));
 });
 
 test("a later estate's questions sit under a heading naming that person, bidi-isolated", async () => {

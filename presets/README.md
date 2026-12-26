@@ -45,6 +45,11 @@ every estate, after `sect`.
   from `sect`, which carries Lebanon's texts, so a saved Lebanese answer is never reused.
 - `other_law = "refused"` asks `other_law`: "yes" refuses (`other_law_unsupported`).
 
+The shared question and refusal name the UAE. A Country can have its own wording under the same codes: `lb` has its own
+`other_law` question (miri land, property abroad, foreign nationals) and `killing` question (`countryLegends` in
+`web/src/i18n/messages.ts`), and its own refusal (`_COUNTRY_REFUSALS` in `presentation/present.py`). A new Country that
+uses `other_law` needs its own too.
+
 ## Grandfather with siblings
 
 `grandfather_with_siblings = "refused_except_akdariyya"` refuses a grandfather who meets full or paternal siblings
@@ -251,9 +256,21 @@ its open blockers and `registered = false`. Every `checked_on` is a research dat
 
 ## Lebanon (Sunni)
 
-`presets/lb/2011-08-29.toml` is the Lebanon Sunni version (1962 Sharia courts law as amended by Law 177/2011, art. 242).
-Every rule is the Hanafi value, cited as a Hanafi gap with art. 242 as the context. Its checklist,
-`presets/lb/2011-08-29.checklist.toml`, lists every open blocker and has `registered = false`. The version asks the sect
-question first (`sect = "sunni_only"`): Shia, another religion and unknown refuse with no numbers. It stays off in
-production until the owner's checks pass and every blocker is closed. Re-check by 2027-05, or on any new Supreme Sunni
-Islamic Council decision.
+`presets/lb/2025-05-01.toml` is the Lebanon Sunni version (Supreme Sunni Islamic Council Decision 13/2025, the family code
+of the Sunni courts, arts. 391-448 on inheritance). It is dated the code's publication and entry into force. The code sets
+every rule except the mushtaraka, which is a Hanafi gap through art. 452. It uses `distant_kin = "ranked_classes"`
+(arts. 443-448); every other rule has the Hanafi value. It has no Obligatory bequest: the code's wills book has no such
+article, though it does not say so in terms. A spouse alone is refused, because nothing returns to a spouse (arts. 392, 442).
+
+It asks how the deceased was registered (`sect = "sunni_only"`), and whether the estate includes miri land or property
+outside Lebanon or the deceased was not Lebanese (`other_law`). Miri land follows an Ottoman law of 1913 with different
+shares. There is no `applies_from`: the code reaches pending cases whatever the date of death (art. 450).
+
+Its checklist, `presets/lb/2025-05-01.checklist.toml`, records the owner's decisions of 2026-12-26, no owner check, and
+`registered = false`. One blocker is open: the owner has not confirmed reading the gazette text. Registration also needs
+the owner's checks (16 cited keys, 6 topics), the capacity test and native review of the texts. A qualified review blocks only
+the removal of Beta. Once Lebanon is live, never roll back past the release that added the `other_law` question.
+The app does not ask about a missing heir (art. 436), wills or divorce, and cannot enter the third class of distant kin
+(sisters' children, brothers' daughters), who come before aunts and uncles. Recheck by 2027-06.
+`presets/lb/2011-08-29.toml` is the superseded first version (every rule rests on art. 242 of the 1962 law) and is never
+registered.

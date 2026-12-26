@@ -104,6 +104,11 @@
       "review": "pending",
       "text": "Undang-undang Penyusunan Mahkamah Syariah Sunni dan Jaafari Lubnan (1962, dipinda oleh Undang-undang 177/2011)"
     },
+    "statute.lb_family_code_13_2025": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Kanun Keluarga bagi Mahkamah Syariah Sunni di Lubnan (Keputusan Majlis Tertinggi Islam Sunni 13/2025)"
+    },
     "statute.eg_inheritance_77_1943": {
       "placeholders": {},
       "review": "pending",
@@ -616,7 +621,7 @@
     "refusal.sect_other_religion": {
       "placeholders": {},
       "review": "pending",
-      "text": "Pusaka bagi orang yang beragama lain tertakluk kepada undang-undang 1959 untuk bukan Islam, yang tidak dilindungi oleh Mawareeth, maka tiada bahagian ditunjukkan."
+      "text": "Komuniti si mati mempunyai peraturan pusaka sendiri. Kaum Druze mempunyai undang-undang sendiri, dan undang-undang 1959 meliputi orang bukan Islam. Mawareeth tidak meliputi kedua-duanya, maka tiada bahagian ditunjukkan."
     },
     "refusal.sect_unknown": {
       "placeholders": {},
@@ -677,6 +682,11 @@
       "placeholders": {},
       "review": "pending",
       "text": "Undang-undang lain akan menentukan harta pusaka ini. Mawareeth di sini hanya meliputi Undang-undang Status Peribadi UAE, maka tiada bahagian ditunjukkan."
+    },
+    "refusal.other_law_unsupported_lb": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Undang-undang lain boleh menentukan harta pusaka ini atau sebahagian daripadanya, maka tiada bahagian ditunjukkan. Jika hanya sebahagian harta ialah tanah miri atau berada di luar Lubnan, asingkan harta itu dan kira semula bakinya."
     },
     "refusal.grandfather_siblings_unsupported": {
       "placeholders": {},
@@ -1192,7 +1202,7 @@
     "preset.lb.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "Mahkamah Sunni Lubnan menggunakan peraturan Hanafi; keluarga Syiah mengikut mahkamah Jaafari; menukar aliran mengubah undang-undang yang terpakai."
+      "text": "Pengiraan ini mengikut kanun keluarga 2025 bagi mahkamah Sunni Lubnan, dan mazhab Hanafi apabila kanun itu tidak menyebutnya. Ia adalah untuk warga Lubnan yang didaftarkan sebagai Sunni semasa meninggal dunia. Tanah miri tertakluk kepada undang-undang lain dengan bahagian yang berbeza, dan harta di luar Lubnan mungkin juga begitu. Aplikasi ini tidak bertanya tentang waris yang hilang atau wasiat, dan tidak semua saudara jauh boleh dimasukkan, seperti anak perempuan saudara lelaki dan anak saudara perempuan."
     },
     "preset.ae.notice": {
       "placeholders": {},

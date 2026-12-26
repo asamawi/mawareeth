@@ -104,6 +104,11 @@
       "review": "pending",
       "text": "[qaa] Lebanese Law on the Organisation of Sunni and Ja'fari Sharia Courts (1962, as amended by Law 177/2011)"
     },
+    "statute.lb_family_code_13_2025": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] Family Code for the Sunni Sharia Courts in Lebanon (Supreme Sunni Islamic Council Decision 13/2025)"
+    },
     "statute.eg_inheritance_77_1943": {
       "placeholders": {},
       "review": "pending",
@@ -616,7 +621,7 @@
     "refusal.sect_other_religion": {
       "placeholders": {},
       "review": "pending",
-      "text": "[qaa] Inheritance for a person of another religion falls under the 1959 law for non-Muslims, which Mawareeth does not cover, so no shares are shown."
+      "text": "[qaa] The deceased's own community has its own inheritance rules. The Druze have their own law, and the 1959 law covers non-Muslims. Mawareeth covers neither, so no shares are shown."
     },
     "refusal.sect_unknown": {
       "placeholders": {},
@@ -677,6 +682,11 @@
       "placeholders": {},
       "review": "pending",
       "text": "[qaa] Another law will decide this estate. Mawareeth covers only the UAE Personal Status Law here, so no shares are shown."
+    },
+    "refusal.other_law_unsupported_lb": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qaa] A different law can decide this estate or part of it, so no shares are shown. If only some of the property is miri land or outside Lebanon, leave it out and check the rest again."
     },
     "refusal.grandfather_siblings_unsupported": {
       "placeholders": {},
@@ -1192,7 +1202,7 @@
     "preset.lb.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "[qaa] Lebanese Sunni courts apply Hanafi rules; Shia families follow Ja'fari courts; changing sect changes the applicable law."
+      "text": "[qaa] This follows the 2025 family code of Lebanon's Sunni courts, and the Hanafi School where the code is silent. It is for a Lebanese person registered as Sunni at death. Miri land follows a different law with different shares, and property outside Lebanon may too. The app does not ask about missing heirs or wills, and it cannot enter every distant relative, such as nieces and sisters' children."
     },
     "preset.ae.notice": {
       "placeholders": {},

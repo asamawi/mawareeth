@@ -283,6 +283,7 @@ function ResultsCountryLaw({
       return { kind: "fault" };
     }, { question: "offset", person: value.person, kind: value.kind });
   };
+  const pinned = caseBasis(kase);
   const labels = useMemo(
     () => bequestLabels(kase, rowLabels(kase, messages.interview.relationships, messages.interview.heirNumbered, messages.interview.previewOf), messages.interview.relationships, messages.interview.heirNumbered),
     [kase, messages.interview.relationships, messages.interview.heirNumbered, messages.interview.previewOf],
@@ -293,7 +294,7 @@ function ResultsCountryLaw({
         <CountryFacts
           messages={messages.interview}
           locale={locale}
-          facts={{ items: facts ?? [], labels, ...(kase.currency && !(kase.currency.code === "SAR" && kase.currency.explicit) ? { currency: kase.currency.code } : {}), ...(offsets ? { offsets: { items: offsets.items, estateRequired: offsets.estate_required } } : {}) }}
+          facts={{ items: facts ?? [], labels, ...(pinned?.kind === "country" ? { country: pinned.preset_id } : {}), ...(kase.currency && !(kase.currency.code === "SAR" && kase.currency.explicit) ? { currency: kase.currency.code } : {}), ...(offsets ? { offsets: { items: offsets.items, estateRequired: offsets.estate_required } } : {}) }}
           saving={saving}
           failed={failed}
           onAnswer={(value) => void answer(value)}

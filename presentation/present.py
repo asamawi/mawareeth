@@ -18,6 +18,8 @@ from .notices import notice_text, select_notices
 from .table import present_table
 
 ARABIC = 'ar'
+# Refusals whose shared text names another Country's law, by (preset id, reason), each with that Country's own text.
+_COUNTRY_REFUSALS = {('lb', 'other_law_unsupported'): 'refusal.other_law_unsupported_lb'}
 
 
 def _text(value, direction):
@@ -145,8 +147,9 @@ def _citer(fmt, family, basis, country):
     return cite
 
 
-def _refusal(locale, reason, school=False, code=None):
-    value = {'reason': reason, 'text': i18n.term(f'refusal.{reason}', locale)}
+def _refusal(locale, reason, school=False, code=None, preset_id=None):
+    key = _COUNTRY_REFUSALS.get((preset_id, reason), f'refusal.{reason}')
+    value = {'reason': reason, 'text': i18n.term(key, locale)}
     return {'school': code, **value} if school else value
 
 
@@ -257,7 +260,8 @@ def present(out, basis, locale, currency, country=None, bequest_prompt=False):
         school, evaluation = out.evaluations[0]
         if evaluation.result.status == 'refused':
             state = 'refused'
-            shown['refusals'] = (_refusal(fmt.locale, evaluation.result.refusal, True, school),)
+            shown['refusals'] = (_refusal(fmt.locale, evaluation.result.refusal, True, school,
+                                          basis.basis.preset_id if is_country else None),)
         else:
             state, result, table, proof = 'answer', evaluation.result, evaluation.table, evaluation.proof
             shown['school_line'] = {'code': 'school', 'text': i18n.term(f'school.{school}', fmt.locale)}
