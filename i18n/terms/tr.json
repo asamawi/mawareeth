@@ -61,6 +61,24 @@
       "review": "pending",
       "text": "{statute}, madde {article}, kanunun düzenlemediği konulara bu kanunla en uyumlu şeriat hükümlerini uygular ve mezhep adı vermez. Varsayılan mezhep bu uygulamanın seçimidir. Madde bu payı kendisi belirlemez."
     },
+    "citation.gap_provision_sharia": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code",
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, madde {article}, düzenlemediği konuları İslam şeriatına bırakır ve mezhep adı vermez. {school} mezhebini esas almak bu uygulamanın seçimidir. Madde bu payı kendisi belirlemez."
+    },
+    "citation.gap_provision_sharia_suitable": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code",
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, yürürlüğe koyma kararnamesinin {article}. maddesi, düzenlemediği konuları en uygun çözümü seçerek İslam şeriatına bırakır ve mezhep adı vermez. {school} mezhebini esas almak bu uygulamanın seçimidir. Madde bu payı kendisi belirlemez."
+    },
     "citation.gap_school": {
       "placeholders": {
         "school": "code"
@@ -86,6 +104,11 @@
       "review": "pending",
       "text": "Lübnan Sünni ve Caferi Şer'i Mahkemelerinin Teşkilatı Hakkında Kanun (1962; 177/2011 sayılı Kanunla değişik)"
     },
+    "statute.lb_family_code_13_2025": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Lübnan Sünni Şer'i Mahkemeleri Aile Kanunu (Yüksek Sünni İslam Konseyi'nin 13/2025 sayılı Kararı)"
+    },
     "statute.eg_inheritance_77_1943": {
       "placeholders": {},
       "review": "pending",
@@ -109,7 +132,7 @@
     "statute.ae_personal_status_41_2024": {
       "placeholders": {},
       "review": "pending",
-      "text": "BAE 41/2024 sayılı Kişisel Statü Federal Kararnamesi-Kanunu"
+      "text": "Kişisel Statü Kanunu'nu yürürlüğe koyan BAE 41/2024 sayılı Federal Kararname-Kanun"
     },
     "statute.dz_family_code_84_11": {
       "placeholders": {},
@@ -214,7 +237,7 @@
     "proof.blocked_by.nearer_distant_kin": {
       "placeholders": {},
       "review": "pending",
-      "text": "Aynı sınıftan daha yakın bir uzak akraba tarafından engellenir"
+      "text": "Daha yakın bir uzak akraba tarafından engellenir"
     },
     "proof.blocked_by.not_an_heir": {
       "placeholders": {},
@@ -500,6 +523,21 @@
       "review": "pending",
       "text": "Sonraki dönem Maliki ve Şafii alimleri: Redd, yani kalan, eş dışındaki mirasçılara paylarıyla orantılı olarak iade edilir"
     },
+    "proof.school_rule_statute.grandfather_shares_with_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bu meselede baba tarafından dede, miras bırakanın kız kardeşiyle paylaşır"
+    },
+    "proof.school_rule_statute.mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Anne-baba bir kardeşler, anne bir kardeşlerin üçte birine katılır"
+    },
+    "proof.school_rule_statute.grandmother_inherits_with_her_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Oğlu olan baba hayatta olsa da babaanne miras alır"
+    },
     "proof.step.awl": {
       "placeholders": {},
       "review": "pending",
@@ -583,7 +621,7 @@
     "refusal.sect_other_religion": {
       "placeholders": {},
       "review": "pending",
-      "text": "Başka bir dinden birinin mirası, Mawareeth'in kapsamadığı gayrimüslimlere ilişkin 1959 tarihli kanuna tabidir, bu yüzden pay gösterilmiyor."
+      "text": "Miras bırakanın mensup olduğu cemaatin kendi miras kuralları vardır. Dürzilerin kendi kanunu vardır; 1959 tarihli kanun ise gayrimüslimleri kapsar. Mawareeth ikisini de kapsamaz, bu yüzden pay gösterilmiyor."
     },
     "refusal.sect_unknown": {
       "placeholders": {},
@@ -624,6 +662,36 @@
       "placeholders": {},
       "review": "pending",
       "text": "Bu ülkenin hukuku bu kadar eski bir ölümü kapsamaz. Ölüm günü yürürlükte olan hukuk uygulanır ve Mawareeth'te o hukuk bulunmadığından pay gösterilmiyor."
+    },
+    "refusal.religion_shia_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Mawareeth, BAE mahkemelerinin Şii bir kişinin terekesini nasıl paylaştırdığını doğrulamadı, bu yüzden pay gösterilmiyor."
+    },
+    "refusal.religion_not_muslim": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "BAE'de gayrimüslim bir kişinin terekesi farklı bir hukuka tabi olabilir. Mawareeth orada yalnızca Müslümanların terekelerini kapsar, bu yüzden pay gösterilmiyor."
+    },
+    "refusal.religion_unknown": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Miras bırakanın dini bilinmeden Mawareeth hangi kuralların uygulanacağını söyleyemez, bu yüzden pay gösterilmiyor."
+    },
+    "refusal.other_law_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bu terekeye başka bir hukuk uygulanacak. Mawareeth burada yalnızca BAE Kişisel Statü Kanunu'nu kapsar, bu yüzden pay gösterilmiyor."
+    },
+    "refusal.other_law_unsupported_lb": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bu terekeye veya bir kısmına başka bir hukuk uygulanabilir, bu yüzden pay gösterilmiyor. Malların yalnızca bir kısmı miri arazi ise veya Lübnan dışındaysa, o kısmı dışarıda bırakıp kalanı yeniden hesaplayın."
+    },
+    "refusal.grandfather_siblings_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Burada hem baba tarafından dede hem de miras bırakanın anne-baba bir veya baba bir kardeşleri var. Kanun nasıl paylaşacaklarını belirlemiyor, bu yüzden pay gösterilmiyor."
     },
     "refusal.heir_without_share_unsupported": {
       "placeholders": {},
@@ -940,6 +1008,11 @@
       "review": "pending",
       "text": "Bu altsoy zaten miras aldığı için vacip vasiyet almaz."
     },
+    "bequest.step.already_inherited": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bu altsoy, miras bırakanın soyundan geldikleri çocuğundan, o çocuk sağ olsaydı alacağı pay kadar veya daha fazla miras zaten aldığı için vacip vasiyet almaz."
+    },
     "bequest.step.hypothetical_share": {
       "placeholders": {
         "fraction": "code"
@@ -1129,17 +1202,17 @@
     "preset.lb.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "Lübnan Sünni mahkemeleri Hanefi kurallarını uygular; Şii aileler Caferi mahkemelerine tabidir; mezhep değiştirmek geçerli hukuku değiştirir."
+      "text": "Bu hesap, Lübnan Sünni mahkemelerinin 2025 tarihli aile kanununu, kanunun sustuğu yerde ise Hanefi mezhebini izler. Vefat ettiğinde Sünni olarak kayıtlı olan Lübnanlı bir kişi içindir. Miri arazi, payları farklı olan başka bir kanuna tabidir; Lübnan dışındaki mallar da başka bir hukuka tabi olabilir. Uygulama kayıp mirasçıları veya vasiyetleri sormaz ve erkek kardeşin kızları ile kız kardeşin çocukları gibi her uzak akraba girilemez."
     },
     "preset.ae.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "Gayrimüslimler ayrı bir medeni hukuka tabi olabilir."
+      "text": "Bu paylar, 15 Nisan 2025 veya sonrasında vefat eden Müslümanlar için BAE'nin 2024 tarihli Kişisel Statü Kanunu'na dayanır. Yabancı uyruklu bir kişinin mirasçısı başka bir hukukun uygulanmasını isteyebilir. Kanunun sustuğu yerde bu uygulama Maliki mezhebini izler. Kayıp mirasçıları veya başka kişilere yapılan vasiyetleri sormaz ve her uzak akraba girilemez."
     },
     "preset.dz.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "2005'te değiştirilen 1984 tarihli Aile Kanunu; sustuğu yerde İslam şeriatı uygulanır. Bir kızın çocuklarının ikame yoluyla (tenzil) miras alıp almadığı kesinleşmemiştir."
+      "text": "1984 tarihli Aile Kanunu (2005'te değiştirilen 84-11 sayılı Kanun), 14 Haziran 1984 ve sonrasındaki ölümler için; kanunun sustuğu yerde İslam şeriatı uygulanır ve bu uygulama Maliki mezhebini izler. Bir kızın çocukları da, bir oğlun çocukları gibi, ikame yoluyla (tenzil) miras alabilir. Başka kişilere yapılan vasiyetler bu paylara dahil değildir."
     }
   }
 }

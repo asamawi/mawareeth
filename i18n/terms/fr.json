@@ -61,6 +61,24 @@
       "review": "pending",
       "text": "{statute}, art. {article} applique aux questions que la loi ne traite pas les règles de la charia les plus conformes à cette loi, sans nommer d'école. L'école par défaut est le choix de cette application. L'article ne fixe pas lui-même cette part."
     },
+    "citation.gap_provision_sharia": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code",
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, art. {article} renvoie les questions qu'elle ne traite pas à la charia islamique, sans nommer d'école. Le recours à l'école {school} est le choix de cette application. L'article ne fixe pas lui-même cette part."
+    },
+    "citation.gap_provision_sharia_suitable": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code",
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, art. {article} du décret de promulgation renvoie les questions non traitées à la charia islamique, en choisissant la solution la plus appropriée, sans nommer d'école. Le recours à l'école {school} est le choix de cette application. L'article ne fixe pas lui-même cette part."
+    },
     "citation.gap_school": {
       "placeholders": {
         "school": "code"
@@ -86,6 +104,11 @@
       "review": "pending",
       "text": "Loi libanaise portant organisation de la justice charaïque sunnite et jaafarite (1962, modifiée par la loi 177/2011)"
     },
+    "statute.lb_family_code_13_2025": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Code de la famille pour les tribunaux charaïques sunnites au Liban (décision n° 13/2025 du Conseil supérieur islamique sunnite)"
+    },
     "statute.eg_inheritance_77_1943": {
       "placeholders": {},
       "review": "pending",
@@ -109,7 +132,7 @@
     "statute.ae_personal_status_41_2024": {
       "placeholders": {},
       "review": "pending",
-      "text": "Décret-loi fédéral n° 41/2024 sur le statut personnel (Émirats arabes unis)"
+      "text": "Décret-loi fédéral n° 41/2024 portant promulgation de la loi sur le statut personnel (Émirats arabes unis)"
     },
     "statute.dz_family_code_84_11": {
       "placeholders": {},
@@ -214,7 +237,7 @@
     "proof.blocked_by.nearer_distant_kin": {
       "placeholders": {},
       "review": "pending",
-      "text": "Exclu par un parent éloigné plus proche de la même classe"
+      "text": "Exclu par un parent éloigné plus proche"
     },
     "proof.blocked_by.not_an_heir": {
       "placeholders": {},
@@ -500,6 +523,21 @@
       "review": "pending",
       "text": "Les savants malikites et chaféites tardifs : le reste est rendu aux héritiers autres que le conjoint, au prorata de leurs parts"
     },
+    "proof.school_rule_statute.grandfather_shares_with_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Dans ce cas, le grand-père partage avec la sœur du défunt"
+    },
+    "proof.school_rule_statute.mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Les frères et sœurs germains rejoignent les utérins dans leur tiers"
+    },
+    "proof.school_rule_statute.grandmother_inherits_with_her_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "La grand-mère paternelle hérite même si son fils, le père, est vivant"
+    },
     "proof.step.awl": {
       "placeholders": {},
       "review": "pending",
@@ -583,7 +621,7 @@
     "refusal.sect_other_religion": {
       "placeholders": {},
       "review": "pending",
-      "text": "La succession d'une personne d'une autre religion relève de la loi de 1959 pour les non-musulmans, que Mawareeth ne couvre pas ; aucune part n'est donc affichée."
+      "text": "La communauté du défunt a ses propres règles de succession. Les Druzes ont leur propre loi, et la loi de 1959 concerne les non-musulmans. Mawareeth ne couvre ni l'une ni l'autre ; aucune part n'est donc affichée."
     },
     "refusal.sect_unknown": {
       "placeholders": {},
@@ -624,6 +662,36 @@
       "placeholders": {},
       "review": "pending",
       "text": "La loi de ce pays ne couvre pas un décès aussi ancien. La loi en vigueur le jour du décès s'applique et Mawareeth ne l'a pas ; aucune part n'est donc affichée."
+    },
+    "refusal.religion_shia_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Mawareeth n'a pas confirmé comment les tribunaux émiriens partagent la succession d'un défunt chiite ; aucune part n'est donc affichée."
+    },
+    "refusal.religion_not_muslim": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Aux Émirats arabes unis, la succession d'un non-musulman peut relever d'une autre loi. Mawareeth n'y couvre que les successions de musulmans ; aucune part n'est donc affichée."
+    },
+    "refusal.religion_unknown": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Sans connaître la religion du défunt, Mawareeth ne peut pas déterminer quelles règles s'appliquent ; aucune part n'est donc affichée."
+    },
+    "refusal.other_law_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Une autre loi s'appliquera à cette succession. Mawareeth ne couvre ici que la loi émirienne sur le statut personnel ; aucune part n'est donc affichée."
+    },
+    "refusal.other_law_unsupported_lb": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Une autre loi peut régir cette succession ou une partie de celle-ci ; aucune part n'est donc affichée. Si seule une partie des biens est constituée de terres miri ou se trouve hors du Liban, laissez-la de côté et recalculez le reste."
+    },
+    "refusal.grandfather_siblings_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Un grand-père et des frères ou sœurs germains ou consanguins du défunt sont tous deux présents. La loi ne règle pas la manière dont ils se partagent la succession ; aucune part n'est donc affichée."
     },
     "refusal.heir_without_share_unsupported": {
       "placeholders": {},
@@ -940,6 +1008,11 @@
       "review": "pending",
       "text": "Ces descendants héritent déjà ; ils ne reçoivent donc pas de legs."
     },
+    "bequest.step.already_inherited": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ces descendants ont déjà hérité, de l’enfant du défunt dont ils descendent, au moins ce que cet enfant aurait reçu s’il avait été en vie ; ils ne reçoivent donc pas de legs."
+    },
     "bequest.step.hypothetical_share": {
       "placeholders": {
         "fraction": "code"
@@ -1129,17 +1202,17 @@
     "preset.lb.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "Les tribunaux sunnites libanais appliquent les règles hanafites ; les familles chiites relèvent des tribunaux ja'farites ; changer de confession change la loi applicable."
+      "text": "Ce calcul suit le code de la famille de 2025 des tribunaux sunnites libanais, et l'école hanafite lorsque le code est muet. Il concerne une personne libanaise inscrite comme sunnite à son décès. Les terres miri suivent une autre loi, avec des parts différentes, et les biens situés hors du Liban peuvent aussi relever d'une autre loi. L'application n'interroge pas sur les héritiers disparus ni sur les testaments, et ne permet pas de saisir tous les parents éloignés, comme les nièces et les enfants des sœurs."
     },
     "preset.ae.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "Les non-musulmans peuvent relever d'un droit civil distinct."
+      "text": "Ces parts suivent la loi émirienne de 2024 sur le statut personnel, pour les musulmans décédés à partir du 15 avril 2025. Un héritier d'un ressortissant étranger peut demander l'application d'une autre loi. Lorsque la loi est muette, cette application suit l'école malikite. Elle ne demande rien sur les héritiers disparus ni sur les testaments en faveur d'autres personnes, et ne permet pas de saisir tous les parents éloignés."
     },
     "preset.dz.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "Code de la famille de 1984 modifié en 2005 ; en son silence, la charia islamique s'applique. La question de l'héritage par substitution (tanzil) des enfants d'une fille n'est pas tranchée."
+      "text": "Code de la famille de 1984 (loi n° 84-11, modifiée en 2005), pour les décès à partir du 14 juin 1984 ; en son silence, la charia islamique s'applique, et cette application suit l'école malikite. Les enfants d'une fille peuvent hériter par substitution (tanzil), comme ceux d'un fils. Les testaments en faveur d'autres personnes ne sont pas pris en compte dans ces parts."
     }
   }
 }

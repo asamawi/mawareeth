@@ -372,8 +372,8 @@ Completed and obsolete items are removed; their history is in git.
   evidence: `calc/templates/calc/_presented_result.html` is shared by both pages. Later deaths are still refused on these pages (the existing `manasikhat_unsupported` page). The pages render `percentage` and `blocked` with the existing msgids; `Unallocated remainder` is reused for the unallocated row.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-8-7-switch-existing-calculation-consumers-only-after-full-parity.md`
-  summary: Still awaiting removal: `Calculation.legacy_compute` and `calc.manasikhat.compute_manasikhat` (parity reference only, Epic 12), the ORM derived columns, the legacy preview fields (`shares`, `unallocated`, `proof`, `table`, `schools`, `rules` beside `presented`; next release, once no cached bundle needs them), and the test-only `calc/legacy_preview_reference.py`.
-  evidence: No production path calls `legacy_compute` or the reference preview. `legacy_compute` still takes an unbounded `select_for_update` (it is no longer reachable from a request). `calc/test_switch_gate.py` compares the switched consumers with all of them.
+  summary: Still awaiting removal: the ORM derived columns and the legacy preview fields (`shares`, `unallocated`, `proof`, `table`, `schools`, `rules` beside `presented`; next release, once no cached bundle needs them). `Calculation.legacy_compute`, `calc.manasikhat` and `calc/legacy_preview_reference.py` were removed on 2026-12-26.
+  evidence: `api/test_preview_corpus.py` holds the preview, legacy fields included, to the engine, and `engine/tests/frozen_answers.json` keeps the removed calculation's answers.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-8-7-switch-existing-calculation-consumers-only-after-full-parity.md`
   summary: Amounts now carry a currency symbol everywhere they are rendered from `presented` (the legacy session estate is SAR explicit): en "SAR1,000.00", ar "‏1,000.00 ر.س.‏". The PDF, the web and the legacy pages show it; the legacy preview `amount` field is unchanged ("1000.00").
@@ -916,6 +916,7 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 
 ## Deferred from: story 14.9 (Lebanon Sunni preset)
 
+- Resolved 2026-12-26: `lb@2011-08-29` is superseded by `lb@2025-05-01`, which follows the 2025 family code. See "Lebanon corrected preset 2025-05-01" below. The entries here are history.
 - The version date 2011-08-29 is the date of Law 177/2011 (owner choice). It was published in Official Gazette no. 41 on 2011-09-03. Confirm against the Gazette (checklist blocker `effective-date-official-source`).
 - Every `checked_on` (2026-11-16) is the access date of the Lebanon research, not an owner check. The preset has no `[[checks]]`, so it stays unregistered and off in production.
 - Open checklist blockers in `presets/lb/2011-08-29.checklist.toml`: Council decision 46/2011, later Council decisions, arts. 382-492, the 1917 Ottoman Family Rights Law, obligatory-bequest absence [ASSUMPTION, TO CONFIRM], lone-spouse radd, distant kin, mixed religion, sect conversion, miri land, foreign property, the Hanafi fallbacks (unborn child, simultaneous deaths, killer bar, difference of religion, no-heir outcome), apostasy, the 2007 practice source and qualified review.
@@ -1074,12 +1075,15 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-17-3-deliver-the-uae-preset-with-statute-backed-tests.md`
   summary: `ae@2025-04-15` (Federal Decree-Law 41/2024) stays unregistered with 13 open blockers (effective date, official gazette text, the Maliki default under art. 1, the art. 240 mushtaraka split, the grandfather article, the art. 179 offset wording, the arts. 234-238 distant-kin order, the non-Muslim and home-country-law refusal, the Shia refusal, required topics, derived fixtures, daughter's-line depth vocabulary, statute-name review). Every `checked_on` is 2026-11-16, the research access date (unofficial translation), not an owner check. Recheck by 2027-06.
   evidence: `presets/ae/2025-04-15.toml`, `presets/ae/2025-04-15.checklist.toml`, `presets/test_uae.py`.
+  resolved: `spec-uae-corrected-preset-2024-10-14.md`: `ae@2025-04-15` is superseded by `ae@2024-10-14`.
 - source_spec: `_bmad-output/implementation-artifacts/spec-17-3-deliver-the-uae-preset-with-statute-backed-tests.md`
   summary: Follow-up story needed (owner decision 2026-12-20). Add a UAE religion/election question with a non-Muslim refusal, a home-country-law refusal and a Shia refusal, each with UAE-neutral copy. The only existing religion refusal text names Lebanon's 1959 law, and `sect = "sunni_only"` would serve it for `other_religion`. Until then `[settings]` stays empty and both refusals are open go-live blockers.
   evidence: `presets/ae/2025-04-15.checklist.toml` (`non-muslim-and-home-law-refusal`, `shia-refusal`).
+  resolved: `spec-uae-corrected-preset-2024-10-14.md`: the `religion` and `other_law` questions.
 - source_spec: `_bmad-output/implementation-artifacts/spec-17-3-deliver-the-uae-preset-with-statute-backed-tests.md`
   summary: Art. 240 mushtaraka: if the owner confirms males double, the engine needs a 2:1 mushtaraka value. The file uses equal shares (the tradition) until then.
   evidence: `presets/ae/2025-04-15.checklist.toml` (`art-240-mushtaraka-split`).
+  resolved: `spec-uae-corrected-preset-2024-10-14.md`: the Arabic of art. 240 gives equal shares, so no new value is needed.
 - source_spec: `_bmad-output/implementation-artifacts/spec-17-3-deliver-the-uae-preset-with-statute-backed-tests.md`
   summary: Native and fiqh review wanted for the new pending catalog term `statute.ae_personal_status_41_2024` in ar, en and fr (AI-drafted). `preset.ae.notice` already existed (16.3) and is unchanged. Supplying the copy does not activate the preset.
   evidence: `i18n/terms/{ar,en,fr}.json`, `i18n/copy-review.json` (`catalog:statute`).
@@ -1200,6 +1204,7 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-jo-corrected-preset-2019-07-02.md`
   summary: Before a second preset uses `applies_from`: tie the `died_before_law` answer to its date. The stored yes/no survives a change of country or version, so a law with another date would reuse it and could show shares without asking. The interview can also keep the old question on screen until the new preview loads. Consider requiring a citation for `applies_from` in the gate.
   evidence: `engine/facts.py` `valid_answer`, `api/anonymous_case.py` `set_basis`, `web/src/app/[locale]/interview/share-preview.tsx`, `presets/registry.py` `citation_problems`. A test fails when two presets declare different dates.
+  resolved: `spec-algeria-date-of-death-tied-to-its-law.md` drops the answer when the date changes, checks the date each answer names, and hides questions kept from another basis; the gate requires a citation for `applies_from`.
 - source_spec: `_bmad-output/implementation-artifacts/spec-jo-corrected-preset-2019-07-02.md`
   summary: The interview's blocked labels and placement flags use a country's default School, not its own rules, so they can disagree with the result. In Jordan, a daughter's son beside a wife is not labelled as blocked, though the result gives him nothing. Affects every country.
   evidence: `api/heir_rules.py` `blocked_relationships`, `api/anonymous_case.py` `case_school` and `_describe`.
@@ -1210,3 +1215,78 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-jo-corrected-preset-2019-07-02.md`
   summary: The rollback gate compares features, not individual question codes, so it cannot see that an older image rejects a saved case holding a new question.
   evidence: `api/snapshots.py` `FEATURES` and `mawareeth/release_gates.py` `rollback`; the child questions added for Morocco have the same gap.
+- source_spec: none
+  summary: Algeria step 2 of 4: tie the `died_before_law` answer to its `applies_from` date, so Algeria can ask about 14 June 1984 while Jordan asks about 2 July 2019.
+  evidence: Split from the Algeria engine work on 2026-12-24 at the owner's choice. `_bmad-output/implementation-artifacts/dz-go-live-review-sheet.md` item 2; the earlier entry from `spec-jo-corrected-preset-2019-07-02.md` names the files.
+  resolved: `spec-algeria-date-of-death-tied-to-its-law.md`. Algeria's date itself is added in step 4.
+- source_spec: none
+  summary: Algeria step 3 of 4: ask, for each dead child, whether that child's own children already inherited from that parent at least the parent's share (art. 172). Yes means no tanzil; less or nothing means full tanzil.
+  evidence: Split from the Algeria engine work on 2026-12-24 at the owner's choice. `_bmad-output/implementation-artifacts/dz-go-live-review-sheet.md` item 16.
+  resolved: `spec-algeria-art-172-already-inherited.md` adds the optional rule `bequest_excluded_if_inherited = "at_least_share"`. No version file sets it yet: step 4 does.
+- source_spec: none
+  summary: Algeria step 4 of 4: add the version file dated 2005-06-22 with the corrected values and citations, rewrite the Algeria tests, and update the notice and `presets/README.md`. Registration is separate and needs the owner's checks. The new version must set `bequest_excluded_if_inherited = "at_least_share"` and cite art. 172 for it, and the step needs a rollback warning: an older release can't read a saved case that holds the `child_already_inherited` answer.
+  evidence: Split from the Algeria engine work on 2026-12-24 at the owner's choice. `_bmad-output/implementation-artifacts/dz-go-live-review-sheet.md`, "After your decisions".
+  resolved: `spec-algeria-corrected-preset-2005-06-22.md` adds `presets/dz/2005-06-22.toml`, not registered.
+- source_spec: `_bmad-output/implementation-artifacts/spec-algeria-corrected-preset-2005-06-22.md`
+  summary: Registering `dz@2005-06-22` still needs: the owner to read arts. 126-183, 221 and 222 in Official Journal no. 24 of 1984 and close `official-journal-text`; an owner check on every cited key and required topic; the capacity check on both server slots; the two "Fix before Algeria launches" items (the "same class" wording and the unnamed dead children); native review of the Arabic notice and the other translations; `registered = true`. Once live, never roll back past #153 (an older release cannot read the art. 172 answer). Epic 14 retro item 58 and Epic 15 retro item 78 are still marked open and need a status update.
+  evidence: `presets/dz/2005-06-22.checklist.toml`; review sheet, "After your decisions".
+- source_spec: `_bmad-output/implementation-artifacts/spec-algeria-first-class-distant-kin.md`
+  summary: UAE art. 1 also names no School (only Islamic Sharia), but the app shows the sentence saying the article refers gaps to the default School.
+  evidence: `presentation/citations.py` `_NO_SCHOOL_STATUTES` has no `ae_personal_status_41_2024`; `presets/ae/2025-04-15.toml` `gap_provision`; `presets/README.md` UAE section.
+  resolved: `spec-uae-corrected-preset-2024-10-14.md`: the UAE has its own gap sentence.
+- source_spec: `_bmad-output/implementation-artifacts/spec-algeria-first-class-distant-kin.md`
+  summary: Fix before Algeria launches: the proof says "Blocked by a nearer distant relative of the same class" even when the nearer relative is in another class, which is the usual case under the ranked-class rules. Existing text; it also affects the countries that already use those rules.
+  evidence: `proof.blocked_by.nearer_distant_kin` in `i18n/terms/*.json`; `engine/single.py` uses the one reason for both cases.
+  resolved: `spec-algeria-launch-wording-fixes.md`: the text no longer names a class, in all 8 languages.
+- source_spec: `_bmad-output/implementation-artifacts/spec-algeria-first-class-distant-kin.md`
+  summary: `test_matrix_and_determinism` allows 1 second of wall time and fails now and then on a busy machine. Not caused by the Algeria work: the commit before it also failed one of three solo runs (1.017 s).
+  evidence: `calc/tests.py` `ManasikhatTests.test_matrix_and_determinism`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-algeria-date-of-death-tied-to-its-law.md`
+  summary: After a switch between countries, the old result kept on screen while the new one loads can still offer the previous country's newer version; pressing it would switch the case back to that country.
+  evidence: `web/src/app/[locale]/interview/share-preview.tsx` builds `offer` from the kept preview without checking `sameBasis`, unlike the notices beside it. It needs a country with a newer version available.
+- source_spec: `_bmad-output/implementation-artifacts/spec-algeria-art-172-already-inherited.md`
+  summary: Fix before Algeria launches: two dead children entered without names are both labelled "Son" (or "Daughter") in the questions about them, so a visitor cannot tell which one a question is about. Morocco and Jordan are affected too.
+  evidence: `web/src/interview/bequest.ts` `bequestLabels` falls back to the bare relationship for a person with no row; `rowLabels` numbers them but returns labels for rows only.
+  resolved: `spec-algeria-launch-wording-fixes.md`: an unnamed dead child takes the family tree's number.
+- source_spec: `_bmad-output/implementation-artifacts/spec-algeria-art-172-already-inherited.md`
+  summary: The Obligatory-bequest prompt can offer a country's law when the grandchild would receive only a voluntary bequest under it, because a gift already covers the obligatory part.
+  evidence: `engine/queries.py` `_qualifies` counts any positive `bequest` allocation. The review reproduced it with an estate of 1,200, a gift of 400 and a will of 100.
+- source_spec: `_bmad-output/implementation-artifacts/spec-algeria-launch-wording-fixes.md`
+  summary: The PDF report shows every unnamed relative by relationship alone, so two unnamed sons are both "Son" there, while the screen shows "Son 1" and "Son 2". It affects every law, not only Algeria.
+  evidence: `reports/report.py` `own` and `named` fall back to `relationship.<id>` with no number.
+
+## UAE corrected preset 2024-10-14
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-uae-corrected-preset-2024-10-14.md`
+  summary: Registering `ae@2024-10-14` still needs: the capacity check on both server slots; native review of the notice, questions, refusals and reasons (all AI drafts); `registered = true`. Once live, never roll back past the release that added the `religion` and `other_law` questions.
+  evidence: `presets/ae/2024-10-14.checklist.toml`; `_bmad-output/implementation-artifacts/ae-go-live-review-sheet.md`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-uae-corrected-preset-2024-10-14.md`
+  summary: Under the UAE preset the app cannot enter the mother of the paternal grandfather (art. 216), a sister's children, a brother's daughters, an uncle's daughters, a son's daughter's children, or deeper lines in a bequest. With distant kin sharing by side, one relative left out changes everyone's share; the decided notice only says not every distant relative can be entered.
+  evidence: review sheet items 5, 11 and 13; `preset.ae.notice`.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-uae-corrected-preset-2024-10-14.md`
+  summary: The rollback gate cannot tell an image that reads the `religion` and `other_law` questions from one that does not, because `FEATURES` lists only `answers`.
+  evidence: `api/snapshots.py` and `mawareeth/release_gates.py` compare feature names. An older image drops an unknown question and then refuses the saved case. The same was true of the art. 172 question (#153). Until this is fixed, the rollback rule in `presets/README.md` is the only guard. The API also stores these questions from a hand-made request before the UAE is registered.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-uae-corrected-preset-2024-10-14.md`
+  summary: A shared or received case sends the recipient's browser the deceased's `religion` answer, although the page does not show it.
+  evidence: The share and invitation responses include the case's `answers` and the preview's `country_facts`. Lebanon's `sect` answer already travels this way. Decide whether recipients need them.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-uae-corrected-preset-2024-10-14.md`
+  summary: When two rules cite the same article, an heir's proof shows the same source line twice (art. 239 in the UAE akdariyya).
+  evidence: `presentation/citations.py` `sources_of` gives one source per rule key, and the web and PDF print each one. The bequest rules already repeat an article this way in other Countries.
+
+## Lebanon corrected preset 2025-05-01
+
+- source_spec: `_bmad-output/implementation-artifacts/lb-go-live-review-sheet.md`
+  summary: Registering `lb@2025-05-01` still needs: the capacity check on both server slots; native review of the notice, questions, refusal and statute name (all AI drafts); `registered = true`. Once live, never roll back past the release that added the `other_law` question.
+  evidence: `presets/lb/2025-05-01.checklist.toml`.
+- source_spec: `_bmad-output/implementation-artifacts/lb-go-live-review-sheet.md`
+  summary: The app cannot enter the third class of distant kin (sisters' children, brothers' daughters, maternal brothers' sons). They come before aunts and uncles, so leaving one out gives an aunt or uncle the whole estate wrongly. Only the notice says so.
+  evidence: Decision 13/2025 arts. 443 and 446; review sheet item 11. Egypt's `ranked_classes` has the same limit.
+- source_spec: `_bmad-output/implementation-artifacts/lb-go-live-review-sheet.md`
+  summary: Later improvements the owner did not choose for launch: show a lone spouse's own share and say where the rest goes; leave a barred heir of another religion out and divide the rest; calculate miri land shares.
+  evidence: review sheet items 10, 16 and 21.
+- source_spec: `_bmad-output/implementation-artifacts/lb-go-live-review-sheet.md`
+  summary: Not confirmed by the research: whether Decision 60 L.R./1936 (change of community) applies to Muslims, the text of the 1917 Ottoman law, and any court judgment on a lone spouse or a convert's estate.
+  evidence: review sheet items 4, 10 and 15. Ask a Lebanese lawyer first about these and about miri land.

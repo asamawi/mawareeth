@@ -24,7 +24,7 @@ import presentation as p
 from api.tests import CASE_URL, HEIRS_URL, InterviewHelpers
 from engine import calculate, contracts as c, evaluate, parse_preset, school_rule_set, thaw
 from engine.contracts import dump_presented_result
-from engine.rule_set import ALL_RULE_SCHEMA
+from engine.rule_set import ALL_RULE_SCHEMA, OPTIONAL_BEQUEST_SCHEMA
 from engine.tests.test_bequest import doc, filled
 from engine.tests.test_core import answer_all, family
 from presentation.citations import sources_of, used_keys
@@ -206,7 +206,7 @@ class FileTests(SimpleTestCase):
         self.assertEqual(citations['father_blocks_his_mother'], {'gap_school': 'maliki'})
         self.assertEqual(citations['gap_provision'], {'statute_id': STATUTE, 'article': '400', 'checked_on': CITED_ON})
         self.assertEqual(set(citations), set(articles) | {'father_blocks_his_mother', 'gap_provision'})
-        self.assertEqual(set(ALL_RULE_SCHEMA) - set(citations), set())
+        self.assertEqual(set(ALL_RULE_SCHEMA) - set(OPTIONAL_BEQUEST_SCHEMA) - set(citations), set())
         self.assertEqual(registry.citation_problems(load_data()), [])
         for locale in LOCALES:
             self.assertTrue(i18n.term(f'statute.{STATUTE}', locale))

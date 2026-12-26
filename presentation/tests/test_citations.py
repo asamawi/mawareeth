@@ -11,7 +11,7 @@ from engine import calculate, contracts as c, parse_preset
 from engine.contracts import codes
 from engine.rule_set import ALL_RULE_SCHEMA, RULE_SCHEMA
 from engine.tests.test_core import answer_all
-from presentation.citations import used_keys
+from presentation.citations import sources_of, used_keys
 from presentation.money import PresentationError
 from presentation.tests.test_present import LOCALES, family
 
@@ -154,6 +154,28 @@ class CountrySourcesTests(unittest.TestCase):
                     self.assertIn('1', entries[0]['context'])
         for key in ('citation.gap_provision', 'citation.gap_provision_no_school'):
             self.assertNotRegex(i18n.term(key, 'en'), r'prescrib|fraction|\d/\d')
+
+    def test_each_gap_provision_statute_gets_its_own_sentence(self):
+        cases = (('dz_family_code_84_11', '222', 'maliki', 'citation.gap_provision_sharia'),
+                 ('sa_psl_m73', '251', 'hanbali', 'citation.gap_provision_no_school'),
+                 ('lb_sharia_courts_1962', '242', 'hanafi', 'citation.gap_provision'))
+        allocation = UsedKeysTests.A()
+        for statute_id, article, school, key in cases:
+            citations = {'gap_provision': {'statute_id': statute_id, 'article': article}}
+            for locale in i18n.published_codes():
+                with self.subTest(statute=statute_id, locale=locale):
+                    context = sources_of(locale, allocation, 'x', citations, school)[0]['context']
+                    name = i18n.term(f'school.{school}', locale)
+                    self.assertEqual(context, i18n.term(key, locale).format(
+                        statute=i18n.term(f'statute.{statute_id}', locale), article=article, school=name))
+                    self.assertNotRegex(context, r'[{}]')
+                    self.assertIn(article, context)
+                    if key == 'citation.gap_provision_sharia':
+                        self.assertIn(name, context)
+        self.assertEqual(
+            i18n.term('citation.gap_provision_sharia', 'en'),
+            "{statute}, art. {article} refers matters it does not address to Islamic Sharia, and names no School. "
+            "Using the {school} School is this app's choice. The article does not itself set this share.")
 
     def test_school_and_compare_answers_have_no_sources(self):
         fam = family(['wife', 'son'])

@@ -21,7 +21,7 @@ export function directionFrom(registry: { locales: readonly { code: string; dire
 // The ids in the order the screens list them. The catalog owns the text of every one.
 const RELATIONSHIPS = ["father", "mother", "husband", "wife", "son", "daughter", "son_of_son", "daughter_of_son", "grandfather", "paternal_grandmother", "maternal_grandmother", "brother", "sister", "paternal_brother", "paternal_sister", "maternal_brother", "maternal_sister", "son_of_brother", "son_of_paternal_brother", "uncle", "paternal_uncle", "son_of_uncle", "son_of_paternal_uncle", "maternal_grandfather", "son_of_daughter", "daughter_of_daughter", "son_of_son_of_son", "daughter_of_son_of_son", "paternal_aunt", "maternal_uncle", "maternal_aunt"] as const satisfies readonly RelationshipId[];
 const MADHABS = ["hanafi", "maliki", "shafii", "hanbali", "jafari"] as const satisfies readonly MadhabId[];
-const REASONS = ["manasikhat_unsupported", "school_not_supported", "malikiyya_disputed", "invalid_family", "distant_kin_unsupported", "facts_required", "sect_shia_unsupported", "sect_other_religion", "sect_unknown", "pregnancy_unsupported", "killing_unsupported", "mixed_religion_unsupported", "unknown_death_order_unsupported", "no_heirs_unsupported", "heir_without_share_unsupported", "bequest_family_unsupported", "bequest_above_part_unsupported", "death_before_law_unsupported"] as const satisfies readonly PreviewReason[];
+const REASONS = ["manasikhat_unsupported", "school_not_supported", "malikiyya_disputed", "invalid_family", "distant_kin_unsupported", "facts_required", "sect_shia_unsupported", "sect_other_religion", "sect_unknown", "pregnancy_unsupported", "killing_unsupported", "mixed_religion_unsupported", "unknown_death_order_unsupported", "no_heirs_unsupported", "heir_without_share_unsupported", "bequest_family_unsupported", "bequest_above_part_unsupported", "death_before_law_unsupported", "religion_shia_unsupported", "religion_not_muslim", "religion_unknown", "other_law_unsupported", "grandfather_siblings_unsupported"] as const satisfies readonly PreviewReason[];
 
 const term = (locale: Locale, key: string): string => terms[locale][key as TermKey];
 
@@ -295,14 +295,17 @@ export type Messages = {
     /** The dismissal was not saved; the prompt stays. */
     bequestPromptDismissFailed: string;
     bequest: { beneficiaryNote: string; beneficiaries: string; stepsHeading: string; stepsToggle: string; source: string };
-    /** The questions a Country's law needs answered; shown with the refusal. `{name}` is a person's name, in the estate heading and in the `child_` legends; `{date}` is the day the law took effect, in `died_before_law`. */
+    /** The questions a Country's law needs answered; shown with the refusal. `{name}` is a person's name, in the estate heading and in the `child_` legends; `{date}` is the day the law took effect, in `died_before_law`; `{share}` is the fraction of the estate compared with, in `child_already_inherited` (its wording awaits native review in every language). */
     countryFacts: {
       heading: string;
       estateHeading: string;
       legends: Record<FactQuestion, string>;
+      /** A Country's own wording of a question, by preset id; every other question keeps its `legends` text. */
+      countryLegends: Record<string, Partial<Record<FactQuestion, string>>>;
       yes: string;
       no: string;
       sect: { sunni: string; shia: string; other_religion: string; unknown: string };
+      religion: { sunni: string; shia: string; not_muslim: string; unknown: string };
       /** Gifts and voluntary bequests the Country's law sets against a bequest. `{name}` is a person's name. */
       offsets: {
         heading: string;
@@ -756,14 +759,17 @@ export const messages: Record<Locale, Messages> = {
       countryFacts: {
         heading: "أسئلة يحتاج إليها قانون هذا البلد",
         estateHeading: "لتركة {name}",
-        legends: { died_before_law: "هل كانت الوفاة قبل {date}؟", sect: "هل كان المتوفى سنيًا؟", pregnancy: "هل هناك جنين لم يولد بعد قد يرث؟", killing: "هل قتل أحد الورثة المتوفى؟", mixed_religion: "هل يختلف دين المتوفى عن دين أحد ورثته؟", unknown_death_order: "هل يُجهل من مات أولًا؟",
+        legends: { died_before_law: "هل كانت الوفاة قبل {date}؟", sect: "هل كان المتوفى مقيّدًا على المذهب السني عند وفاته؟ إن لم تكن متأكدًا فاختر «غير معروف».", religion: "ما ديانة المتوفى؟", other_law: "هل سيُطبَّق على هذه التركة قانون آخر، مثل قانون بلد المتوفى؟", pregnancy: "هل هناك جنين لم يولد بعد قد يرث؟", killing: "هل قتل أحد الورثة المتوفى؟", mixed_religion: "هل يختلف دين المتوفى عن دين أحد ورثته؟", unknown_death_order: "هل يُجهل من مات أولًا؟",
           child_spouse_alive: "هل ترك {name} زوجًا أو زوجة على قيد الحياة عند وفاة المتوفى؟",
           child_other_parent: "هل والد {name} أو والدته شخص آخر غير الزوج أو الزوجة المدخل هنا للمتوفى؟",
           child_parent_alive: "هل كان الوالد الآخر لـ{name} (غير المتوفى) على قيد الحياة عند وفاة المتوفى؟",
-          child_half_siblings: "هل لأي من أولاد المتوفى الآخرين أب أو أم غير والدَي {name}؟" },
+          child_half_siblings: "هل لأي من أولاد المتوفى الآخرين أب أو أم غير والدَي {name}؟",
+          child_already_inherited: "هل سبق أن ورث فروع {name} من {name} ما لا يقل عن {share} من هذه التركة، وهو نصيب {name} من المتوفى في حال الحياة؟" },
+        countryLegends: { lb: { other_law: "هل تشمل هذه التركة أراضي أميرية أو أموالًا خارج لبنان، أو كان المتوفى غير لبناني؟", killing: "هل قتل أحد الورثة المتوفى؟ أجب بنعم حتى لو كان القتل خطأً." } },
         yes: "نعم",
         no: "لا",
-        sect: { sunni: "سني", shia: "شيعي", other_religion: "دين آخر", unknown: "غير معروف" },
+        sect: { sunni: "سني", shia: "شيعي أو علوي", other_religion: "طائفة أخرى (درزية أو مسيحية أو غيرهما)", unknown: "غير معروف" },
+        religion: { sunni: "مسلم سني", shia: "مسلم شيعي", not_muslim: "غير مسلم", unknown: "غير معروف" },
         offsets: {
           heading: "الهبات والوصايا السابقة",
           estateNote: "أدخل مبلغ التركة بعد خصم الديون وتكاليف الدفن، ولا تخصم الوصية الواجبة ولا الوصايا الاختيارية المذكورة هنا، لأن الحساب يستبعدها بنفسه.",
@@ -1206,14 +1212,17 @@ export const messages: Record<Locale, Messages> = {
       countryFacts: {
         heading: "Questions this country's law needs answered",
         estateHeading: "For {name}'s estate",
-        legends: { died_before_law: "Did the deceased die before {date}?", sect: "Was the deceased Sunni?", pregnancy: "Is there an unborn child who could inherit?", killing: "Did an heir kill the deceased?", mixed_religion: "Do the deceased and any heir follow different religions?", unknown_death_order: "Is it unknown who died first?",
+        legends: { died_before_law: "Did the deceased die before {date}?", sect: "Was the deceased registered as Sunni when they died? If you are not sure, choose “Not known”.", religion: "What was the deceased's religion?", other_law: "Will another law decide this estate, such as the law of the deceased's home country?", pregnancy: "Is there an unborn child who could inherit?", killing: "Did an heir kill the deceased?", mixed_religion: "Do the deceased and any heir follow different religions?", unknown_death_order: "Is it unknown who died first?",
           child_spouse_alive: "Did {name} leave a husband or wife who was still alive when the deceased died?",
           child_other_parent: "Is {name}'s father or mother someone other than the deceased's husband or wife entered here?",
           child_parent_alive: "Was {name}'s other parent (not the deceased) alive when the deceased died?",
-          child_half_siblings: "Do any of the deceased's other children have a different father or mother from {name}?" },
+          child_half_siblings: "Do any of the deceased's other children have a different father or mother from {name}?",
+          child_already_inherited: "Have the descendants of {name} already inherited from {name} at least what {name} would have received from the deceased if alive, which is {share} of this estate?" },
+        countryLegends: { lb: { other_law: "Does this estate include miri (amiri) land or property outside Lebanon, or was the deceased not Lebanese?", killing: "Did an heir kill the deceased? Answer yes even if it was an accident." } },
         yes: "Yes",
         no: "No",
-        sect: { sunni: "Sunni", shia: "Shia", other_religion: "Another religion", unknown: "Not known" },
+        sect: { sunni: "Sunni", shia: "Shia or Alawite", other_religion: "Another community (Druze, Christian or other)", unknown: "Not known" },
+        religion: { sunni: "Sunni Muslim", shia: "Shia Muslim", not_muslim: "Not Muslim", unknown: "Not known" },
         offsets: {
           heading: "Gifts and bequests already made",
           estateNote: "Enter the estate amount as what is left after debts and funeral costs. Do not deduct the Obligatory bequest or the voluntary bequests listed here, because the calculation sets them aside itself.",
@@ -1658,14 +1667,17 @@ export const messages: Record<Locale, Messages> = {
       countryFacts: {
         heading: "Questions dont le droit de ce pays a besoin",
         estateHeading: "Pour la succession de {name}",
-        legends: { died_before_law: "Le défunt est-il décédé avant le {date} ?", sect: "Le défunt était-il sunnite ?", pregnancy: "Y a-t-il un enfant à naître qui pourrait hériter ?", killing: "Un héritier a-t-il tué le défunt ?", mixed_religion: "Le défunt et un héritier ont-ils des religions différentes ?", unknown_death_order: "Ignore-t-on qui est décédé en premier ?",
+        legends: { died_before_law: "Le défunt est-il décédé avant le {date} ?", sect: "Le défunt était-il inscrit comme sunnite au moment de son décès ? En cas de doute, choisissez « Inconnu ».", religion: "Quelle était la religion du défunt ?", other_law: "Une autre loi s'appliquera-t-elle à cette succession, par exemple celle du pays d'origine du défunt ?", pregnancy: "Y a-t-il un enfant à naître qui pourrait hériter ?", killing: "Un héritier a-t-il tué le défunt ?", mixed_religion: "Le défunt et un héritier ont-ils des religions différentes ?", unknown_death_order: "Ignore-t-on qui est décédé en premier ?",
           child_spouse_alive: "{name} a-t-il ou a-t-elle laissé un mari ou une épouse encore en vie au décès du défunt ?",
           child_other_parent: "Le père ou la mère de {name} est-il une autre personne que le mari ou l'épouse du défunt indiqué ici ?",
           child_parent_alive: "L'autre parent de {name} (pas le défunt) était-il en vie au décès du défunt ?",
-          child_half_siblings: "D'autres enfants du défunt ont-ils un père ou une mère différents de ceux de {name} ?" },
+          child_half_siblings: "D'autres enfants du défunt ont-ils un père ou une mère différents de ceux de {name} ?",
+          child_already_inherited: "Les descendants de {name} ont-ils déjà hérité de {name} au moins ce que {name} aurait reçu du défunt en étant en vie, soit {share} de cette succession ?" },
+        countryLegends: { lb: { other_law: "Cette succession comprend-elle des terres miri (amiri) ou des biens hors du Liban, ou le défunt n'était-il pas libanais ?", killing: "Un héritier a-t-il tué le défunt ? Répondez oui même s'il s'agissait d'un accident." } },
         yes: "Oui",
         no: "Non",
-        sect: { sunni: "Sunnite", shia: "Chiite", other_religion: "Autre religion", unknown: "Inconnu" },
+        sect: { sunni: "Sunnite", shia: "Chiite ou alaouite", other_religion: "Autre communauté (druze, chrétienne ou autre)", unknown: "Inconnu" },
+        religion: { sunni: "Musulman sunnite", shia: "Musulman chiite", not_muslim: "Non musulman", unknown: "Inconnu" },
         offsets: {
           heading: "Dons et legs déjà consentis",
           estateNote: "Saisissez le montant de la succession après déduction des dettes et des frais d'obsèques. Ne déduisez pas le legs obligatoire ni les legs volontaires indiqués ici, car le calcul les met de côté lui-même.",
@@ -2108,14 +2120,17 @@ export const messages: Record<Locale, Messages> = {
       countryFacts: {
         heading: "اس ملک کے قانون کو جن سوالات کے جواب درکار ہیں",
         estateHeading: "{name} کے ترکے کے لیے",
-        legends: { died_before_law: "کیا متوفی کی وفات {date} سے پہلے ہوئی؟", sect: "کیا متوفی سنی تھا؟", pregnancy: "کیا کوئی ایسا غیر پیدا شدہ بچہ ہے جو وارث بن سکتا ہو؟", killing: "کیا کسی وارث نے متوفی کو قتل کیا؟", mixed_religion: "کیا متوفی اور کوئی وارث مختلف مذاہب کے پیروکار ہیں؟", unknown_death_order: "کیا یہ معلوم نہیں کہ پہلے کون فوت ہوا؟",
+        legends: { died_before_law: "کیا متوفی کی وفات {date} سے پہلے ہوئی؟", sect: "کیا متوفی وفات کے وقت سنی کے طور پر درج تھا؟ اگر یقین نہ ہو تو ”معلوم نہیں“ منتخب کریں۔", religion: "متوفی کا مذہب کیا تھا؟", other_law: "کیا اس ترکے کا فیصلہ کوئی دوسرا قانون کرے گا، مثلاً متوفی کے آبائی ملک کا قانون؟", pregnancy: "کیا کوئی ایسا غیر پیدا شدہ بچہ ہے جو وارث بن سکتا ہو؟", killing: "کیا کسی وارث نے متوفی کو قتل کیا؟", mixed_religion: "کیا متوفی اور کوئی وارث مختلف مذاہب کے پیروکار ہیں؟", unknown_death_order: "کیا یہ معلوم نہیں کہ پہلے کون فوت ہوا؟",
           child_spouse_alive: "کیا {name} نے ایسا شوہر یا بیوی چھوڑی جو متوفی کی وفات کے وقت زندہ تھی یا تھا؟",
           child_other_parent: "کیا {name} کے والد یا والدہ یہاں درج متوفی کے شوہر یا بیوی کے علاوہ کوئی اور ہیں؟",
           child_parent_alive: "کیا {name} کے دوسرے والد یا والدہ (متوفی کے علاوہ) متوفی کی وفات کے وقت زندہ تھے؟",
-          child_half_siblings: "کیا متوفی کی کسی دوسری اولاد کے والد یا والدہ {name} کے والد یا والدہ سے مختلف ہیں؟" },
+          child_half_siblings: "کیا متوفی کی کسی دوسری اولاد کے والد یا والدہ {name} کے والد یا والدہ سے مختلف ہیں؟",
+          child_already_inherited: "کیا {name} کی اولاد کو {name} سے پہلے ہی کم از کم اتنا ورثہ مل چکا ہے جتنا {name} کو زندہ ہونے کی صورت میں متوفی سے ملتا، یعنی اس ترکے کا {share}؟" },
+        countryLegends: { lb: { other_law: "کیا اس ترکے میں میری (امیری) زمین یا لبنان سے باہر کی جائیداد شامل ہے، یا متوفی لبنانی نہیں تھا؟", killing: "کیا کسی وارث نے متوفی کو قتل کیا؟ اگر یہ حادثاتی طور پر ہوا ہو تب بھی ہاں میں جواب دیں۔" } },
         yes: "ہاں",
         no: "نہیں",
-        sect: { sunni: "سنی", shia: "شیعہ", other_religion: "کوئی اور مذہب", unknown: "معلوم نہیں" },
+        sect: { sunni: "سنی", shia: "شیعہ یا علوی", other_religion: "کوئی اور برادری (دروز، مسیحی یا دیگر)", unknown: "معلوم نہیں" },
+        religion: { sunni: "سنی مسلمان", shia: "شیعہ مسلمان", not_muslim: "غیر مسلم", unknown: "معلوم نہیں" },
         offsets: {
           heading: "پہلے سے دیے گئے ہبے اور وصیتیں",
           estateNote: "ترکے کی رقم وہ درج کریں جو قرض اور تجہیز و تکفین کے اخراجات کے بعد بچی ہو۔ وصیتِ واجبہ یا یہاں درج اختیاری وصیتیں منہا نہ کریں، کیونکہ حساب انہیں خود الگ کرتا ہے۔",
@@ -2709,7 +2724,7 @@ export const messages: Record<Locale, Messages> = {
         estateHeading: "{name} की संपत्ति के लिए",
         legends: {
           died_before_law: "क्या मृतक की मृत्यु {date} से पहले हुई थी?",
-          sect: "क्या मृतक सुन्नी था?",
+          sect: "क्या मृतक मृत्यु के समय सुन्नी के रूप में दर्ज था? अगर आपको पक्का पता नहीं, तो “पता नहीं” चुनें।", religion: "मृतक का धर्म क्या था?", other_law: "क्या इस संपत्ति का फ़ैसला कोई दूसरा कानून करेगा, जैसे मृतक के मूल देश का कानून?",
           pregnancy: "क्या कोई अजन्मा बच्चा है जो वारिस बन सकता है?",
           killing: "क्या किसी वारिस ने मृतक की हत्या की?",
           mixed_religion: "क्या मृतक और कोई वारिस अलग-अलग धर्मों को मानते हैं?",
@@ -2718,15 +2733,18 @@ export const messages: Record<Locale, Messages> = {
           child_other_parent: "क्या {name} के पिता या माता यहाँ दर्ज मृतक के पति या पत्नी के अलावा कोई और हैं?",
           child_parent_alive: "क्या {name} के दूसरे माता या पिता (मृतक के अलावा) मृतक की मृत्यु के समय जीवित थे?",
           child_half_siblings: "क्या मृतक की किसी दूसरी संतान के पिता या माता {name} के पिता या माता से अलग हैं?",
+          child_already_inherited: "क्या {name} के वंशजों को {name} से पहले ही कम से कम उतना विरासत में मिल चुका है जितना {name} को जीवित होने पर मृतक से मिलता, यानी इस संपत्ति का {share}?",
         },
+        countryLegends: { lb: { other_law: "क्या इस संपत्ति में मीरी (अमीरी) ज़मीन या लेबनान से बाहर की संपत्ति शामिल है, या मृतक लेबनानी नहीं था?", killing: "क्या किसी वारिस ने मृतक की हत्या की? अगर यह दुर्घटना से हुआ हो तब भी हाँ चुनें।" } },
         yes: "हाँ",
         no: "नहीं",
         sect: {
           sunni: "सुन्नी",
-          shia: "शिया",
-          other_religion: "कोई दूसरा धर्म",
+          shia: "शिया या अलावी",
+          other_religion: "कोई दूसरा समुदाय (द्रूज़, ईसाई या अन्य)",
           unknown: "पता नहीं",
         },
+        religion: { sunni: "सुन्नी मुसलमान", shia: "शिया मुसलमान", not_muslim: "मुसलमान नहीं", unknown: "पता नहीं" },
         offsets: {
           heading: "पहले से दिए गए उपहार और वसीयतें",
           estateNote: "संपत्ति की रकम वह लिखें जो कर्ज़ और कफ़न-दफ़न के खर्च के बाद बची है। अनिवार्य वसीयत या यहाँ दर्ज स्वैच्छिक वसीयतें न घटाएँ, क्योंकि गणना उन्हें खुद अलग कर लेती है।",
@@ -3180,14 +3198,17 @@ export const messages: Record<Locale, Messages> = {
       countryFacts: {
         heading: "Pertanyaan yang perlu dijawab menurut hukum negara ini",
         estateHeading: "Untuk harta warisan {name}",
-        legends: { died_before_law: "Apakah pewaris meninggal sebelum {date}?", sect: "Apakah pewaris beraliran Sunni?", pregnancy: "Adakah anak dalam kandungan yang dapat mewarisi?", killing: "Apakah ada ahli waris yang membunuh pewaris?", mixed_religion: "Apakah pewaris dan salah satu ahli waris memeluk agama yang berbeda?", unknown_death_order: "Apakah tidak diketahui siapa yang meninggal lebih dulu?",
+        legends: { died_before_law: "Apakah pewaris meninggal sebelum {date}?", sect: "Apakah pewaris tercatat sebagai Sunni saat meninggal? Jika tidak yakin, pilih “Tidak diketahui”.", religion: "Apa agama pewaris?", other_law: "Apakah hukum lain akan menentukan warisan ini, misalnya hukum negara asal pewaris?", pregnancy: "Adakah anak dalam kandungan yang dapat mewarisi?", killing: "Apakah ada ahli waris yang membunuh pewaris?", mixed_religion: "Apakah pewaris dan salah satu ahli waris memeluk agama yang berbeda?", unknown_death_order: "Apakah tidak diketahui siapa yang meninggal lebih dulu?",
           child_spouse_alive: "Apakah {name} meninggalkan suami atau istri yang masih hidup ketika pewaris meninggal?",
           child_other_parent: "Apakah ayah atau ibu {name} adalah orang lain, bukan suami atau istri pewaris yang dimasukkan di sini?",
           child_parent_alive: "Apakah orang tua {name} yang lain (bukan pewaris) masih hidup ketika pewaris meninggal?",
-          child_half_siblings: "Apakah ada anak pewaris lainnya yang ayah atau ibunya berbeda dari {name}?" },
+          child_half_siblings: "Apakah ada anak pewaris lainnya yang ayah atau ibunya berbeda dari {name}?",
+          child_already_inherited: "Apakah keturunan {name} sudah mewarisi dari {name} sedikitnya sebesar bagian yang akan diterima {name} dari pewaris seandainya masih hidup, yaitu {share} dari harta warisan ini?" },
+        countryLegends: { lb: { other_law: "Apakah warisan ini mencakup tanah miri (amiri) atau harta di luar Lebanon, atau apakah pewaris bukan warga Lebanon?", killing: "Apakah ada ahli waris yang membunuh pewaris? Jawab ya meskipun itu kecelakaan." } },
         yes: "Ya",
         no: "Tidak",
-        sect: { sunni: "Sunni", shia: "Syiah", other_religion: "Agama lain", unknown: "Tidak diketahui" },
+        sect: { sunni: "Sunni", shia: "Syiah atau Alawi", other_religion: "Komunitas lain (Druze, Kristen, atau lainnya)", unknown: "Tidak diketahui" },
+        religion: { sunni: "Muslim Sunni", shia: "Muslim Syiah", not_muslim: "Bukan Muslim", unknown: "Tidak diketahui" },
         offsets: {
           heading: "Hibah dan wasiat yang sudah diberikan",
           estateNote: "Masukkan jumlah harta warisan sebagai sisa setelah utang dan biaya pemakaman. Jangan kurangi wasiat wajibah atau wasiat sukarela yang tercantum di sini, karena perhitungan menyisihkannya sendiri.",
@@ -3630,14 +3651,17 @@ export const messages: Record<Locale, Messages> = {
       countryFacts: {
         heading: "Soalan yang perlu dijawab oleh undang-undang negara ini",
         estateHeading: "Untuk harta pusaka {name}",
-        legends: { died_before_law: "Adakah si mati meninggal dunia sebelum {date}?", sect: "Adakah si mati penganut Sunni?", pregnancy: "Adakah terdapat anak dalam kandungan yang boleh mewarisi?", killing: "Adakah seorang waris membunuh si mati?", mixed_religion: "Adakah si mati dan mana-mana waris menganut agama yang berbeza?", unknown_death_order: "Adakah tidak diketahui siapa yang meninggal dunia dahulu?",
+        legends: { died_before_law: "Adakah si mati meninggal dunia sebelum {date}?", sect: "Adakah si mati didaftarkan sebagai Sunni semasa meninggal dunia? Jika tidak pasti, pilih “Tidak diketahui”.", religion: "Apakah agama si mati?", other_law: "Adakah undang-undang lain akan menentukan harta pusaka ini, seperti undang-undang negara asal si mati?", pregnancy: "Adakah terdapat anak dalam kandungan yang boleh mewarisi?", killing: "Adakah seorang waris membunuh si mati?", mixed_religion: "Adakah si mati dan mana-mana waris menganut agama yang berbeza?", unknown_death_order: "Adakah tidak diketahui siapa yang meninggal dunia dahulu?",
           child_spouse_alive: "Adakah {name} meninggalkan suami atau isteri yang masih hidup ketika si mati meninggal dunia?",
           child_other_parent: "Adakah bapa atau ibu {name} orang lain, bukan suami atau isteri si mati yang dimasukkan di sini?",
           child_parent_alive: "Adakah seorang lagi ibu atau bapa {name} (bukan si mati) masih hidup ketika si mati meninggal dunia?",
-          child_half_siblings: "Adakah mana-mana anak si mati yang lain mempunyai bapa atau ibu yang berbeza daripada {name}?" },
+          child_half_siblings: "Adakah mana-mana anak si mati yang lain mempunyai bapa atau ibu yang berbeza daripada {name}?",
+          child_already_inherited: "Adakah keturunan {name} sudah mewarisi daripada {name} sekurang-kurangnya sebanyak bahagian yang akan diterima {name} daripada si mati sekiranya masih hidup, iaitu {share} daripada harta pusaka ini?" },
+        countryLegends: { lb: { other_law: "Adakah harta pusaka ini termasuk tanah miri (amiri) atau harta di luar Lubnan, atau adakah si mati bukan warga Lubnan?", killing: "Adakah seorang waris membunuh si mati? Jawab ya walaupun ia satu kemalangan." } },
         yes: "Ya",
         no: "Tidak",
-        sect: { sunni: "Sunni", shia: "Syiah", other_religion: "Agama lain", unknown: "Tidak diketahui" },
+        sect: { sunni: "Sunni", shia: "Syiah atau Alawi", other_religion: "Komuniti lain (Druze, Kristian atau lain-lain)", unknown: "Tidak diketahui" },
+        religion: { sunni: "Muslim Sunni", shia: "Muslim Syiah", not_muslim: "Bukan Islam", unknown: "Tidak diketahui" },
         offsets: {
           heading: "Hadiah dan wasiat yang telah dibuat",
           estateNote: "Masukkan jumlah harta pusaka sebagai baki selepas hutang dan kos pengebumian. Jangan tolak wasiat wajibah atau wasiat sukarela yang disenaraikan di sini, kerana pengiraan mengketepikannya sendiri.",
@@ -4080,14 +4104,17 @@ export const messages: Record<Locale, Messages> = {
       countryFacts: {
         heading: "Bu ülkenin hukukunun yanıt beklediği sorular",
         estateHeading: "{name} kişisinin terekesi için",
-        legends: { died_before_law: "Miras bırakan {date} tarihinden önce mi öldü?", sect: "Miras bırakan Sünni miydi?", pregnancy: "Miras alabilecek doğmamış bir çocuk var mı?", killing: "Bir mirasçı miras bırakanı öldürdü mü?", mixed_religion: "Miras bırakan ile herhangi bir mirasçı farklı dinlere mi mensup?", unknown_death_order: "Kimin önce öldüğü bilinmiyor mu?",
+        legends: { died_before_law: "Miras bırakan {date} tarihinden önce mi öldü?", sect: "Miras bırakan vefat ettiğinde Sünni olarak kayıtlı mıydı? Emin değilseniz “Bilinmiyor” seçeneğini işaretleyin.", religion: "Miras bırakanın dini neydi?", other_law: "Bu terekeye başka bir hukuk, örneğin miras bırakanın memleketinin hukuku mu uygulanacak?", pregnancy: "Miras alabilecek doğmamış bir çocuk var mı?", killing: "Bir mirasçı miras bırakanı öldürdü mü?", mixed_religion: "Miras bırakan ile herhangi bir mirasçı farklı dinlere mi mensup?", unknown_death_order: "Kimin önce öldüğü bilinmiyor mu?",
           child_spouse_alive: "{name}, miras bırakan öldüğünde hayatta olan bir koca veya karı bıraktı mı?",
           child_other_parent: "{name} için anne veya baba, burada girilen miras bırakanın karısı veya kocasından başka biri mi?",
           child_parent_alive: "{name} için diğer ebeveyn (miras bırakan değil), miras bırakan öldüğünde hayatta mıydı?",
-          child_half_siblings: "Miras bırakanın diğer çocuklarından herhangi birinin annesi veya babası {name} ile farklı mı?" },
+          child_half_siblings: "Miras bırakanın diğer çocuklarından herhangi birinin annesi veya babası {name} ile farklı mı?",
+          child_already_inherited: "{name} adlı kişinin altsoyu, {name} sağ olsaydı miras bırakandan alacağı pay kadar, yani bu terekenin en az {share} kadar mirası {name} adlı kişiden zaten aldı mı?" },
+        countryLegends: { lb: { other_law: "Bu terekede miri (emiri) arazi veya Lübnan dışında mal var mı ya da miras bırakan Lübnan vatandaşı değil miydi?", killing: "Bir mirasçı miras bırakanı öldürdü mü? Kaza sonucu olsa bile evet deyin." } },
         yes: "Evet",
         no: "Hayır",
-        sect: { sunni: "Sünni", shia: "Şii", other_religion: "Başka bir din", unknown: "Bilinmiyor" },
+        sect: { sunni: "Sünni", shia: "Şii veya Arap Alevisi", other_religion: "Başka bir cemaat (Dürzi, Hristiyan veya diğer)", unknown: "Bilinmiyor" },
+        religion: { sunni: "Sünni Müslüman", shia: "Şii Müslüman", not_muslim: "Müslüman değil", unknown: "Bilinmiyor" },
         offsets: {
           heading: "Daha önce yapılmış bağış ve vasiyetler",
           estateNote: "Tereke tutarını borçlar ve cenaze masrafları düşüldükten sonra kalan olarak girin. Vacip vasiyeti veya burada listelenen ihtiyari vasiyetleri düşmeyin, çünkü hesaplama bunları kendisi ayırır.",

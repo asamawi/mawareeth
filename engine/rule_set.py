@@ -15,14 +15,16 @@ from .contracts.preset import parse_preset as parse_preset_contract
 
 # rule key -> the values it accepts: a tuple of codes, or `bool`.
 RULE_SCHEMA = {
-    'grandfather_with_siblings': ('blocks', 'shares', 'by_siblings_present', 'shares_with_malikiyya'),
+    'grandfather_with_siblings': ('blocks', 'shares', 'by_siblings_present', 'shares_with_malikiyya',
+                                  'refused_except_akdariyya'),
     'mushtaraka': bool,
     'father_blocks_his_mother': bool,
     'malikiyya_disputed': bool,
     'radd_position': ('radd', 'radd_later_scholars'),
     'akdariyya': bool,
     'spouse_radd': ('excluded', 'last', 'included', 'before_distant_kin', 'included_before_distant_kin'),
-    'distant_kin': ('refused', 'tanzil_equal', 'ranked_classes', 'ranked_classes_equal', 'excluded'),
+    'distant_kin': ('refused', 'tanzil_equal', 'ranked_classes', 'ranked_classes_equal', 'first_class_equal',
+                    'excluded'),
 }
 # The optional Obligatory bequest keys: all of them or none. A rule set with none applies no bequest.
 # `DEPTH` is an int of 1 or more (a bool is not one), or `UNLIMITED`.
@@ -43,10 +45,19 @@ BEQUEST_SCHEMA = {
                         'credit_own_and_top_up_with_approval'),
     'bequest_competing': ('refused', 'obligatory_first', 'proportional'),
 }
-ALL_RULE_SCHEMA = {**RULE_SCHEMA, **BEQUEST_SCHEMA}
+# Bequest keys a rule set may leave out, and only beside the others. Absent, `RuleSet.bequest` holds None.
+OPTIONAL_BEQUEST_SCHEMA = {
+    # A dead child's branch takes nothing when its members already inherited from that child at least the child's share.
+    'bequest_excluded_if_inherited': ('at_least_share',),
+}
+BEQUEST_KEYS = (*BEQUEST_SCHEMA, *OPTIONAL_BEQUEST_SCHEMA)
+ALL_RULE_SCHEMA = {**RULE_SCHEMA, **BEQUEST_SCHEMA, **OPTIONAL_BEQUEST_SCHEMA}
 # Coverage of a Country: which situations the law is known to handle. `refused` is the only mode enabled now.
 SETTING_SCHEMA = {
     'sect': ('not_asked', 'sunni_only'),
+    # No default for these two: absent means the question is not asked.
+    'religion': ('sunni_muslim_only',),
+    'other_law': ('refused',),
     'pregnancy': ('refused',),
     'killing': ('refused',),
     'mixed_religion': ('refused',),
@@ -104,12 +115,13 @@ class RuleSet:
         _check(rules, ALL_RULE_SCHEMA, 'rules')
         _check(settings, SETTING_SCHEMA, 'settings')
         absent = [key for key in BEQUEST_SCHEMA if key not in rules]
-        if absent and len(absent) != len(BEQUEST_SCHEMA):
+        if absent and (len(absent) != len(BEQUEST_SCHEMA) or any(key in rules for key in OPTIONAL_BEQUEST_SCHEMA)):
             raise _invalid(f'rules.{absent[0]}: is required when any bequest rule is set')
         missing = [key for key in RULE_SCHEMA if key not in rules]
         if missing:
             raise _invalid(f'rules.{missing[0]}: is required')
-        if rules['grandfather_with_siblings'] in ('shares', 'shares_with_malikiyya') and not rules['akdariyya']:
+        if rules['grandfather_with_siblings'] in ('shares', 'shares_with_malikiyya',
+                                                    'refused_except_akdariyya') and not rules['akdariyya']:
             raise _invalid('rules.akdariyya: a grandfather who shares with siblings needs akdariyya')
         if rules['grandfather_with_siblings'] == 'shares_with_malikiyya' and rules['malikiyya_disputed']:
             raise _invalid('rules.malikiyya_disputed: the codified Malikiyya cases are not disputed')
@@ -121,7 +133,7 @@ class RuleSet:
         """The Obligatory bequest rules as a read-only mapping, or None when the rule set has none."""
         if 'bequest_method' not in self.rules:
             return None
-        return MappingProxyType({key: self.rules[key] for key in BEQUEST_SCHEMA})
+        return MappingProxyType({key: self.rules.get(key) for key in BEQUEST_KEYS})
 
 
 def _school_rules(school):

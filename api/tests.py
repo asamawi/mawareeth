@@ -18,7 +18,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.sessions.backends.db import SessionStore
 from django.contrib.sessions.models import Session
 from django.db import connection, connections
-from django.test import RequestFactory, SimpleTestCase, TestCase, TransactionTestCase, override_settings, tag
+from django.test import RequestFactory, SimpleTestCase, TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 from django.urls import path, reverse
 from rest_framework.permissions import IsAuthenticated
@@ -1319,8 +1319,8 @@ def served(body):
     return {k: v for k, v in body.items() if k not in (*preview_module.LEGACY_FIELDS, 'schools')}
 
 
-# Engine-heavy tests are TransactionTestCase: inside TestCase's per-test transaction every
-# compute() and case write is a savepoint, and past 64 subtransactions PostgreSQL slows every query sharply.
+# Write-heavy tests are TransactionTestCase: inside TestCase's per-test transaction every
+# case write is a savepoint, and past 64 subtransactions PostgreSQL slows every query sharply.
 class PreviewTests(InterviewHelpers, TransactionTestCase):
     def without_revision(self, body):
         """The body minus its integer `revision`; any other key, such as `presented`, is kept."""
@@ -1394,11 +1394,9 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
                 self.assertEqual(set(body), refusal)
 
     def test_every_fixture_is_served_as_the_engine_computes_it(self):
-        from decimal import Decimal
-        from fractions import Fraction
-        from calc.models import money
-        from calc.tests import build_case
-        from api.preview import HEIR_CLASSES
+        from decimal import ROUND_HALF_UP, Decimal
+        import engine
+        from engine.tests.corpus import RULES, build_family
         for fixture in PREVIEW_FIXTURES:
             with self.subTest(fixture['title']):
                 self.client = APIClient(enforce_csrf_checks=True)
@@ -1432,37 +1430,37 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
                             with_real_ids(item)
                 with_real_ids(expected)
                 self.assertEqual(legacy_fields(response.json()), served(expected))
-                # And the numbers are the engine's own, run directly on a persisted case.
+                # And the numbers are the engine's own, run directly on the family.
                 if expected['status'] == 'available':
                     # A null school is the Hanbali body, which every school agreed with.
                     madhab = case['madhab'] or 'hanbali'
-                    types = [HEIR_CLASSES[heir['relationship']] for heir in case['heirs']]
-                    sex = 'M' if case['deceased']['gender'] == 'male' else 'F'
-                    calc, heirs = build_case(sex, types, estate=1)
-                    final = calc.legacy_compute(madhab=madhab)
+                    family = build_family(None, [heir['relationship'] for heir in case['heirs']])
+                    evaluation = engine.evaluate(family, RULES[madhab])
+                    final, proof, own_table = (engine.final_shares(evaluation.result), engine.thaw(evaluation.proof),
+                                               engine.thaw(evaluation.table))
                     self.assertEqual(
                         [{k: v for k, v in e.items() if k not in ('heir', 'labels')} for e in expected['proof']['heirs']],
-                        [{k: v for k, v in e.items() if k != 'heir'} for e in calc.proof['heirs']])
+                        [{k: v for k, v in e.items() if k != 'heir'} for e in proof['heirs']])
                     self.assertEqual(
                         [{k: v for k, v in step.items() if k != 'label'} for step in expected['proof']['steps']],
-                        calc.proof['steps'])
+                        proof['steps'])
                     table = expected['table']
                     self.assertEqual(
                         [{k: v for k, v in c.items() if k != 'label'} for c in table['columns']],
-                        calc.table['columns'])
+                        own_table['columns'])
                     self.assertEqual(
                         [{k: v for k, v in r.items() if k != 'heir'} for r in table['rows']],
-                        [{k: v for k, v in r.items() if k != 'heir'} for r in calc.table['rows']])
+                        [{k: v for k, v in r.items() if k != 'heir'} for r in own_table['rows']])
                     self.assertEqual({r['heir'] for r in table['rows']}, {s['heir_id'] for s in expected['shares']})
                     amount = case['deceased']['estate']
-                    for share, heir in zip(expected['shares'], heirs):
-                        fraction = final[heir.pk]
+                    for share, person in zip(expected['shares'], family.persons):
+                        fraction = final[person.id]
                         self.assertEqual((share['numerator'], share['denominator']),
                                          (fraction.numerator, fraction.denominator))
                         self.assertEqual(
                             share['amount'],
-                            None if amount is None else f'{money(Fraction(Decimal(amount)) * fraction):.2f}')
-                    calc.delete()
+                            None if amount is None else str((Decimal(amount) * fraction.numerator / fraction.denominator)
+                                                            .quantize(Decimal('0.01'), ROUND_HALF_UP)))
 
     def test_the_bridge_reproduces_each_fixture_directly(self):
         from django.utils import translation
@@ -2230,89 +2228,64 @@ class HeirRulesEngine:
     """Holds the pure rules to the engine's own blocked flags."""
 
     @staticmethod
-    def engine_blocked(madhab, gender, family, candidates):
-        """Which of `candidates` the engine blocks when each joins `family` (a list of
-        relationships) on its own, as {candidate: blocked}.
+    def engine_blocked(madhab, family, candidates):
+        """Which of `candidates` the engine blocks when each joins `family` (a list of relationships) on its own,
+        as {candidate: blocked}.
 
-        The family is built once and each candidate is tried in a savepoint that is rolled
-        back, so the family returns to its stored state before the next one. `get_quotes`
-        sets the flags without distributing, so a family the radd refuses still answers.
-        Set the school and clear first, as `compute` does.
+        The heirs are classified without dividing the estate, so a family the engine refuses still answers. A
+        paternal sibling who only counts against the grandfather is not blocked but gets nothing, so it counts here.
         """
-        from django.db import transaction
-        from calc.models import Calculation as EngineCalculation, Deceased, Heir
-        from api.preview import HEIR_CLASSES, SEX
+        from engine.single import Case, Heir
+        from engine.tests.corpus import RULES
         answers = {}
-        with transaction.atomic():
-            try:
-                calc = EngineCalculation.objects.create(name='')
-                Deceased.objects.create(sex=SEX[gender], estate=1, calc=calc)
-                for relationship in family:
-                    HEIR_CLASSES[relationship].objects.create(
-                        sex=SEX[anonymous_case.RELATIONSHIPS[relationship]], calc=calc)
-                for candidate in candidates:
-                    with transaction.atomic():
-                        try:
-                            last = HEIR_CLASSES[candidate].objects.create(
-                                sex=SEX[anonymous_case.RELATIONSHIPS[candidate]], calc=calc)
-                            calc.madhab = madhab
-                            calc.clear()
-                            calc.get_quotes()
-                            blocked = Heir.objects.get(pk=last.pk).blocked
-                            answers[candidate] = blocked or (
-                                candidate in ('paternal_brother', 'paternal_sister')
-                                and calc.paternal_siblings_counted_out())
-                        finally:
-                            transaction.set_rollback(True)
-            finally:
-                transaction.set_rollback(True)
+        for candidate in candidates:
+            last = Heir('candidate', candidate)
+            case = Case([*(Heir(f'h{i}', name) for i, name in enumerate(family)), last], RULES[madhab].rules)
+            case.classify()
+            answers[candidate] = last.blocked or (
+                candidate in ('paternal_brother', 'paternal_sister') and case.paternal_siblings_counted_out())
         return answers
 
     @staticmethod
     def counts(family):
         return heir_rules.counts({'relationship': name} for name in family)
 
-    def assert_agrees(self, madhab, family, candidates, genders=('female', 'male')):
+    def assert_agrees(self, madhab, family, candidates):
         blocked = heir_rules.blocked_relationships(madhab, self.counts(family))
-        for gender in genders:
-            engine = self.engine_blocked(madhab, gender, family, candidates)
-            for candidate in candidates:
-                with self.subTest(madhab=madhab, gender=gender, family=family, candidate=candidate):
-                    self.assertEqual(candidate in blocked, engine[candidate])
+        engine = self.engine_blocked(madhab, family, candidates)
+        for candidate in candidates:
+            with self.subTest(madhab=madhab, family=family, candidate=candidate):
+                self.assertEqual(candidate in blocked, bool(engine[candidate]))
 
 
-@tag('slow')
-class HeirRulesSingleHeirSweepTests(HeirRulesEngine, TransactionTestCase):
+class HeirRulesSingleHeirSweepTests(HeirRulesEngine, SimpleTestCase):
     """The rules equal the engine for every single-heir family."""
 
     def test_rules_equal_the_engine_for_every_single_heir_family_under_every_sunni_school(self):
-        relationships = list(anonymous_case.RELATIONSHIPS)[:23]  # the ones the legacy calculation has a class for
+        relationships = list(anonymous_case.RELATIONSHIPS)[:23]  # the ordinary heirs, without distant kin
         for madhab in schools.SUNNI:
             self.assert_agrees(madhab, [], relationships)
             for existing in relationships:
                 self.assert_agrees(madhab, [existing], relationships)
 
 
-@tag('slow', 'slow_b')
-class HeirRulesSeededSweepTests(HeirRulesEngine, TransactionTestCase):
+class HeirRulesSeededSweepTests(HeirRulesEngine, SimpleTestCase):
     """The rules equal the engine for a seeded sample of larger families."""
 
     def test_rules_equal_the_engine_for_a_seeded_sample_of_larger_families(self):
         rng = random.Random(16_2026)
-        relationships = list(anonymous_case.RELATIONSHIPS)[:23]  # the ones the legacy calculation has a class for
+        relationships = list(anonymous_case.RELATIONSHIPS)[:23]  # the ordinary heirs, without distant kin
         for madhab in schools.SUNNI:
             for _ in range(300):
                 family = [rng.choice(relationships) for _ in range(rng.randint(2, 7))]
-                self.assert_agrees(
-                    madhab, family, rng.sample(relationships, 4), genders=(rng.choice(('female', 'male')),))
+                self.assert_agrees(madhab, family, relationships)
 
 
-@tag('slow', 'slow_b')
-class HeirRulesDirectedSweepTests(HeirRulesEngine, TransactionTestCase):
+class HeirRulesDirectedSweepTests(HeirRulesEngine, SimpleTestCase):
     """The rules equal the engine for directed families."""
 
     def test_rules_equal_the_engine_for_directed_families(self):
-        relationships = list(anonymous_case.RELATIONSHIPS)[:23]  # the ones the legacy calculation has a class for
+        relationships = list(anonymous_case.RELATIONSHIPS)[:23]  # the ordinary heirs, without distant kin
         families = [
             ['sister', 'sister'],
             ['sister', 'sister', 'paternal_brother'],
@@ -2348,7 +2321,7 @@ class HeirRulesDirectedSweepTests(HeirRulesEngine, TransactionTestCase):
                 self.assert_agrees(madhab, family, relationships)
 
 
-class HeirRulesTests(HeirRulesEngine, TransactionTestCase):
+class HeirRulesTests(HeirRulesEngine, SimpleTestCase):
     """The pure rules, held to the engine's own blocked flags."""
 
     def test_the_documented_cases(self):

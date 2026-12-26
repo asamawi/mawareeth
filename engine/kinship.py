@@ -15,7 +15,9 @@ MAX_WIVES = 4
 # The rule values the engine and the labels here both read.
 SPOUSE_BEFORE_DISTANT_KIN = ('before_distant_kin', 'included_before_distant_kin')
 SPOUSE_IN_RADD = ('included', 'included_before_distant_kin')
-RANKED_CLASSES = ('ranked_classes', 'ranked_classes_equal')
+RANKED_CLASSES = ('ranked_classes', 'ranked_classes_equal', 'first_class_equal')
+# The ranked-class values that give male and female distant kin equal shares.
+EQUAL_DISTANT_KIN = ('ranked_classes_equal', 'first_class_equal')
 FIFTH_WIFE = 'fifth_wife'
 HUSBAND_OF_MALE = 'husband_of_male'
 WIFE_OF_FEMALE = 'wife_of_female'
@@ -183,7 +185,7 @@ def _paternal_sisters_asaba(rules, c):
 
 
 def _paternal_counted_out(c):
-    """The mu'adda exclusion beside a sharing grandfather, as `Calculation.paternal_siblings_counted_out`:
+    """The mu'adda exclusion beside a sharing grandfather, as `engine.single.Case.paternal_siblings_counted_out`:
     a full brother, or full sisters residuary with a female descendant, take the whole siblings' pool."""
     return bool(c['brother'] or (c['sister'] and c['female_desc']))
 

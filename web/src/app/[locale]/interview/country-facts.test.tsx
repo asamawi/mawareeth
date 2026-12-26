@@ -23,7 +23,8 @@ const en = messages.en.interview;
 
 const YES_NO = ["pregnancy", "killing", "mixed_religion", "unknown_death_order"] as const;
 const fact = (question: CountryFact["question"], person: string | null = null, value: CountryFact["value"] = null): CountryFact => ({
-  question, person, options: question === "sect" ? ["sunni", "shia", "other_religion", "unknown"] : [true, false], value,
+  question, person, value,
+  options: question === "sect" ? ["sunni", "shia", "other_religion", "unknown"] : question === "religion" ? ["sunni", "shia", "not_muslim", "unknown"] : [true, false],
 });
 const ROOT = YES_NO.map((question) => fact(question));
 
@@ -41,8 +42,8 @@ test("each question is a fieldset with a legend and a radio group of 44px choice
   try {
     const sets = [...r.node.querySelectorAll("fieldset")];
     assert.equal(sets.length, 5);
-    assert.equal(sets[0].querySelector("legend")?.textContent, "Was the deceased Sunni?");
-    assert.deepEqual([...sets[0].querySelectorAll("label")].map((l) => l.textContent), ["Sunni", "Shia", "Another religion", "Not known"]);
+    assert.equal(sets[0].querySelector("legend")?.textContent, "Was the deceased registered as Sunni when they died? If you are not sure, choose “Not known”.");
+    assert.deepEqual([...sets[0].querySelectorAll("label")].map((l) => l.textContent), ["Sunni", "Shia or Alawite", "Another community (Druze, Christian or other)", "Not known"]);
     assert.deepEqual([...sets[0].querySelectorAll<HTMLInputElement>("input")].map((i) => i.checked), [true, false, false, false]);
     assert.deepEqual([...sets[1].querySelectorAll("label")].map((l) => l.textContent), ["Yes", "No"]);
     for (const label of r.node.querySelectorAll("label")) assert.ok(label.className.includes("min-h-11") && label.className.includes("has-focus-visible:outline-2"));
@@ -66,6 +67,36 @@ test("choosing an option asks for exactly that answer; the stored one stays the 
     await act(async () => { radios[1].click(); });
     assert.equal(asked.length, 2);
   } finally { await r.done(); }
+});
+
+test("the religion and other-law questions have their own wording and answers", async () => {
+  const asked: unknown[] = [];
+  const items = [fact("religion"), fact("other_law")];
+  const r = await mount(<CountryFacts messages={en} locale="en" facts={{ items, labels: {} }} saving={false} failed={null} onAnswer={(a) => asked.push(a)} />);
+  try {
+    assert.deepEqual([...r.node.querySelectorAll("legend")].map((l) => l.textContent), ["What was the deceased's religion?", "Will another law decide this estate, such as the law of the deceased's home country?"]);
+    assert.deepEqual([...r.node.querySelectorAll("label")].map((l) => l.textContent), ["Sunni Muslim", "Shia Muslim", "Not Muslim", "Not known", "Yes", "No"]);
+    await act(async () => { r.node.querySelectorAll<HTMLInputElement>("input")[2].click(); });
+    assert.deepEqual(asked, [{ question: "religion", person: null, value: "not_muslim" }]);
+  } finally { await r.done(); }
+});
+
+test("Lebanon has its own wording of two questions, in every language; another Country keeps the shared one", async () => {
+  const items = [fact("other_law"), fact("killing"), fact("pregnancy")];
+  for (const [locale, { interview }] of Object.entries(messages)) {
+    const text = interview.countryFacts;
+    for (const [country, expected] of [["lb", [text.countryLegends.lb.other_law, text.countryLegends.lb.killing, text.legends.pregnancy]], ["ae", [text.legends.other_law, text.legends.killing, text.legends.pregnancy]], [undefined, [text.legends.other_law, text.legends.killing, text.legends.pregnancy]]] as const) {
+      const r = await mount(<CountryFacts messages={interview} locale={locale} facts={{ items, labels: {}, country }} saving={false} failed={null} onAnswer={() => {}} />);
+      try {
+        assert.deepEqual([...r.node.querySelectorAll("legend")].map((l) => l.textContent), expected, `${locale} ${country}`);
+      } finally { await r.done(); }
+    }
+    assert.notEqual(text.countryLegends.lb.other_law, text.legends.other_law, locale);
+    // The hint names the option by its label.
+    assert.ok(text.legends.sect.includes(text.sect.unknown), locale);
+  }
+  assert.ok(en.countryFacts.countryLegends.lb.other_law?.includes("miri"));
+  assert.ok(en.countryFacts.countryLegends.lb.killing?.includes("accident"));
 });
 
 test("a later estate's questions sit under a heading naming that person, bidi-isolated", async () => {
@@ -111,7 +142,7 @@ test("saving blocks a choice, and a failure shows the existing alert text", asyn
 test("every language has the legends, the options and the estate heading", () => {
   for (const locale of ["ar", "en", "fr"] as const) {
     const text = messages[locale].interview.countryFacts;
-    for (const value of [text.heading, text.estateHeading, text.yes, text.no, ...Object.values(text.legends), ...Object.values(text.sect)]) assert.ok(value.length > 0, locale);
+    for (const value of [text.heading, text.estateHeading, text.yes, text.no, ...Object.values(text.legends), ...Object.values(text.sect), ...Object.values(text.religion)]) assert.ok(value.length > 0, locale);
     assert.ok(text.estateHeading.includes("{name}"), locale);
   }
   for (const { interview } of Object.values(messages)) {
@@ -192,6 +223,114 @@ test("the Interview preview: shares, then a refusing answer, shows the questions
     await r.draw(<SharePreviewController {...props} kase={kase(5)} />);
     assert.ok(r.node.querySelector("dialog [data-country-facts]"), "the radios stay mounted");
     assert.equal(r.node.querySelectorAll("dialog ul > li").length, 0, "still no earlier shares");
+  } finally { await r.done(); }
+});
+
+test("answering the date-of-death question sends the date it named", async () => {
+  const asked: unknown[] = [];
+  const items: CountryFact[] = [{ ...fact("died_before_law"), date: "2019-07-02" }];
+  const r = await mount(<CountryFacts messages={en} locale="en" facts={{ items, labels: {} }} saving={false} failed={null} onAnswer={(a) => asked.push(a)} />);
+  try {
+    await act(async () => { r.node.querySelector<HTMLInputElement>("input")!.click(); });
+    assert.deepEqual(asked, [{ question: "died_before_law", person: null, value: true, date: "2019-07-02" }]);
+  } finally { await r.done(); }
+});
+
+test("a switch to another Country version removes the earlier questions while the next answer is awaited", async () => {
+  const fixture = previewFixture("Hanbali wife and son with an estate");
+  const version = (preset_version: string) => ({ kind: "country", preset_id: "zz", preset_version });
+  const base = { ...(fixture.case as object), madhab: null };
+  const body = fixture.response as { basis: object; presented: Record<string, unknown> };
+  const refused = { status: "unavailable", madhab: null, reason: "facts_required",
+    basis: { ...body.basis, madhab: null, country: { preset_id: "zz", preset_version: "2026-01-01" } },
+    country_facts: [{ ...fact("died_before_law"), value: false, date: "1984-06-14" }],
+    presented: { ...body.presented, basis: version("2026-01-01"), state: "refused", school_line: null, comparison_outcome: null, rows: [], rounding: null, unallocated: null, evidence: [], table: null,
+      notices: [{ code: "disclaimer", text: "d" }], refusals: [{ school: "hanbali", reason: "facts_required", text: "Answers needed." }] } };
+  assert.equal(parsePreview(refused)?.status, "unavailable");
+  globalThis.fetch = (() => Promise.resolve(Response.json(refused))) as typeof fetch;
+  const kase = (revision: number, preset: string) => parseCase({ case: { ...base, basis: version(preset), revision } })!;
+  const props = { messages: en, locale: "en", showBar: true, onSignal: () => {}, onChooseBasis: () => {}, onAnswerFact: () => {} };
+  const r = await mount(<SharePreviewController {...props} kase={kase(3, "2026-01-01")} />);
+  const shown = () => r.node.querySelector("dialog [data-fact=died_before_law]");
+  try {
+    await act(async () => { r.node.querySelector<HTMLElement>("[data-summary-expand]")?.click(); });
+    for (let i = 0; i < 40 && !shown(); i++) await act(async () => { await new Promise((resolve) => setTimeout(resolve, 25)); });
+    assert.ok(shown());
+    globalThis.fetch = (() => new Promise<Response>(() => {})) as typeof fetch;
+    await r.draw(<SharePreviewController {...props} kase={kase(4, "2026-01-01")} />);
+    assert.ok(shown(), "the same Basis keeps its questions");
+    await r.draw(<SharePreviewController {...props} kase={kase(5, "2026-03-01")} />);
+    assert.equal(shown(), null, "another Basis drops them at once");
+    await r.draw(<SharePreviewController {...props} kase={kase(6, "2026-01-01")} />);
+    assert.equal(shown(), null, "and switching back before an answer does not bring them back");
+  } finally { await r.done(); }
+});
+
+// A dated Country's available shares, then whatever `served` holds next.
+function datedShares() {
+  const fixture = previewFixture("Hanbali wife and son with an estate");
+  const version = (preset_version: string) => ({ kind: "country" as const, preset_id: "zz", preset_version });
+  const base = { ...(fixture.case as object), madhab: null };
+  const body = fixture.response as { basis: object; presented: Record<string, unknown> };
+  const evidence = (body.presented.evidence as { heirs: object[] }[]).map((estate) => ({
+    ...estate, heirs: estate.heirs.map((heir) => ({ ...heir, sources: [{ key: null, kind: "gap", text: "Default School for gaps: Hanbali", context: null }] })),
+  }));
+  const available = { ...body, status: "available", madhab: null, revision: 3,
+    basis: { ...body.basis, madhab: null, country: { preset_id: "zz", preset_version: "2026-01-01" } },
+    presented: { ...body.presented, basis: version("2026-01-01"), evidence, comparison_outcome: null, school_line: { code: "country", text: "Country law: Zedland" },
+      notices: [{ code: "disclaimer", text: "d" }, { code: "country_beta", text: "Beta" }] },
+    country_facts: [{ ...fact("died_before_law"), value: false, date: "1984-06-14" }] };
+  const { revision: _revision, ...bare } = available;
+  assert.equal(parsePreview(bare)?.status, "available");
+  const kase = (revision: number, preset: string, heirs = true) =>
+    parseCase({ case: { ...base, ...(heirs ? {} : { heirs: [] }), basis: version(preset), revision } })!;
+  return { available, kase };
+}
+
+const settle = async (check: () => boolean) => { for (let i = 0; i < 40 && !check(); i++) await act(async () => { await new Promise((resolve) => setTimeout(resolve, 25)); }); };
+const held = () => { globalThis.fetch = (() => new Promise<Response>(() => {})) as typeof fetch; };
+const controllerProps = { messages: en, locale: "en", showBar: true, onSignal: () => {}, onChooseBasis: () => {}, onAnswerFact: () => {} };
+
+for (const offline of [false, true]) {
+  test(`a switch from a dated Country drops its shares while the next preview is ${offline ? "failed offline" : "pending"}`, async () => {
+    const { available, kase } = datedShares();
+    globalThis.fetch = (() => Promise.resolve(Response.json(available))) as typeof fetch;
+    const r = await mount(<SharePreviewController {...controllerProps} kase={kase(3, "2026-01-01")} />);
+    const rows = () => r.node.querySelectorAll("dialog ul > li").length;
+    try {
+      await act(async () => { r.node.querySelector<HTMLElement>("[data-summary-expand]")?.click(); });
+      await settle(() => rows() > 0);
+      assert.ok(rows() > 0);
+      if (offline) {
+        Object.defineProperty(window.navigator, "onLine", { configurable: true, get: () => false });
+        globalThis.fetch = (() => Promise.reject(new TypeError("offline"))) as typeof fetch;
+      } else held();
+      await r.draw(<SharePreviewController {...controllerProps} kase={kase(4, "2026-03-01")} />);
+      if (offline) await settle(() => Boolean(r.node.querySelector("dialog")?.textContent?.includes(en.previewFailed)));
+      assert.equal(rows(), 0);
+    } finally {
+      delete (window.navigator as { onLine?: boolean }).onLine;
+      await r.done();
+    }
+  });
+}
+
+test("a switch away and back while the heirs are removed does not bring back the dropped answer or its shares", async () => {
+  const { available, kase } = datedShares();
+  globalThis.fetch = (() => Promise.resolve(Response.json(available))) as typeof fetch;
+  const r = await mount(<SharePreviewController {...controllerProps} kase={kase(3, "2026-01-01")} />);
+  const shown = () => r.node.querySelector("dialog [data-fact=died_before_law]");
+  try {
+    await act(async () => { r.node.querySelector<HTMLElement>("[data-summary-expand]")?.click(); });
+    await settle(() => Boolean(shown()));
+    assert.ok(shown());
+    held();
+    await r.draw(<SharePreviewController {...controllerProps} kase={kase(4, "2026-01-01", false)} />);
+    await r.draw(<SharePreviewController {...controllerProps} kase={kase(5, "2026-03-01", false)} />);
+    await r.draw(<SharePreviewController {...controllerProps} kase={kase(6, "2026-01-01", false)} />);
+    await r.draw(<SharePreviewController {...controllerProps} kase={kase(7, "2026-01-01")} />);
+    assert.equal(shown(), null);
+    assert.equal(r.node.querySelectorAll("dialog ul > li").length, 0);
   } finally { await r.done(); }
 });
 
@@ -372,4 +511,29 @@ test("the date-of-death question names the law's date as each Locale writes it",
       assert.equal(r.node.querySelectorAll("input").length, 2);
     } finally { await r.done(); }
   }
+});
+
+test("the already-inherited question names the child and the share, left to right in every Locale", async () => {
+  for (const locale of Object.keys(LONG_DATES)) {
+    const text = messages[locale as keyof typeof messages].interview;
+    const items: CountryFact[] = [{ ...fact("child_already_inherited", "d1"), share: { numerator: 1, denominator: 4 } }];
+    const r = await mount(<CountryFacts messages={text} locale={locale} facts={{ items, labels: { d1: "Salma" } }} saving={false} failed={null} onAnswer={() => {}} />);
+    try {
+      const legend = r.node.querySelector("legend")?.textContent ?? "";
+      // FSI ... PDI around digits and a slash, which have no strong direction, so they read left to right.
+      assert.ok(legend.includes("\u20681/4\u2069"), `${locale}: ${legend}`);
+      assert.ok(legend.includes("\u2068Salma\u2069"), `${locale}: ${legend}`);
+      assert.doesNotMatch(legend, /\{|\}/);
+    } finally { await r.done(); }
+  }
+});
+
+test("answering the already-inherited question sends no share", async () => {
+  const items: CountryFact[] = [{ ...fact("child_already_inherited", "d1"), share: { numerator: 1, denominator: 4 } }];
+  const asked: unknown[] = [];
+  const r = await mount(<CountryFacts messages={en} locale="en" facts={{ items, labels: { d1: "Salma" } }} saving={false} failed={null} onAnswer={(a) => asked.push(a)} />);
+  try {
+    await act(async () => { r.node.querySelector<HTMLInputElement>('input[value="true"]')!.click(); });
+    assert.deepEqual(asked, [{ question: "child_already_inherited", person: "d1", value: true }]);
+  } finally { await r.done(); }
 });

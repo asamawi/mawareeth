@@ -277,6 +277,15 @@ const CHOSEN: Case = { ...CASE, madhab: "hanafi" };
 const SELECTOR = startedOf(CASE, false, { changing: true });
 const QUESTION = startedOf(CHOSEN, true);
 
+test("a Country answer reaches setAnswer with the date its question named", async () => {
+  const sent: unknown[] = [];
+  const { value } = deps({});
+  const answer = { question: "died_before_law" as const, person: null, value: false, date: "2019-07-02" };
+  const setAnswer: Deps["setAnswer"] = async (_signal, given) => { sent.push(given); return { kind: "failed" }; };
+  await runAction("choose", new AbortController().signal, { ...value, setAnswer }, CASE, { answer, from: SELECTOR });
+  assert.deepEqual(sent, [answer]);
+});
+
 test("screens: only a case whose school is being changed shows the selector", () => {
   const table: [View, string][] = [
     [{ name: "loading" }, "loading"],

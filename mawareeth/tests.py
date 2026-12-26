@@ -856,9 +856,7 @@ class WorkflowContractTests(SimpleTestCase):
             "python manage.py migrate --noinput",
             "python manage.py collectstatic --noinput",
             "python manage.py check --deploy --fail-level WARNING",
-            # The Django tests run as django-tests plus the slow-tests shards.
-            "python manage.py test --parallel auto --durations 20 --exclude-tag slow",
-            "python manage.py test --parallel auto --durations 20 $SHARD_ARGS",
+            "python manage.py test --parallel auto --durations 20",
         ]
         # A test step may run under `timeout` so a hung worker dumps its stack.
         timeout = r"(?:timeout [^\n]*?20m )?"

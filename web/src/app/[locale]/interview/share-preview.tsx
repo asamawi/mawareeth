@@ -143,7 +143,8 @@ export function useSharePreview({
   // The last answer with shares, kept on screen (muted) while the next one is awaited.
   const [last, setLast] = useState<Last | null>(null);
   // The Country questions last asked, kept while the next answer is awaited so the radios (and focus) stay put.
-  const [lastFacts, setLastFacts] = useState<{ caseId: string; items: CountryFact[]; offsets?: CountryOffsets } | null>(null);
+  // Only under the Basis they were asked for: another law's question must never stay on screen.
+  const [lastFacts, setLastFacts] = useState<{ caseId: string; basis: Basis; items: CountryFact[]; offsets?: CountryOffsets } | null>(null);
   // Which request the slow status belongs to, and how far along it is.
   const [slow, setSlow] = useState<{ id: string; level: 1 | 2 } | null>(null);
   const [reserve, setReserve] = useState(0);
@@ -154,8 +155,9 @@ export function useSharePreview({
   const caseId = kase.id;
   const revision = kase.revision;
   const requestId = `${key}|${attempt}|${revision}`;
-  const latest = useRef({ messages, heirCount, post, drop });
-  useEffect(() => { latest.current = { messages, heirCount, post, drop }; });
+  const basisNow = caseBasis(kase);
+  const latest = useRef({ messages, heirCount, post, drop, basis: basisNow });
+  useEffect(() => { latest.current = { messages, heirCount, post, drop, basis: basisNow }; });
   // A request that failed while offline: its rows stay, and one more request goes out on reconnect.
   const failedOffline = useRef(false);
   useEffect(() => {
@@ -169,6 +171,11 @@ export function useSharePreview({
   }, []);
 
   useEffect(() => {
+    const basis = latest.current.basis;
+    // Questions of another Basis are gone for good: switching back must not bring them, or their answers, back.
+    // Nor do the shares that rested on a date of death answer: the switch may have dropped it.
+    setLastFacts((was) => (was && !sameBasisOf(was.basis, basis) ? null : was));
+    setLast((was) => (was && restsOnAnotherDate(was, basis) ? null : was));
     // Only a preview of a case that was already ready on arrival is quiet; the first add from an empty estate is not.
     if (!ready) { loaded.current = true; return; }
     failedOffline.current = false;
@@ -198,7 +205,7 @@ export function useSharePreview({
       const reconciled = reconcile(key, caseId, outcome);
       setSettled({ key, attempt, revision, outcome: reconciled });
       if (reconciled.kind === "preview" && reconciled.preview.status === "available") {
-        setLast({ caseId, preview: reconciled.preview, ...names.current });
+        setLast({ caseId, basis, preview: reconciled.preview, ...names.current });
       } else if (reconciled.kind === "preview") {
         // A refusal or a question is never shown over the shares of an earlier answer.
         setLast(null);
@@ -206,7 +213,7 @@ export function useSharePreview({
       if (reconciled.kind === "preview") {
         const items = "country_facts" in reconciled.preview ? reconciled.preview.country_facts : undefined;
         const offsets = "country_offsets" in reconciled.preview ? reconciled.preview.country_offsets : undefined;
-        setLastFacts(items || offsets ? { caseId, items: items ?? [], ...(offsets ? { offsets } : {}) } : null);
+        setLastFacts(items || offsets ? { caseId, basis, items: items ?? [], ...(offsets ? { offsets } : {}) } : null);
       }
       const { messages: text, heirCount: count, post: speak } = latest.current;
       if (reconciled.kind === "failed" && !navigator.onLine) {
@@ -243,19 +250,18 @@ export function useSharePreview({
   );
 
   // The gifts panel also asks about the child who died before, who has no row.
-  const factLabels = useMemo(() => bequestLabels(kase, labels, messages.relationships), [kase, labels, messages.relationships]);
+  const factLabels = useMemo(() => bequestLabels(kase, labels, messages.relationships, messages.heirNumbered), [kase, labels, messages.relationships, messages.heirNumbered]);
 
   useEffect(() => { names.current = { labels }; });
-  const basisNow = caseBasis(kase);
   const askedNow = preview !== null && "country_facts" in preview ? preview.country_facts : undefined;
   const askedOffsets = preview !== null && "country_offsets" in preview ? preview.country_offsets : undefined;
-  const keptFacts = basisNow.kind === "country" && lastFacts !== null && lastFacts.caseId === caseId && outcome?.kind !== "preview" ? lastFacts : null;
+  const keptFacts = basisNow.kind === "country" && lastFacts !== null && lastFacts.caseId === caseId && sameBasisOf(lastFacts.basis, basisNow) && outcome?.kind !== "preview" ? lastFacts : null;
   const factItems = askedNow ?? keptFacts?.items;
   const offsetItems = askedOffsets ?? keptFacts?.offsets;
   const facts: FactsView | undefined = factItems?.length || offsetItems
-    ? { items: factItems ?? [], labels: factLabels, ...(kase.currency && !(kase.currency.code === "SAR" && kase.currency.explicit) ? { currency: kase.currency.code } : {}), ...(offsetItems ? { offsets: { items: offsetItems.items, estateRequired: offsetItems.estate_required } } : {}) }
+    ? { items: factItems ?? [], labels: factLabels, ...(basisNow.kind === "country" ? { country: basisNow.preset_id } : {}), ...(kase.currency && !(kase.currency.code === "SAR" && kase.currency.explicit) ? { currency: kase.currency.code } : {}), ...(offsetItems ? { offsets: { items: offsetItems.items, estateRequired: offsetItems.estate_required } } : {}) }
     : undefined;
-  const kept = (pending || (!online && outcome?.kind === "failed")) && last !== null && last.caseId === caseId ? last : null;
+  const kept = (pending || (!online && outcome?.kind === "failed")) && last !== null && last.caseId === caseId && !restsOnAnotherDate(last, basisNow) ? last : null;
 
   const slowLevel: 0 | 1 | 2 = pending && online && slow?.id === requestId ? slow.level : 0;
   let content: PreviewContent;
@@ -585,9 +591,15 @@ const STILL_AFTER = 10000;
 /** The shares last shown, with the names and relationships they were shown under. */
 type Last = {
   caseId: string;
+  basis: Basis;
   preview: Available;
   labels: Record<string, string>;
 };
+
+/** Whether kept shares rest on a date of death answer given under another Basis than `basis`. */
+function restsOnAnotherDate(last: Last, basis: Basis): boolean {
+  return !sameBasisOf(last.basis, basis) && (last.preview.country_facts?.some((fact) => fact.date !== undefined) ?? false);
+}
 
 /** The one sentence a settled preview adds to the status. */
 function settledText(outcome: PreviewResult, messages: Messages["interview"], count: number): string {

@@ -1,0 +1,54 @@
+# Lebanon (Sunni), Family Code for the Sunni Sharia Courts, Supreme Sunni Islamic Council Decision 13/2025
+# (arts. 391-448 on inheritance, arts. 450-453 on scope and gaps).
+# Version date: 2025-05-01, the publication in Official Gazette no. 19, pp. 1105-1142, and the day it took effect
+# (art. 453; owner decision, 2026-12-26).
+# Source: the gazette scan at pcm.gov.lb, recorded with every decision in
+# _bmad-output/implementation-artifacts/lb-go-live-review-sheet.md. The quotations were typed by eye from that scan.
+# Every `checked_on` below is 2026-12-26, the date of that research reading. It is not an owner check.
+# Replaces 2011-08-29, which rests every rule on art. 242 of the 1962 law and stays unregistered.
+# No `applies_from`: art. 450 reaches pending cases whatever the date of death, and the earlier Hanafi rules give the
+# same shares in the families the app covers (review sheet item 2).
+# No bequest rules: the wills book (arts. 353-376) has no obligatory bequest, and Hanafi has none (item 12). The code
+# does not say so in terms.
+# `mushtaraka`: the code does not name the case, so it is a Hanafi gap through art. 452.
+# `spouse_radd`: nothing returns to a spouse (arts. 392, 442), so a spouse alone is refused with `no_heirs_unsupported`.
+# `sect`: the Sunni judge applies the code; other communities follow other laws (1962 law, art. 242).
+# `other_law`: miri land, property outside Lebanon and foreign nationals can follow another law (items 16 and 17). The
+# citation is the 1962 law's limit on foreigners' cases. The miri law is described in the review sheet, not cited here.
+schema_version = 1
+id = "lb"
+version = "2025-05-01"
+default_school = "hanafi"
+default_currency = "LBP"
+
+[settings]
+sect = "sunni_only"
+other_law = "refused"
+
+[rules]
+grandfather_with_siblings = "blocks"
+akdariyya = false
+mushtaraka = false
+father_blocks_his_mother = true
+malikiyya_disputed = false
+spouse_radd = "excluded"
+radd_position = "radd"
+distant_kin = "ranked_classes"
+
+[citations]
+grandfather_with_siblings = { statute_id = "lb_family_code_13_2025", article = "411, 415, 424", checked_on = "2026-12-26" }
+akdariyya = { statute_id = "lb_family_code_13_2025", article = "411", checked_on = "2026-12-26" }
+mushtaraka = { gap_school = "hanafi" }
+father_blocks_his_mother = { statute_id = "lb_family_code_13_2025", article = "403, 413", checked_on = "2026-12-26" }
+malikiyya_disputed = { statute_id = "lb_family_code_13_2025", article = "411", checked_on = "2026-12-26" }
+spouse_radd = { statute_id = "lb_family_code_13_2025", article = "392, 442", checked_on = "2026-12-26" }
+radd_position = { statute_id = "lb_family_code_13_2025", article = "393, 442", checked_on = "2026-12-26" }
+distant_kin = { statute_id = "lb_family_code_13_2025", article = "443, 444, 445, 446, 447, 448", checked_on = "2026-12-26" }
+sect = { statute_id = "lb_sharia_courts_1962", article = "242", checked_on = "2026-12-26" }
+other_law = { statute_id = "lb_sharia_courts_1962", article = "18", checked_on = "2026-12-26" }
+pregnancy = { statute_id = "lb_family_code_13_2025", article = "435", checked_on = "2026-12-26" }
+killing = { statute_id = "lb_family_code_13_2025", article = "394", checked_on = "2026-12-26" }
+mixed_religion = { statute_id = "lb_family_code_13_2025", article = "394", checked_on = "2026-12-26" }
+unknown_death_order = { statute_id = "lb_family_code_13_2025", article = "439", checked_on = "2026-12-26" }
+no_heirs = { statute_id = "lb_family_code_13_2025", article = "393", checked_on = "2026-12-26" }
+gap_provision = { statute_id = "lb_family_code_13_2025", article = "452", checked_on = "2026-12-26" }

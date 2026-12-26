@@ -17,11 +17,11 @@ from django.utils import timezone
 from api import heir_rules
 from api.kinship import derive
 from engine.contracts.basis import CompareBasis, CountryBasis, SchoolBasis, dump_basis, parse_basis
-from engine.contracts.codes import FACT_QUESTIONS, SECT_ANSWERS
+from engine.contracts.codes import FACT_QUESTIONS
 from engine.contracts.errors import ContractError
 from engine.contracts.family import EDGE_KINDS
 from engine.contracts.values import ID_RE, MAX_SAFE
-from engine.facts import CHILD_QUESTIONS
+from engine.facts import CHILD_QUESTIONS, options_of
 from engine.placement import ANCHORS
 from engine.queries import placement_options
 from engine.rule_set import school_rule_set
@@ -605,9 +605,7 @@ def read_snapshot(snapshot, case_id, started_at, decorate=True, backfill=True):
 
 def _valid_answer_value(question, value):
     """Whether `value` is one of the engine's options for `question`. The vocabularies come from the engine."""
-    if question == 'sect':
-        return isinstance(value, str) and value in SECT_ANSWERS
-    return type(value) is bool
+    return any(type(value) is type(option) and value == option for option in options_of(question))
 
 
 def _answer_orders(case, question):
@@ -781,6 +779,27 @@ def _check_redefault(current, changes):
             raise FieldErrors(errors)
 
 
+def _applies_from(pin):
+    """The day the pinned version's law took effect, or None: no pin, no date, or a version no longer resolved."""
+    if not pin:
+        return None
+    try:
+        item = registry.resolve(pin['preset_id'], pin['preset_version'])
+    except ContractError:
+        return None
+    return item.rule_set.settings.get('applies_from')
+
+
+def _answers_under(current, pin):
+    """The answers a change to `pin` (None: a School or compare) keeps. The stored `died_before_law` answer names no
+    date, so it stays only while the law's date is known and the same; every other answer stays."""
+    date = _applies_from(current.get('country'))
+    answers = current.get('answers', [])
+    if date is not None and date == _applies_from(pin):
+        return answers
+    return [a for a in answers if a['question'] != 'died_before_law']
+
+
 def set_madhab(request, madhab, case_id=None):
     """Store the madhab on the live case and return the case, or None when there is none.
 
@@ -793,13 +812,14 @@ def set_madhab(request, madhab, case_id=None):
     if current is None:
         return None
     _check_redefault(current, {'madhab': madhab, 'country': None})
-    return _save(request, _base=current, madhab=madhab, country=None)
+    return _save(request, _base=current, madhab=madhab, country=None, answers=_answers_under(current, None))
 
 
 def set_basis(request, basis, case_id=None):
     """Store a parsed Basis on the live case and return the case, or None when there is none.
 
-    A School clears any Country pin, a Country pin clears the School, and compare clears both. The caller
+    A School clears any Country pin, a Country pin clears the School, and compare clears both. The
+    `died_before_law` answer is dropped unless both bases are Country versions with the same date. The caller
     has already checked that a Country pin is available. Raises ValueError for a School outside MADHABS and
     StaleCase when case_id is given and is not the live case. Nothing is written in either of those or the
     None case."""
@@ -815,16 +835,18 @@ def set_basis(request, basis, case_id=None):
     if current is None:
         return None
     _check_redefault(current, changes)
-    return _save(request, _base=current, **changes)
+    return _save(request, _base=current, **changes, answers=_answers_under(current, changes['country']))
 
 
-def set_answer(request, question, person, value, case_id=None):
+def set_answer(request, question, person, value, case_id=None, date=None):
     """Store, replace or clear (`value` None) one Country fact answer and return the case, or None without one.
 
     `question`, `person` and `value` are checked against the engine's vocabulary: the question is one of
     FACT_QUESTIONS, the person is someone it can be about (`_answer_orders`), and the value is one of the
-    question's options. Raises FieldErrors (code `invalid`) and StaleCase. Nothing is written in either of those
-    or the None case. The value is never logged."""
+    question's options. `died_before_law` also needs `date`, the day its question named: it must be the pinned
+    version's `applies_from`, so an answer to another law's question is never stored. The date itself is not
+    stored. Raises FieldErrors (code `invalid`) and StaleCase. Nothing is written in either of those or the None
+    case. The value and the date are never logged."""
     current = _live(request, case_id)
     if current is None:
         return None
@@ -835,6 +857,8 @@ def set_answer(request, question, person, value, case_id=None):
         errors['value'] = 'invalid'
     if not (person is None or isinstance(person, str)) or person not in _answer_orders(current, question):
         errors['person'] = 'invalid'
+    if question == 'died_before_law' and (date is None or date != _applies_from(current.get('country'))):
+        errors['date'] = 'invalid'
     if errors:
         raise FieldErrors(errors)
     kept = [a for a in current.get('answers', []) if (a['question'], a['person']) != (question, person)]

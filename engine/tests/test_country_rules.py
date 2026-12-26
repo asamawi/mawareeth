@@ -145,6 +145,7 @@ class InvalidRuleTests(unittest.TestCase):
     def test_unsupported_values_and_combinations(self):
         rules = dict(school_rule_set('hanbali').rules)
         for change in ({'grandfather_with_siblings': 'shares', 'akdariyya': False},
+                       {'grandfather_with_siblings': 'refused_except_akdariyya', 'akdariyya': False},
                        {'spouse_radd': 'always'}, {'akdariyya': 'yes'}, {'akdariyya': 1}):
             with self.subTest(change=change):
                 with self.assertRaises(ContractError) as raised:
@@ -152,6 +153,9 @@ class InvalidRuleTests(unittest.TestCase):
                 self.assertEqual(raised.exception.code, 'invalid_contract')
         with self.assertRaises(ContractError) as raised:
             preset(grandfather_with_siblings='shares', akdariyya=False)
+        self.assertEqual(raised.exception.code, 'invalid_contract')
+        with self.assertRaises(ContractError) as raised:
+            preset(grandfather_with_siblings='refused_except_akdariyya', akdariyya=False)
         self.assertEqual(raised.exception.code, 'invalid_contract')
         with self.assertRaises(ContractError):
             preset('hanafi', akdariyya=False, grandfather_with_siblings='shares')

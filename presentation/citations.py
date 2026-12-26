@@ -8,8 +8,18 @@ from engine.rule_set import ALL_RULE_SCHEMA
 from .money import PresentationError
 
 GAP_PROVISION = 'gap_provision'
-# Statutes whose gap provision names no School, so the default School is the app's choice.
-_NO_SCHOOL_STATUTES = ('sa_psl_m73',)
+# Statutes whose gap provision names no School, so the default School is the app's choice, each with the sentence
+# that says so in the article's own terms.
+_NO_SCHOOL_STATUTES = {
+    'sa_psl_m73': 'citation.gap_provision_no_school',
+    'dz_family_code_84_11': 'citation.gap_provision_sharia',
+    'ae_personal_status_41_2024': 'citation.gap_provision_sharia_suitable',
+}
+# Statutes that state these rules themselves: under them the reason names no School.
+_STATUTE_REASONS = {
+    'ae_personal_status_41_2024': ('grandfather_shares_with_siblings', 'mushtaraka',
+                                   'grandmother_inherits_with_her_son'),
+}
 _SCHOOL_RULE_KEYS = {
     'grandfather_blocks_siblings': 'grandfather_with_siblings',
     'grandfather_shares_with_siblings': 'grandfather_with_siblings',
@@ -47,18 +57,32 @@ def used_keys(allocation, relationship):
     return [key for key in ALL_RULE_SCHEMA if key in found]
 
 
+def school_rule_text(locale, code, citations):
+    """The reason of a school rule code where the Country's statute states the rule itself, or None for the
+    usual text, which names the Schools that hold it."""
+    provision = (citations or {}).get(GAP_PROVISION)
+    if not isinstance(provision, dict) or code not in _STATUTE_REASONS.get(provision.get('statute_id'), ()):
+        return None
+    # a version that rests the deciding rule on a School's gap still credits that School
+    deciding = citations.get(_SCHOOL_RULE_KEYS[code])
+    if not isinstance(deciding, dict) or deciding.get('statute_id') != provision['statute_id']:
+        return None
+    return i18n.term(f'proof.school_rule_statute.{code}', locale)
+
+
 def _statute(locale, citation):
     return i18n.term('citation.statute', locale).format(
         statute=i18n.term(f"statute.{citation['statute_id']}", locale), article=citation['article'])
 
 
-def _context(locale, citations):
+def _context(locale, citations, default_school):
     provision = citations.get(GAP_PROVISION)
     if not isinstance(provision, dict) or 'statute_id' not in provision:
         return None
-    names_no_school = provision['statute_id'] in _NO_SCHOOL_STATUTES
-    return i18n.term('citation.gap_provision_no_school' if names_no_school else 'citation.gap_provision', locale).format(
-        statute=i18n.term(f"statute.{provision['statute_id']}", locale), article=provision['article'])
+    key = _NO_SCHOOL_STATUTES.get(provision['statute_id'], 'citation.gap_provision')
+    return i18n.term(key, locale).format(
+        statute=i18n.term(f"statute.{provision['statute_id']}", locale), article=provision['article'],
+        school=i18n.term(f'school.{default_school}', locale))
 
 
 def _gap(locale, key, school, context):
@@ -69,7 +93,7 @@ def _gap(locale, key, school, context):
 def sources_of(locale, allocation, relationship, citations, default_school):
     """The sources of one evidence heir of a Country answer: a statute or gap source per used rule key,
     or one gap source for the default School when no switchable rule decided the heir."""
-    context = _context(locale, citations)
+    context = _context(locale, citations, default_school)
     keys = used_keys(allocation, relationship)
     if not keys:
         return [_gap(locale, None, default_school, context)]

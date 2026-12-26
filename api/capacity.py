@@ -33,6 +33,7 @@ from presentation import outcome as evaluate_outcome
 from engine.contracts.basis import CountryBasis, ResolvedBasis
 from engine.contracts.errors import ContractError
 from engine import fact_questions, offset_questions
+from engine.facts import passing_answer
 from engine.queries import placement_options
 from engine.rule_set import school_rule_set
 from engine.contracts.presented import parse_presented_result
@@ -79,6 +80,10 @@ FORK = multiprocessing.get_context("fork") if hasattr(os, "fork") else None
 # failed the Saudi Arabia deploy, whose engine took 3 ms). The shortest rest leaves
 # time for a retry, and the random part keeps the two out of step.
 CONTENTION_PAUSE_S = (0.1, 0.2)
+# On a slow host one refused save and its retry outlast that rest, and the writer is back in the queue for the case
+# lock before each retry (Dec 2026: 200 refusals in a row on a slow CI runner). So it also rests at least as long
+# as its own last edit took, up to twice that, within this limit: `await_edit` gives an edit 10 seconds to land.
+CONTENTION_REST_MAX_S = 3.0
 # Before every fifth sample the sampler waits, outside the timer, until the writer has landed another edit.
 # Samples follow each other without a person's pause, so on the production host the writer's edits kept
 # meeting a newer revision and it often landed none: the workload then passed without any contention.
@@ -112,6 +117,11 @@ def country_versions(named=()):
         return {**eligible, **extra}, problems
     scoped._status = status
     return [measured[key] for key in sorted(measured)], {(item.id, item.version) for item in live}, scoped
+
+
+def contention_rest(took):
+    """How long the contention writer rests after an edit that took `took` seconds."""
+    return max(random.uniform(*CONTENTION_PAUSE_S), min(random.uniform(1, 2) * took, CONTENTION_REST_MAX_S))
 
 
 def stats(values, busy=0, conflicts=0, budget=None):
@@ -210,8 +220,10 @@ class Harness:
             kind="country", preset_id=item.id, preset_version=item.version)))
         family, _ = family_from_session(case, names=False)
         for fact in fact_questions(family, item.rule_set):
-            case = self.write(client, case, "PATCH", "", dict(answer=dict(
-                question=fact.question, person=fact.person, value="sunni" if fact.question == "sect" else False)))
+            answer = dict(question=fact.question, person=fact.person, value=passing_answer(fact.question))
+            if fact.question == "died_before_law":
+                answer["date"] = item.rule_set.settings["applies_from"]
+            case = self.write(client, case, "PATCH", "", dict(answer=answer))
         family, _ = family_from_session(case, names=False)
         for fact in offset_questions(family, item.rule_set):
             case = self.write(client, case, "PATCH", "", dict(offset=dict(kind=fact.kind, person=fact.person, amount="0")))
@@ -374,10 +386,11 @@ class Harness:
                 while not stop.is_set():
                     if self.hold.is_set():
                         self.held.set(); stop.wait(.002); continue
+                    began = time.perf_counter()
                     current, _, _ = self.sample(writer, current, 120002, expected_status)
                     with self.edits.get_lock():
                         self.edits.value += 1
-                    stop.wait(random.uniform(*CONTENTION_PAUSE_S))
+                    stop.wait(contention_rest(time.perf_counter() - began))
             finally:
                 self.writer_ended.set()
         if FORK:

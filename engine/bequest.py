@@ -217,7 +217,12 @@ def _factor(family, people, root, children, rule_set, below=frozenset()):
         counts[relationship] = counts.get(relationship, 0) + 1
     if is_impossible(counts, root.gender):
         raise _invalid()
-    solved = solve(entries, rule_set.rules)
+    rules = rule_set.rules
+    if rules['grandfather_with_siblings'] == 'refused_except_akdariyya':
+        # Only the children's total is read here, and how a grandfather and siblings split the rest never
+        # changes it, so the unsettled split is no reason to refuse.
+        rules = {**rules, 'grandfather_with_siblings': 'shares'}
+    solved = solve(entries, rules)
     return sum((solved.final[child.id] for child in children), Fraction(0))
 
 
@@ -225,29 +230,47 @@ def _fact(question, root):
     return facts_module.Fact(question, root.id, facts_module.options_of(question))
 
 
-def _child_facts(family, rule_set, branches):
-    """What phase 1 must ask about each branch root, whose own family the interview does not hold: whether a husband
+def _inherited(family, rules, root):
+    """Whether the family answered that this root's descendants already inherited the root's share from it."""
+    return (rules['bequest_excluded_if_inherited'] is not None
+            and facts_module.valid_answer(family, _fact('child_already_inherited', root)) is True)
+
+
+def _asks_about_children(rules):
+    return rules['bequest_method'] == 'two_phase' or rules['bequest_excluded_if_inherited'] is not None
+
+
+def _child_facts(family, rule_set, takers):
+    """What the rule set asks about each root whose descendants would take (`takers`, excluded ones included).
+
+    Phase 1 of `two_phase` asks about a root whose own family the interview does not hold: whether a husband
     or wife survives, whether the deceased's own spouse is the root's parent (or, with none, whether that parent is
-    alive), and whether the deceased's other children are full siblings where half siblings would change the share.
-    Raises `Refused` for a family that cannot be placed whatever the answers are."""
-    if rule_set.bequest['bequest_method'] != 'two_phase':
+    alive), and whether the deceased's other children are full siblings where half siblings would change the share;
+    an excluded root is asked none of these. `bequest_excluded_if_inherited` asks last whether the descendants
+    already inherited the root's share. Raises `Refused` for a family that cannot be placed whatever the answers are."""
+    rules = rule_set.bequest
+    if not _asks_about_children(rules):
         return ()
     people = {p.id: p for p in family.persons}
     children = _children_map(family)
     heirs = family.estates[0].heirs
     spouse = any(h.relationship in ('husband', 'wife') for h in heirs)
     asked = []
-    for root, tree in branches:
-        below = _below(children, root.id)
-        _factor(family, people, root, tree, rule_set, below)
-        if not _spouses(family, people, root):
-            asked.append(_fact('child_spouse_alive', root))
-        asked.append(_fact('child_other_parent' if spouse else 'child_parent_alive', root))
-        # Beside the root's father or a son of the root no sibling inherits, and a male deceased's other children stay
-        # residuary as paternal siblings: only with no spouse could they be maternal siblings, whom a daughter shuts out.
-        if not spouse and not any(child.male for child in tree) and any(
-                h.relationship in SIBLING_OF_ROOT and h.person not in below for h in heirs):
-            asked.append(_fact('child_half_siblings', root))
+    for root, tree in takers:
+        if rules['bequest_method'] == 'two_phase' and not _inherited(family, rules, root):
+            below = _below(children, root.id)
+            _factor(family, people, root, tree, rule_set, below)
+            if not _spouses(family, people, root):
+                asked.append(_fact('child_spouse_alive', root))
+            asked.append(_fact('child_other_parent' if spouse else 'child_parent_alive', root))
+            # Beside the root's father or a son of the root no sibling inherits, and a male deceased's other children
+            # stay residuary as paternal siblings: only with no spouse could they be maternal siblings, whom a
+            # daughter shuts out.
+            if not spouse and not any(child.male for child in tree) and any(
+                    h.relationship in SIBLING_OF_ROOT and h.person not in below for h in heirs):
+                asked.append(_fact('child_half_siblings', root))
+        if rules['bequest_excluded_if_inherited'] is not None:
+            asked.append(_fact('child_already_inherited', root))
     return tuple(asked)
 
 
@@ -266,8 +289,10 @@ def _amounts(family, amount, unit=None):
 
 
 def _discover(family, rule_set, non_blocked):
-    """The branches the step grows: (roots, branches, beneficiaries, excluded). `non_blocked` maps each
-    first-estate heir to whether they count as an heir (`_counted_heirs`). Raises `Refused` for a bad lineage."""
+    """The branches the step grows: (roots, takers, branches, beneficiaries, excluded). `takers` are the roots and
+    trees whose descendants would take; `branches` are those of them left once the roots whose descendants already
+    inherited are removed. `non_blocked` maps each first-estate heir to whether they count as an heir
+    (`_counted_heirs`). Raises `Refused` for a bad lineage."""
     rules = rule_set.bequest
     people = {p.id: p for p in family.persons}
     children = _children_map(family)
@@ -309,16 +334,23 @@ def _discover(family, rule_set, non_blocked):
             forbid(child, root)
         return nodes
 
-    branches = []
+    takers = []
     for root in roots:
         tree = _kept(grow(root, 0, root.id, _limit(rules, root.relationship)))
         if tree:
+            takers.append((root, tree))
+    # The one place a branch leaves for having inherited already: before child facts, offsets and sizing.
+    branches = []
+    for root, tree in takers:
+        if _inherited(family, rules, root):
+            excluded.extend({'person': node.id, 'branch': root.id, 'reason': 'inherited'} for node in _leaves(tree))
+        else:
             branches.append((root, tree))
     excluded.sort(key=lambda item: (item['branch'], item['person']))
     beneficiaries = []
     for _root, tree in branches:
         beneficiaries.extend(node.id for node in _leaves(tree))
-    return roots, branches, beneficiaries, excluded
+    return roots, takers, branches, beneficiaries, excluded
 
 
 @dataclass(frozen=True)
@@ -359,32 +391,52 @@ def _ordinary_heirs(family, rule_set):
 
 
 def _open_branches(family, rule_set):
-    """(branches, child facts) of a family nothing refuses yet, or ((), ()): then nothing is worth asking."""
+    """(takers, branches, child facts) of a family nothing refuses yet (`_discover`), or all empty: then nothing is
+    worth asking."""
     if facts_module.facts_refusal(family, rule_set) not in (None, 'facts_required'):
-        return (), ()  # an answered fact already refuses the family
+        return (), (), ()  # an answered fact already refuses the family
     from . import core
     try:
         if core.later_estate_may_owe(family, rule_set):
-            return (), ()  # refused whatever the answers are
-        _roots_found, branches, _beneficiaries, _excluded = _discover(
+            return (), (), ()  # refused whatever the answers are
+        _roots_found, takers, branches, _beneficiaries, _excluded = _discover(
             family, rule_set, _ordinary_heirs(family, rule_set))
-        return branches, _child_facts(family, rule_set, branches)
+        return takers, branches, _child_facts(family, rule_set, takers)
     except Refused:
-        return (), ()
+        return (), (), ()
 
 
 def child_facts(family, rule_set):
     """The questions the rule set asks about the children who died before or with the Deceased; () when none."""
-    if rule_set.bequest is None or rule_set.bequest['bequest_method'] != 'two_phase':
+    if rule_set.bequest is None or not _asks_about_children(rule_set.bequest):
         return ()
-    return _open_branches(family, rule_set)[1]
+    return _open_branches(family, rule_set)[2]
+
+
+def inherited_shares(family, rule_set):
+    """For each asked `child_already_inherited`, the share to compare with: {root id: fraction of the estate}.
+
+    It is what the root would have inherited if alive, before the cap, sized with every other root whose descendants
+    would take and are not answered to have inherited already (`_compute`'s hypothetical)."""
+    if rule_set.bequest is None or rule_set.bequest['bequest_excluded_if_inherited'] is None:
+        return {}
+    takers = _open_branches(family, rule_set)[0]
+    from . import core
+    heirs = [(h.person, h.relationship) for h in family.estates[0].heirs]
+    shares = {}
+    for root, _tree in takers:
+        entries = heirs + [(other.id, other.relationship) for other, _ in takers
+                           if other.id == root.id or not _inherited(family, rule_set.bequest, other)]
+        solved = solve(entries, rule_set.rules, core.first_estate_places(family, entries))
+        shares[root.id] = solved.final[root.id]
+    return shares
 
 
 def offset_facts(family, rule_set):
     """The gifts and voluntary bequests the rule set asks the family for, in a fixed order; () when none."""
     if rule_set.bequest is None or rule_set.bequest['bequest_offsets'] not in OFFSETS:
         return ()
-    branches, asked = _open_branches(family, rule_set)
+    _takers, branches, asked = _open_branches(family, rule_set)
     if facts_module.refusal_of(family, asked) not in (None, 'facts_required'):
         return ()
     return _asked(branches, rule_set.bequest)
@@ -400,7 +452,7 @@ def apply(family, rule_set, ordinary, proof, places_for):
     estate = family.estates[0]
     heirs = [(h.person, h.relationship) for h in estate.heirs]
     non_blocked = _counted_heirs(estate, ordinary.allocations, rules)
-    roots, branches, beneficiaries, excluded = _discover(family, rule_set, non_blocked)
+    roots, takers, branches, beneficiaries, excluded = _discover(family, rule_set, non_blocked)
     nonzero = [item for item in (*family.gifts, *family.bequests) if item.amount_minor]
     if not branches:
         if nonzero:  # with no kept branch there is no valid recipient
@@ -410,7 +462,7 @@ def apply(family, rule_set, ordinary, proof, places_for):
         evidence = _evidence(rules, Fraction(0), [], [], excluded)
         return ordinary, dict(proof, obligatory_bequest=evidence)
 
-    reason = facts_module.refusal_of(family, _child_facts(family, rule_set, branches))
+    reason = facts_module.refusal_of(family, _child_facts(family, rule_set, takers))
     if reason is not None:
         raise Refused(reason)
 

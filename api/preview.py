@@ -2,7 +2,7 @@
 
 A preview is computed in memory by the pure core and the presenter. It creates, updates and locks no
 rows and advances no sequence. `full_preview` keeps the legacy fields (`shares`, `proof`, `table`, ...)
-for the agreement and refusal logic and the switch gate; the served `preview` drops them, since
+for the agreement and refusal logic; the served `preview` drops them, since
 `presented` carries the PresentedResult every renderer shows.
 The core gets relationships and genders; amounts are worked out from exact fractions in integer minor
 units by the presenter's own rounding.
@@ -25,6 +25,7 @@ from calc.models import (
 )
 from engine.contracts import ContractError, codes, dump_fresh_presented_result
 from engine.contracts.basis import CountryBasis, ResolvedBasis
+from engine.contracts.values import dump_fraction
 from presentation import outcome as evaluate_outcome, present, refused_outcome
 from presentation.countries import country_label
 from presentation.money import LEGACY_CURRENCY, PresentationError, precision, round_minor
@@ -318,14 +319,19 @@ def country_facts(case, item):
 
     `[{question, person, options, value}]`, in the engine's order; empty when the version asks nothing. The
     `died_before_law` fact also carries `date`, the day the version's law took effect, which its question names.
+    A `child_already_inherited` fact also carries `share`, the fraction of the estate its question compares with.
     The values are never logged."""
     family, _currency = family_from_session(case, names=False)
-    served = []
+    served, shares = [], None
     for fact in engine.fact_questions(family, item.rule_set):
         row = {'question': fact.question, 'person': fact.person, 'options': list(fact.options),
                'value': engine.facts.valid_answer(family, fact)}
         if fact.question == 'died_before_law':
             row['date'] = item.rule_set.settings['applies_from']
+        elif fact.question == 'child_already_inherited':
+            if shares is None:
+                shares = engine.inherited_shares(family, item.rule_set)
+            row['share'] = dump_fraction(shares[fact.person])
         served.append(row)
     return served
 
@@ -466,8 +472,8 @@ def full_preview(case, item=None, offer_prompt=True):
     With a school it is that school's answer. Without one the four Sunni schools are compared:
     when they agree the answer is one result with `agreement: "all"`, and when they differ the
     visitor is asked to choose. Never writes: the core runs in memory. Raises only for an
-    unexpected core error, which the caller turns into a 503. The switch gate checks this body
-    against the legacy reference; `preview` serves it slimmed.
+    unexpected core error, which the caller turns into a 503. api/test_preview_corpus.py holds
+    this body to the engine; `preview` serves it slimmed.
     """
     if not _ready(case):
         return {'status': 'not_ready'}

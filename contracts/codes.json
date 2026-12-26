@@ -77,7 +77,12 @@
     "heir_without_share_unsupported",
     "bequest_family_unsupported",
     "bequest_above_part_unsupported",
-    "death_before_law_unsupported"
+    "death_before_law_unsupported",
+    "religion_shia_unsupported",
+    "religion_not_muslim",
+    "religion_unknown",
+    "other_law_unsupported",
+    "grandfather_siblings_unsupported"
   ],
   "allocation_kinds": [
     "fixed",
@@ -218,11 +223,14 @@
     "bequest_cap",
     "bequest_split",
     "bequest_offsets",
-    "bequest_competing"
+    "bequest_competing",
+    "bequest_excluded_if_inherited"
   ],
   "fact_questions": [
     "died_before_law",
     "sect",
+    "religion",
+    "other_law",
     "pregnancy",
     "killing",
     "mixed_religion",
@@ -230,12 +238,19 @@
     "child_spouse_alive",
     "child_other_parent",
     "child_parent_alive",
-    "child_half_siblings"
+    "child_half_siblings",
+    "child_already_inherited"
   ],
   "sect_answers": [
     "sunni",
     "shia",
     "other_religion",
+    "unknown"
+  ],
+  "religion_answers": [
+    "sunni",
+    "shia",
+    "not_muslim",
     "unknown"
   ]
 }

@@ -6,9 +6,11 @@ holds the vocabulary (which questions, which options); the shell stores and rend
 from dataclasses import dataclass
 from typing import Optional, Tuple
 
-from .contracts.codes import FACT_QUESTIONS, SECT_ANSWERS
+from .contracts.codes import FACT_QUESTIONS, RELIGION_ANSWERS, SECT_ANSWERS
 
 YES_NO = (True, False)
+# The questions that are not yes or no. The first option of each is the one that lets the solve go on.
+CHOICES = {'sect': SECT_ANSWERS, 'religion': RELIGION_ANSWERS}
 
 # The refusal reason an answer brings, by (question, value). Every other valid answer lets the solve go on.
 ANSWER_REFUSALS = {
@@ -16,6 +18,10 @@ ANSWER_REFUSALS = {
     ('sect', 'shia'): 'sect_shia_unsupported',
     ('sect', 'other_religion'): 'sect_other_religion',
     ('sect', 'unknown'): 'sect_unknown',
+    ('religion', 'shia'): 'religion_shia_unsupported',
+    ('religion', 'not_muslim'): 'religion_not_muslim',
+    ('religion', 'unknown'): 'religion_unknown',
+    ('other_law', True): 'other_law_unsupported',
     ('pregnancy', True): 'pregnancy_unsupported',
     ('killing', True): 'killing_unsupported',
     ('mixed_religion', True): 'mixed_religion_unsupported',
@@ -25,7 +31,8 @@ ANSWER_REFUSALS = {
     ('child_half_siblings', True): 'bequest_family_unsupported',
 }
 # Asked about a child who died before or with the Deceased, never about an estate (`bequest.child_facts`).
-CHILD_QUESTIONS = ('child_spouse_alive', 'child_other_parent', 'child_parent_alive', 'child_half_siblings')
+CHILD_QUESTIONS = ('child_spouse_alive', 'child_other_parent', 'child_parent_alive', 'child_half_siblings',
+                   'child_already_inherited')
 
 
 @dataclass(frozen=True)
@@ -38,7 +45,12 @@ class Fact:
 
 
 def options_of(question):
-    return SECT_ANSWERS if question == 'sect' else YES_NO
+    return CHOICES.get(question, YES_NO)
+
+
+def passing_answer(question):
+    """The answer that refuses nothing."""
+    return CHOICES[question][0] if question in CHOICES else False
 
 
 def asked_questions(rule_set):
@@ -50,7 +62,7 @@ def asked_questions(rule_set):
         if question == 'died_before_law':
             if 'applies_from' in settings:
                 asked.append(question)
-        elif (question == 'sect' and mode == 'sunni_only') or (question != 'sect' and mode == 'refused'):
+        elif mode not in (None, 'not_asked'):
             asked.append(question)
     return tuple(asked)
 

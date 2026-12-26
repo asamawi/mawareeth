@@ -25,7 +25,7 @@ from api.tests import CASE_URL, DEATHS_URL, HEIRS_URL, InterviewHelpers
 from engine import (calculate, contracts as c, evaluate, fact_questions, offset_questions, parse_preset,
                     required_facts, school_rule_set, thaw)
 from engine.contracts import ContractError
-from engine.rule_set import ALL_RULE_SCHEMA
+from engine.rule_set import ALL_RULE_SCHEMA, OPTIONAL_BEQUEST_SCHEMA
 from engine.tests.test_bequest import doc, filled
 from engine.tests.test_core import answer_all, family
 from engine.tests.test_layered import layered_document
@@ -48,6 +48,14 @@ CITED_ON = '2026-12-24'
 BEQUEST_KEYS = ('bequest_method', 'bequest_lines', 'bequest_son_line_depth', 'bequest_daughter_line_depth',
                 'bequest_ancestor_blocking', 'bequest_excluded_if_heir', 'bequest_cap', 'bequest_split',
                 'bequest_offsets', 'bequest_competing')
+
+
+def answer_body(question, value=False, person=None):
+    """The `answer` command body; the date of death question also names the date it asked about."""
+    body = {'question': question, 'person': person, 'value': value}
+    if question == 'died_before_law':
+        body['date'] = '2019-07-02'
+    return body
 
 
 def load_data(path=VERSION_PATH):
@@ -210,16 +218,16 @@ class FileTests(SimpleTestCase):
                     'no_heirs': '284', 'gap_provision': '325'}
         self.assertEqual(citations, {key: {'statute_id': STATUTE, 'article': article, 'checked_on': CITED_ON}
                                      for key, article in articles.items()})
-        self.assertEqual(set(ALL_RULE_SCHEMA) - set(citations), set())
+        self.assertEqual(set(ALL_RULE_SCHEMA) - set(OPTIONAL_BEQUEST_SCHEMA) - set(citations), set())
         self.assertEqual(registry.citation_problems(load_data()), [])
         for locale in LOCALES:
             self.assertTrue(i18n.term(f'statute.{STATUTE}', locale))
         self.assertEqual(i18n.term(f'statute.{STATUTE}', 'en'), 'Jordanian Personal Status Law 15/2019')
 
-    def test_the_checklist_is_unregistered_with_every_check_and_closed_blocker(self):
+    def test_the_checklist_is_registered_with_every_check_and_closed_blocker(self):
         with open(CHECKLIST_PATH, 'rb') as handle:
             checklist = tomllib.load(handle)
-        self.assertIs(checklist['registered'], False)
+        self.assertIs(checklist['registered'], True)
         checks = checklist['checks']
         self.assertEqual(sorted(check['key'] for check in checks), sorted([*load_data()['citations'], *REQUIRED_TOPICS]))
         self.assertEqual({(check['checked_by'], check['evidence'], check['checked_on'], check['outcome'])
@@ -232,12 +240,12 @@ class FileTests(SimpleTestCase):
         self.assertEqual(checklist['recheck_by'], '2027-06')
         self.assertTrue(checklist['recheck_trigger'])
 
-    def test_the_comments_record_the_date_and_what_remains(self):
+    def test_the_comments_record_the_date_and_what_remains_open(self):
         text = VERSION_PATH.read_text(encoding='utf-8')
         for fragment in ('15 of 2019', '2019-07-02', 'art. 93', 'art. 327', 'Iftaa', 'stays unregistered'):
             self.assertIn(fragment, text)
         checklist = CHECKLIST_PATH.read_text(encoding='utf-8')
-        for fragment in ('NOT registered', 'item 58', 'item 78', 'gazette', 'Gazette no. 5578'):
+        for fragment in ('Registered on', 'item 58', 'item 78', 'Gazette no. 5578', 'Rollback'):
             self.assertIn(fragment, checklist)
 
 
@@ -531,23 +539,18 @@ class GateTests(SimpleTestCase):
         self.addCleanup(self._tmp.cleanup)
         self.root = Path(self._tmp.name)
 
-    def test_the_repo_does_not_list_either_version_and_has_no_problems(self):
+    def test_the_repo_lists_only_the_corrected_version_as_beta_and_has_no_problems(self):
         production = Registry(ROOT)
         today = datetime.date.today()
         self.assertEqual(production.problems_on(today), ())
-        self.assertNotIn('jo', [choice.id for choice in production.choices(today)])
-        for version in ('2019-06-02', '2019-07-02'):
-            with self.subTest(version=version), self.assertRaises(ContractError) as caught:
-                production.resolve('jo', version, today)
-            self.assertEqual(caught.exception.code, 'preset_unavailable')
+        self.assertEqual([(choice.version, choice.beta) for choice in production.choices(today) if choice.id == 'jo'],
+                         [('2019-07-02', True)])
+        self.assertEqual(production.resolve('jo', '2019-07-02', today).id, 'jo')
+        with self.assertRaises(ContractError) as caught:
+            production.resolve('jo', '2019-06-02', today)
+        self.assertEqual(caught.exception.code, 'preset_unavailable')
         with open(OLD_CHECKLIST_PATH, 'rb') as handle:
             self.assertIs(tomllib.load(handle)['registered'], False)
-
-    def test_registered_with_its_own_checklist_it_is_eligible_and_beta(self):
-        built = registered_copy(self.root)
-        self.assertEqual(built.problems_on(TODAY), ())
-        self.assertEqual([(item.id, item.version, item.beta) for item in built.choices(TODAY)],
-                         [('jo', '2019-07-02', True)])
 
     def test_a_reopened_blocker_is_named(self):
         registered_copy(self.root)
@@ -579,19 +582,16 @@ class GateTests(SimpleTestCase):
 
 
 def registered_copy(root):
-    """A registry over a copy of the real version file and checklist, with only `registered` turned on."""
+    """A registry over a copy of the real version file and its registered checklist, without any other Country."""
     folder = Path(root) / 'jo'
     folder.mkdir()
     shutil.copy(VERSION_PATH, folder / '2019-07-02.toml')
-    text = CHECKLIST_PATH.read_text(encoding='utf-8')
-    assert text.count('\nregistered = false\n') == 1
-    (folder / '2019-07-02.checklist.toml').write_text(
-        text.replace('\nregistered = false\n', '\nregistered = true\n'), encoding='utf-8')
+    shutil.copy(CHECKLIST_PATH, folder / '2019-07-02.checklist.toml')
     return Registry(root)
 
 
 def eligible_registry(test):
-    """Make the default registry hold that registered temp copy."""
+    """Make the default registry hold only that copy."""
     directory = tempfile.TemporaryDirectory()
     test.addCleanup(directory.cleanup)
     built = registered_copy(directory.name)
@@ -635,8 +635,7 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
 
     def answer_facts(self, case):
         for question in QUESTIONS:
-            response = self.send('patch', CASE_URL, {'case_id': case['id'], 'answer': {
-                'question': question, 'person': None, 'value': False}})
+            response = self.send('patch', CASE_URL, {'case_id': case['id'], 'answer': answer_body(question)})
             self.assertEqual(response.status_code, 200, response.content)
 
     def cap_case(self, estate='36000', offsets=True):
@@ -656,8 +655,9 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
         live = self.live()
         ids = {'S': dead, 'G': next(h['id'] for h in live['heirs'] if h['relationship'] == 'son_of_son'),
                'H': next(h['id'] for h in live['heirs'] if h['relationship'] == 'daughter_of_son')}
-        self.answer_facts(case)
         self.assertEqual(self.send('patch', CASE_URL, {'case_id': case['id'], 'basis': PIN}).status_code, 200)
+        # after the pin: the date of death question is only answered under its own law
+        self.answer_facts(case)
         for question in CHILD:
             response = self.send('patch', CASE_URL, {'case_id': case['id'], 'answer': {
                 'question': question, 'person': dead, 'value': False}})
@@ -773,8 +773,8 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
                 self.assertEqual(self.deceased(case, estate='36000').status_code, 200)
                 for relationship in ('grandfather', sibling):
                     self.assertEqual(self.heir(case, relationship).status_code, 201)
-                self.answer_facts(case)
                 self.assertEqual(self.send('patch', CASE_URL, {'case_id': case['id'], 'basis': PIN}).status_code, 200)
+                self.answer_facts(case)
                 for locale in LOCALES:
                     body = self.preview(self.live(), locale).json()
                     self.assertEqual(body['status'], 'available', body)
@@ -861,8 +861,7 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
         self.assertEqual(fact, {'question': 'died_before_law', 'person': None, 'options': [True, False],
                                 'value': False, 'date': '2019-07-02'})
         self.assertEqual([f for f in self.preview(case, 'en').json()['country_facts'][1:] if 'date' in f], [])
-        response = self.send('patch', CASE_URL, {'case_id': case['id'], 'answer': {
-            'question': 'died_before_law', 'person': None, 'value': True}})
+        response = self.send('patch', CASE_URL, {'case_id': case['id'], 'answer': answer_body('died_before_law', True)})
         self.assertEqual(response.status_code, 200, response.content)
         for locale in ALL_LOCALES:
             with self.subTest(locale=locale):
@@ -886,8 +885,7 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
         self.assertEqual(self.send('patch', CASE_URL, {'case_id': case['id'], 'basis': PIN}).status_code, 200)
 
         def answer(question):
-            return self.send('patch', CASE_URL, {'case_id': case['id'], 'answer': {
-                'question': question, 'person': son, 'value': False}})
+            return self.send('patch', CASE_URL, {'case_id': case['id'], 'answer': answer_body(question, person=son)})
 
         # the later death is real: it takes its own questions
         self.assertEqual(answer('killing').status_code, 200)
@@ -920,8 +918,7 @@ class CurrencyTests(InterviewHelpers, TransactionTestCase):
         for relationship in ('wife', 'son'):
             self.assertEqual(self.heir(live, relationship).status_code, 201)
         for question in QUESTIONS:
-            self.send('patch', CASE_URL, {'case_id': case['id'], 'answer': {
-                'question': question, 'person': None, 'value': False}})
+            self.send('patch', CASE_URL, {'case_id': case['id'], 'answer': answer_body(question)})
         body = self.client.get(f'/api/v1/case/preview/?case_id={case["id"]}', secure=True,
                                headers={'Accept-Language': 'en'}).json()
         self.assertEqual(body['status'], 'available', body)
@@ -962,8 +959,7 @@ class FiftyHeirBudgetTests(InterviewHelpers, TransactionTestCase):
                'H': next(h['id'] for h in case['heirs'] if h['relationship'] == 'daughter_of_son')}
         case = harness.write(client, case, 'PATCH', '', {'basis': PIN})
         for question in QUESTIONS:
-            case = harness.write(client, case, 'PATCH', '', {
-                'answer': {'question': question, 'person': None, 'value': False}})
+            case = harness.write(client, case, 'PATCH', '', {'answer': answer_body(question)})
         for question in CHILD:
             case = harness.write(client, case, 'PATCH', '', {
                 'answer': {'question': question, 'person': dead, 'value': False}})

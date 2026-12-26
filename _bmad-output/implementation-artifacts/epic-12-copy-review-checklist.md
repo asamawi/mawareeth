@@ -8,9 +8,9 @@ To review and edit the text, run `npm run i18n:review-ui` in `web/`. It opens a 
 
 ## Summary
 
-- Active entries: 172. Obsolete: 6. Not built yet: 2. Owner questions: 1.
-- Arabic: owner-reviewed 0, native-reviewed 0, awaiting scholar 45.
-- French: owner-reviewed 0, native-reviewed 0, awaiting scholar 45.
+- Active entries: 170. Obsolete: 8. Not built yet: 2. Owner questions: 1.
+- Arabic: owner-reviewed 0, native-reviewed 0, awaiting scholar 44.
+- French: owner-reviewed 0, native-reviewed 0, awaiting scholar 44.
 - The legal pages (`public:terms`, `public:privacy`) are reviewed section by section in `epic-12-legal-review-checklist.md`. The rows here record the page-level state.
 
 ## Rows by backlog reference
@@ -260,25 +260,19 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 | `messages:interview.fieldErrors.relationship` | Add and edit sheet errors on a refused relationship (second father, fifth wife and similar) | 14 strings; first: At most four wives can be recorded. Edit or remove one of the saved wives, or ch… | 14 strings; first: لا يزيد عدد الزوجات على أربع. عدّل إحدى الزوجات المسجّلات أو احذفها، أو اختر صلة… | 14 strings; first: Au plus quatre épouses peuvent être enregistrées. Modifiez ou retirez l'une des … | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 | `messages:interview.heirRelationshipBlocked` | Relationship list label for a relative who does not inherit with the family so far | {relationship} (does not inherit with the family so far) | {relationship} (لا نصيب في الإرث مع الأسرة المسجّلة حتى الآن) | {relationship} (n'hérite pas avec la famille saisie jusqu'ici) | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
-### deferred-work.md: Interview & web UI — Have a native Arabic and French speaker review the new "Cancel" label
-
-| Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `po:Cancel` | Cancel buttons on the surviving legacy Django delete pages | Cancel | إلغاء | Annuler | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
-
 ### deferred-work.md: Interview & web UI — Have a native reviewer check the preview's refusal sentences
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `catalog:refusal` | Refusal reasons on the Share preview, Full results and the draft PDF | 18 strings; first: The will gives a grandchild more than their Obligatory bequest. Under this count… | 18 strings; first: أوصى المتوفى لأحد الأحفاد بأكثر من وصيته الواجبة. ويتوقف الزائد في قانون هذا الب… | 18 strings; first: Le testament donne à un petit-enfant plus que son legs obligatoire. Selon la loi… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
-| `messages:interview.previewReasons` | Why the Share preview shows no shares (the Maliki sentence reads like a repeat of the School name in Arabic) | 18 strings; first: The will gives a grandchild more than their Obligatory bequest. Under this count… | 18 strings; first: أوصى المتوفى لأحد الأحفاد بأكثر من وصيته الواجبة. ويتوقف الزائد في قانون هذا الب… | 18 strings; first: Le testament donne à un petit-enfant plus que son legs obligatoire. Selon la loi… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `catalog:refusal` | Refusal reasons on the Share preview, Full results and the draft PDF | 24 strings; first: The will gives a grandchild more than their Obligatory bequest. Under this count… | 24 strings; first: أوصى المتوفى لأحد الأحفاد بأكثر من وصيته الواجبة. ويتوقف الزائد في قانون هذا الب… | 24 strings; first: Le testament donne à un petit-enfant plus que son legs obligatoire. Selon la loi… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `messages:interview.previewReasons` | Why the Share preview shows no shares (the Maliki sentence reads like a repeat of the School name in Arabic) | 23 strings; first: The will gives a grandchild more than their Obligatory bequest. Under this count… | 23 strings; first: أوصى المتوفى لأحد الأحفاد بأكثر من وصيته الواجبة. ويتوقف الزائد في قانون هذا الب… | 23 strings; first: Le testament donne à un petit-enfant plus que son legs obligatoire. Selon la loi… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: Interview & web UI — Have qualified reviewers check the manasikhat matrix
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `catalog:refusal` | Refusal reasons on the Share preview, Full results and the draft PDF | 18 strings; first: The will gives a grandchild more than their Obligatory bequest. Under this count… | 18 strings; first: أوصى المتوفى لأحد الأحفاد بأكثر من وصيته الواجبة. ويتوقف الزائد في قانون هذا الب… | 18 strings; first: Le testament donne à un petit-enfant plus que son legs obligatoire. Selon la loi… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
-| `messages:interview.previewReasons` | Why the Share preview shows no shares (the Maliki sentence reads like a repeat of the School name in Arabic) | 18 strings; first: The will gives a grandchild more than their Obligatory bequest. Under this count… | 18 strings; first: أوصى المتوفى لأحد الأحفاد بأكثر من وصيته الواجبة. ويتوقف الزائد في قانون هذا الب… | 18 strings; first: Le testament donne à un petit-enfant plus que son legs obligatoire. Selon la loi… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `catalog:refusal` | Refusal reasons on the Share preview, Full results and the draft PDF | 24 strings; first: The will gives a grandchild more than their Obligatory bequest. Under this count… | 24 strings; first: أوصى المتوفى لأحد الأحفاد بأكثر من وصيته الواجبة. ويتوقف الزائد في قانون هذا الب… | 24 strings; first: Le testament donne à un petit-enfant plus que son legs obligatoire. Selon la loi… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `messages:interview.previewReasons` | Why the Share preview shows no shares (the Maliki sentence reads like a repeat of the School name in Arabic) | 23 strings; first: The will gives a grandchild more than their Obligatory bequest. Under this count… | 23 strings; first: أوصى المتوفى لأحد الأحفاد بأكثر من وصيته الواجبة. ويتوقف الزائد في قانون هذا الب… | 23 strings; first: Le testament donne à un petit-enfant plus que son legs obligatoire. Selon la loi… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: One presented answer (Story 8.6) — Native and fiqh review of the two new catalog keys
 
@@ -320,7 +314,6 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 | `messages:interview.schoolsDifferBecause` | Share preview and Full results lines when the Schools differ | Because of: | بسبب: | En raison de : | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 | `messages:interview.chooseSchool` | Legend of the School choice group | Which school of law do you follow? | أي مذهب فقهي تتبع؟ | Quelle école juridique suivez-vous ? | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 | `messages:results.saveNeedsSchool` | Save message when no School is chosen yet | Choose a school of law before saving. | اختر المذهب قبل الحفظ. | Choisissez une école juridique avant d'enregistrer. | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
-| `po:Same result in all four Sunni schools` | Draft PDF School line when the Schools agree | Same result in all four Sunni schools | النتيجة نفسها في المذاهب السنية الأربعة | Même résultat dans les quatre écoles sunnites | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: Product scope / future epics — Request native review of the new Arabic, English and French WhatsApp
 
@@ -372,8 +365,8 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `catalog:citation` | Statute and default-School sources under each heir in the Full results proof and the draft PDF | 4 strings; first: {statute}, art. {article} refers matters it does not address to the default Scho… | 4 strings; first: {statute}، المادة {article} تحيل ما لم تتناوله إلى المذهب الافتراضي، ولا تحدد هي… | 4 strings; first: {statute}, art. {article} renvoie les questions qu'elle ne traite pas à l'école … | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
-| `catalog:statute` | Statute names cited as sources in the Full results proof and the draft PDF | 9 strings; first: UAE Federal Decree-Law 41/2024 on Personal Status | 9 strings; first: المرسوم بقانون اتحادي رقم 41 لسنة 2024 في شأن الأحوال الشخصية | 9 strings; first: Décret-loi fédéral n° 41/2024 sur le statut personnel (Émirats arabes unis) | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `catalog:citation` | Statute and default-School sources under each heir in the Full results proof and the draft PDF | 6 strings; first: {statute}, art. {article} refers matters it does not address to the default Scho… | 6 strings; first: {statute}، المادة {article} تحيل ما لم تتناوله إلى المذهب الافتراضي، ولا تحدد هي… | 6 strings; first: {statute}, art. {article} renvoie les questions qu'elle ne traite pas à l'école … | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `catalog:statute` | Statute names cited as sources in the Full results proof and the draft PDF | 10 strings; first: UAE Federal Decree-Law 41/2024 Issuing the Personal Status Law | 10 strings; first: المرسوم بقانون اتحادي رقم 41 لسنة 2024 في شأن إصدار قانون الأحوال الشخصية | 10 strings; first: Décret-loi fédéral n° 41/2024 portant promulgation de la loi sur le statut perso… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 | `catalog:basis.beta` | Beta badge in the draft PDF header of a Country result | Beta | تجريبي | Bêta | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: Story 14.6 — Native review of the pinned-version PDF lines and the recalculation copy
@@ -387,13 +380,13 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `messages:interview.countryFacts` | The Country fact questions (sect, pregnancy, killing, religion, death order) on Share preview and Full results | 33 strings; first: For {name}'s estate | 33 strings; first: لتركة {name} | 33 strings; first: Pour la succession de {name} | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `messages:interview.countryFacts` | The Country fact questions (sect, pregnancy, killing, religion, death order) on Share preview and Full results | 42 strings; first: Did an heir kill the deceased? Answer yes even if it was an accident. | 42 strings; first: هل قتل أحد الورثة المتوفى؟ أجب بنعم حتى لو كان القتل خطأً. | 42 strings; first: Un héritier a-t-il tué le défunt ? Répondez oui même s'il s'agissait d'un accide… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: Story 15.3 — Native and fiqh review of the Obligatory bequest label, method, step and remainder text
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `catalog:bequest` | The Obligatory bequest group row, remainder line, table note and proof steps on the Share preview, Full results and the draft PDF | 30 strings; first: Beneficiaries | 30 strings; first: المستفيدون | 30 strings; first: Bénéficiaires | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `catalog:bequest` | The Obligatory bequest group row, remainder line, table note and proof steps on the Share preview, Full results and the draft PDF | 31 strings; first: Beneficiaries | 31 strings; first: المستفيدون | 31 strings; first: Bénéficiaires | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: Story 15.6 — Native review of the Obligatory bequest prompt text
 
@@ -405,7 +398,7 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `catalog:preset` | Country notice on the Share preview, the summary sheet, Full results and the draft PDF | 7 strings; first: Non-Muslims may follow a separate civil law. | 7 strings; first: قد يخضع غير المسلمين لقانون مدني منفصل. | 7 strings; first: Les non-musulmans peuvent relever d'un droit civil distinct. | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `catalog:preset` | Country notice on the Share preview, the summary sheet, Full results and the draft PDF | 7 strings; first: This follows the UAE Personal Status Law of 2024, for Muslims who died on or aft… | 7 strings; first: تتبع هذه الأنصبة قانون الأحوال الشخصية الإماراتي لسنة 2024، للمسلمين المتوفين في… | 7 strings; first: Ces parts suivent la loi émirienne de 2024 sur le statut personnel, pour les mus… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: Story 16.4 — Native and fiqh review of the civil-law notice text
 
@@ -563,7 +556,7 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `catalog:refusal` | Refusal reasons on the Share preview, Full results and the draft PDF | 18 strings; first: The will gives a grandchild more than their Obligatory bequest. Under this count… | 18 strings; first: أوصى المتوفى لأحد الأحفاد بأكثر من وصيته الواجبة. ويتوقف الزائد في قانون هذا الب… | 18 strings; first: Le testament donne à un petit-enfant plus que son legs obligatoire. Selon la loi… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
+| `catalog:refusal` | Refusal reasons on the Share preview, Full results and the draft PDF | 24 strings; first: The will gives a grandchild more than their Obligatory bequest. Under this count… | 24 strings; first: أوصى المتوفى لأحد الأحفاد بأكثر من وصيته الواجبة. ويتوقف الزائد في قانون هذا الب… | 24 strings; first: Le testament donne à un petit-enfant plus que son legs obligatoire. Selon la loi… | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 | `catalog:school` | School names and descriptions in every consumer | 10 strings; first: Hanafi | 10 strings; first: الحنفي | 10 strings; first: Hanafite | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
 
 ### deferred-work.md: Terms and Locale settings (Story 8.5) — Native review of the new `basis.*` terms
@@ -571,12 +564,6 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `catalog:basis` | The Basis names on Full results and the PDF | 7 strings; first: Beta | 7 strings; first: تجريبي | 7 strings; first: Bêta | owner: awaiting-scholar<br>native: pending | owner: awaiting-scholar<br>native: pending | follow-up: story-12.3 |
-
-### deferred-work.md: Terms and Locale settings (Story 8.5) — Native review of the two empty `Cancel` msgstrs
-
-| Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `po:Cancel` | Cancel buttons on the surviving legacy Django delete pages | Cancel | إلغاء | Annuler | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
 
 ## Owner questions
 
@@ -605,3 +592,5 @@ Keys that no longer exist in any source. The checker fails if one comes back.
 | `po:Communicate with you, either directly or through one of our partners, including for customer service, to provide you with updates and other information relating to the webste, and for marketing and promotional purposes` | Retired with the Django privacy page (Story 12.1). Removed from locale/{ar,en,fr} by spec-deferred-12-small-cleanups; `git grep -n -i webste -- locale i18n` now finds only these obsolete copy-review entries. | deferred-work.md: Epic 11 follow-up review (retro action item 3, 2026-11-28) — The `locale/*/LC_MESSAGES/django.po` files still hold old |
 | `catalog:notice.country_notice` | Retired by Story 16.3: the Country notice copy lives in the `preset.<id>.notice` catalog terms, reviewed under `catalog:preset`. | deferred-work.md: Story 16.3 — Native and fiqh review of the Country notice text |
 | `po:Rounding` | Replaced by the msgid "Rounding adjustment" (Story 11.7). `git grep -n "Rounding" -- '*.py' '*.html' '*.po'` finds only "Rounding adjustment", and no msgid "Rounding" is in locale/{ar,en,fr}. | deferred-work.md: Existing consumers switched after full parity (Story 8.7) — Two new gettext msgids have no ar or fr translation yet |
+| `po:Cancel` | The Django delete pages that showed it were retired in Story 13.8. Removed from every locale/*/LC_MESSAGES/django.po on 2026-12-26; no code or template asks for this msgid. | deferred-work.md: Interview & web UI — Have a native Arabic and French speaker review the new "Cancel" label; deferred-work.md: Terms and Locale settings (Story 8.5) — Native review of the two empty `Cancel` msgstrs |
+| `po:Same result in all four Sunni schools` | The PDF now takes this line from the term catalog (`comparison.same_in_all_schools`). Removed from every locale/*/LC_MESSAGES/django.po on 2026-12-26; no code or template asks for this msgid. | deferred-work.md: Product scope / future epics — Request native Arabic, English and French review, and fiqh review for the Arabic and French wording |

@@ -218,6 +218,12 @@ def required_facts(family, rule_set):
     return tuple(fact for fact in _asked_facts(family, rule_set) if not facts.answered(family, fact))
 
 
+def inherited_shares(family, rule_set):
+    """The share each asked `child_already_inherited` compares with, as {dead child id: fraction of the estate}."""
+    _rules(family, rule_set)
+    return bequest.inherited_shares(family, rule_set)
+
+
 def offset_questions(family, rule_set):
     """Every gift and voluntary-bequest fact the rule set asks of the family. Empty without bequest offsets."""
     _rules(family, rule_set)
@@ -268,7 +274,7 @@ def _answered(family, candidate):
     answers = list(family.answers)
     for fact in _asked_facts(family, candidate):
         if not facts.answered(family, fact):
-            answers.append(Answer(fact.question, fact.person, 'sunni' if fact.question == 'sect' else False))
+            answers.append(Answer(fact.question, fact.person, facts.passing_answer(fact.question)))
     return tuple(answers)
 
 

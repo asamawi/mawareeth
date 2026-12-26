@@ -4,7 +4,7 @@ import unittest
 from dataclasses import replace
 from fractions import Fraction as F
 
-from engine import (FACT_QUESTIONS, SECT_ANSWERS, calculate, fact_questions, parse_preset, refusal, required_facts,
+from engine import (FACT_QUESTIONS, RELIGION_ANSWERS, SECT_ANSWERS, calculate, fact_questions, parse_preset, refusal, required_facts,
                     school_rule_set)
 from engine import contracts as c
 from engine.contracts.family import Answer
@@ -41,10 +41,11 @@ def put(fam, question, value, person=None):
 
 class VocabularyTests(unittest.TestCase):
     def test_vocabularies(self):
-        self.assertEqual(FACT_QUESTIONS, ('died_before_law', 'sect', 'pregnancy', 'killing', 'mixed_religion', 'unknown_death_order',
+        self.assertEqual(FACT_QUESTIONS, ('died_before_law', 'sect', 'religion', 'other_law', 'pregnancy', 'killing', 'mixed_religion', 'unknown_death_order',
                                           'child_spouse_alive', 'child_other_parent', 'child_parent_alive',
-                                          'child_half_siblings'))
+                                          'child_half_siblings', 'child_already_inherited'))
         self.assertEqual(SECT_ANSWERS, ('sunni', 'shia', 'other_religion', 'unknown'))
+        self.assertEqual(RELIGION_ANSWERS, ('sunni', 'shia', 'not_muslim', 'unknown'))
 
     def test_parse_preset_lays_the_defaults_under_the_settings(self):
         self.assertEqual(dict(ZZ.settings), COUNTRY_SETTING_DEFAULTS)
@@ -54,10 +55,39 @@ class VocabularyTests(unittest.TestCase):
 
     def test_schema_accepts_only_declared_modes(self):
         # `applies_from` has no default: a preset without it asks nothing about the date
-        self.assertEqual(set(SETTING_SCHEMA), {*COUNTRY_SETTING_DEFAULTS, 'applies_from'})
+        self.assertEqual(set(SETTING_SCHEMA), {*COUNTRY_SETTING_DEFAULTS, 'applies_from', 'religion', 'other_law'})
         for bad in ({'sect': 'shia_only'}, {'pregnancy': 'reserve'}, {'no_heirs': 'treasury'}):
             with self.assertRaises(c.ContractError):
                 with_settings(**bad)
+
+
+class ReligionAndOtherLawTests(unittest.TestCase):
+    RULES = with_settings(religion='sunni_muslim_only', other_law='refused')
+
+    def test_absent_by_default_so_nothing_new_is_asked(self):
+        self.assertEqual([f.question for f in fact_questions(family(['wife', 'son']), ZZ)], list(YES_NO))
+
+    def test_asked_of_each_estate_after_sect(self):
+        rules = with_settings(sect='sunni_only', religion='sunni_muslim_only', other_law='refused')
+        facts = fact_questions(family(['wife', 'son']), rules)
+        self.assertEqual([f.question for f in facts], ['sect', 'religion', 'other_law', *YES_NO])
+        self.assertEqual(facts[1].options, RELIGION_ANSWERS)
+        later = fact_questions(c.parse_family(later_deaths_document()), self.RULES)
+        self.assertEqual([(f.person, f.question) for f in later if f.question in ('religion', 'other_law')],
+                         [(None, 'religion'), (None, 'other_law'), ('h0', 'religion'), ('h0', 'other_law')])
+
+    def test_each_answer_has_its_own_refusal(self):
+        for question, value, reason in (('religion', 'shia', 'religion_shia_unsupported'),
+                                        ('religion', 'not_muslim', 'religion_not_muslim'),
+                                        ('religion', 'unknown', 'religion_unknown'),
+                                        ('other_law', True, 'other_law_unsupported')):
+            with self.subTest(question=question, value=value):
+                fam = answered(family(['wife', 'son']), self.RULES, **{question: value})
+                self.assertEqual(calculate(fam, self.RULES).refusal, reason)
+
+    def test_a_sect_answer_is_not_a_religion_answer(self):
+        fam = put(answered(family(['wife', 'son']), self.RULES), 'religion', 'other_religion')
+        self.assertEqual(calculate(fam, self.RULES).refusal, 'facts_required')
 
 
 class AskedFactsTests(unittest.TestCase):
@@ -212,6 +242,29 @@ class LaterLayerTests(unittest.TestCase):
         result = calculate(fam, ZZ)
         self.assertEqual((result.status, result.refusal, result.allocations, result.layers),
                          ('refused', 'pregnancy_unsupported', (), ()))
+
+    def test_a_later_religion_or_other_law_answer_refuses_the_whole_case(self):
+        rules = ReligionAndOtherLawTests.RULES
+        for question, value, reason in (('religion', 'shia', 'religion_shia_unsupported'),
+                                        ('religion', 'not_muslim', 'religion_not_muslim'),
+                                        ('religion', 'unknown', 'religion_unknown'),
+                                        ('other_law', True, 'other_law_unsupported')):
+            with self.subTest(question=question, value=value):
+                result = calculate(put(answered(self.doc(), rules), question, value, 'S'), rules)
+                self.assertEqual((result.status, result.refusal, result.allocations, result.layers),
+                                 ('refused', reason, (), ()))
+
+    def test_a_missing_later_religion_or_other_law_answer_requires_facts(self):
+        rules = ReligionAndOtherLawTests.RULES
+        for question in ('religion', 'other_law'):
+            with self.subTest(question=question):
+                full = answered(self.doc(), rules)
+                missing = replace(full, answers=tuple(
+                    a for a in full.answers if (a.question, a.person) != (question, 'S')))
+                result = calculate(missing, rules)
+                self.assertEqual((result.status, result.refusal, result.allocations, result.layers),
+                                 ('refused', 'facts_required', (), ()))
+                self.assertEqual([(f.person, f.question) for f in required_facts(missing, rules)], [('S', question)])
 
     def test_an_unallocated_rest_in_a_later_layer_refuses(self):
         doc = layered_document([('W', 'wife'), ('S', 'son')], [('S', [('V', 'wife')])])

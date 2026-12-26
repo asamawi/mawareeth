@@ -61,6 +61,24 @@
       "review": "pending",
       "text": "[qab] {statute}, art. {article} applies the Sharia rulings most consistent with that law to matters it does not address, and names no School. The default School is this app's choice. The article does not itself set this share."
     },
+    "citation.gap_provision_sharia": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code",
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "[qab] {statute}, art. {article} refers matters it does not address to Islamic Sharia, and names no School. Using the {school} School is this app's choice. The article does not itself set this share."
+    },
+    "citation.gap_provision_sharia_suitable": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code",
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "[qab] {statute}, art. {article} of the issuing decree refers matters it does not address to Islamic Sharia, choosing the most suitable solution, and names no School. Using the {school} School is this app's choice. The article does not itself set this share."
+    },
     "citation.gap_school": {
       "placeholders": {
         "school": "code"
@@ -86,6 +104,11 @@
       "review": "pending",
       "text": "[qab] Lebanese Law on the Organisation of Sunni and Ja'fari Sharia Courts (1962, as amended by Law 177/2011)"
     },
+    "statute.lb_family_code_13_2025": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qab] Family Code for the Sunni Sharia Courts in Lebanon (Supreme Sunni Islamic Council Decision 13/2025)"
+    },
     "statute.eg_inheritance_77_1943": {
       "placeholders": {},
       "review": "pending",
@@ -109,7 +132,7 @@
     "statute.ae_personal_status_41_2024": {
       "placeholders": {},
       "review": "pending",
-      "text": "[qab] UAE Federal Decree-Law 41/2024 on Personal Status"
+      "text": "[qab] UAE Federal Decree-Law 41/2024 Issuing the Personal Status Law"
     },
     "statute.dz_family_code_84_11": {
       "placeholders": {},
@@ -214,7 +237,7 @@
     "proof.blocked_by.nearer_distant_kin": {
       "placeholders": {},
       "review": "pending",
-      "text": "[qab] Blocked by a nearer distant relative of the same class"
+      "text": "[qab] Blocked by a nearer distant relative"
     },
     "proof.blocked_by.not_an_heir": {
       "placeholders": {},
@@ -500,6 +523,21 @@
       "review": "pending",
       "text": "[qab] Later Maliki and Shafi'i scholars: the remainder is returned to the heirs other than a spouse, in proportion to their shares"
     },
+    "proof.school_rule_statute.grandfather_shares_with_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qab] In this case, the grandfather shares with the deceased's sister"
+    },
+    "proof.school_rule_statute.mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qab] The full siblings join the maternal siblings in their third"
+    },
+    "proof.school_rule_statute.grandmother_inherits_with_her_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qab] The paternal grandmother inherits although her son, the father, is alive"
+    },
     "proof.step.awl": {
       "placeholders": {},
       "review": "pending",
@@ -583,7 +621,7 @@
     "refusal.sect_other_religion": {
       "placeholders": {},
       "review": "pending",
-      "text": "[qab] Inheritance for a person of another religion falls under the 1959 law for non-Muslims, which Mawareeth does not cover, so no shares are shown."
+      "text": "[qab] The deceased's own community has its own inheritance rules. The Druze have their own law, and the 1959 law covers non-Muslims. Mawareeth covers neither, so no shares are shown."
     },
     "refusal.sect_unknown": {
       "placeholders": {},
@@ -624,6 +662,36 @@
       "placeholders": {},
       "review": "pending",
       "text": "[qab] This country's law does not cover a death this early. The law in force on the day of death applies, and Mawareeth does not have it, so no shares are shown."
+    },
+    "refusal.religion_shia_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qab] Mawareeth has not confirmed how UAE courts divide a Shia estate, so no shares are shown."
+    },
+    "refusal.religion_not_muslim": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qab] In the UAE, a non-Muslim's estate can fall under a different law. Mawareeth covers only Muslim estates there, so no shares are shown."
+    },
+    "refusal.religion_unknown": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qab] Without knowing the deceased's religion, Mawareeth cannot tell which rules apply, so no shares are shown."
+    },
+    "refusal.other_law_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qab] Another law will decide this estate. Mawareeth covers only the UAE Personal Status Law here, so no shares are shown."
+    },
+    "refusal.other_law_unsupported_lb": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qab] A different law can decide this estate or part of it, so no shares are shown. If only some of the property is miri land or outside Lebanon, leave it out and check the rest again."
+    },
+    "refusal.grandfather_siblings_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qab] A grandfather and the deceased's full or paternal siblings are both here. The law does not settle how they share, so no shares are shown."
     },
     "refusal.heir_without_share_unsupported": {
       "placeholders": {},
@@ -940,6 +1008,11 @@
       "review": "pending",
       "text": "[qab] These descendants already inherit, so they receive no bequest."
     },
+    "bequest.step.already_inherited": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "[qab] These descendants already inherited, from the child of the deceased through whom they descend, at least what that child would have received if alive, so they receive no bequest."
+    },
     "bequest.step.hypothetical_share": {
       "placeholders": {
         "fraction": "code"
@@ -1129,17 +1202,17 @@
     "preset.lb.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "[qab] Lebanese Sunni courts apply Hanafi rules; Shia families follow Ja'fari courts; changing sect changes the applicable law."
+      "text": "[qab] This follows the 2025 family code of Lebanon's Sunni courts, and the Hanafi School where the code is silent. It is for a Lebanese person registered as Sunni at death. Miri land follows a different law with different shares, and property outside Lebanon may too. The app does not ask about missing heirs or wills, and it cannot enter every distant relative, such as nieces and sisters' children."
     },
     "preset.ae.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "[qab] Non-Muslims may follow a separate civil law."
+      "text": "[qab] This follows the UAE Personal Status Law of 2024, for Muslims who died on or after 15 April 2025. An heir of a foreign national can ask for another law to apply. Where the law is silent, this app follows the Maliki School. It does not ask about missing heirs or wills to other people, and it cannot enter every distant relative."
     },
     "preset.dz.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "[qab] Family Code of 1984 as amended in 2005; where it is silent, Islamic Sharia applies. Whether a daughter's children inherit by substitution (tanzil) is not settled."
+      "text": "[qab] Family Code of 1984 (Law 84-11, as amended in 2005), for deaths on or after 14 June 1984; where it is silent, Islamic Sharia applies, and this app follows the Maliki School. A daughter's children can inherit by substitution (tanzil), as a son's children do. Wills to other people are not included in these shares."
     }
   }
 }

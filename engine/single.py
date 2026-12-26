@@ -1,12 +1,12 @@
 """The single-estate School fiqh, in memory: classify every heir, then share the estate.
 
-A port of `Calculation.get_quotes` / `get_quote` and `Calculation.distribute` from `calc/models.py`,
-over plain heirs keyed by their stable person ids. Branch order, classification order, group, column,
-awl, radd and correction arithmetic and every `round()` are kept exactly, so the answers are the same.
+It works over plain heirs keyed by their stable person ids. Branch order, classification order, group, column,
+awl, radd and correction arithmetic and every `round()` are those of the database calculation it replaced, whose
+answers are frozen in `engine/tests/frozen_answers.json`.
 There is no display text here, only codes, Fractions and ints.
 
 Where the schools differ, the position is read from the RuleSet's rule values, never from the
-School's name. The `has_*` and count queries include blocked heirs, as the ORM queries did.
+School's name. The `has_*` and count queries include blocked heirs.
 """
 import math
 from dataclasses import dataclass
@@ -14,15 +14,16 @@ from fractions import Fraction
 from typing import Dict, List, Optional, Tuple
 
 from . import proof
-from .kinship import (DISTANT_CLASSES, DISTANT_KIN, DISTANT_PLACES, RANKED_CLASSES, SPOUSE_BEFORE_DISTANT_KIN,
-                      SPOUSE_IN_RADD)
+from .kinship import (DISTANT_CLASSES, DISTANT_KIN, DISTANT_PLACES, EQUAL_DISTANT_KIN, RANKED_CLASSES,
+                      SPOUSE_BEFORE_DISTANT_KIN, SPOUSE_IN_RADD)
 
 ZERO = Fraction(0)
 ONE = Fraction(1)
 # The distant-kin methods the engine can apply; any other value refuses the estate.
 DISTANT_METHODS = ('tanzil_equal', *RANKED_CLASSES)
 # The grandfather positions that share with siblings (arts. 354-361 add the codified cases of arts. 362-363).
-SHARING = ('shares', 'shares_with_malikiyya')
+# `refused_except_akdariyya` classifies and shares as `shares`; `solve` then refuses all but the akdariyya.
+SHARING = ('shares', 'shares_with_malikiyya', 'refused_except_akdariyya')
 MOTHERS = frozenset({'mother', 'paternal_grandmother', 'maternal_grandmother'})
 CODIFIED_MALIKIYYA = frozenset({
     'husband', 'mother', 'paternal_grandmother', 'maternal_grandmother', 'grandfather', 'brother', 'sister',
@@ -455,8 +456,9 @@ class Case:
     # -- distant kin (dhawu al-arham) --------------------------------------------------------------
     def distant_relative(self, h):
         """Block a distant relative while any ordinary heir other than a spouse is unblocked, and under
-        the equal-treatment rule while a nearer relative of the same class is present. Where the rules do
-        not let distant kin inherit at all, they are blocked as not heirs."""
+        the equal-treatment rule while a nearer relative of the same class is present, or under the ranked
+        rules while a relative of an earlier class is. Where the rules do not let distant kin inherit at
+        all, they are blocked as not heirs."""
         if self.rules['distant_kin'] == 'excluded':
             self.block(h, 'not_an_heir')
             return
@@ -528,7 +530,7 @@ class Case:
 
     def _share_ranked_classes(self, final, rest):
         """Share `rest` among the lowest present class of distant kin: male double female by head, or equal
-        shares under `ranked_classes_equal`. In the
+        shares under `ranked_classes_equal` and `first_class_equal`. In the
         fourth class the father's side (paternal aunts) takes two thirds and the mother's side one third;
         a lone side takes all."""
         kin = [h for h in self.heirs if h.rel in DISTANT_KIN and not h.blocked]
@@ -543,7 +545,7 @@ class Case:
         for members, part in sides:
             if not members:
                 continue
-            male = 1 if self.rules['distant_kin'] == 'ranked_classes_equal' else 2
+            male = 1 if self.rules['distant_kin'] in EQUAL_DISTANT_KIN else 2
             weights = [male if h.is_male() else 1 for h in members]
             for heir, weight in zip(members, weights):
                 final[heir.id] = rest * part * weight / sum(weights)
@@ -1019,12 +1021,19 @@ class Solved:
 def solve(entries, rules, places=None):
     """Classify and share one estate. `entries` is a list of (person id, relationship) in order of
     entry; `places` maps the id of a distant descendant to the daughter it descends from. Raises
-    Refused('malikiyya_disputed') for the family the Maliki school disputes, and
-    Refused('distant_kin_unsupported') when distant kin would inherit and the rules do not reach them."""
+    Refused('malikiyya_disputed') for the family the Maliki school disputes,
+    Refused('grandfather_siblings_unsupported') for a grandfather with full or paternal siblings under
+    `refused_except_akdariyya` (the akdariyya excepted), and
+    Refused('distant_kin_unsupported') when distant kin would inherit and the rules do not reach them
+    (`first_class_equal` reaches the first class only)."""
     case = Case([Heir(id, rel) for id, rel in entries], rules, places)
     heirs = case.classify()
     if any(h.rel in DISTANT_KIN and not h.blocked for h in heirs):
         if rules['distant_kin'] not in DISTANT_METHODS:
+            raise Refused('distant_kin_unsupported')
+        # class blocking has run, so an unblocked relative outside the first class has nobody from it
+        if rules['distant_kin'] == 'first_class_equal' and any(
+                h.rel in DISTANT_KIN and not h.blocked and DISTANT_CLASSES[h.rel] != 1 for h in heirs):
             raise Refused('distant_kin_unsupported')
         final, table, steps = case.distribute_distant_kin()
         return Solved(tuple(heirs), final, table, steps)
@@ -1034,5 +1043,8 @@ def solve(entries, rules, places=None):
         maternal = 0
     if case.is_malikiyya_family(live, maternal):
         raise Refused('malikiyya_disputed')
+    if (rules['grandfather_with_siblings'] == 'refused_except_akdariyya' and case.gf_meets_siblings()
+            and not case.is_akdariyya([h for h in heirs if not h.blocked])):
+        raise Refused('grandfather_siblings_unsupported')
     final, table, steps = case.distribute()
     return Solved(tuple(heirs), final, table, steps)

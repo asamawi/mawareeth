@@ -20,449 +20,8 @@ msgstr "شوہر پہلے سے موجود ہے"
 msgid "Can't have more than 4 wives"
 msgstr "چار سے زیادہ بیویاں نہیں ہو سکتیں"
 
-msgid "father gets 1/6 prescribed share because of male descendant"
-msgstr "نرینہ اولاد ہونے کی وجہ سے والد کو مقررہ حصہ 1/6 ملتا ہے"
-
-msgid "father gets 1/6 plus remainder because of female descendant"
-msgstr "مؤنث اولاد ہونے کی وجہ سے والد کو 1/6 اور باقی ملتا ہے"
-
-msgid "father gets the remainder because there is no descendant"
-msgstr "اولاد نہ ہونے کی وجہ سے والد کو باقی ملتا ہے"
-
-msgid "mother gets 1/6 because of descendant"
-msgstr "اولاد ہونے کی وجہ سے والدہ کو 1/6 ملتا ہے"
-
-msgid "mother gets 1/6 because of siblings"
-msgstr "بہن بھائی ہونے کی وجہ سے والدہ کو 1/6 ملتا ہے"
-
-msgid "mother gets 1/3 of the remainder which is 1/4."
-msgstr "والدہ کو باقی کا 1/3 ملتا ہے جو 1/4 بنتا ہے۔"
-
-msgid "mother gets 1/3 of the remainder which is 1/6"
-msgstr "والدہ کو باقی کا 1/3 ملتا ہے جو 1/6 بنتا ہے"
-
-msgid "mother gets 1/3 because no descendant or siblings"
-msgstr "اولاد اور بہن بھائی نہ ہونے کی وجہ سے والدہ کو 1/3 ملتا ہے"
-
-msgid "husband gets 1/4 becuase of descendant"
-msgstr "اولاد ہونے کی وجہ سے شوہر کو 1/4 ملتا ہے"
-
-msgid "husband gets 1/2 becuase there is no descendant"
-msgstr "اولاد نہ ہونے کی وجہ سے شوہر کو 1/2 ملتا ہے"
-
-msgid "wife gets 1/8 becuase of descendant"
-msgstr "اولاد ہونے کی وجہ سے بیوی کو 1/8 ملتا ہے"
-
-msgid "wife gets 1/4 becuase there is no descendant"
-msgstr "اولاد نہ ہونے کی وجہ سے بیوی کو 1/4 ملتا ہے"
-
-msgid "wives share the qoute of 1/8 becuase of descendant"
-msgstr "اولاد ہونے کی وجہ سے بیویاں 1/8 حصہ آپس میں بانٹتی ہیں"
-
-msgid "wives share the quote of 1/4 becuase there is no descendant"
-msgstr "اولاد نہ ہونے کی وجہ سے بیویاں 1/4 حصہ آپس میں بانٹتی ہیں"
-
-msgid "Daughter/s with Son/s share the residuary. The son will receive a share of two daughters."
-msgstr "بیٹی/بیٹیاں بیٹے/بیٹوں کے ساتھ باقی میں شریک ہوتی ہیں۔ بیٹے کو دو بیٹیوں کے برابر حصہ ملتا ہے۔"
-
-msgid "Daughter gets 1/2 when she has no other sibling/s"
-msgstr "کوئی اور بہن بھائی نہ ہو تو بیٹی کو 1/2 ملتا ہے"
-
-msgid "Daughters share the quote of 2/3 when there is no son/s"
-msgstr "بیٹا/بیٹے نہ ہوں تو بیٹیاں 2/3 حصہ آپس میں بانٹتی ہیں"
-
-msgid "Son/s share the remainder or all amount if no other heir exist"
-msgstr "اگر کوئی اور وارث نہ ہو تو بیٹا/بیٹے باقی یا پوری رقم لیتے ہیں"
-
-msgid "Bother/s are blocked by male descendant"
-msgstr "حقیقی بھائی نرینہ اولاد کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Brother/s are blocked by father"
-msgstr "حقیقی بھائی والد کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Brother/s are blocked by grandfather"
-msgstr "حقیقی بھائی دادا کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Brother/s share the remainder or all amount if no other heir exist"
-msgstr "اگر کوئی اور وارث نہ ہو تو حقیقی بھائی باقی یا پوری رقم لیتے ہیں"
-
-msgid "Sister/s are blocked by male descendant"
-msgstr "حقیقی بہنیں نرینہ اولاد کی وجہ سے محروم ہوتی ہیں"
-
-msgid "Sister/s are blocked by father"
-msgstr "حقیقی بہنیں والد کی وجہ سے محروم ہوتی ہیں"
-
-msgid "Sister/s are blocked by grandfather"
-msgstr "حقیقی بہنیں دادا کی وجہ سے محروم ہوتی ہیں"
-
-msgid "Sister/s with borther/s share the remainder or all the amount if no other heir exist. The brother will receive a share of two sisters"
-msgstr "اگر کوئی اور وارث نہ ہو تو حقیقی بہنیں حقیقی بھائیوں کے ساتھ باقی یا پوری رقم میں شریک ہوتی ہیں۔ بھائی کو دو بہنوں کے برابر حصہ ملتا ہے"
-
-msgid "Sister/s with female descendant share the remainder"
-msgstr "مؤنث اولاد کے ساتھ حقیقی بہنیں باقی میں شریک ہوتی ہیں"
-
-msgid "Sister gets half when no father or son. "
-msgstr "والد یا بیٹا نہ ہو تو حقیقی بہن کو آدھا ملتا ہے"
-
-msgid "Sisters share 2/3 when no father or son."
-msgstr "والد یا بیٹا نہ ہو تو حقیقی بہنیں 2/3 حصہ آپس میں بانٹتی ہیں"
-
-msgid "Grandfather is blocked by father"
-msgstr "دادا والد کی وجہ سے محروم ہوتا ہے"
-
-msgid "Grandfather gets 1/6 prescribed share because of male descendant"
-msgstr "نرینہ اولاد ہونے کی وجہ سے دادا کو مقررہ حصہ 1/6 ملتا ہے"
-
-msgid "Grandfather gets 1/6 plus remainder because of female descendant"
-msgstr "مؤنث اولاد ہونے کی وجہ سے دادا کو 1/6 اور باقی ملتا ہے"
-
-msgid "Grandfather gets the remainder because there is no descendant"
-msgstr "اولاد نہ ہونے کی وجہ سے دادا کو باقی ملتا ہے"
-
-msgid "Grandmother is blocked by mother"
-msgstr "جدہ والدہ کی وجہ سے محروم ہوتی ہے"
-
-msgid "Grandmother gets 1/6 if no mother"
-msgstr "والدہ نہ ہو تو جدہ کو 1/6 ملتا ہے"
-
-msgid "Son of son is blocked by Son"
-msgstr "پوتا بیٹے کی وجہ سے محروم ہوتا ہے"
-
-msgid "Son of son share the remainder or all amount if no other heir exist"
-msgstr "اگر کوئی اور وارث نہ ہو تو پوتا باقی یا پوری رقم لیتا ہے"
-
-msgid "Daughter of son is blocked by son"
-msgstr "پوتی بیٹے کی وجہ سے محروم ہوتی ہے"
-
-msgid "Daughter/s of son with Son/s of son share the residuary. The son of son will receive a share of two daughters of son."
-msgstr "پوتی/پوتیاں پوتے/پوتوں کے ساتھ باقی میں شریک ہوتی ہیں۔ پوتے کو دو پوتیوں کے برابر حصہ ملتا ہے۔"
-
-msgid "Daughter of son get 1/6, with daughter"
-msgstr "بیٹی کے ساتھ ہونے پر پوتی کو 1/6 ملتا ہے"
-
-msgid "Daughter/s of son are blocked by daugters"
-msgstr "پوتی/پوتیاں بیٹیوں کی وجہ سے محروم ہوتی ہیں"
-
-msgid "Daughter of son gets 1/2 when she has no other sibling/s"
-msgstr "کوئی اور بہن بھائی نہ ہو تو پوتی کو 1/2 ملتا ہے"
-
-msgid "Daughters of son share the quote of 2/3 when there is no son/s of son"
-msgstr "پوتا/پوتے نہ ہوں تو پوتیاں 2/3 حصہ آپس میں بانٹتی ہیں"
-
-msgid "Paternal sister/s are blocked by male descendant"
-msgstr "علاتی بہنیں نرینہ اولاد کی وجہ سے محروم ہوتی ہیں"
-
-msgid "Paternal sister/s are blocked by father"
-msgstr "علاتی بہنیں والد کی وجہ سے محروم ہوتی ہیں"
-
-msgid "Paternal sister/s are blocked by grandfather"
-msgstr "علاتی بہنیں دادا کی وجہ سے محروم ہوتی ہیں"
-
-msgid "Paternal sister/s are blocked by borther/s"
-msgstr "علاتی بہنیں حقیقی بھائیوں کی وجہ سے محروم ہوتی ہیں"
-
-msgid "Paternal sister/s with paternal half borther/s share the remainder or all the amount if no other heir exist. The brother will receive a share of two sisters"
-msgstr "اگر کوئی اور وارث نہ ہو تو علاتی بہنیں علاتی بھائیوں کے ساتھ باقی یا پوری رقم میں شریک ہوتی ہیں۔ بھائی کو دو بہنوں کے برابر حصہ ملتا ہے"
-
-msgid "Paternal sister/s get 1/6 with sister"
-msgstr "حقیقی بہن کے ساتھ ہونے پر علاتی بہنوں کو 1/6 ملتا ہے"
-
-msgid "Paternal sisters/s are blocked by sisters"
-msgstr "علاتی بہنیں حقیقی بہنوں کی وجہ سے محروم ہوتی ہیں"
-
-msgid "Paternal sister/s with female descendant share the remainder"
-msgstr "مؤنث اولاد کے ساتھ علاتی بہنیں باقی میں شریک ہوتی ہیں"
-
-msgid "Paternal sister gets half when no father or son. "
-msgstr "والد یا بیٹا نہ ہو تو علاتی بہن کو آدھا ملتا ہے"
-
-msgid "Paternal sisters share 2/3 when no father or son."
-msgstr "والد یا بیٹا نہ ہو تو علاتی بہنیں 2/3 حصہ آپس میں بانٹتی ہیں"
-
-msgid "Paternal brother/s are blocked by male descendant"
-msgstr "علاتی بھائی نرینہ اولاد کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Paternal brother/s are blocked by father"
-msgstr "علاتی بھائی والد کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Paternal brother/s are blocked by grandfather"
-msgstr "علاتی بھائی دادا کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Paternal brother/s are blocked by brothers"
-msgstr "علاتی بھائی حقیقی بھائیوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Paternal brother/s are blocked by sisters"
-msgstr "علاتی بھائی حقیقی بہنوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Paternal brother/s share the remainder or all amount if no other heir exist"
-msgstr "اگر کوئی اور وارث نہ ہو تو علاتی بھائی باقی یا پوری رقم لیتے ہیں"
-
-msgid "Maternal sister/s are blocked by descendant"
-msgstr "اخیافی بہنیں اولاد کی وجہ سے محروم ہوتی ہیں"
-
-msgid "Maternal sister/s are blocked by father"
-msgstr "اخیافی بہنیں والد کی وجہ سے محروم ہوتی ہیں"
-
-msgid "Maternal sister/s are blocked by grandfather"
-msgstr "اخیافی بہنیں دادا کی وجہ سے محروم ہوتی ہیں"
-
-msgid "Maternal sister/s with maternal brother/s share 1/3"
-msgstr "اخیافی بہنیں اخیافی بھائیوں کے ساتھ 1/3 حصہ بانٹتی ہیں"
-
-msgid "Maternal sister get 1/6"
-msgstr "اخیافی بہن کو 1/6 ملتا ہے"
-
-msgid "Maternal sisters share 1/3"
-msgstr "اخیافی بہنیں 1/3 حصہ آپس میں بانٹتی ہیں"
-
-msgid "Maternal brother/s are blocked by descendant"
-msgstr "اخیافی بھائی اولاد کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Maternal brother/s are blocked by father"
-msgstr "اخیافی بھائی والد کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Maternal brother/s are blocked by grandfather"
-msgstr "اخیافی بھائی دادا کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Maternal brother/s with maternal sister/s share 1/3"
-msgstr "اخیافی بھائی اخیافی بہنوں کے ساتھ 1/3 حصہ بانٹتے ہیں"
-
-msgid "Maternal brother get 1/6"
-msgstr "اخیافی بھائی کو 1/6 ملتا ہے"
-
-msgid "Maternal brothers share 1/3"
-msgstr "اخیافی بھائی 1/3 حصہ آپس میں بانٹتے ہیں"
-
-msgid "Son/s of Brother are blocked by male descendant"
-msgstr "حقیقی بھتیجے نرینہ اولاد کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of Brother are blocked by father"
-msgstr "حقیقی بھتیجے والد کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of Brother are blocked by grandfather"
-msgstr "حقیقی بھتیجے دادا کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of Brother are blocked by brother/s"
-msgstr "حقیقی بھتیجے حقیقی بھائیوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of Brother are blocked by sisters"
-msgstr "حقیقی بھتیجے حقیقی بہنوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of Brother are blocked by paternal brother/s"
-msgstr "حقیقی بھتیجے علاتی بھائیوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of Brother are blocked by paternal sister/s"
-msgstr "حقیقی بھتیجے علاتی بہنوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of Brother share the remainder or all amount if no other heir exist"
-msgstr "اگر کوئی اور وارث نہ ہو تو حقیقی بھتیجے باقی یا پوری رقم لیتے ہیں"
-
-msgid "Son/s of Paternal Brother are blocked by male descendant"
-msgstr "علاتی بھتیجے نرینہ اولاد کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of Paternal Brother are blocked by father"
-msgstr "علاتی بھتیجے والد کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of Paternal Brother are blocked by grandfather"
-msgstr "علاتی بھتیجے دادا کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of Paternal Brother are blocked by brother/s"
-msgstr "علاتی بھتیجے حقیقی بھائیوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of Paternal Brother are blocked by sisters"
-msgstr "علاتی بھتیجے حقیقی بہنوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of Paternal Brother are blocked by paternal brother/s"
-msgstr "علاتی بھتیجے علاتی بھائیوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of Paternal Brother are blocked by paternal sister/s"
-msgstr "علاتی بھتیجے علاتی بہنوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of Paternal Brother are blocked by sons of brother"
-msgstr "علاتی بھتیجے حقیقی بھتیجوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of Paternal Brother share the remainder or all amount if no other heir exist"
-msgstr "اگر کوئی اور وارث نہ ہو تو علاتی بھتیجے باقی یا پوری رقم لیتے ہیں"
-
-msgid "Uncle/s are blocked by male descendant"
-msgstr "حقیقی چچا نرینہ اولاد کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Uncle/s are blocked by father"
-msgstr "حقیقی چچا والد کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Uncle/s are blocked by grandfather"
-msgstr "حقیقی چچا دادا کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Uncle/s are blocked by brother/s"
-msgstr "حقیقی چچا حقیقی بھائیوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Uncle/s are blocked by sisters"
-msgstr "حقیقی چچا حقیقی بہنوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Uncle/s are blocked by paternal brother/s"
-msgstr "حقیقی چچا علاتی بھائیوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Uncle/s are blocked by paternal sister/s"
-msgstr "حقیقی چچا علاتی بہنوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Uncle/s are blocked by sons of brother"
-msgstr "حقیقی چچا حقیقی بھتیجوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Uncle/s are blocked by sons of paternal brother"
-msgstr "حقیقی چچا علاتی بھتیجوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Uncle/s share the remainder or all amount if no other heir exist"
-msgstr "اگر کوئی اور وارث نہ ہو تو حقیقی چچا باقی یا پوری رقم لیتے ہیں"
-
-msgid "Paternal Uncle/s are blocked by male descendant"
-msgstr "علاتی چچا نرینہ اولاد کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Paternal Uncle/s are blocked by father"
-msgstr "علاتی چچا والد کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Paternal Uncle/s are blocked by grandfather"
-msgstr "علاتی چچا دادا کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Paternal Uncle/s are blocked by brother/s"
-msgstr "علاتی چچا حقیقی بھائیوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Paternal Uncle/s are blocked by sisters"
-msgstr "علاتی چچا حقیقی بہنوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Paternal Uncle/s are blocked by paternal brother/s"
-msgstr "علاتی چچا علاتی بھائیوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Paternal Uncle/s are blocked by paternal sister/s"
-msgstr "علاتی چچا علاتی بہنوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Paternal Uncle/s are blocked by sons of brother"
-msgstr "علاتی چچا حقیقی بھتیجوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Paternal Uncle/s are blocked by sons of paternal brother"
-msgstr "علاتی چچا علاتی بھتیجوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Paternal Uncle/s are blocked by uncle/s"
-msgstr "علاتی چچا حقیقی چچاؤں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Paternal Uncle/s share the remainder or all amount if no other heir exist"
-msgstr "اگر کوئی اور وارث نہ ہو تو علاتی چچا باقی یا پوری رقم لیتے ہیں"
-
-msgid "Son/s of uncle are blocked by male descendant"
-msgstr "حقیقی چچا زاد بھائی نرینہ اولاد کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of Uncle/s are blocked by father"
-msgstr "حقیقی چچا زاد بھائی والد کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of Uncle/s are blocked by grandfather"
-msgstr "حقیقی چچا زاد بھائی دادا کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of Uncle/s are blocked by brother/s"
-msgstr "حقیقی چچا زاد بھائی حقیقی بھائیوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of Uncle/s are blocked by sisters"
-msgstr "حقیقی چچا زاد بھائی حقیقی بہنوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of Uncle/s are blocked by paternal brother/s"
-msgstr "حقیقی چچا زاد بھائی علاتی بھائیوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of Uncle/s are blocked by paternal sister/s"
-msgstr "حقیقی چچا زاد بھائی علاتی بہنوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of Uncle/s are blocked by sons of brother"
-msgstr "حقیقی چچا زاد بھائی حقیقی بھتیجوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of Uncle/s are blocked by sons of paternal brother"
-msgstr "حقیقی چچا زاد بھائی علاتی بھتیجوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of Uncle/s are blocked by uncle/s"
-msgstr "حقیقی چچا زاد بھائی حقیقی چچاؤں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of Uncle/s are blocked by paternal uncle/s"
-msgstr "حقیقی چچا زاد بھائی علاتی چچاؤں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of Uncle/s share the remainder or all amount if no other heir exist"
-msgstr "اگر کوئی اور وارث نہ ہو تو حقیقی چچا زاد بھائی باقی یا پوری رقم لیتے ہیں"
-
-msgid "Son/s of paternal uncle are blocked by male descendant"
-msgstr "علاتی چچا زاد بھائی نرینہ اولاد کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of paternal Uncle/s are blocked by father"
-msgstr "علاتی چچا زاد بھائی والد کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of paternal Uncle/s are blocked by grandfather"
-msgstr "علاتی چچا زاد بھائی دادا کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of paternal Uncle/s are blocked by brother/s"
-msgstr "علاتی چچا زاد بھائی حقیقی بھائیوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of paternal Uncle/s are blocked by sisters"
-msgstr "علاتی چچا زاد بھائی حقیقی بہنوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of paternal Uncle/s are blocked by paternal brother/s"
-msgstr "علاتی چچا زاد بھائی علاتی بھائیوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of paternal Uncle/s are blocked by paternal sister/s"
-msgstr "علاتی چچا زاد بھائی علاتی بہنوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of paternal Uncle/s are blocked by sons of brother"
-msgstr "علاتی چچا زاد بھائی حقیقی بھتیجوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of paternal Uncle/s are blocked by sons of paternal brother"
-msgstr "علاتی چچا زاد بھائی علاتی بھتیجوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of paternal Uncle/s are blocked by uncle/s"
-msgstr "علاتی چچا زاد بھائی حقیقی چچاؤں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of paternal Uncle/s are blocked by paternal uncle/s"
-msgstr "علاتی چچا زاد بھائی علاتی چچاؤں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of paternal Uncle/s are blocked by son/s of uncle/s"
-msgstr "علاتی چچا زاد بھائی حقیقی چچا زاد بھائیوں کی وجہ سے محروم ہوتے ہیں"
-
-msgid "Son/s of paternal Uncle/s share the remainder or all amount if no other heir exist"
-msgstr "اگر کوئی اور وارث نہ ہو تو علاتی چچا زاد بھائی باقی یا پوری رقم لیتے ہیں"
-
-msgid "About Us"
-msgstr "ہمارے بارے میں"
-
-msgid "Mawareeth.com is was first launched in 2008 during which there was a clear and strong need for inheritance distribution software that produce calculation reports as per the inheritance laws and courts requirements."
-msgstr "Mawareeth.com پہلی بار 2008 میں شروع ہوا، جب وراثت کی تقسیم کے ایسے سافٹ ویئر کی واضح اور شدید ضرورت تھی جو وراثت کے قوانین اور عدالتوں کے تقاضوں کے مطابق حساب کی رپورٹیں تیار کرے۔"
-
-msgid "Mawareeth.com was started to make inheritance learning easier and help people do their own calculations without the need of lawyers saving people time and money."
-msgstr "Mawareeth.com اس لیے شروع کیا گیا کہ وراثت سیکھنا آسان ہو اور لوگ وکیلوں کی ضرورت کے بغیر خود اپنا حساب کر سکیں، جس سے ان کا وقت اور پیسہ بچے۔"
-
-msgid "Mawareeth is the latest release for our website and it was started in 2020."
-msgstr "Mawareeth ہماری ویب سائٹ کا تازہ ترین ورژن ہے جو 2020 میں شروع ہوا۔"
-
-msgid "Our promise"
-msgstr "ہمارا وعدہ"
-
-msgid "We promise to provide the best calculations results with accuracy, clarity and simplicity that is not matched elsewhere. Our goal is to provide to our community the best service they deserve paying attention and responding to their needs."
-msgstr "ہم وعدہ کرتے ہیں کہ درستی، وضاحت اور سادگی کے ساتھ بہترین حسابی نتائج فراہم کریں گے جن کی مثال کہیں اور نہیں ملتی۔ ہمارا مقصد اپنی برادری کو وہ بہترین خدمت دینا ہے جس کی وہ مستحق ہے، ان کی ضروریات پر توجہ دیتے ہوئے اور ان کا جواب دیتے ہوئے۔"
-
-msgid "Contribution"
-msgstr "تعاون"
-
-msgid "We are open to any contribution you are willing to make. This project is open source and non-profit. To contribute to source code please visit"
-msgstr "آپ جو بھی تعاون کرنا چاہیں ہم اس کے لیے تیار ہیں۔ یہ منصوبہ اوپن سورس اور غیر منافع بخش ہے۔ سورس کوڈ میں حصہ ڈالنے کے لیے براہ کرم دیکھیں"
-
-msgid "GitHub Repository."
-msgstr "GitHub ریپوزٹری۔"
-
-msgid "Home"
-msgstr "ہوم"
-
 msgid "login"
 msgstr "لاگ اِن"
-
-msgid "Calculation"
-msgstr "حساب"
-
-msgid "Delete"
-msgstr "حذف کریں"
-
-msgid "Cancel"
-msgstr "منسوخ کریں"
 
 msgid "Deceased"
 msgstr "مرحوم"
@@ -470,65 +29,32 @@ msgstr "مرحوم"
 msgid "Mother"
 msgstr "والدہ"
 
-msgid " Mother"
-msgstr " والدہ"
-
 msgid "Father"
 msgstr "والد"
-
-msgid " Father"
-msgstr " والد"
 
 msgid "Wife"
 msgstr "بیوی"
 
-msgid " Wife"
-msgstr " بیوی"
-
 msgid "Husband"
 msgstr "شوہر"
-
-msgid " Husband"
-msgstr " شوہر"
 
 msgid "Daughter"
 msgstr "بیٹی"
 
-msgid " Daughter"
-msgstr " بیٹی"
-
 msgid "Son"
 msgstr "بیٹا"
-
-msgid " Son"
-msgstr " بیٹا"
-
-msgid " more"
-msgstr " مزید"
 
 msgid "Brother"
 msgstr "حقیقی بھائی"
 
-msgid " Brother"
-msgstr " حقیقی بھائی"
-
 msgid "Sister"
 msgstr "حقیقی بہن"
-
-msgid " Sister"
-msgstr " حقیقی بہن"
 
 msgid "GrandFather"
 msgstr "دادا"
 
-msgid " Grandfather"
-msgstr " دادا"
-
 msgid "GrandMother"
 msgstr "جدہ"
-
-msgid " Grandmother"
-msgstr " جدہ"
 
 msgid "SonOfSon"
 msgstr "پوتا"
@@ -557,9 +83,6 @@ msgstr "علاتی بھتیجا"
 msgid "Uncle"
 msgstr "حقیقی چچا"
 
-msgid " Uncle"
-msgstr " حقیقی چچا"
-
 msgid "PaternalUncle"
 msgstr "علاتی چچا"
 
@@ -575,20 +98,11 @@ msgstr "رشتہ"
 msgid "Name"
 msgstr "نام"
 
-msgid "Add"
-msgstr "شامل کریں"
-
 msgid "Male"
 msgstr "مرد"
 
 msgid "Female"
 msgstr "عورت"
-
-msgid "Estate:"
-msgstr "ترکہ:"
-
-msgid "Mother:"
-msgstr "والدہ:"
 
 msgid "error"
 msgstr "خرابی"
@@ -598,36 +112,6 @@ msgstr "وارث"
 
 msgid "Mawareeth"
 msgstr "Mawareeth"
-
-msgid "Distribution of wealth according to the principles of Islam"
-msgstr "اسلامی اصولوں کے مطابق دولت کی تقسیم"
-
-msgid "Get reliable and simple results for your calculations"
-msgstr "اپنے حساب کے لیے قابل اعتماد اور سادہ نتائج حاصل کریں"
-
-msgid "Easy and Simple"
-msgstr "آسان اور سادہ"
-
-msgid "New imporved and interactive user interface"
-msgstr "نیا، بہتر اور تعاملی صارف انٹرفیس"
-
-msgid "Welcome to Mawareeth"
-msgstr "Mawareeth میں خوش آمدید"
-
-msgid "Get started now with our new interface and improved inheritance calculation algorithms."
-msgstr "ہمارے نئے انٹرفیس اور بہتر وراثتی حساب کے الگورتھم کے ساتھ ابھی شروع کریں۔"
-
-msgid "for free or"
-msgstr "مفت یا"
-
-msgid "if you are an exiting user."
-msgstr "اگر آپ پہلے سے صارف ہیں۔"
-
-msgid "Result"
-msgstr "نتیجہ"
-
-msgid "Quote"
-msgstr "حصہ"
 
 msgid "Shares"
 msgstr "حصے"
@@ -656,405 +140,6 @@ msgstr "عصبہ"
 msgid "blocked"
 msgstr "محروم"
 
-msgid "Privacy Policy for Mawareeth"
-msgstr "Mawareeth کی پرائیویسی پالیسی"
-
-msgid "At Mawareeth.com, accessible from https://www.mawareeth.com/, one of our main priorities is the privacy of our visitors. This Privacy Policy document contains types of information that is collected and recorded by Mawareeth.com and how we use it."
-msgstr "Mawareeth.com پر، جس تک https://www.mawareeth.com/ سے رسائی ممکن ہے، ہماری اولین ترجیحات میں سے ایک ہمارے زائرین کی رازداری ہے۔ اس پرائیویسی پالیسی دستاویز میں ان معلومات کی اقسام بیان کی گئی ہیں جو Mawareeth.com جمع اور ریکارڈ کرتا ہے اور ہم انہیں کیسے استعمال کرتے ہیں۔"
-
-msgid "If you have additional questions or require more information about our Privacy Policy, do not hesitate to contact us."
-msgstr "اگر آپ کے ہماری پرائیویسی پالیسی کے بارے میں مزید سوالات ہیں یا مزید معلومات درکار ہیں تو بلا جھجک ہم سے رابطہ کریں۔"
-
-msgid "This Privacy Policy applies only to our online activities and is valid for visitors to our website with regards to the information that they shared and/or collect in Mawareeth.com. This policy is not applicable to any information collected offline or via channels other than this website."
-msgstr "یہ پرائیویسی پالیسی صرف ہماری آن لائن سرگرمیوں پر لاگو ہوتی ہے اور ہماری ویب سائٹ کے زائرین کے لیے ان معلومات کے سلسلے میں درست ہے جو وہ Mawareeth.com پر شیئر کرتے اور/یا جمع کراتے ہیں۔ یہ پالیسی آف لائن یا اس ویب سائٹ کے علاوہ کسی اور ذریعے سے جمع کی گئی کسی بھی معلومات پر لاگو نہیں ہوتی۔"
-
-msgid "Consent"
-msgstr "رضامندی"
-
-msgid "By using our website, you hereby consent to our Privacy Policy and agree to its terms."
-msgstr "ہماری ویب سائٹ استعمال کر کے آپ اس طرح ہماری پرائیویسی پالیسی سے اتفاق کرتے ہیں اور اس کی شرائط قبول کرتے ہیں۔"
-
-msgid "Information we collect"
-msgstr "ہم جو معلومات جمع کرتے ہیں"
-
-msgid "The personal information that you are asked to provide, and the reasons why you are asked to provide it, will be made clear to you at the point we ask you to provide your personal information."
-msgstr "جو ذاتی معلومات آپ سے فراہم کرنے کو کہا جاتا ہے، اور اسے فراہم کرنے کی وجوہات، اس وقت آپ پر واضح کر دی جائیں گی جب ہم آپ سے آپ کی ذاتی معلومات مانگیں گے۔"
-
-msgid "If you contact us directly, we may receive additional information about you such as your name, email address, phone number, the contents of the message and/or attachments you may send us, and any other information you may choose to provide."
-msgstr "اگر آپ ہم سے براہ راست رابطہ کرتے ہیں تو ہمیں آپ کے بارے میں اضافی معلومات مل سکتی ہیں، جیسے آپ کا نام، ای میل پتہ، فون نمبر، آپ کے پیغام کا مواد اور/یا آپ کی بھیجی ہوئی اٹیچمنٹس، اور کوئی بھی دوسری معلومات جو آپ فراہم کرنا چاہیں۔"
-
-msgid "When you register for an Account, we may ask for your contact information, including items such as name, company name, address, email address, and telephone number."
-msgstr "جب آپ اکاؤنٹ رجسٹر کرتے ہیں تو ہم آپ سے رابطے کی معلومات مانگ سکتے ہیں، جن میں نام، کمپنی کا نام، پتہ، ای میل پتہ اور ٹیلیفون نمبر شامل ہیں۔"
-
-msgid "How we use your information"
-msgstr "ہم آپ کی معلومات کیسے استعمال کرتے ہیں"
-
-msgid "We use the information we collect in various ways, including to:"
-msgstr "ہم جمع کی گئی معلومات کو مختلف طریقوں سے استعمال کرتے ہیں، جن میں یہ شامل ہیں:"
-
-msgid "Develop new products, services, features, and functionality"
-msgstr "نئی مصنوعات، خدمات، خصوصیات اور فعالیت تیار کرنا"
-
-msgid "Send you emails"
-msgstr "آپ کو ای میلز بھیجنا"
-
-msgid "Find and prevent fraud"
-msgstr "دھوکہ دہی کا پتہ لگانا اور اسے روکنا"
-
-msgid "Log Files"
-msgstr "لاگ فائلیں"
-
-msgid "Mawareeth.com follows a standard procedure of using log files. These files log visitors when they visit websites. All hosting companies do this and a part of hosting services' analytics. The information collected by log files include internet protocol (IP) addresses, browser type, Internet Service Provider (ISP), date and time stamp, referring/exit pages, and possibly the number of clicks. These are not linked to any information that is personally identifiable. The purpose of the information is for analyzing trends, administering the site, tracking users' movement on the website, and gathering demographic information."
-msgstr "Mawareeth.com لاگ فائلیں استعمال کرنے کا معیاری طریقہ اپناتا ہے۔ یہ فائلیں ویب سائٹس پر آنے والے زائرین کو ریکارڈ کرتی ہیں۔ تمام ہوسٹنگ کمپنیاں ایسا کرتی ہیں اور یہ ہوسٹنگ خدمات کے تجزیات کا حصہ ہے۔ لاگ فائلوں سے جمع ہونے والی معلومات میں انٹرنیٹ پروٹوکول (IP) پتے، براؤزر کی قسم، انٹرنیٹ سروس پرووائیڈر (ISP)، تاریخ اور وقت کی مہر، حوالہ دینے والے/باہر نکلنے کے صفحات اور ممکنہ طور پر کلکس کی تعداد شامل ہیں۔ یہ کسی ایسی معلومات سے منسلک نہیں ہوتیں جو ذاتی شناخت ظاہر کرے۔ ان معلومات کا مقصد رجحانات کا تجزیہ کرنا، سائٹ کا انتظام کرنا، ویب سائٹ پر صارفین کی نقل و حرکت کا سراغ رکھنا اور آبادیاتی معلومات جمع کرنا ہے۔"
-
-msgid "Cookies and Web Beacons"
-msgstr "کوکیز اور ویب بیکنز"
-
-msgid "Like any other website, Mawareeth.com uses 'cookies'. These cookies are used to store information including visitors' preferences, and the pages on the website that the visitor accessed or visited. The information is used to optimize the users' experience by customizing our web page content based on visitors' browser type and/or other information."
-msgstr "کسی بھی دوسری ویب سائٹ کی طرح Mawareeth.com بھی 'کوکیز' استعمال کرتا ہے۔ یہ کوکیز زائرین کی ترجیحات اور ویب سائٹ کے ان صفحات کی معلومات محفوظ کرنے کے لیے استعمال ہوتی ہیں جن تک زائر نے رسائی حاصل کی یا جن پر وہ گیا۔ یہ معلومات زائرین کے براؤزر کی قسم اور/یا دیگر معلومات کی بنیاد پر ہمارے ویب صفحے کے مواد کو حسب ضرورت بنا کر صارفین کے تجربے کو بہتر بنانے کے لیے استعمال ہوتی ہیں۔"
-
-msgid "For more general information on cookies, please read"
-msgstr "کوکیز کے بارے میں مزید عمومی معلومات کے لیے براہ کرم پڑھیں"
-
-msgid "What Are Cookies"
-msgstr "کوکیز کیا ہیں"
-
-msgid "Google DoubleClick DART Cookie"
-msgstr "Google DoubleClick DART کوکی"
-
-msgid "Google is one of a third-party vendor on our site. It also uses cookies, known as DART cookies, to serve ads to our site visitors based upon their visit to www.website.com and other sites on the internet. However, visitors may choose to decline the use of DART cookies by visiting the Google ad and content network Privacy Policy at the following URL –"
-msgstr "Google ہماری سائٹ پر موجود فریق ثالث فراہم کنندگان میں سے ایک ہے۔ یہ DART کوکیز نامی کوکیز بھی استعمال کرتا ہے تاکہ www.website.com اور انٹرنیٹ پر دیگر سائٹس پر آپ کے وزٹ کی بنیاد پر ہماری سائٹ کے زائرین کو اشتہارات دکھائے۔ تاہم زائرین درج ذیل URL پر Google کے اشتہاری اور مواد کے نیٹ ورک کی پرائیویسی پالیسی دیکھ کر DART کوکیز کے استعمال سے انکار کر سکتے ہیں —"
-
-msgid "Our Advertising Partners"
-msgstr "ہمارے اشتہاری شراکت دار"
-
-msgid "Some of advertisers on our site may use cookies and web beacons. Our advertising partners are listed below. Each of our advertising partners has their own Privacy Policy for their policies on user data. For easier access, we hyperlinked to their Privacy Policies below."
-msgstr "ہماری سائٹ پر موجود کچھ اشتہار دہندگان کوکیز اور ویب بیکنز استعمال کر سکتے ہیں۔ ہمارے اشتہاری شراکت دار نیچے درج ہیں۔ ہر اشتہاری شراکت دار کی صارفین کے ڈیٹا کے بارے میں اپنی پرائیویسی پالیسی ہے۔ آسان رسائی کے لیے ہم نے نیچے ان کی پرائیویسی پالیسیوں کے لنک دیے ہیں۔"
-
-msgid "Google"
-msgstr "Google"
-
-msgid "Advertising Partners Privacy Policies"
-msgstr "اشتہاری شراکت داروں کی پرائیویسی پالیسیاں"
-
-msgid "You may consult this list to find the Privacy Policy for each of the advertising partners of Mawareeth.com."
-msgstr "Mawareeth.com کے ہر اشتہاری شراکت دار کی پرائیویسی پالیسی تلاش کرنے کے لیے آپ اس فہرست سے رجوع کر سکتے ہیں۔"
-
-msgid "Third-party ad servers or ad networks uses technologies like cookies, JavaScript, or Web Beacons that are used in their respective advertisements and links that appear on Mawareeth.com, which are sent directly to users' browser. They automatically receive your IP address when this occurs. These technologies are used to measure the effectiveness of their advertising campaigns and/or to personalize the advertising content that you see on websites that you visit."
-msgstr "فریق ثالث کے اشتہاری سرور یا اشتہاری نیٹ ورک کوکیز، JavaScript یا ویب بیکنز جیسی ٹیکنالوجیز استعمال کرتے ہیں جو ان کے متعلقہ اشتہارات اور Mawareeth.com پر نظر آنے والے لنکس میں استعمال ہوتی ہیں اور براہ راست صارفین کے براؤزر کو بھیجی جاتی ہیں۔ ایسا ہونے پر انہیں آپ کا IP پتہ خود بخود مل جاتا ہے۔ یہ ٹیکنالوجیز ان کی اشتہاری مہمات کی افادیت ناپنے اور/یا ان ویب سائٹس پر نظر آنے والے اشتہاری مواد کو آپ کے لیے حسب ضرورت بنانے کے لیے استعمال ہوتی ہیں جن پر آپ جاتے ہیں۔"
-
-msgid "Note that Mawareeth.com has no access to or control over these cookies that are used by third-party advertisers."
-msgstr "یاد رہے کہ Mawareeth.com کو فریق ثالث اشتہار دہندگان کی استعمال کردہ ان کوکیز تک نہ رسائی حاصل ہے اور نہ ان پر کوئی اختیار۔"
-
-msgid "Third Party Privacy Policies"
-msgstr "فریق ثالث کی پرائیویسی پالیسیاں"
-
-msgid "Mawareeth.com's Privacy Policy does not apply to other advertisers or websites. Thus, we are advising you to consult the respective Privacy Policies of these third-party ad servers for more detailed information. It may include their practices and instructions about how to opt-out of certain options. You may find a complete list of these Privacy Policies and their links here: Privacy Policy Links."
-msgstr "Mawareeth.com کی پرائیویسی پالیسی دیگر اشتہار دہندگان یا ویب سائٹس پر لاگو نہیں ہوتی۔ اس لیے ہم مشورہ دیتے ہیں کہ مزید تفصیلی معلومات کے لیے ان فریق ثالث اشتہاری سرورز کی متعلقہ پرائیویسی پالیسیاں دیکھ لیں۔ ان میں ان کے طریقے اور بعض اختیارات سے باہر نکلنے کی ہدایات شامل ہو سکتی ہیں۔ ان پرائیویسی پالیسیوں اور ان کے لنکس کی مکمل فہرست آپ کو یہاں مل سکتی ہے: پرائیویسی پالیسی لنکس۔"
-
-msgid "You can choose to disable cookies through your individual browser options. To know more detailed information about cookie management with specific web browsers, it can be found at the browsers' respective websites. What Are Cookies?"
-msgstr "آپ اپنے براؤزر کے انفرادی اختیارات کے ذریعے کوکیز کو غیر فعال کر سکتے ہیں۔ مخصوص ویب براؤزرز کے ساتھ کوکیز کے انتظام کی مزید تفصیلی معلومات ان براؤزرز کی متعلقہ ویب سائٹس پر مل سکتی ہیں۔ کوکیز کیا ہیں؟"
-
-msgid "CCPA Privacy Rights (Do Not Sell My Personal Information)"
-msgstr "CCPA پرائیویسی حقوق (میری ذاتی معلومات فروخت نہ کریں)"
-
-msgid "Under the CCPA, among other rights, California consumers have the right to:"
-msgstr "CCPA کے تحت، دیگر حقوق کے علاوہ، کیلیفورنیا کے صارفین کو یہ حق حاصل ہے کہ:"
-
-msgid "Request that a business that collects a consumer's personal data disclose the categories and specific pieces of personal data that a business has collected about consumers."
-msgstr "ایسے کاروبار سے، جو صارف کا ذاتی ڈیٹا جمع کرتا ہے، مطالبہ کریں کہ وہ صارفین کے بارے میں جمع کیے گئے ذاتی ڈیٹا کی اقسام اور مخصوص حصے ظاہر کرے۔"
-
-msgid "Request that a business delete any personal data about the consumer that a business has collected."
-msgstr "کسی کاروبار سے مطالبہ کریں کہ وہ صارف کے بارے میں جمع کیا گیا کوئی بھی ذاتی ڈیٹا حذف کر دے۔"
-
-msgid "Request that a business that sells a consumer's personal data, not sell the consumer's personal data."
-msgstr "ایسے کاروبار سے، جو صارف کا ذاتی ڈیٹا فروخت کرتا ہے، مطالبہ کریں کہ وہ صارف کا ذاتی ڈیٹا فروخت نہ کرے۔"
-
-msgid "If you make a request, we have one month to respond to you. If you would like to exercise any of these rights, please contact us."
-msgstr "اگر آپ درخواست کرتے ہیں تو ہمارے پاس آپ کو جواب دینے کے لیے ایک مہینہ ہے۔ اگر آپ ان میں سے کوئی حق استعمال کرنا چاہتے ہیں تو براہ کرم ہم سے رابطہ کریں۔"
-
-msgid "GDPR Data Protection Rights"
-msgstr "GDPR ڈیٹا تحفظ کے حقوق"
-
-msgid "We would like to make sure you are fully aware of all of your data protection rights. Every user is entitled to the following:"
-msgstr "ہم چاہتے ہیں کہ آپ اپنے ڈیٹا تحفظ کے تمام حقوق سے پوری طرح آگاہ ہوں۔ ہر صارف درج ذیل کا حقدار ہے:"
-
-msgid "The right to access – You have the right to request copies of your personal data. We may charge you a small fee for this service."
-msgstr "رسائی کا حق — آپ کو اپنے ذاتی ڈیٹا کی نقول طلب کرنے کا حق ہے۔ ہم اس خدمت کے لیے معمولی فیس لے سکتے ہیں۔"
-
-msgid "The right to rectification – You have the right to request that we correct any information you believe is inaccurate. You also have the right to request that we complete the information you believe is incomplete."
-msgstr "اصلاح کا حق — آپ کو یہ مطالبہ کرنے کا حق ہے کہ ہم وہ معلومات درست کریں جنہیں آپ غلط سمجھتے ہیں۔ آپ کو یہ مطالبہ کرنے کا بھی حق ہے کہ ہم وہ معلومات مکمل کریں جنہیں آپ نامکمل سمجھتے ہیں۔"
-
-msgid "The right to erasure – You have the right to request that we erase your personal data, under certain conditions."
-msgstr "مٹانے کا حق — آپ کو یہ مطالبہ کرنے کا حق ہے کہ ہم بعض شرائط کے تحت آپ کا ذاتی ڈیٹا مٹا دیں۔"
-
-msgid "The right to restrict processing – You have the right to request that we restrict the processing of your personal data, under certain conditions."
-msgstr "پراسیسنگ محدود کرنے کا حق — آپ کو یہ مطالبہ کرنے کا حق ہے کہ ہم بعض شرائط کے تحت آپ کے ذاتی ڈیٹا کی پراسیسنگ محدود کریں۔"
-
-msgid "The right to object to processing – You have the right to object to our processing of your personal data, under certain conditions."
-msgstr "پراسیسنگ پر اعتراض کا حق — آپ کو بعض شرائط کے تحت ہماری طرف سے اپنے ذاتی ڈیٹا کی پراسیسنگ پر اعتراض کرنے کا حق ہے۔"
-
-msgid "The right to data portability – You have the right to request that we transfer the data that we have collected to another organization, or directly to you, under certain conditions."
-msgstr "ڈیٹا کی منتقلی کا حق — آپ کو یہ مطالبہ کرنے کا حق ہے کہ ہم بعض شرائط کے تحت جمع کیا گیا ڈیٹا کسی دوسری تنظیم کو یا براہ راست آپ کو منتقل کریں۔"
-
-msgid "Children's Information"
-msgstr "بچوں کی معلومات"
-
-msgid "Another part of our priority is adding protection for children while using the internet. We encourage parents and guardians to observe, participate in, and/or monitor and guide their online activity."
-msgstr "ہماری ترجیحات کا ایک اور حصہ انٹرنیٹ استعمال کرتے وقت بچوں کے تحفظ میں اضافہ کرنا ہے۔ ہم والدین اور سرپرستوں کی حوصلہ افزائی کرتے ہیں کہ وہ ان کی آن لائن سرگرمیوں کا مشاہدہ کریں، ان میں شریک ہوں اور/یا نگرانی اور رہنمائی کریں۔"
-
-msgid "Mawareeth.com does not knowingly collect any Personal Identifiable Information from children under the age of 13. If you think that your child provided this kind of information on our website, we strongly encourage you to contact us immediately and we will do our best efforts to promptly remove such information from our records."
-msgstr "Mawareeth.com 13 سال سے کم عمر بچوں سے جان بوجھ کر کوئی ذاتی شناختی معلومات جمع نہیں کرتا۔ اگر آپ کو لگتا ہے کہ آپ کے بچے نے ہماری ویب سائٹ پر اس قسم کی معلومات فراہم کی ہیں تو ہم آپ کو پرزور مشورہ دیتے ہیں کہ فوراً ہم سے رابطہ کریں اور ہم ایسی معلومات کو اپنے ریکارڈ سے فوری طور پر ہٹانے کی پوری کوشش کریں گے۔"
-
-msgid "Welcome to Mawareeth.com!"
-msgstr "Mawareeth.com میں خوش آمدید!"
-
-msgid "These terms and conditions outline the rules and regulations for the use of Mawareeth's Website, located at https://www.mawareeth.com/."
-msgstr "یہ شرائط و ضوابط https://www.mawareeth.com/ پر واقع Mawareeth کی ویب سائٹ کے استعمال کے اصول و ضوابط بیان کرتی ہیں۔"
-
-msgid "By accessing this website we assume you accept these terms and conditions. Do not continue to use Mawareeth.com if you do not agree to take all of the terms and conditions stated on this page."
-msgstr "اس ویب سائٹ تک رسائی حاصل کرنے پر ہم فرض کرتے ہیں کہ آپ ان شرائط و ضوابط کو قبول کرتے ہیں۔ اگر آپ اس صفحے پر درج تمام شرائط و ضوابط سے اتفاق نہیں کرتے تو Mawareeth.com کا استعمال جاری نہ رکھیں۔"
-
-msgid "The following terminology applies to these Terms and Conditions, Privacy Statement and Disclaimer Notice and all Agreements: \"Client\", \"You\" and \"Your\" refers to you, the person log on this website and compliant to the Company’s terms and conditions. \"The Company\", \"Ourselves\", \"We\", \"Our\" and \"Us\", refers to our Company. \"Party\", \"Parties\", or \"Us\", refers to both the Client and ourselves. All terms refer to the offer, acceptance and consideration of payment necessary to undertake the process of our assistance to the Client in the most appropriate manner for the express purpose of meeting the Client’s needs in respect of provision of the Company’s stated services, in accordance with and subject to, prevailing law of Netherlands. Any use of the above terminology or other words in the singular, plural, capitalization and/or he/she or they, are taken as interchangeable and therefore as referring to same."
-msgstr "درج ذیل اصطلاحات ان شرائط و ضوابط، پرائیویسی بیان اور دستبرداری نوٹس اور تمام معاہدوں پر لاگو ہوتی ہیں: \"کلائنٹ\"، \"آپ\" اور \"آپ کا\" سے مراد آپ ہیں، یعنی اس ویب سائٹ پر لاگ آن ہونے والا شخص جو کمپنی کی شرائط و ضوابط کی پابندی کرتا ہے۔ \"کمپنی\"، \"ہم خود\"، \"ہم\"، \"ہمارا\" اور \"ہمیں\" سے مراد ہماری کمپنی ہے۔ \"فریق\"، \"فریقین\" یا \"ہمیں\" سے مراد کلائنٹ اور ہم دونوں ہیں۔ تمام شرائط سے مراد کمپنی کی بیان کردہ خدمات کی فراہمی کے سلسلے میں کلائنٹ کی ضروریات پوری کرنے کے واضح مقصد سے کلائنٹ کی مدد کا عمل نہایت مناسب طریقے سے انجام دینے کے لیے ضروری پیشکش، قبولیت اور ادائیگی کا معاوضہ ہے، جو نیدرلینڈز کے رائج قانون کے مطابق اور اس کے تابع ہے۔ مذکورہ اصطلاحات یا دیگر الفاظ کا واحد، جمع، بڑے حروف اور/یا وہ/وہ یا وہ لوگ کی صورت میں کوئی بھی استعمال قابل تبادل سمجھا جاتا ہے اور اسی کا حوالہ مانا جاتا ہے۔"
-
-msgid "Cookies"
-msgstr "کوکیز"
-
-msgid "We employ the use of cookies. By accessing Mawareeth.com, you agreed to use cookies in agreement with the Mawareeth's Privacy Policy."
-msgstr "ہم کوکیز استعمال کرتے ہیں۔ Mawareeth.com تک رسائی حاصل کر کے آپ نے Mawareeth کی پرائیویسی پالیسی کے مطابق کوکیز کے استعمال سے اتفاق کیا ہے۔"
-
-msgid "Most interactive websites use cookies to let us retrieve the user’s details for each visit. Cookies are used by our website to enable the functionality of certain areas to make it easier for people visiting our website. Some of our affiliate/advertising partners may also use cookies."
-msgstr "زیادہ تر تعاملی ویب سائٹس کوکیز استعمال کرتی ہیں تاکہ ہم ہر وزٹ کے لیے صارف کی تفصیلات حاصل کر سکیں۔ ہماری ویب سائٹ کوکیز کو بعض حصوں کی فعالیت ممکن بنانے کے لیے استعمال کرتی ہے تاکہ ہماری ویب سائٹ پر آنے والوں کے لیے آسانی ہو۔ ہمارے کچھ ملحقہ/اشتہاری شراکت دار بھی کوکیز استعمال کر سکتے ہیں۔"
-
-msgid "License"
-msgstr "لائسنس"
-
-msgid "Unless otherwise stated, Mawareeth and/or its licensors own the intellectual property rights for all material on Mawareeth.com. All intellectual property rights are reserved. You may access this from Mawareeth.com for your own personal use subjected to restrictions set in these terms and conditions."
-msgstr "جب تک دوسری صورت میں بیان نہ ہو، Mawareeth اور/یا اس کے لائسنس دہندگان Mawareeth.com پر موجود تمام مواد کے املاک دانش کے حقوق کے مالک ہیں۔ املاک دانش کے تمام حقوق محفوظ ہیں۔ آپ ان شرائط و ضوابط میں مقرر پابندیوں کے تحت اپنے ذاتی استعمال کے لیے Mawareeth.com سے اس تک رسائی حاصل کر سکتے ہیں۔"
-
-msgid "You must not:"
-msgstr "آپ کو یہ نہیں کرنا چاہیے:"
-
-msgid "Republish material from Mawareeth.com"
-msgstr "Mawareeth.com کا مواد دوبارہ شائع کرنا"
-
-msgid "Sell, rent or sub-license material from Mawareeth.com"
-msgstr "Mawareeth.com کا مواد فروخت کرنا، کرائے پر دینا یا ذیلی لائسنس دینا"
-
-msgid "Reproduce, duplicate or copy material from Mawareeth.com"
-msgstr "Mawareeth.com کا مواد دوبارہ تیار کرنا، نقل کرنا یا کاپی کرنا"
-
-msgid "Redistribute content from Mawareeth.com"
-msgstr "Mawareeth.com کا مواد دوبارہ تقسیم کرنا"
-
-msgid "This Agreement shall begin on the date hereof."
-msgstr "یہ معاہدہ اس کی تاریخ سے شروع ہوگا۔"
-
-msgid "Parts of this website offer an opportunity for users to post and exchange opinions and information in certain areas of the website. Mawareeth does not filter, edit, publish or review Comments prior to their presence on the website. Comments do not reflect the views and opinions of Mawareeth,its agents and/or affiliates. Comments reflect the views and opinions of the person who post their views and opinions. To the extent permitted by applicable laws, Mawareeth shall not be liable for the Comments or for any liability, damages or expenses caused and/or suffered as a result of any use of and/or posting of and/or appearance of the Comments on this website."
-msgstr "اس ویب سائٹ کے بعض حصے صارفین کو آراء اور معلومات پوسٹ کرنے اور ان کا تبادلہ کرنے کا موقع دیتے ہیں۔ Mawareeth ویب سائٹ پر تبصروں کے ظاہر ہونے سے پہلے انہیں فلٹر، ایڈٹ، شائع یا ان کا جائزہ نہیں لیتا۔ تبصرے Mawareeth، اس کے ایجنٹوں اور/یا ملحقہ اداروں کے خیالات اور آراء کی عکاسی نہیں کرتے۔ تبصرے ان لوگوں کے خیالات اور آراء کی عکاسی کرتے ہیں جو اپنے خیالات اور آراء پوسٹ کرتے ہیں۔ لاگو قوانین کی اجازت کی حد تک، اس ویب سائٹ پر تبصروں کے کسی بھی استعمال اور/یا پوسٹ کرنے اور/یا ظاہر ہونے کے نتیجے میں ہونے والی کسی بھی ذمہ داری، نقصان یا اخراجات کے لیے Mawareeth ذمہ دار نہیں ہوگا۔"
-
-msgid "Mawareeth reserves the right to monitor all Comments and to remove any Comments which can be considered inappropriate, offensive or causes breach of these Terms and Conditions."
-msgstr "Mawareeth کو تمام تبصروں کی نگرانی کرنے اور ایسے کسی بھی تبصرے کو ہٹانے کا حق حاصل ہے جو نامناسب، قابل اعتراض سمجھا جائے یا ان شرائط و ضوابط کی خلاف ورزی کا باعث بنے۔"
-
-msgid "You warrant and represent that:"
-msgstr "آپ ضمانت دیتے اور اقرار کرتے ہیں کہ:"
-
-msgid "You are entitled to post the Comments on our website and have all necessary licenses and consents to do so;"
-msgstr "آپ کو ہماری ویب سائٹ پر تبصرے پوسٹ کرنے کا حق حاصل ہے اور اس کے لیے آپ کے پاس تمام ضروری لائسنس اور رضامندیاں موجود ہیں؛"
-
-msgid "The Comments do not invade any intellectual property right, including without limitation copyright, patent or trademark of any third party;"
-msgstr "تبصرے کسی تیسرے فریق کے املاک دانش کے کسی حق، بشمول کاپی رائٹ، پیٹنٹ یا ٹریڈ مارک، کی خلاف ورزی نہیں کرتے؛"
-
-msgid "The Comments do not contain any defamatory, libelous, offensive, indecent or otherwise unlawful material which is an invasion of privacy"
-msgstr "تبصروں میں کوئی ہتک آمیز، توہین آمیز، قابل اعتراض، غیر شائستہ یا دیگر غیر قانونی مواد شامل نہیں جو رازداری کی خلاف ورزی ہو؛"
-
-msgid "The Comments will not be used to solicit or promote business or custom or present commercial activities or unlawful activity."
-msgstr "تبصرے کاروبار یا گاہکی کی ترغیب دینے یا فروغ دینے یا تجارتی سرگرمیاں یا غیر قانونی سرگرمی پیش کرنے کے لیے استعمال نہیں کیے جائیں گے۔"
-
-msgid "You hereby grant Mawareeth a non-exclusive license to use, reproduce, edit and authorize others to use, reproduce and edit any of your Comments in any and all forms, formats or media."
-msgstr "آپ اس طرح Mawareeth کو اپنے کسی بھی تبصرے کو کسی بھی شکل، فارمیٹ یا میڈیا میں استعمال کرنے، دوبارہ تیار کرنے، ایڈٹ کرنے اور دوسروں کو ایسا کرنے کا اختیار دینے کا غیر خصوصی لائسنس دیتے ہیں۔"
-
-msgid "Hyperlinking to our Content"
-msgstr "ہمارے مواد کی ہائپر لنکنگ"
-
-msgid "The following organizations may link to our Website without prior written approval:"
-msgstr "درج ذیل تنظیمیں پیشگی تحریری منظوری کے بغیر ہماری ویب سائٹ سے لنک کر سکتی ہیں:"
-
-msgid "Government agencies;"
-msgstr "سرکاری ادارے؛"
-
-msgid "Search engines;"
-msgstr "سرچ انجن؛"
-
-msgid "News organizations;"
-msgstr "خبری ادارے؛"
-
-msgid "Online directory distributors may link to our Website in the same manner as they hyperlink to the Websites of other listed businesses; and"
-msgstr "آن لائن ڈائریکٹری تقسیم کار ہماری ویب سائٹ سے اسی طرح لنک کر سکتے ہیں جیسے وہ دیگر درج کاروباروں کی ویب سائٹس سے ہائپر لنک کرتے ہیں؛ اور"
-
-msgid "System wide Accredited Businesses except soliciting non-profit organizations, charity shopping malls, and charity fundraising groups which may not hyperlink to our Web site."
-msgstr "سسٹم بھر کے منظور شدہ کاروبار، سوائے ان غیر منافع بخش تنظیموں، خیراتی شاپنگ مالز اور خیراتی فنڈ ریزنگ گروپوں کے جو ہماری ویب سائٹ سے ہائپر لنک نہیں کر سکتے۔"
-
-msgid "These organizations may link to our home page, to publications or to other Website information so long as the link: (a) is not in any way deceptive; (b) does not falsely imply sponsorship, endorsement or approval of the linking party and its products and/or services; and (c) fits within the context of the linking party’s site."
-msgstr "یہ تنظیمیں ہمارے ہوم پیج، اشاعتوں یا ویب سائٹ کی دیگر معلومات سے لنک کر سکتی ہیں بشرطیکہ لنک: (الف) کسی بھی طرح گمراہ کن نہ ہو؛ (ب) لنک کرنے والے فریق اور اس کی مصنوعات اور/یا خدمات کی سرپرستی، تائید یا منظوری کا جھوٹا تاثر نہ دے؛ اور (ج) لنک کرنے والے فریق کی سائٹ کے سیاق میں موزوں ہو۔"
-
-msgid "We may consider and approve other link requests from the following types of organizations:"
-msgstr "ہم درج ذیل اقسام کی تنظیموں کی دیگر لنک درخواستوں پر غور کر کے انہیں منظور کر سکتے ہیں:"
-
-msgid "commonly-known consumer and/or business information sources;"
-msgstr "عام طور پر معروف صارف اور/یا کاروباری معلومات کے ذرائع؛"
-
-msgid "dot.com community sites;"
-msgstr "ڈاٹ کام کمیونٹی سائٹس؛"
-
-msgid "associations or other groups representing charities;"
-msgstr "خیراتی اداروں کی نمائندگی کرنے والی انجمنیں یا دیگر گروپ؛"
-
-msgid "online directory distributors;"
-msgstr "آن لائن ڈائریکٹری تقسیم کار؛"
-
-msgid "internet portals;"
-msgstr "انٹرنیٹ پورٹلز؛"
-
-msgid "accounting, law and consulting firms; and"
-msgstr "اکاؤنٹنگ، قانونی اور مشاورتی ادارے؛ اور"
-
-msgid "educational institutions and trade associations."
-msgstr "تعلیمی ادارے اور تجارتی انجمنیں۔"
-
-msgid "We will approve link requests from these organizations if we decide that: (a) the link would not make us look unfavorably to ourselves or to our accredited businesses; (b) the organization does not have any negative records with us; (c) the benefit to us from the visibility of the hyperlink compensates the absence of Mawareeth; and (d) the link is in the context of general resource information."
-msgstr "ہم ان تنظیموں کی لنک درخواستیں اس صورت میں منظور کریں گے جب ہم یہ فیصلہ کریں کہ: (الف) لنک سے ہم یا ہمارے منظور شدہ کاروبار ناموافق نظر نہیں آئیں گے؛ (ب) تنظیم کا ہمارے پاس کوئی منفی ریکارڈ نہیں؛ (ج) ہائپر لنک کی نمائش سے ہمیں ہونے والا فائدہ Mawareeth کی غیر موجودگی کی تلافی کرتا ہے؛ اور (د) لنک عمومی وسائلی معلومات کے سیاق میں ہے۔"
-
-msgid "These organizations may link to our home page so long as the link: (a) is not in any way deceptive; (b) does not falsely imply sponsorship, endorsement or approval of the linking party and its products or services; and (c) fits within the context of the linking party’s site."
-msgstr "یہ تنظیمیں ہمارے ہوم پیج سے لنک کر سکتی ہیں بشرطیکہ لنک: (الف) کسی بھی طرح گمراہ کن نہ ہو؛ (ب) لنک کرنے والے فریق اور اس کی مصنوعات یا خدمات کی سرپرستی، تائید یا منظوری کا جھوٹا تاثر نہ دے؛ اور (ج) لنک کرنے والے فریق کی سائٹ کے سیاق میں موزوں ہو۔"
-
-msgid "If you are one of the organizations listed in paragraph 2 above and are interested in linking to our website, you must inform us by sending an e-mail to Mawareeth. Please include your name, your organization name, contact information as well as the URL of your site, a list of any URLs from which you intend to link to our Website, and a list of the URLs on our site to which you would like to link. Wait 2-3 weeks for a response."
-msgstr "اگر آپ اوپر پیراگراف 2 میں درج تنظیموں میں سے ایک ہیں اور ہماری ویب سائٹ سے لنک کرنے میں دلچسپی رکھتے ہیں تو آپ کو Mawareeth کو ای میل بھیج کر ہمیں مطلع کرنا ہوگا۔ براہ کرم اپنا نام، اپنی تنظیم کا نام، رابطے کی معلومات اور اپنی سائٹ کا URL، ان تمام URLs کی فہرست جن سے آپ ہماری ویب سائٹ سے لنک کرنا چاہتے ہیں، اور ہماری سائٹ کے ان URLs کی فہرست جن سے آپ لنک کرنا چاہتے ہیں، شامل کریں۔ جواب کے لیے 2 سے 3 ہفتے انتظار کریں۔"
-
-msgid "Approved organizations may hyperlink to our Website as follows:"
-msgstr "منظور شدہ تنظیمیں ہماری ویب سائٹ سے درج ذیل طریقوں سے ہائپر لنک کر سکتی ہیں:"
-
-msgid "By use of our corporate name; or"
-msgstr "ہمارے کارپوریٹ نام کے استعمال سے؛ یا"
-
-msgid "By use of the uniform resource locator being linked to; or"
-msgstr "جس یونیفارم ریسورس لوکیٹر سے لنک کیا جا رہا ہے اس کے استعمال سے؛ یا"
-
-msgid "By use of any other description of our Website being linked to that makes sense within the context and format of content on the linking party’s site."
-msgstr "ہماری ویب سائٹ کی کسی اور ایسی وضاحت کے استعمال سے جس سے لنک کیا جا رہا ہو اور جو لنک کرنے والے فریق کی سائٹ کے مواد کے سیاق اور فارمیٹ میں معنی رکھتی ہو۔"
-
-msgid "No use of Mawareeth's logo or other artwork will be allowed for linking absent a trademark license agreement."
-msgstr "ٹریڈ مارک لائسنس معاہدے کے بغیر لنک کرنے کے لیے Mawareeth کا لوگو یا دیگر آرٹ ورک استعمال کرنے کی اجازت نہیں ہوگی۔"
-
-msgid "iFrames"
-msgstr "iFrames"
-
-msgid "Without prior approval and written permission, you may not create frames around our Webpages that alter in any way the visual presentation or appearance of our Website."
-msgstr "پیشگی منظوری اور تحریری اجازت کے بغیر آپ ہمارے ویب صفحات کے گرد ایسے فریم نہیں بنا سکتے جو ہماری ویب سائٹ کی بصری پیشکش یا ظاہری شکل کو کسی بھی طرح بدلیں۔"
-
-msgid "Content Liability"
-msgstr "مواد کی ذمہ داری"
-
-msgid "We shall not be hold responsible for any content that appears on your Website. You agree to protect and defend us against all claims that is rising on your Website. No link(s) should appear on any Website that may be interpreted as libelous, obscene or criminal, or which infringes, otherwise violates, or advocates the infringement or other violation of, any third party rights."
-msgstr "آپ کی ویب سائٹ پر نظر آنے والے کسی بھی مواد کی ذمہ داری ہم پر نہیں ہوگی۔ آپ اتفاق کرتے ہیں کہ آپ کی ویب سائٹ پر پیدا ہونے والے تمام دعووں کے خلاف ہمارا تحفظ اور دفاع کریں گے۔ کسی بھی ویب سائٹ پر کوئی ایسا لنک نظر نہیں آنا چاہیے جسے ہتک آمیز، فحش یا مجرمانہ سمجھا جا سکے، یا جو کسی تیسرے فریق کے حقوق کی خلاف ورزی کرے، یا ان کی خلاف ورزی کی وکالت کرے۔"
-
-msgid "Your Privacy"
-msgstr "آپ کی رازداری"
-
-msgid "Please read Privacy Policy"
-msgstr "براہ کرم پرائیویسی پالیسی پڑھیں"
-
-msgid "Reservation of Rights"
-msgstr "حقوق کا تحفظ"
-
-msgid "We reserve the right to request that you remove all links or any particular link to our Website. You approve to immediately remove all links to our Website upon request. We also reserve the right to amen these terms and conditions and it’s linking policy at any time. By continuously linking to our Website, you agree to be bound to and follow these linking terms and conditions."
-msgstr "ہم یہ حق محفوظ رکھتے ہیں کہ آپ سے ہماری ویب سائٹ کے تمام لنکس یا کسی خاص لنک کو ہٹانے کی درخواست کریں۔ آپ درخواست پر ہماری ویب سائٹ کے تمام لنکس فوراً ہٹانے سے اتفاق کرتے ہیں۔ ہم ان شرائط و ضوابط اور اپنی لنکنگ پالیسی میں کسی بھی وقت ترمیم کا حق بھی محفوظ رکھتے ہیں۔ ہماری ویب سائٹ سے مسلسل لنک کر کے آپ ان لنکنگ شرائط و ضوابط کے پابند ہونے اور ان کی پیروی کرنے سے اتفاق کرتے ہیں۔"
-
-msgid "Removal of links from our website"
-msgstr "ہماری ویب سائٹ سے لنکس ہٹانا"
-
-msgid "If you find any link on our Website that is offensive for any reason, you are free to contact and inform us any moment. We will consider requests to remove links but we are not obligated to or so or to respond to you directly."
-msgstr "اگر آپ کو ہماری ویب سائٹ پر کوئی لنک کسی بھی وجہ سے قابل اعتراض لگے تو آپ کسی بھی وقت ہم سے رابطہ کر کے ہمیں آگاہ کرنے کے لیے آزاد ہیں۔ ہم لنکس ہٹانے کی درخواستوں پر غور کریں گے لیکن ایسا کرنے یا آپ کو براہ راست جواب دینے کے پابند نہیں ہیں۔"
-
-msgid "We do not ensure that the information on this website is correct, we do not warrant its completeness or accuracy; nor do we promise to ensure that the website remains available or that the material on the website is kept up to date."
-msgstr "ہم اس بات کو یقینی نہیں بناتے کہ اس ویب سائٹ پر موجود معلومات درست ہیں، ہم ان کی تکمیل یا درستی کی ضمانت نہیں دیتے؛ اور نہ ہی ہم یہ وعدہ کرتے ہیں کہ ویب سائٹ دستیاب رہے گی یا ویب سائٹ پر موجود مواد کو تازہ ترین رکھا جائے گا۔"
-
-msgid "Disclaimer"
-msgstr "دستبرداری"
-
-msgid "To the maximum extent permitted by applicable law, we exclude all representations, warranties and conditions relating to our website and the use of this website. Nothing in this disclaimer will:"
-msgstr "لاگو قانون کی اجازت کی زیادہ سے زیادہ حد تک، ہم اپنی ویب سائٹ اور اس ویب سائٹ کے استعمال سے متعلق تمام نمائندگیوں، ضمانتوں اور شرائط کو خارج کرتے ہیں۔ اس دستبرداری میں کوئی بات یہ نہیں کرے گی:"
-
-msgid "limit or exclude our or your liability for death or personal injury;"
-msgstr "موت یا ذاتی چوٹ کے لیے ہماری یا آپ کی ذمہ داری کو محدود یا خارج کرنا؛"
-
-msgid "limit or exclude our or your liability for fraud or fraudulent misrepresentation;"
-msgstr "فراڈ یا دھوکہ دہی پر مبنی غلط بیانی کے لیے ہماری یا آپ کی ذمہ داری کو محدود یا خارج کرنا؛"
-
-msgid "limit any of our or your liabilities in any way that is not permitted under applicable law; or"
-msgstr "ہماری یا آپ کی کسی بھی ذمہ داری کو ایسے طریقے سے محدود کرنا جو لاگو قانون کے تحت جائز نہ ہو؛ یا"
-
-msgid "exclude any of our or your liabilities that may not be excluded under applicable law."
-msgstr "ہماری یا آپ کی ایسی کسی بھی ذمہ داری کو خارج کرنا جسے لاگو قانون کے تحت خارج نہیں کیا جا سکتا۔"
-
-msgid "The limitations and prohibitions of liability set in this Section and elsewhere in this disclaimer: (a) are subject to the preceding paragraph; and (b) govern all liabilities arising under the disclaimer, including liabilities arising in contract, in tort and for breach of statutory duty."
-msgstr "اس سیکشن اور اس دستبرداری میں دیگر جگہوں پر مقرر ذمہ داری کی حدود اور ممانعتیں: (الف) پچھلے پیراگراف کے تابع ہیں؛ اور (ب) دستبرداری کے تحت پیدا ہونے والی تمام ذمہ داریوں پر لاگو ہیں، بشمول معاہدے، ناجائز فعل اور قانونی فرض کی خلاف ورزی سے پیدا ہونے والی ذمہ داریاں۔"
-
-msgid "As long as the website and the information and services on the website are provided free of charge, we will not be liable for any loss or damage of any nature."
-msgstr "جب تک ویب سائٹ اور اس پر موجود معلومات اور خدمات مفت فراہم کی جاتی ہیں، ہم کسی بھی نوعیت کے نقصان یا ضرر کے ذمہ دار نہیں ہوں گے۔"
-
-msgid "Login"
-msgstr "لاگ اِن"
-
-msgid "Please login to see this page."
-msgstr "اس صفحے کو دیکھنے کے لیے براہ کرم لاگ اِن کریں۔"
-
-msgid "Sign In"
-msgstr "سائن اِن"
-
-msgid "Enter your username"
-msgstr "اپنا صارف نام درج کریں"
-
-msgid "Username"
-msgstr "صارف نام"
-
-msgid "Password"
-msgstr "پاس ورڈ"
-
-msgid "Sign in"
-msgstr "سائن اِن کریں"
-
-msgid "Login with Facebook"
-msgstr "Facebook سے لاگ اِن کریں"
-
-msgid "Login with LinkedIn"
-msgstr "LinkedIn سے لاگ اِن کریں"
-
-msgid "Lost password?"
-msgstr "پاس ورڈ بھول گئے؟"
-
-msgid "Your password has been set. You may go ahead and "
-msgstr "آپ کا پاس ورڈ سیٹ ہو گیا ہے۔ اب آپ آگے بڑھ کر "
-
-msgid "sign in"
-msgstr "سائن اِن کریں"
-
-msgid "now."
-msgstr "۔"
-
-msgid "Change password"
-msgstr "پاس ورڈ تبدیل کریں"
-
-msgid "The password reset link was invalid, possibly because it has already been used. Please request a new password reset."
-msgstr "پاس ورڈ ری سیٹ کا لنک غلط تھا، ممکنہ طور پر اس لیے کہ وہ پہلے ہی استعمال ہو چکا ہے۔ براہ کرم پاس ورڈ ری سیٹ کی نئی درخواست کریں۔"
-
-msgid "We've emailed you instructions for setting your password, if an account exists with the email you entered. You should receive them shortly."
-msgstr "اگر آپ کے درج کردہ ای میل سے اکاؤنٹ موجود ہے تو ہم نے آپ کو پاس ورڈ سیٹ کرنے کی ہدایات ای میل کر دی ہیں۔ آپ کو وہ جلد مل جانی چاہئیں۔"
-
-msgid "If you don't receive an email, please make sure you've entered the address you registered with, and check your spam folder."
-msgstr "اگر آپ کو ای میل نہ ملے تو براہ کرم یقینی بنائیں کہ آپ نے وہی پتہ درج کیا ہے جس سے آپ نے رجسٹر کیا تھا، اور اپنا اسپیم فولڈر دیکھ لیں۔"
-
 msgid "To initiate the password reset process for your"
 msgstr "اپنے پاس ورڈ کی ری سیٹ کا عمل شروع کرنے کے لیے"
 
@@ -1073,45 +158,6 @@ msgstr "خیر اندیش،"
 msgid "The Mawareeth team,"
 msgstr "Mawareeth ٹیم،"
 
-msgid "Forgot password"
-msgstr "پاس ورڈ بھول گئے"
-
-msgid "submit"
-msgstr "جمع کرائیں"
-
-msgid "Sign up"
-msgstr "سائن اپ کریں"
-
-msgid "Letters, digits and @/./+/-/_ only."
-msgstr "صرف حروف، ہندسے اور @/./+/-/_ ۔"
-
-msgid "Username:"
-msgstr "صارف نام:"
-
-msgid "min 8 characters. Strong password required"
-msgstr "کم از کم 8 حروف۔ مضبوط پاس ورڈ ضروری ہے"
-
-msgid "Password:"
-msgstr "پاس ورڈ:"
-
-msgid "Enter the same password"
-msgstr "وہی پاس ورڈ دوبارہ درج کریں"
-
-msgid "Password confirmation:"
-msgstr "پاس ورڈ کی تصدیق:"
-
-msgid "Enter email"
-msgstr "ای میل درج کریں"
-
-msgid "Email:"
-msgstr "ای میل:"
-
-msgid "Already registered"
-msgstr "پہلے سے رجسٹرڈ ہیں"
-
-msgid "user not allowed"
-msgstr "صارف کو اجازت نہیں"
-
 msgid "Arabic"
 msgstr "عربی"
 
@@ -1127,9 +173,6 @@ msgstr "ای میل پتہ"
 msgid "Required."
 msgstr "ضروری۔"
 
-msgid "Update"
-msgstr "اپ ڈیٹ کریں"
-
 msgid "Page not found"
 msgstr "صفحہ نہیں ملا"
 
@@ -1144,63 +187,6 @@ msgstr "کچھ غلط ہو گیا"
 
 msgid "We couldn't complete your request. Please try again in a moment."
 msgstr "ہم آپ کی درخواست مکمل نہیں کر سکے۔ براہ کرم کچھ دیر بعد دوبارہ کوشش کریں۔"
-
-msgid "Your account doesn't have access to this page. To proceed, please login with an account that has access."
-msgstr "آپ کے اکاؤنٹ کو اس صفحے تک رسائی حاصل نہیں۔ آگے بڑھنے کے لیے براہ کرم ایسے اکاؤنٹ سے لاگ اِن کریں جس کے پاس رسائی ہو۔"
-
-msgid "Start a case without an account"
-msgstr "بغیر اکاؤنٹ کے کیس شروع کریں"
-
-msgid "Grandfather shares the estate with the full and paternal siblings and takes the best of his options"
-msgstr "دادا حقیقی اور علاتی بہن بھائیوں کے ساتھ ترکے میں شریک ہوتا ہے اور اپنے اختیارات میں سے بہترین لیتا ہے"
-
-msgid "Grandfather shares the remainder with the siblings as one more brother, which is the best of his options"
-msgstr "دادا بہن بھائیوں کے ساتھ ایک اور بھائی کی طرح باقی میں شریک ہوتا ہے، جو اس کے اختیارات میں سے بہترین ہے"
-
-msgid "Grandfather gets 1/3 of the remainder, which is the best of his options with siblings"
-msgstr "دادا کو باقی کا 1/3 ملتا ہے، جو بہن بھائیوں کے ساتھ اس کے اختیارات میں سے بہترین ہے"
-
-msgid "Grandfather gets 1/6 of the estate, which is the best of his options with siblings"
-msgstr "دادا کو ترکے کا 1/6 ملتا ہے، جو بہن بھائیوں کے ساتھ اس کے اختیارات میں سے بہترین ہے"
-
-msgid "Akdariyya: the grandfather and the sister pool their shares and split them two to one"
-msgstr "اکدریہ: دادا اور بہن اپنے حصے جمع کر کے انہیں دو اور ایک کے تناسب سے بانٹتے ہیں"
-
-msgid "Paternal siblings count against the grandfather but get nothing because of the full siblings"
-msgstr "علاتی بہن بھائی دادا کے مقابلے میں شمار ہوتے ہیں لیکن حقیقی بہن بھائیوں کی وجہ سے انہیں کچھ نہیں ملتا"
-
-msgid "The shares of the grandfather and the others use up the whole estate, so nothing is left for the siblings"
-msgstr "دادا اور دیگر کے حصے پورا ترکہ لے لیتے ہیں، اس لیے بہن بھائیوں کے لیے کچھ نہیں بچتا"
-
-msgid "The fixed shares use up the whole estate, so nothing is left for the residuary heirs"
-msgstr "مقررہ حصے پورا ترکہ لے لیتے ہیں، اس لیے عصبہ وارثوں کے لیے کچھ نہیں بچتا"
-
-msgid "Brother/s share the estate with the grandfather"
-msgstr "حقیقی بھائی دادا کے ساتھ ترکے میں شریک ہوتے ہیں"
-
-msgid "Sister/s share the estate with the grandfather"
-msgstr "حقیقی بہنیں دادا کے ساتھ ترکے میں شریک ہوتی ہیں"
-
-msgid "Paternal brother/s share the estate with the grandfather"
-msgstr "علاتی بھائی دادا کے ساتھ ترکے میں شریک ہوتے ہیں"
-
-msgid "Paternal sister/s share the estate with the grandfather"
-msgstr "علاتی بہنیں دادا کے ساتھ ترکے میں شریک ہوتی ہیں"
-
-msgid "Paternal sister/s are blocked by sisters"
-msgstr "علاتی بہنیں حقیقی بہنوں کی وجہ سے محروم ہوتی ہیں"
-
-msgid "Mushtaraka: the full siblings share the maternal siblings' third equally"
-msgstr "مشترکہ: حقیقی بہن بھائی اخیافی بہن بھائیوں کا ایک تہائی برابر بانٹتے ہیں"
-
-msgid "Paternal grandmother is blocked by father"
-msgstr "دادی (باپ کی طرف سے) والد کی وجہ سے محروم ہوتی ہے"
-
-msgid "Maternal grandmother is blocked by mother"
-msgstr "نانی (ماں کی طرف سے) والدہ کی وجہ سے محروم ہوتی ہے"
-
-msgid "Maternal grandmother gets 1/6 if no mother"
-msgstr "والدہ نہ ہو تو نانی کو 1/6 ملتا ہے"
 
 msgid "Remainder"
 msgstr "باقی"
@@ -1253,20 +239,11 @@ msgstr "غیر تقسیم شدہ باقی"
 msgid "Deceased's parts"
 msgstr "مرحوم کے حصے"
 
-msgid "Multipliers"
-msgstr "ضرب کے عوامل"
-
-msgid "Combined base"
-msgstr "مشترکہ بنیاد"
-
 msgid "Combined parts"
 msgstr "مشترکہ حصے"
 
 msgid "Proof summary"
 msgstr "ثبوت کا خلاصہ"
-
-msgid "Same result in all four Sunni schools"
-msgstr "چاروں سنی مسالک میں ایک ہی نتیجہ"
 
 msgid "Equality"
 msgstr "مساوات"
@@ -1294,9 +271,6 @@ msgstr "نیا جامعہ"
 
 msgid "Starting jami'a"
 msgstr "ابتدائی جامعہ"
-
-msgid "These shares follow the Hanbali school of law"
-msgstr "یہ حصے حنبلی مسلک کے مطابق ہیں"
 
 msgid "You have been invited to view a draft case"
 msgstr "آپ کو ایک مسودہ کیس دیکھنے کی دعوت دی گئی ہے"

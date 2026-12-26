@@ -1,7 +1,6 @@
 """The proof and the scholars' table of one estate: pure data, no labels and no language.
 
-A port of `calc/proof.py` (`build` and `build_table`). The shapes are the same, so a parity test can
-hold the two together. Whoever shows a proof attaches the labels; this module only holds codes.
+Whoever shows a proof attaches the labels (`calc/proof.py`); this module only holds codes.
 """
 from fractions import Fraction
 

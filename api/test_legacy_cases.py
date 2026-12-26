@@ -60,13 +60,11 @@ class LegacyCaseTests(InterviewHelpers, TestCase):
         self.assertEqual(anonymous_case.export_snapshot(case), numbered, 'opening backfills the numbers')
         preview = self.client.get(f'/api/v1/case/preview/?case_id={case["id"]}', secure=True)
         self.assertEqual(preview.status_code, 200)
-        final = calc.legacy_compute(madhab='hanbali')
         rows = preview.json()['presented']['rows']
         self.assertEqual(len(rows), len(heirs))
-        for row, heir in zip(rows, heirs):
+        for row, expected_share in zip(rows, ((1, 8), (7, 8))):  # the wife, then the son
             share = row['share']['fraction']
-            self.assertEqual((share['numerator'], share['denominator']),
-                             (final[heir.pk].numerator, final[heir.pk].denominator))
+            self.assertEqual((share['numerator'], share['denominator']), expected_share)
         other = get_user_model().objects.create_user(username='other')
         self.client.force_login(other)
         self.assertEqual(self.client.get(url, secure=True).json()['cases'], [])

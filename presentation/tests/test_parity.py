@@ -1,27 +1,20 @@
-"""Parity of the presented answer with the engine and with the legacy path, over the existing corpus.
+"""Parity of the presented answer with the engine, over the whole corpus of families.
 
-For every family of the `calc` corpus, under each School and under compare, the presented rows, evidence
-codes and comparison outcome equal what the engine evaluation holds and what `Calculation.compute` and the
-`api.preview` signature rule decide. A mismatch is a presentation bug, never a reason to edit a fixture.
+For every family, under each School and under compare, the presented rows, evidence codes and comparison outcome equal
+what the engine evaluation holds and what the `api.preview` signature rule decides. A mismatch is a presentation bug.
+The engine's own answers are held to hand-checked and frozen ones in engine/tests.
 Formatting differences are not asserted here: they live in fixtures/display-changes.json.
-
-Only functions and constants are imported from the other test modules, never a TestCase class.
 """
 from fractions import Fraction as F
 
-from django.test import TransactionTestCase, tag
+from django.test import SimpleTestCase
 
 import engine
 import presentation
-from api import heir_rules, preview
-from calc import schools
-from calc.manasikhat import compute_manasikhat
-from calc.test_engine_parity import (ALL_SCHOOLS, GENDER, build_family, core_families, fixture_families,
-                                     relationship)
-from calc.tests import HEIR_SEX, build_case, build_layer, families
+from api import preview
 from engine import contracts
-from engine import core as engine_core
 from engine.proof import CITATION_KEYS
+from engine.tests.corpus import ALL_SCHOOLS, RULES, build_family, core_families, families, fixture_families
 from engine.tests.test_layered import layered_cases
 
 SUNNI = contracts.codes.SUNNI_SCHOOLS
@@ -31,15 +24,21 @@ def fraction_of(value):
     return F(value['numerator'], value['denominator'])
 
 
-def legacy_body(finals):
-    """The shape `api.preview._signature` reads, from {person: (fraction, blocked)}."""
-    shares = [{'heir_id': pid, 'blocked': blocked or fraction == 0, **preview._fraction(fraction)}
-              for pid, (fraction, blocked) in finals.items()]
-    left = 1 - sum((fraction for fraction, _blocked in finals.values()), F(0))
+def expected_answer(family, school):
+    """('refused', reason) or ('ok', {person: final share}), from the engine alone."""
+    result = engine.calculate(family, RULES[school])
+    return ('refused', result.refusal) if result.status == 'refused' else ('ok', engine.final_shares(result))
+
+
+def preview_body(finals):
+    """The shape `api.preview._signature` reads, from {person: fraction}."""
+    shares = [{'heir_id': pid, 'blocked': fraction == 0, **preview._fraction(fraction)}
+              for pid, fraction in finals.items()]
+    left = 1 - sum(finals.values(), F(0))
     return {'status': 'available', 'shares': shares, 'unallocated': preview._fraction(left) if left > 0 else None}
 
 
-def legacy_decision(by_school):
+def expected_decision(by_school):
     """What `api.preview.preview` decides for a case with no School, as the comparison outcome.
     Every School refused is `all_refused` whatever the reasons (the spec's rule)."""
     bodies = [by_school[s] for s in SUNNI]
@@ -92,39 +91,40 @@ class PresentedParity:
                            else {'base': {'type': 'int', 'value': s['value']}}) for s in steps]
             self.assertEqual([(s['step'], s['params']) for s in entry['steps']], want_steps)
 
-    def assert_answer(self, family, evaluation, presented, legacy):
-        """`legacy` is ('refused', reason) or ('ok', {person: (fraction, blocked)})."""
-        if legacy[0] == 'refused':
+    def assert_answer(self, family, evaluation, presented, expected):
+        """`expected` is what `expected_answer` gives."""
+        if expected[0] == 'refused':
             self.assertEqual((presented.state, presented.rows, presented.rounding, presented.unallocated),
                              ('refused', (), None, None))
-            self.assertEqual([r['reason'] for r in presented.refusals], [legacy[1]])
-            self.assertEqual(evaluation.result.refusal, legacy[1])
+            self.assertEqual([r['reason'] for r in presented.refusals], [expected[1]])
+            self.assertEqual(evaluation.result.refusal, expected[1])
             return
         self.assertEqual(presented.state, 'answer')
         final = engine.final_shares(evaluation.result)
         order = [p.id for p in family.persons if p.id in final]
         self.assertEqual([r['person'] for r in presented.rows], order)
-        self.assertEqual({r['person'] for r in presented.rows}, set(legacy[1]))
+        self.assertEqual({r['person'] for r in presented.rows}, set(expected[1]))
         for row in presented.rows:
             share = fraction_of(row['share']['fraction'])
-            fraction, blocked = legacy[1][row['person']]
+            fraction = expected[1][row['person']]
             self.assertEqual((share, share == final[row['person']]), (fraction, True))
-            self.assertEqual(row['blocked'], blocked or share == 0)
+            self.assertEqual(row['blocked'], share == 0)
             self.assertIs(row['amount'], None)
         self.assert_evidence(presented, evaluation)
 
-    def check_family(self, family, legacy_by_school, schools_to_check):
-        for school in schools_to_check:
+    def check_family(self, family):
+        by_school = {school: expected_answer(family, school) for school in ALL_SCHOOLS}
+        for school in ALL_SCHOOLS:
             with self.subTest(school=school):
                 out, presented = self.present(family, {'kind': 'school', 'school': school})
-                self.assert_answer(family, out.evaluations[0][1], presented, legacy_by_school[school])
+                self.assert_answer(family, out.evaluations[0][1], presented, by_school[school])
         bodies = {}
         for school in SUNNI:
-            kind, value = legacy_by_school[school]
+            kind, value = by_school[school]
             bodies[school] = ({'status': 'unavailable', 'reason': value} if kind == 'refused'
-                              else legacy_body(value))
+                              else preview_body(value))
         out, presented = self.present(family, {'kind': 'compare'})
-        decision = legacy_decision(bodies)
+        decision = expected_decision(bodies)
         self.assertEqual(presented.comparison_outcome, decision)
         self.assertEqual(presentation.compare(out).outcome, decision)
         expected_state = {'agreement': 'answer', 'difference': 'selection_required', 'all_refused': 'refused'}
@@ -132,95 +132,39 @@ class PresentedParity:
         if decision == 'agreement':
             # the preview shows the Hanbali answer when the Schools agree
             self.assertEqual(presented.school_line['code'], 'same_in_all_schools')
-            self.assert_answer(family, out.evaluations[-1][1], presented, legacy_by_school['hanbali'])
+            self.assert_answer(family, out.evaluations[-1][1], presented, by_school['hanbali'])
 
 
 class SingleEstateParity(PresentedParity):
-    def check(self, sex, types):
-        if not types:
-            return  # no heirs yet: the legacy preview is not ready and there is nothing to present
-        family = build_family(sex, types)
-        rels = [relationship(cls) for cls in types]
-        counts = heir_rules.counts([{'relationship': r} for r in rels])
-        if heir_rules.is_impossible_family(GENDER[sex], counts):
-            if not engine_core.is_impossible(rels):
-                return  # a spouse of the wrong sex alone: a Family has no sex for the deceased
-            legacy = {school: ('refused', 'invalid_family') for school in ALL_SCHOOLS}
-        else:
-            calc, heirs = build_case(sex, types)
-            ids = {heir.pk: f'h{i}' for i, heir in enumerate(heirs)}
-            legacy = {}
-            for school in ALL_SCHOOLS:
-                try:
-                    exact = calc.legacy_compute(madhab=school)
-                except schools.UnsupportedCase as refusal:
-                    legacy[school] = ('refused', refusal.reason)
-                    continue
-                blocked = {ids[h.pk]: h.blocked for h in calc.heir_set.all()}
-                legacy[school] = ('ok', {ids[pk]: (fraction, blocked[ids[pk]]) for pk, fraction in exact.items()})
-        self.check_family(family, legacy, ALL_SCHOOLS)
-
     def sweep(self, corpus):
         for sex, types in corpus:
-            with self.subTest(f'{sex}: {[t.__name__ for t in types]}'):
-                self.check(sex, types)
+            if not types:
+                continue  # no heirs yet: the preview is not ready and there is nothing to present
+            with self.subTest(f'{sex}: {types}'):
+                self.check_family(build_family(sex, types))
 
 
-class FixtureParityTests(SingleEstateParity, TransactionTestCase):
-    def test_fixture_families_present_as_the_legacy_path_answers(self):
+class FixtureParityTests(SingleEstateParity, SimpleTestCase):
+    def test_fixture_families_present_as_the_engine_answers(self):
         self.sweep(fixture_families())
 
 
-@tag('slow')
-class SweepParityTests(SingleEstateParity, TransactionTestCase):
+class SweepParityTests(SingleEstateParity, SimpleTestCase):
     def test_every_family_of_the_sweeps(self):
         self.sweep(families())
 
 
-@tag('slow')
-class CoreFamilyParityTests(SingleEstateParity, TransactionTestCase):
+class CoreFamilyParityTests(SingleEstateParity, SimpleTestCase):
     def test_every_core_family(self):
         self.sweep(core_families())
 
 
-class LayeredParityTests(PresentedParity, TransactionTestCase):
-    def legacy(self, family, school, classes):
-        """`compute_manasikhat` over database rows built like the layered corpus does: ('ok', finals) or
-        ('refused', reason). A person is blocked there when the final share is zero."""
-        persons = {p.id: p for p in family.persons}
-        impossible = any(heir_rules.is_impossible_family(
-            persons[e.deceased].gender,
-            heir_rules.counts([{'relationship': h.relationship} for h in e.heirs])) for e in family.estates[1:])
-        if impossible:
-            return ('refused', 'invalid_family')
-        first_rows, row_ids, calcs = {}, {}, []
-        for estate in family.estates:
-            types = [classes[h.relationship] for h in estate.heirs]
-            sex = ('F' if any(h.relationship == 'husband' for h in estate.heirs) else 'M') if estate.order == 1 else (
-                'M' if persons[estate.deceased].gender == 'male' else 'F')
-            if estate.order == 1:
-                calc, rows = build_case(sex, types)
-            else:
-                links = [(i, first_rows[h.person]) for i, h in enumerate(estate.heirs) if h.person in first_rows]
-                calc, rows = build_layer(calcs[-1], first_rows[estate.deceased], sex, types, links,
-                                         order=estate.order)
-            calcs.append(calc)
-            for heir, row in zip(estate.heirs, rows):
-                first_rows.setdefault(heir.person, row)
-                row_ids[row.pk] = heir.person
-        try:
-            exact, _evidence = compute_manasikhat(calcs[0], school)
-        except schools.UnsupportedCase as refusal:
-            return ('refused', refusal.reason)
-        return ('ok', {row_ids[pk]: (share, share == 0) for pk, share in exact.items()})
-
-    def test_layered_families_present_as_compute_manasikhat_answers(self):
-        classes = {relationship(cls): cls for cls in HEIR_SEX}
+class LayeredParityTests(PresentedParity, SimpleTestCase):
+    def test_layered_families_present_as_the_engine_answers(self):
         for name, document in layered_cases().items():
             family = contracts.parse_family(document)
-            legacy = {school: self.legacy(family, school, classes) for school in ALL_SCHOOLS}
             with self.subTest(name=name):
-                self.check_family(family, legacy, ALL_SCHOOLS)
+                self.check_family(family)
             with self.subTest(name=name, part='rows'):
                 for school in ALL_SCHOOLS:
                     out, presented = self.present(family, {'kind': 'school', 'school': school})

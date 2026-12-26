@@ -1,7 +1,7 @@
 import { parseBasis as parseBasisContract, type Basis } from "../contracts/basis.ts";
 import { CODES } from "../contracts/codes.ts";
 import { parsePresentedResult, type PresentedResult } from "../contracts/presented.ts";
-import { isoDate } from "../contracts/values.ts";
+import { fraction as parseFraction, isoDate } from "../contracts/values.ts";
 import { fetchSession } from "./session.ts";
 
 /** In display order. The server accepts exactly these. */
@@ -337,8 +337,8 @@ export function countryPin(value: { basis?: Basis } | null | undefined): Country
 }
 
 /** One answer to a Country fact question. `person` is null for the first estate, else the later estate's deceased, or the dead child a `child_` question is about. */
-export type FactQuestion = "died_before_law" | "sect" | "pregnancy" | "killing" | "mixed_religion" | "unknown_death_order"
-  | "child_spouse_alive" | "child_other_parent" | "child_parent_alive" | "child_half_siblings";
+export type FactQuestion = "died_before_law" | "sect" | "religion" | "other_law" | "pregnancy" | "killing" | "mixed_religion" | "unknown_death_order"
+  | "child_spouse_alive" | "child_other_parent" | "child_parent_alive" | "child_half_siblings" | "child_already_inherited";
 export type FactValue = boolean | string;
 export type CaseAnswer = { question: FactQuestion; person: string | null; value: FactValue };
 
@@ -621,6 +621,7 @@ export function parseEdges(value: unknown, persons: readonly Person[]): Edge[] {
 /** The vocabulary of a fact question's answers, mirrored from the engine's codes. No fiqh table lives here. */
 export function factOptions(question: string): readonly FactValue[] | null {
   if (!(CODES.fact_questions as readonly string[]).includes(question)) return null;
+  if (question === "religion") return CODES.religion_answers;
   return question === "sect" ? CODES.sect_answers : [true, false];
 }
 
@@ -931,11 +932,12 @@ export type AnswerWriteResult = MadhabResult | { kind: "invalid" };
 
 /**
  * Stores, replaces or (value null) clears one answer to a Country fact question. One attempt; never throws. It is the
- * revision-aware `set_answer` command, so a stale tab gets `replaced` and nothing is written. The value is never logged.
+ * revision-aware `set_answer` command, so a stale tab gets `replaced` and nothing is written. `date` is sent only for
+ * `died_before_law`: the date its question named, which the server checks. The value and date are never logged.
  */
 export async function setAnswer(
   signal: AbortSignal,
-  answer: { question: FactQuestion; person: string | null; value: FactValue | null },
+  answer: { question: FactQuestion; person: string | null; value: FactValue | null; date?: string },
   caseId: string,
   revision: number | null,
   options: WriteOptions = {},
@@ -946,7 +948,7 @@ export async function setAnswer(
     {
       method: "PATCH",
       body: JSON.stringify({
-        answer: { question: answer.question, person: answer.person, value: answer.value },
+        answer: { question: answer.question, person: answer.person, value: answer.value, ...(answer.date !== undefined ? { date: answer.date } : {}) },
         case_id: caseId,
         expected_revision: revision,
       }),
@@ -1357,6 +1359,11 @@ export const PREVIEW_REASONS = [
   "bequest_family_unsupported",
   "bequest_above_part_unsupported",
   "death_before_law_unsupported",
+  "religion_shia_unsupported",
+  "religion_not_muslim",
+  "religion_unknown",
+  "other_law_unsupported",
+  "grandfather_siblings_unsupported",
 ] as const;
 
 export type PreviewReason = (typeof PREVIEW_REASONS)[number];
@@ -1398,8 +1405,9 @@ export type CountryVersion = { preset_id: string; preset_version: string; versio
 export type CountryUpdate = { pinned: CountryVersion; newer: CountryVersion | null };
 
 /** One question the pinned Country law asks about one estate, with the stored valid answer or null. `person` is null for the first estate. */
-/** `date` is carried by `died_before_law` alone: the YYYY-MM-DD the pinned law took effect, which the question names. */
-export type CountryFact = { question: FactQuestion; person: string | null; options: readonly FactValue[]; value: FactValue | null; date?: string };
+/** `date` is carried by `died_before_law` alone: the YYYY-MM-DD the pinned law took effect, which the question names.
+ * `share` is carried by `child_already_inherited` alone: the fraction of the estate its question compares with. */
+export type CountryFact = { question: FactQuestion; person: string | null; options: readonly FactValue[]; value: FactValue | null; date?: string; share?: FractionBody };
 
 /** One gift or voluntary bequest the pinned Country law asks about, with the stored amount (a canonical string) or null when unknown. */
 export type CountryOffset = { kind: OffsetKind; person: string; amount: string | null };
@@ -1638,6 +1646,16 @@ function parseCountryOffsets(value: unknown): CountryOffsets | null {
   return { items: parsed, estate_required: required };
 }
 
+/** A part of the estate: a reduced fraction above zero and at most one. */
+function parseShare(value: unknown): FractionBody | null {
+  try {
+    const share = parseFraction(value, "share");
+    return share.numerator > 0 && share.numerator <= share.denominator ? share : null;
+  } catch {
+    return null;
+  }
+}
+
 /** A real calendar day, as the preset contract reads it. */
 function isCalendarDate(value: unknown): boolean {
   try {
@@ -1649,21 +1667,25 @@ function isCalendarDate(value: unknown): boolean {
 }
 
 /** Strict: each entry names a known question, a person or null, the question's own options and a value among them or null.
- * `died_before_law` alone also has a real `date`, and is only ever about the first estate. */
+ * `died_before_law` alone also has a real `date`, and is only ever about the first estate.
+ * `child_already_inherited` alone also has a `share`: a reduced fraction above zero and at most one, about a dead child. */
 function parseCountryFacts(value: unknown): CountryFact[] | null {
   if (!Array.isArray(value) || value.length === 0) return null;
   const facts: CountryFact[] = [];
   for (const item of value as unknown[]) {
     if (typeof item !== "object" || item === null || Array.isArray(item)) return null;
     const dated = (item as Record<string, unknown>).question === "died_before_law";
-    if (!hasExactKeys(item, dated ? ["question", "person", "options", "value", "date"] : ["question", "person", "options", "value"])) return null;
-    const { question, person, options, value: answer, date } = item as Record<string, unknown>;
+    const shared = (item as Record<string, unknown>).question === "child_already_inherited";
+    if (!hasExactKeys(item, ["question", "person", "options", "value", ...(dated ? ["date"] : []), ...(shared ? ["share"] : [])])) return null;
+    const { question, person, options, value: answer, date, share } = item as Record<string, unknown>;
     if (!isFactQuestion(question) || !(person === null || typeof person === "string")) return null;
     const expected = factOptions(question);
     if (!expected || !Array.isArray(options) || options.length !== expected.length || options.some((option, index) => option !== expected[index])) return null;
     if (answer !== null && !isFactValue(question, answer)) return null;
     if (dated && (person !== null || !isCalendarDate(date))) return null;
-    facts.push({ question, person, options: expected, value: answer as FactValue | null, ...(dated ? { date: date as string } : {}) });
+    const compared = shared ? parseShare(share) : null;
+    if (shared && (person === null || !compared)) return null;
+    facts.push({ question, person, options: expected, value: answer as FactValue | null, ...(dated ? { date: date as string } : {}), ...(compared ? { share: compared } : {}) });
   }
   return facts;
 }

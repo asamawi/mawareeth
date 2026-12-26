@@ -13,12 +13,13 @@
   an epic moves to in-progress, then done when all its stories are. Before an epic is marked done,
   scripts/epic_e2e_gate.py rebuilds the web export and reruns every e2e spec the epic's stories
   touched (Epic 11 retro, action item 5); if any fails the epic stays in-progress and the run stops.
+  The full Django suite is not run here: GitHub Actions runs it on the pull request.
   Your checkpoint is reviewing the local commits before you push.
 
 .EXAMPLE
   ./scripts/auto-dev.ps1 -DryRun            # show what would run
   ./scripts/auto-dev.ps1                    # build one story
-  ./scripts/auto-dev.ps1 -Max 3 -FullSuite  # up to 3 stories, then the full Django suite
+  ./scripts/auto-dev.ps1 -Max 3             # build up to 3 stories
   ./scripts/auto-dev.ps1 -Story 4-5         # a specific story
 #>
 [CmdletBinding()]
@@ -27,7 +28,6 @@ param(
     [string]$Story = '',
     # Free-form work (e.g. a deferred-work item) instead of the next sprint story. Runs once.
     [string]$Intent = '',
-    [switch]$FullSuite,
     [switch]$DryRun,
     [string]$Branch = 'development',
     [string]$Model = ''
@@ -293,14 +293,6 @@ for ($n = 1; $n -le $Max; $n++) {
 
 $originAfter = & git rev-parse --verify --quiet $originRef
 if ($originBefore -ne $originAfter) { Say "WARNING: $originRef moved during the run; check what was pushed." 'Yellow' }
-
-if ($FullSuite -and $built.Count -gt 0) {
-    # Two workers: --parallel 4 ran local Postgres out of memory (2026-11-11). No --keepdb here, since stories in the batch may have added migrations.
-    Say 'Running the full calc+api suite in parallel'
-    $ErrorActionPreference = 'Continue'
-    & uv run python manage.py test calc api --noinput --parallel 2 2>&1 | Tee-Object -FilePath (Join-Path $LogDir "$(Get-Date -Format 'yyyyMMdd-HHmmss')-full-suite.log")
-    if ($LASTEXITCODE -ne 0) { Fail 'full suite failed' }
-}
 
 if ($built.Count -gt 0) {
     Say "Built: $($built -join ', '). Review with bmad-checkpoint-preview, then push $Branch yourself." 'Green'

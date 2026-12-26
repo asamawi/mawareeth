@@ -11,8 +11,8 @@ import { basisFailureText, fill, type BasisFailure } from "./country-law";
 /** Stands for a person with no name or relationship to show: a raw id is never printed. */
 const NO_NAME = "\u2014";
 
-/** What the visitor chose: `value` is null only for clearing, which these controls never do. */
-export type FactAnswer = { question: FactQuestion; person: string | null; value: FactValue | null };
+/** What the visitor chose: `value` is null only for clearing, which these controls never do. `date` is the one the question named. */
+export type FactAnswer = { question: FactQuestion; person: string | null; value: FactValue | null; date?: string };
 
 /** The offsets a view asks: each gift and voluntary bequest with its stored amount, and whether the estate amount is missing. */
 export type OffsetsView = { items: CountryOffset[]; estateRequired: boolean };
@@ -21,6 +21,8 @@ export type OffsetsView = { items: CountryOffset[]; estateRequired: boolean };
 export type FactsView = { items: CountryFact[]; labels: Record<string, string>; offsets?: OffsetsView;
   /** The case's currency code when it is not the legacy SAR: the amount label then names it (the stored text keeps no currency). */
   currency?: string;
+  /** The pinned Country's preset id: some questions have that Country's own wording. */
+  country?: string;
 };
 
 /** A question about a child who died before the deceased, whose own estate is never divided here. */
@@ -30,6 +32,7 @@ function isChildQuestion(question: FactQuestion): boolean {
 
 function optionLabel(messages: Messages["interview"]["countryFacts"], fact: CountryFact, option: FactValue): string {
   if (fact.question === "sect") return messages.sect[option as keyof typeof messages.sect];
+  if (fact.question === "religion") return messages.religion[option as keyof typeof messages.religion];
   return option === true ? messages.yes : messages.no;
 }
 
@@ -39,9 +42,11 @@ function longDate(locale: string, date: string): string {
     .format(new Date(`${date}T00:00:00Z`));
 }
 
-function legendText(messages: Messages["interview"]["countryFacts"], locale: string, fact: CountryFact, name: string): string {
-  const text = messages.legends[fact.question];
+function legendText(messages: Messages["interview"]["countryFacts"], locale: string, fact: CountryFact, name: string, country?: string): string {
+  const text = (country === undefined ? undefined : messages.countryLegends[country]?.[fact.question]) ?? messages.legends[fact.question];
   if (fact.date !== undefined) return fill(text, { date: longDate(locale, fact.date) });
+  // The fill isolates each value, so a fraction of digits reads left to right inside Arabic and Urdu.
+  if (fact.share !== undefined) return fill(text, { name, share: `${fact.share.numerator}/${fact.share.denominator}` });
   return fact.person === null ? text : fill(text, { name });
 }
 
@@ -94,7 +99,7 @@ export function CountryFacts({
             const name = `fact-${fact.question}-${fact.person ?? "root"}`;
             return (
               <fieldset key={name} data-fact={fact.question} data-fact-person={fact.person ?? ""} aria-disabled={saving} className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
-                <legend className="mb-2 font-medium">{legendText(text, locale, fact, fact.person === null ? NO_NAME : nameOf(fact.person))}</legend>
+                <legend className="mb-2 font-medium">{legendText(text, locale, fact, fact.person === null ? NO_NAME : nameOf(fact.person), facts.country)}</legend>
                 <div className="flex flex-wrap gap-3">
                   {fact.options.map((option) => (
                     <label
@@ -108,7 +113,7 @@ export function CountryFacts({
                         checked={fact.value === option}
                         aria-disabled={saving}
                         onChange={() => {
-                          if (!saving && fact.value !== option) onAnswer({ question: fact.question, person: fact.person, value: option });
+                          if (!saving && fact.value !== option) onAnswer({ question: fact.question, person: fact.person, value: option, ...(fact.date !== undefined ? { date: fact.date } : {}) });
                         }}
                         className="size-5 shrink-0 accent-current"
                       />

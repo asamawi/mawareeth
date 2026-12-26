@@ -178,9 +178,16 @@ class CaseView(AskedLanguageMixin, ApiView):
         body = data['answer']
 
         def run():
-            if not isinstance(body, dict) or set(body) != {'question', 'person', 'value'}:
+            keys = {'question', 'person', 'value'}
+            if not isinstance(body, dict):
                 raise anonymous_case.FieldErrors({'answer': 'invalid'})
-            return anonymous_case.set_answer(request, body['question'], body['person'], body['value'], case_id)
+            # The date of death question alone says which date it named; a missing one is refused as `date`.
+            if body.get('question') == 'died_before_law':
+                keys |= {'date'} & set(body)
+            if set(body) != keys:
+                raise anonymous_case.FieldErrors({'answer': 'invalid'})
+            return anonymous_case.set_answer(request, body['question'], body['person'], body['value'], case_id,
+                                             date=body.get('date'))
 
         return respond_to_command(request, 'set_answer', data, case_id, run)
 

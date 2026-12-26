@@ -1,0 +1,124 @@
+# Go-live checklist for dz 2005-06-22. Not registered: the version stays off in production.
+# No owner check is recorded here, so there are no [[checks]]. The owner decided the values on 2026-12-24
+# (_bmad-output/implementation-artifacts/dz-go-live-review-sheet.md) but has not confirmed reading the articles in the
+# gazette (item 3). The closed blockers below record those decisions and their sources.
+# Before registration:
+#   1. The owner reads arts. 126-183, 221 and 222 in Official Journal no. 24 of 1984, and `official-journal-text` closes.
+#   2. An owner check is recorded here for every cited key and required topic.
+#   3. The capacity check passes on both server slots with dz@2005-06-22.
+#   4. Native review of the Arabic notice and the other translations (all AI drafts, pending).
+# Rollback: once Algeria is live, a release older than #153 cannot read a saved case that holds the art. 172 answer
+# (`child_already_inherited`). Never roll back past it.
+# Beta stays after registration: only a qualified reviewer's sign-off removes it.
+registered = false
+recheck_by = "2027-06"
+recheck_trigger = "any amendment to the Algerian Family Code (Law 84-11), an Official Journal correction of its article numbering, or a Supreme Court decision on tanzil, distant kin or the Malikiyya case"
+
+[[blockers]]
+id = "effective-date-2005-06-22"
+status = "closed"
+source = "Official Journal no. 43 of 22 June 2005 (Law 05-09), https://www.joradp.dz/FTP/jo-francais/2005/F2005043.pdf, art. 224 of Law 84-11 and art. 4 of the Civil Code (read only in an unofficial copy of the 1975 text); _bmad-output/implementation-artifacts/dz-go-live-review-sheet.md"
+resolved_on = 2026-12-24
+citation = "applies_from"
+note = "Items 1 and 2. The version is dated 2005-06-22. The app asks whether the death was before 14 June 1984 and shows no shares if so. Replaces effective-date-2005-02-27."
+
+[[blockers]]
+id = "official-journal-text"
+status = "open"
+note = "Item 3. The owner accepted the 1984 gazette as the official text but has not confirmed reading the articles in it. The Arabic was compared by AI research, on the page images, for arts. 126-183, 221 and 222."
+
+[[blockers]]
+id = "maliki-default-art-222"
+status = "closed"
+source = "Art. 222 of Law 84-11, Official Journal no. 24 of 1984, https://www.joradp.dz/FTP/jo-arabe/1984/A1984024.pdf; _bmad-output/implementation-artifacts/dz-go-live-review-sheet.md"
+resolved_on = 2026-12-24
+citation = "gap_provision"
+note = "Item 24. Art. 222 names no School. Maliki is the app's choice, and the art. 222 sentence says so."
+
+[[blockers]]
+id = "decision-932349-daughters-line"
+status = "closed"
+source = "Supreme Court decision 932349 of 12 November 2015, read in an unofficial copy on elmouhami.com, and art. 169 of Law 84-11; _bmad-output/implementation-artifacts/dz-go-live-review-sheet.md"
+resolved_on = 2026-12-24
+citation = "bequest_lines"
+note = "Item 13. A dead daughter's children take her share. The official page of the decision did not respond."
+
+[[blockers]]
+id = "son-line-depth-commentary"
+status = "closed"
+source = "Art. 169 of Law 84-11, Official Journal no. 24 of 1984, https://www.joradp.dz/FTP/jo-arabe/1984/A1984024.pdf; Ministry of Religious Affairs fatwa no. 04 of 14 March 2010, read in an unofficial copy; _bmad-output/implementation-artifacts/dz-go-live-review-sheet.md"
+resolved_on = 2026-12-24
+citation = "bequest_son_line_depth"
+note = "Item 14. Art. 169 sets no limit and states no blocking order: unlimited and own_descendants are accepted."
+
+[[blockers]]
+id = "art-171-excluded-if-heir-and-offsets"
+status = "closed"
+source = "Art. 171 of Law 84-11, Official Journal no. 24 of 1984, https://www.joradp.dz/FTP/jo-arabe/1984/A1984024.pdf; _bmad-output/implementation-artifacts/dz-go-live-review-sheet.md"
+resolved_on = 2026-12-24
+citation = "bequest_excluded_if_heir"
+note = "Items 15 and 17. A grandchild heir left with nothing refuses the family. Only gifts and wills to the grandchildren count."
+
+[[blockers]]
+id = "art-172-inherited-from-parent-condition"
+status = "closed"
+source = "Art. 172 of Law 84-11, Official Journal no. 24 of 1984, https://www.joradp.dz/FTP/jo-arabe/1984/A1984024.pdf; _bmad-output/implementation-artifacts/dz-go-live-review-sheet.md"
+resolved_on = 2026-12-24
+citation = "bequest_excluded_if_inherited"
+note = "Item 16. The app asks, for each dead child, whether that child's own children already inherited at least the share. Less or nothing gives the full bequest."
+
+[[blockers]]
+id = "competing-bequests-order"
+status = "closed"
+source = "Arts. 169 and 170 of Law 84-11, Official Journal no. 24 of 1984, https://www.joradp.dz/FTP/jo-arabe/1984/A1984024.pdf; _bmad-output/implementation-artifacts/dz-go-live-review-sheet.md"
+resolved_on = 2026-12-24
+citation = "bequest_competing"
+note = "Item 18. The Code states no order; the obligatory bequest goes first, as the commentary read says."
+
+[[blockers]]
+id = "art-167-radd-and-distant-kin"
+status = "closed"
+source = "Arts. 167, 168 and 180 of Law 84-11, Official Journal no. 24 of 1984, https://www.joradp.dz/FTP/jo-arabe/1984/A1984024.pdf; _bmad-output/implementation-artifacts/dz-go-live-review-sheet.md"
+resolved_on = 2026-12-24
+citation = "distant_kin"
+note = "Items 9 to 11. Only the first class of distant kin inherits, in equal shares; a family where only others would inherit is refused."
+
+[[blockers]]
+id = "grandfather-mushtaraka-akdariyya"
+status = "closed"
+source = "Arts. 158, 161, 175 and 176 of Law 84-11, Official Journal no. 24 of 1984, https://www.joradp.dz/FTP/jo-arabe/1984/A1984024.pdf; _bmad-output/implementation-artifacts/dz-go-live-review-sheet.md"
+resolved_on = 2026-12-24
+citation = "grandfather_with_siblings"
+note = "Items 4 to 8. The Code settles these, apart from two things: the Malikiyya case stays a Maliki gap and is refused, and counting a paternal sibling against the grandfather before leaving them with nothing (item 4) is a Maliki method the Code doesn't mention."
+
+[[blockers]]
+id = "required-topics"
+status = "closed"
+source = "Arts. 129, 131, 132, 133-138, 173, 180, 221 and 222 of Law 84-11, Official Journal no. 24 of 1984, https://www.joradp.dz/FTP/jo-arabe/1984/A1984024.pdf; _bmad-output/implementation-artifacts/dz-go-live-review-sheet.md"
+resolved_on = 2026-12-24
+citation = "killing"
+note = "Items 19 to 23 and the cases the app does not ask about. The refusals are accepted for Beta, as are: a missing heir (art. 133), divorce (arts. 131-132), non-Muslim families, wills to other people, relatives the app cannot enter, and later estates that may involve tanzil."
+
+[[blockers]]
+id = "derived-fixtures"
+status = "closed"
+source = "Arts. 168-172 of Law 84-11, Official Journal no. 24 of 1984, https://www.joradp.dz/FTP/jo-arabe/1984/A1984024.pdf; the worked examples in _bmad-output/implementation-artifacts/dz-go-live-review-sheet.md"
+resolved_on = 2026-12-24
+citation = "bequest_method"
+note = "Items 12 and 17. The bequest goes by branch. The expected answers in the tests are the figures the owner decided on. Two published examples agree, apart from one misprint."
+
+[[blockers]]
+id = "daughter-line-depth-vocabulary"
+status = "closed"
+source = "Ministry of Religious Affairs fatwa no. 04 of 14 March 2010 (the depth), read in an unofficial copy; art. 169 of Law 84-11 sets no depth, Official Journal no. 24 of 1984, https://www.joradp.dz/FTP/jo-arabe/1984/A1984024.pdf; _bmad-output/implementation-artifacts/dz-go-live-review-sheet.md"
+resolved_on = 2026-12-24
+citation = "bequest_daughter_line_depth"
+note = "Item 14. The depth rests on the fatwa; decision 932349 supports only who qualifies. The app has no relationship below a daughter's children, so depth 1 and unlimited give the same results."
+
+[[blockers]]
+id = "notice-and-statute-name-owner-review"
+status = "closed"
+source = "Owner decision on item 25, _bmad-output/implementation-artifacts/dz-go-live-review-sheet.md"
+resolved_on = 2026-12-24
+citation = "applies_from"
+note = "The suggested notice and the statute name are accepted. The notice is in all eight languages; the translations other than English are AI drafts awaiting review."

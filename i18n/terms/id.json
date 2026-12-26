@@ -61,6 +61,24 @@
       "review": "pending",
       "text": "{statute}, pasal {article} menerapkan ketentuan syariah yang paling sesuai dengan undang-undang itu pada hal-hal yang tidak diaturnya, tanpa menyebut mazhab. Mazhab bawaan adalah pilihan aplikasi ini. Pasal ini sendiri tidak menetapkan bagian ini."
     },
+    "citation.gap_provision_sharia": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code",
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, pasal {article} menyerahkan hal-hal yang tidak diaturnya kepada syariat Islam, tanpa menyebut mazhab. Penggunaan mazhab {school} adalah pilihan aplikasi ini. Pasal ini sendiri tidak menetapkan bagian ini."
+    },
+    "citation.gap_provision_sharia_suitable": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code",
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, pasal {article} dari dekret pengesahan menyerahkan hal-hal yang tidak diaturnya kepada syariat Islam dengan memilih solusi yang paling sesuai, tanpa menyebut mazhab. Penggunaan mazhab {school} adalah pilihan aplikasi ini. Pasal ini sendiri tidak menetapkan bagian ini."
+    },
     "citation.gap_school": {
       "placeholders": {
         "school": "code"
@@ -86,6 +104,11 @@
       "review": "pending",
       "text": "Undang-Undang Lebanon tentang Penyelenggaraan Pengadilan Syariah Sunni dan Ja'fari (1962, diubah dengan UU 177/2011)"
     },
+    "statute.lb_family_code_13_2025": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Kitab Hukum Keluarga untuk Pengadilan Syariah Sunni di Lebanon (Keputusan Dewan Tinggi Islam Sunni 13/2025)"
+    },
     "statute.eg_inheritance_77_1943": {
       "placeholders": {},
       "review": "pending",
@@ -109,7 +132,7 @@
     "statute.ae_personal_status_41_2024": {
       "placeholders": {},
       "review": "pending",
-      "text": "Dekret-Undang Federal UEA 41/2024 tentang Status Pribadi"
+      "text": "Dekret-Undang Federal UEA 41/2024 tentang Pengesahan Undang-Undang Status Pribadi"
     },
     "statute.dz_family_code_84_11": {
       "placeholders": {},
@@ -214,7 +237,7 @@
     "proof.blocked_by.nearer_distant_kin": {
       "placeholders": {},
       "review": "pending",
-      "text": "Terhalang oleh kerabat jauh yang lebih dekat dalam golongan yang sama"
+      "text": "Terhalang oleh kerabat jauh yang lebih dekat"
     },
     "proof.blocked_by.not_an_heir": {
       "placeholders": {},
@@ -500,6 +523,21 @@
       "review": "pending",
       "text": "Ulama Maliki dan Syafi'i belakangan: Radd, yaitu sisa dikembalikan kepada ahli waris selain pasangan, sesuai perbandingan bagian mereka"
     },
+    "proof.school_rule_statute.grandfather_shares_with_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Dalam kasus ini, kakek dari pihak ayah berbagi dengan saudara perempuan pewaris"
+    },
+    "proof.school_rule_statute.mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Saudara sekandung ikut serta bersama saudara seibu dalam sepertiga mereka"
+    },
+    "proof.school_rule_statute.grandmother_inherits_with_her_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Nenek dari pihak ayah mewarisi meskipun anaknya, yaitu ayah, masih hidup"
+    },
     "proof.step.awl": {
       "placeholders": {},
       "review": "pending",
@@ -583,7 +621,7 @@
     "refusal.sect_other_religion": {
       "placeholders": {},
       "review": "pending",
-      "text": "Pewarisan bagi orang yang beragama lain diatur oleh undang-undang tahun 1959 untuk non-Muslim, yang tidak dicakup Mawareeth, sehingga tidak ada bagian yang ditampilkan."
+      "text": "Komunitas pewaris memiliki aturan waris sendiri. Kaum Druze memiliki undang-undang sendiri, dan undang-undang tahun 1959 berlaku bagi non-Muslim. Mawareeth tidak mencakup keduanya, sehingga tidak ada bagian yang ditampilkan."
     },
     "refusal.sect_unknown": {
       "placeholders": {},
@@ -624,6 +662,36 @@
       "placeholders": {},
       "review": "pending",
       "text": "Hukum negara ini tidak mencakup kematian sedini ini. Yang berlaku adalah hukum pada hari kematian, dan Mawareeth tidak memilikinya, sehingga tidak ada bagian yang ditampilkan."
+    },
+    "refusal.religion_shia_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Mawareeth belum memastikan cara pengadilan UEA membagi warisan orang Syiah, sehingga tidak ada bagian yang ditampilkan."
+    },
+    "refusal.religion_not_muslim": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Di Uni Emirat Arab, warisan orang non-Muslim dapat tunduk pada hukum yang berbeda. Mawareeth hanya mencakup warisan Muslim di sana, sehingga tidak ada bagian yang ditampilkan."
+    },
+    "refusal.religion_unknown": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Tanpa mengetahui agama pewaris, Mawareeth tidak dapat menentukan aturan yang berlaku, sehingga tidak ada bagian yang ditampilkan."
+    },
+    "refusal.other_law_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Hukum lain akan menentukan warisan ini. Mawareeth di sini hanya mencakup Undang-Undang Status Pribadi UEA, sehingga tidak ada bagian yang ditampilkan."
+    },
+    "refusal.other_law_unsupported_lb": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Hukum lain dapat menentukan warisan ini atau sebagian darinya, sehingga tidak ada bagian yang ditampilkan. Jika hanya sebagian harta berupa tanah miri atau berada di luar Lebanon, keluarkan harta itu lalu hitung kembali sisanya."
+    },
+    "refusal.grandfather_siblings_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Di sini ada kakek dari pihak ayah sekaligus saudara sekandung atau seayah pewaris. Undang-undang tidak menetapkan cara mereka berbagi, sehingga tidak ada bagian yang ditampilkan."
     },
     "refusal.heir_without_share_unsupported": {
       "placeholders": {},
@@ -940,6 +1008,11 @@
       "review": "pending",
       "text": "Keturunan ini sudah mewarisi, sehingga tidak menerima wasiat."
     },
+    "bequest.step.already_inherited": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Keturunan ini sudah mewarisi, dari anak pewaris yang menjadi jalur nasab mereka, sedikitnya sebesar bagian yang akan diterima anak itu seandainya masih hidup, sehingga tidak menerima wasiat."
+    },
     "bequest.step.hypothetical_share": {
       "placeholders": {
         "fraction": "code"
@@ -1129,17 +1202,17 @@
     "preset.lb.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "Pengadilan Sunni Lebanon menerapkan aturan Hanafi; keluarga Syiah mengikuti pengadilan Ja'fari; berpindah aliran mengubah hukum yang berlaku."
+      "text": "Perhitungan ini mengikuti kitab hukum keluarga tahun 2025 dari pengadilan Sunni Lebanon, dan mazhab Hanafi bila kitab itu tidak mengaturnya. Ini berlaku untuk warga Lebanon yang tercatat sebagai Sunni saat meninggal. Tanah miri mengikuti hukum lain dengan bagian yang berbeda, dan harta di luar Lebanon mungkin juga demikian. Aplikasi ini tidak menanyakan ahli waris yang hilang atau wasiat, dan tidak semua kerabat jauh dapat dimasukkan, seperti anak perempuan saudara laki-laki dan anak saudara perempuan."
     },
     "preset.ae.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "Non-Muslim dapat mengikuti hukum perdata yang terpisah."
+      "text": "Bagian ini mengikuti Undang-Undang Status Pribadi UEA tahun 2024, untuk Muslim yang meninggal pada atau setelah 15 April 2025. Ahli waris warga negara asing dapat meminta agar hukum lain diterapkan. Jika undang-undang tidak mengatur, aplikasi ini mengikuti mazhab Maliki. Aplikasi ini tidak menanyakan ahli waris yang hilang atau wasiat kepada orang lain, dan tidak dapat memasukkan semua kerabat jauh."
     },
     "preset.dz.notice": {
       "placeholders": {},
       "review": "pending",
-      "text": "Kode Keluarga 1984 yang diubah pada 2005; jika tidak mengatur, berlaku syariat Islam. Apakah anak-anak dari anak perempuan mewarisi melalui penggantian (tanzil) belum disepakati."
+      "text": "Kode Keluarga 1984 (UU 84-11, diubah pada 2005), untuk kematian pada atau setelah 14 Juni 1984; jika tidak mengatur, berlaku syariat Islam, dan aplikasi ini mengikuti mazhab Maliki. Anak-anak dari anak perempuan dapat mewarisi melalui penggantian (tanzil), seperti anak-anak dari anak laki-laki. Wasiat untuk orang lain tidak termasuk dalam bagian-bagian ini."
     }
   }
 }

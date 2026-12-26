@@ -1,12 +1,12 @@
-"""Story 14.9: the Lebanon Sunni preset, tested against the real version file.
+"""Lebanon Sunni preset 2025-05-01, tested against the real version file.
 
-Every Lebanon expectation is a derived Hanafi fixture under 1962 law art. 242; checked at the owner gate. The
-tests load `presets/lb/2011-08-29.toml` through `tomllib` and `engine.parse_preset` (or the registry), never a
+The expectations follow Supreme Sunni Islamic Council Decision 13/2025 (arts. 391-448) and the decisions in
+_bmad-output/implementation-artifacts/lb-go-live-review-sheet.md. `PUBLISHED` holds the code's own worked examples
+(arts. 441 and 442). The tests load the file through `tomllib` and `engine.parse_preset` (or the registry), never a
 hand-built copy. The corpus parity sweep runs every family of `core_families()` and `families()` (no sampling).
 
-Lebanon equals the Hanafi School wherever Hanafi allocates the whole estate. Where Hanafi leaves an unallocated rest
-(for example a lone spouse), Lebanon is expected to refuse with `no_heirs_unsupported`, so the two agree everywhere
-else."""
+Lebanon equals the Hanafi School wherever Hanafi allocates the whole estate. A Hanafi rest (for example a lone spouse)
+refuses with `no_heirs_unsupported`, and distant kin, which the Hanafi School here refuses, share by ranked classes."""
 import datetime
 import logging
 import shutil
@@ -24,10 +24,9 @@ from django.utils.html import escape
 
 import i18n
 from api.tests import CASE_URL, InterviewHelpers
-from calc.test_engine_parity import build_family, core_families
-from calc.tests import families as corpus_families
 from engine.contracts.family import Answer
 from engine import calculate, evaluate, fact_questions, parse_preset, required_facts, school_rule_set
+from engine.tests.corpus import build_family, core_families, families as corpus_families
 from engine.rule_set import RULE_SCHEMA
 from engine.tests.test_core import answer_all, family, family_document
 from presentation.citations import sources_of
@@ -36,17 +35,29 @@ from presets.registry import REQUIRED_TOPICS, Registry
 from presets.test_saudi import CaptureLogs
 
 ROOT = Path(settings.BASE_DIR) / 'presets'
-VERSION_PATH = ROOT / 'lb' / '2011-08-29.toml'
-CHECKLIST_PATH = ROOT / 'lb' / '2011-08-29.checklist.toml'
-PIN = {'kind': 'country', 'preset_id': 'lb', 'preset_version': '2011-08-29'}
+VERSION = '2025-05-01'
+VERSION_PATH = ROOT / 'lb' / f'{VERSION}.toml'
+CHECKLIST_PATH = ROOT / 'lb' / f'{VERSION}.checklist.toml'
+OLD_CHECKLIST_PATH = ROOT / 'lb' / '2011-08-29.checklist.toml'
+CODE = 'lb_family_code_13_2025'
+COURTS_LAW = 'lb_sharia_courts_1962'
+PIN = {'kind': 'country', 'preset_id': 'lb', 'preset_version': VERSION}
 LOCALES = ('ar', 'en', 'fr')
-QUESTIONS = ('pregnancy', 'killing', 'mixed_religion', 'unknown_death_order')
-TODAY = datetime.date(2026, 12, 1)
+ALL_LOCALES = (*LOCALES, 'ur', 'hi', 'id', 'ms', 'tr')
+QUESTIONS = ('other_law', 'pregnancy', 'killing', 'mixed_religion', 'unknown_death_order')
+TODAY = datetime.date(2026, 12, 31)
+GAZETTE_BLOCKER = 'official-gazette-text'
 BLOCKERS = [
-    'effective-date-official-source', 'council-decision-46-2011', 'later-council-decisions', 'articles-382-492',
-    'ottoman-family-rights-law-1917', 'obligatory-bequest-absence', 'lone-spouse-radd', 'distant-kin',
-    'mixed-religion', 'sect-conversion', 'miri-land', 'foreign-property', 'unborn-child', 'simultaneous-deaths',
-    'killer-bar', 'difference-of-religion', 'no-heir-outcome', 'apostasy', 'practice-source-2007', 'qualified-review']
+    GAZETTE_BLOCKER, 'effective-date-2025-05-01', 'sources-of-law-order', 'share-rules', 'lone-spouse-radd',
+    'distant-kin', 'obligatory-bequest-absence', 'sect-boundary', 'miri-land', 'foreign-property', 'required-topics',
+    'texts-owner-review']
+ARTICLES = {
+    'grandfather_with_siblings': (CODE, '411, 415, 424'), 'akdariyya': (CODE, '411'),
+    'father_blocks_his_mother': (CODE, '403, 413'), 'malikiyya_disputed': (CODE, '411'),
+    'spouse_radd': (CODE, '392, 442'), 'radd_position': (CODE, '393, 442'),
+    'distant_kin': (CODE, '443, 444, 445, 446, 447, 448'), 'sect': (COURTS_LAW, '242'), 'other_law': (COURTS_LAW, '18'),
+    'pregnancy': (CODE, '435'), 'killing': (CODE, '394'), 'mixed_religion': (CODE, '394'),
+    'unknown_death_order': (CODE, '439'), 'no_heirs': (CODE, '393'), 'gap_provision': (CODE, '452')}
 
 
 def load_data():
@@ -83,7 +94,6 @@ def linked(rels, parents, parent_relationship):
 
 
 # Matrix rows: (name, relationships, LB shares, LB blocked_by).
-# derived Hanafi fixture under 1962 law art. 242; checked at the owner gate
 ROWS = (
     ('grandfather with brother', ['grandfather', 'brother'], [F(1), F(0)], [None, 'grandfather']),
     ('no mushtaraka', ['husband', 'mother', 'maternal_brother', 'maternal_brother', 'brother'],
@@ -91,7 +101,70 @@ ROWS = (
     ('daughters and agnates', ['daughter', 'uncle'], [F(1, 2), F(1, 2)], [None, None]),
     ('no 1959 equality', ['son', 'daughter'], [F(2, 3), F(1, 3)], [None, None]),
     ('radd', ['wife', 'daughter'], [F(1, 8), F(7, 8)], [None, None]),
+    ('father and his mother', ['father', 'paternal_grandmother'], [F(1), F(0)], [None, 'father']),
+    ('grandfather and the fathers mother', ['grandfather', 'paternal_grandmother'], [F(5, 6), F(1, 6)], [None, None]),
+    ('akdariyya family', ['husband', 'mother', 'grandfather', 'sister'], [F(1, 2), F(1, 3), F(1, 6), F(0)],
+     [None, None, None, 'grandfather']),
 )
+
+# The worked examples the code publishes: (article, relationships, shares).
+PUBLISHED = (
+    ('441', ['husband', 'sister', 'sister'], [F(3, 7), F(2, 7), F(2, 7)]),
+    ('441', ['husband', 'sister', 'sister', 'mother'], [F(3, 8), F(1, 4), F(1, 4), F(1, 8)]),
+    ('441', ['husband', 'sister', 'sister', 'mother', 'maternal_brother'],
+     [F(3, 9), F(2, 9), F(2, 9), F(1, 9), F(1, 9)]),
+    ('441', ['husband', 'sister', 'sister', 'mother', 'maternal_brother', 'maternal_brother'],
+     [F(3, 10), F(2, 10), F(2, 10), F(1, 10), F(1, 10), F(1, 10)]),
+    ('441', ['wife', 'sister', 'sister', 'mother'], [F(3, 13), F(4, 13), F(4, 13), F(2, 13)]),
+    ('441', ['wife', 'sister', 'sister', 'mother', 'maternal_brother'],
+     [F(3, 15), F(4, 15), F(4, 15), F(2, 15), F(2, 15)]),
+    ('441', ['wife', 'sister', 'sister', 'mother', 'maternal_brother', 'maternal_brother'],
+     [F(3, 17), F(4, 17), F(4, 17), F(2, 17), F(2, 17), F(2, 17)]),
+    ('441', ['wife', 'daughter', 'daughter', 'mother', 'father'],
+     [F(3, 27), F(8, 27), F(8, 27), F(4, 27), F(4, 27)]),
+    ('442', ['daughter', 'daughter'], [F(1, 2), F(1, 2)]),
+    ('442', ['sister', 'sister'], [F(1, 2), F(1, 2)]),
+    ('442', ['paternal_grandmother', 'maternal_grandmother'], [F(1, 2), F(1, 2)]),
+    ('442', ['paternal_grandmother', 'maternal_sister'], [F(1, 2), F(1, 2)]),
+    ('442', ['mother', 'maternal_brother', 'maternal_sister'], [F(1, 3), F(1, 3), F(1, 3)]),
+    ('442', ['daughter', 'daughter_of_son'], [F(3, 4), F(1, 4)]),
+    ('442', ['daughter', 'mother'], [F(3, 4), F(1, 4)]),
+    ('442', ['daughter', 'daughter', 'mother'], [F(2, 5), F(2, 5), F(1, 5)]),
+    ('442', ['daughter', 'daughter_of_son', 'mother'], [F(3, 5), F(1, 5), F(1, 5)]),
+    ('442', ['sister', 'mother'], [F(3, 5), F(2, 5)]),
+    ('442', ['sister', 'maternal_sister', 'maternal_sister'], [F(3, 5), F(1, 5), F(1, 5)]),
+    ('442', ['husband', 'daughter', 'daughter', 'daughter'], [F(1, 4)] * 4),
+    ('442', ['wife', 'paternal_grandmother', 'maternal_sister', 'maternal_sister'], [F(1, 4)] * 4),
+)
+
+# Arts. 443-447: (relationships, dead daughter by heir index, shares).
+DISTANT = (
+    (['son_of_daughter', 'daughter_of_daughter'], {0: 'd0', 1: 'd0'}, [F(2, 3), F(1, 3)]),
+    (['son_of_daughter', 'daughter_of_daughter'], {0: 'd0', 1: 'd1'}, [F(2, 3), F(1, 3)]),
+    (['son_of_daughter', 'paternal_aunt'], {0: 'd0'}, [F(1), F(0)]),
+    (['son_of_daughter', 'maternal_grandfather'], {0: 'd0'}, [F(1), F(0)]),
+    (['maternal_grandfather', 'paternal_aunt'], {}, [F(1), F(0)]),
+    (['paternal_aunt', 'maternal_uncle'], {}, [F(2, 3), F(1, 3)]),
+    (['maternal_uncle', 'maternal_aunt'], {}, [F(2, 3), F(1, 3)]),
+    (['paternal_aunt', 'maternal_uncle', 'maternal_aunt'], {}, [F(2, 3), F(2, 9), F(1, 9)]),
+    (['wife', 'paternal_aunt', 'maternal_uncle'], {}, [F(1, 4), F(1, 2), F(1, 4)]),
+)
+
+
+def statute_text(locale, statute, article):
+    return i18n.term('citation.statute', locale).format(statute=i18n.term(f'statute.{statute}', locale), article=article)
+
+
+def gap_context(locale):
+    return i18n.term('citation.gap_provision', locale).format(statute=i18n.term(f'statute.{CODE}', locale), article='452')
+
+
+def expected_source(locale, key):
+    """(kind, text, context) of a rule key's source, or of an heir no switchable rule decided (`key` None)."""
+    if key in ARTICLES:
+        return 'statute', statute_text(locale, *ARTICLES[key]), None
+    text = i18n.term('citation.gap_school', locale).format(school=i18n.term('school.hanafi', locale))
+    return 'gap', text, gap_context(locale)
 
 
 class FileTests(SimpleTestCase):
@@ -99,55 +172,80 @@ class FileTests(SimpleTestCase):
         data = load_data()
         self.assertEqual((VERSION_PATH.parent.name, VERSION_PATH.stem), (data['id'], data['version']))
         self.assertEqual((data['schema_version'], data['id'], data['version'], data['default_school'],
-                          data['default_currency']), (1, 'lb', '2011-08-29', 'hanafi', 'LBP'))
+                          data['default_currency']), (1, 'lb', VERSION, 'hanafi', 'LBP'))
 
     def test_settings_rules_and_beta(self):
         data = load_data()
-        self.assertEqual(data['settings'], {'sect': 'sunni_only'})
-        self.assertEqual(data['rules'], {})
+        self.assertEqual(data['settings'], {'sect': 'sunni_only', 'other_law': 'refused'})
+        self.assertEqual(data['rules'], dict(LB.rules))
         self.assertIsNone(data['reviewed_by'])
         self.assertIsNone(data['reviewed_on'])
         with open(VERSION_PATH, 'rb') as handle:
             raw = tomllib.load(handle)
         self.assertNotIn('reviewed_by', raw)
         self.assertNotIn('reviewed_on', raw)
-        self.assertEqual(dict(LB.settings), {'sect': 'sunni_only', 'pregnancy': 'refused', 'killing': 'refused',
+        self.assertEqual(dict(LB.settings), {'sect': 'sunni_only', 'other_law': 'refused', 'pregnancy': 'refused', 'killing': 'refused',
                                              'mixed_religion': 'refused', 'unknown_death_order': 'refused',
                                              'no_heirs': 'refused'})
-        self.assertEqual(dict(LB.rules), dict(HANAFI.rules))
+        self.assertEqual(dict(LB.rules), {**HANAFI.rules, 'distant_kin': 'ranked_classes'})
         self.assertEqual(dict(LB.rules), {
             'grandfather_with_siblings': 'blocks', 'mushtaraka': False, 'father_blocks_his_mother': True,
             'malikiyya_disputed': False, 'radd_position': 'radd', 'akdariyya': False, 'spouse_radd': 'excluded',
-            'distant_kin': 'refused'})
+            'distant_kin': 'ranked_classes'})
 
     def test_citations(self):
         citations = load_data()['citations']
-        for key in RULE_SCHEMA:
-            self.assertEqual(citations[key], {'gap_school': 'hanafi'}, key)
-        self.assertEqual(citations['gap_provision'], {'statute_id': 'lb_sharia_courts_1962', 'article': '242',
-                                                      'checked_on': '2026-11-16'})
-        self.assertEqual(set(citations), set(RULE_SCHEMA) | {'gap_provision'})
+        self.assertEqual(citations.pop('mushtaraka'), {'gap_school': 'hanafi'})
+        self.assertEqual(citations, {key: {'statute_id': statute, 'article': article, 'checked_on': '2026-12-26'}
+                                     for key, (statute, article) in ARTICLES.items()})
+        self.assertEqual(set(RULE_SCHEMA) - set(citations), {'mushtaraka'})
         self.assertEqual(registry.citation_problems(load_data()), [])
 
-    def test_the_checklist_is_unregistered_with_no_checks_and_open_blockers(self):
+    def test_the_checklist_is_unregistered_with_every_owner_check_and_no_open_blocker(self):
         with open(CHECKLIST_PATH, 'rb') as handle:
             checklist = tomllib.load(handle)
         self.assertIs(checklist['registered'], False)
-        self.assertNotIn('checks', checklist)
-        self.assertEqual(checklist['recheck_by'], '2027-05')
+        expected = {key: 'gap_fallback' if 'gap_school' in citation else 'approved'
+                    for key, citation in load_data()['citations'].items()}
+        expected |= dict.fromkeys(REQUIRED_TOPICS, 'approved')
+        checks = checklist['checks']
+        self.assertEqual(len(checks), 22)
+        self.assertEqual({c['key']: c['outcome'] for c in checks}, expected)
+        for check in checks:
+            self.assertEqual((check['evidence'], check['checked_by'], check['checked_on']),
+                             ('official', 'owner', datetime.date(2026, 12, 26)), check['key'])
+        self.assertEqual(checklist['recheck_by'], '2027-06')
         self.assertTrue(checklist['recheck_trigger'])
         blockers = checklist['blockers']
-        self.assertEqual({b['status'] for b in blockers}, {'open'})
         self.assertEqual([b['id'] for b in blockers], BLOCKERS)
+        self.assertEqual([b['id'] for b in blockers if b['status'] != 'closed'], [])
+        self.assertIn('read by the owner on 2026-12-26', blockers[0]['source'])
         self.assertTrue(all(isinstance(b['note'], str) and b['note'] for b in blockers))
+        for blocker in blockers:
+            self.assertIn('lb-go-live-review-sheet.md', blocker['source'], blocker['id'])
+            self.assertIn('statute_id', load_data()['citations'][blocker['citation']], blocker['id'])
+
+    def test_the_old_version_is_marked_superseded_and_stays_off(self):
+        self.assertIn('never to be registered', OLD_CHECKLIST_PATH.read_text(encoding='utf-8'))
+        with open(OLD_CHECKLIST_PATH, 'rb') as handle:
+            self.assertIs(tomllib.load(handle)['registered'], False)
 
     def test_the_header_comment(self):
         text = VERSION_PATH.read_text(encoding='utf-8')
-        self.assertIn('art. 242', text)
-        self.assertIn('not an owner check', text)
-        self.assertIn('Gazette no. 41', text)
-        self.assertIn('[ASSUMPTION: negative research finding, TO CONFIRM]', text)
-        self.assertIn('LawID=244292', text)
+        for words in ('Decision 13/2025', 'Gazette no. 19', 'not an owner check', 'Replaces 2011-08-29'):
+            self.assertIn(words, text)
+
+    def test_the_wording_is_the_decided_one_and_pending(self):
+        self.assertEqual(i18n.term(f'statute.{CODE}', 'ar'), 'نظام أحكام الأسرة للمحاكم الشرعية السنية في لبنان '
+                         '(قرار المجلس الشرعي الإسلامي الأعلى رقم 13/2025)')
+        for words in ('2025 family code', 'Hanafi', 'Miri land', 'outside Lebanon', 'missing heirs or wills', 'nieces'):
+            self.assertIn(words, i18n.term('preset.lb.notice', 'en'))
+        self.assertIn('Druze', i18n.term('refusal.sect_other_religion', 'en'))
+        for locale in ALL_LOCALES:
+            for key in ('preset.lb.notice', f'statute.{CODE}', 'refusal.sect_other_religion',
+                        'refusal.other_law_unsupported_lb'):
+                with self.subTest(locale=locale, key=key):
+                    self.assertEqual(i18n.catalog(locale).terms[key].review, 'pending')
 
 
 class ArithmeticTests(SimpleTestCase):
@@ -174,18 +272,19 @@ class ArithmeticTests(SimpleTestCase):
         hanafi = solved(HANAFI, ['wife'])
         self.assertEqual((by_person(hanafi), hanafi.unallocated), ([F(1, 4)], F(3, 4)))
 
-    def test_distant_kin_refuse_as_under_hanafi(self):
-        result = solved(LB, ['maternal_grandfather'])
-        self.assertEqual((result.status, result.refusal, result.allocations),
-                         ('refused', 'distant_kin_unsupported', ()))
-        self.assertEqual(solved(HANAFI, ['maternal_grandfather']).refusal, 'distant_kin_unsupported')
+    def test_distant_kin_share_by_ranked_classes_where_hanafi_refuses(self):
+        for rels, dead, expected in DISTANT:
+            with self.subTest(rels=rels, dead=dead):
+                document = linked(rels, dead, 'daughter')
+                result = calculate(answer_all(document, LB), LB)
+                self.assertEqual((result.status, by_person(result), result.unallocated), ('calculated', expected, 0))
+                self.assertEqual(calculate(answer_all(document, HANAFI), HANAFI).refusal, 'distant_kin_unsupported')
 
-    def test_a_daughters_child_refuses(self):
-        for rule_set in (LB, HANAFI):
-            fam = answer_all(linked(['son_of_daughter'], {0: 'd0'}, 'daughter'), rule_set)
-            result = calculate(fam, rule_set)
-            self.assertEqual((result.status, result.refusal, result.allocations),
-                             ('refused', 'distant_kin_unsupported', ()))
+    def test_the_codes_own_examples(self):
+        for article, rels, expected in PUBLISHED:
+            with self.subTest(article=article, rels=rels):
+                result = solved(LB, rels)
+                self.assertEqual((result.status, by_person(result), result.unallocated), ('calculated', expected, 0))
 
     def test_a_predeceased_sons_children_are_blocked_by_a_living_son(self):
         fam = answer_all(linked(['son', 'son_of_son'], {1: 'p0'}, 'son'), LB)
@@ -212,14 +311,17 @@ class ArithmeticTests(SimpleTestCase):
 
     def test_corpus_parity_with_hanafi(self):
         """Same shares as Hanafi, except that a Hanafi rest (for example a lone spouse) refuses with
-        `no_heirs_unsupported` under Lebanon; a Hanafi refusal is the same refusal."""
+        `no_heirs_unsupported` under Lebanon; distant kin,
+        which Hanafi refuses here, take the whole estate; any other Hanafi refusal is the same refusal."""
         checked = 0
         for sex, types in (*core_families(), *corpus_families()):
             fam = build_family(sex, types)
             hanafi = calculate(answer_all(fam, HANAFI), HANAFI)
             lb = calculate(answer_all(fam, LB), LB)
             checked += 1
-            if hanafi.status == 'refused':
+            if hanafi.refusal == 'distant_kin_unsupported':
+                self.assertEqual((lb.status, lb.unallocated, sum(by_person(lb))), ('calculated', 0, 1), types)
+            elif hanafi.status == 'refused':
                 self.assertEqual((lb.status, lb.refusal), ('refused', hanafi.refusal), types)
             elif hanafi.unallocated != 0:
                 self.assertEqual((lb.status, lb.refusal, lb.allocations), ('refused', 'no_heirs_unsupported', ()), types)
@@ -267,38 +369,46 @@ class ArithmeticTests(SimpleTestCase):
 
 
 class CitationTests(SimpleTestCase):
-    def expected(self, locale):
-        text = i18n.term('citation.gap_school', locale).format(school=i18n.term('school.hanafi', locale))
-        context = i18n.term('citation.gap_provision', locale).format(
-            statute=i18n.term('statute.lb_sharia_courts_1962', locale), article='242')
-        return text, context
-
-    def test_every_calculated_heir_gets_the_hanafi_gap_text_with_the_art_242_context(self):
+    def test_every_calculated_heir_is_cited_to_the_code_or_its_gap_article(self):
         citations = load_data()['citations']
+        seen = set()
         for name, rels, *_ in ROWS:
             result = solved(LB, rels)
             for index, (allocation, rel) in enumerate(zip(result.allocations, rels)):
                 for locale in LOCALES:
                     with self.subTest(row=name, heir=index, locale=locale):
                         found = sources_of(locale, allocation, rel, citations, 'hanafi')
-                        text, context = self.expected(locale)
                         self.assertTrue(found)
                         for source in found:
+                            seen.add(source['key'])
                             self.assertEqual((source['kind'], source['text'], source['context']),
-                                             ('gap', text, context))
-                        self.assertIn('242', context)
-        texts = [self.expected(locale) for locale in LOCALES]
-        self.assertEqual(len({t for t, _ in texts}), 3)
-        self.assertEqual(len({c for _, c in texts}), 3)
+                                             expected_source(locale, source['key']))
+        self.assertTrue({None, 'grandfather_with_siblings', 'mushtaraka', 'father_blocks_his_mother',
+                         'radd_position'} <= seen, seen)
 
-    def test_a_relative_shut_out_by_nearer_heirs_rests_on_the_distant_kin_gap(self):
+    def test_a_relative_shut_out_by_nearer_heirs_cites_the_distant_kin_articles(self):
         allocation = solved(LB, ['son', 'son_of_daughter']).allocations[1]
         self.assertEqual(allocation.blocked_by, 'heirs')
         for locale in LOCALES:
             with self.subTest(locale=locale):
                 found = sources_of(locale, allocation, 'son_of_daughter', load_data()['citations'], 'hanafi')
                 self.assertEqual([(s['key'], s['kind'], s['text'], s['context']) for s in found],
-                                 [('distant_kin', 'gap', *self.expected(locale))])
+                                 [('distant_kin', *expected_source(locale, 'distant_kin'))])
+
+    def test_the_other_law_refusal_is_lebanons_and_the_uaes_stays(self):
+        import presentation as p
+        from engine import contracts as c
+        for preset_id, key in (('lb', 'refusal.other_law_unsupported_lb'), ('ae', 'refusal.other_law_unsupported')):
+            basis = {'kind': 'country', 'preset_id': preset_id, 'preset_version': VERSION}
+            resolved = c.resolve_basis(basis, {(preset_id, VERSION): 'hanafi'})
+            out = p.outcome(answer_all(family(['wife', 'son']), LB, other_law=True), resolved, LB)
+            for locale in ALL_LOCALES:
+                with self.subTest(preset=preset_id, locale=locale):
+                    shown = p.present(out, resolved, locale, None, country={
+                        'name': 'X', 'version_label': 'Y', 'beta': True, 'citations': load_data()['citations']})
+                    self.assertEqual([(r['reason'], r['text']) for r in shown.refusals],
+                                     [('other_law_unsupported', i18n.term(key, locale))])
+        self.assertNotIn('UAE', i18n.term('refusal.other_law_unsupported_lb', 'en'))
 
 
 class GateTests(SimpleTestCase):
@@ -314,25 +424,33 @@ class GateTests(SimpleTestCase):
         self.assertNotIn('lb', [c.id for c in production.choices(today)])
         from engine.contracts import ContractError
         with self.assertRaises(ContractError) as caught:
-            production.resolve('lb', '2011-08-29', today)
+            production.resolve('lb', VERSION, today)
         self.assertEqual(caught.exception.code, 'preset_unavailable')
 
-    def test_registered_with_no_checks_is_not_eligible_and_names_everything(self):
+    def write(self, text):
         folder = self.root / 'lb'
-        folder.mkdir()
-        shutil.copy(VERSION_PATH, folder / '2011-08-29.toml')
-        text = CHECKLIST_PATH.read_text(encoding='utf-8').replace('registered = false', 'registered = true')
-        (folder / '2011-08-29.checklist.toml').write_text(text, encoding='utf-8')
-        built = Registry(self.root)
+        folder.mkdir(exist_ok=True)
+        shutil.copy(VERSION_PATH, folder / f'{VERSION}.toml')
+        (folder / f'{VERSION}.checklist.toml').write_text(text, encoding='utf-8')
+        return Registry(self.root)
+
+    def test_registered_with_no_checks_is_not_eligible_and_names_everything(self):
+        real = CHECKLIST_PATH.read_text(encoding='utf-8')
+        built = self.write('registered = true\n' + real[real.index('[[blockers]]'):])
         self.assertEqual(built.choices(TODAY), [])
         reasons = [reason for _, reason in built.problems_on(TODAY)]
-        for key in load_data()['citations']:
+        for key in (*load_data()['citations'], *REQUIRED_TOPICS):
             self.assertTrue(any(r.startswith(f'registered but not eligible: {key}:') for r in reasons), key)
-        for topic in REQUIRED_TOPICS:
-            self.assertTrue(any(f': {topic}: no passed owner check' in r for r in reasons), topic)
-        for blocker_id in BLOCKERS:
-            self.assertTrue(any(f'blocker {blocker_id}:' in r for r in reasons), blocker_id)
-        self.assertEqual(len(reasons), len(load_data()['citations']) + len(REQUIRED_TOPICS) + len(BLOCKERS))
+        self.assertEqual(len(reasons), len(load_data()['citations']) + len(REQUIRED_TOPICS))
+
+    def test_the_real_checklist_passes_the_gate_once_registered_and_an_open_blocker_stops_it(self):
+        text = CHECKLIST_PATH.read_text(encoding='utf-8').replace('registered = false', 'registered = true')
+        built = self.write(text)
+        self.assertEqual(built.problems_on(TODAY), ())
+        self.assertEqual([(v.id, v.version, v.beta) for v in built.choices(TODAY)], [('lb', VERSION, True)])
+        reasons = [reason for _, reason in self.write(text.replace('status = "closed"', 'status = "open"', 1)).problems_on(TODAY)]
+        self.assertEqual(len(reasons), 1, reasons)
+        self.assertIn(GAZETTE_BLOCKER, reasons[0])
 
 
 def passing_checklist():
@@ -354,8 +472,8 @@ def eligible_registry(test):
     test.addCleanup(directory.cleanup)
     folder = Path(directory.name) / 'lb'
     folder.mkdir()
-    shutil.copy(VERSION_PATH, folder / '2011-08-29.toml')
-    (folder / '2011-08-29.checklist.toml').write_text(passing_checklist(), encoding='utf-8')
+    shutil.copy(VERSION_PATH, folder / f'{VERSION}.toml')
+    (folder / f'{VERSION}.checklist.toml').write_text(passing_checklist(), encoding='utf-8')
     built = Registry(directory.name)
     test.assertEqual(built.problems_on(datetime.date.today()), ())
     patcher = patch('presets.registry.default_registry', return_value=built)
@@ -406,19 +524,12 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
         return [(r['share']['fraction']['numerator'], r['share']['fraction']['denominator'])
                 for r in body['presented']['rows']]
 
-    def context(self, locale):
-        return i18n.term('citation.gap_provision', locale).format(
-            statute=i18n.term('statute.lb_sharia_courts_1962', locale), article='242')
-
-    def gap_text(self, locale):
-        return i18n.term('citation.gap_school', locale).format(school=i18n.term('school.hanafi', locale))
-
     def assertCitedAndBeta(self, body, locale):
         self.assertEqual(body['status'], 'available')
         self.assertEqual(self.fractions(body), [(1, 1), (0, 1)])
         presented = body['presented']
         self.assertEqual((presented['basis']['preset_id'], presented['basis']['preset_version']),
-                         ('lb', '2011-08-29'))
+                         ('lb', VERSION))
         self.assertIn('country_beta', [n['code'] for n in presented['notices']])
         heirs = presented['evidence'][0]['heirs']
         self.assertEqual(len(heirs), 2)
@@ -426,7 +537,8 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
             self.assertTrue(heir['sources'])
             for source in heir['sources']:
                 self.assertEqual((source['kind'], source['text'], source['context']),
-                                 ('gap', self.gap_text(locale), self.context(locale)))
+                                 expected_source(locale, source['key']))
+        self.assertIn('grandfather_with_siblings', [s['key'] for heir in heirs for s in heir['sources']])
 
     def test_the_presets_list_has_lb_with_beta_in_every_locale(self):
         names = set()
@@ -435,13 +547,13 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
                 response = self.client.get('/api/v1/presets/', secure=True, headers={'Accept-Language': locale})
                 choices = response.json()['choices']
                 self.assertEqual([(c['preset_id'], c['preset_version'], c['beta']) for c in choices],
-                                 [('lb', '2011-08-29', True)])
+                                 [('lb', VERSION, True)])
                 self.assertTrue(choices[0]['name'])
                 self.assertTrue(choices[0]['version_label'])
                 names.add(choices[0]['name'])
         self.assertEqual(len(names), 3)
 
-    def test_preview_shows_the_shares_the_gap_text_and_beta_in_every_locale(self):
+    def test_preview_shows_the_shares_the_article_and_beta_in_every_locale(self):
         case = self.pinned()
         for locale in LOCALES:
             with self.subTest(locale=locale):
@@ -472,6 +584,17 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
         self.assertEqual(self.fractions(self.preview(case).json()), [(1, 1), (0, 1)])
         self.assertEqual(self.live()['basis'], PIN)
 
+    def test_another_law_refuses_with_lebanons_own_text(self):
+        case = self.pinned()
+        self.answer(case, 'other_law', True)
+        for locale in LOCALES:
+            with self.subTest(locale=locale):
+                body = self.preview(case, locale).json()
+                self.assertEqual((body['status'], body['reason'], body['presented']['rows']),
+                                 ('unavailable', 'other_law_unsupported', []))
+                self.assertEqual([r['text'] for r in body['presented']['refusals']],
+                                 [i18n.term('refusal.other_law_unsupported_lb', locale)])
+
     def test_save_reopen_and_share_keep_the_pin_answers_and_shares(self):
         from api import sharing
         from api.models import SavedCase, ShareLink
@@ -493,12 +616,12 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
                 view = self.client.post('/api/v1/shares/view/', {'token': token}, format='json', secure=True,
                                         headers={**self.csrf(self.client), 'Accept-Language': locale})
                 self.assertEqual(view.status_code, 200, view.content)
-                self.assertEqual(view.json()['case']['country'], {'preset_id': 'lb', 'preset_version': '2011-08-29'})
+                self.assertEqual(view.json()['case']['country'], {'preset_id': 'lb', 'preset_version': VERSION})
                 self.assertCitedAndBeta(view.json()['preview'], locale)
         row.refresh_from_db()
         self.assertEqual(row.snapshot['basis'], PIN)
 
-    def test_the_shared_pdf_html_shows_the_stamp_beta_context_and_share(self):
+    def test_the_shared_pdf_html_shows_the_stamp_beta_article_and_share(self):
         from api import sharing
         from api.models import SavedCase, ShareLink
         from reports.report import render_html
@@ -512,11 +635,11 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
                                                 headers={**self.csrf(self.client), 'Accept-Language': locale})
                 self.assertEqual(response.status_code, 200)
                 html = response.content.decode()
-                stamp = i18n.term('basis.country_stamp', locale).format(preset_id='lb', preset_version='2011-08-29')
+                stamp = i18n.term('basis.country_stamp', locale).format(preset_id='lb', preset_version=VERSION)
                 self.assertIn(escape(stamp), html)
-                self.assertIn('lb 2011-08-29', html)
+                self.assertIn(f'lb {VERSION}', html)
                 self.assertIn(escape(i18n.term('basis.beta', locale)), html)
-                self.assertIn(escape(self.context(locale)), html)
+                self.assertIn(escape(statute_text(locale, *ARTICLES['grandfather_with_siblings'])), html)
                 from reports.tests import RenderedReport
                 body = self.preview(case, locale).json()
                 rows = RenderedReport(html).tables[0]

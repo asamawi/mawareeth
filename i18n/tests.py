@@ -43,9 +43,9 @@ def required_keys():
     keys += ['proof.verse.quran_4_11', 'proof.verse.quran_4_12', 'proof.verse.quran_4_176']
     keys += [f'table.column.{c}' for c in ('base', 'awl', 'radd', 'remainder', 'radd_calc', 'radd_union', 'correction')]
     return keys + ['notice.disclaimer', 'notice.country_beta', 'notice.civil_law', 'notice.locale_beta', 'basis.country_line', 'notice.supplied_facts', 'notice.supplied_facts_no_amount', 'notice.obligatory_bequest_prompt', 'comparison.same_in_all_schools', 'proof.group.shared',
-            'basis.beta', 'basis.country_stamp', 'basis.country_newer', 'citation.statute', 'citation.gap_school', 'citation.gap_provision', 'citation.gap_provision_no_school', 'statute.sa_psl_m73', 'statute.lb_sharia_courts_1962',
+            'basis.beta', 'basis.country_stamp', 'basis.country_newer', 'citation.statute', 'citation.gap_school', 'citation.gap_provision', 'citation.gap_provision_no_school', 'citation.gap_provision_sharia', 'citation.gap_provision_sharia_suitable', 'proof.school_rule_statute.grandfather_shares_with_siblings', 'proof.school_rule_statute.mushtaraka', 'proof.school_rule_statute.grandmother_inherits_with_her_son', 'statute.sa_psl_m73', 'statute.lb_sharia_courts_1962', 'statute.lb_family_code_13_2025', 'refusal.other_law_unsupported_lb',
             'statute.eg_inheritance_77_1943', 'statute.eg_wills_71_1946', 'statute.eg_law_1_2000', 'statute.jo_personal_status_15_2019', 'statute.ae_personal_status_41_2024', 'statute.dz_family_code_84_11', 'statute.ma_family_code_70_03',
-            'bequest.label', 'bequest.method.two_pass', 'bequest.method.two_phase', 'bequest.step.eligibility', 'bequest.step.excluded_heirs',
+            'bequest.label', 'bequest.method.two_pass', 'bequest.method.two_phase', 'bequest.step.eligibility', 'bequest.step.excluded_heirs', 'bequest.step.already_inherited',
             'bequest.step.hypothetical_share', 'bequest.step.hypothetical_share_factor', 'bequest.step.cap_within', 'bequest.step.cap_reduced',
             'bequest.step.offset_root', 'bequest.voluntary_label', 'bequest.step.offset_gift', 'bequest.step.offset_voluntary', 'bequest.step.offset_top_up',
             'bequest.step.reduced_obligatory_first', 'bequest.step.reduced_proportional', 'bequest.step.reduced_person', 'bequest.step.offset_none', 'bequest.step.offsets_rounded', 'bequest.step.split_male_double',
@@ -187,12 +187,12 @@ class TurkishServerTextTests(SimpleTestCase):
         self.assertEqual(turkish['School'], 'Mezhep')
         self.assertEqual(turkish['Heir'], 'Mirasçı')
         self.assertEqual(turkish['Deceased'], 'Miras bırakan')
-        for msgid, key in (('Brother', 'brother'), (' Brother', 'brother'), ('Sister', 'sister'), ('GrandFather', 'grandfather'),
-                           (' Grandfather', 'grandfather'), ('GrandMother', 'paternal_grandmother'), ('SonOfSon', 'son_of_son'),
+        for msgid, key in (('Brother', 'brother'), ('Sister', 'sister'), ('GrandFather', 'grandfather'),
+                           ('GrandMother', 'paternal_grandmother'), ('SonOfSon', 'son_of_son'),
                            ('DaughterOfSon', 'daughter_of_son'), ('PaternalSister', 'paternal_sister'),
                            ('PaternalBrother', 'paternal_brother'), ('MaternalSister', 'maternal_sister'),
                            ('MaternalBrother', 'maternal_brother'), ('SonOfBrother', 'son_of_brother'),
-                           ('SonOfPaternalBrother', 'son_of_paternal_brother'), ('Uncle', 'uncle'), (' Uncle', 'uncle'),
+                           ('SonOfPaternalBrother', 'son_of_paternal_brother'), ('Uncle', 'uncle'),
                            ('PaternalUncle', 'paternal_uncle'), ('SonOfUncle', 'son_of_uncle'),
                            ('SonOfPaternalUncle', 'son_of_paternal_uncle'), ('Wife', 'wife'), ('Husband', 'husband'),
                            ('Mother', 'mother'), ('Father', 'father'), ('Son', 'son'), ('Daughter', 'daughter')):
