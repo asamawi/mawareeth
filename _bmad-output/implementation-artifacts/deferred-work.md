@@ -1292,3 +1292,9 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/lb-go-live-review-sheet.md`
   summary: Not confirmed by the research: whether Decision 60 L.R./1936 (change of community) applies to Muslims, the text of the 1917 Ottoman law, and any court judgment on a lone spouse or a convert's estate.
   evidence: review sheet items 4, 10 and 15. Ask a Lebanese lawyer first about these and about miri land.
+
+## Epic 14 and 16 retro fixes (items 55, 56, 66 and 82)
+
+- source_spec: `_bmad-output/implementation-artifacts/epic-14-retro-2026-12-10.md`
+  summary: Native review wanted for four new reasons that name no School (`father_blocks_his_mother`, `grandfather_blocks_siblings`, `no_mushtaraka`, `grandfather_shares_with_all_siblings`), in all 8 languages. Each is the existing sentence without its School prefix, not a new translation.
+  evidence: `proof.school_rule_statute.*` in `i18n/terms/*.json`; `presentation/citations.py` `_STATUTE_REASONS`.

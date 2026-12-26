@@ -538,6 +538,26 @@
       "review": "pending",
       "text": "La grand-mère paternelle hérite même si son fils, le père, est vivant"
     },
+    "proof.school_rule_statute.father_blocks_his_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Le père exclut sa propre mère, la grand-mère paternelle"
+    },
+    "proof.school_rule_statute.grandfather_blocks_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Le grand-père exclut les frères et sœurs germains et consanguins"
+    },
+    "proof.school_rule_statute.no_mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Les frères et sœurs germains restent résiduaires et ne rejoignent pas le tiers des utérins"
+    },
+    "proof.school_rule_statute.grandfather_shares_with_all_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Le grand-père partage la succession avec les frères et sœurs germains et consanguins"
+    },
     "proof.step.awl": {
       "placeholders": {},
       "review": "pending",

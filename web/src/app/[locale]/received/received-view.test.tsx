@@ -149,6 +149,8 @@ test("a received case that needs Country facts shows the refusal sentence and Co
     await act(async () => root.render(<ReceivedView messages={messages.en} locale="en" />));
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
     assert.ok(node.querySelector("[role=alert]")?.textContent?.includes("needs a few answers"));
+    assert.equal(node.querySelectorAll("[data-notice=disclaimer]").length, 1);
+    assert.equal(node.querySelector("[data-notice=disclaimer]")?.textContent, "d");
     assert.equal(node.querySelector("[data-notice=country_notice]"), null);
     assert.equal(node.querySelector("input, fieldset, [data-country-facts], button, li, table"), null);
     const contact = Array.from(node.querySelectorAll("a")).find((a) => a.getAttribute("href") === "/en/contact/");

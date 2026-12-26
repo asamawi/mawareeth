@@ -10,7 +10,7 @@ from engine.contracts.presented import PresentedResult
 from engine.contracts.values import dump_fraction
 
 from . import bequest as bequest_block
-from .citations import school_rule_text, sources_of
+from .citations import has_radd, school_rule_text, sources_of
 from .compare import answers, compare, row_kinds, unallocated_of
 from .formatting import formatter
 from .money import PresentationError, default_currency, precision, round_minor
@@ -102,7 +102,7 @@ def _evidence_heir(fmt, a, groups, cite, citations):
 
 def _estate_evidence(fmt, order, deceased, inherited, allocations, steps, unallocated, table, cite, citations):
     groups = _groups(table)
-    estate_cite = cite(order)
+    estate_cite = cite(order, allocations)
     return {
         'order': order, 'deceased': deceased,
         'inherited': None if inherited is None else _fraction(fmt, inherited),
@@ -136,14 +136,15 @@ def _evidence(fmt, result, table, cite, citations):
 
 
 def _citer(fmt, family, basis, country):
-    """`cite(order)(allocation)`: the sources of an evidence heir, or None under a School or compare Basis."""
+    """`cite(order, allocations)(allocation)`: the sources of an evidence heir, or None under a School or compare Basis."""
     if basis.basis.kind != 'country':
-        return lambda order: lambda a: None
+        return lambda order, allocations: lambda a: None
     citations, school = country['citations'], basis.school
 
-    def cite(order):
+    def cite(order, allocations):
+        radd = has_radd(allocations)
         heirs = {h.person: h.relationship for h in family.estates[min(order, len(family.estates)) - 1].heirs}
-        return lambda a: sources_of(fmt.locale, a, heirs.get(a.person), citations, school)
+        return lambda a: sources_of(fmt.locale, a, heirs.get(a.person), citations, school, radd)
     return cite
 
 

@@ -538,6 +538,26 @@
       "review": "pending",
       "text": "دادی وارث ہوتی ہے خواہ اس کا بیٹا، یعنی والد، زندہ ہو"
     },
+    "proof.school_rule_statute.father_blocks_his_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "والد اپنی والدہ، یعنی دادی، کو محروم کر دیتا ہے"
+    },
+    "proof.school_rule_statute.grandfather_blocks_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "دادا حقیقی اور علاتی بہن بھائیوں کو محروم کر دیتا ہے"
+    },
+    "proof.school_rule_statute.no_mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "حقیقی بہن بھائی عصبہ وارث ہی رہتے ہیں اور اخیافی بہن بھائیوں کے ایک تہائی میں شریک نہیں ہوتے"
+    },
+    "proof.school_rule_statute.grandfather_shares_with_all_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "دادا حقیقی اور علاتی بہن بھائیوں کے ساتھ ترکہ بانٹتا ہے"
+    },
     "proof.step.awl": {
       "placeholders": {},
       "review": "pending",

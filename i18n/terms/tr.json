@@ -538,6 +538,26 @@
       "review": "pending",
       "text": "Oğlu olan baba hayatta olsa da babaanne miras alır"
     },
+    "proof.school_rule_statute.father_blocks_his_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Baba, kendi annesi olan babaanneyi engeller"
+    },
+    "proof.school_rule_statute.grandfather_blocks_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Baba tarafından dede, anne-baba bir ve baba bir kardeşleri engeller"
+    },
+    "proof.school_rule_statute.no_mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Anne-baba bir kardeşler kalanı alan mirasçı olarak kalır ve anne bir kardeşlerin üçte birine katılmaz"
+    },
+    "proof.school_rule_statute.grandfather_shares_with_all_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Baba tarafından dede, terekeyi anne-baba bir ve baba bir kardeşlerle paylaşır"
+    },
     "proof.step.awl": {
       "placeholders": {},
       "review": "pending",

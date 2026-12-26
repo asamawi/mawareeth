@@ -527,7 +527,7 @@ class CitationTests(SimpleTestCase):
         self.assertIsNone(school_rule_text('en', 'grandmother_inherits_with_her_son', old))
         self.assertEqual(school_rule_text('en', 'mushtaraka', old),
                          i18n.term('proof.school_rule_statute.mushtaraka', 'en'))
-        # another Country keeps its usual wording
+        # a version that cites nothing for the rule keeps the usual wording
         self.assertIsNone(school_rule_text('en', 'mushtaraka', {'gap_provision': {'statute_id': 'dz_family_code_84_11'}}))
 
     def test_sources_and_reasons_have_no_english_words_outside_latin_scripts(self):
