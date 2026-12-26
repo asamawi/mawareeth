@@ -1,20 +1,249 @@
 # Go-live checklist for ae 2024-10-14. Not registered: the version stays off in production.
-# No owner check is recorded here, so there are no [[checks]]. The owner decided the values on 2026-12-26
-# (_bmad-output/implementation-artifacts/ae-go-live-review-sheet.md) but has not confirmed reading the articles in the
-# official text (item 3). The closed blockers below record those decisions and their sources; every Arabic quotation
-# they rest on was read in an unofficial copy.
+# The owner approved all 33 checks below (27 cited keys, 6 required topics) on 2026-12-26, after deciding the values
+# (_bmad-output/implementation-artifacts/ae-go-live-review-sheet.md). The closed blockers below record those decisions and
+# their sources. "The official text was not read" in a source is about the AI research, which used an unofficial copy.
+# The owner read the official gazette on 2026-12-25 and confirmed its words (item 3, `official-gazette-text`).
 # Before registration:
-#   1. The owner reads the issuing decree and arts. 1, 173, 179, 184, 193 and 203-250 in Official Gazette no. 785,
-#      annex 2, and `official-gazette-text` closes.
-#   2. An owner check is recorded here for every cited key and required topic.
-#   3. The capacity check passes on both server slots with ae@2024-10-14.
-#   4. Native review of the Arabic notice, questions and refusals and of the other translations (all AI drafts, pending).
+#   1. The capacity check passes on both server slots with ae@2024-10-14.
+#   2. Native review of the Arabic notice, questions and refusals and of the other translations (all AI drafts, pending).
 # Rollback: once the UAE is live, a release without the `religion` and `other_law` questions cannot read a saved UAE
 # case. Never roll back past the release that added them.
 # Beta stays after registration: only a qualified reviewer's sign-off removes it.
 registered = false
 recheck_by = "2027-06"
 recheck_trigger = "any amendment to Federal Decree-Law 41/2024, an official gazette correction of its article numbering, or a court decision on the grandfather with siblings, the obligatory bequest or a Shia estate"
+
+[[checks]]
+key = "grandfather_with_siblings"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "approved"
+
+[[checks]]
+key = "akdariyya"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "approved"
+
+[[checks]]
+key = "mushtaraka"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "approved"
+
+[[checks]]
+key = "father_blocks_his_mother"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "approved"
+
+[[checks]]
+key = "malikiyya_disputed"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "gap_fallback"
+note = "The law has no article on the Malikiyya. Refusing it is the Maliki fallback."
+
+[[checks]]
+key = "spouse_radd"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "approved"
+
+[[checks]]
+key = "radd_position"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "approved"
+
+[[checks]]
+key = "distant_kin"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "approved"
+
+[[checks]]
+key = "bequest_method"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "approved"
+
+[[checks]]
+key = "bequest_lines"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "approved"
+
+[[checks]]
+key = "bequest_son_line_depth"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "approved"
+
+[[checks]]
+key = "bequest_daughter_line_depth"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "approved"
+
+[[checks]]
+key = "bequest_ancestor_blocking"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "approved"
+
+[[checks]]
+key = "bequest_excluded_if_heir"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "approved"
+
+[[checks]]
+key = "bequest_cap"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "approved"
+
+[[checks]]
+key = "bequest_split"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "approved"
+
+[[checks]]
+key = "bequest_offsets"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "approved"
+
+[[checks]]
+key = "bequest_competing"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "approved"
+
+[[checks]]
+key = "applies_from"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "approved"
+
+[[checks]]
+key = "religion"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "approved"
+
+[[checks]]
+key = "other_law"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "approved"
+
+[[checks]]
+key = "pregnancy"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "approved"
+
+[[checks]]
+key = "killing"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "approved"
+
+[[checks]]
+key = "mixed_religion"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "approved"
+
+[[checks]]
+key = "unknown_death_order"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "approved"
+
+[[checks]]
+key = "no_heirs"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "approved"
+
+[[checks]]
+key = "gap_provision"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "approved"
+
+[[checks]]
+key = "unborn_child"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "approved"
+
+[[checks]]
+key = "simultaneous_deaths"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "approved"
+
+[[checks]]
+key = "killer_bar"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "approved"
+
+[[checks]]
+key = "apostate_bar"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "approved"
+
+[[checks]]
+key = "difference_of_religion"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "approved"
+
+[[checks]]
+key = "no_heir_outcome"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-26
+outcome = "approved"
 
 [[blockers]]
 id = "effective-date-2024-10-14"
@@ -26,8 +255,11 @@ note = "Items 1 and 2. The version is dated 2024-10-14. The app asks whether the
 
 [[blockers]]
 id = "official-gazette-text"
-status = "open"
-note = "Item 3. The owner has not confirmed reading the articles in the official text. Every article was read in an unofficial Arabic copy."
+status = "closed"
+source = "Official Gazette no. 785, annex 2, 14 October 2024, read by the owner on 2026-12-25; _bmad-output/implementation-artifacts/ae-go-live-review-sheet.md"
+resolved_on = 2026-12-26
+citation = "gap_provision"
+note = "Item 3. The owner read the articles in the gazette on 2026-12-25 and confirmed on 2026-12-26 that the words match the review sheet's quotations. The owner checks of each rule and topic are recorded above."
 
 [[blockers]]
 id = "maliki-default-art-1"

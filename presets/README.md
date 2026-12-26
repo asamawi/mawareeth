@@ -139,7 +139,7 @@ sheets of 2026-12-24; never published examples. Mirrored by `VALUE_MATRIX` in `e
 | UAE | `father_blocks_his_mother` (art. 216) | `false` | supported |
 | UAE | `mushtaraka` (art. 240, equal shares) | `true` | supported |
 | UAE | `religion`, `other_law` (art. 1) | `sunni_muslim_only`, `refused` | new |
-| UAE | the official gazette text | not read | open |
+| UAE | the official gazette text | read by the owner, 2026-12-25 | closed |
 | Algeria | grandfather, akdariyya, mushtaraka, father and his mother | arts. 158, 175, 176, 161 | supported |
 | UAE | no heirs, unborn child, deaths in an unknown order (arts. 241, 243, 205) | refused | supported |
 | Algeria | no-heir treasury, unborn reserve, deaths in an unknown order (arts. 180, 173, 129) | refused | supported |
@@ -204,13 +204,13 @@ rest on it. It uses `applies_from`, `religion`, `other_law`, `grandfather_with_s
 (arts. 235-238) and a sons'-and-daughters'-line Obligatory bequest (art. 179) by `two_phase` with `if_share` and
 `credit_own_and_top_up`. Under it the reasons for the grandfather, the mushtaraka and the father's mother name no School,
 because the statute states them. Refusing a Shia estate is the app's own limit: the law does not require it.
-Its checklist, `presets/ae/2024-10-14.checklist.toml`, records the owner's decisions of 2026-12-26 and no owner check,
-and has `registered = false`.
+Its checklist, `presets/ae/2024-10-14.checklist.toml`, records the owner's decisions and all 33 owner checks,
+dated 2026-12-26, and has `registered = false`.
 
-Registration still needs: the owner's reading of the official gazette text (`official-gazette-text` is the one open
-blocker; every article was read in an unofficial Arabic copy), an owner check for every cited key and required topic, the
-capacity test on both server slots, and native review of the translations. Once the UAE is live, never roll back past the
-release that added the `religion` and `other_law` questions: an older image cannot read a saved case that holds them.
+The owner read the official gazette text on 2026-12-25 and confirmed its words, so no blocker is open.
+
+Registration still needs: the capacity test on both server slots, and native review of the translations.
+Once the UAE is live, never roll back past the release that added the `religion` and `other_law` questions: an older image cannot read a saved case that holds them.
 The app does not ask about a missing heir (art. 242), wills to other people or divorce, and cannot enter every distant
 relative. Recheck by 2027-06.
 `presets/ae/2025-04-15.toml` is the superseded first version (several rules follow the repealed 2005 law) and is never

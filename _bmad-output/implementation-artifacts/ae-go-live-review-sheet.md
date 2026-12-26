@@ -2,7 +2,7 @@
 
 Prepared 2026-12-26 for the owner's review of `presets/ae/2025-04-15.toml`. Every "Suggested" answer is AI research. Only the ticks and dates record the owner's decisions.
 
-**Status, 2026-12-26:** on the owner's instruction, the suggested option was ticked for items 1, 2 and 4 to 31 and for "Cases the app does not ask about", and dated 2026-12-26. Item 3 is still open: the owner has not yet confirmed reading the articles in the official text, and the go-live checks need that. Nothing has been built or registered.
+**Status, 2026-12-26:** on the owner's instruction, the suggested option was ticked for items 1, 2 and 4 to 31 and for "Cases the app does not ask about", and dated 2026-12-26. Item 3 was closed later the same day: the owner said they read the official gazette on 2026-12-25 and that its words are correct. The corrected version file is `presets/ae/2024-10-14.toml`. It is not registered. The notes below on sources describe the AI research, which never opened the official text.
 
 ## Summary
 
@@ -130,10 +130,10 @@ The shares are real output from the engine. "File" means the current file. "Sugg
 
 **Decision:**
 
-- [ ] I read these articles in the official text and they match the quotations below
+- [x] I read these articles in the official text and they match the quotations below
 - [ ] They differ here: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-25 (confirmed by the owner on 2026-12-26: "words in gazette are correct")
 
 ---
 

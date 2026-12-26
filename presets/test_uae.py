@@ -2,7 +2,7 @@
 
 The expected values are the owner's decisions of 2026-12-26 on the research review sheet
 (`_bmad-output/implementation-artifacts/ae-go-live-review-sheet.md`). No published UAE worked example exists, the
-official text has not been read, and the checklist records no owner check. The tests load `presets/ae/2024-10-14.toml`
+owner read the official gazette on 2026-12-25 and approved every check. The tests load `presets/ae/2024-10-14.toml`
 through `tomllib` and `engine.parse_preset` (or the registry), never a hand-built copy."""
 import datetime
 import logging
@@ -48,7 +48,7 @@ QUESTIONS = ('died_before_law', 'religion', 'other_law', 'pregnancy', 'killing',
 LAW_DATE = '2025-04-15'
 TODAY = datetime.date(2026, 12, 27)
 CITED_ON = '2026-12-26'
-OPEN_BLOCKER = 'official-gazette-text'
+GAZETTE_BLOCKER = 'official-gazette-text'
 ARTICLES = {
     'grandfather_with_siblings': '239', 'akdariyya': '239', 'mushtaraka': '240', 'father_blocks_his_mother': '216',
     'spouse_radd': '233', 'radd_position': '233', 'distant_kin': '235, 236, 237, 238',
@@ -59,7 +59,7 @@ ARTICLES = {
     'applies_from': '1', 'religion': '1', 'other_law': '1', 'pregnancy': '243', 'killing': '203',
     'mixed_religion': '205', 'unknown_death_order': '205', 'no_heirs': '241', 'gap_provision': '1'}
 BLOCKERS = (
-    'effective-date-2024-10-14', OPEN_BLOCKER, 'maliki-default-art-1', 'father-and-paternal-grandmother',
+    'effective-date-2024-10-14', GAZETTE_BLOCKER, 'maliki-default-art-1', 'father-and-paternal-grandmother',
     'art-240-mushtaraka-split', 'grandfather-with-siblings-article', 'art-179-offset-wording',
     'arts-234-238-distant-kin-order', 'non-muslim-and-home-law-refusal', 'shia-refusal', 'required-topics',
     'derived-fixtures', 'daughter-line-depth-vocabulary', 'country-notice-owner-review', 'statute-name-owner-review')
@@ -268,17 +268,26 @@ class FileTests(SimpleTestCase):
         self.assertEqual(i18n.term('refusal.religion_shia_unsupported', 'en'),
                          'Mawareeth has not confirmed how UAE courts divide a Shia estate, so no shares are shown.')
 
-    def test_the_checklist_is_unregistered_with_no_checks_and_one_open_blocker(self):
+    def test_the_checklist_is_unregistered_with_every_owner_check_and_no_open_blocker(self):
         with open(CHECKLIST_PATH, 'rb') as handle:
             checklist = tomllib.load(handle)
         self.assertIs(checklist['registered'], False)
-        self.assertNotIn('checks', checklist)
+        expected = {key: 'gap_fallback' if 'gap_school' in citation else 'approved'
+                    for key, citation in load_data()['citations'].items()}
+        expected |= dict.fromkeys(REQUIRED_TOPICS, 'approved')
+        checks = checklist['checks']
+        self.assertEqual(len(checks), 33)
+        self.assertEqual({c['key']: c['outcome'] for c in checks}, expected)
+        for check in checks:
+            self.assertEqual((check['evidence'], check['checked_by'], check['checked_on']),
+                             ('official', 'owner', datetime.date(2026, 12, 26)), check['key'])
         blockers = checklist['blockers']
         self.assertEqual([b['id'] for b in blockers], list(BLOCKERS))
-        self.assertEqual([b['id'] for b in blockers if b['status'] == 'open'], [OPEN_BLOCKER])
+        self.assertEqual([b['id'] for b in blockers if b['status'] != 'closed'], [])
         for blocker in blockers:
-            if blocker['status'] == 'closed':
-                self.assertIn('the official text was not read', blocker['source'], blocker['id'])
+            words = ('read by the owner on 2026-12-25' if blocker['id'] == GAZETTE_BLOCKER
+                     else 'the official text was not read')
+            self.assertIn(words, blocker['source'], blocker['id'])
 
     def test_the_old_version_is_marked_superseded_and_stays_off(self):
         self.assertIn('never to be registered', OLD_CHECKLIST_PATH.read_text(encoding='utf-8'))
@@ -597,25 +606,19 @@ class GateTests(SimpleTestCase):
                 production.resolve('ae', version, today)
             self.assertEqual(caught.exception.code, 'preset_unavailable')
 
-    def test_registering_alone_is_refused_and_names_only_the_gazette_blocker(self):
-        text = CHECKLIST_PATH.read_text(encoding='utf-8').replace('registered = false', 'registered = true')
-        built = self.registry_with(text)
+    def test_registering_without_the_owner_checks_is_refused_and_names_each_one(self):
+        text = CHECKLIST_PATH.read_text(encoding='utf-8')
+        built = self.registry_with('registered = true\n' + text[text.index('[[blockers]]'):])
         self.assertEqual(built.choices(TODAY), [])
         reasons = [reason for _, reason in built.problems_on(TODAY)]
-        expected = [f'blocker {OPEN_BLOCKER}: not closed with source, date and statute citation']
-        expected += [f'{key}: no passed owner check' + (' for the gap fallback' if 'gap_school' in citation else '')
-                     for key, citation in load_data()['citations'].items()]
+        expected = [f'{key}: no passed owner check' + (' for the gap fallback' if 'gap_school' in citation else '')
+                    for key, citation in load_data()['citations'].items()]
         expected += [f'{topic}: no passed owner check' for topic in REQUIRED_TOPICS]
         self.assertCountEqual(reasons, [f'registered but not eligible: {why}' for why in expected])
 
-    def test_with_checks_and_the_gazette_blocker_closed_only_the_new_version_is_eligible_as_beta(self):
-        text = CHECKLIST_PATH.read_text(encoding='utf-8')
-        opened = f'id = "{OPEN_BLOCKER}"\nstatus = "open"'
-        self.assertEqual(text.count(opened), 1)
-        text = text.replace(opened, f'id = "{OPEN_BLOCKER}"\nstatus = "closed"\nsource = "synthetic"\n'
-                                    'resolved_on = 2026-12-26\ncitation = "gap_provision"')
-        blockers = text[text.index('[[blockers]]'):]
-        built = self.registry_with(f'{passing_checklist()}\n{blockers}', old=True)
+    def test_registering_the_real_checklist_makes_only_the_new_version_eligible_as_beta(self):
+        text = CHECKLIST_PATH.read_text(encoding='utf-8').replace('registered = false', 'registered = true')
+        built = self.registry_with(text, old=True)
         self.assertEqual(built.problems_on(TODAY), ())
         self.assertEqual([(choice.id, choice.version, choice.beta) for choice in built.choices(TODAY)],
                          [('ae', VERSION, True)])

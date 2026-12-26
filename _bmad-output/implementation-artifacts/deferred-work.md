@@ -1257,7 +1257,7 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 ## UAE corrected preset 2024-10-14
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-uae-corrected-preset-2024-10-14.md`
-  summary: Registering `ae@2024-10-14` still needs: the owner to read the issuing decree and arts. 1, 173, 179, 184, 193 and 203-250 in Official Gazette no. 785, annex 2, and close `official-gazette-text`; an owner check on every cited key and required topic; the capacity check on both server slots; native review of the notice, questions, refusals and reasons (all AI drafts); `registered = true`. Once live, never roll back past the release that added the `religion` and `other_law` questions.
+  summary: Registering `ae@2024-10-14` still needs: the capacity check on both server slots; native review of the notice, questions, refusals and reasons (all AI drafts); `registered = true`. Once live, never roll back past the release that added the `religion` and `other_law` questions.
   evidence: `presets/ae/2024-10-14.checklist.toml`; `_bmad-output/implementation-artifacts/ae-go-live-review-sheet.md`.
 - source_spec: `_bmad-output/implementation-artifacts/spec-uae-corrected-preset-2024-10-14.md`
   summary: Under the UAE preset the app cannot enter the mother of the paternal grandfather (art. 216), a sister's children, a brother's daughters, an uncle's daughters, a son's daughter's children, or deeper lines in a bequest. With distant kin sharing by side, one relative left out changes everyone's share; the decided notice only says not every distant relative can be entered.
