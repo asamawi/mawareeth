@@ -1,6 +1,8 @@
 # UAE go-live review sheet
 
-Prepared 2026-12-26 for the owner's review of `presets/ae/2025-04-15.toml`. Every "Suggested" answer is AI research. Only the ticks and dates record the owner's decisions. None has been filled in.
+Prepared 2026-12-26 for the owner's review of `presets/ae/2025-04-15.toml`. Every "Suggested" answer is AI research. Only the ticks and dates record the owner's decisions.
+
+**Status, 2026-12-26:** on the owner's instruction, the suggested option was ticked for items 1, 2 and 4 to 31 and for "Cases the app does not ask about", and dated 2026-12-26. Item 3 is still open: the owner has not yet confirmed reading the articles in the official text, and the go-live checks need that. Nothing has been built or registered.
 
 ## Summary
 
@@ -87,12 +89,12 @@ The shares are real output from the engine. "File" means the current file. "Sugg
 
 **Decision:**
 
-- [ ] **New file dated 2024-10-14 (suggested)**
+- [x] **New file dated 2024-10-14 (suggested)**
 - [ ] 2024-10-01
 - [ ] 2026-06-01
 - [ ] Change: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-26
 
 ### 2. Which deaths are covered (`applies_from`)
 
@@ -106,11 +108,11 @@ The shares are real output from the engine. "File" means the current file. "Sugg
 
 **Decision:**
 
-- [ ] **Ask and refuse earlier deaths (suggested)**
+- [x] **Ask and refuse earlier deaths (suggested)**
 - [ ] Don't ask
 - [ ] Change: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-26
 
 ### 3. Reading the official text: only you can do this
 
@@ -155,11 +157,11 @@ The shares are real output from the engine. "File" means the current file. "Sugg
 
 **Decision:**
 
-- [ ] **Keep Maliki, correct the sentence and the reference (suggested)**
+- [x] **Keep Maliki, correct the sentence and the reference (suggested)**
 - [ ] Use another School: ____________________
 - [ ] Change: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-26
 
 ### 5. The father and his own mother (`father_blocks_his_mother = true`, marked as a gap)
 
@@ -183,10 +185,10 @@ The shares are real output from the engine. "File" means the current file. "Sugg
 
 **Decision:**
 
-- [ ] **Change to `false`, cite art. 216 (suggested)**
+- [x] **Change to `false`, cite art. 216 (suggested)**
 - [ ] Change: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-26
 
 ### 6. Grandfather with full or paternal siblings (`grandfather_with_siblings = "shares"`, marked as a gap): your judgement needed
 
@@ -230,13 +232,13 @@ No article says how a grandfather shares with siblings. The 2005 law had one, an
 
 **Decision:**
 
-- [ ] **Show no shares, except the akdariyya (suggested)**
+- [x] **Show no shares, except the akdariyya (suggested)**
 - [ ] Keep sharing
 - [ ] Excluding, except the akdariyya
 - [ ] Excluding always
 - [ ] Change: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-26
 
 ### 7. The akdariyya (`akdariyya = true`, art. 239)
 
@@ -254,10 +256,10 @@ No article says how a grandfather shares with siblings. The 2005 law had one, an
 
 **Decision:**
 
-- [ ] **Approve (suggested)**
+- [x] **Approve (suggested)**
 - [ ] Change: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-26
 
 ### 8. The Malikiyya (`malikiyya_disputed = true`, marked as a gap)
 
@@ -275,10 +277,10 @@ This is a husband, mother, grandfather, paternal brother and two or more materna
 
 **Decision:**
 
-- [ ] **Keep refusing (suggested)**
+- [x] **Keep refusing (suggested)**
 - [ ] Change: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-26
 
 ### 9. The mushtaraka (`mushtaraka = true`, art. 240): equal shares
 
@@ -301,10 +303,10 @@ This is a husband, mother, grandfather, paternal brother and two or more materna
 
 **Decision:**
 
-- [ ] **Approve equal shares (suggested)**
+- [x] **Approve equal shares (suggested)**
 - [ ] The gazette says something else: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-26
 
 ### 10. Surplus after the fixed shares (`spouse_radd = "excluded"`, `radd_position = "radd"`)
 
@@ -321,10 +323,10 @@ This is a husband, mother, grandfather, paternal brother and two or more materna
 
 **Decision:**
 
-- [ ] **Approve both (suggested)**
+- [x] **Approve both (suggested)**
 - [ ] Change: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-26
 
 ### 11. Distant kin (`distant_kin = "ranked_classes"`)
 
@@ -361,11 +363,11 @@ Art. 235 sorts them into three sides: the father's, the mother's and the childre
 
 **Decision:**
 
-- [ ] **Change to `tanzil_equal` (suggested)**
+- [x] **Change to `tanzil_equal` (suggested)**
 - [ ] Keep `ranked_classes`
 - [ ] Change: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-26
 
 ### 12. A spouse with no other relatives: your judgement needed
 
@@ -386,11 +388,11 @@ Art. 235 sorts them into three sides: the father's, the mother's and the childre
 
 **Decision:**
 
-- [ ] **Keep refusing (suggested)**
+- [x] **Keep refusing (suggested)**
 - [ ] Give the spouse the rest
 - [ ] Change: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-26
 
 ---
 
@@ -427,10 +429,10 @@ Art. 235 sorts them into three sides: the father's, the mother's and the childre
 
 **Decision:**
 
-- [ ] **Approve all four (suggested)**
+- [x] **Approve all four (suggested)**
 - [ ] Change: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-26
 
 ### 14. How the amount is calculated (`bequest_method = "two_pass"`): your judgement needed
 
@@ -456,11 +458,11 @@ The table shows only the grandchildren's shares. Unless a row says otherwise, th
 
 **Decision:**
 
-- [ ] **Change to `two_phase` (suggested)**
+- [x] **Change to `two_phase` (suggested)**
 - [ ] Keep `two_pass`
 - [ ] Change: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-26
 
 ### 15. A grandchild who is an heir but is left with nothing (`bequest_excluded_if_heir = true`): your judgement needed
 
@@ -481,12 +483,12 @@ The table shows only the grandchildren's shares. Unless a row says otherwise, th
 
 **Decision:**
 
-- [ ] **Change to `if_share` (suggested)**
+- [x] **Change to `if_share` (suggested)**
 - [ ] Change to `refused_if_no_share`
 - [ ] Keep `true`
 - [ ] Change: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-26
 
 ### 16. Lifetime gifts and wills already made (`bequest_offsets = "credit_and_top_up"`)
 
@@ -511,11 +513,11 @@ Estate of 1,000,000, three sons, dead son's son. The table shows the grandson's 
 
 **Decision:**
 
-- [ ] **Change to `credit_own_and_top_up` (suggested)**
+- [x] **Change to `credit_own_and_top_up` (suggested)**
 - [ ] Keep `credit_and_top_up`
 - [ ] Change: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-26
 
 ### 17. The one-third cap and other wills (`bequest_cap = "one_third"`, `bequest_competing = "obligatory_first"`)
 
@@ -526,10 +528,10 @@ Estate of 1,000,000, three sons, dead son's son. The table shows the grandson's 
 
 **Decision:**
 
-- [ ] **Approve both (suggested)**
+- [x] **Approve both (suggested)**
 - [ ] Change: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-26
 
 ---
 
@@ -553,10 +555,10 @@ You decided on 2026-12-20 to refuse the three cases in items 18 to 20. This is w
 
 **Decision:**
 
-- [ ] **Refuse (suggested)**
+- [x] **Refuse (suggested)**
 - [ ] Change: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-26
 
 ### 19. Another law, such as the home country's: does the law support refusing?
 
@@ -572,11 +574,11 @@ You decided on 2026-12-20 to refuse the three cases in items 18 to 20. This is w
 
 **Decision:**
 
-- [ ] **Ask whether another law will apply (suggested)**
+- [x] **Ask whether another law will apply (suggested)**
 - [ ] Refuse every non-citizen
 - [ ] Change: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-26
 
 ### 20. A Shia deceased: does the law support refusing?
 
@@ -587,11 +589,11 @@ You decided on 2026-12-20 to refuse the three cases in items 18 to 20. This is w
 
 **Decision:**
 
-- [ ] **Refuse, and say it is the app's own limit (suggested)**
+- [x] **Refuse, and say it is the app's own limit (suggested)**
 - [ ] Don't refuse: treat every Muslim the same
 - [ ] Change: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-26
 
 ### 21. The questions and wording: your judgement needed
 
@@ -628,10 +630,10 @@ All the wording is an AI draft. The Arabic and French need a native reader.
 
 **Decision:**
 
-- [ ] **Use both questions and this wording (suggested)**
+- [x] **Use both questions and this wording (suggested)**
 - [ ] Change: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-26
 
 ### 22. An heir who killed the deceased (art. 203)
 
@@ -643,10 +645,10 @@ All the wording is an AI draft. The Arabic and French need a native reader.
 
 **Decision:**
 
-- [ ] **Keep refusing, cite art. 203 (suggested)**
+- [x] **Keep refusing, cite art. 203 (suggested)**
 - [ ] Change: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-26
 
 ### 23. Heirs of a different religion (art. 205(1))
 
@@ -657,10 +659,10 @@ All the wording is an AI draft. The Arabic and French need a native reader.
 
 **Decision:**
 
-- [ ] **Keep refusing, cite art. 205 (suggested)**
+- [x] **Keep refusing, cite art. 205 (suggested)**
 - [ ] Change: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-26
 
 ### 24. People who died together (art. 205(2))
 
@@ -671,10 +673,10 @@ All the wording is an AI draft. The Arabic and French need a native reader.
 
 **Decision:**
 
-- [ ] **Keep refusing, cite art. 205 (suggested)**
+- [x] **Keep refusing, cite art. 205 (suggested)**
 - [ ] Change: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-26
 
 ### 25. No heirs at all (art. 241)
 
@@ -686,10 +688,10 @@ Art. 241 is quoted in item 12.
 
 **Decision:**
 
-- [ ] **Keep refusing, cite art. 241 (suggested)**
+- [x] **Keep refusing, cite art. 241 (suggested)**
 - [ ] Change: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-26
 
 ### 26. A missing heir (art. 242)
 
@@ -700,11 +702,11 @@ Art. 241 is quoted in item 12.
 
 **Decision:**
 
-- [ ] **Mention it in the notice (suggested)**
+- [x] **Mention it in the notice (suggested)**
 - [ ] Add a question before going live
 - [ ] Change: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-26
 
 ### 27. An unborn child (art. 243)
 
@@ -715,10 +717,10 @@ Art. 241 is quoted in item 12.
 
 **Decision:**
 
-- [ ] **Keep refusing, cite art. 243 (suggested)**
+- [x] **Keep refusing, cite art. 243 (suggested)**
 - [ ] Change: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-26
 
 ### 28. Apostasy
 
@@ -728,11 +730,11 @@ Art. 241 is quoted in item 12.
 
 **Decision:**
 
-- [ ] **Rely on the religion question (suggested)**
+- [x] **Rely on the religion question (suggested)**
 - [ ] Add a separate question
 - [ ] Change: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-26
 
 ---
 
@@ -751,10 +753,10 @@ Art. 241 is quoted in item 12.
 
 **Decision:**
 
-- [ ] **Use this wording (suggested)**
+- [x] **Use this wording (suggested)**
 - [ ] Change: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-26
 
 ### 30. The statute name
 
@@ -770,11 +772,11 @@ Art. 241 is quoted in item 12.
 
 **Decision:**
 
-- [ ] **Use the suggested names (suggested)**
+- [x] **Use the suggested names (suggested)**
 - [ ] Keep today's names
 - [ ] Change: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-26
 
 ### 31. Tests without a published example
 
@@ -783,11 +785,11 @@ Art. 241 is quoted in item 12.
 
 **Decision:**
 
-- [ ] **Accept (suggested)**
+- [x] **Accept (suggested)**
 - [ ] Wait for a UAE lawyer or a published example
 - [ ] Change: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-26
 
 ---
 
@@ -805,10 +807,10 @@ Art. 241 is quoted in item 12.
 
 **Decision:**
 
-- [ ] **Accept these limits for launch (suggested)**
+- [x] **Accept these limits for launch (suggested)**
 - [ ] Change: ____________________
 
-**Date:** ____________________
+**Date:** 2026-12-26
 
 ## After your decisions
 
