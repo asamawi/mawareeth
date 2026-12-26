@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-16-2026 21:00
-last_updated: "12-26-2026 22:36"
+last_updated: "12-27-2026 01:56"
 project: mawareeth
 project_key: NOKEY
 tracking_system: file-system
@@ -160,8 +160,8 @@ development_status:
   19-4-publish-mawareeth-in-simplified-chinese: backlog
   epic-19-retrospective: optional
 
-  epic-20: backlog
-  20-1-calculate-a-family-through-the-public-endpoint: backlog
+  epic-20: in-progress
+  20-1-calculate-a-family-through-the-public-endpoint: review
   20-2-publish-the-openapi-document-and-code-lists: backlog
   20-3-limit-keyless-use-fairly-and-explain-the-limit: backlog
   20-4-link-every-result-to-a-prefilled-interview: backlog
@@ -606,7 +606,7 @@ action_items:
     action: "Add a Country workload to capacity_check and run it on both slots for
       sa and lb before the first preset go-live (F-6)"
     owner: "dev, then Ahmad"
-    status: in-progress
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-14-retro-2026-12-10.md"
   - id: "epic-14-retro-item-59-spec-reconciliation-amend-story-14-9-in"
     epic: 14

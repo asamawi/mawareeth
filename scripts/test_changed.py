@@ -16,11 +16,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-APPS = ("api", "calc", "engine", "i18n", "mawareeth", "metrics", "presentation", "presets", "reports", "support",
-        "user_auth")
+APPS = ("api", "calc", "engine", "i18n", "mawareeth", "metrics", "presentation", "presets", "public_api", "reports",
+        "support", "user_auth")
 # Packages whose behaviour other apps' tests check without importing the changed module itself.
-ALSO = {"engine": ("presets", "presentation"), "presentation": ("reports",), "presets": ("presentation",),
-        "i18n": ("presentation",)}
+ALSO = {"engine": ("presets", "presentation", "public_api"), "presentation": ("reports", "public_api"),
+        "presets": ("presentation", "public_api"), "i18n": ("presentation",)}
 CAPACITY = "api.test_capacity"
 # Files outside the apps that the project tests read: workflows, deploy scripts, settings and dependencies.
 PROJECT_FILES = (".github/", "deploy/", "scripts/", "Dockerfile", "pyproject.toml", "uv.lock", "manage.py",
@@ -76,12 +76,12 @@ def select(files):
             if path.exists():
                 chosen.add(module(path))
         elif app == "presets" and name.count("/") >= 2:
-            # presets/<country>/...: the registry tests and the test modules that name the country.
+            # presets/<country>/...: the registry tests, the test modules that name the country and the public parity.
             country = name.split("/")[1]
             named = {test for test, source in test_modules("presets").items()
                      if any(f"{quote}{country}{end}" in source.read_text(encoding="utf-8")
                             for quote in "'\"" for end in ("'", '"', "@"))}
-            chosen.update(named | {"presets.tests"})
+            chosen.update(named | {"presets.tests", "public_api.tests.test_parity"})
         elif app in APPS:
             if name.endswith(".md"):
                 unmatched[name] = "documentation"

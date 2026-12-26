@@ -1298,3 +1298,6 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/epic-14-retro-2026-12-10.md`
   summary: Native review wanted for four new reasons that name no School (`father_blocks_his_mother`, `grandfather_blocks_siblings`, `no_mushtaraka`, `grandfather_shares_with_all_siblings`), in all 8 languages. Each is the existing sentence without its School prefix, not a new translation.
   evidence: `proof.school_rule_statute.*` in `i18n/terms/*.json`; `presentation/citations.py` `_STATUTE_REASONS`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-20-1-calculate-a-family-through-the-public-endpoint.md`
+  summary: A family where one person's relationships contradict each other across estates can be calculated.
+  evidence: Medium, unverified. Two sons of the Deceased, one of whom is also listed as the other's son in a later estate, gets shares from the public endpoint. To settle it, enter the same family in the web Interview and decide whether the engine should refuse it.
