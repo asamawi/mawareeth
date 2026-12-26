@@ -254,6 +254,11 @@ class Registry:
             raise ContractError('preset_unavailable', f'preset {preset_id}@{version} is not available')
         return item
 
+    def rule_set(self, preset_id, version, today):
+        """The RuleSet of an exact version, or None when it is not available."""
+        item = self._resolvable(today).get((preset_id, version))
+        return None if item is None else item.rule_set
+
     def basis_presets(self, today):
         return {key: item.rule_set.school for key, item in self._resolvable(today).items()}
 
@@ -283,6 +288,10 @@ def newer(preset_id, preset_version):
 
 def resolve(preset_id, version):
     return default_registry().resolve(preset_id, version, _today())
+
+
+def rule_set(preset_id, version):
+    return default_registry().rule_set(preset_id, version, _today())
 
 
 def basis_presets():

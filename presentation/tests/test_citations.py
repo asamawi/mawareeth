@@ -11,7 +11,7 @@ from engine import calculate, contracts as c, parse_preset
 from engine.contracts import codes
 from engine.rule_set import ALL_RULE_SCHEMA, RULE_SCHEMA
 from engine.tests.test_core import answer_all
-from presentation.citations import sources_of, used_keys
+from presentation.citations import school_rule_text, sources_of, used_keys
 from presentation.money import PresentationError
 from presentation.tests.test_present import LOCALES, family
 
@@ -102,7 +102,7 @@ class CountrySourcesTests(unittest.TestCase):
                     self.assertEqual(entry, [{'key': 'mushtaraka', 'kind': 'statute',
                                               'text': statute_text(locale, '227'), 'context': None}])
 
-    def test_article_231_radd_and_the_wife_gap(self):
+    def test_article_231_radd_and_the_wife_left_out_of_it(self):
         for locale in LOCALES:
             with self.subTest(locale=locale):
                 shown, _ = country(family(['wife', 'daughter']), SA, locale)
@@ -111,8 +111,13 @@ class CountrySourcesTests(unittest.TestCase):
                                  [{'numerator': 1, 'denominator': 8}, {'numerator': 7, 'denominator': 8}])
                 self.assertEqual(daughter, [{'key': 'radd_position', 'kind': 'statute',
                                              'text': statute_text(locale, '231'), 'context': None}])
-                self.assertEqual(wife, [{'key': None, 'kind': 'gap', 'text': gap_text(locale, 'hanbali'),
-                                         'context': None}])
+                self.assertEqual(wife, [{'key': 'spouse_radd', 'kind': 'statute',
+                                         'text': statute_text(locale, '231'), 'context': None}])
+
+    def test_a_spouse_of_an_estate_without_radd_cites_no_spouse_rule(self):
+        shown, _ = country(family(['wife', 'son']), SA)
+        wife = sources_by_person(shown)[shown.rows[0]['person']]
+        self.assertEqual([x['key'] for x in wife], [None])
 
     def test_a_lone_wife_cites_the_spouse_radd_rule(self):
         for locale in LOCALES:
@@ -130,7 +135,7 @@ class CountrySourcesTests(unittest.TestCase):
         second = {h['person']: h['sources'] for h in shown.evidence[1]['heirs']}
         self.assertEqual(shown.evidence[1]['order'], 2)
         self.assertEqual([x['key'] for x in second['h1']], ['radd_position'])
-        self.assertEqual([x['key'] for x in second['h2']], [None])
+        self.assertEqual([x['key'] for x in second['h2']], ['spouse_radd'])
 
     def test_every_heir_of_a_gap_preset_names_the_default_school(self):
         for locale in LOCALES:
@@ -258,6 +263,42 @@ class UsedKeysTests(unittest.TestCase):
         ]
         for allocation, relationship, keys in expected:
             self.assertEqual(used_keys(allocation, relationship), keys)
+
+    def test_radd_adds_the_spouse_rule_only_to_a_spouse_left_out_of_it(self):
+        self.assertEqual(used_keys(self.A(), 'wife', radd=True), ['spouse_radd'])
+        self.assertEqual(used_keys(self.A(), 'husband', radd=True), ['spouse_radd'])
+        self.assertEqual(used_keys(self.A(), 'mother', radd=True), [])
+        self.assertEqual(used_keys(self.A('radd'), 'daughter', radd=True), ['radd_position'])
+
+
+class SchoolRuleTextTests(unittest.TestCase):
+    CODES = {'grandfather_blocks_siblings': 'grandfather_with_siblings', 'no_mushtaraka': 'mushtaraka',
+             'grandfather_shares_with_siblings': 'grandfather_with_siblings', 'mushtaraka': 'mushtaraka',
+             'father_blocks_his_mother': 'father_blocks_his_mother',
+             'grandmother_inherits_with_her_son': 'father_blocks_his_mother'}
+
+    def test_a_rule_the_statute_states_names_no_school(self):
+        for code, key in self.CODES.items():
+            for locale in i18n.published_codes():
+                with self.subTest(code=code, locale=locale):
+                    text = school_rule_text(locale, code, {key: cite('1')})
+                    usual = i18n.term(f'proof.school_rule.{code}', locale)
+                    self.assertNotEqual(text, usual)
+                    # the usual sentence without the Schools it opens with
+                    self.assertEqual(text.lower(), usual.split(':', 1)[1].strip().lower())
+
+    def test_a_rule_that_rests_on_a_gap_keeps_crediting_the_schools(self):
+        for code, key in self.CODES.items():
+            self.assertIsNone(school_rule_text('en', code, {key: gap('hanafi'), 'gap_provision': cite('1')}))
+            self.assertIsNone(school_rule_text('en', code, {}))
+            self.assertIsNone(school_rule_text('en', code, None))
+        self.assertIsNone(school_rule_text('en', 'radd', {'radd_position': cite('1')}))
+
+    def test_the_saudi_proof_credits_no_school_for_article_212(self):
+        shown, _ = country(family(['grandfather', 'brother']), SA)
+        want = i18n.term('proof.school_rule_statute.grandfather_blocks_siblings', 'en')
+        self.assertEqual([r['text'] for r in shown.evidence[0]['school_rules']], [want])
+        self.assertEqual({h['school_rule']['text'] for h in shown.evidence[0]['heirs'] if h['school_rule']}, {want})
 
 
 if __name__ == '__main__':

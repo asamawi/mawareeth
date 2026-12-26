@@ -538,6 +538,26 @@
       "review": "pending",
       "text": "Nenek dari pihak ayah mewarisi meskipun anaknya, yaitu ayah, masih hidup"
     },
+    "proof.school_rule_statute.father_blocks_his_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ayah menghalangi ibunya sendiri, yaitu nenek dari pihak ayah"
+    },
+    "proof.school_rule_statute.grandfather_blocks_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Kakek dari pihak ayah menghalangi saudara sekandung dan saudara seayah"
+    },
+    "proof.school_rule_statute.no_mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Saudara sekandung tetap menjadi ahli waris ashabah dan tidak ikut serta dalam sepertiga saudara seibu"
+    },
+    "proof.school_rule_statute.grandfather_shares_with_all_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Kakek dari pihak ayah berbagi harta warisan dengan saudara sekandung dan saudara seayah"
+    },
     "proof.step.awl": {
       "placeholders": {},
       "review": "pending",

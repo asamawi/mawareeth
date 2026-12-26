@@ -538,6 +538,26 @@
       "review": "pending",
       "text": "الجدة لأب ترث مع وجود ابنها، وهو الأب"
     },
+    "proof.school_rule_statute.father_blocks_his_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "الأب يحجب أمه، وهي الجدة لأب"
+    },
+    "proof.school_rule_statute.grandfather_blocks_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "الجدّ يحجب الإخوة الأشقاء والإخوة لأب"
+    },
+    "proof.school_rule_statute.no_mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "الإخوة الأشقاء يبقون عصبة ولا يشاركون الإخوة لأمّ في ثلثهم"
+    },
+    "proof.school_rule_statute.grandfather_shares_with_all_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "الجدّ يقاسم الإخوة الأشقاء والإخوة لأب التركة"
+    },
     "proof.step.awl": {
       "placeholders": {},
       "review": "pending",

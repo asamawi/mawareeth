@@ -538,6 +538,26 @@
       "review": "pending",
       "text": "The paternal grandmother inherits although her son, the father, is alive"
     },
+    "proof.school_rule_statute.father_blocks_his_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "The father blocks his own mother, the paternal grandmother"
+    },
+    "proof.school_rule_statute.grandfather_blocks_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "The grandfather blocks the full and paternal siblings"
+    },
+    "proof.school_rule_statute.no_mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "The full siblings stay residuary heirs and do not join the maternal siblings' third"
+    },
+    "proof.school_rule_statute.grandfather_shares_with_all_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "The grandfather shares the estate with the full and paternal siblings"
+    },
     "proof.step.awl": {
       "placeholders": {},
       "review": "pending",
