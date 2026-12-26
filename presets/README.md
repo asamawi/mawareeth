@@ -210,12 +210,11 @@ rest on it. It uses `applies_from`, `religion`, `other_law`, `grandfather_with_s
 `credit_own_and_top_up`. Under it the reasons for the grandfather, the mushtaraka and the father's mother name no School,
 because the statute states them. Refusing a Shia estate is the app's own limit: the law does not require it.
 Its checklist, `presets/ae/2024-10-14.checklist.toml`, records the owner's decisions and all 33 owner checks,
-dated 2026-12-26, and has `registered = false`.
-
-The owner read the official gazette text on 2026-12-25 and confirmed its words, so no blocker is open.
-
-Registration still needs: the capacity test on both server slots, and native review of the translations.
-Once the UAE is live, never roll back past the release that added the `religion` and `other_law` questions: an older image cannot read a saved case that holds them.
+dated 2026-12-26, and has `registered = true`, so the version goes live, as Beta, with the next deploy. The owner read the
+official gazette text on 2026-12-25 and confirmed its words, so no blocker is open. The UAE capacity test was not run on
+production before registering: every deploy runs it on the candidate slot before that slot serves traffic. Native review of
+the translations is still open. Never roll back past release `b2092ca5` (#157): an older image cannot read a saved case that
+holds the `religion` and `other_law` answers.
 The app does not ask about a missing heir (art. 242), wills to other people or divorce, and cannot enter every distant
 relative. Recheck by 2027-06.
 `presets/ae/2025-04-15.toml` is the superseded first version (several rules follow the repealed 2005 law) and is never
@@ -267,9 +266,11 @@ outside Lebanon or the deceased was not Lebanese (`other_law`). Miri land follow
 shares. There is no `applies_from`: the code reaches pending cases whatever the date of death (art. 450).
 
 Its checklist, `presets/lb/2025-05-01.checklist.toml`, records the owner's decisions and all 22 owner checks, dated
-2026-12-26, and has `registered = false`. The owner read the official gazette text that day and confirmed its words, so no
-blocker is open. Registration still needs the capacity test on both server slots and native review of the texts. A qualified review blocks only
-the removal of Beta. Once Lebanon is live, never roll back past the release that added the `other_law` question.
+2026-12-26, and has `registered = true`, so the version goes live, as Beta, with the next deploy. The owner read the official
+gazette text that day and confirmed its words, so no blocker is open. The Lebanon capacity test was not run on production
+before registering: every deploy runs it on the candidate slot before that slot serves traffic. Native review of the texts is
+still open. A qualified review blocks only the removal of Beta. Never roll back past release `b2092ca5` (#157): an older image
+cannot read a saved case that holds the `other_law` answer.
 The app does not ask about a missing heir (art. 436), wills or divorce, and cannot enter the third class of distant kin
 (sisters' children, brothers' daughters), who come before aunts and uncles. Recheck by 2027-06.
 `presets/lb/2011-08-29.toml` is the superseded first version (every rule rests on art. 242 of the 1962 law) and is never

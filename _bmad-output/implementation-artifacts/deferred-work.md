@@ -1260,6 +1260,7 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-uae-corrected-preset-2024-10-14.md`
   summary: Registering `ae@2024-10-14` still needs: the capacity check on both server slots; native review of the notice, questions, refusals and reasons (all AI drafts); `registered = true`. Once live, never roll back past the release that added the `religion` and `other_law` questions.
   evidence: `presets/ae/2024-10-14.checklist.toml`; `_bmad-output/implementation-artifacts/ae-go-live-review-sheet.md`.
+  update: registered on 2026-12-26 on the owner's instruction; each deploy runs the capacity check on the candidate slot. The native review is still open.
 - source_spec: `_bmad-output/implementation-artifacts/spec-uae-corrected-preset-2024-10-14.md`
   summary: Under the UAE preset the app cannot enter the mother of the paternal grandfather (art. 216), a sister's children, a brother's daughters, an uncle's daughters, a son's daughter's children, or deeper lines in a bequest. With distant kin sharing by side, one relative left out changes everyone's share; the decided notice only says not every distant relative can be entered.
   evidence: review sheet items 5, 11 and 13; `preset.ae.notice`.
@@ -1281,6 +1282,7 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/lb-go-live-review-sheet.md`
   summary: Registering `lb@2025-05-01` still needs: the capacity check on both server slots; native review of the notice, questions, refusal and statute name (all AI drafts); `registered = true`. Once live, never roll back past the release that added the `other_law` question.
   evidence: `presets/lb/2025-05-01.checklist.toml`.
+  update: registered on 2026-12-26 on the owner's instruction; each deploy runs the capacity check on the candidate slot. The native review is still open.
 - source_spec: `_bmad-output/implementation-artifacts/lb-go-live-review-sheet.md`
   summary: The app cannot enter the third class of distant kin (sisters' children, brothers' daughters, maternal brothers' sons). They come before aunts and uncles, so leaving one out gives an aunt or uncle the whole estate wrongly. Only the notice says so.
   evidence: Decision 13/2025 arts. 443 and 446; review sheet item 11. Egypt's `ranked_classes` has the same limit.

@@ -1,14 +1,14 @@
-# Go-live checklist for lb 2025-05-01. Not registered: the version stays off in production.
+# Go-live checklist for lb 2025-05-01. Registered on the owner's instruction of 2026-12-26. The Lebanon capacity test has not
+# been run on production beforehand: every deploy runs it on the candidate slot before that slot serves traffic.
 # The owner decided the values on 2026-12-26 (_bmad-output/implementation-artifacts/lb-go-live-review-sheet.md) and approved all 22
 # checks below (16 cited keys, 6 required topics) the same day, after reading the gazette articles and arts. 18 and 242 of
 # the 1962 law (item 3, `official-gazette-text`). "Read by AI research" in a source is about how that decision was prepared.
-# Before registration:
-#   1. The capacity check passes on both server slots with lb@2025-05-01.
-#   2. Native review of the Arabic notice, questions and refusals and of the other translations (all AI drafts, pending).
-# Rollback: once Lebanon is live, a release without the `other_law` question cannot read a saved Lebanese case. Never roll
-# back past the release that added it.
+# Still open, without blocking: native review of the Arabic notice, questions and refusals and of the other translations
+# (all AI drafts, pending).
+# Rollback: never go back past release b2092ca5 (#157). An older image cannot read a saved case that holds the
+# `other_law` question.
 # Beta stays after registration: only a qualified reviewer's sign-off removes it (item 28). It does not block the launch.
-registered = false
+registered = true
 recheck_by = "2027-06"
 recheck_trigger = "any new Supreme Sunni Islamic Council decision on Decision 13/2025, a gazette correction of it, or a change to the miri land law"
 
