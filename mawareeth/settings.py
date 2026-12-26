@@ -191,6 +191,11 @@ PRESETS_ALLOW_UNCHECKED = config("PRESETS_ALLOW_UNCHECKED", default=False, cast=
 if IS_PRODUCTION and PRESETS_ALLOW_UNCHECKED:
     raise ImproperlyConfigured("PRESETS_ALLOW_UNCHECKED must be False when DJANGO_ENV=production.")
 
+# The public calculation API. It stays off in production until it has admission limits (Story 20.3 removes the guard).
+PUBLIC_API_ENABLED = config("PUBLIC_API_ENABLED", default=not IS_PRODUCTION, cast=bool)
+if IS_PRODUCTION and PUBLIC_API_ENABLED:
+    raise ImproperlyConfigured("PUBLIC_API_ENABLED must be False when DJANGO_ENV=production.")
+
 ALLOWED_HOSTS = _production_hosts()
 CSRF_TRUSTED_ORIGINS = _csrf_trusted_origins()
 
@@ -218,6 +223,7 @@ INSTALLED_APPS = [
     'reports.apps.ReportsConfig',
     'metrics.apps.MetricsConfig',
     'support.apps.SupportConfig',
+    'public_api.apps.PublicApiConfig',
 ]
 
 # Default primary key field type for models
@@ -242,6 +248,8 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    # Between the two auth middlewares: the public API never reads the session.
+    'public_api.middleware.SessionlessViewMiddleware',
     'django.contrib.auth.middleware.LoginRequiredMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
@@ -517,6 +525,7 @@ LOGGING = {
     "loggers": {
         "mawareeth.metrics": {"level": "INFO"},
         "mawareeth.support": {"level": "INFO"},
+        "mawareeth.public_api": {"level": "INFO"},
         "weasyprint": {"level": "WARNING"},
         "fontTools": {"level": "WARNING"},
         "django.request": {
