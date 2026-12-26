@@ -268,10 +268,10 @@ class FileTests(SimpleTestCase):
         self.assertEqual(i18n.term('refusal.religion_shia_unsupported', 'en'),
                          'Mawareeth has not confirmed how UAE courts divide a Shia estate, so no shares are shown.')
 
-    def test_the_checklist_is_unregistered_with_every_owner_check_and_no_open_blocker(self):
+    def test_the_checklist_is_registered_with_every_owner_check_and_no_open_blocker(self):
         with open(CHECKLIST_PATH, 'rb') as handle:
             checklist = tomllib.load(handle)
-        self.assertIs(checklist['registered'], False)
+        self.assertIs(checklist['registered'], True)
         expected = {key: 'gap_fallback' if 'gap_school' in citation else 'approved'
                     for key, citation in load_data()['citations'].items()}
         expected |= dict.fromkeys(REQUIRED_TOPICS, 'approved')
@@ -596,15 +596,16 @@ class GateTests(SimpleTestCase):
             shutil.copy(OLD_CHECKLIST_PATH, folder / f'{OLD_VERSION}.checklist.toml')
         return Registry(self.root)
 
-    def test_the_repo_does_not_list_it_and_has_no_problems(self):
+    def test_the_repo_lists_only_the_corrected_version_as_beta_and_has_no_problems(self):
         production = Registry(ROOT)
         today = datetime.date.today()
         self.assertEqual(production.problems_on(today), ())
-        self.assertNotIn('ae', [choice.id for choice in production.choices(today)])
-        for version in (VERSION, OLD_VERSION):
-            with self.assertRaises(ContractError) as caught:
-                production.resolve('ae', version, today)
-            self.assertEqual(caught.exception.code, 'preset_unavailable')
+        self.assertEqual([(choice.version, choice.beta) for choice in production.choices(today) if choice.id == 'ae'],
+                         [(VERSION, True)])
+        self.assertEqual(production.resolve('ae', VERSION, today).id, 'ae')
+        with self.assertRaises(ContractError) as caught:
+            production.resolve('ae', OLD_VERSION, today)
+        self.assertEqual(caught.exception.code, 'preset_unavailable')
 
     def test_registering_without_the_owner_checks_is_refused_and_names_each_one(self):
         text = CHECKLIST_PATH.read_text(encoding='utf-8')
@@ -617,7 +618,7 @@ class GateTests(SimpleTestCase):
         self.assertCountEqual(reasons, [f'registered but not eligible: {why}' for why in expected])
 
     def test_registering_the_real_checklist_makes_only_the_new_version_eligible_as_beta(self):
-        text = CHECKLIST_PATH.read_text(encoding='utf-8').replace('registered = false', 'registered = true')
+        text = CHECKLIST_PATH.read_text(encoding='utf-8')
         built = self.registry_with(text, old=True)
         self.assertEqual(built.problems_on(TODAY), ())
         self.assertEqual([(choice.id, choice.version, choice.beta) for choice in built.choices(TODAY)],
