@@ -49,19 +49,23 @@ WEASYPRINT_DLL_DIRECTORIES="C:/Program Files/GIMP 3/bin" uv run python manage.py
 
 ## Tests
 
-The Django tests need PostgreSQL. For a quick local run, keep the test database between runs and skip the exhaustive engine sweeps:
+The Django tests need PostgreSQL. Locally, run only the tests for the files you changed:
 
 ```bash
-uv run python manage.py test --keepdb --parallel auto --exclude-tag slow
+uv run python scripts/test_changed.py
 ```
 
-Run the full suite, as CI does, before opening a pull request:
+It compares your work, committed or not, with `origin/development` and picks the test modules. Add `--list` to see them without running anything, or `--base HEAD` to look only at uncommitted changes.
+
+The full suite runs in GitHub Actions on every pull request, so you do not need to run it locally. To run one test, give its full name:
 
 ```bash
-uv run python manage.py test --keepdb --parallel auto
+uv run python manage.py test --keepdb api.test_preview_corpus.LayeredPreviewTests
 ```
 
-Tests that run the engine many times derive from `TransactionTestCase`, not `TestCase`. Inside `TestCase`'s per-test transaction each engine run is a savepoint, and once a transaction holds more than 64 subtransactions PostgreSQL slows every query sharply.
+The parallel runner gives a whole class to one worker, so give a long test a class of its own.
+
+The engine's answers are held in `engine/tests`: hand-checked families, properties that hold for every family, and `frozen_answers.json`, which keeps the answers of the database calculation the engine replaced. `python -m unittest discover -s engine/tests -t .` runs them without a database. If an intended rule change alters a frozen answer, run `python -m engine.tests.test_frozen_answers --write` and review the changed lines.
 
 The web app has unit tests and Playwright browser tests; see [`web/README.md`](web/README.md).
 

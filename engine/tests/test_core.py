@@ -73,7 +73,7 @@ def shares(family_, school):
     return {a.person: a.share for a in result.allocations}, result
 
 
-# (title, [(relationship, expected share), ...]) of calc.tests.FIXTURES, the Hanbali answers
+# (title, [(relationship, expected share), ...]): hand-checked Hanbali answers
 FIXTURES = [
     ('two wives, one son', [('wife', '1/16'), ('wife', '1/16'), ('son', '7/8')]),
     ('three wives, mother, two sons', [('wife', '1/24'), ('wife', '1/24'), ('wife', '1/24'), ('mother', '1/6'), ('son', '17/48'), ('son', '17/48')]),

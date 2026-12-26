@@ -1,12 +1,12 @@
 """The single-estate School fiqh, in memory: classify every heir, then share the estate.
 
-A port of `Calculation.get_quotes` / `get_quote` and `Calculation.distribute` from `calc/models.py`,
-over plain heirs keyed by their stable person ids. Branch order, classification order, group, column,
-awl, radd and correction arithmetic and every `round()` are kept exactly, so the answers are the same.
+It works over plain heirs keyed by their stable person ids. Branch order, classification order, group, column,
+awl, radd and correction arithmetic and every `round()` are those of the database calculation it replaced, whose
+answers are frozen in `engine/tests/frozen_answers.json`.
 There is no display text here, only codes, Fractions and ints.
 
 Where the schools differ, the position is read from the RuleSet's rule values, never from the
-School's name. The `has_*` and count queries include blocked heirs, as the ORM queries did.
+School's name. The `has_*` and count queries include blocked heirs.
 """
 import math
 from dataclasses import dataclass

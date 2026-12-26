@@ -16,10 +16,40 @@ from api.models import SavedCase
 from engine.contracts import ContractError
 from presets import registry
 
+
 # Schema 2, as in production: a live Country version with an Obligatory bequest (Egypt, Jordan, Morocco) has bequest workloads, which need it.
 @skipUnless(connection.vendor == "postgresql", "requires PostgreSQL")
 @override_settings(SNAPSHOT_WRITE_VERSION=2)
-class CapacityTests(TransactionTestCase):
+class CapacityBase(TransactionTestCase):
+    """What the capacity test classes share. They are split because the parallel runner gives a whole class to one
+    worker, and as one class they were the longest part of the fast tests."""
+
+    SA = "sa@2022-06-17"
+
+    # Written out, so dropping a workload or an action from the harness fails here.
+    REQUIRED = {
+        "school": ("add", "bulk_add", "edit", "delete", "drop", "undo"),
+        "compare": ("add", "bulk_add", "edit", "delete", "drop", "undo"),
+        "two_later_deaths": ("add", "bulk_add", "edit", "delete", "drop", "undo"),
+    }
+
+    def run_command(self, **options):
+        out = io.StringIO()
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "capacity.json"
+            code = 0
+            try:
+                call_command("capacity_check", samples=1, no_contention=True, json_path=str(path), stdout=out, **options)
+            except SystemExit as exit_:
+                code = exit_.code
+            return code, json.loads(path.read_text(encoding="utf-8")), out.getvalue().splitlines()
+
+
+@skipUnless(connection.vendor == "postgresql", "requires PostgreSQL")
+@override_settings(SNAPSHOT_WRITE_VERSION=2)
+class CapacityTests(CapacityBase):
+    """The School workloads, their contention writer and cleanup."""
+
     def test_workloads_cleanup_and_evidence(self):
         before = set(Session.objects.values_list("pk", flat=True))
         saved = SavedCase.objects.count()
@@ -175,7 +205,32 @@ class CapacityTests(TransactionTestCase):
         self.assertTrue(result["passed"])
         self.assertEqual(result["workloads"]["disagree_compare"]["end_to_end"]["n"], 1)
 
-    SA = "sa@2022-06-17"
+    def test_failure_cleanup(self):
+        before = Session.objects.count()
+        with patch("api.capacity.evaluate_outcome", side_effect=RuntimeError("sentinel")):
+            with self.assertRaises(RuntimeError):
+                Harness().run(1, False)
+        self.assertEqual(Session.objects.count(), before)
+
+    def test_failure_after_session_creation_is_cleaned(self):
+        before = Session.objects.count()
+        with patch("django.test.Client.generic", side_effect=RuntimeError("sentinel")):
+            with self.assertRaises(RuntimeError):
+                Harness().run(1, False)
+        self.assertEqual(Session.objects.count(), before)
+
+    def test_placement_fits_the_engine_budget_for_fifty_heirs(self):
+        with patch("api.capacity.WORKLOADS", ("fifty_compare",)), patch("api.capacity.TOTAL_BUDGET_MS", 100000):
+            result = Harness().run(3, False)
+        placement = result["workloads"]["fifty_compare"]["placement"]
+        self.assertEqual(placement["n"], 3)
+        self.assertTrue(placement["passed"], placement)
+
+
+@skipUnless(connection.vendor == "postgresql", "requires PostgreSQL")
+@override_settings(SNAPSHOT_WRITE_VERSION=2)
+class CapacityCountryTests(CapacityBase):
+    """The Country and Obligatory bequest workloads."""
 
     def test_the_country_workload_measures_an_unregistered_version_without_making_it_available(self):
         original = Harness.request
@@ -236,15 +291,6 @@ class CapacityTests(TransactionTestCase):
         with patch("api.capacity.WORKLOADS", ()), patch("api.capacity.TOTAL_BUDGET_MS", 100000):
             result = Harness().run(2, True, countries=[self.SA])
         self.assertTrue(result["passed"])
-
-    def test_a_country_budget_miss_fails_the_command(self):
-        out = io.StringIO()
-        with patch("api.capacity.WORKLOADS", ()), patch("api.capacity.TOTAL_BUDGET_MS", 0), \
-                self.assertRaises(SystemExit) as error:
-            call_command("capacity_check", "--country", self.SA, "--samples", "1", "--no-contention",
-                         "--no-interview", stdout=out)
-        self.assertEqual(error.exception.code, 1)
-        self.assertIn("budget missed: country_sa_2022-06-17_fifty end_to_end", out.getvalue().splitlines())
 
     @override_settings(SNAPSHOT_WRITE_VERSION=1)
     def test_the_bequest_workload_says_which_setting_it_needs(self):
@@ -342,19 +388,20 @@ class CapacityTests(TransactionTestCase):
                     self.assertRaisesRegex(SetupError, "no Country version file"):
                 Harness().run(1, False, countries=[text])
 
-    def test_failure_cleanup(self):
-        before = Session.objects.count()
-        with patch("api.capacity.evaluate_outcome", side_effect=RuntimeError("sentinel")):
-            with self.assertRaises(RuntimeError):
-                Harness().run(1, False)
-        self.assertEqual(Session.objects.count(), before)
 
-    def test_failure_after_session_creation_is_cleaned(self):
-        before = Session.objects.count()
-        with patch("django.test.Client.generic", side_effect=RuntimeError("sentinel")):
-            with self.assertRaises(RuntimeError):
-                Harness().run(1, False)
-        self.assertEqual(Session.objects.count(), before)
+@skipUnless(connection.vendor == "postgresql", "requires PostgreSQL")
+@override_settings(SNAPSHOT_WRITE_VERSION=2)
+class CapacityCommandTests(CapacityBase):
+    """The `capacity_check` command: budgets, exit codes and evidence."""
+
+    def test_a_country_budget_miss_fails_the_command(self):
+        out = io.StringIO()
+        with patch("api.capacity.WORKLOADS", ()), patch("api.capacity.TOTAL_BUDGET_MS", 0), \
+                self.assertRaises(SystemExit) as error:
+            call_command("capacity_check", "--country", self.SA, "--samples", "1", "--no-contention",
+                         "--no-interview", stdout=out)
+        self.assertEqual(error.exception.code, 1)
+        self.assertIn("budget missed: country_sa_2022-06-17_fifty end_to_end", out.getvalue().splitlines())
 
     def test_budget_miss(self):
         out = io.StringIO()
@@ -368,13 +415,6 @@ class CapacityTests(TransactionTestCase):
         self.assertIn("budget missed: standard_compare engine", lines)
         self.assertIn("budget missed: fifty_compare placement", lines)
         self.assertFalse(json.loads(lines[0])["workloads"]["fifty_compare"]["placement"]["passed"])
-
-    def test_placement_fits_the_engine_budget_for_fifty_heirs(self):
-        with patch("api.capacity.WORKLOADS", ("fifty_compare",)), patch("api.capacity.TOTAL_BUDGET_MS", 100000):
-            result = Harness().run(3, False)
-        placement = result["workloads"]["fifty_compare"]["placement"]
-        self.assertEqual(placement["n"], 3)
-        self.assertTrue(placement["passed"], placement)
 
     def test_end_to_end_budget_miss(self):
         out = io.StringIO()
@@ -397,12 +437,35 @@ class CapacityTests(TransactionTestCase):
     def test_percentile(self):
         self.assertEqual(stats(list(range(1,21)))["p95"], 19)
 
-    # Written out, so dropping a workload or an action from the harness fails here.
-    REQUIRED = {
-        "school": ("add", "bulk_add", "edit", "delete", "drop", "undo"),
-        "compare": ("add", "bulk_add", "edit", "delete", "drop", "undo"),
-        "two_later_deaths": ("add", "bulk_add", "edit", "delete", "drop", "undo"),
-    }
+    def test_a_setup_failure_says_where_it_failed(self):
+        stderr = io.StringIO()
+        with patch("api.capacity.Harness.run", side_effect=SetupError("no autosave landed")),                 patch("sys.stderr", stderr), self.assertRaises(SystemExit) as error:
+            call_command("capacity_check", stdout=io.StringIO())
+        self.assertEqual(error.exception.code, 2)
+        self.assertIn("SetupError: no autosave landed", stderr.getvalue())
+
+    def test_json_file_passes_without_the_interview_mix(self):
+        with patch("api.capacity.WORKLOADS", ("standard_school",)):
+            code, evidence, _ = self.run_command(no_interview=True)
+        self.assertEqual(code, 0)
+        self.assertIs(evidence["passed"], True)
+        self.assertNotIn("interview", evidence)
+        self.assertNotIn("workload", evidence)
+        self.assertNotIn("interview_passed", evidence)
+
+    def test_json_file_fails_without_the_interview_mix(self):
+        with patch("api.capacity.WORKLOADS", ("standard_school",)), patch("api.capacity.TOTAL_BUDGET_MS", 0):
+            code, evidence, _ = self.run_command(no_interview=True)
+        self.assertEqual(code, 1)
+        self.assertIs(evidence["passed"], False)
+        self.assertNotIn("interview", evidence)
+        self.assertNotIn("workload", evidence)
+
+
+@skipUnless(connection.vendor == "postgresql", "requires PostgreSQL")
+@override_settings(SNAPSHOT_WRITE_VERSION=2)
+class CapacityInterviewTests(CapacityBase):
+    """The Interview mix and its autosave."""
 
     def test_autosave_lands_after_the_writers_stop_when_its_window_saved_nothing(self):
         # The first production run of this check (2026-11-28) failed with "capacity setup failed": on a slow
@@ -445,13 +508,6 @@ class CapacityTests(TransactionTestCase):
         # After the rollout turns the writer on, the later-death family's autosave is measured again.
         self.assertNotIn("skipped", result["autosave"]["two_later_deaths"])
         self.assertGreaterEqual(result["autosave"]["two_later_deaths"]["saved"], 1)
-
-    def test_a_setup_failure_says_where_it_failed(self):
-        stderr = io.StringIO()
-        with patch("api.capacity.Harness.run", side_effect=SetupError("no autosave landed")),                 patch("sys.stderr", stderr), self.assertRaises(SystemExit) as error:
-            call_command("capacity_check", stdout=io.StringIO())
-        self.assertEqual(error.exception.code, 2)
-        self.assertIn("SetupError: no autosave landed", stderr.getvalue())
 
     def test_interview_mix_reports_every_action_without_payloads(self):
         before = set(Session.objects.values_list("pk", flat=True))
@@ -520,34 +576,6 @@ class CapacityTests(TransactionTestCase):
         for word in ("Edited", "heir_id", "case_id", "snapshot", "name"):
             self.assertNotIn(f'"{word}"', text)
         self.assertEqual(set(Session.objects.values_list("pk", flat=True)), before)
-
-    def run_command(self, **options):
-        out = io.StringIO()
-        with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "capacity.json"
-            code = 0
-            try:
-                call_command("capacity_check", samples=1, no_contention=True, json_path=str(path), stdout=out, **options)
-            except SystemExit as exit_:
-                code = exit_.code
-            return code, json.loads(path.read_text(encoding="utf-8")), out.getvalue().splitlines()
-
-    def test_json_file_passes_without_the_interview_mix(self):
-        with patch("api.capacity.WORKLOADS", ("standard_school",)):
-            code, evidence, _ = self.run_command(no_interview=True)
-        self.assertEqual(code, 0)
-        self.assertIs(evidence["passed"], True)
-        self.assertNotIn("interview", evidence)
-        self.assertNotIn("workload", evidence)
-        self.assertNotIn("interview_passed", evidence)
-
-    def test_json_file_fails_without_the_interview_mix(self):
-        with patch("api.capacity.WORKLOADS", ("standard_school",)), patch("api.capacity.TOTAL_BUDGET_MS", 0):
-            code, evidence, _ = self.run_command(no_interview=True)
-        self.assertEqual(code, 1)
-        self.assertIs(evidence["passed"], False)
-        self.assertNotIn("interview", evidence)
-        self.assertNotIn("workload", evidence)
 
     def test_json_file_with_the_interview_mix_passes(self):
         # Keep the network model and budget checks while controlling elapsed server time.

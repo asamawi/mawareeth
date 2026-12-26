@@ -24,10 +24,9 @@ from django.utils.html import escape
 
 import i18n
 from api.tests import CASE_URL, InterviewHelpers
-from calc.test_engine_parity import build_family, core_families
-from calc.tests import families as corpus_families
 from engine.contracts.family import Answer
 from engine import calculate, evaluate, fact_questions, parse_preset, required_facts, school_rule_set
+from engine.tests.corpus import build_family, core_families, families as corpus_families
 from engine.rule_set import RULE_SCHEMA
 from engine.tests.test_core import answer_all, family, family_document
 from presentation.citations import sources_of

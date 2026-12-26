@@ -185,7 +185,7 @@ def _paternal_sisters_asaba(rules, c):
 
 
 def _paternal_counted_out(c):
-    """The mu'adda exclusion beside a sharing grandfather, as `Calculation.paternal_siblings_counted_out`:
+    """The mu'adda exclusion beside a sharing grandfather, as `engine.single.Case.paternal_siblings_counted_out`:
     a full brother, or full sisters residuary with a female descendant, take the whole siblings' pool."""
     return bool(c['brother'] or (c['sister'] and c['female_desc']))
 
