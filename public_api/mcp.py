@@ -61,7 +61,9 @@ INSTRUCTIONS = (
     'disclaimer of every result. Give shares exactly as returned: do not round them and do not restate them as '
     'religious or legal rulings. When a result has a Case link (case_link.url), give it to the user: it opens the '
     'family in Mawareeth, works once and expires after 7 days. Some results have none; never make one up. A result '
-    'with status "refused" has no shares: tell the user the reason and do not work any out yourself.')
+    'with status "refused" has no shares: tell the user the reason and do not work any out yourself. When it has '
+    '"questions", ask the user each of them, never answer one yourself, and calculate again with the answers in '
+    'family.answers.')
 
 _TOOL_TEXTS = {
     'list_relationships': (
@@ -77,7 +79,8 @@ _TOOL_TEXTS = {
         'The exact shares of a family. Look up codes with list_relationships and list_bases first. If a relative is '
         'ambiguous, ask the user; never guess. Always show the user the disclaimer. Do not round shares and do not '
         'restate them as rulings. Give the user the Case link (case_link.url) when there is one; never make one up. '
-        'A refused result has no shares: give its reason.'),
+        'A refused result has no shares: give its reason. When it has "questions", ask the user and call again with '
+        'the answers in family.answers.'),
 }
 TOOLS = tuple(_TOOL_TEXTS)
 
@@ -119,7 +122,8 @@ def _tools():
         # A calculation stores the name-free family behind its link, so it is not read-only.
         found.append({'name': name, 'title': title, 'description': description,
                       'inputSchema': calculation if calculates else listing,
-                      'annotations': {'destructiveHint': False} if calculates else {'readOnlyHint': True}})
+                      'annotations': {'openWorldHint': False}
+                      | ({'destructiveHint': False} if calculates else {'readOnlyHint': True})})
     return found
 
 

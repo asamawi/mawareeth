@@ -131,7 +131,7 @@ Prompt 1:
 
 Prompt 2:
 
-> The uncles are my grandmother's sons. My grandfather is her husband.
+> The uncles are my grandmother's sons and my mother is her daughter. My grandfather is her husband.
 
 Expected: husband 1/4, each son 3/10, daughter (your mother) 3/20.
 
@@ -165,7 +165,7 @@ For a connection failure, read the web container's log on the server for lines s
 |---------|---------|
 | no line at all | The request did not reach the app: check the URL, then Cloudflare's Security Events. A GET or DELETE also writes no such line: it gets a 405 and appears only in the access log. |
 | `bad_origin` | The client sends an `Origin` that is not in `ALLOWED_ORIGINS`. |
-| `invalid_params`, `header_mismatch`, `unsupported_version` | The client most likely speaks an older MCP revision than 2026-07-28, the only one served. This gate then shows the transport is not enough; decide before shipping. |
+| `invalid_params`, `header_mismatch`, `unsupported_version` | The client most likely speaks an older MCP revision than 2026-07-28, the only one served. An `initialize` request without `_meta` is logged as `invalid_params`. Anthropic's [documentation](https://claude.com/docs/connectors/building/elicitation.md) (read 2026-12-27) says that some Claude connections open with `initialize` and that a server of 2026-07-28 alone cannot answer them. This gate then shows the transport is not enough; decide before shipping. |
 | `unknown_method`, `unknown_tool` | The client calls something the server does not offer. |
 | `invalid_request`, `malformed_json`, `duplicate_key`, `too_large` | The client sends a message the server refuses. |
 | `rate_limited` | The hourly limit is used up; retry after the time given. |

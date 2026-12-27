@@ -127,6 +127,21 @@ class OfficialClientTests(LiveServerTestCase):
         error = asyncio.run(run())
         self.assertEqual((error.code, error.message), (mcp.UNAUTHORIZED, 'Clé API révoquée.'))
 
+    def test_a_client_of_an_older_revision_shows_the_version_that_is_served(self):
+        async def run():
+            async with Client(self.url, mode='legacy'):
+                self.fail('it connected')
+
+        found = None
+        try:
+            asyncio.run(run())
+        except* MCPError as errors:
+            found = errors.exceptions[0]
+        while isinstance(found, BaseExceptionGroup):
+            found = found.exceptions[0]
+        self.assertEqual(found.error.code, mcp.INVALID_PARAMS)
+        self.assertIn(mcp.PROTOCOL_VERSION, found.error.message)
+
     def test_get_and_delete_are_not_allowed(self):
         for method in ('GET', 'DELETE'):
             response = httpx2.request(method, self.url, headers={'Accept': 'text/event-stream'})

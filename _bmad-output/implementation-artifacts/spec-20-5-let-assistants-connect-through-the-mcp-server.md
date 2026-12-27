@@ -5,10 +5,27 @@ created: '2026-12-27'
 status: 'done'
 baseline_revision: 'f901e1ef6cba1efd952e30f1db32d08d84885328'
 review_loop_iteration: 0
-followup_review_recommended: true
+followup_review_recommended: false
 context: ['{project-root}/_bmad-output/implementation-artifacts/epic-20-context.md', '{project-root}/AGENTS.md']
 warnings: ['oversized']
-deferred: []
+deferred:
+  - summary: >-
+      Owner decision: a server of revision 2026-07-28 alone cannot be used by clients that open with `initialize`, and the vendors' documentation says hosted Claude partly does so.
+    evidence: |-
+      Anthropic, https://claude.com/docs/connectors/building/elicitation.md (read 2026-12-27): "keep serving older versions from the same endpoint. Some Claude connections use the older `initialize` handshake without asking first, and a server that speaks 2026-07-28 alone can't answer them." It also says Claude asks `server/discover` first and uses 2026-07-28 when it is listed.
+      OpenAI, https://developers.openai.com/plugins/build/mcp-events.md: ChatGPT supports MCP Events over `initialize` or over 2026-07-28; no page found says which one a plain tool connector uses.
+      Run here: the official TypeScript client 2.6.0 connects only with versionNegotiation auto or a pinned version; its default, and SDK 1.32.3, send `initialize` and stop at our 400.
+      The intent, the epic and AD-22 name 2026-07-28 only, so nothing was added. The owner's connector run settles it for hosted Claude and ChatGPT.
+    location: >-
+      public_api/mcp.py; AD-22
+    severity: high
+  - summary: >-
+      A request body sent in chunks without Content-Length is read as empty by the public endpoints.
+    evidence: |-
+      Django's WSGIRequest limits the stream to CONTENT_LENGTH and takes 0 when it is absent, so `views._read` (Story 20.1) answers malformed_json, over MCP -32700. To settle: whether Cloudflare, Caddy or a hosted connector ever passes such a request to the app.
+    location: >-
+      public_api/views.py (_read)
+    severity: medium (unverified)
 ---
 
 <intent-contract>
@@ -180,6 +197,54 @@ deferred: []
   - `[low]` `[reject]` contract: body of a 405 — made by the shared base view, tested for the API.
   - `[low]` `[reject]` contract: `mcp_call` in the admin list — the list is generic over events.
 
+### 2026-12-27 — Review pass (follow-up)
+- Reviewed: `f901e1ef..63dc1642`, judged against HEAD. Layers ran as one sonnet subagent: codex was at its usage limit, gemini refused the untrusted folder, and hermes and qwen were skipped because the caller forbade sending project details to outside services. `protocol` rows come from the check against the published specification.
+- verdicts: 43 findings — high 2, medium 2, low 34, false 4, maybe-false 1
+- findings:
+  - `[low]` `[reject]` blind: allowed browser origins get no CORS headers — true, but hosted connectors call from their provider's servers; CORS would add public surface for a caller nobody has.
+  - `[medium]` `[patch]` blind: the texts tell the assistant to give up on a refusal that asks questions — a Country answers `facts_required` with `questions` (seen with Egypt); instructions and tool description now say to ask the user and call again with `family.answers`.
+  - `[low]` `[patch]` blind: the checklist expects 3/20 for a daughter the prompts never name as one — prompt 2 now says the mother is her daughter.
+  - `[low]` `[reject]` blind: the URL without its trailing slash is a redirect — the API page and the checklist give the exact URL to copy; an alias is new public surface.
+  - `[low]` `[patch]` blind: `openWorldHint` is unset and its default is true — set to false on all three tools, which work on a closed domain.
+  - `[low]` `[reject]` blind: a batch works for one tool only — the intent has one set of headers match every request.
+  - `[low]` `[reject]` blind: an invalid request with a readable id is answered without it — only a message that is no JSON-RPC 2.0 request gets this, and no SDK sends one.
+  - `[low]` `[reject]` blind: the rate limit is a protocol error — the intent sets that form, and the message holds the time and both links.
+  - `[false]` `[reject]` blind: `ttlMs` contradicts `no-store` — they are different caches: HTTP does not reuse a POST answer, and the protocol tells clients to use `ttlMs`.
+  - `[low]` `[reject]` blind: the server version is always 1 — for display only, by the specification; the tool list expires after an hour.
+  - `[false]` `[reject]` edge: own Origin with a default port or other letter case — browsers send both Origin and Host lowercase and without the default port.
+  - `[low]` `[reject]` edge: no preflight answer — as the CORS row.
+  - `[low]` `[reject]` edge: URL without trailing slash — as above.
+  - `[maybe-false]` `[defer]` edge: a chunked body without Content-Length is read as empty — true of Django, in code of Story 20.1; whether such a request ever arrives is open. Medium if it does.
+  - `[low]` `[reject]` edge: readable id left out — as above.
+  - `[low]` `[reject]` edge: request with a `result` member — carried: one paid, valid call, and no client sends it.
+  - `[low]` `[reject]` edge: notification with scalar params — carried: nothing is done for it.
+  - `[low]` `[reject]` edge: `tools/list` cursor — carried: none is ever given out.
+  - `[low]` `[reject]` edge: other Content-Type — carried: the public API does not check it either.
+  - `[low]` `[reject]` edge: a malformed CSRF cookie gets a new one — carried: older behaviour of all public endpoints.
+  - `[low]` `[reject]` edge: an unknown list argument is worded otherwise than in the API — the same `unknown_key` code; the API has a query there, the tool has arguments.
+  - `[low]` `[reject]` edge: the access log keeps the User-Agent — carried: true for the whole site.
+  - `[low]` `[patch]` gap: outcome codes are not pinned to `log_metrics` — discovery, listing, a list tool, a notification, a refusal, an input error and a rejection now go from the endpoint through the counter.
+  - `[low]` `[patch]` gap: the outer failure handler is never run — tested: 503, `-32603`, no id, no message in the log.
+  - `[low]` `[patch]` gap: one log line for each batched call is not asserted — asserted on the batch with a failure in it.
+  - `[low]` `[patch]` gap: `Content-Language` of protocol answers is not asserted — asserted with `Accept-Language: ar`.
+  - `[low]` `[reject]` gap, other: a French result is labelled `en` — the envelope is English, the body names its own `locale`, and MCP clients do not read the header.
+  - `[medium]` `[patch]` gap, other: the instruction test misses the `facts_required` advice, and origins are tested without preflight — the advice is added and asserted; the preflight part is rejected as above.
+  - `[low]` `[reject]` gap, other: `test_log_metrics` has an `invalid_params` line with status 200 — a made-up line of Story 20.8; real ones are now fed as well.
+  - `[low]` `[reject]` intent: hosted connection is not exercised — carried: the owner's manual gate.
+  - `[low]` `[reject]` intent: a browser page as caller — as the CORS row.
+  - `[high]` `[defer]` intent: a hosted client on an older revision is refused — the intent excludes older revisions; see the protocol row.
+  - `[low]` `[reject]` intent: a batch is one tool, and the revision has none — as above; see Design Notes.
+  - `[low]` `[reject]` intent: wording of list input errors — as above.
+  - `[low]` `[reject]` intent: CSRF cookie and access log — carried.
+  - `[false]` `[reject]` contract: the Python SDK drops errors without id — carried: true of the SDK, but the wire form is the revision's.
+  - `[low]` `[patch]` contract: protocol errors with an id never meet a real client — the SDK in `legacy` mode is now run and shows the served version.
+  - `[low]` `[reject]` contract: the 503 envelope never meets the SDK — the same shape and path as the tested 429 and 401.
+  - `[low]` `[reject]` contract: a batch answer has no consumer — carried.
+  - `[low]` `[patch]` contract: log variants are not fed to `log_metrics` — same fix as the first gap.
+  - `[low]` `[reject]` contract: the body of a 405 is not JSON-RPC — carried: the specification asks for the status only.
+  - `[high]` `[defer]` protocol: a client that opens with `initialize` cannot connect, and Anthropic documents that some Claude connections do — the refusal is the specified one; serving older revisions is the owner's decision. Evidence and sources are in `deferred`; the checklist now names it.
+  - `[false]` `[reject]` protocol: `initialize` without `_meta` should get `-32020` or `-32022` — the revision requires `-32602` for a missing `_meta` field and `-32020` for a missing header, and sets no order; it calls the code for `initialize` implementation-defined on stdio. The Python SDK checks in our order. A dual-era client sends a full modern request first, so it never sees this answer; the message names the version, as the revision asks.
+
 ## Design Notes
 
 **Batch.** Revision 2026-07-28 lets a client send only one message for each POST, but the acceptance criteria speak of a batch that is admitted and bounded. So a small array is accepted and each call in it pays: a batch can then neither avoid the limit nor pay twice. Five calculations of at most 10 s stay well inside 120 s.
@@ -231,3 +296,40 @@ Status: done
 - The Python SDK shows a generic error for refusals without an id (bad Origin, unreadable or too large body); the revision itself asks for that form.
 - Tests run `httpx2` 2.18.2 with idna 3.15, below the 3.18 it declares; an upgrade of `httpx2` needs the override changed, or the idna pin raised.
 - As for the whole site, the Gunicorn access log keeps the address and User-Agent of each request.
+
+### Follow-up review, 2026-12-27
+
+Status: done
+
+**Summary:** The refusals match revision 2026-07-28. Clients that speak both eras and ask first connect; clients that open with `initialize` are refused with a message that names the served version. Whether that is acceptable for hosted Claude and ChatGPT is a decision for the owner (`deferred`, first entry).
+
+**Files changed:**
+- `public_api/mcp.py` -- the texts say what to do when a refusal has questions; `openWorldHint: false`.
+- `public_api/tests/test_mcp.py`, `test_mcp_client.py`, `test_log_metrics.py` -- the outer failure, the log line of each batched call, the language header, a legacy-mode client, and real MCP log lines through the counter.
+- `_bmad-output/implementation-artifacts/wave-4-checklist.md` -- prompt 2 names the daughter; the row for older clients cites Anthropic's documentation. All results stay pending.
+
+**Review:** 43 findings. Distinct entries patched: high 0, medium 1, low 7. Deferred: 2. Rejected: 30 rows, each with its reason in the log above.
+
+**Follow-up review:** not recommended; no high entry was patched.
+
+**Checked against the specification** (versioning, streamable HTTP, basic, discover and schema pages of 2026-07-28): 403 for a bad Origin; 400 with `-32020`, `-32022` and `-32602`; 404 with `-32601`; 202 for a notification; 405 for GET and DELETE; session headers ignored; the served version named to `initialize`.
+
+**Official clients run against a local server:**
+
+| Client | Setting | Result |
+|--------|---------|--------|
+| Python 2.3.0 | default (auto) | connects |
+| Python 2.3.0 | `legacy` | refused, message shown |
+| TypeScript client 2.6.0 | `auto`, or pinned to 2026-07-28 | connects, lists and calls tools |
+| TypeScript client 2.6.0 | default, or `legacy` | sends `initialize`, refused, message shown |
+| TypeScript SDK 1.32.3 | default | sends `initialize`, refused, message shown |
+
+**Verification (after the patches):**
+- `uv lock --check` -- exit 0.
+- `uv run python manage.py public_api_openapi --check` -- exit 0, current.
+- `uv run python manage.py makemigrations --check --dry-run` -- exit 0, no changes.
+- `uv run python scripts/test_changed.py --base HEAD` -- exit 0, 265 tests OK.
+
+**Not verified:** hosted Claude and ChatGPT; the path through Cloudflare and Caddy.
+
+**Residual risk:** the largest answers come near Claude's documented limit of about 150,000 characters for a tool result: 50 Heirs with all Schools compared gave 137,294 characters in English, as text and structured content together.

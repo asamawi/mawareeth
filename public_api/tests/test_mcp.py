@@ -97,7 +97,7 @@ class DiscoveryTests(MCPTestCase):
         self.assertEqual(result['capabilities'], {'tools': {}})
         self.assertEqual((result['cacheScope'], result['ttlMs'] > 0), ('public', True))
         for words in ('list_relationships', 'ask the user', 'never guess', 'disclaimer', 'do not round',
-                      'rulings', 'Case link'):
+                      'rulings', 'Case link', '"questions"', 'family.answers'):
             self.assertIn(words, result['instructions'])
 
     def test_the_tools_in_order_with_their_schemas_and_hints(self):
@@ -112,10 +112,11 @@ class DiscoveryTests(MCPTestCase):
                 self.assertNotIn('#/components/', json.dumps(tool))
                 self.assertNotIn('outputSchema', tool)
         for name in TOOLS[:2]:
-            self.assertEqual(tools[name]['annotations'], {'readOnlyHint': True})
-        self.assertEqual(tools['calculate_inheritance']['annotations'], {'destructiveHint': False})
+            self.assertEqual(tools[name]['annotations'], {'readOnlyHint': True, 'openWorldHint': False})
+        self.assertEqual(tools['calculate_inheritance']['annotations'],
+                         {'destructiveHint': False, 'openWorldHint': False})
         for words in ('list_relationships', 'ask the user', 'never guess', 'disclaimer', 'round', 'rulings',
-                      'Case link'):
+                      'Case link', '"questions"', 'family.answers'):
             self.assertIn(words, tools['calculate_inheritance']['description'])
 
     def test_the_schema_accepts_an_ambiguous_word_and_refuses_an_unknown_key(self):
@@ -230,6 +231,15 @@ class ToolTests(MCPTestCase):
         shown = response.json()
         self.assertEqual((response.status_code, shown['id'], shown['error']['code']), (503, 't', -32603))
 
+    def test_a_failure_before_any_request_is_a_503_logged_by_type_only(self):
+        with patch('public_api.mcp._envelope', side_effect=RuntimeError('Hiddenmessage')), \
+                self.assertLogs('mawareeth.public_api', 'INFO') as logs:
+            shown = self.rejected(message(), 503, -32603)
+        self.assertNotIn('id', shown)
+        self.assertEqual(shown['error']['data'], {'error': 'unavailable', 'detail': 'try again later'})
+        self.assertIn('outcome=unavailable status=503', logs.output[-1])
+        self.assertNotIn('Hiddenmessage', '\n'.join(logs.output) + json.dumps(shown))
+
     def test_a_one_message_array_is_answered_with_an_array(self):
         shown = self.send([message(request_id=7)]).json()
         self.assertEqual([item['id'] for item in shown], [7])
@@ -292,6 +302,11 @@ class EnvelopeTests(MCPTestCase):
         data = message()
         data['params']['arguments'] = None
         self.rejected(data, 400, -32602, request_id=1)
+
+    def test_protocol_messages_are_labelled_english(self):
+        for data in (message('server/discover'), message('ping')):
+            with self.subTest(method=data['method']):
+                self.assertEqual(self.send(data, HTTP_ACCEPT_LANGUAGE='ar')['Content-Language'], 'en')
 
     def test_what_is_not_a_request(self):
         for request_id in (None, True, 1.5, 1.0, {}, [], 'a\ud800'):
@@ -464,7 +479,7 @@ class MCPAdmissionTests(AdmissionTestCase):
             return family_from_session(*args, **kwargs)
 
         with patch('public_api.calculate.family_from_session', build), \
-                self.assertLogs('mawareeth.public_api', 'ERROR'):
+                self.assertLogs('mawareeth.public_api', 'INFO') as logs:
             response = self.send([message(request_id=i) for i in (1, 2, 3)])
         self.assertEqual(response.status_code, 200, response.content)
         shown = response.json()
@@ -472,6 +487,9 @@ class MCPAdmissionTests(AdmissionTestCase):
         self.assertEqual((shown[1]['error']['code'], shown[1]['error']['data']),
                          (-32603, {'error': 'unavailable', 'detail': 'try again later'}))
         self.assertEqual(self.window(), [('public_api', 3)])
+        lines = [record.getMessage() for record in logs.records if 'public_api mcp ' in record.getMessage()]
+        self.assertEqual([line.split(' latency_ms')[0].partition('outcome=')[2] for line in lines],
+                         ['calculated status=200', 'unavailable status=503', 'calculated status=200'])
 
     def test_a_batch_refused_in_two_ways_is_a_200_with_retry_after(self):
         refusals = [counter.Admission(False, 60), counter.AdmissionUnavailable()]
