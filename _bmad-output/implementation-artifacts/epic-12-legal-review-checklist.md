@@ -28,8 +28,10 @@ Locales for every row: ar, en, fr. Reviewed version: none yet (drafted in Story 
 | Privacy: Sharing (links 30 days and revocable, Brevo invitations 30 days, WhatsApp opens a prefilled message) | ar, en, fr | none | draft — awaiting owner review | |
 | Privacy: Cookies (functional session and CSRF only) | ar, en, fr | none | draft — awaiting owner review | |
 | Privacy: Measurement and hosting (Cloudflare, Cloudflare Web Analytics, no Google Analytics, no advertising partners) | ar, en, fr | none | draft — awaiting owner review | |
-| Privacy: Rights of the families whose information is entered (including the Deceased; request channel not yet set) | ar, en, fr | none | draft — awaiting owner review | |
-| Privacy: Planned features (Tickets 12 months and 30 days, API, prefilled links AD-22; none operate yet) | ar, en, fr | none | draft — awaiting owner review | |
+| Privacy: Rights of the families whose information is entered (including the Deceased; no dedicated request channel yet, the Contact page until then) | ar, en, fr | none | draft — awaiting owner review | |
+| Privacy: Support Tickets (Brevo, deleted 12 months after closing, on request within 30 days) | all 8 | none | draft — awaiting owner review | |
+| Privacy: The API and AI assistants (names not stored; prefilled links 7 days AD-22; hourly limit; API keys, usage 24 months, erasure within 30 days) | all 8 | none | draft — awaiting owner review | |
+| Privacy: Backups (deleted information up to about 6 months) | all 8 | none | draft — awaiting owner review | |
 | Privacy: Changes to this policy | ar, en, fr | none | draft — awaiting owner review | |
 | Moved page text ("This page has moved", sentence, "My cases") | ar, en, fr | none | draft — awaiting owner review | |
 
@@ -43,7 +45,7 @@ Locales for every row: ar, en, fr. Reviewed version: none yet (drafted in Story 
 ## Open owner questions
 
 1. Retention of accounts and Saved Cases: how long are they kept, and when are they deleted? The copy states no period.
-2. Rights-request channel and contact: how can a family ask for access or deletion, and at what address? The copy names none, and My cases has no delete action today.
+2. Rights-request channel and contact: how can a family ask for access or deletion, and at what address? The copy says that no dedicated way exists yet and names the Contact page until then, and My cases has no delete action today.
 3. Governing law and operator identity: which law applies and who is the operator? The Terms say nothing on either.
 4. Cloudflare Web Analytics: verify that the beacon is enabled and collects only what the Privacy page says.
 5. Social-login providers: the login UI offers Facebook and LinkedIn; `AUTHENTICATION_BACKENDS` also lists Instagram, which no UI offers. Confirm the intended set.

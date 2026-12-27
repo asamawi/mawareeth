@@ -200,7 +200,7 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `public:terms` | Terms and Conditions page; the legal rows are in epic-12-legal-review-checklist.md (moved from `messages:terms`) | 39 strings; first: p | 39 strings; first: p | 39 strings; first: p | owner: pending<br>native: pending | owner: pending<br>native: pending | note: Section-level rows: epic-12-legal-review-checklist.md |
-| `public:privacy` | Privacy Policy page; the legal rows are in epic-12-legal-review-checklist.md (moved from `messages:privacy`) | 46 strings; first: p | 46 strings; first: p | 46 strings; first: p | owner: pending<br>native: pending | owner: pending<br>native: pending | note: Section-level rows: epic-12-legal-review-checklist.md |
+| `public:privacy` | Privacy Policy page; the legal rows are in epic-12-legal-review-checklist.md (moved from `messages:privacy`) | 54 strings; first: p | 54 strings; first: p | 54 strings; first: p | owner: pending<br>native: pending | owner: pending<br>native: pending | note: Section-level rows: epic-12-legal-review-checklist.md |
 | `po:This page has moved` | The plain page that replaces a retired legacy results URL | This page has moved | انتقلت هذه الصفحة | Cette page a déménagé | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
 | `po:Your saved cases and their results are now in My cases.` | The plain page that replaces a retired legacy results URL | Your saved cases and their results are now in My cases. | أصبحت حالاتك المحفوظة ونتائجها الآن في حالاتي. | Vos cas enregistrés et leurs résultats se trouvent désormais dans Mes cas. | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
 | `po:My cases` | The plain page that replaces a retired legacy results URL | My cases | حالاتي | Mes cas | owner: pending<br>native: pending | owner: pending<br>native: pending |  |
@@ -346,14 +346,14 @@ An entry appears under every backlog reference it answers. A subtree entry shows
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `public:terms` | Terms and Conditions page; the legal rows are in epic-12-legal-review-checklist.md (moved from `messages:terms`) | 39 strings; first: p | 39 strings; first: p | 39 strings; first: p | owner: pending<br>native: pending | owner: pending<br>native: pending | note: Section-level rows: epic-12-legal-review-checklist.md |
-| `public:privacy` | Privacy Policy page; the legal rows are in epic-12-legal-review-checklist.md (moved from `messages:privacy`) | 46 strings; first: p | 46 strings; first: p | 46 strings; first: p | owner: pending<br>native: pending | owner: pending<br>native: pending | note: Section-level rows: epic-12-legal-review-checklist.md |
+| `public:privacy` | Privacy Policy page; the legal rows are in epic-12-legal-review-checklist.md (moved from `messages:privacy`) | 54 strings; first: p | 54 strings; first: p | 54 strings; first: p | owner: pending<br>native: pending | owner: pending<br>native: pending | note: Section-level rows: epic-12-legal-review-checklist.md |
 
 ### deferred-work.md: Product scope / future epics — Update the terms and privacy text for accounts, sharing and email delivery
 
 | Key | Consumer | English | Arabic | French | Arabic state | French state | Follow-up and proposal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `public:terms` | Terms and Conditions page; the legal rows are in epic-12-legal-review-checklist.md (moved from `messages:terms`) | 39 strings; first: p | 39 strings; first: p | 39 strings; first: p | owner: pending<br>native: pending | owner: pending<br>native: pending | note: Section-level rows: epic-12-legal-review-checklist.md |
-| `public:privacy` | Privacy Policy page; the legal rows are in epic-12-legal-review-checklist.md (moved from `messages:privacy`) | 46 strings; first: p | 46 strings; first: p | 46 strings; first: p | owner: pending<br>native: pending | owner: pending<br>native: pending | note: Section-level rows: epic-12-legal-review-checklist.md |
+| `public:privacy` | Privacy Policy page; the legal rows are in epic-12-legal-review-checklist.md (moved from `messages:privacy`) | 54 strings; first: p | 54 strings; first: p | 54 strings; first: p | owner: pending<br>native: pending | owner: pending<br>native: pending | note: Section-level rows: epic-12-legal-review-checklist.md |
 
 ### deferred-work.md: Story 14.4 — Native and fiqh review of the Country law link, list, line and Beta notice text
 

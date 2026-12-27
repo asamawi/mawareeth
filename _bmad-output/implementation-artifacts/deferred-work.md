@@ -847,6 +847,7 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-13-5-delete-support-data-on-schedule-and-on-request.md`
   summary: Hand-off to the Epic 12 legal-page owner. The published privacy text states the support-Ticket retention in the future tense and does not name the channel. It should now say, as present fact: closed Tickets are kept 12 months after closing; deletion on request is done within 30 days; requests go through Contact or by replying to the Ticket email; a request is honoured only from the Ticket's own email or after confirming a link sent to it; email goes through Brevo; WhatsApp chats stay in WhatsApp. This story did not edit the privacy text. Whether Brevo keeps copies of delivered mail, and for how long, is an open retention question.
   evidence: `web/src/i18n/public-pages.ts` (support-Ticket bullet in each locale); `web/src/i18n/privacy-support-facts.test.ts` guards the 12 and 30 figures; `deploy/README.md` "Support data retention and deletion".
+  resolution: Done on 2026-12-28: the privacy text describes support Tickets as it works now, in all 8 Locales. Native and owner review of the new text is still open.
 - source_spec: `_bmad-output/implementation-artifacts/spec-13-5-delete-support-data-on-schedule-and-on-request.md`
   summary: For Story 13.6. After a restore, the Ticket number sequence is rewound, so a number deleted after the backup can be issued again to a new visitor. Replay matches by reply-token hash, so it is safe, but any alert or runbook that talks about Ticket numbers across a restore must account for reuse. On a rebuilt host the host ledger file is lost, so deletions after the chosen backup cannot be replayed (a documented residual risk).
   evidence: `support/deletion.py` `replay`; `deploy/README.md` restore runbook steps 0 and 9.
@@ -1317,6 +1318,7 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-20-4-link-every-result-to-a-prefilled-interview.md`
   summary: Update the privacy text, which still lists prefilled links as planned.
   evidence: Story 20.4 stores a name-free family and Basis for up to 7 days behind a hashed token; the story excluded changes to the privacy text.
+  resolution: Done on 2026-12-28: the privacy text describes prefilled links as it works now, in all 8 Locales. Native and owner review of the new text is still open.
 
 ## Story 20.6
 
@@ -1335,3 +1337,4 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-20-7-explain-the-api-mcp-setup-and-terms-on-one-page.md`
   summary: Update the privacy text, which still lists an API as planned.
   evidence: The `privacy` blocks of `web/src/i18n/public-pages.ts` ("Planned features"); the story excluded changes to existing translated strings.
+  resolution: Done on 2026-12-28: the privacy text describes the API as it works now, in all 8 Locales. Native and owner review of the new text is still open.

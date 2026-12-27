@@ -303,7 +303,7 @@ export const publicText: Record<Locale, PublicPageText> = {
     },
     privacy: {
       "title": "سياسة الخصوصية",
-      "metaDescription": "ما يحفظه مواريث عن الحالات والحسابات، ومدة الحفظ، ومن يعالج البيانات، والميزات المخطَّطة التي لم تتوفر بعد.",
+      "metaDescription": "ما يحفظه مواريث عن الحالات والحسابات وتذاكر الدعم واستخدام واجهة البرمجة (API)، ومدة الحفظ، ومن يعالج البيانات.",
       "blocks": [
       {
         "kind": "p",
@@ -394,39 +394,63 @@ export const publicText: Record<Locale, PublicPageText> = {
       {
         "kind": "h2",
         "parts": [
-          "حقوق الأسر التي تُدخل بياناتها"
+          "تذاكر الدعم"
         ]
       },
       {
         "kind": "p",
         "parts": [
-          "يحق لمن ترد بيانات أسرته في حالة، ومنها المعلومات عن المتوفى، أن يسأل عمّا يُحفظ عنه وأن يطلب تصحيحه أو حذفه. ولم تتحدد بعد طريقة إرسال هذا الطلب، وستُنشر في هذه الصفحة، ويُخطَّط لنموذج دعم."
+          "عندما تكتب إلينا من صفحة التواصل، نحفظ رسالتك وبريدك الإلكتروني وردودنا في تذكرة. وتمر رسائل التذاكر عبر Brevo، وهي مزوّد البريد لدينا. ونحذف التذكرة المغلقة بعد 12 شهرًا من إغلاقها. ويمكنك طلب حذفها قبل ذلك من صفحة التواصل أو بالرد على رسالة التذكرة. وننفذ ذلك خلال 30 يومًا بعد تأكيد الطلب من البريد الإلكتروني للتذكرة."
         ]
       },
       {
         "kind": "h2",
         "parts": [
-          "ميزات مخطَّطة"
+          "واجهة البرمجة (API) والمساعدات الذكية"
         ]
       },
       {
         "kind": "p",
         "parts": [
-          "الميزات التالية غير متاحة بعد. يصف هذا القسم ما سيسري عند توفرها، ولا يعني أنها تعمل اليوم."
+          "يمكن لبرنامج أو مساعد ذكاء اصطناعي أن يرسل بيانات أسرة إلى مواريث لحساب الأنصبة. ولا تُستخدم الأسماء الواردة في الطلب إلا لتسمية الأشخاص في ذلك الجواب، ولا تُحفظ. وإذا استخدمت مساعد ذكاء اصطناعي، فإن مزوّده يتعامل مع محادثتك وفق سياسته الخاصة."
         ]
       },
       {
         "kind": "ul",
         "items": [
           [
-            "تذاكر الدعم: ستُحفظ التذاكر المغلقة 12 شهرًا، وستُعالَج طلبات الحذف خلال 30 يومًا."
+            "الروابط المعبّأة مسبقًا: يأتي الجواب عادةً مع رابط خاص يفتح الأسرة نفسها في مواريث. ولأجل هذا الرابط نحفظ بيانات الأسرة والمبالغ وإعدادات الحساب الواردة في الطلب، دون أسماء. ويعمل الرابط مرة واحدة وتنتهي صلاحيته بعد 7 أيام. ونحذف هذه البيانات عند استخدام الرابط، أو في التنظيف اليومي بعد انتهاء صلاحيته إن لم يُستخدم."
           ],
           [
-            "واجهة برمجية (API)."
+            "الحد لكل ساعة: لعدّ الطلبات نحفظ صيغة مرمّزة من عنوان IP أو من مفتاح API لمدة قصيرة، ويحذفها التنظيف اليومي."
           ],
           [
-            "روابط معبّأة مسبقًا: لن تتضمن أسماء، وستنتهي صلاحيتها بعد مدة محدودة."
+            "مفاتيح API: نحفظ لكل مفتاح اسم صاحبه ووسيلة التواصل معه، والحصة، وعدد الحسابات في كل شهر. ونحتفظ بالأعداد الشهرية 24 شهرًا. ولا يُحفظ المفتاح نفسه إلا بصيغة مرمّزة. ويمكن لصاحب المفتاح أن يطلب محو اسمه ووسيلة التواصل معه، بالكتابة إلينا من وسيلة التواصل نفسها أو من البريد الإلكتروني للتذكرة. وننفذ ذلك خلال 30 يومًا، ويتوقف المفتاح عن العمل. ويبقى سجل المفتاح وأعداده الشهرية دون الاسم ووسيلة التواصل."
           ]
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "النسخ الاحتياطية"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "قد تبقى المعلومات التي حذفناها في نسخنا الاحتياطية المشفّرة مدة تصل إلى نحو 6 أشهر."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "حقوق الأسر التي تُدخل بياناتها"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "يحق لمن ترد بيانات أسرته في حالة، ومنها المعلومات عن المتوفى، أن يسأل عمّا يُحفظ عنه وأن يطلب تصحيحه أو حذفه. ولم تتحدد بعد طريقة مخصصة لإرسال هذا الطلب، وستُنشر في هذه الصفحة. وحتى ذلك الحين يمكنك الكتابة إلينا من صفحة التواصل."
         ]
       },
       {
@@ -706,7 +730,7 @@ export const publicText: Record<Locale, PublicPageText> = {
     },
     privacy: {
       "title": "Privacy Policy",
-      "metaDescription": "What Mawareeth stores about Cases and accounts, how long, who processes it, and which features are planned but not yet available.",
+      "metaDescription": "What Mawareeth stores about Cases, accounts, support Tickets and use of the API, how long it keeps it, and who processes it.",
       "blocks": [
       {
         "kind": "p",
@@ -797,39 +821,63 @@ export const publicText: Record<Locale, PublicPageText> = {
       {
         "kind": "h2",
         "parts": [
-          "Rights of the families whose information is entered"
+          "Support Tickets"
         ]
       },
       {
         "kind": "p",
         "parts": [
-          "People whose family information appears in a Case, including information about the Deceased, can ask what is held about them and ask for it to be corrected or deleted. The way to send such a request has not been set yet. It will be published on this page, and a support form is planned."
+          "When you write to us through the Contact page, we keep your message, your email address and our replies in a Ticket. Ticket emails go through Brevo, our email provider. We delete a closed Ticket 12 months after it is closed. You can ask for it to be deleted sooner, through the Contact page or by replying to a Ticket email. We do this within 30 days, once the request is confirmed from the Ticket's email address."
         ]
       },
       {
         "kind": "h2",
         "parts": [
-          "Planned features"
+          "The API and AI assistants"
         ]
       },
       {
         "kind": "p",
         "parts": [
-          "The following are not available yet. This section describes what will apply when they arrive and does not mean they operate today."
+          "A program or an AI assistant can send a family to Mawareeth to calculate its shares. Names in the request are used only to label that answer and are not stored. If you use an AI assistant, its provider handles your conversation under its own policy."
         ]
       },
       {
         "kind": "ul",
         "items": [
           [
-            "Support Tickets: closed Tickets will be kept for 12 months, and deletion requests will be handled within 30 days."
+            "Prefilled links: an answer normally comes with a private link that opens the same family in the Interview. For this link we store the family details, amounts and calculation settings of the request, without names. The link works once and expires after 7 days. We delete these details when the link is used or, if it is not used, in the daily cleanup after it expires."
           ],
           [
-            "An API."
+            "Hourly limit: to count requests, we keep a coded form of the IP address or of the API key for a short time. A daily cleanup deletes it."
           ],
           [
-            "Prefilled links: they will carry no names and will expire after a limited time."
+            "API keys: for each key we store the holder's name and contact, the quota and the number of calculations per month. We keep the monthly numbers for 24 months. The key itself is stored only in a coded form. The holder can ask us to erase the name and contact, by writing from that contact or from the Ticket's email address. We do this within 30 days, and the key stops working. The key's record and its monthly numbers stay, without the name and contact."
           ]
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Backups"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Information we have deleted can remain in our encrypted backups for up to about 6 months."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Rights of the families whose information is entered"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "People whose family information appears in a Case, including information about the Deceased, can ask what is held about them and ask for it to be corrected or deleted. A dedicated way to send such a request has not been set yet. It will be published on this page. Until then, you can write to us through the Contact page."
         ]
       },
       {
@@ -1109,7 +1157,7 @@ export const publicText: Record<Locale, PublicPageText> = {
     },
     privacy: {
       "title": "Politique de confidentialité",
-      "metaDescription": "Ce que Mawareeth conserve sur les cas et les comptes, pendant combien de temps, qui traite les données, et les fonctions prévues mais pas encore disponibles.",
+      "metaDescription": "Ce que Mawareeth conserve sur les cas, les comptes, les tickets d’assistance et l’utilisation de l’API, pendant combien de temps, et qui traite les données.",
       "blocks": [
       {
         "kind": "p",
@@ -1200,39 +1248,63 @@ export const publicText: Record<Locale, PublicPageText> = {
       {
         "kind": "h2",
         "parts": [
-          "Droits des familles dont les informations sont saisies"
+          "Tickets d’assistance"
         ]
       },
       {
         "kind": "p",
         "parts": [
-          "Les personnes dont les informations de famille figurent dans un cas, y compris celles sur la personne décédée, peuvent demander ce qui est conservé à leur sujet et demander que ce soit corrigé ou supprimé. La manière d’envoyer une telle demande n’est pas encore définie. Elle sera publiée sur cette page, et un formulaire d’assistance est prévu."
+          "Lorsque vous nous écrivez depuis la page Contact, nous conservons votre message, votre adresse e-mail et nos réponses dans un ticket. Les e-mails des tickets passent par Brevo, notre prestataire d’e-mail. Nous supprimons un ticket clos 12 mois après sa clôture. Vous pouvez demander sa suppression plus tôt, depuis la page Contact ou en répondant à un e-mail du ticket. Nous le faisons dans un délai de 30 jours, une fois la demande confirmée depuis l’adresse e-mail du ticket."
         ]
       },
       {
         "kind": "h2",
         "parts": [
-          "Fonctions prévues"
+          "L’API et les assistants IA"
         ]
       },
       {
         "kind": "p",
         "parts": [
-          "Les éléments suivants ne sont pas encore disponibles. Cette section décrit ce qui s’appliquera à leur arrivée et ne signifie pas qu’ils fonctionnent aujourd’hui."
+          "Un programme ou un assistant IA peut envoyer une famille à Mawareeth pour en calculer les parts. Les noms contenus dans la requête servent uniquement à libeller cette réponse et ne sont pas conservés. Si vous utilisez un assistant IA, son fournisseur traite votre conversation selon sa propre politique."
         ]
       },
       {
         "kind": "ul",
         "items": [
           [
-            "Tickets d’assistance : les tickets clos seront conservés 12 mois et les demandes de suppression seront traitées dans un délai de 30 jours."
+            "Liens préremplis : une réponse est normalement accompagnée d’un lien privé qui ouvre la même famille dans Mawareeth. Pour ce lien, nous conservons les informations de famille, les montants et les réglages de calcul de la requête, sans les noms. Le lien fonctionne une seule fois et expire après 7 jours. Nous supprimons ces informations lorsque le lien est utilisé ou, s’il ne l’est pas, lors du nettoyage quotidien qui suit son expiration."
           ],
           [
-            "Une API."
+            "Limite horaire : pour compter les requêtes, nous conservons peu de temps une forme codée de l’adresse IP ou de la clé d’API. Un nettoyage quotidien la supprime."
           ],
           [
-            "Des liens préremplis : ils ne contiendront aucun nom et expireront après une durée limitée."
+            "Clés d’API : pour chaque clé, nous conservons le nom et le contact de son titulaire, le quota et le nombre de calculs par mois. Nous conservons les nombres mensuels pendant 24 mois. La clé elle-même n’est conservée que sous une forme codée. Le titulaire peut demander l’effacement du nom et du contact, en écrivant depuis ce contact ou depuis l’adresse e-mail du ticket. Nous le faisons dans un délai de 30 jours, et la clé cesse de fonctionner. L’enregistrement de la clé et ses nombres mensuels restent, sans le nom ni le contact."
           ]
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Sauvegardes"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Les informations que nous avons supprimées peuvent rester dans nos sauvegardes chiffrées pendant environ 6 mois au maximum."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Droits des familles dont les informations sont saisies"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Les personnes dont les informations de famille figurent dans un cas, y compris celles sur la personne décédée, peuvent demander ce qui est conservé à leur sujet et demander que ce soit corrigé ou supprimé. Aucune procédure dédiée à une telle demande n’est encore définie. Elle sera publiée sur cette page. D’ici là, vous pouvez nous écrire depuis la page Contact."
         ]
       },
       {
@@ -1512,7 +1584,7 @@ export const publicText: Record<Locale, PublicPageText> = {
     },
     privacy: {
       "title": "رازداری کی پالیسی",
-      "metaDescription": "مواریث کیسز اور اکاؤنٹس کے بارے میں کیا محفوظ کرتا ہے، کتنی دیر کے لیے، اسے کون پروسیس کرتا ہے، اور کون سی سہولیات منصوبے میں ہیں مگر ابھی دستیاب نہیں۔",
+      "metaDescription": "مواریث کیسز، اکاؤنٹس، سپورٹ ٹکٹس اور API کے استعمال کے بارے میں کیا محفوظ کرتا ہے، کتنی دیر کے لیے، اور اسے کون پروسیس کرتا ہے۔",
       "blocks": [
         {
           "kind": "p",
@@ -1603,39 +1675,63 @@ export const publicText: Record<Locale, PublicPageText> = {
         {
           "kind": "h2",
           "parts": [
-            "ان خاندانوں کے حقوق جن کی معلومات درج کی جاتی ہیں"
+            "سپورٹ ٹکٹس"
           ]
         },
         {
           "kind": "p",
           "parts": [
-            "وہ لوگ جن کی خاندانی معلومات کسی کیس میں آتی ہیں، بشمول مرحوم کی معلومات، پوچھ سکتے ہیں کہ ان کے بارے میں کیا رکھا گیا ہے اور اسے درست یا حذف کروانے کی درخواست کر سکتے ہیں۔ ایسی درخواست بھیجنے کا طریقہ ابھی طے نہیں ہوا۔ اسے اس صفحے پر شائع کیا جائے گا، اور ایک سپورٹ فارم منصوبے میں ہے۔"
+            "جب آپ رابطہ صفحے سے ہمیں لکھتے ہیں تو ہم آپ کا پیغام، آپ کا ای میل ایڈریس اور اپنے جوابات ایک ٹکٹ میں رکھتے ہیں۔ ٹکٹ کی ای میلز ہمارے ای میل فراہم کنندہ Brevo کے ذریعے جاتی ہیں۔ ہم بند ٹکٹ کو اس کے بند ہونے کے 12 ماہ بعد حذف کر دیتے ہیں۔ آپ اسے پہلے حذف کروانے کی درخواست رابطہ صفحے سے یا ٹکٹ کی ای میل کا جواب دے کر کر سکتے ہیں۔ ٹکٹ کے ای میل ایڈریس سے درخواست کی تصدیق ہونے پر ہم 30 دن کے اندر ایسا کرتے ہیں۔"
           ]
         },
         {
           "kind": "h2",
           "parts": [
-            "منصوبہ بند سہولیات"
+            "API اور AI اسسٹنٹس"
           ]
         },
         {
           "kind": "p",
           "parts": [
-            "درج ذیل ابھی دستیاب نہیں ہیں۔ یہ حصہ بیان کرتا ہے کہ ان کے آنے پر کیا لاگو ہوگا، اور اس کا مطلب یہ نہیں کہ وہ آج کام کر رہی ہیں۔"
+            "کوئی پروگرام یا AI اسسٹنٹ حصوں کے حساب کے لیے کسی خاندان کی تفصیلات مواریث کو بھیج سکتا ہے۔ درخواست میں دیے گئے نام صرف اسی جواب میں افراد کی نشاندہی کے لیے استعمال ہوتے ہیں اور محفوظ نہیں کیے جاتے۔ اگر آپ AI اسسٹنٹ استعمال کرتے ہیں تو اس کا فراہم کنندہ آپ کی گفتگو کو اپنی پالیسی کے مطابق سنبھالتا ہے۔"
           ]
         },
         {
           "kind": "ul",
           "items": [
             [
-              "سپورٹ ٹکٹس: بند ٹکٹ 12 ماہ تک رکھے جائیں گے، اور حذف کی درخواستیں 30 دن کے اندر نمٹائی جائیں گی۔"
+              "پہلے سے بھرے ہوئے لنک: جواب کے ساتھ عام طور پر ایک نجی لنک آتا ہے جو اسی خاندان کو مواریث میں کھولتا ہے۔ اس لنک کے لیے ہم درخواست کی خاندانی تفصیلات، رقوم اور حساب کی ترتیبات ناموں کے بغیر محفوظ کرتے ہیں۔ لنک صرف ایک بار کام کرتا ہے اور 7 دن بعد ختم ہو جاتا ہے۔ لنک استعمال ہونے پر ہم یہ تفصیلات حذف کر دیتے ہیں، اور استعمال نہ ہو تو اس کے ختم ہونے کے بعد روزانہ کی صفائی میں۔"
             ],
             [
-              "ایک API۔"
+              "فی گھنٹہ حد: درخواستیں گننے کے لیے ہم IP پتے یا API کلید کی ایک کوڈ شدہ شکل تھوڑی دیر کے لیے رکھتے ہیں۔ روزانہ کی صفائی اسے حذف کر دیتی ہے۔"
             ],
             [
-              "پہلے سے بھرے ہوئے لنک: ان میں کوئی نام نہیں ہوں گے اور وہ محدود مدت کے بعد ختم ہو جائیں گے۔"
+              "API کلیدیں: ہر کلید کے لیے ہم اس کے حامل کا نام اور رابطہ، کوٹا اور ہر ماہ کے حسابات کی تعداد محفوظ کرتے ہیں۔ ماہانہ تعداد ہم 24 ماہ تک رکھتے ہیں۔ خود کلید صرف کوڈ شدہ شکل میں محفوظ ہوتی ہے۔ کلید کا حامل اسی رابطے سے یا ٹکٹ کے ای میل ایڈریس سے لکھ کر نام اور رابطہ مٹانے کی درخواست کر سکتا ہے۔ ہم 30 دن کے اندر ایسا کرتے ہیں، اور کلید کام کرنا بند کر دیتی ہے۔ کلید کا ریکارڈ اور اس کی ماہانہ تعداد نام اور رابطے کے بغیر باقی رہتی ہے۔"
             ]
+          ]
+        },
+        {
+          "kind": "h2",
+          "parts": [
+            "بیک اپ"
+          ]
+        },
+        {
+          "kind": "p",
+          "parts": [
+            "جو معلومات ہم حذف کر چکے ہیں وہ ہمارے خفیہ کردہ بیک اپ میں زیادہ سے زیادہ تقریباً 6 ماہ تک باقی رہ سکتی ہیں۔"
+          ]
+        },
+        {
+          "kind": "h2",
+          "parts": [
+            "ان خاندانوں کے حقوق جن کی معلومات درج کی جاتی ہیں"
+          ]
+        },
+        {
+          "kind": "p",
+          "parts": [
+            "وہ لوگ جن کی خاندانی معلومات کسی کیس میں آتی ہیں، بشمول مرحوم کی معلومات، پوچھ سکتے ہیں کہ ان کے بارے میں کیا رکھا گیا ہے اور اسے درست یا حذف کروانے کی درخواست کر سکتے ہیں۔ ایسی درخواست بھیجنے کا مخصوص طریقہ ابھی طے نہیں ہوا۔ اسے اس صفحے پر شائع کیا جائے گا۔ تب تک آپ رابطہ صفحے سے ہمیں لکھ سکتے ہیں۔"
           ]
         },
         {
@@ -1915,7 +2011,7 @@ export const publicText: Record<Locale, PublicPageText> = {
     },
     privacy: {
       title: "गोपनीयता नीति",
-      metaDescription: "मवारीस केस और खातों के बारे में क्या रखता है, कितने समय तक, कौन उसे प्रोसेस करता है, और कौन-सी सुविधाएँ प्रस्तावित हैं पर अभी उपलब्ध नहीं हैं।",
+      metaDescription: "मवारीस केस, खातों, सहायता टिकटों और API के इस्तेमाल के बारे में क्या रखता है, कितने समय तक, और कौन उसे प्रोसेस करता है।",
       blocks: [
         {
           kind: "p",
@@ -2006,39 +2102,63 @@ export const publicText: Record<Locale, PublicPageText> = {
         {
           kind: "h2",
           parts: [
-            "उन परिवारों के अधिकार जिनकी जानकारी भरी जाती है",
+            "सहायता टिकट",
           ],
         },
         {
           kind: "p",
           parts: [
-            "जिन लोगों के परिवार की जानकारी किसी केस में आती है, जिसमें मृतक की जानकारी भी शामिल है, वे पूछ सकते हैं कि उनके बारे में क्या रखा गया है और उसे सुधारने या हटाने को कह सकते हैं। ऐसा अनुरोध भेजने का तरीका अभी तय नहीं हुआ है। वह इसी पेज पर प्रकाशित किया जाएगा, और एक सहायता फ़ॉर्म प्रस्तावित है।",
+            "जब आप संपर्क पृष्ठ से हमें लिखते हैं, तो हम आपका संदेश, आपका ईमेल पता और अपने जवाब एक टिकट में रखते हैं। टिकट के ईमेल हमारे ईमेल प्रदाता Brevo के ज़रिए जाते हैं। बंद टिकट को हम उसके बंद होने के 12 महीने बाद हटा देते हैं। आप उसे पहले हटाने का अनुरोध संपर्क पृष्ठ से या टिकट के ईमेल का जवाब देकर कर सकते हैं। टिकट के ईमेल पते से अनुरोध की पुष्टि होने पर हम 30 दिन के भीतर ऐसा करते हैं।",
           ],
         },
         {
           kind: "h2",
           parts: [
-            "प्रस्तावित सुविधाएँ",
+            "API और AI सहायक",
           ],
         },
         {
           kind: "p",
           parts: [
-            "निम्नलिखित अभी उपलब्ध नहीं हैं। यह भाग बताता है कि उनके आने पर क्या लागू होगा; इसका मतलब यह नहीं कि वे आज चल रही हैं।",
+            "कोई प्रोग्राम या AI सहायक हिस्सों की गणना के लिए किसी परिवार का ब्योरा मवारीस को भेज सकता है। अनुरोध में दिए गए नाम केवल उसी जवाब में लोगों की पहचान के लिए इस्तेमाल होते हैं और रखे नहीं जाते। अगर आप AI सहायक इस्तेमाल करते हैं, तो उसका प्रदाता आपकी बातचीत को अपनी नीति के अनुसार संभालता है।",
           ],
         },
         {
           kind: "ul",
           items: [
             [
-              "सहायता टिकट: बंद टिकट 12 महीने तक रखे जाएँगे, और हटाने के अनुरोध 30 दिन के भीतर निपटाए जाएँगे।",
+              "पहले से भरे लिंक: जवाब के साथ आम तौर पर एक निजी लिंक आता है जो उसी परिवार को मवारीस में खोलता है। इस लिंक के लिए हम अनुरोध का पारिवारिक ब्योरा, रकम और गणना की सेटिंग बिना नामों के रखते हैं। लिंक केवल एक बार काम करता है और 7 दिन बाद समाप्त हो जाता है। लिंक इस्तेमाल होने पर हम यह ब्योरा हटा देते हैं; इस्तेमाल न हो, तो समाप्त होने के बाद रोज़ की सफ़ाई में हटाते हैं।",
             ],
             [
-              "एक API।",
+              "प्रति घंटा सीमा: अनुरोध गिनने के लिए हम IP पते या API कुंजी का एक कोडित रूप थोड़े समय के लिए रखते हैं। रोज़ की सफ़ाई उसे हटा देती है।",
             ],
             [
-              "पहले से भरे लिंक: उनमें कोई नाम नहीं होगा और वे सीमित समय बाद समाप्त हो जाएँगे।",
+              "API कुंजियाँ: हर कुंजी के लिए हम उसके धारक का नाम और संपर्क, कोटा और हर महीने की गणनाओं की संख्या रखते हैं। मासिक संख्याएँ हम 24 महीने तक रखते हैं। कुंजी खुद केवल कोडित रूप में रखी जाती है। धारक उसी संपर्क से या टिकट के ईमेल पते से लिखकर नाम और संपर्क मिटाने का अनुरोध कर सकता है। हम 30 दिन के भीतर ऐसा करते हैं, और कुंजी काम करना बंद कर देती है। कुंजी का रिकॉर्ड और उसकी मासिक संख्याएँ नाम और संपर्क के बिना बनी रहती हैं।",
             ],
+          ],
+        },
+        {
+          kind: "h2",
+          parts: [
+            "बैकअप",
+          ],
+        },
+        {
+          kind: "p",
+          parts: [
+            "जो जानकारी हम हटा चुके हैं, वह हमारे एन्क्रिप्ट किए गए बैकअप में ज़्यादा से ज़्यादा लगभग 6 महीने तक रह सकती है।",
+          ],
+        },
+        {
+          kind: "h2",
+          parts: [
+            "उन परिवारों के अधिकार जिनकी जानकारी भरी जाती है",
+          ],
+        },
+        {
+          kind: "p",
+          parts: [
+            "जिन लोगों के परिवार की जानकारी किसी केस में आती है, जिसमें मृतक की जानकारी भी शामिल है, वे पूछ सकते हैं कि उनके बारे में क्या रखा गया है और उसे सुधारने या हटाने को कह सकते हैं। ऐसा अनुरोध भेजने का कोई विशेष तरीका अभी तय नहीं हुआ है। वह इसी पेज पर प्रकाशित किया जाएगा। तब तक आप संपर्क पृष्ठ से हमें लिख सकते हैं।",
           ],
         },
         {
@@ -2318,7 +2438,7 @@ export const publicText: Record<Locale, PublicPageText> = {
     },
     privacy: {
       "title": "Kebijakan Privasi",
-      "metaDescription": "Apa yang disimpan Mawareeth tentang Kasus dan akun, berapa lama, siapa yang memprosesnya, dan fitur apa yang direncanakan tetapi belum tersedia.",
+      "metaDescription": "Apa yang disimpan Mawareeth tentang Kasus, akun, Tiket Dukungan, dan penggunaan API, berapa lama, dan siapa yang memprosesnya.",
       "blocks": [
       {
         "kind": "p",
@@ -2409,39 +2529,63 @@ export const publicText: Record<Locale, PublicPageText> = {
       {
         "kind": "h2",
         "parts": [
-          "Hak keluarga yang informasinya dimasukkan"
+          "Tiket Dukungan"
         ]
       },
       {
         "kind": "p",
         "parts": [
-          "Orang yang informasi keluarganya muncul dalam suatu Kasus, termasuk informasi tentang pewaris, dapat menanyakan apa yang disimpan tentang mereka dan meminta agar informasi itu diperbaiki atau dihapus. Cara mengirim permintaan seperti itu belum ditetapkan. Cara itu akan dipublikasikan di halaman ini, dan formulir dukungan direncanakan."
+          "Ketika Anda menulis kepada kami melalui halaman Kontak, kami menyimpan pesan Anda, alamat email Anda, dan balasan kami dalam sebuah Tiket. Email Tiket dikirim melalui Brevo, penyedia email kami. Kami menghapus Tiket yang ditutup 12 bulan setelah penutupannya. Anda dapat meminta penghapusan lebih awal melalui halaman Kontak atau dengan membalas email Tiket. Kami melakukannya dalam 30 hari setelah permintaan dikonfirmasi dari alamat email Tiket."
         ]
       },
       {
         "kind": "h2",
         "parts": [
-          "Fitur yang direncanakan"
+          "API dan asisten AI"
         ]
       },
       {
         "kind": "p",
         "parts": [
-          "Hal-hal berikut belum tersedia. Bagian ini menjelaskan apa yang akan berlaku ketika semuanya tersedia dan tidak berarti semuanya sudah berjalan saat ini."
+          "Sebuah program atau asisten AI dapat mengirim data keluarga ke Mawareeth untuk menghitung bagiannya. Nama dalam permintaan hanya dipakai untuk memberi label pada jawaban itu dan tidak disimpan. Jika Anda memakai asisten AI, penyedianya menangani percakapan Anda menurut kebijakannya sendiri."
         ]
       },
       {
         "kind": "ul",
         "items": [
           [
-            "Tiket Dukungan: Tiket yang sudah ditutup akan disimpan selama 12 bulan, dan permintaan penghapusan akan ditangani dalam 30 hari."
+            "Tautan terisi otomatis: jawaban biasanya disertai tautan pribadi yang membuka keluarga yang sama di Mawareeth. Untuk tautan ini kami menyimpan data keluarga, jumlah uang, dan pengaturan perhitungan dari permintaan, tanpa nama. Tautan berfungsi sekali dan kedaluwarsa setelah 7 hari. Kami menghapus data ini ketika tautan dipakai atau, jika tidak dipakai, dalam pembersihan harian setelah tautan kedaluwarsa."
           ],
           [
-            "Sebuah API."
+            "Batas per jam: untuk menghitung permintaan, kami menyimpan bentuk terkode dari alamat IP atau kunci API untuk waktu singkat. Pembersihan harian menghapusnya."
           ],
           [
-            "Tautan terisi otomatis: tautan ini tidak akan memuat nama dan akan kedaluwarsa setelah jangka waktu tertentu."
+            "Kunci API: untuk setiap kunci kami menyimpan nama dan kontak pemegangnya, kuota, dan jumlah perhitungan per bulan. Jumlah bulanan kami simpan selama 24 bulan. Kunci itu sendiri hanya disimpan dalam bentuk terkode. Pemegang kunci dapat meminta kami menghapus nama dan kontak dengan menulis dari kontak tersebut atau dari alamat email Tiket. Kami melakukannya dalam 30 hari, dan kunci berhenti berfungsi. Catatan kunci dan jumlah bulanannya tetap ada, tanpa nama dan kontak."
           ]
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Cadangan"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Informasi yang sudah kami hapus dapat tetap ada dalam cadangan terenkripsi kami hingga sekitar 6 bulan."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Hak keluarga yang informasinya dimasukkan"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Orang yang informasi keluarganya muncul dalam suatu Kasus, termasuk informasi tentang pewaris, dapat menanyakan apa yang disimpan tentang mereka dan meminta agar informasi itu diperbaiki atau dihapus. Cara khusus untuk mengirim permintaan seperti itu belum ditetapkan. Cara itu akan dipublikasikan di halaman ini. Sampai saat itu, Anda dapat menulis kepada kami melalui halaman Kontak."
         ]
       },
       {
@@ -2721,7 +2865,7 @@ export const publicText: Record<Locale, PublicPageText> = {
     },
     privacy: {
       title: "Dasar Privasi",
-      metaDescription: "Apa yang Mawareeth simpan tentang Kes dan akaun, untuk berapa lama, siapa yang memprosesnya, dan ciri mana yang dirancang tetapi belum tersedia.",
+      metaDescription: "Apa yang Mawareeth simpan tentang Kes, akaun, Tiket Sokongan dan penggunaan API, untuk berapa lama, dan siapa yang memprosesnya.",
       blocks: [
         {
           kind: "p",
@@ -2812,39 +2956,63 @@ export const publicText: Record<Locale, PublicPageText> = {
         {
           kind: "h2",
           parts: [
-            "Hak keluarga yang maklumatnya dimasukkan",
+            "Tiket Sokongan",
           ],
         },
         {
           kind: "p",
           parts: [
-            "Orang yang maklumat keluarganya terdapat dalam sesuatu Kes, termasuk maklumat tentang si mati, boleh bertanya apa yang disimpan tentang mereka dan meminta supaya ia dibetulkan atau dipadamkan. Cara menghantar permintaan sedemikian belum ditetapkan. Ia akan diterbitkan pada halaman ini, dan borang sokongan dirancang.",
+            "Apabila anda menulis kepada kami melalui halaman Hubungi, kami menyimpan mesej anda, alamat e-mel anda dan balasan kami dalam sebuah Tiket. E-mel Tiket dihantar melalui Brevo, penyedia e-mel kami. Kami memadamkan Tiket yang ditutup 12 bulan selepas ia ditutup. Anda boleh meminta ia dipadamkan lebih awal melalui halaman Hubungi atau dengan membalas e-mel Tiket. Kami melakukannya dalam tempoh 30 hari selepas permintaan disahkan daripada alamat e-mel Tiket.",
           ],
         },
         {
           kind: "h2",
           parts: [
-            "Ciri yang dirancang",
+            "API dan pembantu AI",
           ],
         },
         {
           kind: "p",
           parts: [
-            "Yang berikut belum tersedia. Bahagian ini menerangkan apa yang akan terpakai apabila ia tiba dan tidak bermaksud ia beroperasi hari ini.",
+            "Sebuah program atau pembantu AI boleh menghantar maklumat keluarga kepada Mawareeth untuk mengira bahagiannya. Nama dalam permintaan hanya digunakan untuk melabelkan jawapan itu dan tidak disimpan. Jika anda menggunakan pembantu AI, penyedianya mengendalikan perbualan anda mengikut dasarnya sendiri.",
           ],
         },
         {
           kind: "ul",
           items: [
             [
-              "Tiket Sokongan: Tiket yang ditutup akan disimpan selama 12 bulan, dan permintaan pemadaman akan dikendalikan dalam tempoh 30 hari.",
+              "Pautan yang diisi terlebih dahulu: jawapan biasanya disertakan dengan pautan peribadi yang membuka keluarga yang sama di Mawareeth. Untuk pautan ini, kami menyimpan butiran keluarga, jumlah wang dan tetapan pengiraan daripada permintaan itu, tanpa nama. Pautan berfungsi sekali dan tamat tempoh selepas 7 hari. Kami memadamkan butiran ini apabila pautan digunakan atau, jika tidak digunakan, dalam pembersihan harian selepas ia tamat tempoh.",
             ],
             [
-              "API.",
+              "Had setiap jam: untuk mengira permintaan, kami menyimpan bentuk berkod alamat IP atau kunci API untuk masa yang singkat. Pembersihan harian memadamkannya.",
             ],
             [
-              "Pautan yang diisi terlebih dahulu: ia tidak akan membawa nama dan akan tamat tempoh selepas masa yang terhad.",
+              "Kunci API: bagi setiap kunci, kami menyimpan nama dan maklumat hubungan pemegangnya, kuota dan bilangan pengiraan setiap bulan. Bilangan bulanan kami simpan selama 24 bulan. Kunci itu sendiri hanya disimpan dalam bentuk berkod. Pemegang kunci boleh meminta kami memadamkan nama dan maklumat hubungan dengan menulis daripada hubungan tersebut atau daripada alamat e-mel Tiket. Kami melakukannya dalam tempoh 30 hari, dan kunci itu berhenti berfungsi. Rekod kunci dan bilangan bulanannya kekal, tanpa nama dan maklumat hubungan.",
             ],
+          ],
+        },
+        {
+          kind: "h2",
+          parts: [
+            "Sandaran",
+          ],
+        },
+        {
+          kind: "p",
+          parts: [
+            "Maklumat yang telah kami padamkan boleh kekal dalam sandaran kami yang disulitkan sehingga kira-kira 6 bulan.",
+          ],
+        },
+        {
+          kind: "h2",
+          parts: [
+            "Hak keluarga yang maklumatnya dimasukkan",
+          ],
+        },
+        {
+          kind: "p",
+          parts: [
+            "Orang yang maklumat keluarganya terdapat dalam sesuatu Kes, termasuk maklumat tentang si mati, boleh bertanya apa yang disimpan tentang mereka dan meminta supaya ia dibetulkan atau dipadamkan. Cara khusus untuk menghantar permintaan sedemikian belum ditetapkan. Ia akan diterbitkan pada halaman ini. Sehingga itu, anda boleh menulis kepada kami melalui halaman Hubungi.",
           ],
         },
         {
@@ -3124,7 +3292,7 @@ export const publicText: Record<Locale, PublicPageText> = {
     },
     privacy: {
       "title": "Gizlilik Politikası",
-      "metaDescription": "Mawareeth'in dosyalar ve hesaplar hakkında neleri sakladığı, ne kadar süre sakladığı, kimin işlediği ve hangi özelliklerin planlandığı ancak henüz sunulmadığı.",
+      "metaDescription": "Mawareeth'in dosyalar, hesaplar, destek talepleri ve API kullanımı hakkında neleri sakladığı, ne kadar süre sakladığı ve kimin işlediği.",
       "blocks": [
       {
         "kind": "p",
@@ -3215,39 +3383,63 @@ export const publicText: Record<Locale, PublicPageText> = {
       {
         "kind": "h2",
         "parts": [
-          "Bilgileri girilen ailelerin hakları"
+          "Destek talepleri"
         ]
       },
       {
         "kind": "p",
         "parts": [
-          "Aile bilgileri bir dosyada yer alan kişiler, miras bırakanla ilgili bilgiler dahil, kendileri hakkında nelerin tutulduğunu sorabilir ve bunların düzeltilmesini veya silinmesini isteyebilir. Böyle bir talebin nasıl gönderileceği henüz belirlenmedi. Bu sayfada yayımlanacak ve bir destek formu planlanıyor."
+          "İletişim sayfasından bize yazdığınızda mesajınızı, e-posta adresinizi ve yanıtlarımızı bir destek talebinde saklarız. Destek talebi e-postaları, e-posta sağlayıcımız Brevo üzerinden iletilir. Kapatılan bir talebi, kapatılmasından 12 ay sonra sileriz. Daha erken silinmesini İletişim sayfasından veya talebin e-postasını yanıtlayarak isteyebilirsiniz. İstek, talebin e-posta adresinden doğrulandıktan sonra bunu 30 gün içinde yaparız."
         ]
       },
       {
         "kind": "h2",
         "parts": [
-          "Planlanan özellikler"
+          "API ve yapay zekâ asistanları"
         ]
       },
       {
         "kind": "p",
         "parts": [
-          "Aşağıdakiler henüz kullanılamıyor. Bu bölüm, geldiklerinde nelerin geçerli olacağını açıklar; bugün çalıştıkları anlamına gelmez."
+          "Bir program veya yapay zekâ asistanı, payların hesaplanması için bir ailenin bilgilerini Mawareeth'e gönderebilir. İstekteki adlar yalnızca o yanıttaki kişileri belirtmek için kullanılır ve saklanmaz. Bir yapay zekâ asistanı kullanıyorsanız, sağlayıcısı konuşmanızı kendi politikasına göre işler."
         ]
       },
       {
         "kind": "ul",
         "items": [
           [
-            "Destek kayıtları: kapatılan kayıtlar 12 ay saklanacak ve silme talepleri 30 gün içinde ele alınacak."
+            "Önceden doldurulmuş bağlantılar: yanıtla birlikte normalde aynı aileyi Mawareeth'te açan özel bir bağlantı gelir. Bu bağlantı için istekteki aile bilgilerini, tutarları ve hesaplama ayarlarını adlar olmadan saklarız. Bağlantı bir kez çalışır ve 7 gün sonra sona erer. Bu bilgileri bağlantı kullanıldığında, kullanılmazsa süresi dolduktan sonraki günlük temizlikte sileriz."
           ],
           [
-            "Bir API."
+            "Saatlik sınır: istekleri saymak için IP adresinin veya API anahtarının kodlanmış bir biçimini kısa süre tutarız. Günlük temizlik bunu siler."
           ],
           [
-            "Önceden doldurulmuş bağlantılar: ad içermeyecek ve sınırlı bir süre sonra sona erecek."
+            "API anahtarları: her anahtar için sahibinin adını ve iletişim bilgisini, kotayı ve aylık hesaplama sayısını saklarız. Aylık sayıları 24 ay tutarız. Anahtarın kendisi yalnızca kodlanmış biçimde saklanır. Anahtar sahibi, bu iletişim adresinden veya destek talebinin e-posta adresinden yazarak adın ve iletişim bilgisinin silinmesini isteyebilir. Bunu 30 gün içinde yaparız ve anahtar çalışmaz hale gelir. Anahtarın kaydı ve aylık sayıları, ad ve iletişim bilgisi olmadan kalır."
           ]
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Yedekler"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Sildiğimiz bilgiler, şifreli yedeklerimizde en fazla yaklaşık 6 ay kalabilir."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Bilgileri girilen ailelerin hakları"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Aile bilgileri bir dosyada yer alan kişiler, miras bırakanla ilgili bilgiler dahil, kendileri hakkında nelerin tutulduğunu sorabilir ve bunların düzeltilmesini veya silinmesini isteyebilir. Böyle bir talep için özel bir yol henüz belirlenmedi. Bu sayfada yayımlanacak. O zamana kadar İletişim sayfasından bize yazabilirsiniz."
         ]
       },
       {
