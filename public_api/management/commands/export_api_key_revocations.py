@@ -5,7 +5,8 @@ from public_api import keys
 
 
 class Command(BaseCommand):
-    help = 'Print the revoked API keys, one line each: key_hash, revoked_at (tab separated).'
+    help = ('Print the revoked API keys, one line each: key_hash, revoked_at and, once its details were erased, '
+            'erased_at (tab separated).')
 
     def handle(self, *args, **options):
         try:

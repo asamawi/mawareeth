@@ -2056,6 +2056,31 @@ run "$monitor" clear-sessions; expect_rc 0 'clear-sessions after the replay'
 rm -f "$revocations_file"; step0 || fail 'step 0 without a file failed'
 cmp -s "$revocations_file" "$S/revocations-full" || fail 'step 0 without a file must write the export'
 [[ -z "$(find "$state" -maxdepth 1 -name 'api-key-revocations.tsv.*' -print -quit)" ]] || { rm -f "$revocations_file".*; fail 'step 0 left a temporary file'; }
+# An erasure is an optional third column. Step 0 adds a new one to a line the file holds with two columns.
+{ printf '%s\t2026-12-04T10:20:31Z\t2026-12-09T00:00:00Z\n' "$hash_a"; tail -n +2 "$S/revocations-full"; } > "$S/revocations-erased"
+cp "$S/revocations-erased" "$S/docker-revocations-output"
+step0 || fail 'step 0 with a new erasure failed'
+cmp -s "$revocations_file" "$S/revocations-erased" || fail 'step 0 must add an erasure made since the daily copy'
+run "$monitor" clear-sessions; expect_rc 0 'clear-sessions with an erasure'
+cmp -s "$revocations_file" "$S/revocations-erased" || fail 'the daily copy must hold the erasure'
+# A restored database before the replay: the key is there, the erasure is not.
+cp "$S/revocations-full" "$S/docker-revocations-output"
+run "$monitor" clear-sessions; expect_rc 1 'clear-sessions with an export that lacks an erasure'
+cmp -s "$revocations_file" "$S/revocations-erased" || fail 'an export that lacks an erasure must leave the file unchanged'
+need "$tmp/out" 'holds an erasure the export lacks'
+# Another key's erasure does not stand in for it.
+{ head -n 1 "$S/revocations-full"; printf '%s\t2026-12-05T00:00:01Z\t2026-12-09T00:00:00Z\n' "$hash_b"; tail -n +3 "$S/revocations-full"; } > "$S/docker-revocations-output"
+run "$monitor" clear-sessions; expect_rc 1 'clear-sessions with the erasure of another key only'
+need "$tmp/out" 'holds an erasure the export lacks'
+cmp -s "$revocations_file" "$S/revocations-erased" || fail 'the erasure of another key must leave the file unchanged'
+cp "$S/revocations-full" "$S/docker-revocations-output"
+need "$tmp/out" 'run replay_api_key_revocations first'
+step0 || fail 'step 0 against a restored database with an erasure failed'
+cmp -s "$revocations_file" "$S/revocations-erased" || fail 'step 0 against a restored database lost an erasure'
+printf '%s\t2026-12-04T10:20:31Z\t2026-12-09\n' "$hash_a" > "$S/docker-revocations-output"
+run "$monitor" clear-sessions; expect_rc 1 'clear-sessions with a malformed erasure time'
+cmp -s "$revocations_file" "$S/revocations-erased" || fail 'a malformed erasure time must leave the file unchanged'
+cp "$S/revocations-erased" "$S/docker-revocations-output"
 : > "$S/docker-purge-usage-fails"
 run "$monitor" clear-sessions; expect_rc 1 'clear-sessions when the usage purge fails'
 rm -f "$S/docker-purge-usage-fails" "$S/docker-revocations-output"

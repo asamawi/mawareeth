@@ -1,0 +1,18 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<p>Key: <a href="{% url 'admin:public_api_apikey_change' key.pk %}">{{ key }}</a></p>
+{% if key.erased_at %}<p>The details of this key were already erased, at {{ key.erased_at }}.</p>{% endif %}
+<p><strong>This cannot be undone.</strong></p>
+<ul>
+  <li>Goes: the name, the contact reference and the name in the admin log. The key is revoked, if it is not already.</li>
+  <li>Stays: the key's number, its hash, quota, creation and revocation times, monthly usage and Ticket links.</li>
+</ul>
+<p>Linked Tickets:
+  {% for ticket in tickets %}<a href="{% url 'admin:support_ticket_change' ticket.pk %}">Ticket {{ ticket.number }}</a>{% if not forloop.last %}, {% endif %}{% empty %}none{% endfor %}.
+  A Ticket holds the visitor's address and messages until it is deleted on its own page; this action does not delete it.</p>
+<form method="post">
+  {% csrf_token %}
+  <div class="submit-row"><input type="submit" class="default" value="Erase the details"></div>
+</form>
+{% endblock %}

@@ -29,6 +29,7 @@ import i18n
 from metrics import admission as counter
 from metrics.models import RateWindow
 from public_api import admission, keys, lists
+from public_api.admin import ApiKeyAdmin
 from public_api.models import ApiKey, UsageCounter
 from public_api.tests.base import COMPARE, URL, body, heirs
 from public_api.tests.test_admission import (BASES_URL, DOCUMENT_URL, IP, JAFARI, NO_SUCH_VERSION, RELATIONSHIPS_URL,
@@ -432,7 +433,7 @@ class ReplayTests(TransactionTestCase):
         at = ApiKey.objects.get(pk=restored.pk).revoked_at
         ApiKey.objects.filter(pk=restored.pk).update(revoked_at=None)
         ApiKey.objects.filter(pk=lost.pk).delete()
-        self.assertEqual(self.replay(exported), 'api_key_replay entries=2 revoked=1 created=1')
+        self.assertEqual(self.replay(exported), 'api_key_replay entries=2 revoked=1 created=1 erased=0')
         self.assertEqual(ApiKey.objects.get(pk=restored.pk).revoked_at, at)
         self.assertIsNotNone(keys.find(lost_secret).revoked_at)
         with override_settings(ROOT_URLCONF='public_api.tests.urls'):
@@ -442,7 +443,7 @@ class ReplayTests(TransactionTestCase):
                 mcp = send(self.client, message(), {'Authorization': f'Bearer {revoked}'})
                 self.assertEqual((api.status_code, mcp.status_code), (401, 401))
         rows = list(ApiKey.objects.order_by('pk').values())
-        self.assertEqual(self.replay(exported), 'api_key_replay entries=2 revoked=0 created=0')
+        self.assertEqual(self.replay(exported), 'api_key_replay entries=2 revoked=0 created=0 erased=0')
         self.assertEqual(list(ApiKey.objects.order_by('pk').values()), rows)
 
     def test_the_export_and_the_sql_of_the_restore_runbook_print_the_line_the_host_accepts(self):
@@ -453,14 +454,21 @@ class ReplayTests(TransactionTestCase):
             ApiKey.objects.filter(pk=key.pk).update(revoked_at=moment)
         make_key()
         first, second = ApiKey.objects.filter(revoked_at__isnull=False).order_by('pk')
+        ApiKey.objects.filter(pk=second.pk).update(erased_at=datetime(2026, 7, 2, 0, 0, 9, tzinfo=dt_timezone.utc))
         exported = self.export()
-        self.assertEqual(exported, f'{first.key_hash}\t2026-12-04T10:20:30Z\n{second.key_hash}\t2026-07-01T00:00:05Z\n')
+        self.assertEqual(exported, f'{first.key_hash}\t2026-12-04T10:20:30Z\n'
+                                   f'{second.key_hash}\t2026-07-01T00:00:05Z\t2026-07-02T00:00:09Z\n')
         runbook = (settings.BASE_DIR / 'deploy' / 'README.md').read_text(encoding='utf-8')
-        query, = re.findall(r'^ *COPY \((SELECT key_hash, .*)\) TO STDOUT;$', runbook, re.MULTILINE)
+        query, = re.findall(r'^ *(SELECT concat_ws\(chr\(9\), key_hash, .*);$', runbook, re.MULTILINE)
         with transaction.atomic(), connection.cursor() as cursor:
             cursor.execute("SET LOCAL TimeZone = 'Asia/Riyadh'")
             cursor.execute(query)
             self.assertEqual(''.join('\t'.join(row) + '\n' for row in cursor.fetchall()), exported)
+            # A database that is not migrated to erasure yet still gives its revocations.
+            cursor.execute(f'ALTER TABLE {ApiKey._meta.db_table} DROP COLUMN erased_at')
+            cursor.execute(query)
+            self.assertEqual([row[0] for row in cursor.fetchall()], [line[:85] for line in exported.splitlines()])
+            transaction.set_rollback(True)
 
     def test_the_sql_of_the_restore_runbook_prints_the_support_deletions_as_the_export_does(self):
         for number, reason in ((9, 'request'), (4, 'retention')):
@@ -477,25 +485,61 @@ class ReplayTests(TransactionTestCase):
     def test_a_malformed_line_changes_nothing_and_is_named_by_number_only(self):
         key, _ = make_key()
         good = f'{key.key_hash}\t2026-12-04T10:20:30Z'
-        for bad in ('sentinel', f'{key.key_hash}\t2026-13-04T10:20:30Z', f'{key.key_hash} 2026-12-04T10:20:30Z', ''):
+        for bad in ('sentinel', f'{key.key_hash}\t2026-13-04T10:20:30Z', f'{key.key_hash} 2026-12-04T10:20:30Z', '',
+                    f'{good}\t', f'{good}\t2026-13-04T10:20:30Z', f'{good}\tsentinel', f'{good}\t{good[65:]}\t{good[65:]}'):
             with self.subTest(bad=bad), self.assertRaises(CommandError) as raised:
                 self.replay(f'{good}\n{bad}\nx\n')
             self.assertEqual(str(raised.exception), 'malformed line 2')
-        self.assertIsNone(ApiKey.objects.get().revoked_at)
+        row = ApiKey.objects.get()
+        self.assertEqual((row.revoked_at, row.erased_at, row.name), (None, None, key.name))
+
+    def test_an_erasure_is_applied_again_after_a_restore(self):
+        key, secret = make_key(name='Sentinel Holder')
+        entry = LogEntry.objects.log_actions(get_user_model().objects.create_user('o', 'o@example.org', 'pw').pk, [key],
+                                             1, single_object=True)
+        before = ApiKey.objects.values('name', 'contact_reference', 'revoked_at', 'erased_at').get()
+        self.assertTrue(keys.erase(key.pk))
+        erased = ApiKey.objects.values().get()
+        exported = self.export()
+        self.assertEqual(len(exported.strip().split('\t')), 3)
+        # The dump was taken before the erasure.
+        ApiKey.objects.update(**before)
+        LogEntry.objects.filter(pk=entry.pk).update(object_repr=f'Sentinel Holder (#{key.pk})')
+        self.assertEqual(self.replay(exported), 'api_key_replay entries=1 revoked=1 created=0 erased=1')
+        self.assertEqual(ApiKey.objects.values().get(), erased)
+        for gone in ('Sentinel Holder', 'h@example.org'):
+            self.assertNotIn(gone, every_row())
+        with override_settings(ROOT_URLCONF='public_api.tests.urls'):
+            api = self.client.post(URL, json.dumps(body(heirs('son'))), content_type='application/json',
+                                   secure=True, **bearer(secret))
+            mcp = send(self.client, message(), {'Authorization': f'Bearer {secret}'})
+        self.assertEqual((api.status_code, mcp.status_code), (401, 401))
+        self.assertEqual(self.replay(exported), 'api_key_replay entries=1 revoked=0 created=0 erased=0')
+        self.assertEqual(ApiKey.objects.values().get(), erased)
+
+    def test_an_erased_key_the_dump_does_not_hold_is_stored_as_erased(self):
+        line = f'{"a" * 64}\t2026-12-04T10:20:30Z\t2026-12-05T00:00:01Z'
+        self.assertEqual(self.replay(line), 'api_key_replay entries=1 revoked=0 created=1 erased=0')
+        row = ApiKey.objects.get()
+        self.assertEqual((row.name, row.contact_reference, row.revoked_at, row.erased_at),
+                         ('Erased', '', datetime(2026, 12, 4, 10, 20, 30, tzinfo=dt_timezone.utc),
+                          datetime(2026, 12, 5, 0, 0, 1, tzinfo=dt_timezone.utc)))
+        self.assertEqual(self.export(), line + '\n')
 
     def test_no_revocation_exports_nothing(self):
         make_key()
         self.assertEqual(self.export(), '')
-        self.assertEqual(self.replay(''), 'api_key_replay entries=0 revoked=0 created=0')
+        self.assertEqual(self.replay(''), 'api_key_replay entries=0 revoked=0 created=0 erased=0')
 
     def test_restore_check_counts_the_keys(self):
         key, _ = make_key()
         revoked, _ = make_key()
         keys.revoke(revoked.pk)
+        keys.erase(make_key()[0].pk)
         keys.record_usage(key.pk)
         out = io.StringIO()
         call_command('restore_check', stdout=out)
-        self.assertIn('api_keys active=1 revoked=1 usage_rows=1\n', out.getvalue())
+        self.assertIn('api_keys active=1 revoked=2 erased=1 usage_rows=1\n', out.getvalue())
         self.assertNotIn(key.key_hash, out.getvalue())
 
 
@@ -679,3 +723,268 @@ class AdminTests(TransactionTestCase):
                 f'VALUES ({", ".join(["%s"] * len(old))})',
                 [field.get_db_prep_save(getattr(values, field.attname), connection) for field in old])
         self.assertEqual(Ticket.objects.filter(api_key__isnull=True).count(), 2)
+
+
+class ErasureTests(TransactionTestCase):
+    setUp = AdminTests.setUp
+    make_ticket, url, issue, change, get = (AdminTests.make_ticket, AdminTests.url, AdminTests.issue,
+                                            AdminTests.change, AdminTests.get)
+    NAMES = ('Sentinel Holder', 'Second Sentinel', 'holder@sentinel.example', 'other@sentinel.example')
+
+    def renamed_key(self):
+        """Issued from the Ticket, renamed, and used in two months."""
+        response = self.issue(str(self.ticket.number), name=self.NAMES[0], contact_reference=self.NAMES[2])
+        secret = response.context_data['secret']
+        key = ApiKey.objects.get()
+        self.assertEqual(self.change(key, name=self.NAMES[1], contact_reference=self.NAMES[3]).status_code, 302)
+        for month in (11, 12):
+            keys.record_usage(key.pk, datetime(2026, month, 3, tzinfo=dt_timezone.utc))
+        return ApiKey.objects.get(), secret
+
+    def erase(self, key):
+        return self.client.post(self.url('public_api_apikey_erase', key.pk), secure=True)
+
+    def assert_no_detail_is_stored(self):
+        stored = every_row()
+        for gone in self.NAMES:
+            self.assertNotIn(gone, stored)
+
+    def test_the_page_shows_what_goes_and_changes_nothing(self):
+        key, _ = self.renamed_key()
+        erase_url = self.url('public_api_apikey_erase', key.pk)
+        self.assertContains(self.get(self.url('public_api_apikey_change', key.pk)), erase_url)
+        before = every_row().count(self.NAMES[1])
+        page = self.get(erase_url)
+        for shown in (self.NAMES[1], 'cannot be undone', 'Stays:', f'Ticket {self.ticket.number}',
+                      self.url('support_ticket_change', self.ticket.pk), 'csrfmiddlewaretoken'):
+            self.assertContains(page, shown)
+        row = ApiKey.objects.get()
+        self.assertEqual((row.name, row.revoked_at, row.erased_at), (self.NAMES[1], None, None))
+        self.assertEqual(every_row().count(self.NAMES[1]), before)
+
+    def test_only_the_confirmation_forms_own_token_erases(self):
+        key, _ = make_key()
+        client = self.client_class(enforce_csrf_checks=True)
+        client.force_login(self.owner)
+        url = self.url('public_api_apikey_erase', key.pk)
+        origin = {'HTTP_ORIGIN': 'https://testserver'}
+        token = re.search(r'<form method="post">\s*<input type="hidden" name="csrfmiddlewaretoken" value="(\w+)">',
+                          client.get(url, secure=True).content.decode())[1]
+        self.assertEqual(client.post(url, secure=True, **origin).status_code, 403)
+        self.assertIsNone(ApiKey.objects.get().erased_at)
+        self.assertEqual(client.post(url, {'csrfmiddlewaretoken': token}, secure=True, **origin).status_code, 302)
+        self.assertIsNotNone(ApiKey.objects.get().erased_at)
+
+    def test_erasing_removes_every_name_and_contact_and_keeps_the_usage(self):
+        key, secret = self.renamed_key()
+        with override_settings(ROOT_URLCONF='public_api.tests.urls'):
+            def calls():
+                api = self.client.post(URL, json.dumps(body(heirs('son'))), content_type='application/json',
+                                       secure=True, **bearer(secret))
+                return api.status_code, send(self.client, message(), {'Authorization': f'Bearer {secret}'}).status_code
+            self.assertEqual(calls(), (200, 200))
+        counts = [(month, count) for _, _, month, count in keys.usage(key)]
+        csv_url = self.url('public_api_apikey_usage', key.pk)
+        csv_counts = [row[2:] for row in csv.reader(io.StringIO(self.get(csv_url).content.decode()))]
+        self.get(self.url('public_api_apikey_changelist'))  # shows, and so drops, the earlier messages
+        with every_log() as logs:
+            response = self.erase(key)
+        self.assertRedirects(response, self.url('public_api_apikey_change', key.pk), fetch_redirect_response=False)
+        row = ApiKey.objects.get()
+        self.assertEqual((row.name, row.contact_reference, row.key_hash, row.quota_per_hour, row.created_at),
+                         ('Erased', '', key.key_hash, key.quota_per_hour, key.created_at))
+        self.assertIsNotNone(row.revoked_at)
+        self.assertIsNotNone(row.erased_at)
+        self.assert_no_detail_is_stored()
+        entries = LogEntry.objects.order_by('pk')
+        self.assertEqual({entry.object_repr for entry in entries}, {f'Erased (#{key.pk})'})
+        self.assertEqual((entries.count(), entries.last().change_message), (3, 'Details erased.'))
+        export = ''.join(keys.export_lines())
+        page = self.get(self.url('public_api_apikey_change', key.pk))
+        self.assertContains(page, 'Copy the erasure off-site')
+        for gone in self.NAMES:
+            for written in (logs.getvalue(), export, page.content.decode()):
+                self.assertNotIn(gone, written)
+        self.assertNotContains(page, 'name="name"')
+        self.assertNotContains(page, 'name="contact_reference"')
+        with override_settings(ROOT_URLCONF='public_api.tests.urls'):
+            self.assertEqual(calls(), (401, 401))
+        self.assertEqual([(month, count) for _, _, month, count in keys.usage(row)], counts)
+        self.assertEqual([r[2:] for r in csv.reader(io.StringIO(self.get(csv_url).content.decode()))], csv_counts)
+        self.assertEqual(Ticket.objects.get(pk=self.ticket.pk).api_key, row)
+        for month, count in counts:
+            self.assertContains(page, f'<td>{month}</td><td>{count}</td>')
+        everything = self.get(self.url('public_api_apikey_usage_all')).content.decode()
+        self.assertEqual([r for r in csv.reader(io.StringIO(everything))][1:],
+                         [[str(key.pk), 'Erased', month, str(count)] for month, count in counts])
+
+    def test_a_replay_keeps_the_usage_and_the_ticket_and_leaves_other_history_alone(self):
+        key, _ = self.renamed_key()
+        other, _ = make_key(name='Other holder')
+        log = LogEntry.objects.log_actions
+        others = [log(self.owner.pk, [other], 2, single_object=True).pk]
+        same_id = get_user_model()(pk=key.pk, username='same-id')
+        others.append(log(self.owner.pk, [same_id], 2, single_object=True).pk)
+        kept = list(LogEntry.objects.filter(pk__in=others).order_by('pk').values())
+        usage = list(UsageCounter.objects.order_by('pk').values())
+        # Revoked and not yet erased when the dump was taken, beside a line without an erasure.
+        keys.revoke(key.pk)
+        revoked_at = ApiKey.objects.get(pk=key.pk).revoked_at
+        lines = [f'{"b" * 64}\t2026-12-04T10:20:30Z', f'{next(keys.export_lines())}\t2026-12-30T00:00:01Z']
+        self.assertEqual(keys.replay(lines), (2, 0, 1, 1))
+        self.assert_no_detail_is_stored()
+        self.assertEqual(ApiKey.objects.get(pk=key.pk).revoked_at, revoked_at)
+        self.assertEqual(list(UsageCounter.objects.order_by('pk').values()), usage)
+        self.assertEqual(Ticket.objects.get(pk=self.ticket.pk).api_key_id, key.pk)
+        self.assertEqual(list(LogEntry.objects.filter(pk__in=others).order_by('pk').values()), kept)
+        self.assertEqual(ApiKey.objects.get(pk=other.pk).name, 'Other holder')
+        # A row marked as erased whose details came back is erased again.
+        ApiKey.objects.filter(pk=key.pk).update(name=self.NAMES[0])
+        self.assertEqual(keys.replay(lines), (2, 0, 0, 1))
+        self.assert_no_detail_is_stored()
+
+    def test_a_failure_halfway_erases_nothing(self):
+        key, _ = self.renamed_key()
+        before = every_row()
+        with patch.object(ApiKeyAdmin, 'log_change', side_effect=DatabaseError('sentinel')), \
+                self.assertRaises(DatabaseError):
+            self.erase(key)
+        self.assertEqual(every_row(), before)
+        line = f'{key.key_hash}\t2026-12-04T10:20:30Z\t2026-12-05T00:00:01Z'
+        with patch('public_api.keys.LogEntry.objects.filter', side_effect=DatabaseError('sentinel')), \
+                self.assertRaises(DatabaseError):
+            keys.replay([f'{"b" * 64}\t2026-12-04T10:20:30Z', line])
+        self.assertEqual(every_row(), before)
+
+    def test_the_sql_of_the_restore_runbook_erases_with_a_release_older_than_erasure(self):
+        key, _ = self.renamed_key()
+        other, _ = make_key(name='Other holder')
+        LogEntry.objects.log_actions(self.owner.pk, [other], 2, single_object=True)
+        runbook = (settings.BASE_DIR / 'deploy' / 'README.md').read_text(encoding='utf-8')
+        statements = re.findall(r'^ *(UPDATE (?:django_admin_log|public_api_apikey) .*);$', runbook, re.MULTILINE)
+        self.assertEqual(len(statements), 2)
+        with connection.cursor() as cursor:
+            cursor.execute('CREATE TEMP TABLE erased (key_hash text)')
+            try:
+                cursor.execute('INSERT INTO erased VALUES (%s)', [key.key_hash])
+                for statement in statements:
+                    cursor.execute(statement)
+            finally:
+                cursor.execute('DROP TABLE erased')
+        self.assert_no_detail_is_stored()
+        self.assertEqual({entry.object_repr for entry in LogEntry.objects.filter(object_id=str(key.pk))},
+                         {f'Erased (#{key.pk})'})
+        self.assertEqual(ApiKey.objects.get(pk=other.pk).name, 'Other holder')
+        self.assertTrue(LogEntry.objects.filter(object_repr=str(other)).exists())
+
+    def test_a_revoked_key_keeps_its_time_and_a_repeat_changes_nothing(self):
+        key, _ = make_key()
+        revoked_at = datetime(2026, 7, 1, 0, 0, 5, tzinfo=dt_timezone.utc)
+        ApiKey.objects.update(revoked_at=revoked_at)
+        self.assertEqual(self.erase(key).status_code, 302)
+        row = ApiKey.objects.values().get()
+        self.assertEqual(row['revoked_at'], revoked_at)
+        self.assertContains(self.get(self.url('public_api_apikey_erase', key.pk)), 'already erased')
+        self.get(self.url('public_api_apikey_changelist'))
+        response = self.client.post(self.url('public_api_apikey_erase', key.pk), secure=True, follow=True)
+        self.assertContains(response, 'were already erased')
+        self.assertEqual((ApiKey.objects.values().get(), LogEntry.objects.count()), (row, 1))
+        # Details that came back are blanked again, at the same times.
+        ApiKey.objects.update(name=self.NAMES[0], contact_reference=self.NAMES[2])
+        self.assertEqual(self.erase(key).status_code, 302)
+        self.assertEqual(ApiKey.objects.values().get(), row)
+
+    def test_a_stale_change_form_cannot_bring_the_details_back(self):
+        key, _ = self.renamed_key()
+        self.assertEqual(self.erase(key).status_code, 302)
+        self.assertEqual(self.change(key, quota_per_hour=9, revoke='on').status_code, 302)
+        row = ApiKey.objects.get()
+        self.assertEqual((row.name, row.contact_reference, row.quota_per_hour), ('Erased', '', 9))
+        self.assert_no_detail_is_stored()
+
+    def test_an_unknown_key_is_not_found(self):
+        url = self.url('public_api_apikey_erase', 999999)
+        self.assertEqual((self.get(url).status_code, self.client.post(url, secure=True).status_code), (404, 404))
+
+    def test_only_the_owner_may_erase(self):
+        key, _ = make_key()
+        staff = get_user_model().objects.create_user('staff', 's@example.com', 'pw', is_staff=True)
+        staff.user_permissions.add(*Permission.objects.filter(content_type__app_label='public_api'))
+        self.client.force_login(staff)
+        self.assertEqual((self.get(self.url('public_api_apikey_erase', key.pk)).status_code,
+                          self.erase(key).status_code), (403, 403))
+        row = ApiKey.objects.get()
+        self.assertEqual((row.name, row.erased_at, row.revoked_at), (key.name, None, None))
+
+    def test_the_previous_release_can_still_issue_a_key(self):
+        old = [field for field in ApiKey._meta.concrete_fields if field.name not in ('id', 'erased_at')]
+        values = ApiKey(name='n', contact_reference='c', key_hash='a' * 64, quota_per_hour=1)
+        with connection.cursor() as cursor:
+            cursor.execute(
+                f'INSERT INTO {ApiKey._meta.db_table} ({", ".join(field.column for field in old)}) '
+                f'VALUES ({", ".join(["%s"] * len(old))})',
+                [field.get_db_prep_save(getattr(values, field.attname), connection) for field in old])
+        self.assertIsNone(ApiKey.objects.get().erased_at)
+
+    @skipUnless(connection.vendor == 'postgresql', 'SQLite serialises writers by failing, not waiting')
+    def test_a_change_form_and_an_erasure_wait_for_each_other(self):
+        for erasure_first in (True, False):
+            with self.subTest(erasure_first=erasure_first):
+                key, _ = make_key(name=self.NAMES[0])
+                holding, release = threading.Event(), threading.Event()
+                errors, statuses = [], []
+
+                def run(work):
+                    def inside():
+                        try:
+                            work()
+                        except Exception as error:  # pragma: no cover - reported below
+                            errors.append(error)
+                        finally:
+                            connection.close()
+                    thread = threading.Thread(target=inside)
+                    thread.start()
+                    return thread
+
+                def hold():
+                    holding.set()
+                    release.wait(timeout=30)
+
+                def post():
+                    statuses.append(self.change(key, name=self.NAMES[1]).status_code)
+
+                def erase_and_hold():
+                    with transaction.atomic():
+                        keys.erase(key.pk)
+                        hold()
+
+                original = ApiKeyAdmin.save_model
+
+                def save_and_hold(*args):
+                    original(*args)
+                    hold()
+
+                if erasure_first:
+                    threads = [run(erase_and_hold)]
+                    self.assertTrue(holding.wait(timeout=30))
+                    threads.append(run(post))
+                    threads[1].join(timeout=1)
+                    waited = threads[1].is_alive()
+                    release.set()
+                else:
+                    with patch.object(ApiKeyAdmin, 'save_model', save_and_hold):
+                        threads = [run(post)]
+                        self.assertTrue(holding.wait(timeout=30))
+                        threads.append(run(lambda: keys.erase(key.pk)))
+                        threads[1].join(timeout=1)
+                        waited = threads[1].is_alive()
+                        release.set()
+                        threads[0].join(timeout=30)
+                for thread in threads:
+                    thread.join(timeout=30)
+                self.assertEqual((waited, errors, statuses), (True, [], [302]))
+                row = ApiKey.objects.get(pk=key.pk)
+                self.assertEqual((row.name, row.contact_reference), ('Erased', ''))
+                self.assert_no_detail_is_stored()
+                self.assertEqual({e.object_repr for e in LogEntry.objects.filter(object_id=str(key.pk))},
+                                 {f'Erased (#{key.pk})'})

@@ -72,7 +72,8 @@ class Command(BaseCommand):
             failed += 1
         self.stdout.write(f"prefill tokens={PrefillToken.objects.count()} expired={expired}")
         revoked = ApiKey.objects.filter(revoked_at__isnull=False).count()
-        self.stdout.write(f"api_keys active={ApiKey.objects.count() - revoked} revoked={revoked} "
+        erased = ApiKey.objects.filter(erased_at__isnull=False).count()
+        self.stdout.write(f"api_keys active={ApiKey.objects.count() - revoked} revoked={revoked} erased={erased} "
                           f"usage_rows={UsageCounter.objects.count()}")
         failed += self.check_support()
         failed += self.check_presets()

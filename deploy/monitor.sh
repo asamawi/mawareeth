@@ -494,21 +494,26 @@ cmd_clear_sessions() {
 mawareeth_support_cleanup_last_success_timestamp_seconds $cleaned_at" || install_fail "could not write $support_cleanup_file"
   # From here on a failure fails the unit without also ageing the support cleanup series.
   # The revoked API keys are copied to the host too: a restore from an older backup brings a key back as active, and
-  # the restore runbook replays this file. It holds only key hashes and times.
+  # the restore runbook replays this file. It holds only key hashes and times: the revocation and, for a key whose
+  # holder's details were erased, the erasure.
   local revocations revocation_line
-  local revocation_re="^[0-9a-f]{64}${tab}[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z\$"
+  local time_re='[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z'
+  local revocation_re="^[0-9a-f]{64}${tab}${time_re}(${tab}${time_re})?\$"
   revocations="$(timeout --kill-after=5 "$((sessions_timeout + 30))" docker exec "$ids" timeout "$sessions_timeout" python manage.py export_api_key_revocations 9>&-)" \
     || install_fail "export_api_key_revocations failed in app-$ACTIVE_SLOT"
   while IFS= read -r revocation_line; do
     [[ -z "$revocations" || "$revocation_line" =~ $revocation_re ]] || install_fail 'export_api_key_revocations printed a malformed line; the revocations file is unchanged'
   done <<< "$revocations"
-  # A revocation is final and keys are never deleted, so an export that lacks a key the file holds comes from a
-  # restored database that has not had the replay yet: replacing the file would lose the revocation for good.
+  # A revocation and an erasure are final and keys are never deleted, so an export that lacks a key or an erasure the
+  # file holds comes from a restored database that has not had the replay yet: replacing the file would lose it for good.
   if [[ -e "$revocations_file" ]]; then
     local held_hash held_rest
     while IFS="$tab" read -r held_hash held_rest || [[ -n "$held_hash" ]]; do
       [[ -z "$held_hash" || $'\n'"$revocations" == *$'\n'"$held_hash$tab"* ]] \
         || install_fail 'the revocations file holds a key the export lacks; the file is unchanged: run replay_api_key_revocations first (deploy/README.md, restore step 9)'
+      # A tab left after the hash means the line holds an erasure; the revocation time before it is 20 characters.
+      [[ "$held_rest" != *"$tab"* || $'\n'"$revocations" == *$'\n'"$held_hash$tab"????????????????????"$tab"* ]] \
+        || install_fail 'the revocations file holds an erasure the export lacks; the file is unchanged: run replay_api_key_revocations first (deploy/README.md, restore step 9)'
     done < "$revocations_file"
   fi
   if [[ -z "$revocations" ]]; then

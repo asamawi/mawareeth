@@ -552,11 +552,11 @@ Two more things no backup holds, and `runtime.sh` and `release.sh` refuse withou
    systemctl stop mawareeth-support-outbox.timer mawareeth-support-outbox.service mawareeth-clear-sessions.timer mawareeth-clear-sessions.service
    systemctl stop mawareeth-public-api-metrics.timer mawareeth-public-api-metrics.service
    docker compose -p mawareeth exec -T app-blue python manage.py export_support_deletions > "$STATE/support-deletions.tsv.new" && chmod 0600 "$STATE/support-deletions.tsv.new" && mv -f "$STATE/support-deletions.tsv.new" "$STATE/support-deletions.tsv"
-   merge_revocations() { touch "$STATE/api-key-revocations.tsv" && awk -F'\t' '!seen[$1]++' "$STATE/api-key-revocations.tsv" "$STATE/api-key-revocations.tsv.new" > "$STATE/api-key-revocations.tsv.all" && chmod 0600 "$STATE/api-key-revocations.tsv.all" && mv -f "$STATE/api-key-revocations.tsv.all" "$STATE/api-key-revocations.tsv" && rm -f "$STATE/api-key-revocations.tsv.new"; }
+   merge_revocations() { touch "$STATE/api-key-revocations.tsv" && awk -F'\t' '!($1 in line) { order[++n] = $1 } !($1 in line) || NF > cols[$1] { line[$1] = $0; cols[$1] = NF } END { for (i = 1; i <= n; i++) print line[order[i]] }' "$STATE/api-key-revocations.tsv" "$STATE/api-key-revocations.tsv.new" > "$STATE/api-key-revocations.tsv.all" && chmod 0600 "$STATE/api-key-revocations.tsv.all" && mv -f "$STATE/api-key-revocations.tsv.all" "$STATE/api-key-revocations.tsv" && rm -f "$STATE/api-key-revocations.tsv.new"; }
    docker compose -p mawareeth exec -T app-blue python manage.py export_api_key_revocations > "$STATE/api-key-revocations.tsv.new" && merge_revocations
    ```
 
-   `merge_revocations` only adds to the revocations file: a revocation is final, so a line the file already holds is never dropped, even when the export comes from a database that is already restored. The deletion ledger export has no such protection. **When you start this runbook again after a restore that stopped in step 6 or later,** the running database is the restored one: do not repeat the `export_support_deletions` line, and in step 5 keep the volume copy and the final backup of the first pass instead of overwriting them with restored data.
+   `merge_revocations` only adds to the revocations file: a revocation and an erasure are final, so for each key the line the file already holds is kept, unless the export's line adds an erasure (a third column) to it. Nothing is dropped, even when the export comes from a database that is already restored. The deletion ledger export has no such protection. **When you start this runbook again after a restore that stopped in step 6 or later,** the running database is the restored one: do not repeat the `export_support_deletions` line, and in step 5 keep the volume copy and the final backup of the first pass instead of overwriting them with restored data.
 
    A failed export must stop the rollback until the cause is fixed; the previous file stays in place. On a rebuilt host there is nothing to refresh; see the residual risk in step 9.
 
@@ -614,12 +614,14 @@ Two more things no backup holds, and `runtime.sh` and `release.sh` refuse withou
 
    ```console
    pg psql -X -q -A -t -v ON_ERROR_STOP=1 -U "$PGU" -d "$PGD" > "$STATE/api-key-revocations.tsv.new" <<'SQL' && merge_revocations
-   COPY (SELECT key_hash, to_char(revoked_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') FROM public_api_apikey WHERE revoked_at IS NOT NULL ORDER BY id) TO STDOUT;
+   SELECT concat_ws(chr(9), key_hash, to_char(revoked_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'), to_char((to_jsonb(k)->>'erased_at')::timestamptz AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')) FROM public_api_apikey AS k WHERE revoked_at IS NOT NULL ORDER BY id;
    SQL
    pg psql -X -q -A -t -v ON_ERROR_STOP=1 -U "$PGU" -d "$PGD" > "$STATE/support-deletions.tsv.new" <<'SQL' && chmod 0600 "$STATE/support-deletions.tsv.new" && mv -f "$STATE/support-deletions.tsv.new" "$STATE/support-deletions.tsv"
    COPY (SELECT token_hash, number, reason, to_char(deleted_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') FROM support_ticketdeletion ORDER BY id) TO STDOUT;
    SQL
    ```
+
+   The first statement also works on a database that has no `erased_at` column yet: its lines then have two columns.
 
    **Hold the chosen run before the final backup.** A backup ends with the retention, which keeps only the newest run of each day: the final backup would delete the run of last night that you are about to restore. Take `RUN` from the chosen dump's `run:<RUN>` tag. Tagging gives the snapshots new IDs, so take `ID`, `MANIFEST_ID` and `GLOBALS_ID` again from the list, which must show all the snapshots of the run (`--tag complete` no longer shows them):
 
@@ -685,13 +687,26 @@ Two more things no backup holds, and `runtime.sh` and `release.sh` refuse withou
 
    If the file exists, run the replay and require exit 0 and a `support_replay entries=N deleted=N` line. If it does not exist (a rebuilt host whose backups do not hold it), skip the replay and record the residual risk below. Any malformed line aborts with an error and changes nothing; fix the file and run it again (it is safe to repeat). **Residual risk:** on a rebuilt host the ledger file is the copy in the newest off-site backup (step 4), so deletions made after that copy cannot be replayed; the 400-day ledger inside older backups still covers deletions made before them.
 
-   Then reapply the API key revocations, so a key revoked after the chosen backup does not work again:
+   Then reapply the API key revocations and erasures, so a key revoked after the chosen backup does not work again and details erased since do not stay back:
 
    ```console
    docker compose -p mawareeth exec -T app-blue python manage.py replay_api_key_revocations < "$STATE/api-key-revocations.tsv"
    ```
 
-   Require exit 0 and an `api_key_replay entries=N revoked=N created=N` line, then run the same command again and require `revoked=0 created=0`. A revoked key is answered 401 by the API and the MCP server, never given the free limit. A key issued and revoked after the backup is stored as revoked under the name `Restored revocation`. Any malformed line aborts and changes nothing. `No such file or directory` means that nothing was replayed: check `STATE` and step 4, and go on without the file only when no backup holds it. A key issued after the backup and not revoked is gone: it is answered with the free limit, so issue its owner a new one. **Residual risk:** on an existing host nothing is lost when step 0 or step 5 read the current database; when neither could, revocations made since the last daily copy cannot be replayed. On a rebuilt host, revocations made after the newest backup cannot be replayed, and when you restore an older dump than the newest, also not those made between the last daily copy (between 00:00 and 01:00) and that backup. With both timers healthy this is a window of up to about 27 hours before the loss; it is longer if backups or the daily run were failing. A key revoked in the window works again (or, if it was issued after the backup, gets the free limit) until you revoke it: check `/admin/` against your own records. Copying a revocation off-site at once closes the window for it (see [API keys](#api-keys)). Usage counted after the backup is lost, and so are changes to a quota, name or contact and a Ticket's link to its key.
+   Require exit 0 and an `api_key_replay entries=N revoked=N created=N erased=N` line, then run the same command again and require `revoked=0 created=0 erased=0`. An erased key has its name, contact reference and admin log entries erased again, at the original times. A revoked key is answered 401 by the API and the MCP server, never given the free limit. A key issued and revoked after the backup is stored as revoked under the name `Restored revocation`, or `Erased` if its details were erased. Any malformed line aborts and changes nothing. `No such file or directory` means that nothing was replayed: check `STATE` and step 4, and go on without the file only when no backup holds it. A key issued after the backup and not revoked is gone: it is answered with the free limit, so issue its owner a new one. **Residual risk:** on an existing host nothing is lost when step 0 or step 5 read the current database; when neither could, revocations made since the last daily copy cannot be replayed. On a rebuilt host, revocations made after the newest backup cannot be replayed, and when you restore an older dump than the newest, also not those made between the last daily copy (between 00:00 and 01:00) and that backup. With both timers healthy this is a window of up to about 27 hours before the loss; it is longer if backups or the daily run were failing. A key revoked in the window works again (or, if it was issued after the backup, gets the free limit) until you revoke it: check `/admin/` against your own records. Copying a revocation off-site at once closes the window for it (see [API keys](#api-keys)). Usage counted after the backup is lost, and so are changes to a quota, name or contact and a Ticket's link to its key. An erasure is at risk in the same windows: the name and contact of a key erased then come back with an older dump, so erase it again on its page.
+
+   **With a release older than erasure** the replay refuses a file that holds one (`malformed line N`) and changes nothing. Give it the first two columns, then erase the details in the database itself, so that they are gone before step 10 takes a backup and opens the edge:
+
+   ```console
+   cut -f1,2 "$STATE/api-key-revocations.tsv" | docker compose -p mawareeth exec -T app-blue python manage.py replay_api_key_revocations
+   { printf 'BEGIN;\nCREATE TEMP TABLE erased (key_hash text);\nCOPY erased FROM STDIN;\n'; awk -F'\t' 'NF == 3 { print $1 }' "$STATE/api-key-revocations.tsv"; printf '\\.\n'; cat <<'SQL'; } | pg psql -X -v ON_ERROR_STOP=1 -U "$PGU" -d "$PGD"
+   UPDATE django_admin_log AS l SET object_repr = 'Erased (#' || l.object_id || ')' FROM django_content_type AS c, public_api_apikey AS k, erased AS e WHERE c.id = l.content_type_id AND c.app_label = 'public_api' AND c.model = 'apikey' AND l.object_id = k.id::text AND k.key_hash = e.key_hash;
+   UPDATE public_api_apikey SET name = 'Erased', contact_reference = '' WHERE key_hash IN (SELECT key_hash FROM erased);
+   COMMIT;
+   SQL
+   ```
+
+   It must end with `COMMIT`, and the second `UPDATE` must count the lines of the file with three columns. The replay and `restore_check` of such a release print no `erased=`. Keep the file, and run the full replay once a release with erasure is deployed. Until then do not edit an erased key in the admin. The export of the older release has no third column, so the daily run of this checkout refuses it and leaves the file as it is. The `monitor.sh` of a checkout that old does not: it would replace the file and lose the erasures, so copy the file aside before using one.
 
    Only after both replays, run the application restore check and require exit 0:
 
@@ -701,7 +716,7 @@ Two more things no backup holds, and `runtime.sh` and `release.sh` refuse withou
 
    It is read-only: it checks migrations, snapshot decoding, names, revisions, owners, references and the image's locale catalogs, and counts the new tables. Compare snapshot-version and share/invite state counts with the source database when you still have it. Failed Saved cases are identified only by primary key.
    - `prefill tokens=N expired=N` counts the prefill links; `expired` above 0 is a failure: run `purge_prefill_tokens` again.
-   - `api_keys active=N revoked=N usage_rows=N` shows what the database holds of the API keys and their usage.
+   - `api_keys active=N revoked=N erased=N usage_rows=N` shows what the database holds of the API keys and their usage.
    - `support tickets=N pending=N failed=N ledger=N unreplayed=0 sequence_ok=1`: `unreplayed` counts restored Tickets whose reply-token hash is in the deletion ledger (a deletion the replay did not apply); `sequence_ok=0` means the Ticket number sequence is behind the ledger, so a new Ticket could reuse a deleted number. Either one fails the check: run the replay again. The pending emails of deleted Tickets must be gone before the outbox can send again.
    - `unresolved_preset=id@version` is a Saved case or prefill link pinned to a Country preset version this image does not have: restore with the release that has it. `presets live=N` must be above 0.
 
@@ -732,7 +747,7 @@ Support Tickets hold what a visitor typed (topic, message, email, Locale, option
 | Body of sent outbox emails | cleared 30 days after sending (the `message_id` stays for threading; pending, sending and failed rows are never cleared) | `SUPPORT_SENT_PAYLOAD_DAYS` |
 | Prefill links (`public_api.PrefillToken`: a token hash and a family without names; the family is deleted when the link is redeemed) | the link is valid 7 days; the row is deleted by the first daily run after that | `LIFETIME` in `public_api/prefill.py` |
 | API usage counts (`public_api.UsageCounter`: the key, the UTC month and a count, nothing else) | deleted once the month ended 24 months ago, by the daily run | `PUBLIC_API_USAGE_RETENTION_MONTHS` |
-| API keys (`public_api.ApiKey`: name, contact reference, SHA-256 of the key, quota and times) | never deleted | not a setting |
+| API keys (`public_api.ApiKey`: name, contact reference, SHA-256 of the key, quota and times) | never deleted; the name and contact reference are erased on request (see *Deletion on request*) | not a setting |
 | Contact and public API admission windows (an HMAC of the client address, or of a key's hash, and a count) | deleted once older than 2 hours, by the daily run | `SUPPORT_CONTACT_WINDOW_HOURS` |
 | Deletion ledger rows | pruned after 400 days (longer than the oldest kept backup: Restic keeps 6 monthly) | `SUPPORT_DELETION_LEDGER_DAYS` |
 | Deletion confirmation link | valid 7 days | `SUPPORT_DELETION_LINK_DAYS` |
@@ -743,8 +758,8 @@ Support Tickets hold what a visitor typed (topic, message, email, Locale, option
 - `python manage.py purge_support_data [--limit 500] [--max-seconds 240]` runs daily from `mawareeth-clear-sessions.timer`. It purges due Tickets (one transaction each, re-checked under the row lock), clears sent payloads, deletes old Contact and public API admission windows, prunes the ledger, deletes support signal rows older than 2 days and turns expired `link_sent` requests into `unverified`. It prints `support_purge tickets=N payloads=N windows=N ledger=N links=N signals=N`; a database failure exits non-zero with `database unreachable: <class>`. Running it twice is a no-op.
 - `python manage.py purge_prefill_tokens` runs daily from the same timer. It deletes the prefill links at or past their expiry and prints `prefill_purge tokens=N`; a database failure exits non-zero with `database unreachable: <class>`. Running it twice is a no-op. `monitor.sh clear-sessions` then writes `mawareeth-prefill-cleanup.prom` with `mawareeth_prefill_cleanup_last_success_timestamp_seconds` and `mawareeth_prefill_cleanup_tokens_deleted`; a failed run leaves the old time, so `MawareethPrefillCleanupStale` fires once it is 36 hours old.
 - The clear-sessions unit's deadline (`TimeoutStartSec`) is longer than its 7 commands together, each of which may use its whole `MAWAREETH_CLEAR_SESSIONS_TIMEOUT` (300s by default, so 2525s), and its start limit (3 starts in 10875s) holds three such runs with their 900s restart delays, so a failure that repeats still ends `failed`.
-- `python manage.py export_api_key_revocations` prints the revoked keys, one line each: `<key_hash> <revoked_at as YYYY-MM-DDTHH:MM:SSZ>`, tab separated. `monitor.sh clear-sessions` validates every line and writes `$STATE/api-key-revocations.tsv` atomically with mode 0600; on any failure the old file is left untouched and the unit fails. The nightly backup archives the file off-site with the host state. `clear-sessions` also refuses, leaving the file untouched, an export (an empty one too) that lacks a key the file holds, as from a restored database: run the replay first.
-- `python manage.py replay_api_key_revocations < file` reads that format, validates every line first and revokes every listed key that is active, at its listed time, and stores as revoked every one the database does not hold. It prints `api_key_replay entries=N revoked=N created=N`; running it twice changes nothing. The runbook step 9 above uses it.
+- `python manage.py export_api_key_revocations` prints the revoked keys, one line each: `<key_hash> <revoked_at as YYYY-MM-DDTHH:MM:SSZ>`, tab separated, with a third column `<erased_at>` in the same format for a key whose details were erased. It holds no personal detail. `monitor.sh clear-sessions` validates every line and writes `$STATE/api-key-revocations.tsv` atomically with mode 0600; on any failure the old file is left untouched and the unit fails. The nightly backup archives the file off-site with the host state. `clear-sessions` also refuses, leaving the file untouched, an export (an empty one too) that lacks a key or an erasure the file holds, as from a restored database: run the replay first.
+- `python manage.py replay_api_key_revocations < file` reads that format, validates every line first and revokes every listed key that is active, at its listed time, and stores as revoked every one the database does not hold; a key listed with an erasure time has its details erased again. It prints `api_key_replay entries=N revoked=N created=N erased=N`; running it twice changes nothing. The runbook step 9 above uses it.
 - `python manage.py purge_api_usage` runs daily from the same timer. It deletes the usage counts past their retention and prints `api_usage_purge rows=N`.
 - `python manage.py export_support_deletions` prints the ledger, one tab-separated line per row: `<token_hash> <number> <reason> <deleted_at as YYYY-MM-DDTHH:MM:SSZ>`. `monitor.sh clear-sessions` validates every line and writes `$STATE/support-deletions.tsv` atomically with mode 0600; on any failure the old file is left untouched and the unit fails.
 - `python manage.py replay_support_deletions < file` reads that format from stdin, validates every line first (a malformed line aborts and changes nothing), reinserts missing ledger rows and deletes every Ticket whose reply-token hash is listed. It prints `support_replay entries=N deleted=N`, and then moves the Ticket number sequence past the highest Ticket and ledger number (PostgreSQL `setval`), so a restore never reissues a number that was deleted after the backup. The runbook step 9 above uses it. Tickets are matched by the token hash, never by number: a restore rewinds the Ticket number sequence, so a number can be reissued to a new visitor.
@@ -757,9 +772,20 @@ Support Tickets hold what a visitor typed (topic, message, email, Locale, option
 
 A reply and a deletion action cannot be sent together. Do the deletion within 30 days of the request. The ledger is visible, read-only and owner-only, under *Ticket deletions*.
 
+**Deletion on request for an API key (owner, `/admin/` API keys).** A request is honoured only if it came from the key's contact or from the address of its Ticket; do it within 30 days.
+
+1. Look for a key **before** the Ticket is deleted, because the link goes with the Ticket (and before emailing a confirmation link, which lets the visitor delete it). The Ticket page shows the key it points to; also look through the *Contact reference* column of the key list, for keys that were replaced or issued without a Ticket.
+2. On each key's page follow *Erase the holder's details* and confirm. The key is revoked, its name becomes `Erased`, its contact reference is emptied and its admin log entries no longer hold the name. It cannot be undone. The number, hash, quota, times, monthly usage and Ticket links stay, so billing totals do not change.
+3. Copy the erasure off-site at once, without waiting for the Ticket: `sudo deploy/monitor.sh clear-sessions && sudo deploy/backup.sh backup`.
+4. Delete the Ticket as above. *Delete now* only if the request came from the Ticket's own address; otherwise email the confirmation link.
+
+**What erasure of a key cannot retract:** backups taken before it (for about 6 months at most while the nightly backups run: the Restic retention runs only after a successful backup), a run held with `restore-source` and a retained PostgreSQL volume until they are removed, CSV files exported before it, and invoices.
+
 **What deletion cannot retract:** mail already handed to SMTP, copies in the visitor's mailbox, WhatsApp chats (they stay in WhatsApp), and Brevo's own copies of delivered mail. Brevo's retention is a recorded open question for the owner.
 
 **Privacy facts for the legal page owner (Epic 12):** closed Tickets are kept 12 months after closing; deletion on request is done within 30 days; requests go through Contact or by replying to the Ticket email; a request is honoured only from the Ticket's own email or after confirming a link sent to it; email goes through Brevo; WhatsApp chats stay in WhatsApp. The published privacy text is not edited by this story (see `deferred-work.md`, Story 13.5).
+
+For API keys: the name and contact reference are kept until the holder asks for their erasure; a request is honoured only from the key's contact or its Ticket's address, within 30 days; the key is then revoked, and its number, hash, quota, times and Ticket links are kept, with monthly usage counts for 24 months; backups keep the erased details for about 6 months at most, while the nightly backups run; exported usage files and invoices are not changed.
 
 ### API keys
 
@@ -774,6 +800,7 @@ The public API and the MCP server are free within a limit per address. A higher 
   sudo deploy/monitor.sh clear-sessions && sudo deploy/backup.sh backup
   ```
 
+- **Erase the holder's details** when they ask for it: see *Deletion on request for an API key* above.
 - **Replace** a lost or leaked key: revoke it and issue a new one from the same Ticket, which then points to the new key. If a visitor pastes a key into a Ticket, revoke it and issue a new one.
 - **Invoice** by hand. The key's page shows the billable requests by UTC month (a calculation answered with a result or a refusal; lists, errors, 401, 429 and 503 are not counted). *Export as CSV* gives one key, and *Export all usage (CSV)* on the list gives every key that has usage. The product holds no price, payment or invoice.
 

@@ -1,4 +1,5 @@
-"""The owner's API keys: issue, change and revoke them, and read and export their usage. A key is never deleted.
+"""The owner's API keys: issue, change and revoke them, erase a holder's details, and read and export their usage.
+A key is never deleted.
 
 The secret exists only in the response to the form that issued it: it is not stored, logged, or put in a message,
 the session or a URL.
@@ -6,10 +7,10 @@ the session or a URL.
 import csv
 
 from django import forms
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied
-from django.db import transaction
-from django.http import HttpResponse
+from django.db import connection, transaction
+from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 from django.template.response import TemplateResponse
 from django.urls import path, reverse
@@ -87,15 +88,27 @@ def _csv_response(rows, filename):
 @admin.register(ApiKey)
 class ApiKeyAdmin(admin.ModelAdmin):
     form = ChangeForm
-    list_display = ('name', 'id', 'contact_reference', 'quota_per_hour', 'created_at', 'revoked_at')
+    list_display = ('name', 'id', 'contact_reference', 'quota_per_hour', 'created_at', 'revoked_at', 'erased_at')
     ordering = ('-created_at', '-pk')
     actions = None
-    readonly_fields = ('id', 'created_at', 'revoked_at', 'ticket_links', 'monthly_usage')
+    readonly_fields = ('id', 'created_at', 'revoked_at', 'erased_at', 'erasure', 'ticket_links', 'monthly_usage')
 
     def get_fields(self, request, obj=None):
         revoke = [] if obj is None or obj.revoked_at else ['revoke']
-        return ['id', 'name', 'contact_reference', 'quota_per_hour', 'created_at', 'revoked_at', *revoke,
-                'ticket_links', 'monthly_usage']
+        return ['id', 'name', 'contact_reference', 'quota_per_hour', 'created_at', 'revoked_at', 'erased_at', *revoke,
+                'erasure', 'ticket_links', 'monthly_usage']
+
+    def get_readonly_fields(self, request, obj=None):
+        erased = ('name', 'contact_reference') if obj is not None and obj.erased_at else ()
+        return (*self.readonly_fields, *erased)
+
+    def get_object(self, request, object_id, from_field=None):
+        obj = super().get_object(request, object_id, from_field)
+        # A change is posted inside a transaction: read the row again under its lock, so an erasure made meanwhile is
+        # seen, and one made now waits for this save and its log entry.
+        if obj is not None and request.method == 'POST' and connection.in_atomic_block:
+            obj.refresh_from_db(from_queryset=ApiKey.objects.select_for_update(no_key=True))
+        return obj
 
     def has_module_permission(self, request):
         return is_owner(request)
@@ -125,6 +138,11 @@ class ApiKeyAdmin(admin.ModelAdmin):
             obj.save(update_fields=changed)
         if form.cleaned_data.get('revoke'):
             keys.revoke(obj.pk)
+
+    @admin.display(description='Erasure')
+    def erasure(self, obj):
+        return format_html('<a href="{}">Erase the holder&#x27;s details</a>',
+                           reverse('admin:public_api_apikey_erase', args=[obj.pk]))
 
     @admin.display(description='Tickets')
     def ticket_links(self, obj):
@@ -174,12 +192,35 @@ class ApiKeyAdmin(admin.ModelAdmin):
             self.log_addition(request, key, [{'added': {}}])
         return key, secret
 
+    # ---- erasing the holder's details -----------------------------------------------------------------------------
+
+    def erase_view(self, request, pk):
+        if not is_owner(request):
+            raise PermissionDenied
+        key = get_object_or_404(ApiKey, pk=pk)
+        if request.method == 'POST':
+            with transaction.atomic():
+                changed = keys.erase(key.pk)
+                if changed:
+                    key.refresh_from_db()
+                    self.log_change(request, key, 'Details erased.')
+            done = 'erased and it is revoked' if changed else 'already erased'
+            self.message_user(request, (
+                f'The details of key #{key.pk} were {done}. Its Tickets were not deleted. Copy the erasure off-site '
+                'now: sudo deploy/monitor.sh clear-sessions && sudo deploy/backup.sh backup'
+            ), messages.SUCCESS if changed else messages.INFO)
+            return HttpResponseRedirect(reverse('admin:public_api_apikey_change', args=[key.pk]))
+        context = {**self.admin_site.each_context(request), 'opts': self.model._meta, 'key': key,
+                   'title': "Erase the holder's details", 'tickets': key.tickets.order_by('number')}
+        return TemplateResponse(request, 'admin/public_api/apikey/erase.html', context)
+
     # ---- exports --------------------------------------------------------------------------------------------------
 
     def get_urls(self):
         return [
             path('usage.csv', self.admin_site.admin_view(self.export_all), name='public_api_apikey_usage_all'),
             path('<int:pk>/usage.csv', self.admin_site.admin_view(self.export_one), name='public_api_apikey_usage'),
+            path('<int:pk>/erase/', self.admin_site.admin_view(self.erase_view), name='public_api_apikey_erase'),
             *super().get_urls(),
         ]
 

@@ -18,7 +18,8 @@ class PrefillToken(models.Model):
 
 
 class ApiKey(models.Model):
-    """A billable key the owner issued (`public_api.keys`). It is revoked, never deleted."""
+    """A billable key the owner issued (`public_api.keys`). It is revoked, never deleted; its holder's details can be
+    erased."""
 
     name = models.CharField(max_length=100)
     contact_reference = models.CharField(max_length=200)
@@ -27,6 +28,7 @@ class ApiKey(models.Model):
     quota_per_hour = models.PositiveIntegerField('quota (requests per hour)', validators=[MinValueValidator(1)])
     created_at = models.DateTimeField(default=timezone.now, editable=False)
     revoked_at = models.DateTimeField(null=True, blank=True, editable=False)
+    erased_at = models.DateTimeField(null=True, blank=True, editable=False)
 
     class Meta:
         verbose_name = 'API key'

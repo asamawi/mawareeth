@@ -654,7 +654,7 @@ fi
 
 # The files a restore replays are archived whole once clear-sessions wrote them, an empty one too; the runs above
 # have none. Anything but a regular file there fails the run.
-printf '%s\t2026-12-04T10:20:30Z\n' "$(printf 'a%.0s' {1..64})" > "$state/api-key-revocations.tsv"
+printf '%s\t2026-12-04T10:20:30Z\n%s\t2026-12-04T10:20:30Z\t2026-12-05T00:00:01Z\n' "$(printf 'a%.0s' {1..64})" "$(printf 'b%.0s' {1..64})" > "$state/api-key-revocations.tsv"
 : > "$state/support-deletions.tsv"; cp "$state/api-key-revocations.tsv" "$tmp/revocations.good"
 run backup; expect_rc 0 'backup with the replay files'
 replay_run="$(field "$state/backup/last-backup" run)"
