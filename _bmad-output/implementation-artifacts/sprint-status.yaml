@@ -162,7 +162,7 @@ development_status:
 
   epic-20: in-progress
   20-1-calculate-a-family-through-the-public-endpoint: review
-  20-2-publish-the-openapi-document-and-code-lists: backlog
+  20-2-publish-the-openapi-document-and-code-lists: done
   20-3-limit-keyless-use-fairly-and-explain-the-limit: backlog
   20-4-link-every-result-to-a-prefilled-interview: backlog
   20-5-let-assistants-connect-through-the-mcp-server: backlog
