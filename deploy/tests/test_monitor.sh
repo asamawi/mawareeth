@@ -2026,6 +2026,36 @@ cp "$revocations_file" "$S/revocations-before"
 run "$monitor" clear-sessions; expect_rc 1 'clear-sessions when the revocations export fails'
 cmp -s "$revocations_file" "$S/revocations-before" || fail 'a failed export must leave the revocations file unchanged'
 rm -f "$S/docker-revocations-fails"
+# The restore runbook as one sequence, with the commands step 0 of the README gives, against the same file.
+sed -n '/^0\. \*\*Data rollback/,/^1\. /p' "$root/deploy/README.md" | grep -E 'merge_revocations' | grep -E '^   (merge_revocations\(\)|docker )' \
+  | sed 's/docker compose -p mawareeth exec -T/docker exec/' > "$S/step0.sh" # the stub answers `docker exec`
+[[ "$(wc -l < "$S/step0.sh")" == 2 ]] || fail 'step 0 of the runbook does not hold the two revocation commands'
+step0() { STATE="$state" PATH="$stub:$PATH" bash -e "$S/step0.sh"; }
+hash_d="$(printf 'd%.0s' {1..64})"
+# Step 0 on the running app: a revocation since the daily copy (d) is added.
+{ cat "$S/revocations-before"; printf '%s\t2026-12-08T00:00:00Z\n' "$hash_d"; } > "$S/docker-revocations-output"
+cp "$S/docker-revocations-output" "$S/revocations-full"
+step0 || fail 'step 0 failed'
+cmp -s "$revocations_file" "$S/revocations-full" || fail 'step 0 must add the revocations made since the daily copy'
+if (( modes_work )); then [[ "$("$real_stat" -c %a "$revocations_file")" == 600 ]] || fail 'step 0 must keep the revocations file at mode 0600'; fi
+# An older dump is restored and the replay has not run: neither step 0 again nor the daily run may lose a line.
+for restored in "$hash_a"$'\t2026-12-04T10:20:31Z\n' ''; do
+  printf '%s' "$restored" > "$S/docker-revocations-output"
+  step0 || fail 'step 0 against a restored database failed'
+  cmp -s "$revocations_file" "$S/revocations-full" || fail 'step 0 against a restored database lost a revocation'
+  run "$monitor" clear-sessions; expect_rc 1 'clear-sessions before the replay'
+  cmp -s "$revocations_file" "$S/revocations-full" || fail 'clear-sessions before the replay changed the revocations file'
+done
+: > "$S/docker-revocations-fails"
+! step0 || fail 'step 0 must fail when the export fails'
+cmp -s "$revocations_file" "$S/revocations-full" || fail 'a failed step 0 changed the revocations file'
+rm -f "$S/docker-revocations-fails"
+# After the replay the database holds every line again, and the daily run goes on. Without a file, step 0 makes one.
+cp "$S/revocations-full" "$S/docker-revocations-output"
+run "$monitor" clear-sessions; expect_rc 0 'clear-sessions after the replay'
+rm -f "$revocations_file"; step0 || fail 'step 0 without a file failed'
+cmp -s "$revocations_file" "$S/revocations-full" || fail 'step 0 without a file must write the export'
+[[ -z "$(find "$state" -maxdepth 1 -name 'api-key-revocations.tsv.*' -print -quit)" ]] || { rm -f "$revocations_file".*; fail 'step 0 left a temporary file'; }
 : > "$S/docker-purge-usage-fails"
 run "$monitor" clear-sessions; expect_rc 1 'clear-sessions when the usage purge fails'
 rm -f "$S/docker-purge-usage-fails" "$S/docker-revocations-output"

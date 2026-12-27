@@ -4,6 +4,7 @@ import csv
 import io
 import json
 import logging
+import re
 import sys
 import threading
 import uuid
@@ -18,7 +19,7 @@ from django.contrib.admin.models import LogEntry
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from django.core.management import CommandError, call_command
-from django.db import DatabaseError, connection
+from django.db import DatabaseError, connection, transaction
 from django.test import TransactionTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone, translation
@@ -442,6 +443,23 @@ class ReplayTests(TransactionTestCase):
         rows = list(ApiKey.objects.order_by('pk').values())
         self.assertEqual(self.replay(exported), 'api_key_replay entries=2 revoked=0 created=0')
         self.assertEqual(list(ApiKey.objects.order_by('pk').values()), rows)
+
+    def test_the_export_and_the_sql_of_the_restore_runbook_print_the_line_the_host_accepts(self):
+        # `monitor.sh` validates this format with a pattern of its own.
+        for moment in (datetime(2026, 12, 4, 10, 20, 30, tzinfo=dt_timezone.utc),
+                       datetime(2026, 7, 1, 0, 0, 5, tzinfo=dt_timezone.utc)):
+            key, _ = make_key()
+            ApiKey.objects.filter(pk=key.pk).update(revoked_at=moment)
+        make_key()
+        first, second = ApiKey.objects.filter(revoked_at__isnull=False).order_by('pk')
+        exported = self.export()
+        self.assertEqual(exported, f'{first.key_hash}\t2026-12-04T10:20:30Z\n{second.key_hash}\t2026-07-01T00:00:05Z\n')
+        runbook = (settings.BASE_DIR / 'deploy' / 'README.md').read_text(encoding='utf-8')
+        query, = re.findall(r'^ *COPY \((SELECT key_hash, .*)\) TO STDOUT;$', runbook, re.MULTILINE)
+        with transaction.atomic(), connection.cursor() as cursor:
+            cursor.execute("SET LOCAL TimeZone = 'Asia/Riyadh'")
+            cursor.execute(query)
+            self.assertEqual(''.join('\t'.join(row) + '\n' for row in cursor.fetchall()), exported)
 
     def test_a_malformed_line_changes_nothing_and_is_named_by_number_only(self):
         key, _ = make_key()

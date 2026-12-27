@@ -5,7 +5,7 @@ created: '2026-12-27'
 status: 'done'
 baseline_revision: '488f7a58076b978bd3cd3ca78f083238c4d87025'
 review_loop_iteration: 0
-followup_review_recommended: true
+followup_review_recommended: false
 context: ['{project-root}/_bmad-output/implementation-artifacts/epic-20-context.md', '{project-root}/AGENTS.md']
 warnings: ['oversized']
 deferred:
@@ -15,6 +15,15 @@ deferred:
       deploy/release.sh require_host_timers (called in normal mode) exits 2 when mawareeth-clear-sessions.timer or mawareeth-support-outbox.timer is not active; deploy/README.md stops both in step 0 and restarts them in step 10. It predates this story (Epic 13). On a host that keeps its slot records the sequence stops at step 8.
     location: >-
       deploy/README.md, Manual restore runbook, steps 0, 8 and 10
+    severity: medium
+  - summary: >-
+      Decide what happens to an API key's name and contact reference when its holder asks for deletion, and say so in the privacy text.
+    evidence: |-
+      `ApiKey` rows are never deleted, and the contact reference is often an email address. The deletion-on-request
+      procedure and the "Privacy facts" in deploy/README.md cover Tickets only. The owner can overwrite both fields on
+      the key's page today, but nothing tells them to, and the admin log keeps the old name.
+    location: >-
+      public_api/models.py ApiKey; deploy/README.md, Deletion on request
     severity: medium
 ---
 
@@ -235,6 +244,39 @@ deferred:
   - `[low]` `[reject]` cross-story-contract: export through the host to replay — both sides are tested against the same documented format; a shared fixture would couple a shell script to the Django tests
   - `[low]` `[patch]` cross-story-contract: purge output with an exact count — the command is now tested with an exact count
 
+### 2026-12-27 — Review pass (follow-up)
+- verdicts: 29 findings — high 0, medium 13, low 14, false 2, maybe-false 0
+- findings:
+  - `[medium]` `[patch]` blind-hunter: step 0 run again after a partial restore replaces the revocations file with the restored database's — confirmed: the README's `mv` had no check, unlike `monitor.sh`; the replay and `restore_check` then pass and a revoked key works. Step 0 now merges into the file and never drops a line it holds; a note tells a restarted runbook to skip the deletion ledger export
+  - `[medium]` `[patch]` blind-hunter: a second pass through step 5 overwrites the retained volume copy and the final backup — confirmed from the runbook text; the restart note now says to keep those of the first pass
+  - `[medium]` `[patch]` blind-hunter: a missing revocations file skips the replay without a word — `[ -f ] &&` printed nothing; the replay now runs without that test, so a missing file fails with an error, and step 9 says what to do
+  - `[medium]` `[patch]` blind-hunter: revoking a key does not tell the owner to copy it to the host — the README now gives the two existing commands that copy it to the host and off-site at once
+  - `[low]` `[reject]` blind-hunter: while `monitor.sh` refuses the export, the two purges after it do not run — needs the timer to run on a restored database before the replay, which the runbook forbids; the unit fails and alerts, and the prefill alert fires after 36 hours. Reordering would hide nothing worth the change
+  - `[low]` `[patch]` blind-hunter: a restore also reverts quota, name, contact and Ticket links — step 9 now says so
+  - `[low]` `[reject]` blind-hunter: the restored id sequence lets a new key reuse the number of a lost one — needs a key issued in the hours between the backup and the loss; exports carry the name beside the number. Moving the sequence is new machinery
+  - `[low]` `[reject]` blind-hunter: the owner cannot look up a key pasted into a Ticket — the list shows name and contact, and only the hash may be stored; a lookup by secret is a new admin feature for a rare case
+  - `[low]` `[reject]` blind-hunter: a replay stub does not say whose key it was — the backup did not hold it, the key is already revoked and nothing remains to be done with it
+  - `[medium]` `[patch]` blind-hunter: with the app down on an existing host, step 5 replaces a database that still holds the revocations — step 5 now reads them with one SQL statement first; a test runs that statement and compares it with the export
+  - `[medium]` `[defer]` blind-hunter: name and contact reference of a key are kept for ever and are not in the deletion-on-request procedure — true; the spec settles that key rows are never deleted, but not what happens to the contact on a request. That is a policy decision for the owner, recorded in `deferred`
+  - `[medium]` `[patch]` edge-case-hunter: step 0 run again on a restored, unreplayed database — same entry as the first row
+  - `[medium]` `[patch]` edge-case-hunter: file absent or STATE wrong at the replay — same entry as the third row
+  - `[low]` `[reject]` edge-case-hunter: an empty or stale file passes every check — step 0 and step 5 now refresh the file and cannot shrink it; the replay prints `entries=N`, and what is left is the residual risk that step 9 states
+  - `[low]` `[reject]` edge-case-hunter: the superset refusal stops the purges — as the fifth row
+  - `[low]` `[reject]` edge-case-hunter: standard input that is not UTF-8 gives a traceback — it exits non-zero before anything changes; the file is ASCII from this program
+  - `[low]` `[reject]` edge-case-hunter: a mixed MCP batch answers 200 with `WWW-Authenticate` — carried: each member carries its own error; the header is only a hint and is allowed on any response
+  - `[medium]` `[patch]` edge-case-hunter: claim: a restore reapplies revocations — same entry as the first row
+  - `[medium]` `[patch]` verification-gap: step 0 overwrites the file with no guard and no test covers it — `test_monitor.sh` now takes step 0's commands from the README and runs them in sequence with `clear-sessions`: refresh, restored database (partly and wholly lacking), failed export, after the replay, no file
+  - `[low]` `[patch]` verification-gap: the real export is never compared with the format the host accepts — a test now asserts the exact lines
+  - `[low]` `[patch]` intent-alignment: divergence 1: the restore is tested only in parts — the sequence test above covers the file through the whole restore; a restore on a real host is still a pending wave-4 gate
+  - `[medium]` `[patch]` intent-alignment: divergence 2: the manual path writes the same file without the protection — same entry as the first row
+  - `[medium]` `[patch]` intent-alignment: divergence 3: nothing stops step 10 when the replay did not run — same entry as the third row
+  - `[false]` `[reject]` intent-alignment: divergence 4: a revoked call in a mixed batch gets 200 — carried: a description; a batch has one HTTP status and each member carries its own error
+  - `[false]` `[reject]` intent-alignment: divergence 5: the export lists only keys with usage — carried: a description; documented
+  - `[low]` `[reject]` cross-story-contract: the 401 body is not validated against `AdmissionError` — carried: the exact body is asserted and the document declares the same two fields
+  - `[low]` `[patch]` cross-story-contract: `monitor.sh` never receives the command's real output in a test — same entry as the format row above
+  - `[low]` `[reject]` cross-story-contract: a mixed revoked batch puts `WWW-Authenticate` on a 200 — carried, as above
+  - `[medium]` `[patch]` known gap (deferred by Story 20.8): the revocation export is not in the off-site backup — `backup.sh` now archives it, with the support deletion ledger, in `host-state.tar`; step 4 takes both from the newest run. Step 9 states the window that remains
+
 ## Design Notes
 
 - **Revoked key:** the owner's decision of 2026-11-16 (401) overrides the older fallback text in the story, PRD and AD-23.
@@ -292,3 +334,31 @@ Status: done
 - Revocations made since the last copy are lost if the host or its running app is lost.
 - Usage written after a backup is lost in a restore.
 - After a rollback to the previous image, keys are ignored: everyone has the free limit and nothing is billed.
+
+### Follow-up review, 2026-12-27
+
+Status: done
+
+**Scope:** this story's own change (`488f7a58..3b87ced0`), judged against the code at `afe7bcf3`.
+
+**Reviewer:** one combined read-only run of the five layers by a sonnet subagent, the last fallback: codex was at its usage limit, gemini refused an untrusted folder, hermes got a provider error (HTTP 404) and qwen's free model is no longer offered.
+
+**Findings:** 29 (28 from the layers and the known gap): medium 13, low 14, false 2. Distinct entries patched: high 0, medium 5, low 3. Deferred: 1. The rejected findings and their reasons are in the Review Triage Log.
+
+**Changed:**
+- `deploy/README.md` -- step 0 merges into the revocations file instead of replacing it, and says what to skip when a restore is started again; step 4 takes the replay files from the newest backup; step 5 reads the revocations from the database when the app is down; the replay in step 9 fails loudly without its file; the remaining window is stated; revoking a key now ends with copying it off-site.
+- `deploy/backup.sh` -- the host-state archive holds `api-key-revocations.tsv` and `support-deletions.tsv` when they exist.
+- `deploy/tests/test_monitor.sh`, `deploy/tests/test_backup.sh`, `public_api/tests/test_keys.py` -- the restore sequence with the README's own commands, the archive and its extraction, the exact export lines and the runbook's SQL.
+
+**Revocation backup gap: narrowed, not closed.** After the loss of the host, revocations made since the newest backup are lost; when an older dump than the newest is restored, also those made between the last daily copy and that backup. With healthy timers that is up to about 27 hours. Running `monitor.sh clear-sessions && backup.sh backup` after a revocation closes it for that key.
+
+**Follow-up review:** not recommended: no high entry was patched.
+
+**Verification:**
+- `uv run python manage.py makemigrations --check --dry-run` -- exit 0, no changes.
+- `uv run python manage.py public_api_openapi --check` -- exit 0, current.
+- `uv run python scripts/test_changed.py --base HEAD` (before the commit, so only this pass's files) -- exit 0, 170 tests OK, 1 skipped.
+- `bash deploy/tests/test_monitor.sh` -- exit 0, passed. The first run failed in the new sequence test, whose Docker stub did not answer `docker compose exec`; the test was corrected.
+- `bash deploy/tests/test_backup.sh` -- exit 0, passed.
+
+**Not verified:** a real restore, and a real Restic archive with the new files (the tests stub Restic and Docker); file modes and symlinks in the shell tests (this filesystem cannot hold them); the promtool rule tests (not installed here).
