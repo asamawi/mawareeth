@@ -51,5 +51,7 @@ default-groups = ["test"]
 
 [dependency-groups]
 test = [
+    "jsonschema>=4.26.0",
+    "openapi-spec-validator>=0.9.0",
     "tblib>=3.2.2",
 ]

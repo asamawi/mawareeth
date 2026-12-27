@@ -1,31 +1,37 @@
-"""The public calculation endpoint: bounded, stateless and anonymous.
+"""The public endpoints: bounded, stateless and anonymous.
 
-It has no authentication class and never reads the session, so it touches no database and sets no cookie. The log
-line holds a fixed outcome code, the status, the latency and the Heir count: never the body, a name, a relationship,
-an amount or an exception message.
+They have no authentication class and never read the session, so they touch no database and set no cookie. A log
+line holds a fixed outcome code, the status, the latency and, for a calculation, the Heir count: never the body, the
+query, a name, a relationship, an amount or an exception message.
 """
 import json
 import logging
 import time
 import traceback
+from pathlib import Path
+from types import SimpleNamespace
 
 from django.contrib.auth.decorators import login_not_required
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
+from rest_framework.negotiation import DefaultContentNegotiation
 from rest_framework.parsers import BaseParser
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from public_api import lists
 from public_api.calculate import calculate
 from public_api.request import RequestError, parse_request
 
 logger = logging.getLogger('mawareeth.public_api')
 
 MAX_BODY_BYTES = 64 * 1024
-# The words of the errors DRF raises before `post`, which it would otherwise write in the request's language.
-_DETAILS = {'method_not_allowed': 'only POST is allowed', 'not_acceptable': 'only JSON can be returned',
+# The generated document; `manage.py public_api_openapi` writes it.
+DOCUMENT = Path(__file__).with_name('openapi.json')
+# The words of the errors DRF raises before the handler, which it would otherwise write in the request's language.
+_DETAILS = {'method_not_allowed': 'only {method} is allowed', 'not_acceptable': 'only JSON can be returned',
             'not_found': 'there is nothing here'}
 
 
@@ -67,20 +73,41 @@ def _read(request):
         raise RequestError('malformed_json', 'the body is not UTF-8 JSON') from None
 
 
+def _unavailable(error):
+    """`(status, outcome, body)` of an unexpected failure, logged without its message or locals: either can hold
+    family data."""
+    frames = [f'{frame.filename}:{frame.lineno}:{frame.name}' for frame in traceback.extract_tb(error.__traceback__)]
+    logger.error('public_api failure type=%s frames=%s', type(error).__name__, ' '.join(frames))
+    return 503, 'unavailable', {'error': 'unavailable', 'detail': 'try again later'}
+
+
+def _error_body(error):
+    body = {'error': error.error, 'detail': error.detail}
+    if error.candidates is not None:
+        body['candidates'] = error.candidates
+    return body
+
+
 @method_decorator([login_not_required, never_cache], name='dispatch')
-class CalculateView(APIView):
+class PublicView(APIView):
     sessionless = True  # see public_api.middleware
     authentication_classes = []
     permission_classes = [AllowAny]
     throttle_classes = []
     parser_classes = [_Unparsed]
+    method = 'GET'  # the one this view answers
 
     def handle_exception(self, exc):
         response = super().handle_exception(exc)  # keeps the status and headers such as Allow
         code = 'not_found' if isinstance(exc, Http404) else getattr(exc, 'default_code', 'error')
-        response.data = {'error': code, 'detail': _DETAILS.get(code, 'the request was refused')}
+        response.data = {'error': code,
+                         'detail': _DETAILS.get(code, 'the request was refused').format(method=self.method)}
         response['Content-Language'] = 'en'
         return response
+
+
+class CalculateView(PublicView):
+    method = 'POST'
 
     def post(self, request):
         started = time.monotonic()
@@ -92,16 +119,74 @@ class CalculateView(APIView):
             status, outcome, language = 200, body['status'], parsed.locale
         except RequestError as error:
             status, outcome = error.status, error.error
-            body = {'error': error.error, 'detail': error.detail}
-            if error.candidates is not None:
-                body['candidates'] = error.candidates
+            body = _error_body(error)
         except Exception as error:
-            # Never the message or locals: either can hold family data.
-            frames = [f'{frame.filename}:{frame.lineno}:{frame.name}'
-                      for frame in traceback.extract_tb(error.__traceback__)]
-            logger.error('public_api failure type=%s frames=%s', type(error).__name__, ' '.join(frames))
-            status, outcome, body = 503, 'unavailable', {'error': 'unavailable', 'detail': 'try again later'}
+            status, outcome, body = _unavailable(error)
         logger.info('public_api outcome=%s status=%d latency_ms=%d heirs=%s', outcome, status,
                     int((time.monotonic() - started) * 1000), heirs)
         # Errors are in English, whatever language the request's headers ask the rest of the site for.
         return Response(body, status=status, headers={'Content-Language': language or 'en'})
+
+
+class _AnyFormat(DefaultContentNegotiation):
+    """Without DRF's `?format=`: it is an unknown parameter like any other."""
+
+    settings = SimpleNamespace(URL_FORMAT_OVERRIDE=None)
+
+
+def _locale(query):
+    """The `locale` parameter, or None. Any other parameter, or a second `locale`, is an error."""
+    extra = sorted(set(query) - {'locale'})
+    if extra:
+        raise RequestError('unknown_key', f'the query has an unknown parameter: {extra[0][:64]}')
+    values = query.getlist('locale')
+    if len(values) > 1:
+        raise RequestError('invalid_request', 'locale is repeated')
+    return values[0] if values else None
+
+
+def _log(outcome, status, started):
+    logger.info('public_api outcome=%s status=%d latency_ms=%d', outcome, status,
+                int((time.monotonic() - started) * 1000))
+
+
+class _ListView(PublicView):
+    content_negotiation_class = _AnyFormat
+    listing = None  # the function of `public_api.lists` this view serves
+
+    def get(self, request):
+        started = time.monotonic()
+        language = 'en'
+        try:
+            body = self.listing(_locale(request._request.GET))
+            status, outcome, language = 200, 'listed', ', '.join(body['locales'])
+        except RequestError as error:
+            status, outcome, body = error.status, error.error, _error_body(error)
+        except Exception as error:
+            status, outcome, body = _unavailable(error)
+        _log(outcome, status, started)
+        return Response(body, status=status, headers={'Content-Language': language})
+
+
+class RelationshipsView(_ListView):
+    listing = staticmethod(lists.relationships)
+
+
+class BasesView(_ListView):
+    listing = staticmethod(lists.bases)
+
+
+class OpenAPIView(PublicView):
+    content_negotiation_class = _AnyFormat
+
+    def get(self, request):
+        started = time.monotonic()
+        try:
+            response = HttpResponse(DOCUMENT.read_bytes(), content_type='application/json')
+            outcome = 'described'
+        except Exception as error:
+            status, outcome, body = _unavailable(error)
+            response = Response(body, status=status)
+        response['Content-Language'] = 'en'
+        _log(outcome, response.status_code, started)
+        return response

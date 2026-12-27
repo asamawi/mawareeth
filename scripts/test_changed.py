@@ -20,7 +20,7 @@ APPS = ("api", "calc", "engine", "i18n", "mawareeth", "metrics", "presentation",
         "support", "user_auth")
 # Packages whose behaviour other apps' tests check without importing the changed module itself.
 ALSO = {"engine": ("presets", "presentation", "public_api"), "presentation": ("reports", "public_api"),
-        "presets": ("presentation", "public_api"), "i18n": ("presentation",)}
+        "presets": ("presentation", "public_api"), "i18n": ("presentation", "public_api")}
 CAPACITY = "api.test_capacity"
 # Files outside the apps that the project tests read: workflows, deploy scripts, settings and dependencies.
 PROJECT_FILES = (".github/", "deploy/", "scripts/", "Dockerfile", "pyproject.toml", "uv.lock", "manage.py",
@@ -76,12 +76,13 @@ def select(files):
             if path.exists():
                 chosen.add(module(path))
         elif app == "presets" and name.count("/") >= 2:
-            # presets/<country>/...: the registry tests, the test modules that name the country and the public parity.
+            # presets/<country>/...: the registry tests, the test modules that name the country, the public parity and
+            # the public document, which lists the live versions.
             country = name.split("/")[1]
             named = {test for test, source in test_modules("presets").items()
                      if any(f"{quote}{country}{end}" in source.read_text(encoding="utf-8")
                             for quote in "'\"" for end in ("'", '"', "@"))}
-            chosen.update(named | {"presets.tests", "public_api.tests.test_parity"})
+            chosen.update(named | {"presets.tests", "public_api.tests.test_parity", "public_api.tests.test_openapi"})
         elif app in APPS:
             if name.endswith(".md"):
                 unmatched[name] = "documentation"
