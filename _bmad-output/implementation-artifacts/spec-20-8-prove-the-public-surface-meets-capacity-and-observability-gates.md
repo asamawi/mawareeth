@@ -2,7 +2,7 @@
 title: 'Story 20.8: Prove the public surface meets capacity and observability gates'
 type: 'feature'
 created: '2026-12-27'
-status: 'in-review'
+status: 'done'
 baseline_revision: 'e512abfb354b93be85a7c287517a791920946e5c'
 review_loop_iteration: 0
 followup_review_recommended: true
@@ -228,6 +228,172 @@ deferred:
   - `[low]` `[reject]` intent-alignment: the scans look for chosen markers — as above
   - `[false]` `[reject]` intent-alignment: the direct Compose commands may not run — as above: containers are found by label
 
+### 2026-12-27 — Review pass (follow-up)
+- verdicts: 160 findings — high 2, medium 59, low 94, false 5, maybe-false 0
+- reviewed: `e512abfb..c584d5a8` only, judged at `50dc86e6`. Reviewer: one combined read-only `codex` call (deep tier) for all five layers. At 21:52 codex was at its usage limit and gemini refused the untrusted folder; codex ran after its reset at 22:06. cross-story-contract reported "No contract shape changed" and no finding.
+- found by the author in the same pass and patched: the README's own instruction for revoking a key (`backup.sh backup` right after it) would delete the rehearsal's chosen backup on the same day; the checklist now forbids a second backup that day
+- findings:
+  - `[medium]` `[patch]` blind-hunter: the PostgreSQL names are read before their file is restored — `PGU` and `PGD` were empty on a rebuilt host; step 2 says so and step 4 reads them again after the extract; tested
+  - `[low]` `[patch]` blind-hunter: step 2 overwrites a chosen `STATE` — step 2 now keeps a `STATE` that is set, and the start says to export `MAWAREETH_RUNTIME_DIR` with it
+  - `[medium]` `[patch]` blind-hunter: the PostgreSQL-only fallback comes after PostgreSQL is removed — step 5 now reads the current database before PostgreSQL is stopped, and says to paste `merge_revocations` first; run on scratch databases
+  - `[medium]` `[patch]` blind-hunter: no fallback for support deletions — step 5 now reads the support deletions with SQL too; the test compares it with `export_support_deletions`
+  - `[medium]` `[patch]` blind-hunter: step 1 stops timers but not their services — the unit restarts a failed run after 900 s; step 1 now stops the three services as well
+  - `[high]` `[patch]` blind-hunter: the final backup can prune the chosen run — confirmed with Restic 0.18.1 on a throwaway repository: a second backup on the same day deletes the run of that night; step 5 now holds the chosen run under the tag `restore-source` before the final backup, step 10 gives it back; tested
+  - `[low]` `[patch]` blind-hunter: a retained volume of the same date is written into — step 5 now asks for a volume name that does not exist yet
+  - `[medium]` `[patch]` blind-hunter: a rebuilt host lacks the Origin certificate files — true: every `runtime.sh` command refuses without them; the start of the runbook now names the files
+  - `[medium]` `[patch]` blind-hunter: the manifest is used before it is explained — the start of the runbook now names the manifest, its place and its commit; the checklist points there
+  - `[medium]` `[patch]` blind-hunter: an incompatible release shows only after the volume is gone — step 5 now checks `runtime.sh status`, the routed commit and the journal before anything is removed
+  - `[low]` `[patch]` blind-hunter: an archive can hold one replay file only — the text now says to take each file from the newest run that has it
+  - `[medium]` `[patch]` blind-hunter: the bootstrap meets the contract gate — confirmed: the plan of an empty database holds 46 contract operations; step 6 now uses `--allow-contract` and says why; tested
+  - `[medium]` `[patch]` blind-hunter: ACME fails with the firewall closed — true: `edge_fetch` needs a trusted certificate; step 6 and the checklist now say when ports 80 and 443 are open and when they close
+  - `[medium]` `[patch]` blind-hunter: the example `runtime.env` selects the wrong site — true: the default is site 1; the checklist now sets `SITE_ID=2`
+  - `[low]` `[patch]` blind-hunter: no valid dummy SMTP values — the checklist now gives values that pass the checks
+  - `[medium]` `[patch]` blind-hunter: a failed Restic read is hidden by the pipe — step 2 now sets `pipefail`, and step 6 must print `restored`
+  - `[medium]` `[patch]` blind-hunter: two empty files compare equal — both comparisons now need a manifest that is not empty
+  - `[low]` `[patch]` blind-hunter: `search_path` is missing in step 7 — the setting is now in step 7, as in `backup.sh`; run on scratch databases
+  - `[low]` `[patch]` blind-hunter: no source counts to compare with — step 9 now asks for it only when the source database still exists
+  - `[medium]` `[patch]` blind-hunter: the edge opens although a timer failed to start — step 10 is now one chain: backup, check, gate, timers, edge; tested
+  - `[medium]` `[patch]` blind-hunter: persistent timers race the manual backup — the timers now start after the manual backup and check
+  - `[low]` `[patch]` blind-hunter: the operator cannot issue a key — the checklist now says that the owner issues and revokes the key
+  - `[medium]` `[patch]` blind-hunter: a backup without the key passes — the first replay line must now say `revoked=1` or more
+  - `[low]` `[reject]` blind-hunter: any 401 passes — nothing in front of the test host can answer 401: Caddy has no authentication, and the bodies are tested in `test_keys.py`
+  - `[medium]` `[patch]` blind-hunter: restored data is open to visitors — the checklist now allows ports 80 and 443 only from the operator before the dump arrives, and after step 10
+  - `[medium]` `[patch]` blind-hunter: the monitor install comes after the deploys that need it — true: the deploy refuses without the timer; the install now comes first in gate 1
+  - `[medium]` `[patch]` blind-hunter: the alert rules on `p1` are left out — gate 3 now starts with the rules on `p1`
+  - `[low]` `[patch]` blind-hunter: the 503 email may not come — true: 4 of the 8 answers go away with the idle slot; the README and the checklist now say that the email may come
+  - `[low]` `[patch]` blind-hunter: the hashes file is not copied — both procedures now copy the hashes file too
+  - `[low]` `[reject]` blind-hunter: one slot can be measured twice — carried: two spellings of one server remain possible, but the documented commands name both slots, and nobody else runs it
+  - `[low]` `[reject]` blind-hunter: a free limit of 1 stops the preflight — carried: the run exits 2, it does not pass; not a limit anyone sets
+  - `[low]` `[reject]` blind-hunter: malformed 429 and 503 bodies are accepted — carried: requests go straight to gunicorn, and a stall probe also needs 200 after release
+  - `[low]` `[reject]` blind-hunter: many answers may reuse one link — each token is 32 random bytes from `secrets`, so two answers cannot share one; the origin, expiry and family of a link are tested in `test_prefill.py`
+  - `[low]` `[reject]` blind-hunter: exactness leaves out the stall phase — carried: `test_store_limits.py` proves that a stalled usage row is not billed; the story asks for the totals of the concurrent phases
+  - `[low]` `[reject]` blind-hunter: the usage stall can lock the wrong month — only a run over midnight UTC at the end of a month; the probe then fails, it does not pass
+  - `[low]` `[reject]` blind-hunter: cleanup deletes BV counts it does not own — carried: Bouvet Island is uninhabited, so its rows can only be a run's
+  - `[low]` `[reject]` blind-hunter: markers and the hashes file are taken as ownership — carried: only this command writes the marker text and the hashes file
+  - `[low]` `[reject]` blind-hunter: a refused second run removes the result — carried: both runs would have to use one path; the operator runs one
+  - `[low]` `[reject]` blind-hunter: a failed write leaves part of a result — carried: the exit status is 2 and the file does not parse
+  - `[low]` `[reject]` blind-hunter: a quoted logger prefix counts as evidence — carried: the input is the containers' own logs of the run
+  - `[low]` `[reject]` blind-hunter: a duplicate series replaces a missing one — carried: the exporter builds the samples from a dictionary, so a duplicate cannot occur
+  - `[low]` `[reject]` blind-hunter: unknown outcome codes are counted — only the application writes to that logger, and its codes are fixed; an unknown code would count as `invalid`, which is right for a new one
+  - `[low]` `[patch]` blind-hunter: the MCP counting unit is misdescribed — true: the README now says how notifications count
+  - `[low]` `[reject]` blind-hunter: query age is taken as lock wait — carried: it can only overstate a wait
+  - `[low]` `[reject]` blind-hunter: an outer transaction without `atomic` is missed — nothing in the project turns autocommit off; Django's own requests and commands never do
+  - `[low]` `[reject]` blind-hunter: a stalled bill leaves an undelivered token — carried: the row holds no name, nobody has the link, and the daily run deletes it after 7 days
+  - `[medium]` `[patch]` edge-case-hunter: PostgreSQL names on a rebuilt host — `PGU` and `PGD` were empty on a rebuilt host; step 2 says so and step 4 reads them again after the extract; tested
+  - `[low]` `[patch]` edge-case-hunter: another state directory — step 2 now keeps a `STATE` that is set, and the start says to export `MAWAREETH_RUNTIME_DIR` with it
+  - `[medium]` `[patch]` edge-case-hunter: names replaced by the restored file — `PGU` and `PGD` were empty on a rebuilt host; step 2 says so and step 4 reads them again after the extract; tested
+  - `[medium]` `[patch]` edge-case-hunter: a scheduled cleanup retry — the unit restarts a failed run after 900 s; step 1 now stops the three services as well
+  - `[medium]` `[patch]` edge-case-hunter: fallback order — step 5 now reads the current database before PostgreSQL is stopped, and says to paste `merge_revocations` first; run on scratch databases
+  - `[medium]` `[patch]` edge-case-hunter: `merge_revocations` undefined — step 5 now reads the current database before PostgreSQL is stopped, and says to paste `merge_revocations` first; run on scratch databases
+  - `[medium]` `[patch]` edge-case-hunter: a support deletion after the daily export — step 5 now reads the support deletions with SQL too; the test compares it with `export_support_deletions`
+  - `[high]` `[patch]` edge-case-hunter: retention removes the chosen run — confirmed with Restic 0.18.1 on a throwaway repository: a second backup on the same day deletes the run of that night; step 5 now holds the chosen run under the tag `restore-source` before the final backup, step 10 gives it back; tested
+  - `[low]` `[patch]` edge-case-hunter: the retained volume exists — step 5 now asks for a volume name that does not exist yet
+  - `[medium]` `[patch]` edge-case-hunter: `status` before the manifest — the start of the runbook now names the manifest, its place and its commit; the checklist points there
+  - `[medium]` `[patch]` edge-case-hunter: Origin certificate files — true: every `runtime.sh` command refuses without them; the start of the runbook now names the files
+  - `[low]` `[patch]` edge-case-hunter: one replay file — the text now says to take each file from the newest run that has it
+  - `[medium]` `[patch]` edge-case-hunter: journal or release mismatch found late — step 5 now checks `runtime.sh status`, the routed commit and the journal before anything is removed
+  - `[medium]` `[patch]` edge-case-hunter: contract gate on an empty database — confirmed: the plan of an empty database holds 46 contract operations; step 6 now uses `--allow-contract` and says why; tested
+  - `[medium]` `[patch]` edge-case-hunter: ACME with blocked ports — true: `edge_fetch` needs a trusted certificate; step 6 and the checklist now say when ports 80 and 443 are open and when they close
+  - `[medium]` `[patch]` edge-case-hunter: Restic fails, `pg_restore` does not — step 2 now sets `pipefail`, and step 6 must print `restored`
+  - `[medium]` `[patch]` edge-case-hunter: two empty files — both comparisons now need a manifest that is not empty
+  - `[low]` `[patch]` edge-case-hunter: another search path — the setting is now in step 7, as in `backup.sh`; run on scratch databases
+  - `[low]` `[reject]` edge-case-hunter: `up --no-edge` while Caddy runs — carried: steps 0, 1 and 6 stop it, and the option only says that it does not start it
+  - `[low]` `[patch]` edge-case-hunter: source counts not captured — step 9 now asks for it only when the source database still exists
+  - `[medium]` `[patch]` edge-case-hunter: a timer fails to start — step 10 is now one chain: backup, check, gate, timers, edge; tested
+  - `[medium]` `[patch]` edge-case-hunter: a missed backup starts at once — the timers now start after the manual backup and check
+  - `[low]` `[reject]` edge-case-hunter: a rebuilt host without UFW or Ubuntu 24.04 — the host baseline sets both up first ("Host setup"), and the failed install now keeps the edge closed
+  - `[medium]` `[patch]` edge-case-hunter: the rehearsal skips the manifest text — the start of the runbook now names the manifest, its place and its commit; the checklist points there
+  - `[low]` `[patch]` edge-case-hunter: dummy SMTP values — the checklist now gives values that pass the checks
+  - `[medium]` `[patch]` edge-case-hunter: `SITE_ID` in the rehearsal — true: the default is site 1; the checklist now sets `SITE_ID=2`
+  - `[low]` `[patch]` edge-case-hunter: the operator is no superuser — the checklist now says that the owner issues and revokes the key
+  - `[low]` `[patch]` edge-case-hunter: the test host has no state directory yet — the checklist now copies the files after step 2 has made the directory
+  - `[medium]` `[patch]` edge-case-hunter: the backup predates the key — the first replay line must now say `revoked=1` or more
+  - `[low]` `[reject]` edge-case-hunter: an upstream 401 — nothing in front of the test host can answer 401: Caddy has no authentication, and the bodies are tested in `test_keys.py`
+  - `[medium]` `[patch]` edge-case-hunter: a public test host — the checklist now allows ports 80 and 443 only from the operator before the dump arrives, and after step 10
+  - `[medium]` `[patch]` edge-case-hunter: the metrics timer is not installed — true: the deploy refuses without the timer; the install now comes first in gate 1
+  - `[medium]` `[patch]` edge-case-hunter: old alert rules on `p1` — gate 3 now starts with the rules on `p1`
+  - `[low]` `[patch]` edge-case-hunter: the idle slot stops before collection — true: 4 of the 8 answers go away with the idle slot; the README and the checklist now say that the email may come
+  - `[low]` `[patch]` edge-case-hunter: the hashes are lost at the next deploy — both procedures now copy the hashes file too
+  - `[low]` `[reject]` edge-case-hunter: the idle slot stays up after a failure — an interactive shell needs no trap; the procedure ends with the stop command, and the next deploy replaces the slot
+  - `[low]` `[reject]` edge-case-hunter: two spellings of one target — carried: two spellings of one server remain possible, but the documented commands name both slots, and nobody else runs it
+  - `[false]` `[reject]` edge-case-hunter: a release answer with an error status — carried: the body must name the same version, release and commit, which only the release view writes
+  - `[low]` `[reject]` edge-case-hunter: a foreign release answer is printed — the targets are the operator's own two slots, and the message is what shows which one is on another release
+  - `[low]` `[reject]` edge-case-hunter: a free limit below the number of targets — carried: the run exits 2, it does not pass; not a limit anyone sets
+  - `[low]` `[reject]` edge-case-hunter: the burst crosses the hour — carried: it starts with a minute or more left and sends about 110 small requests
+  - `[low]` `[reject]` edge-case-hunter: a proxy error stands for the status — carried: requests go straight to gunicorn, and a stall probe also needs 200 after release
+  - `[low]` `[reject]` edge-case-hunter: MCP id and text are not compared — carried: `test_mcp.py` covers them
+  - `[low]` `[reject]` edge-case-hunter: a wrong host or no expiry in a link — each token is 32 random bytes from `secrets`, so two answers cannot share one; the origin, expiry and family of a link are tested in `test_prefill.py`
+  - `[false]` `[reject]` edge-case-hunter: escaped slashes hide a token — neither DRF's renderer nor `json.dumps` escapes a slash; the run also checks that each answer holds a link
+  - `[low]` `[reject]` edge-case-hunter: one token for many answers — each token is 32 random bytes from `secrets`, so two answers cannot share one; the origin, expiry and family of a link are tested in `test_prefill.py`
+  - `[low]` `[reject]` edge-case-hunter: the month changes — only a run over midnight UTC at the end of a month; the probe then fails, it does not pass
+  - `[false]` `[reject]` edge-case-hunter: the warm-up status is ignored — carried: without its row nothing is locked and the probe fails
+  - `[low]` `[reject]` edge-case-hunter: billing in the stall phase — carried: `test_store_limits.py` proves that a stalled usage row is not billed; the story asks for the totals of the concurrent phases
+  - `[low]` `[reject]` edge-case-hunter: execution time in a lock wait — carried: it can only overstate a wait
+  - `[low]` `[reject]` edge-case-hunter: the sampler query hangs — carried: a database that does not answer fails the timed requests as well
+  - `[low]` `[reject]` edge-case-hunter: earlier BV rows — carried: Bouvet Island is uninhabited, so its rows can only be a run's
+  - `[low]` `[reject]` edge-case-hunter: a failed preflight deletes BV counts — carried: Bouvet Island is uninhabited, so its rows can only be a run's
+  - `[low]` `[reject]` edge-case-hunter: a foreign hash in the hashes file — carried: only this command writes the marker text and the hashes file
+  - `[low]` `[reject]` edge-case-hunter: a real key with both markers — carried: only this command writes the marker text and the hashes file
+  - `[low]` `[reject]` edge-case-hunter: late writes after a timeout — carried: needs a request over 30 s against a 500 ms store limit; what it leaves expires
+  - `[low]` `[reject]` edge-case-hunter: an overlapping key prefix hides a key — needs a stored value where a key directly follows another `mwr_`; no code joins the two
+  - `[low]` `[reject]` edge-case-hunter: a second run on one path — carried: both runs would have to use one path; the operator runs one
+  - `[low]` `[reject]` edge-case-hunter: a truncated result — carried: the exit status is 2 and the file does not parse
+  - `[low]` `[reject]` edge-case-hunter: a quoted prefix — carried: the input is the containers' own logs of the run
+  - `[low]` `[reject]` edge-case-hunter: a partly written hashes file — a run that could not write its hashes exits 2, so there is no gate result to scan for
+  - `[low]` `[reject]` edge-case-hunter: an impossible outcome code — only the application writes to that logger, and its codes are fixed; an unknown code would count as `invalid`, which is right for a new one
+  - `[low]` `[reject]` edge-case-hunter: a duplicate series — carried: the exporter builds the samples from a dictionary, so a duplicate cannot occur
+  - `[low]` `[reject]` edge-case-hunter: autocommit off — nothing in the project turns autocommit off; Django's own requests and commands never do
+  - `[low]` `[reject]` edge-case-hunter: an undelivered token — carried: the row holds no name, nobody has the link, and the daily run deletes it after 7 days
+  - `[low]` `[reject]` edge-case-hunter: a prefill row without a preset id — prefill rows are written only from a parsed request, whose Country basis always has the id
+  - `[false]` `[reject]` edge-case-hunter: step 8 does not verify the image — `runtime.sh up` refuses unless the slot record names the manifest's image and commit, and Compose creates the container from that image; step 9 compares the files too
+  - `[low]` `[reject]` edge-case-hunter: claim: both slots are driven — carried: two spellings of one server remain possible, but the documented commands name both slots, and nobody else runs it
+  - `[low]` `[reject]` edge-case-hunter: claim: every answer equals the calculation — carried: requests go straight to gunicorn, and a stall probe also needs 200 after release
+  - `[low]` `[reject]` edge-case-hunter: claim: usage equals answers — carried: `test_store_limits.py` proves that a stalled usage row is not billed; the story asks for the totals of the concurrent phases
+  - `[low]` `[reject]` edge-case-hunter: claim: the longest lock wait — carried: it can only overstate a wait
+  - `[low]` `[reject]` edge-case-hunter: claim: no raw key in a table — same as the overlapping key prefix above
+  - `[false]` `[reject]` edge-case-hunter: claim: every token is in the hashes file — same as the escaped slashes above; the test now compares the whole hashes file with every key and token
+  - `[low]` `[reject]` edge-case-hunter: claim: input without an API line exits 2 — carried: the input is the containers' own logs of the run
+  - `[medium]` `[patch]` edge-case-hunter: claim: the runbook can be followed on the rehearsal host — confirmed: the plan of an empty database holds 46 contract operations; step 6 now uses `--allow-contract` and says why; tested
+  - `[low]` `[reject]` edge-case-hunter: claim: traffic opens only after both replays — the exception is for data that no backup holds, and is written down as a residual risk; the rehearsal requires both replays
+  - `[medium]` `[patch]` edge-case-hunter: claim: the gates can be followed in order — true: the deploy refuses without the timer; the install now comes first in gate 1
+  - `[medium]` `[patch]` verification-gap: the bootstrap path is never tried with the real plan — confirmed: the plan of an empty database holds 46 contract operations; step 6 now uses `--allow-contract` and says why; tested
+  - `[medium]` `[patch]` verification-gap: the fallback is tested as SQL only — step 5 now reads the current database before PostgreSQL is stopped, and says to paste `merge_revocations` first; run on scratch databases
+  - `[medium]` `[patch]` verification-gap: the credential order has no test — `RestoreRunbookTests` checks the order; the text is fixed
+  - `[low]` `[patch]` verification-gap: an archive with one replay file is not tested — the text now says to take each file from the newest run that has it; the rest of the gap is a manual `tar` extract with its own error message
+  - `[medium]` `[patch]` verification-gap: nothing shows that a failure keeps the edge closed — step 10 is one chain now, and a test pins its order
+  - `[medium]` `[patch]` verification-gap: the new timer's refusal is not tested alone — `test_release.sh` now stops this timer alone
+  - `[low]` `[reject]` verification-gap: equal-length malformed metric sets — carried: the exporter builds the samples from a dictionary, so a duplicate cannot occur
+  - `[medium]` `[patch]` verification-gap: traffic distribution is not checked — the run test now counts what each server received, for each group and burst
+  - `[medium]` `[patch]` verification-gap: the hourly wait is not tested — tested at 61, 60, 59 and 1 seconds
+  - `[medium]` `[patch]` verification-gap: the lock-wait limit is not tested in the gate — tested at 499.9 and 500 ms through the command
+  - `[medium]` `[patch]` verification-gap: a database hit is not tested through the command — a hit must now fail the command by name
+  - `[medium]` `[patch]` verification-gap: cleanup is checked by row counts only — the whole rows of other callers are now compared, a prefill row included
+  - `[medium]` `[patch]` verification-gap: the hashes file is not checked for completeness — the file must now equal the hashes of every key and token
+  - `[low]` `[reject]` verification-gap: a failed result write is not tested — carried: the exit status is 2 and the file does not parse
+  - `[medium]` `[patch]` verification-gap: the role without superuser is not tested — tested under a role that is no superuser
+  - `[medium]` `[patch]` verification-gap: an unresolved pin of a version 2 Saved case — tested with a version 2 Saved case
+  - `[medium]` `[patch]` verification-gap: other: credentials before their file — `PGU` and `PGD` were empty on a rebuilt host; step 2 says so and step 4 reads them again after the extract; tested
+  - `[medium]` `[patch]` verification-gap: other: fallback order — step 5 now reads the current database before PostgreSQL is stopped, and says to paste `merge_revocations` first; run on scratch databases
+  - `[medium]` `[patch]` verification-gap: other: contract gate — confirmed: the plan of an empty database holds 46 contract operations; step 6 now uses `--allow-contract` and says why; tested
+  - `[low]` `[reject]` verification-gap: other: a duplicate series — carried: the exporter builds the samples from a dictionary, so a duplicate cannot occur
+  - `[low]` `[reject]` verification-gap: other: BV rows — carried: Bouvet Island is uninhabited, so its rows can only be a run's
+  - `[low]` `[reject]` verification-gap: other: exactness before the stall phase — carried: `test_store_limits.py` proves that a stalled usage row is not billed; the story asks for the totals of the concurrent phases
+  - `[low]` `[reject]` verification-gap: other: a quoted prefix — carried: the input is the containers' own logs of the run
+  - `[low]` `[reject]` verification-gap: other: a partial result — carried: the exit status is 2 and the file does not parse
+  - `[low]` `[reject]` intent-alignment: the limit is for one statement, not for the request — the matrix is met: each stalled call answers in under 1 s in `test_store_limits.py`, and the load run measures the whole request
+  - `[low]` `[reject]` intent-alignment: an outer transaction without `atomic` — nothing in the project turns autocommit off; Django's own requests and commands never do
+  - `[low]` `[reject]` intent-alignment: slot identity rests on the URLs — carried: two spellings of one server remain possible, but the documented commands name both slots, and nobody else runs it
+  - `[low]` `[reject]` intent-alignment: the edge is outside the measured time — carried: AD-27 sets the budget at the application; the connector gate covers the rest
+  - `[low]` `[reject]` intent-alignment: bodies are compared only in part — carried: requests go straight to gunicorn, and a stall probe also needs 200 after release
+  - `[low]` `[reject]` intent-alignment: the stall phase is outside the totals — carried: `test_store_limits.py` proves that a stalled usage row is not billed; the story asks for the totals of the concurrent phases
+  - `[low]` `[reject]` intent-alignment: rows are owned by classification — carried: Bouvet Island is uninhabited, so its rows can only be a run's
+  - `[low]` `[reject]` intent-alignment: transport failures are not counted — carried: a request that reaches no handler is in the access log and the uptime probe
+  - `[low]` `[reject]` intent-alignment: the scan cannot prove where its input is from — carried: the input is the containers' own logs of the run
+  - `[medium]` `[patch]` intent-alignment: the tested start is only one part of the recovery — the dependencies named there are the runbook corrections of this pass
+  - `[medium]` `[patch]` intent-alignment: a 401 does not show that an active key came back — the first replay line must now say `revoked=1` or more
+  - `[low]` `[reject]` intent-alignment: a replay may be skipped — as the claim above: documented for data that no backup holds
+  - `[low]` `[reject]` intent-alignment: local evidence is not operational acceptance — carried: the gates are the operator's and the owner's, and stay pending
+
 ## Design Notes
 
 **Why logs, not a table, for metrics.** When the store is down, a counter in the store cannot record the 503 it caused; the log line can. It also adds no write per request (AD-22).
@@ -332,3 +498,110 @@ Status: done
 - intent-alignment: release files are compared between two containers of one image: the image is pinned by digest in the slot record.
 - intent-alignment: the scans look for chosen markers: as above.
 - intent-alignment: the direct Compose commands may not run: as above: containers are found by label.
+
+### Follow-up review, 2026-12-27
+
+Status: done
+
+**Summary:** The restore runbook, the rehearsal and the two-slot steps were traced command by command against the scripts, and the parts that need no Docker were run. The runbook could not be followed as written: on an existing host the final backup would have deleted the backup chosen for the restore, and the bootstrap path would have been refused by the contract gate. Both, and the smaller gaps below, are corrected, and the runbook and the checklist agree again step by step. No application code changed.
+
+**Files changed:**
+- `deploy/README.md` -- restore runbook (start, steps 1, 2, 4 to 7, 9, 10), the MCP counting unit, the load run's email and hashes file.
+- `_bmad-output/implementation-artifacts/wave-4-checklist.md` -- gates 1 to 4; every result is still pending.
+- `api/test_release_restore_checks.py` -- the order of the runbook, a Saved case with an unresolved pin.
+- `public_api/tests/test_keys.py`, `test_load.py`, `test_store_limits.py`, `deploy/tests/test_release.sh` -- the verification gaps.
+
+**Patched findings:** high 2 (one entry: the final backup's retention), medium 59, low 21; many are one defect reported by several layers. Rejected: low 73, false 5. Deferred: none new.
+
+**Follow-up review recommended: true**, as a high finding was patched. The unverified risk is still the same: nothing here has run on a Docker host. The Compose commands, `runtime.sh`, `release.sh` and `backup.sh` in the runbook were read against each other and tested with stubs. The rehearsal of gate 4 is the test that settles it; another reading would add little.
+
+**Deferred item, narrowed:** the first `deferred` entry (the revocation export is not in the off-site backup) is no longer true as written. `50dc86e6` archives the revocations and the support deletion ledger in the nightly `host-state.tar`. What remains is the window since the last daily copy and backup, about 27 hours at most with healthy timers, unless the operator copies a revocation off-site at once (restore step 9 and "API keys").
+
+**Verification:**
+- `uv run python scripts/test_changed.py --base HEAD`: 223 tests, OK (1 skipped).
+- `uv run python manage.py makemigrations --check --dry-run`: no changes.
+- `bash deploy/tests/test_release.sh`, `test_monitor.sh`, `test_backup.sh`: exit 0 each. `promtool` and `amtool` are not installed here, so their checks were skipped (CI has them), as were mode and symlink checks this filesystem cannot make.
+- `bash deploy/tests/test_compose_runtime.sh`: failed once ("no active release record": the slots directory the test had just prepared was missing), then passed on a second run with no file changed. Neither the test nor `runtime.sh` changed in this pass. The cause was not found.
+- Run without Docker, with invented data, all removed afterwards: Restic 0.18.1 (the pinned version) on a local repository: the retention deleted the chosen run, and kept it with the hold. The runbook's own text for steps 5 (SQL), 6 (restore pipe), 7 (checksums) and 9 (both replays, `restore_check`), taken from the README, on two scratch databases of the local PostgreSQL 18 (production has 17): 66 tables, counts and checksums match, `revoked=1 created=0`, then `revoked=0 created=0`, `restore_check` exit 0, and 401 for the key revoked after the backup. `migrate --plan` on an empty database: 46 operations that the contract gate refuses.
+
+**Not verified:** any command in a container. Docker Desktop is installed here but its engine was not running, and it was not started, because that could restart containers that are not ours.
+
+**Rejected findings:**
+- blind-hunter: any 401 passes: nothing in front of the test host can answer 401: Caddy has no authentication, and the bodies are tested in `test_keys.py`.
+- blind-hunter: one slot can be measured twice: carried: two spellings of one server remain possible, but the documented commands name both slots, and nobody else runs it.
+- blind-hunter: a free limit of 1 stops the preflight: carried: the run exits 2, it does not pass; not a limit anyone sets.
+- blind-hunter: malformed 429 and 503 bodies are accepted: carried: requests go straight to gunicorn, and a stall probe also needs 200 after release.
+- blind-hunter: many answers may reuse one link: each token is 32 random bytes from `secrets`, so two answers cannot share one; the origin, expiry and family of a link are tested in `test_prefill.py`.
+- blind-hunter: exactness leaves out the stall phase: carried: `test_store_limits.py` proves that a stalled usage row is not billed; the story asks for the totals of the concurrent phases.
+- blind-hunter: the usage stall can lock the wrong month: only a run over midnight UTC at the end of a month; the probe then fails, it does not pass.
+- blind-hunter: cleanup deletes BV counts it does not own: carried: Bouvet Island is uninhabited, so its rows can only be a run's.
+- blind-hunter: markers and the hashes file are taken as ownership: carried: only this command writes the marker text and the hashes file.
+- blind-hunter: a refused second run removes the result: carried: both runs would have to use one path; the operator runs one.
+- blind-hunter: a failed write leaves part of a result: carried: the exit status is 2 and the file does not parse.
+- blind-hunter: a quoted logger prefix counts as evidence: carried: the input is the containers' own logs of the run.
+- blind-hunter: a duplicate series replaces a missing one: carried: the exporter builds the samples from a dictionary, so a duplicate cannot occur.
+- blind-hunter: unknown outcome codes are counted: only the application writes to that logger, and its codes are fixed; an unknown code would count as `invalid`, which is right for a new one.
+- blind-hunter: query age is taken as lock wait: carried: it can only overstate a wait.
+- blind-hunter: an outer transaction without `atomic` is missed: nothing in the project turns autocommit off; Django's own requests and commands never do.
+- blind-hunter: a stalled bill leaves an undelivered token: carried: the row holds no name, nobody has the link, and the daily run deletes it after 7 days.
+- edge-case-hunter: `up --no-edge` while Caddy runs: carried: steps 0, 1 and 6 stop it, and the option only says that it does not start it.
+- edge-case-hunter: a rebuilt host without UFW or Ubuntu 24.04: the host baseline sets both up first ("Host setup"), and the failed install now keeps the edge closed.
+- edge-case-hunter: an upstream 401: nothing in front of the test host can answer 401: Caddy has no authentication, and the bodies are tested in `test_keys.py`.
+- edge-case-hunter: the idle slot stays up after a failure: an interactive shell needs no trap; the procedure ends with the stop command, and the next deploy replaces the slot.
+- edge-case-hunter: two spellings of one target: carried: two spellings of one server remain possible, but the documented commands name both slots, and nobody else runs it.
+- edge-case-hunter: a release answer with an error status: carried: the body must name the same version, release and commit, which only the release view writes.
+- edge-case-hunter: a foreign release answer is printed: the targets are the operator's own two slots, and the message is what shows which one is on another release.
+- edge-case-hunter: a free limit below the number of targets: carried: the run exits 2, it does not pass; not a limit anyone sets.
+- edge-case-hunter: the burst crosses the hour: carried: it starts with a minute or more left and sends about 110 small requests.
+- edge-case-hunter: a proxy error stands for the status: carried: requests go straight to gunicorn, and a stall probe also needs 200 after release.
+- edge-case-hunter: MCP id and text are not compared: carried: `test_mcp.py` covers them.
+- edge-case-hunter: a wrong host or no expiry in a link: each token is 32 random bytes from `secrets`, so two answers cannot share one; the origin, expiry and family of a link are tested in `test_prefill.py`.
+- edge-case-hunter: escaped slashes hide a token: neither DRF's renderer nor `json.dumps` escapes a slash; the run also checks that each answer holds a link.
+- edge-case-hunter: one token for many answers: each token is 32 random bytes from `secrets`, so two answers cannot share one; the origin, expiry and family of a link are tested in `test_prefill.py`.
+- edge-case-hunter: the month changes: only a run over midnight UTC at the end of a month; the probe then fails, it does not pass.
+- edge-case-hunter: the warm-up status is ignored: carried: without its row nothing is locked and the probe fails.
+- edge-case-hunter: billing in the stall phase: carried: `test_store_limits.py` proves that a stalled usage row is not billed; the story asks for the totals of the concurrent phases.
+- edge-case-hunter: execution time in a lock wait: carried: it can only overstate a wait.
+- edge-case-hunter: the sampler query hangs: carried: a database that does not answer fails the timed requests as well.
+- edge-case-hunter: earlier BV rows: carried: Bouvet Island is uninhabited, so its rows can only be a run's.
+- edge-case-hunter: a failed preflight deletes BV counts: carried: Bouvet Island is uninhabited, so its rows can only be a run's.
+- edge-case-hunter: a foreign hash in the hashes file: carried: only this command writes the marker text and the hashes file.
+- edge-case-hunter: a real key with both markers: carried: only this command writes the marker text and the hashes file.
+- edge-case-hunter: late writes after a timeout: carried: needs a request over 30 s against a 500 ms store limit; what it leaves expires.
+- edge-case-hunter: an overlapping key prefix hides a key: needs a stored value where a key directly follows another `mwr_`; no code joins the two.
+- edge-case-hunter: a second run on one path: carried: both runs would have to use one path; the operator runs one.
+- edge-case-hunter: a truncated result: carried: the exit status is 2 and the file does not parse.
+- edge-case-hunter: a quoted prefix: carried: the input is the containers' own logs of the run.
+- edge-case-hunter: a partly written hashes file: a run that could not write its hashes exits 2, so there is no gate result to scan for.
+- edge-case-hunter: an impossible outcome code: only the application writes to that logger, and its codes are fixed; an unknown code would count as `invalid`, which is right for a new one.
+- edge-case-hunter: a duplicate series: carried: the exporter builds the samples from a dictionary, so a duplicate cannot occur.
+- edge-case-hunter: autocommit off: nothing in the project turns autocommit off; Django's own requests and commands never do.
+- edge-case-hunter: an undelivered token: carried: the row holds no name, nobody has the link, and the daily run deletes it after 7 days.
+- edge-case-hunter: a prefill row without a preset id: prefill rows are written only from a parsed request, whose Country basis always has the id.
+- edge-case-hunter: step 8 does not verify the image: `runtime.sh up` refuses unless the slot record names the manifest's image and commit, and Compose creates the container from that image; step 9 compares the files too.
+- edge-case-hunter: claim: both slots are driven: carried: two spellings of one server remain possible, but the documented commands name both slots, and nobody else runs it.
+- edge-case-hunter: claim: every answer equals the calculation: carried: requests go straight to gunicorn, and a stall probe also needs 200 after release.
+- edge-case-hunter: claim: usage equals answers: carried: `test_store_limits.py` proves that a stalled usage row is not billed; the story asks for the totals of the concurrent phases.
+- edge-case-hunter: claim: the longest lock wait: carried: it can only overstate a wait.
+- edge-case-hunter: claim: no raw key in a table: same as the overlapping key prefix above.
+- edge-case-hunter: claim: every token is in the hashes file: same as the escaped slashes above; the test now compares the whole hashes file with every key and token.
+- edge-case-hunter: claim: input without an API line exits 2: carried: the input is the containers' own logs of the run.
+- edge-case-hunter: claim: traffic opens only after both replays: the exception is for data that no backup holds, and is written down as a residual risk; the rehearsal requires both replays.
+- verification-gap: equal-length malformed metric sets: carried: the exporter builds the samples from a dictionary, so a duplicate cannot occur.
+- verification-gap: a failed result write is not tested: carried: the exit status is 2 and the file does not parse.
+- verification-gap: other: a duplicate series: carried: the exporter builds the samples from a dictionary, so a duplicate cannot occur.
+- verification-gap: other: BV rows: carried: Bouvet Island is uninhabited, so its rows can only be a run's.
+- verification-gap: other: exactness before the stall phase: carried: `test_store_limits.py` proves that a stalled usage row is not billed; the story asks for the totals of the concurrent phases.
+- verification-gap: other: a quoted prefix: carried: the input is the containers' own logs of the run.
+- verification-gap: other: a partial result: carried: the exit status is 2 and the file does not parse.
+- intent-alignment: the limit is for one statement, not for the request: the matrix is met: each stalled call answers in under 1 s in `test_store_limits.py`, and the load run measures the whole request.
+- intent-alignment: an outer transaction without `atomic`: nothing in the project turns autocommit off; Django's own requests and commands never do.
+- intent-alignment: slot identity rests on the URLs: carried: two spellings of one server remain possible, but the documented commands name both slots, and nobody else runs it.
+- intent-alignment: the edge is outside the measured time: carried: AD-27 sets the budget at the application; the connector gate covers the rest.
+- intent-alignment: bodies are compared only in part: carried: requests go straight to gunicorn, and a stall probe also needs 200 after release.
+- intent-alignment: the stall phase is outside the totals: carried: `test_store_limits.py` proves that a stalled usage row is not billed; the story asks for the totals of the concurrent phases.
+- intent-alignment: rows are owned by classification: carried: Bouvet Island is uninhabited, so its rows can only be a run's.
+- intent-alignment: transport failures are not counted: carried: a request that reaches no handler is in the access log and the uptime probe.
+- intent-alignment: the scan cannot prove where its input is from: carried: the input is the containers' own logs of the run.
+- intent-alignment: a replay may be skipped: as the claim above: documented for data that no backup holds.
+- intent-alignment: local evidence is not operational acceptance: carried: the gates are the operator's and the owner's, and stay pending.
