@@ -431,3 +431,7 @@ msgstr ""
 "Kami menerima permintaan untuk menghapus Tiket %(number)s beserta seluruh pesannya. Untuk mengonfirmasi, buka tautan ini lalu tekan tombolnya: %(link)s\n"
 "\n"
 "Tautan ini berlaku selama 7 hari. Jika Anda tidak memintanya, abaikan email ini dan tidak ada yang akan dihapus."
+
+#: public_api/views.py
+msgid "API key revoked."
+msgstr "Kunci API telah dicabut."

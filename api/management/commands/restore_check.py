@@ -9,7 +9,7 @@ from api import snapshots
 from mawareeth.ops_views import _schema_ready
 from mawareeth.release_gates import catalogs
 from public_api import prefill
-from public_api.models import PrefillToken
+from public_api.models import ApiKey, PrefillToken, UsageCounter
 
 
 class Command(BaseCommand):
@@ -59,6 +59,9 @@ class Command(BaseCommand):
         if expired:
             failed += 1
         self.stdout.write(f"prefill tokens={PrefillToken.objects.count()} expired={expired}")
+        revoked = ApiKey.objects.filter(revoked_at__isnull=False).count()
+        self.stdout.write(f"api_keys active={ApiKey.objects.count() - revoked} revoked={revoked} "
+                          f"usage_rows={UsageCounter.objects.count()}")
         failed += self.check_support()
         self.stdout.write(f"failures={failed}")
         if failed:

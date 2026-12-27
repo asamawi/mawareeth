@@ -1317,3 +1317,9 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-20-4-link-every-result-to-a-prefilled-interview.md`
   summary: Update the privacy text, which still lists prefilled links as planned.
   evidence: Story 20.4 stores a name-free family and Basis for up to 7 days behind a hashed token; the story excluded changes to the privacy text.
+
+## Story 20.6
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-20-6-issue-meter-and-revoke-billable-api-keys.md`
+  summary: Native review wanted for the new server text "API key revoked." in the 7 Locales other than English (ar, fr, ur, hi, id, ms, tr).
+  evidence: ar "تم إلغاء مفتاح API."; fr "Clé API révoquée."; ur "API کلید منسوخ کر دی گئی ہے۔"; hi "API कुंजी रद्द कर दी गई है।"; id "Kunci API telah dicabut."; ms "Kunci API telah dibatalkan."; tr "API anahtarı iptal edildi." (`locale/*/LC_MESSAGES/django.po`), drafted without native review.

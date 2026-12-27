@@ -1060,6 +1060,7 @@
           "invalid_name",
           "invalid_offset",
           "invalid_request",
+          "key_revoked",
           "malformed_json",
           "method_not_allowed",
           "no_heirs",
@@ -2546,7 +2547,7 @@
     }
   },
   "info": {
-    "description": "Exact Islamic inheritance shares from the Mawareeth engine.\n\nLook up codes with `relationships/` and `bases/` first. Show the disclaimer of every result. Errors are in English and carry a stable `error` code; refusals are results (`status: refused`) with a reason and no shares.\n\nWithout a key, each IP address has one free hourly limit, which every call that is answered uses, the lists and this document included; keep them instead of fetching them again. A request that is not valid does not count. Over the limit, the answer is 429 with the time to retry and how to ask for an API key.\n\nEach result carries `case_link`, a link that opens the family in the Mawareeth web app without any name; it works once and expires after 7 days. Send `include_case_link: false` when it is not wanted.\n\nClients must ignore response keys they do not know: keys can be added within `/v1/`. They must also accept codes they do not know in responses: countries, refusal reasons, error codes and relationships can be added too.",
+    "description": "Exact Islamic inheritance shares from the Mawareeth engine.\n\nLook up codes with `relationships/` and `bases/` first. Show the disclaimer of every result. Errors are in English and carry a stable `error` code, except that the `detail` of the 401 for a revoked key is in the request's Locale; refusals are results (`status: refused`) with a reason and no shares.\n\nWithout a key, each IP address has one free hourly limit, which every call that is answered uses, the lists and this document included; keep them instead of fetching them again. A request that is not valid does not count. Over the limit, the answer is 429 with the time to retry and how to ask for an API key.\n\nAn API key is asked for with a Ticket of the topic \"API access\" and sent as `Authorization: Bearer <key>`. It has its own quota of requests an hour, shared by every endpoint and the MCP server, in place of the free limit of the address. Each calculation answered for a key with a result or a refusal is one billable request; the lists and this document use the quota but are not billed, and an error is not billed. A revoked key is answered 401 and is not moved to the free limit. A credential that is not a known key is ignored: the free limit applies.\n\nEach result carries `case_link`, a link that opens the family in the Mawareeth web app without any name; it works once and expires after 7 days. Send `include_case_link: false` when it is not wanted.\n\nClients must ignore response keys they do not know: keys can be added within `/v1/`. They must also accept codes they do not know in responses: countries, refusal reasons, error codes and relationships can be added too.",
     "title": "Mawareeth public API",
     "version": "1"
   },
@@ -2587,6 +2588,24 @@
             },
             "description": "The request is not valid."
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdmissionError"
+                }
+              }
+            },
+            "description": "The API key was revoked; `detail` is in the request's Locale.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Always `Bearer error=\"invalid_token\"`.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
           "405": {
             "content": {
               "application/json": {
@@ -2623,7 +2642,7 @@
                 }
               }
             },
-            "description": "The free limit for the client address is used up.",
+            "description": "The free limit for the client address, or the quota of the API key, is used up.",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before retrying.",
@@ -2645,6 +2664,12 @@
             "description": "The service cannot answer now; try again later."
           }
         },
+        "security": [
+          {},
+          {
+            "apiKey": []
+          }
+        ],
         "summary": "The Bases: compare, the Schools and the Country presets."
       }
     },
@@ -2691,7 +2716,15 @@
                 }
               }
             },
-            "description": "The API key was revoked."
+            "description": "The API key was revoked; `detail` is in the request's Locale.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Always `Bearer error=\"invalid_token\"`.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "404": {
             "content": {
@@ -2749,7 +2782,7 @@
                 }
               }
             },
-            "description": "The free limit for the client address is used up.",
+            "description": "The free limit for the client address, or the quota of the API key, is used up.",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before retrying.",
@@ -2794,6 +2827,24 @@
             },
             "description": "The OpenAPI document."
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdmissionError"
+                }
+              }
+            },
+            "description": "The API key was revoked; `detail` is in the request's Locale.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Always `Bearer error=\"invalid_token\"`.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
           "405": {
             "content": {
               "application/json": {
@@ -2830,7 +2881,7 @@
                 }
               }
             },
-            "description": "The free limit for the client address is used up.",
+            "description": "The free limit for the client address, or the quota of the API key, is used up.",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before retrying.",
@@ -2852,6 +2903,12 @@
             "description": "The service cannot answer now; try again later."
           }
         },
+        "security": [
+          {},
+          {
+            "apiKey": []
+          }
+        ],
         "summary": "This document."
       }
     },
@@ -2890,6 +2947,24 @@
             },
             "description": "The request is not valid."
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdmissionError"
+                }
+              }
+            },
+            "description": "The API key was revoked; `detail` is in the request's Locale.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Always `Bearer error=\"invalid_token\"`.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
           "405": {
             "content": {
               "application/json": {
@@ -2926,7 +3001,7 @@
                 }
               }
             },
-            "description": "The free limit for the client address is used up.",
+            "description": "The free limit for the client address, or the quota of the API key, is used up.",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before retrying.",
@@ -2948,6 +3023,12 @@
             "description": "The service cannot answer now; try again later."
           }
         },
+        "security": [
+          {},
+          {
+            "apiKey": []
+          }
+        ],
         "summary": "The relationship codes."
       }
     }

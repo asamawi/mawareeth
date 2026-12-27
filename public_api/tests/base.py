@@ -29,7 +29,7 @@ class PublicApiTestCase(SimpleTestCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.enterClassContext(patch('public_api.admission.admit'))
+        cls.enterClassContext(patch('public_api.admission.admit', return_value=None))  # no API key, so no billing
         cls.enterClassContext(patch('public_api.prefill.link', return_value=None))  # test_prefill.py runs it
 
     def post(self, data):

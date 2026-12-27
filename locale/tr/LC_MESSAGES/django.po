@@ -447,3 +447,7 @@ msgstr ""
 "\n"
 "Bağlantı 7 gün geçerlidir. Bunu siz istemediyseniz bu e-postayı yok "
 "sayın; hiçbir şey silinmeyecektir."
+
+#: public_api/views.py
+msgid "API key revoked."
+msgstr "API anahtarı iptal edildi."

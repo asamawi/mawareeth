@@ -26,8 +26,12 @@
 #                                    ledger (export_support_deletions) to
 #                                    $state_dir/support-deletions.tsv (mode 0600,
 #                                    written atomically, left unchanged on any
-#                                    failure), then delete expired prefill links
-#                                    (purge_prefill_tokens)
+#                                    failure), then copy the revoked API keys
+#                                    (export_api_key_revocations) to
+#                                    $state_dir/api-key-revocations.tsv in the same
+#                                    way, then delete expired prefill links
+#                                    (purge_prefill_tokens) and old API usage counts
+#                                    (purge_api_usage)
 #   sudo deploy/monitor.sh support-outbox
 #                                    send due support emails (manage.py
 #                                    send_support_outbox) in the active slot's
@@ -423,6 +427,7 @@ cmd_token_check() {
 # the persisted route serves, found by its Compose labels (the same way backup.sh
 # finds PostgreSQL), so it needs no release manifest or runtime snapshot.
 support_ledger_file="$state_dir/support-deletions.tsv"
+revocations_file="$state_dir/api-key-revocations.tsv"
 check_sessions_timeout() {
   [[ "$sessions_timeout" =~ ^[1-9][0-9]{0,3}$ ]] || die 'MAWAREETH_CLEAR_SESSIONS_TIMEOUT must be 1-9999 seconds'
 }
@@ -469,11 +474,39 @@ cmd_clear_sessions() {
   atomic_write "$support_cleanup_file" 0644 "# HELP mawareeth_support_cleanup_last_success_timestamp_seconds $help_cleanup
 # TYPE mawareeth_support_cleanup_last_success_timestamp_seconds gauge
 mawareeth_support_cleanup_last_success_timestamp_seconds $cleaned_at" || install_fail "could not write $support_cleanup_file"
-  # Expired prefill links (family data without names). Last, so that its failure fails the unit without also
-  # ageing the support cleanup series.
+  # From here on a failure fails the unit without also ageing the support cleanup series.
+  # The revoked API keys are copied to the host too: a restore from an older backup brings a key back as active, and
+  # the restore runbook replays this file. It holds only key hashes and times.
+  local revocations revocation_line
+  local revocation_re="^[0-9a-f]{64}${tab}[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z\$"
+  revocations="$(timeout --kill-after=5 "$((sessions_timeout + 30))" docker exec "$ids" timeout "$sessions_timeout" python manage.py export_api_key_revocations 9>&-)" \
+    || install_fail "export_api_key_revocations failed in app-$ACTIVE_SLOT"
+  while IFS= read -r revocation_line; do
+    [[ -z "$revocations" || "$revocation_line" =~ $revocation_re ]] || install_fail 'export_api_key_revocations printed a malformed line; the revocations file is unchanged'
+  done <<< "$revocations"
+  # A revocation is final and keys are never deleted, so an export that lacks a key the file holds comes from a
+  # restored database that has not had the replay yet: replacing the file would lose the revocation for good.
+  if [[ -e "$revocations_file" ]]; then
+    local held_hash held_rest
+    while IFS="$tab" read -r held_hash held_rest || [[ -n "$held_hash" ]]; do
+      [[ -z "$held_hash" || $'\n'"$revocations" == *$'\n'"$held_hash$tab"* ]] \
+        || install_fail 'the revocations file holds a key the export lacks; the file is unchanged: run replay_api_key_revocations first (deploy/README.md, restore step 9)'
+    done < "$revocations_file"
+  fi
+  if [[ -z "$revocations" ]]; then
+    temporary="$(mktemp "$state_dir/.tmp.XXXXXX")" || install_fail 'cannot write the API key revocations'
+    if ! { chmod 0600 "$temporary" && sync -- "$temporary" && mv -f -- "$temporary" "$revocations_file" && sync -- "$state_dir"; }; then
+      rm -f -- "$temporary"; install_fail 'cannot write the API key revocations'
+    fi
+  else
+    atomic_write "$revocations_file" 0600 "$revocations" || install_fail 'cannot write the API key revocations'
+  fi
+  # Expired prefill links (family data without names).
   timeout --kill-after=5 "$((sessions_timeout + 30))" docker exec "$ids" timeout "$sessions_timeout" python manage.py purge_prefill_tokens 9>&- \
     || install_fail "purge_prefill_tokens failed in app-$ACTIVE_SLOT"
-  say "cleared expired sessions, old metric markers, expired support data and expired prefill links in app-$ACTIVE_SLOT"
+  timeout --kill-after=5 "$((sessions_timeout + 30))" docker exec "$ids" timeout "$sessions_timeout" python manage.py purge_api_usage 9>&- \
+    || install_fail "purge_api_usage failed in app-$ACTIVE_SLOT"
+  say "cleared expired sessions, old metric markers, expired support data, expired prefill links and old API usage in app-$ACTIVE_SLOT"
 }
 
 # unit_service in backup.sh runs backup.sh; this runs monitor.sh and needs Docker. A deploy

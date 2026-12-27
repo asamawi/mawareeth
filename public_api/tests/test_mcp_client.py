@@ -6,8 +6,9 @@ from unittest.mock import patch
 import httpx2
 from django.test import LiveServerTestCase, override_settings
 from mcp import Client, MCPError
+from mcp.client.streamable_http import streamable_http_client
 
-from public_api import admission, mcp
+from public_api import admission, keys, mcp
 from public_api.tests.base import COMPARE, HANBALI, body, heirs
 from public_api.tests.test_admission import JAFARI, WINDOW
 
@@ -108,6 +109,21 @@ class OfficialClientTests(LiveServerTestCase):
         error = self.connected(use)
         self.assertEqual((error.code, error.data['error']), (mcp.RATE_LIMITED, 'rate_limited'))
         self.assertEqual(error.message, error.data['detail'])
+
+    def test_a_revoked_key(self):
+        key, secret = keys.issue('Revoked', 'r@example.org', 10)
+        keys.revoke(key.pk)
+
+        async def run():
+            async with httpx2.AsyncClient(headers={'Authorization': f'Bearer {secret}'}) as http:
+                async with Client(streamable_http_client(self.url, http_client=http)) as client:
+                    try:
+                        await client.call_tool('calculate_inheritance', body(heirs('son'), locale='fr'))
+                    except MCPError as error:
+                        return error.error
+
+        error = asyncio.run(run())
+        self.assertEqual((error.code, error.message), (mcp.UNAUTHORIZED, 'Clé API révoquée.'))
 
     def test_get_and_delete_are_not_allowed(self):
         for method in ('GET', 'DELETE'):

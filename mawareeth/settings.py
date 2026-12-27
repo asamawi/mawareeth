@@ -200,6 +200,9 @@ except ValueError as error:
 if PUBLIC_API_FREE_PER_IP_PER_HOUR < 1:
     raise ImproperlyConfigured("PUBLIC_API_FREE_PER_IP_PER_HOUR must be an integer of at least 1.")
 
+# The monthly usage counts of API keys are kept this long (public_api.keys).
+PUBLIC_API_USAGE_RETENTION_MONTHS = 24
+
 ALLOWED_HOSTS = _production_hosts()
 CSRF_TRUSTED_ORIGINS = _csrf_trusted_origins()
 

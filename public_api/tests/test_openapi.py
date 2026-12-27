@@ -143,6 +143,10 @@ class DocumentTests(PublicApiTestCase):
         self.assertEqual(set(paths), {'/calculate/', '/relationships/', '/bases/', '/openapi.json'})
         calculate = paths['/calculate/']['post']
         self.assertEqual(calculate['security'], [{}, {'apiKey': []}])
+        for path in paths.values():
+            for operation in path.values():
+                self.assertEqual(operation['security'], [{}, {'apiKey': []}])
+                self.assertIn('WWW-Authenticate', operation['responses']['401']['headers'])
         self.assertEqual(document['components']['securitySchemes']['apiKey']['scheme'], 'bearer')
         self.assertLessEqual({'400', '401', '404', '405', '413', '429', '503'}, set(calculate['responses']))
         for path in paths.values():

@@ -20,23 +20,32 @@ from public_api.refusal_texts import TEXTS
 ERROR_CODES = (
     'ambiguous_relationship', 'conflicting_name', 'duplicate_answer', 'duplicate_id', 'duplicate_key',
     'gender_mismatch', 'graph_cycle', 'graph_too_deep', 'invalid_amount', 'invalid_answer', 'invalid_basis',
-    'invalid_id', 'invalid_link', 'invalid_name', 'invalid_offset', 'invalid_request', 'malformed_json',
+    'invalid_id', 'invalid_link', 'invalid_name', 'invalid_offset', 'invalid_request', 'key_revoked', 'malformed_json',
     'method_not_allowed', 'no_heirs', 'not_acceptable', 'not_found', 'person_not_alive', 'rate_limited',
     'too_large', 'too_many_deaths', 'too_many_heirs', 'unavailable', 'unknown_key', 'unknown_person',
     'unknown_relationship', 'unsupported_currency', 'unsupported_locale',
 )
 _DATE = r'^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
 _VERSES = ('quran_4_11', 'quran_4_12', 'quran_4_176')
+# A key is optional everywhere.
+_SECURITY = [{}, {'apiKey': []}]
 
 DESCRIPTION = """\
 Exact Islamic inheritance shares from the Mawareeth engine.
 
 Look up codes with `relationships/` and `bases/` first. Show the disclaimer of every result. Errors are in English \
-and carry a stable `error` code; refusals are results (`status: refused`) with a reason and no shares.
+and carry a stable `error` code, except that the `detail` of the 401 for a revoked key is in the request's Locale; \
+refusals are results (`status: refused`) with a reason and no shares.
 
 Without a key, each IP address has one free hourly limit, which every call that is answered uses, the lists and this \
 document included; keep them instead of fetching them again. A request that is not valid does not count. Over the \
 limit, the answer is 429 with the time to retry and how to ask for an API key.
+
+An API key is asked for with a Ticket of the topic "API access" and sent as `Authorization: Bearer <key>`. It has its \
+own quota of requests an hour, shared by every endpoint and the MCP server, in place of the free limit of the \
+address. Each calculation answered for a key with a result or a refusal is one billable request; the lists and this \
+document use the quota but are not billed, and an error is not billed. A revoked key is answered 401 and is not moved \
+to the free limit. A credential that is not a known key is ignored: the free limit applies.
 
 Each result carries `case_link`, a link that opens the family in the Mawareeth web app without any name; it works \
 once and expires after 7 days. Send `include_case_link: false` when it is not wanted.
@@ -319,13 +328,16 @@ def _response(description, schema, **headers):
 def _errors(*statuses):
     described = {
         '400': _response('The request is not valid.', _ref('Error')),
-        '401': _response('The API key was revoked.', _ref('AdmissionError')),
+        '401': _response('The API key was revoked; `detail` is in the request\'s Locale.', _ref('AdmissionError'),
+                         WWW_Authenticate={'description': 'Always `Bearer error="invalid_token"`.',
+                                           'schema': _string()}),
         '404': _response('The `format` query parameter names a format other than JSON.', _ref('Error')),
         '405': _response('Another method was used.', _ref('Error'),
                          Allow={'description': 'The allowed methods.', 'schema': _string()}),
         '406': _response('Only JSON can be returned.', _ref('Error')),
         '413': _response(f'The body is over {views.MAX_BODY_BYTES} bytes.', _ref('Error')),
-        '429': _response('The free limit for the client address is used up.', _ref('RateLimited'),
+        '429': _response('The free limit for the client address, or the quota of the API key, is used up.',
+                         _ref('RateLimited'),
                          Retry_After={'description': 'Seconds to wait before retrying.',
                                       'schema': {'type': 'integer', 'minimum': 1}}),
         '503': _response('The service cannot answer now; try again later.', _ref('Error')),
@@ -335,12 +347,12 @@ def _errors(*statuses):
 
 def _list_operation(operation, summary, schema):
     return {'get': {
-        'operationId': operation, 'summary': summary,
+        'operationId': operation, 'summary': summary, 'security': _SECURITY,
         'parameters': [{'name': 'locale', 'in': 'query', 'required': False,
                         'description': f'A live Locale, or "{lists.ALL}" for every one. Left out, English. No other '
                                        'parameter is accepted.',
                         'schema': _ref('ListLocale')}],
-        'responses': {'200': _response('The list.', _ref(schema)), **_errors('400', '405', '406', '429', '503')},
+        'responses': {'200': _response('The list.', _ref(schema)), **_errors('400', '401', '405', '406', '429', '503')},
     }}
 
 
@@ -356,7 +368,7 @@ def build():
         'paths': {
             '/calculate/': {'post': {
                 'operationId': 'calculate', 'summary': 'Calculate the shares of a family.',
-                'security': [{}, {'apiKey': []}],
+                'security': _SECURITY,
                 'requestBody': {'required': True, 'description': f'At most {views.MAX_BODY_BYTES} bytes of UTF-8 JSON.',
                                 'content': {'application/json': {'schema': _ref('CalculationRequest')}}},
                 'responses': {'200': _response('A result or a refusal.', _ref('CalculationResult')),
@@ -366,9 +378,9 @@ def build():
             '/bases/': _list_operation('listBases', 'The Bases: compare, the Schools and the Country presets.',
                                        'BasisList'),
             '/openapi.json': {'get': {
-                'operationId': 'describe', 'summary': 'This document.',
+                'operationId': 'describe', 'summary': 'This document.', 'security': _SECURITY,
                 'responses': {'200': _response('The OpenAPI document.', {'type': 'object'}),
-                              **_errors('405', '406', '429', '503')},
+                              **_errors('401', '405', '406', '429', '503')},
             }},
         },
         'components': {

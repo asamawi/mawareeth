@@ -45,7 +45,7 @@ PREVIEW_URL = '/api/v1/case/preview/'
 class PrefillTestCase(InterviewHelpers, TransactionTestCase):
     def setUp(self):
         super().setUp()
-        patcher = patch('public_api.admission.admit')
+        patcher = patch('public_api.admission.admit', return_value=None)  # no API key
         patcher.start()
         self.addCleanup(patcher.stop)
 

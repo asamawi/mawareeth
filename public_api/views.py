@@ -1,7 +1,8 @@
 """The public endpoints: bounded, stateless and anonymous.
 
 They have no authentication class and never read the session, so they set no cookie, and their only queries are the
-admission counter, the event count (`public_api.admission`) and, for a result with a Case link, one prefill token
+admission counter, the event count (`public_api.admission`), for a request with an API key the key row and, for a
+calculation answered for it, its usage counter, and, for a result with a Case link, one prefill token
 (`public_api.prefill`). A request is validated first, then admitted, so an invalid one is never counted. A log
 line holds a fixed outcome code, the status, the latency and, for a calculation, the Heir count: never the body, the
 query, a name, a relationship, an amount or an exception message.
@@ -17,7 +18,9 @@ from types import SimpleNamespace
 from django.conf import settings
 from django.contrib.auth.decorators import login_not_required
 from django.http import Http404, HttpResponse
+from django.utils import translation
 from django.utils.decorators import method_decorator
+from django.utils.translation import gettext
 from django.views.decorators.cache import never_cache
 from rest_framework.negotiation import DefaultContentNegotiation
 from rest_framework.parsers import BaseParser
@@ -89,12 +92,21 @@ def _not_admitted(error, request):
     """`(status, outcome, body, headers)` for a request that admission did not let through."""
     if isinstance(error, admission.Unavailable):
         return 503, 'admission_unavailable', {'error': 'unavailable', 'detail': 'try again later'}, {}
+    if isinstance(error, admission.KeyRevoked):
+        with translation.override(error.language):
+            detail = gettext('API key revoked.')
+        headers = {'WWW-Authenticate': 'Bearer error="invalid_token"', 'Content-Language': error.language}
+        return 401, 'key_revoked', {'error': 'key_revoked', 'detail': detail}, headers
     retry_at = datetime.now(dt_timezone.utc) + timedelta(seconds=error.retry_after)
     retry_at = retry_at.strftime('%Y-%m-%dT%H:%M:%SZ')
     url = request.build_absolute_uri('/en/contact/')
-    detail = (f'Too many requests; try again after {retry_at}. The free limit is {settings.PUBLIC_API_FREE_PER_IP_PER_HOUR} '
-              f'requests an hour for each IP address. For an API key with a higher limit, open a Ticket with the topic '
-              f'"API access" at {url}')
+    if error.quota is None:
+        limit = (f'The free limit is {settings.PUBLIC_API_FREE_PER_IP_PER_HOUR} requests an hour for each IP address. '
+                 'For an API key with a higher limit')
+    else:
+        limit = f"This API key's quota is {error.quota} requests an hour. For a higher quota"
+    detail = (f'Too many requests; try again after {retry_at}. {limit}, open a Ticket with the topic "API access" at '
+              f'{url}')
     body = {'error': 'rate_limited', 'detail': detail, 'retry_after': error.retry_after, 'retry_at': retry_at,
             'key_request_url': url}
     return 429, 'rate_limited', body, {'Retry-After': str(error.retry_after)}
@@ -132,15 +144,17 @@ class CalculateView(PublicView):
         started = time.monotonic()
         heirs = language = None
         headers = {}
+        admitted = []
         try:
             parsed = parse_request(_read(request._request))
             heirs = parsed.heir_count
             body = calculate(
-                parsed, lambda: admission.admit(request._request, parsed.locale),
+                parsed, lambda: admitted.append(admission.admit(request._request, parsed.locale)),
                 lambda case: prefill.link(case, parsed.locale,
                                           request._request.build_absolute_uri(f'/{parsed.locale}/open/')))
+            admission.bill(*admitted)  # a result or a refusal is billed, before it is sent
             status, outcome, language = 200, body['status'], parsed.locale
-        except (admission.OverLimit, admission.Unavailable) as error:
+        except admission.NOT_ADMITTED as error:
             status, outcome, body, headers = _not_admitted(error, request._request)
         except RequestError as error:
             status, outcome = error.status, error.error
@@ -150,7 +164,7 @@ class CalculateView(PublicView):
         logger.info('public_api outcome=%s status=%d latency_ms=%d heirs=%s', outcome, status,
                     int((time.monotonic() - started) * 1000), heirs)
         # Errors are in English, whatever language the request's headers ask the rest of the site for.
-        return Response(body, status=status, headers={**headers, 'Content-Language': language or 'en'})
+        return Response(body, status=status, headers={'Content-Language': language or 'en', **headers})
 
 
 class _AnyFormat(DefaultContentNegotiation):
@@ -189,14 +203,14 @@ class _ListView(PublicView):
             admission.admit(request._request, locale or DEFAULT_LOCALE)  # `all` is counted as an unknown Locale
             body = self.listing(locale)
             status, outcome, language = 200, 'listed', ', '.join(body['locales'])
-        except (admission.OverLimit, admission.Unavailable) as error:
+        except admission.NOT_ADMITTED as error:
             status, outcome, body, headers = _not_admitted(error, request._request)
         except RequestError as error:
             status, outcome, body = error.status, error.error, _error_body(error)
         except Exception as error:
             status, outcome, body = _unavailable(error)
         _log(outcome, status, started)
-        return Response(body, status=status, headers={**headers, 'Content-Language': language})
+        return Response(body, status=status, headers={'Content-Language': language, **headers})
 
 
 class RelationshipsView(_ListView):
@@ -216,7 +230,7 @@ class OpenAPIView(PublicView):
             admission.admit(request._request, DEFAULT_LOCALE)
             response = HttpResponse(DOCUMENT.read_bytes(), content_type='application/json')
             outcome = 'described'
-        except (admission.OverLimit, admission.Unavailable) as error:
+        except admission.NOT_ADMITTED as error:
             status, outcome, body, headers = _not_admitted(error, request._request)
             response = Response(body, status=status, headers=headers)
         except Exception as error:

@@ -1812,6 +1812,8 @@ case "\$1" in
   exec) [[ ! -e '$S/docker-exec-fails' ]] || exit 1
     case "\$*" in
       *purge_prefill_tokens*) [[ ! -e '$S/docker-purge-prefill-fails' ]] || exit 1 ;;
+      *export_api_key_revocations*) [[ ! -e '$S/docker-revocations-fails' ]] || exit 1; [[ ! -e '$S/docker-revocations-output' ]] || cat '$S/docker-revocations-output' ;;
+      *purge_api_usage*) [[ ! -e '$S/docker-purge-usage-fails' ]] || exit 1 ;;
       *support_metrics*) [[ ! -e '$S/docker-metrics-fails' ]] || exit 1; [[ ! -e '$S/docker-metrics-output' ]] || cat '$S/docker-metrics-output' ;;
       *) [[ ! -e '$S/docker-exec-output' ]] || cat '$S/docker-exec-output' ;;
     esac ;;
@@ -1893,6 +1895,45 @@ rm -f "$cprom"
 run "$monitor" clear-sessions; expect_rc 1 'clear-sessions when the prefill purge fails'
 [[ -e "$cprom" ]] || fail 'a failed prefill purge must not hold back the support cleanup timestamp'
 rm -f "$S/docker-purge-prefill-fails"
+# The revoked API keys are copied to the host the same way, after the support cleanup was published.
+run "$monitor" clear-sessions; expect_rc 0 'clear-sessions with no revoked key'
+need "$S/calls.log" "docker exec $container timeout 300 python manage.py export_api_key_revocations"
+need "$S/calls.log" "docker exec $container timeout 300 python manage.py purge_api_usage"
+revocations_file="$state/api-key-revocations.tsv"
+[[ -f "$revocations_file" && ! -s "$revocations_file" ]] || fail 'an empty export must write an empty revocations file'
+printf '%s\t2026-12-04T10:20:30Z\n%s\t2026-12-05T00:00:01Z\n' "$hash_a" "$hash_b" > "$S/docker-revocations-output"
+run "$monitor" clear-sessions; expect_rc 0 'clear-sessions with a valid revocations export'
+if (( modes_work )); then [[ "$("$real_stat" -c %a "$revocations_file")" == 600 ]] || fail 'the revocations file must be mode 0600'; fi
+[[ "$(wc -l < "$revocations_file")" == 2 ]] || fail 'the revocations file must hold the two exported lines'
+need "$revocations_file" "$hash_a"$'\t2026-12-04T10:20:30Z'
+cp "$revocations_file" "$S/revocations-before"
+for bad in 'garbage' "${hash_a^^}"$'\t2026-12-04T10:20:30Z' "$hash_a"$'\t2026-12-04 10:20:30' "$hash_a"$'\t2026-12-04T10:20:30Z\textra'; do
+  printf '%s\t2026-12-06T00:00:00Z\n%s\n' "$hash_b" "$bad" > "$S/docker-revocations-output"
+  rm -f "$cprom"
+  run "$monitor" clear-sessions; expect_rc 1 "clear-sessions with a malformed revocation line: $bad"
+  cmp -s "$revocations_file" "$S/revocations-before" || fail 'a malformed export must leave the revocations file unchanged'
+  [[ -e "$cprom" ]] || fail 'a failed revocations copy must not hold back the support cleanup timestamp'
+done
+# A revocation the file holds cannot go away: an export without it (a restored database before the replay) is refused.
+for lacking in "$hash_a"$'\t2026-12-04T10:20:30Z' ''; do
+  printf '%s' "$lacking" > "$S/docker-revocations-output"
+  run "$monitor" clear-sessions; expect_rc 1 "clear-sessions with an export that lacks a revocation: ${lacking:-empty}"
+  cmp -s "$revocations_file" "$S/revocations-before" || fail 'an export that lacks a revocation must leave the file unchanged'
+  need "$tmp/out" 'run replay_api_key_revocations first'
+done
+# A superset is accepted, and the hashes are compared, not the times.
+hash_c="$(printf 'c%.0s' {1..64})"
+printf '%s\t2026-12-04T10:20:31Z\n%s\t2026-12-05T00:00:01Z\n%s\t2026-12-07T00:00:00Z\n' "$hash_a" "$hash_b" "$hash_c" > "$S/docker-revocations-output"
+run "$monitor" clear-sessions; expect_rc 0 'clear-sessions with a superset of the held revocations'
+[[ "$(wc -l < "$revocations_file")" == 3 ]] || fail 'a superset must replace the revocations file'
+cp "$revocations_file" "$S/revocations-before"
+: > "$S/docker-revocations-fails"
+run "$monitor" clear-sessions; expect_rc 1 'clear-sessions when the revocations export fails'
+cmp -s "$revocations_file" "$S/revocations-before" || fail 'a failed export must leave the revocations file unchanged'
+rm -f "$S/docker-revocations-fails"
+: > "$S/docker-purge-usage-fails"
+run "$monitor" clear-sessions; expect_rc 1 'clear-sessions when the usage purge fails'
+rm -f "$S/docker-purge-usage-fails" "$S/docker-revocations-output"
 # install refuses a bad timeout before writing any unit.
 rm -f "$units"/mawareeth-*
 run "$monitor" MAWAREETH_CLEAR_SESSIONS_TIMEOUT=0 install; expect_rc 2 'install with a bad clear-sessions timeout'

@@ -1,7 +1,7 @@
 """The MCP server: one stateless Streamable-HTTP endpoint of protocol revision 2026-07-28, in plain JSON.
 
-Its three tools call the functions the public endpoints call, behind the same admission bucket, so their results are
-the API's. Nothing is kept between requests: there is no session, no stream and no Case. The whole envelope (Origin,
+Its three tools call the functions the public endpoints call, behind the same admission buckets and billing, so their
+results are the API's. Nothing is kept between requests: there is no session, no stream and no Case. The whole envelope (Origin,
 body, message shapes, headers, `_meta`, method and tool) is checked before any work; each tool call is then validated,
 admitted and answered on its own.
 
@@ -44,7 +44,9 @@ INVALID_PARAMS = -32602
 INTERNAL_ERROR = -32603
 HEADER_MISMATCH = -32020
 UNSUPPORTED_VERSION = -32022
-RATE_LIMITED = 429  # our own code, outside the range JSON-RPC reserves
+# Our own codes, outside the range JSON-RPC reserves.
+RATE_LIMITED = 429
+UNAUTHORIZED = 401
 
 _VERSION_KEY = 'io.modelcontextprotocol/protocolVersion'
 _CAPABILITIES_KEY = 'io.modelcontextprotocol/clientCapabilities'
@@ -254,20 +256,23 @@ def _call(request, request_id, params):
     """`(HTTP status, outcome, message, headers, Heir count)` of one tool call."""
     name, arguments = params['name'], params.get('arguments', {})
     heirs = None
+    admitted = []
     try:
         if name == 'calculate_inheritance':
             parsed = parse_request(arguments)
             heirs = parsed.heir_count
             body = calculate(
-                parsed, lambda: admission.admit(request, parsed.locale, event='mcp_call'),
+                parsed, lambda: admitted.append(admission.admit(request, parsed.locale, event='mcp_call')),
                 lambda case: prefill.link(case, parsed.locale, request.build_absolute_uri(f'/{parsed.locale}/open/')))
             outcome = body['status']
         else:
             body, outcome = _listed(request, name, arguments), 'listed'
-        return 200, outcome, _result(request_id, _tool_result(body, False)), {}, heirs
-    except (admission.OverLimit, admission.Unavailable) as error:
+        answer = _result(request_id, _tool_result(body, False))
+        admission.bill(*admitted)  # only a calculation leaves its key here
+        return 200, outcome, answer, {}, heirs
+    except admission.NOT_ADMITTED as error:
         status, outcome, body, headers = views._not_admitted(error, request)
-        code = RATE_LIMITED if status == 429 else INTERNAL_ERROR
+        code = {401: UNAUTHORIZED, 429: RATE_LIMITED}.get(status, INTERNAL_ERROR)
         return status, outcome, _error(request_id, code, body['detail'], body), headers, heirs
     except RequestError as error:
         body = views._error_body(error)
@@ -328,7 +333,7 @@ class MCPView(views.PublicView):
                 _log('-', 'notification', 202, started)
                 return HttpResponse(status=202)
 
-            messages, statuses, headers = [], [], {}
+            messages, statuses, headers, languages = [], [], {}, set()
             for request_id, method, params in requests:
                 began = time.monotonic()
                 try:
@@ -339,6 +344,7 @@ class MCPView(views.PublicView):
                 _log(params['name'] if method == 'tools/call' else '-', outcome, status, began, heirs)
                 messages.append(message)
                 statuses.append(status)
+                languages.add(extra.pop('Content-Language', 'en'))
                 headers.update(extra)
         except _Rejected as error:
             _log('-', error.outcome, error.status, started)
@@ -350,8 +356,9 @@ class MCPView(views.PublicView):
 
         # Answers that all failed alike say so in the status; otherwise each message speaks for itself.
         status = statuses[0] if statuses[0] >= 400 and len(set(statuses)) == 1 else 200
-        return self._respond(messages if isinstance(data, list) else messages[0], status, headers)
+        language = ', '.join(sorted(languages))
+        return self._respond(messages if isinstance(data, list) else messages[0], status, headers, language)
 
-    def _respond(self, body, status, headers=None):
-        # Protocol messages and errors are in English; a result says its own Locale.
-        return Response(body, status=status, headers={**(headers or {}), 'Content-Language': 'en'})
+    def _respond(self, body, status, headers=None, language='en'):
+        # Protocol messages and errors are in English, apart from a revoked key's; a result says its own Locale.
+        return Response(body, status=status, headers={**(headers or {}), 'Content-Language': language})

@@ -120,8 +120,9 @@ class SubmissionTests(SupportCase):
         self.assertEqual(names, {
             'number', 'topic', 'email', 'locale', 'case_link', 'state', 'closed_at', 'first_reply_at',
             'reply_token', 'idempotency_key', 'created_at', 'messages', 'deletion_request',
-            'deletion_requested_at', 'deletion_token_hash', 'deletion_link_expires_at'})
+            'deletion_requested_at', 'deletion_token_hash', 'deletion_link_expires_at', 'api_key'})
         ticket = Ticket.objects.get()
+        self.assertIsNone(ticket.api_key)  # only the owner sets it, by issuing a key
         self.assertEqual((ticket.email, ticket.case_link, ticket.locale), (EMAIL, CASE_LINK, 'en'))
 
     def test_the_acknowledgement_is_rendered_in_the_submission_locale(self):
