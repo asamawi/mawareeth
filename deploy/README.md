@@ -538,7 +538,12 @@ sudo deploy/release.sh recover
 
 ### Manual restore runbook
 
-For a real recovery (a rebuilt host, or a deliberate data rollback), run as root from the deployment checkout on a host with the runtime images loaded and the four secrets under `/etc/mawareeth` restored from escrow. Set `STATE` to the absolute state directory (default `<checkout>/deploy/runtime`).
+For a real recovery (a rebuilt host, or a deliberate data rollback), run as root from the deployment checkout on a host with the runtime images loaded and the four secrets under `/etc/mawareeth` restored from escrow. Set `STATE` to the absolute state directory (default `<checkout>/deploy/runtime`; for any other one also `export MAWAREETH_RUNTIME_DIR="$STATE"`).
+
+Two more things no backup holds, and `runtime.sh` and `release.sh` refuse without them:
+
+- The release manifest, at `/root/release-manifest.json` (`root:root`, mode 0600), with the checkout at its commit and its image loaded. On an existing host it is the one of the routed slot (`COMMIT=` in `$STATE/slots/<slot>.env`), normally a copy of `/etc/mawareeth/release-manifest.json`. On a rebuilt host step 4 says which one.
+- With `EDGE_MODE=cloudflare`, the files of `/etc/mawareeth/origin-tls` (see [Cloudflare edge](#cloudflare-edge) and, with `ORIGIN_CLIENT_AUTH=require`, [Authenticated Origin Pulls](#authenticated-origin-pulls)). A rebuilt host needs them before step 4.
 
 0. **Data rollback while the app still runs:** stop new traffic and the writers first, so no deletion can be confirmed after the export, then refresh the deletion ledger from the still-running app container (routed slot, here `blue`), and only then stop the app:
 
@@ -560,13 +565,15 @@ For a real recovery (a rebuilt host, or a deliberate data rollback), run as root
    ```console
    systemctl stop mawareeth-backup.timer mawareeth-restore-check.timer mawareeth-backup.service mawareeth-restore-check.service
    systemctl stop mawareeth-support-outbox.timer mawareeth-clear-sessions.timer mawareeth-public-api-metrics.timer
+   systemctl stop mawareeth-support-outbox.service mawareeth-clear-sessions.service mawareeth-public-api-metrics.service
    docker compose -p mawareeth stop app-blue app-green caddy
    ```
 
-2. Define the helpers. Restic runs exactly like the script (secrets stay in mounted files, same SSH options) and holds `backup.lock` for each call:
+2. Define the helpers. Restic runs exactly like the script (secrets stay in mounted files, same SSH options) and holds `backup.lock` for each call. On a rebuilt host `runtime.env` is missing until step 4, which sets `PGU` and `PGD` again:
 
    ```console
-   STATE="$(realpath deploy/runtime)"; LOCK="$STATE/backup.lock"; install -d -o root -g root -m 0700 "$STATE"
+   set -o pipefail
+   STATE="${STATE:-$(realpath deploy/runtime)}"; LOCK="$STATE/backup.lock"; install -d -o root -g root -m 0700 "$STATE"
    U="$(sed -n 's/^STORAGE_BOX_USER=//p' /etc/mawareeth/backup.env)"; H="$(sed -n 's/^STORAGE_BOX_HOST=//p' /etc/mawareeth/backup.env)"
    P="$(sed -n 's/^RESTIC_REPOSITORY_PATH=//p' /etc/mawareeth/backup.env)"; IMAGE="$(sed -n 's/^RESTIC_IMAGE=//p' deploy/runtime-images.lock)"
    PGU="$(sed -n 's/^POSTGRES_USER=//p' /etc/mawareeth/runtime.env)"; PGD="$(sed -n 's/^POSTGRES_DB=//p' /etc/mawareeth/runtime.env)"
@@ -585,6 +592,8 @@ For a real recovery (a rebuilt host, or a deliberate data rollback), run as root
    install -d -o root -g root -m 0700 /etc/mawareeth
    restic dump HOST_ID /host-state.tar | tar -t
    restic dump HOST_ID /host-state.tar | tar -x --numeric-owner -C /
+   PGU="$(sed -n 's/^POSTGRES_USER=//p' /etc/mawareeth/runtime.env)"; PGD="$(sed -n 's/^POSTGRES_DB=//p' /etc/mawareeth/runtime.env)"
+   grep ^COMMIT= "$STATE"/slots/*.env
    MAWAREETH_RELEASE_MANIFEST=/root/release-manifest.json deploy/runtime.sh status
    ```
 
@@ -594,23 +603,39 @@ For a real recovery (a rebuilt host, or a deliberate data rollback), run as root
    restic dump NEWEST_HOST_ID /host-state.tar | tar -x --numeric-owner -C / "${STATE#/}/api-key-revocations.tsv" "${STATE#/}/support-deletions.tsv"
    ```
 
-   A run from before these files were archived has neither: `tar` says `Not found in archive`. Use the newest run that has them; see the residual risk in step 9 when none does.
+   `tar` says `Not found in archive` for a file the run does not have (runs from before these files were archived have neither). Take each file from the newest run that has it; see the residual risk in step 9 when none does.
 
-   The release manifest for the `status` check is the `release-manifest.json` of the commit in the restored slot record of the routed slot (`COMMIT=` in `$STATE/slots/<slot>.env`): download the workflow's `release-manifest-<commit>` artifact, or your archived copy of it, as described in [Immutable release artifacts](#immutable-release-artifacts), and keep it root-only (mode 0600). The deploy journal is not archived: an absent journal means idle. The archive is a point-in-time copy taken without the deploy lock, so a backup that ran during a deploy can pair a new slot record with the old route. Check that `runtime.sh status` and the restored route and records agree (the routed slot's record names the release you mean to serve); if they disagree, fix them with the [Crash recovery](#crash-recovery) steps (`release.sh recover`, or its manual recovery fallback) before deploying. On a data rollback of an existing host, skip this step: its host state is current.
-5. **Data rollback on an existing host: never destroy the current data.** Take a final backup (`deploy/backup.sh backup`, with the timers still stopped), stop PostgreSQL and remove its container, which would otherwise hold the volume (`docker compose -p mawareeth stop postgres && docker compose -p mawareeth rm -f postgres`), and keep the current volume: copy it into a retained volume such as `mawareeth-postgres-data-before-<date>` (`docker volume create mawareeth-postgres-data-before-<date>` then `docker run --rm --network none -v mawareeth-postgres-data:/from:ro -v mawareeth-postgres-data-before-<date>:/to IMAGE_POSTGRES sh -c 'cp -a /from/. /to/'`). Only after the copy is verified, remove `mawareeth-postgres-data` so `runtime.sh prepare` creates a fresh empty one. On a rebuilt host the volume is already new and empty.
+   The release manifest for the `status` check, which you need before that command, is the `release-manifest.json` of the commit in the restored slot record of the routed slot (`COMMIT=` in `$STATE/slots/<slot>.env`): download the workflow's `release-manifest-<commit>` artifact, or your archived copy of it, as described in [Immutable release artifacts](#immutable-release-artifacts), and keep it root-only (mode 0600). The deploy journal is not archived: an absent journal means idle. The archive is a point-in-time copy taken without the deploy lock, so a backup that ran during a deploy can pair a new slot record with the old route. Check that `runtime.sh status` and the restored route and records agree (the routed slot's record names the release you mean to serve); if they disagree, fix them with the [Crash recovery](#crash-recovery) steps (`release.sh recover`, or its manual recovery fallback) before deploying. On a data rollback of an existing host, skip this step: its host state is current.
+5. **Data rollback on an existing host: never destroy the current data.** (On a rebuilt host the volume is already new and empty: skip this step.) In this order:
 
-   If the app was not running in step 0 but PostgreSQL still is, read the revocations from the current database before you stop it (`merge_revocations` is defined in step 0):
+   Check that the runtime can start again, because step 6 refuses otherwise and the volume is gone by then: `MAWAREETH_RELEASE_MANIFEST=/root/release-manifest.json deploy/runtime.sh status` succeeds, the manifest's commit is the routed slot's `COMMIT=`, and `$STATE/deploy.journal` says `phase=idle` or does not exist.
+
+   If the app was not running in step 0 but PostgreSQL still is, read the revocations and the support deletions from the current database now (first paste the line that defines `merge_revocations` in step 0). As in step 0, do not do this for the deletions when the running database is already a restored one:
 
    ```console
    pg psql -X -q -A -t -v ON_ERROR_STOP=1 -U "$PGU" -d "$PGD" > "$STATE/api-key-revocations.tsv.new" <<'SQL' && merge_revocations
    COPY (SELECT key_hash, to_char(revoked_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') FROM public_api_apikey WHERE revoked_at IS NOT NULL ORDER BY id) TO STDOUT;
    SQL
+   pg psql -X -q -A -t -v ON_ERROR_STOP=1 -U "$PGU" -d "$PGD" > "$STATE/support-deletions.tsv.new" <<'SQL' && chmod 0600 "$STATE/support-deletions.tsv.new" && mv -f "$STATE/support-deletions.tsv.new" "$STATE/support-deletions.tsv"
+   COPY (SELECT token_hash, number, reason, to_char(deleted_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') FROM support_ticketdeletion ORDER BY id) TO STDOUT;
+   SQL
    ```
-6. Start only PostgreSQL on the empty volume. Export `MAWAREETH_RELEASE_MANIFEST` first, as in step 8, then run `deploy/runtime.sh prepare`, then `deploy/runtime.sh up --no-edge` with the release manifest (PostgreSQL and the routed slot, never Caddy), and stop the slot again (`docker compose -p mawareeth stop app-blue app-green`). A host with no slot record has no `up`: run `release.sh deploy` there (a bootstrap deploy, which checks no timers; it opens the edge on the empty database for a moment, so keep the host's DNS record or cloud firewall closed to visitors until step 10), stop the edge and the slots again at once (`docker compose -p mawareeth stop caddy app-blue app-green`), and empty the database it migrated (`pg dropdb -U "$PGU" "$PGD" && pg createdb -U "$PGU" "$PGD"`, after step 2 defines `pg`). Then stream the dump in without writing it to disk:
+
+   **Hold the chosen run before the final backup.** A backup ends with the retention, which keeps only the newest run of each day: the final backup would delete the run of last night that you are about to restore. Take `RUN` from the chosen dump's `run:<RUN>` tag. Tagging gives the snapshots new IDs, so take `ID`, `MANIFEST_ID` and `GLOBALS_ID` again from the list, which must show all the snapshots of the run (`--tag complete` no longer shows them):
 
    ```console
-   restic dump ID /mawareeth.dump | pg pg_restore --exit-on-error --no-owner --no-acl -U "$PGU" -d "$PGD"
+   restic tag --host mawareeth --tag "run:RUN" --add restore-source --remove complete
+   restic snapshots --tag restore-source
    ```
+
+   Take a final backup (`deploy/backup.sh backup`, with the timers still stopped) and require exit 0. Then stop PostgreSQL and remove its container, which would otherwise hold the volume (`docker compose -p mawareeth stop postgres && docker compose -p mawareeth rm -f postgres`), and keep the current volume: copy it into a retained volume such as `mawareeth-postgres-data-before-<date>`, under a name that `docker volume ls` does not show yet (`docker volume create mawareeth-postgres-data-before-<date>` then `docker run --rm --network none -v mawareeth-postgres-data:/from:ro -v mawareeth-postgres-data-before-<date>:/to IMAGE_POSTGRES sh -c 'cp -a /from/. /to/'`). Only after the copy is verified, remove `mawareeth-postgres-data` so `runtime.sh prepare` creates a fresh empty one.
+6. Start only PostgreSQL on the empty volume. Export `MAWAREETH_RELEASE_MANIFEST` first, as in step 8, then run `deploy/runtime.sh prepare`, then `deploy/runtime.sh up --no-edge` with the release manifest (PostgreSQL and the routed slot, never Caddy), and stop the slot again (`docker compose -p mawareeth stop app-blue app-green`). A host with no slot record has no `up`: run `release.sh deploy --allow-contract` there (a bootstrap deploy, which checks no timers; on an empty database the plan holds every migration ever made, so the contract gate refuses without the option, and no older slot is serving that it could break). It opens the edge on the empty database for a moment, and must reach it over verified TLS. With `EDGE_MODE=cloudflare` that works with the host's DNS record or cloud firewall closed: keep visitors out until step 10. With `acme` Caddy first needs its certificate, so the DNS record and ports 80 and 443 must be open for this deploy; close them to visitors as soon as it ends, before the dump, until step 10. Then stop the edge and the slots again at once (`docker compose -p mawareeth stop caddy app-blue app-green`), and empty the database it migrated (`pg dropdb -U "$PGU" "$PGD" && pg createdb -U "$PGU" "$PGD"`, after step 2 defines `pg`). Then stream the dump in without writing it to disk:
+
+   ```console
+   restic dump ID /mawareeth.dump | pg pg_restore --exit-on-error --no-owner --no-acl -U "$PGU" -d "$PGD" && echo restored
+   ```
+
+   It must print `restored`.
 
 7. Compare the counts, then the content checksums, with the manifest. The output settings must come first, exactly as in `backup.sh`, or the checksums of date, time, interval, float, `money`, and `bytea` columns differ:
 
@@ -623,10 +648,11 @@ For a real recovery (a rebuilt host, or a deliberate data rollback), run as root
    SET extra_float_digits = 1;
    SET bytea_output = 'hex';
    SET lc_monetary = 'C';
+   SET search_path = '';
    SELECT format('SELECT %L, count(*), coalesce(sum((''x'' || left(md5(t.*::text), 16))::bit(64)::bigint::numeric), 0) FROM %I.%I AS t', CASE WHEN k ~ '[[:cntrl:]]' THEN 'hex:' || encode(convert_to(k, 'UTF8'), 'hex') ELSE k END, schemaname, tablename) FROM (SELECT schemaname, tablename, format('%I.%I', schemaname, tablename) AS k FROM pg_catalog.pg_tables WHERE schemaname NOT IN ('pg_catalog', 'information_schema') AND schemaname !~ '^pg_(toast_)?temp_') AS t ORDER BY schemaname, tablename \gexec
    SQL
-   diff <(cut -f1,2 /dev/shm/manifest.tsv) <(cut -f1,2 /dev/shm/restored.tsv) && echo counts match
-   diff /dev/shm/manifest.tsv /dev/shm/restored.tsv && echo checksums match
+   test -s /dev/shm/manifest.tsv && diff <(cut -f1,2 /dev/shm/manifest.tsv) <(cut -f1,2 /dev/shm/restored.tsv) && echo counts match
+   test -s /dev/shm/manifest.tsv && diff /dev/shm/manifest.tsv /dev/shm/restored.tsv && echo checksums match
    rm -f /dev/shm/manifest.tsv /dev/shm/restored.tsv
    ```
 
@@ -673,7 +699,7 @@ For a real recovery (a rebuilt host, or a deliberate data rollback), run as root
    docker compose -p mawareeth exec -T app-blue python manage.py restore_check
    ```
 
-   It is read-only: it checks migrations, snapshot decoding, names, revisions, owners, references and the image's locale catalogs, and counts the new tables. Compare snapshot-version and share/invite state counts with the source database. Failed Saved cases are identified only by primary key.
+   It is read-only: it checks migrations, snapshot decoding, names, revisions, owners, references and the image's locale catalogs, and counts the new tables. Compare snapshot-version and share/invite state counts with the source database when you still have it. Failed Saved cases are identified only by primary key.
    - `prefill tokens=N expired=N` counts the prefill links; `expired` above 0 is a failure: run `purge_prefill_tokens` again.
    - `api_keys active=N revoked=N usage_rows=N` shows what the database holds of the API keys and their usage.
    - `support tickets=N pending=N failed=N ledger=N unreplayed=0 sequence_ok=1`: `unreplayed` counts restored Tickets whose reply-token hash is in the deletion ledger (a deletion the replay did not apply); `sequence_ok=0` means the Ticket number sequence is behind the ledger, so a new Ticket could reuse a deleted number. Either one fails the check: run the replay again. The pending emails of deleted Tickets must be gone before the outbox can send again.
@@ -686,15 +712,15 @@ For a real recovery (a rebuilt host, or a deliberate data rollback), run as root
    docker run --rm --network none "$(sed -n 's/^IMAGE=//p' "$STATE/slots/blue.env")" python -m mawareeth.release_files
    ```
 
-10. Only after step 9 passed, start the timers, take and verify a new backup, and last open the edge:
+10. Only after step 9 passed, take and verify a new backup, start the timers, and last open the edge. Each command needs the one before it, so a failure keeps the edge closed:
 
     ```console
-    systemctl start mawareeth-backup.timer mawareeth-restore-check.timer mawareeth-support-outbox.timer mawareeth-clear-sessions.timer mawareeth-public-api-metrics.timer
     deploy/backup.sh backup && deploy/backup.sh verify-restore && deploy/backup.sh gate \
+      && systemctl start mawareeth-backup.timer mawareeth-restore-check.timer mawareeth-support-outbox.timer mawareeth-clear-sessions.timer mawareeth-public-api-metrics.timer \
       && deploy/runtime.sh up
     ```
 
-    A rebuilt host has no units yet: run `deploy/backup.sh install` and `deploy/monitor.sh install` instead of the `systemctl start`. `runtime.sh up` starts Caddy; verify the edge as after a reboot (see [Reboots](#routes-slot-records-and-runtime-commands)). Keep the retained volume until the restored data has been accepted, then remove it in a separately approved step.
+    A rebuilt host has no units yet: put `deploy/backup.sh install && deploy/monitor.sh install` in the place of the `systemctl start`. `runtime.sh up` starts Caddy; verify the edge as after a reboot (see [Reboots](#routes-slot-records-and-runtime-commands)). Keep the retained volume until the restored data has been accepted, then remove it in a separately approved step, and give the held run back to the normal retention: `restic tag --host mawareeth --tag restore-source --add complete --remove restore-source`.
 
 ### Support data retention and deletion
 
@@ -962,7 +988,7 @@ A signal write is a separate savepoint with `SET LOCAL lock_timeout = '200ms'`; 
 | `mawareeth_public_api_latency_last_15m` | `endpoint`, `bucket` (`le_100`, `le_250`, `le_500`, `le_1000`, `gt_1000`) | The same requests by latency in ms; each is in one bucket |
 | `mawareeth_public_api_metrics_last_success_timestamp_seconds` | none | When the lines were last counted |
 
-Only a whole line in the logger's own format counts, so an access-log line that quotes one, and lines of a release before the `endpoint` field, are left out. Each MCP message of a batch counts once. The labels are fixed codes; no key, address or family data is read into them. A slot stopped by a deploy takes its last minutes out of the counts. A failed run, or an unknown line, leaves the file unchanged and `MawareethPublicApiMetricsStale` fires after 30 minutes.
+Only a whole line in the logger's own format counts, so an access-log line that quotes one, and lines of a release before the `endpoint` field, are left out. Each MCP request of a batch counts once; notifications count only as one, when the body holds nothing else. The labels are fixed codes; no key, address or family data is read into them. A slot stopped by a deploy takes its last minutes out of the counts. A failed run, or an unknown line, leaves the file unchanged and `MawareethPublicApiMetricsStale` fires after 30 minutes.
 
 **Store timeout.** Each store call of a public request (key lookup, admission, event count, prefill token, usage) waits at most 500 ms (`PUBLIC_API_STORE_TIMEOUT_MS`) for a lock or a statement. A stalled key lookup, admission or usage write answers 503; a stalled event count or token write keeps the answer (the count is missing, or `case_link` is null). A canceled statement's text is kept out of the PostgreSQL log when the database role is a superuser, as `POSTGRES_USER` is. The limit does not cover a PostgreSQL server that is frozen as a whole, which cannot cancel its own statement: the readiness probe takes the slot out and gunicorn's 60 s limit ends the request. It does not cover connecting either (`DATABASE_CONNECT_TIMEOUT` does).
 
@@ -1558,7 +1584,7 @@ Epic 8 adds no tables: its schema additions are `api_savedcase.revision` and
 
 ### Public API load run
 
-`public_api_load` proves the capacity and exactness gates of the public API and the MCP server with **both slots running**. It is run by hand before a wave of the public surface ships, never by `release.sh`. It makes synthetic traffic only and removes its own windows, tokens, keys, usage and event counts, also after a failure; what a killed run left is removed by the next run that uses the same `--json` path. It locks only rows it made, and real clients' limits and counts are unaffected. It does load the host, so run it in a quiet hour. The stall phase makes 8 answers of 503 on purpose, so expect one `MawareethPublicApiUnavailable` email during the run and its resolved email within about 20 minutes after it.
+`public_api_load` proves the capacity and exactness gates of the public API and the MCP server with **both slots running**. It is run by hand before a wave of the public surface ships, never by `release.sh`. It makes synthetic traffic only and removes its own windows, tokens, keys, usage and event counts, also after a failure; what a killed run left is removed by the next run that uses the same `--json` path. It locks only rows it made, and real clients' limits and counts are unaffected. It does load the host, so run it in a quiet hour. The stall phase makes 8 answers of 503 on purpose, 4 on each slot, so `MawareethPublicApiUnavailable` (5 or more) may send one email and its resolved email; whether it does depends on how long the idle slot stays up.
 
 Both slots must run the same release: deploy the release twice, so that both slot records name it, then start the idle slot. If the run says a target `did not answer`, the slot is still starting: run it again.
 
@@ -1586,6 +1612,7 @@ set -o pipefail
 docker compose -p mawareeth logs --no-color --since 1h app-blue app-green caddy postgres 2>&1 \
   | docker compose -p mawareeth exec -T app-<active> python manage.py public_api_scan_logs --hashes /tmp/load.json.hashes; echo "exit $?"
 docker compose -p mawareeth cp app-<active>:/tmp/load.json /root/public-api-load.json
+docker compose -p mawareeth cp app-<active>:/tmp/load.json.hashes /root/public-api-load.json.hashes
 docker compose -p mawareeth stop app-<idle>
 ```
 

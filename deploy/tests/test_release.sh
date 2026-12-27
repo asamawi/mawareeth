@@ -819,6 +819,11 @@ for timer in mawareeth-monitor-collect mawareeth-github-token-check mawareeth-cl
   grep -Fxq "is-active --quiet $timer.timer" "$S/systemctl.log" || fail "the deploy did not check $timer.timer"
 done
 
+touch "$S/inactive-mawareeth-public-api-metrics.timer"; run_release manifest-a; rm -f "$S/inactive-mawareeth-public-api-metrics.timer"
+expect_rc 2 'only the public API metrics timer inactive'
+need "$tmp/out" 'host timers are not active: mawareeth-public-api-metrics.timer;'
+assert_untouched 'only the public API metrics timer inactive'
+
 printf 'candidate-starting\n' > "$S/fail-journal-phase"; run_release manifest-a; rm -f "$S/fail-journal-phase"
 expect_rc 2 'journal write failure'
 assert_untouched 'journal write failure'; no_temporaries 'journal write failure'

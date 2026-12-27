@@ -1,5 +1,6 @@
 import io
 import json
+import re
 import tempfile
 from pathlib import Path
 from unittest.mock import patch
@@ -7,6 +8,7 @@ from datetime import timedelta
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.db.backends.base.base import BaseDatabaseWrapper
+from django.db.migrations.loader import MigrationLoader
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.utils import timezone
 from api.models import SavedCase, ShareLink, ShareInvite
@@ -224,6 +226,8 @@ class RestoreTests(TestCase):
         named = f"unresolved_preset={value['basis']['preset_id']}@1900-01-01"
         self.assertIn(named, self.restore_check(1))
         token.delete()
+        SavedCase.objects.filter(pk=self.row.pk).update(schema_version=2, snapshot=value)
+        self.assertIn(named, self.restore_check(1))
         older = json.loads((Path(__file__).parent / "fixtures/snapshots/v1-country.json").read_text())
         older["country"] = {"preset_id": "sentinel", "preset_version": "sentinel"}
         SavedCase.objects.filter(pk=self.row.pk).update(schema_version=1, snapshot=older)
@@ -234,6 +238,46 @@ class RestoreTests(TestCase):
     def test_it_fails_without_a_live_preset(self):
         with patch("public_api.lists.live_presets", return_value=[]):
             self.assertIn("presets live=0", self.restore_check(1))
+
+
+class RestoreRunbookTests(SimpleTestCase):
+    """What an operator cannot see from the runbook, but would lose data or be refused by."""
+
+    def setUp(self):
+        text = (Path(__file__).parent.parent / "deploy/README.md").read_text(encoding="utf-8")
+        text = text[text.index("### Manual restore runbook"):text.index("### Support data retention and deletion")]
+        found = re.split(r"^([0-9]+)\. ", text, flags=re.MULTILINE)
+        self.steps = dict(zip(map(int, found[1::2]), found[2::2]))
+        self.assertEqual(sorted(self.steps), list(range(11)))
+
+    def assert_order(self, step, *parts):
+        places = [self.steps[step].index(part) for part in parts]
+        self.assertEqual(places, sorted(places))
+
+    def test_the_database_names_are_read_again_after_the_host_state_is_back(self):
+        self.assert_order(4, "restic dump HOST_ID /host-state.tar | tar -x", 'PGU="$(sed', "deploy/runtime.sh status")
+
+    def test_the_chosen_run_is_held_before_a_backup_whose_retention_would_delete_it(self):
+        self.assert_order(5, "FROM public_api_apikey", "FROM support_ticketdeletion",
+                          "--add restore-source --remove complete", "deploy/backup.sh backup", "stop postgres",
+                          "remove `mawareeth-postgres-data`")
+        script = (Path(__file__).parent.parent / "deploy/backup.sh").read_text(encoding="utf-8")
+        self.assertIn('--tag complete "${retention[@]}" --prune', script)
+
+    def test_a_bootstrap_on_an_empty_database_passes_the_contract_gate(self):
+        with patch.object(BaseDatabaseWrapper, "ensure_connection", side_effect=AssertionError("database forbidden")):
+            plan = MigrationLoader(None).disk_migrations.values()
+        contract = [operation for migration in plan for operation in migration.operations
+                    if operation.describe().startswith(("Remove field ", "Delete model ", "Rename field "))]
+        self.assertTrue(contract)  # so a plain `release.sh deploy` is refused there
+        self.assertIn("`release.sh deploy --allow-contract`", self.steps[6])
+
+    def test_the_edge_opens_only_after_the_backup_the_gate_and_the_timers(self):
+        command = re.search(r"```console\n(.*?)```", self.steps[10], re.DOTALL).group(1)
+        parts = [" ".join(part.split()) for part in command.replace("\\\n", " ").split("&&")]
+        self.assertEqual([part.split()[:2] for part in parts],
+                         [["deploy/backup.sh", "backup"], ["deploy/backup.sh", "verify-restore"],
+                          ["deploy/backup.sh", "gate"], ["systemctl", "start"], ["deploy/runtime.sh", "up"]])
 
 
 class ReleaseFilesTests(SimpleTestCase):

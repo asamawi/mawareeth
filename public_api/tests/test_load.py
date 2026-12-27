@@ -74,7 +74,17 @@ class LoadRunTests(LiveServerTestCase):
         RateWindow.objects.create(scope='public_api', subject=subject_hash('203.0.113.9'), window_start=timezone.now(),
                                   count=2)
         DailyCount.objects.create(day=timezone.now().date(), event='api_call', locale='en', country='FR', count=4)
-        code, out, err = self.run_load()
+        PrefillToken.objects.create(token_hash='a' * 64, family_and_basis={}, locale='en', created_at=timezone.now(),
+                                    expires_at=timezone.now() + timedelta(days=1))
+        before = {model: list(model.objects.values()) for model in ROWS}
+        sent, real = Counter(), load._send
+
+        def counted(call):
+            sent[call.group, call.target] += 1
+            return real(call)
+
+        with patch.object(load, '_send', counted):
+            code, out, err = self.run_load()
         with open(self.path, encoding='utf-8') as handle:
             result = json.load(handle)
         self.assertEqual(code, 0, (out, err, result['gates']))
@@ -88,9 +98,25 @@ class LoadRunTests(LiveServerTestCase):
         latency = result['gates']['latency']['groups']
         self.assertEqual(set(latency), {name for name, *_rest in load.groups()})
         self.assertEqual({(group['n'], group['answered']) for group in latency.values()}, {(2, 2)})
-        self.assertEqual([list(model.objects.values_list('pk', flat=True)) for model in (ApiKey,)], [[other.pk]])
-        self.assertEqual((RateWindow.objects.count(), DailyCount.objects.count(), UsageCounter.objects.count(),
-                          PrefillToken.objects.count()), (1, 1, 1, 0))
+        # Both servers get half of every group and of each burst: 10 + 20 for the address, 10 + 20 for the key.
+        self.assertEqual({key: number for key, number in sent.items() if key[0]},
+                         {**{(name, target): 1 for name in latency for target in self.targets},
+                          **{(name, target): 15 for name in ('address', 'key') for target in self.targets}})
+        self.assertEqual({model: list(model.objects.values()) for model in ROWS}, before)
+
+    def test_a_value_left_in_the_database_or_a_long_lock_wait_misses_its_gate(self):
+        @contextmanager
+        def waited():
+            yield {'longest_ms': longest, 'samples': 1, 'failure': None}
+
+        for longest, hits, failed in ((499.9, {}, []), (500.0, {}, ['gate lock_wait: FAILED']),
+                                      (0.0, {'a_table': 1}, ['gate database_scan: FAILED'])):
+            with self.subTest(longest=longest, hits=hits), patch.object(load, 'sampled_lock_waits', waited), \
+                    patch.object(load, 'scan_database', return_value=hits):
+                code, out, err = self.run_load()
+                self.assertEqual(code, 1 if failed else 0, err)
+                self.assertEqual([text for text in out.splitlines() if 'FAILED' in text], failed)
+        self.assert_no_rows()
 
     def test_a_slow_group_or_one_answered_429_misses_the_latency_gate(self):
         real = load.Run.timed
@@ -106,13 +132,20 @@ class LoadRunTests(LiveServerTestCase):
         self.assertEqual([text for text in out.splitlines() if 'FAILED' in text], ['gate latency: FAILED'])
 
     def test_the_hashes_file_finds_each_token_in_a_log_and_a_link_without_a_row_is_not_trusted(self):
-        tokens = []
-        with patch.object(load.Run, 'check_links', lambda state: tokens.extend(state.tokens)):
+        tokens, secrets = [], []
+
+        def kept(state):
+            tokens.extend(state.tokens)
+            secrets.extend(secret for _row, secret in state.keys.values())
+
+        with patch.object(load.Run, 'check_links', kept):
             self.assertEqual(self.run_load()[0], 0)
         # The file the run wrote finds each of its tokens in a log, bare or inside a longer value.
         self.assertTrue(tokens)
         with open(self.path + '.hashes', encoding='ascii') as handle:
             hashes = set(handle.read().split())
+        self.assertEqual(len(secrets), 2)
+        self.assertEqual(hashes, {load.digest(value) for value in tokens + secrets})
         for text in (tokens[0], f'aa{tokens[-1]}bb'):
             self.assertEqual(scan([text], hashes)[0]['listed_hash'], [1])
         state = load.Run(self.targets, 1, 1, self.path)
@@ -230,6 +263,13 @@ class GroupTests(SimpleTestCase):
                 self.assertEqual(len(body['family']['heirs']) + sum(len(death['heirs']) for death in deaths), 50)
                 self.assertNotEqual(expected['status'], 'refused')
                 self.assertIn('case_link', expected)
+
+    def test_a_part_waits_for_the_next_window_when_less_than_a_minute_is_left(self):
+        for left, slept in ((61, []), (60, []), (59, [60]), (1, [2])):
+            with self.subTest(left=left), patch.object(load.time, 'time', return_value=7200 - left), \
+                    patch.object(load.time, 'sleep') as sleep:
+                load._wait_for_window()
+                self.assertEqual([call.args[0] for call in sleep.call_args_list], slept)
 
     def test_the_limits_are_the_ones_the_story_names(self):
         self.assertEqual((load.LATENCY_LIMIT_MS, load.STALL_LIMIT_MS, settings.PUBLIC_API_STORE_TIMEOUT_MS),

@@ -165,6 +165,20 @@ class BoundedTests(AdmissionTestCase):
         with counter.bounded(None):
             self.assertEqual(self.shown(), before)
 
+    def test_a_role_that_is_no_superuser_is_limited_without_failing(self):
+        with connection.cursor() as cursor:
+            cursor.execute('CREATE ROLE bounded_plain NOLOGIN')
+            try:
+                cursor.execute('SET ROLE bounded_plain')
+                before = self.shown()
+                with counter.bounded(500):
+                    inside = self.shown()
+            finally:
+                cursor.execute('RESET ROLE')
+                cursor.execute('DROP ROLE bounded_plain')
+        self.assertEqual(before[3], 'off')
+        self.assertEqual(inside, ('500ms', '500ms', *before[2:]))
+
     def test_the_contact_forms_admission_is_not_limited(self):
         with CaptureQueriesContext(connection) as queries:
             counter.admit('contact', IP, 5, 3600)

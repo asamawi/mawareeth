@@ -2,7 +2,7 @@
 title: 'Story 20.8: Prove the public surface meets capacity and observability gates'
 type: 'feature'
 created: '2026-12-27'
-status: 'done'
+status: 'in-review'
 baseline_revision: 'e512abfb354b93be85a7c287517a791920946e5c'
 review_loop_iteration: 0
 followup_review_recommended: true

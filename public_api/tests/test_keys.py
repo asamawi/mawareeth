@@ -35,7 +35,8 @@ from public_api.tests.test_admission import (BASES_URL, DOCUMENT_URL, IP, JAFARI
                                              AdmissionTestCase)
 from public_api.tests.test_mcp import message, send
 from public_api.tests.test_openapi import closed, committed
-from support.models import Ticket
+from support.deletion import export_lines
+from support.models import Ticket, TicketDeletion
 
 MCP_URL = '/api/public/v1/mcp/'
 
@@ -460,6 +461,18 @@ class ReplayTests(TransactionTestCase):
             cursor.execute("SET LOCAL TimeZone = 'Asia/Riyadh'")
             cursor.execute(query)
             self.assertEqual(''.join('\t'.join(row) + '\n' for row in cursor.fetchall()), exported)
+
+    def test_the_sql_of_the_restore_runbook_prints_the_support_deletions_as_the_export_does(self):
+        for number, reason in ((9, 'request'), (4, 'retention')):
+            TicketDeletion.objects.create(token_hash=str(number) * 64, number=number, reason=reason,
+                                          deleted_at=datetime(2026, 7, number, 0, 0, 5, tzinfo=dt_timezone.utc))
+        runbook = (settings.BASE_DIR / 'deploy' / 'README.md').read_text(encoding='utf-8')
+        query, = re.findall(r'^ *COPY \((SELECT token_hash, .*)\) TO STDOUT;$', runbook, re.MULTILINE)
+        exported = list(export_lines())
+        with transaction.atomic(), connection.cursor() as cursor:
+            cursor.execute("SET LOCAL TimeZone = 'Asia/Riyadh'")
+            cursor.execute(query)
+            self.assertEqual(['\t'.join(map(str, row)) for row in cursor.fetchall()], exported)
 
     def test_a_malformed_line_changes_nothing_and_is_named_by_number_only(self):
         key, _ = make_key()
