@@ -1323,3 +1323,15 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-20-6-issue-meter-and-revoke-billable-api-keys.md`
   summary: Native review wanted for the new server text "API key revoked." in the 7 Locales other than English (ar, fr, ur, hi, id, ms, tr).
   evidence: ar "تم إلغاء مفتاح API."; fr "Clé API révoquée."; ur "API کلید منسوخ کر دی گئی ہے۔"; hi "API कुंजी रद्द कर दी गई है।"; id "Kunci API telah dicabut."; ms "Kunci API telah dibatalkan."; tr "API anahtarı iptal edildi." (`locale/*/LC_MESSAGES/django.po`), drafted without native review.
+
+## Story 20.7
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-20-7-explain-the-api-mcp-setup-and-terms-on-one-page.md`
+  summary: Native review wanted for the new API page text (`api.*` in `public-pages.ts`), the footer link (`footer.api`) and `contact.apiPageLink` in the 7 Locales other than English (ar, fr, ur, hi, id, ms, tr).
+  evidence: `web/src/i18n/public-pages.ts` and `web/src/i18n/messages.ts`, drafted without native review; the English is the source text and the page's terms of use are part of it.
+- source_spec: `_bmad-output/implementation-artifacts/spec-20-7-explain-the-api-mcp-setup-and-terms-on-one-page.md`
+  summary: Owner choice whether `/{locale}/api/` should be indexable and listed in `sitemap.xml` and `llms.txt`.
+  evidence: The page is `noindex`, as every page outside the landing, about, terms and privacy pages; assistants and developers cannot find it through search.
+- source_spec: `_bmad-output/implementation-artifacts/spec-20-7-explain-the-api-mcp-setup-and-terms-on-one-page.md`
+  summary: Update the privacy text, which still lists an API as planned.
+  evidence: The `privacy` blocks of `web/src/i18n/public-pages.ts` ("Planned features"); the story excluded changes to existing translated strings.

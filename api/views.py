@@ -267,6 +267,22 @@ class PresetsView(ApiView):
 
 
 @method_decorator(never_cache, name='dispatch')
+class PublicApiSettingsView(ApiView):
+    """The public API's free limit, for the page that explains it (`/{locale}/api/`).
+
+    The web export is built before this setting exists, so the page reads it when viewed. Configuration only: no
+    session, database query, admission or event count, so reading it never spends the visitor's free limit."""
+
+    sessionless = True  # see public_api.middleware
+    http_method_names = ['get']
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        return Response({'free_per_ip_per_hour': settings.PUBLIC_API_FREE_PER_IP_PER_HOUR})
+
+
+@method_decorator(never_cache, name='dispatch')
 class CaseWriteView(AskedLanguageMixin, ApiView):
     """Base for the interview writes: each needs the case_id and answers with the whole case."""
 

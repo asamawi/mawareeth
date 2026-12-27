@@ -109,6 +109,8 @@ class OfficialClientTests(LiveServerTestCase):
         error = self.connected(use)
         self.assertEqual((error.code, error.data['error']), (mcp.RATE_LIMITED, 'rate_limited'))
         self.assertEqual(error.message, error.data['detail'])
+        for link in ('key_request_url', 'api_page_url'):
+            self.assertIn(error.data[link], error.message)
 
     def test_a_revoked_key(self):
         key, secret = keys.issue('Revoked', 'r@example.org', 10)

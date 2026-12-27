@@ -99,16 +99,17 @@ def _not_admitted(error, request):
         return 401, 'key_revoked', {'error': 'key_revoked', 'detail': detail}, headers
     retry_at = datetime.now(dt_timezone.utc) + timedelta(seconds=error.retry_after)
     retry_at = retry_at.strftime('%Y-%m-%dT%H:%M:%SZ')
-    url = request.build_absolute_uri('/en/contact/')
+    url = request.build_absolute_uri('/en/contact/?topic=api_access')
+    page = request.build_absolute_uri(f'/en/api/?retry_at={retry_at}')
     if error.quota is None:
         limit = (f'The free limit is {settings.PUBLIC_API_FREE_PER_IP_PER_HOUR} requests an hour for each IP address. '
                  'For an API key with a higher limit')
     else:
         limit = f"This API key's quota is {error.quota} requests an hour. For a higher quota"
     detail = (f'Too many requests; try again after {retry_at}. {limit}, open a Ticket with the topic "API access" at '
-              f'{url}')
+              f'{url} and read about the limit and the terms at {page}')
     body = {'error': 'rate_limited', 'detail': detail, 'retry_after': error.retry_after, 'retry_at': retry_at,
-            'key_request_url': url}
+            'key_request_url': url, 'api_page_url': page}
     return 429, 'rate_limited', body, {'Retry-After': str(error.retry_after)}
 
 

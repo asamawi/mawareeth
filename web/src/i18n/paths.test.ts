@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { authLinks, loginHref, pathForLocale, signupHref, resultsResumePath } from "./paths.ts";
+import { apiKeyRequestPath, apiPagePath, authLinks, loginHref, pathForLocale, signupHref, resultsResumePath } from "./paths.ts";
 
 test("switching language keeps the page", () => {
   assert.equal(pathForLocale("/en/interview/", "ar"), "/ar/interview/");
@@ -44,4 +44,9 @@ test("the share link carries its token in the fragment at the site root", async 
   const { shareUrl, sharedPath } = await import("./paths.ts");
   assert.equal(sharedPath("ar"), "/ar/shared/");
   assert.equal(shareUrl("https://x.test", "ar", "tok-1_a"), "https://x.test/ar/shared/#tok-1_a");
+});
+
+test("the API page and the key request stay in the visitor's Locale", () => {
+  assert.equal(apiPagePath("ar"), "/ar/api/");
+  assert.equal(apiKeyRequestPath("fr"), "/fr/contact/?topic=api_access");
 });

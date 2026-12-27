@@ -38,6 +38,8 @@ async function watch(page: Page) {
   });
   await page.route("**/api/**", (route) => {
     const path = new URL(route.request().url()).pathname;
+    // The pattern also matches the exported API page, `/{locale}/api/`.
+    if (!path.startsWith("/api/")) return route.fallback();
     if (path === "/api/v1/session/") {
       sessionRequests += 1;
       return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ authenticated: false }) });

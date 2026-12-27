@@ -115,6 +115,7 @@ for (const locale of LOCALES) {
       await expect(page.getByLabel(text.messageLab)).toHaveValue(TYPED);
       await expect(page.getByLabel(text.emailLabel)).toHaveValue(EMAIL);
       await expect(page.getByRole("link", { name: text.whatsappLabel })).toHaveAttribute("href", whatsapp);
+      await expect(page.getByRole("link", { name: text.apiPageLink })).toHaveAttribute("href", `/${locale}/api/`);
       expect(await serious(page)).toEqual([]);
       await page.getByRole("button", { name: text.requestApiKey }).click();
       await expect(page.getByLabel(text.topicLabel)).toHaveValue("api_access");

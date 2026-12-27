@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 
 import type { Messages } from "@/i18n/messages";
-import { contactWhatsappHref } from "@/i18n/paths";
+import { API_TOPIC, apiPagePath, contactWhatsappHref } from "@/i18n/paths";
 import { fetchContactMeta, submitTicket, type FieldErrors, type Topic } from "@/api/support";
 import { buttonClass, FieldError, inputClass } from "../interview/form-bits";
 
@@ -16,8 +16,6 @@ import { buttonClass, FieldError, inputClass } from "../interview/form-bits";
 function fmt(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? `{${key}}`));
 }
-
-const API_TOPIC = "api_access"; // support/topics.py
 
 const SHOWN_FIELDS = ["topic", "message", "email", "case_link"] as const;
 
@@ -101,7 +99,9 @@ export function ContactForm({
       setTopics(meta.topics);
       setFormToken(meta.form_token);
       setMessageMax(meta.limits.message_max);
-      setTopic(meta.topics[0]?.code ?? "");
+      // A link can name the topic (`?topic=api_access`); any other value leaves the first one.
+      const wanted = new URLSearchParams(window.location.search).get("topic");
+      setTopic((meta.topics.find((t) => t.code === wanted) ?? meta.topics[0])?.code ?? "");
       setStatus("ready");
     });
     return () => own.abort();
@@ -281,6 +281,12 @@ export function ContactForm({
         <button type="button" className="self-start text-sm underline underline-offset-4" onClick={requestApiKey}>
           {messages.requestApiKey}
         </button>
+      ) : null}
+      {/* In a new tab, so that the typed message is not lost */}
+      {retryTime !== null ? (
+        <Link href={apiPagePath(locale)} prefetch={false} target="_blank" rel="noopener" className="self-start text-sm underline underline-offset-4">
+          {messages.apiPageLink}
+        </Link>
       ) : null}
 
       {/* Honeypot — hidden from humans */}

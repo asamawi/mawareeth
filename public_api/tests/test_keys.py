@@ -87,6 +87,10 @@ class KeyTestCase(AdmissionTestCase):
     def assert_rate_limited(self, data):
         schema = {'$ref': '#/components/schemas/RateLimited', 'components': closed(committed()['components'])}
         Draft202012Validator(schema).validate(data)
+        self.assertEqual(data['key_request_url'], 'https://testserver/en/contact/?topic=api_access')
+        self.assertEqual(data['api_page_url'], f'https://testserver/en/api/?retry_at={data["retry_at"]}')
+        for url in (data['key_request_url'], data['api_page_url']):
+            self.assertIn(url, data['detail'])
 
 
 @override_settings(PUBLIC_API_FREE_PER_IP_PER_HOUR=1)

@@ -92,7 +92,7 @@ test("terms and privacy keep every source block and the about page has its secti
 test("the footer links to about, terms and privacy in each language", () => {
   for (const locale of locales) {
     const markup = renderToStaticMarkup(<SiteFooter locale={locale} footer={messages[locale].footer} />);
-    for (const page of ["about", "terms", "privacy"]) assert.ok(markup.includes(`href="/${locale}/${page}/"`), `${locale}/${page}`);
+    for (const page of ["about", "api", "terms", "privacy"]) assert.ok(markup.includes(`href="/${locale}/${page}/"`), `${locale}/${page}`);
     assert.ok(markup.includes(messages[locale].footer.note));
   }
 });

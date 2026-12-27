@@ -366,6 +366,57 @@ test("429 rate limited — no key action when the topic is not offered", async (
 
   assert.equal(container.querySelector("[role=status]")?.textContent, expected);
   assert.equal(keyButton(), undefined);
+  assert.ok(container.querySelector("a[href='/en/api/']"), "the API page is still offered");
+});
+
+test("429 rate limited — links to the API page and keeps the typed input", async () => {
+  await submitLimited();
+  const link = container.querySelector("a[href='/en/api/']");
+  assert.equal(link?.textContent, contact.apiPageLink);
+  assert.equal(link?.getAttribute("target"), "_blank", "leaving the form would lose the typed message");
+  assert.equal(container.querySelector("textarea")!.value, "Test message");
+});
+
+// ---------------------------------------------------------------------------
+// Topic named in the URL
+// ---------------------------------------------------------------------------
+
+for (const [query, selected] of [
+  ["?topic=api_access", "api_access"],
+  ["?topic=something_else", "something_else"],
+  ["?topic=unknown", "question_about_result"],
+  ["?topic=", "question_about_result"],
+  ["", "question_about_result"],
+] as const) {
+  test(`Contact opened with "${query}" selects ${selected}, and the visitor can change it`, async () => {
+    dom.happyDOM.setURL(`http://localhost/en/contact/${query}`);
+    (globalThis as Record<string, unknown>).fetch = () => Promise.resolve(json(metaOk()));
+
+    await act(() => { root.render(<ContactForm messages={contact} locale="en" />); });
+    await settle();
+
+    const select = container.querySelector("select")!;
+    assert.equal(select.value, selected);
+    await act(() => {
+      select.value = "something_else";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    assert.equal(select.value, "something_else");
+    dom.happyDOM.setURL("http://localhost/en/contact/");
+  });
+}
+
+test("Contact opened for a topic that is not offered selects the first", async () => {
+  dom.happyDOM.setURL("http://localhost/en/contact/?topic=api_access");
+  const offered = TOPICS.filter((t) => t.code !== "api_access");
+  (globalThis as Record<string, unknown>).fetch = () =>
+    Promise.resolve(json(JSON.stringify({ topics: offered, form_token: "tok.valid", limits: { message_max: 5000 } })));
+
+  await act(() => { root.render(<ContactForm messages={contact} locale="en" />); });
+  await settle();
+
+  assert.equal(container.querySelector("select")!.value, "question_about_result");
+  dom.happyDOM.setURL("http://localhost/en/contact/");
 });
 
 // ---------------------------------------------------------------------------

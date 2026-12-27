@@ -56,3 +56,12 @@ export function shareUrl(origin: string, locale: string, token: string): string 
 export function interviewPath(locale: string): string { return `/${locale}/interview/`; }
 export function invitePath(locale: string): string { return `/${locale}/invite/`; }
 export function receivedPath(locale: string, id: number): string { return `/${locale}/received/#${id}`; }
+
+/** The page that explains the public API, its free limit and its terms. */
+export function apiPagePath(locale: string): string { return `/${locale}/api/`; }
+
+/** The Contact topic an API key is asked for under (support/topics.py). */
+export const API_TOPIC = "api_access";
+
+/** Contact, with "API access" preselected. */
+export function apiKeyRequestPath(locale: string): string { return `/${locale}/contact/?topic=${API_TOPIC}`; }

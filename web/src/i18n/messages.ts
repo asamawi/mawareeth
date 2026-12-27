@@ -451,6 +451,7 @@ export type Messages = {
     whatsappGreeting: string;
     retryAt: string;
     requestApiKey: string;
+    apiPageLink: string;
     errorNetwork: string;
     errorRejected: string;
     errorUnknown: string;
@@ -464,7 +465,7 @@ export type Messages = {
     loadError: string;
     characterCount: string;
   };
-  footer: { label: string; about: string; terms: string; privacy: string; note: string; contact: string; whatsapp: string; whatsappGreeting: string };
+  footer: { label: string; api: string; about: string; terms: string; privacy: string; note: string; contact: string; whatsapp: string; whatsappGreeting: string };
   cta: string;
   pageError: { title: string; body: string; reload: string; interview: string };
 };
@@ -886,6 +887,7 @@ export const messages: Record<Locale, Messages> = {
     pageError: { title: "لم يتم تحميل هذه الصفحة بشكل صحيح", body: "أعد تحميل الصفحة للمتابعة. إجاباتك المحفوظة باقية.", reload: "إعادة تحميل الصفحة", interview: "العودة إلى المقابلة" },
     footer: {
       "label": "معلومات الموقع",
+      api: "واجهة البرمجة (API)",
       "about": "من نحن",
       "terms": "الأحكام و الشروط",
       "privacy": "سياسة الخصوصية",
@@ -910,6 +912,7 @@ export const messages: Record<Locale, Messages> = {
       whatsappGreeting: "مرحبًا، أحتاج مساعدة في مواريث.",
       retryAt: "طلبات كثيرة. حاول مرة أخرى بعد {time}.",
       requestApiKey: "اطلب مفتاح API",
+      apiPageLink: "عن واجهة البرمجة وحدّها وشروطها",
       errorNetwork: "تعذّر الاتصال بالخادم. لم يُرسَل طلبك.",
       errorRejected: "لم نتمكن من معالجة طلبك. تأكد من التفاصيل وحاول مرة أخرى.",
       errorUnknown: "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.",
@@ -1341,6 +1344,7 @@ export const messages: Record<Locale, Messages> = {
     pageError: { title: "This page did not load correctly", body: "Reload the page to continue. Your saved answers are kept.", reload: "Reload page", interview: "Back to the interview" },
     footer: {
       "label": "Site information",
+      api: "API",
       "about": "About",
       "terms": "Terms and Conditions",
       "privacy": "Privacy Policy",
@@ -1365,6 +1369,7 @@ export const messages: Record<Locale, Messages> = {
       whatsappGreeting: "Hello, I need help with Mawareeth.",
       retryAt: "Too many requests. Try again after {time}.",
       requestApiKey: "Request an API key",
+      apiPageLink: "About the API, its limit and terms",
       errorNetwork: "Could not reach the server. Your message was not sent.",
       errorRejected: "Your request could not be processed. Check your details and try again.",
       errorUnknown: "An unexpected error occurred. Please try again.",
@@ -1798,6 +1803,7 @@ export const messages: Record<Locale, Messages> = {
     pageError: { title: "Cette page ne s'est pas chargée correctement", body: "Rechargez la page pour continuer. Vos réponses enregistrées sont conservées.", reload: "Recharger la page", interview: "Retour à l'entretien" },
     footer: {
       "label": "Informations sur le site",
+      api: "API",
       "about": "À propos",
       "terms": "Termes et conditions",
       "privacy": "Politique de confidentialité",
@@ -1822,6 +1828,7 @@ export const messages: Record<Locale, Messages> = {
       whatsappGreeting: "Bonjour, j'ai besoin d'aide avec Mawareeth.",
       retryAt: "Trop de demandes. Réessayez après {time}.",
       requestApiKey: "Demander une clé d'API",
+      apiPageLink: "À propos de l’API, de sa limite et de ses conditions",
       errorNetwork: "Impossible de joindre le serveur. Votre message n'a pas été envoyé.",
       errorRejected: "Votre demande n'a pas pu être traitée. Vérifiez vos informations et réessayez.",
       errorUnknown: "Une erreur inattendue s'est produite. Veuillez réessayer.",
@@ -2253,6 +2260,7 @@ export const messages: Record<Locale, Messages> = {
     pageError: { title: "یہ صفحہ درست طور پر لوڈ نہیں ہوا", body: "جاری رکھنے کے لیے صفحہ دوبارہ لوڈ کریں۔ آپ کے محفوظ جوابات برقرار ہیں۔", reload: "صفحہ دوبارہ لوڈ کریں", interview: "انٹرویو پر واپس جائیں" },
     footer: {
       "label": "سائٹ کی معلومات",
+      api: "API",
       "about": "تعارف",
       "terms": "شرائط و ضوابط",
       "privacy": "رازداری کی پالیسی",
@@ -2277,6 +2285,7 @@ export const messages: Record<Locale, Messages> = {
       whatsappGreeting: "السلام علیکم، مجھے مواریث کے بارے میں مدد چاہیے۔",
       retryAt: "بہت زیادہ درخواستیں۔ {time} کے بعد دوبارہ کوشش کریں۔",
       requestApiKey: "API کلید کی درخواست کریں",
+      apiPageLink: "API، اس کی حد اور شرائط کے بارے میں",
       errorNetwork: "سرور تک رسائی نہیں ہو سکی۔ آپ کا پیغام نہیں بھیجا گیا۔",
       errorRejected: "آپ کی درخواست پر کارروائی نہیں ہو سکی۔ اپنی تفصیلات جانچیں اور دوبارہ کوشش کریں۔",
       errorUnknown: "ایک غیر متوقع خرابی پیش آئی۔ براہ کرم دوبارہ کوشش کریں۔",
@@ -2880,6 +2889,7 @@ export const messages: Record<Locale, Messages> = {
     },
     footer: {
       label: "साइट की जानकारी",
+      api: "API",
       about: "परिचय",
       terms: "नियम और शर्तें",
       privacy: "गोपनीयता नीति",
@@ -2904,6 +2914,7 @@ export const messages: Record<Locale, Messages> = {
       whatsappGreeting: "नमस्ते, मुझे मवारीस के बारे में मदद चाहिए।",
       retryAt: "बहुत अधिक अनुरोध। {time} के बाद फिर से कोशिश करें।",
       requestApiKey: "API कुंजी का अनुरोध करें",
+      apiPageLink: "API, उसकी सीमा और शर्तों के बारे में",
       errorNetwork: "सर्वर तक पहुँच नहीं हो सकी। आपका संदेश नहीं भेजा गया।",
       errorRejected: "आपके अनुरोध पर कार्रवाई नहीं हो सकी। अपना ब्योरा जाँचें और फिर से कोशिश करें।",
       errorUnknown: "एक अप्रत्याशित त्रुटि हुई। कृपया फिर से कोशिश करें।",
@@ -3335,6 +3346,7 @@ export const messages: Record<Locale, Messages> = {
     pageError: { title: "Halaman ini tidak dimuat dengan benar", body: "Muat ulang halaman untuk melanjutkan. Jawaban Anda yang tersimpan tetap dipertahankan.", reload: "Muat ulang halaman", interview: "Kembali ke wawancara" },
     footer: {
       "label": "Informasi situs",
+      api: "API",
       "about": "Tentang",
       "terms": "Syarat dan Ketentuan",
       "privacy": "Kebijakan Privasi",
@@ -3359,6 +3371,7 @@ export const messages: Record<Locale, Messages> = {
       whatsappGreeting: "Halo, saya butuh bantuan dengan Mawareeth.",
       retryAt: "Terlalu banyak permintaan. Coba lagi setelah {time}.",
       requestApiKey: "Minta kunci API",
+      apiPageLink: "Tentang API, batas, dan ketentuannya",
       errorNetwork: "Tidak dapat menjangkau server. Pesan Anda tidak terkirim.",
       errorRejected: "Permintaan Anda tidak dapat diproses. Periksa data Anda lalu coba lagi.",
       errorUnknown: "Terjadi kesalahan tak terduga. Silakan coba lagi.",
@@ -3790,6 +3803,7 @@ export const messages: Record<Locale, Messages> = {
     pageError: { title: "Halaman ini tidak dimuatkan dengan betul", body: "Muat semula halaman untuk meneruskan. Jawapan anda yang disimpan dikekalkan.", reload: "Muat semula halaman", interview: "Kembali ke temu duga" },
     footer: {
       "label": "Maklumat laman",
+      api: "API",
       "about": "Perihal",
       "terms": "Terma dan Syarat",
       "privacy": "Dasar Privasi",
@@ -3814,6 +3828,7 @@ export const messages: Record<Locale, Messages> = {
       whatsappGreeting: "Helo, saya memerlukan bantuan dengan Mawareeth.",
       retryAt: "Terlalu banyak permintaan. Cuba lagi selepas {time}.",
       requestApiKey: "Minta kunci API",
+      apiPageLink: "Tentang API, had dan termanya",
       errorNetwork: "Tidak dapat menghubungi pelayan. Mesej anda tidak dihantar.",
       errorRejected: "Permintaan anda tidak dapat diproses. Semak butiran anda dan cuba lagi.",
       errorUnknown: "Ralat yang tidak dijangka berlaku. Sila cuba lagi.",
@@ -4245,6 +4260,7 @@ export const messages: Record<Locale, Messages> = {
     pageError: { title: "Bu sayfa doğru yüklenmedi", body: "Devam etmek için sayfayı yeniden yükleyin. Kayıtlı yanıtlarınız korunur.", reload: "Sayfayı yeniden yükle", interview: "Görüşmeye dön" },
     footer: {
       "label": "Site bilgileri",
+      api: "API",
       "about": "Hakkımızda",
       "terms": "Şartlar ve Koşullar",
       "privacy": "Gizlilik Politikası",
@@ -4269,6 +4285,7 @@ export const messages: Record<Locale, Messages> = {
       whatsappGreeting: "Merhaba, Mawareeth konusunda yardıma ihtiyacım var.",
       retryAt: "Çok fazla istek. {time} sonrasında tekrar deneyin.",
       requestApiKey: "API anahtarı isteyin",
+      apiPageLink: "API, sınırı ve koşulları hakkında",
       errorNetwork: "Sunucuya ulaşılamadı. Mesajınız gönderilmedi.",
       errorRejected: "Talebiniz işlenemedi. Bilgilerinizi kontrol edip tekrar deneyin.",
       errorUnknown: "Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.",

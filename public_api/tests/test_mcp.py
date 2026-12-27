@@ -408,6 +408,9 @@ class MCPAdmissionTests(AdmissionTestCase):
             self.assertEqual((data['error'], response['Retry-After']), ('rate_limited', str(data['retry_after'])))
             self.assertEqual(set(data), set(expected))
             self.assertEqual(data['key_request_url'], expected['key_request_url'])
+            self.assertEqual(data['api_page_url'], f'https://testserver/en/api/?retry_at={data["retry_at"]}')
+            for url in (data['key_request_url'], data['api_page_url']):
+                self.assertIn(url, data['detail'])
 
     def test_the_counter_store_down(self):
         with patch('metrics.admission.admit', side_effect=counter.AdmissionUnavailable), \
@@ -426,7 +429,10 @@ class MCPAdmissionTests(AdmissionTestCase):
         self.assertEqual([item['id'] for item in shown], [3, 1, 2])
         self.assertEqual(['result' in item for item in shown], [True, True, False])
         self.assertEqual(shown[2]['error']['code'], mcp.RATE_LIMITED)
-        self.assertEqual(response['Retry-After'], str(shown[2]['error']['data']['retry_after']))
+        data = shown[2]['error']['data']
+        self.assertEqual(response['Retry-After'], str(data['retry_after']))
+        self.assertEqual(data['key_request_url'], 'https://testserver/en/contact/?topic=api_access')
+        self.assertEqual(data['api_page_url'], f'https://testserver/en/api/?retry_at={data["retry_at"]}')
         self.assertEqual((self.window(), self.counted()), ([('public_api', 3)], {'en': 2}))
 
     def test_a_batch_of_five_with_a_notification_and_an_input_error(self):

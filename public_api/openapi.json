@@ -1690,6 +1690,11 @@
       },
       "RateLimited": {
         "properties": {
+          "api_page_url": {
+            "description": "The page that explains the API, its free limit and its terms.",
+            "format": "uri",
+            "type": "string"
+          },
           "detail": {
             "type": "string"
           },
@@ -1716,7 +1721,8 @@
           "detail",
           "retry_after",
           "retry_at",
-          "key_request_url"
+          "key_request_url",
+          "api_page_url"
         ],
         "type": "object"
       },

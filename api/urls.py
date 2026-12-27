@@ -4,7 +4,7 @@ from django.urls import path, re_path
 from api.views import (BulkHeirsView, CaseView, DeathsView, DeathView, DeceasedView, HeirsView, HeirView, NotFoundView,
                        OpenSavedCaseView, PresetsView, PreviewView, RestoreView, SavedCaseAutosaveView, SavedCaseCreateView, SavedCaseRenameView, SavedCaseView, SavedCaseNameSuggestionView, SavedCaseSharesView, SavedCasesView, SessionView,
                        SharedViewView, ShareView,
-                       PrefillCheckView, PrefillRedeemView)
+                       PrefillCheckView, PrefillRedeemView, PublicApiSettingsView)
 
 from reports.views import DraftReportView, SharedReportView
 
@@ -59,6 +59,7 @@ urlpatterns = [
     path('support/tickets/', TicketCreateView.as_view(), name='support-tickets'),
     path('support/deletion/confirm/', DeletionConfirmView.as_view(), name='support-deletion-confirm'),
     path('support/inbound/<str:secret>/', InboundEmailView.as_view(), name='support-inbound'),
+    path('public-api/', PublicApiSettingsView.as_view(), name='public-api-settings'),
     # Must stay last: it matches everything the routes above did not.
     re_path(r'^.*$', NotFoundView.as_view(), name='not-found'),
 ]

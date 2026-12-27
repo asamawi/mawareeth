@@ -395,7 +395,9 @@ def build():
                     'error': _const('rate_limited'), 'detail': _string(),
                     'retry_after': {'type': 'integer', 'minimum': 1},
                     'retry_at': _string(format='date-time'),
-                    'key_request_url': _string(format='uri', description='Where to ask for an API key.')}),
+                    'key_request_url': _string(format='uri', description='Where to ask for an API key.'),
+                    'api_page_url': _string(format='uri', description='The page that explains the API, its free limit '
+                                                                      'and its terms.')}),
             },
         },
         'x-limits': _limits(),

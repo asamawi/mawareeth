@@ -139,14 +139,17 @@ class OverTheLimitTests(AdmissionTestCase):
             self.assertFalse(response.cookies)
             shown = response.json()
             Draft202012Validator(schema).validate(shown)
-            self.assertEqual(set(shown), {'error', 'detail', 'retry_after', 'retry_at', 'key_request_url'})
+            self.assertEqual(set(shown), {'error', 'detail', 'retry_after', 'retry_at', 'key_request_url',
+                                          'api_page_url'})
             self.assertEqual((shown['error'], response['Retry-After'], response['Content-Language']),
                              ('rate_limited', str(shown['retry_after']), 'en'))
             retry_at = datetime.strptime(shown['retry_at'], '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=dt_timezone.utc)
             self.assertAlmostEqual((retry_at - datetime.now(dt_timezone.utc)).total_seconds(), shown['retry_after'],
                                    delta=5)
-            self.assertEqual(shown['key_request_url'], 'https://testserver/en/contact/')
-            for text in (shown['retry_at'], 'limit is 1 ', '"API access"', 'Ticket', 'https://testserver/en/contact/'):
+            self.assertEqual(shown['key_request_url'], 'https://testserver/en/contact/?topic=api_access')
+            self.assertEqual(shown['api_page_url'], f'https://testserver/en/api/?retry_at={shown["retry_at"]}')
+            for text in (shown['retry_at'], 'limit is 1 ', '"API access"', 'Ticket', shown['key_request_url'],
+                         shown['api_page_url']):
                 self.assertIn(text, shown['detail'])
             for hidden in (IP, 'Zebedee'):
                 self.assertNotIn(hidden, response.content.decode())
