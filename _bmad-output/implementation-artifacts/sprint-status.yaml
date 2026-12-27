@@ -167,7 +167,7 @@ development_status:
   20-4-link-every-result-to-a-prefilled-interview: done
   20-5-let-assistants-connect-through-the-mcp-server: done
   20-6-issue-meter-and-revoke-billable-api-keys: done
-  20-7-explain-the-api-mcp-setup-and-terms-on-one-page: backlog
+  20-7-explain-the-api-mcp-setup-and-terms-on-one-page: done
   20-8-prove-the-public-surface-meets-capacity-and-observability-ga: backlog
   epic-20-retrospective: optional
 action_items:
