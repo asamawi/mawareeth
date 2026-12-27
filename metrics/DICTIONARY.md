@@ -16,7 +16,7 @@ What each daily count means, how to read the success metrics from them, and what
 | `ticket_opened` | A support Ticket is opened. | day, locale, country | none (every success counts) | planned | Epic 13 |
 | `ticket_first_reply` | The first staff reply is sent on a Ticket. | day, locale, country | none (every success counts) | planned | Epic 13 |
 | `api_call` | A public API call is admitted (counted apart from billable usage). | day, locale, country | none (every success counts) | wired | Epic 20 (Story 20.3) |
-| `mcp_call` | An MCP tool call is admitted (counted apart from billable usage). | day, locale, country | none (every success counts) | planned | Epic 20 |
+| `mcp_call` | An MCP tool call is admitted (counted apart from billable usage). | day, locale, country | none (every success counts) | wired | Epic 20 (Story 20.5) |
 | `prefill_opened` | A prefilled link's confirm page is first shown or, failing that, the link is redeemed; once per link. | day, locale, country | none here (once per link, marked on the token row) | wired | Epic 20 (Story 20.4) |
 
 Rules:
@@ -84,7 +84,9 @@ Wave 1 stays releasable without any of these producers.
 
 `api_call` and `mcp_call` count admitted invocations. Dimensions: day, locale, country. No dedup. Owner epic 20. This is separate from AD-23 billable usage, which lives in `public_api` billing rows and excludes validation errors.
 
-`api_call` is wired (Story 20.3): each request to `calculate/`, `relationships/`, `bases/` or `openapi.json` that admission lets through counts once, refusals included; validation errors, 429s and 503s from the counter store do not. Locale: the calculation's; for a list the one asked for (none is `en`, `all` is `unknown`); for the document `en`. `mcp_call` stays planned.
+`api_call` is wired (Story 20.3): each request to `calculate/`, `relationships/`, `bases/` or `openapi.json` that admission lets through counts once, refusals included; validation errors, 429s and 503s from the counter store do not. Locale: the calculation's; for a list the one asked for (none is `en`, `all` is `unknown`); for the document `en`.
+
+`mcp_call` is wired (Story 20.5): each MCP tool call that admission lets through counts once, refusals included, and never as `api_call`; each call of a batch counts. `server/discover`, `tools/list`, notifications, invalid calls, 429s and 503s from the counter store do not count. Locale: as for `api_call`.
 
 ### Prefill (Epic 20)
 

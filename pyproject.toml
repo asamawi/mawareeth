@@ -49,9 +49,24 @@ package = false
 # pass --no-default-groups, so CI asks for it with --group test.
 default-groups = ["test"]
 
+# The MCP SDK (tests only) brings httpx2, which asks for a newer idna than the
+# one pinned for the image; its floor is lowered so that the pin stays.
+[[tool.uv.dependency-metadata]]
+name = "httpx2"
+version = "2.18.2"
+requires-dist = [
+    'anyio>=4.10; sys_platform != "emscripten"',
+    'httpcore2==2.18.2; sys_platform != "emscripten"',
+    'httpx2-jsfetch; sys_platform == "emscripten"',
+    "idna>=3.15",
+    'truststore>=0.10; sys_platform != "emscripten"',
+    'typing-extensions>=4.5.0; python_version < "3.13"',
+]
+
 [dependency-groups]
 test = [
     "jsonschema>=4.26.0",
+    "mcp==2.3.0",
     "openapi-spec-validator>=0.9.0",
     "tblib>=3.2.2",
 ]

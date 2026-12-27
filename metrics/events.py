@@ -61,7 +61,7 @@ EVENTS = {
     },
     'mcp_call': {
         'trigger': 'An MCP tool call is admitted (counted apart from billable usage).',
-        'dimensions': BASE_DIMENSIONS, 'dedup': DEDUP_NONE, 'status': PLANNED, 'owner_epic': 20,
+        'dimensions': BASE_DIMENSIONS, 'dedup': DEDUP_NONE, 'status': WIRED,
     },
     'prefill_opened': {
         'trigger': 'A prefilled link\'s confirm page is first shown or, failing that, the link is redeemed; once per link.',

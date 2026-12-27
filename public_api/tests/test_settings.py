@@ -8,7 +8,7 @@ from django.urls import Resolver404, resolve
 import mawareeth.urls
 from mawareeth.tests import load_settings_module
 
-ENDPOINTS = ('calculate/', 'relationships/', 'bases/', 'openapi.json')
+ENDPOINTS = ('calculate/', 'relationships/', 'bases/', 'openapi.json', 'mcp/')
 
 
 class PublicApiSettingsTests(SimpleTestCase):
@@ -28,7 +28,7 @@ class PublicApiSettingsTests(SimpleTestCase):
                     self.assertRaisesRegex(ImproperlyConfigured, 'PUBLIC_API_FREE_PER_IP_PER_HOUR'):
                 load_settings_module({'PUBLIC_API_FREE_PER_IP_PER_HOUR': value})
 
-    def test_production_routes_the_four_endpoints(self):
+    def test_production_routes_the_five_endpoints(self):
         self.addCleanup(importlib.reload, mawareeth.urls)
         with override_settings(PUBLIC_API_ENABLED=load_settings_module({}).PUBLIC_API_ENABLED):
             urlconf = type('UrlConf', (), {'urlpatterns': importlib.reload(mawareeth.urls).urlpatterns})

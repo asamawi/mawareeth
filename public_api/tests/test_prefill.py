@@ -32,6 +32,7 @@ from presets import registry
 from public_api import prefill
 from public_api.models import PrefillToken
 from public_api.tests.base import COMPARE, HANBALI, URL, body, heirs
+from public_api.tests.test_mcp import message, send
 from public_api.tests.test_openapi import closed, committed
 from public_api.tests.test_parity import answered, descendants_case, public_request, without_codes
 
@@ -394,8 +395,14 @@ class RedeemTests(PrefillTestCase):
 class ParityTests(PrefillTestCase):
     """The preview of the redeemed Case gives what the answer gave."""
 
-    def assert_parity(self, data):
-        shown = self.calculate(data)
+    def test_a_link_issued_through_mcp(self):
+        data = body(heirs('wife', 'son', 'daughter'), amount='800')
+        response = send(APIClient(), message(arguments=data))
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assert_parity(data, response.json()['result']['structuredContent'])
+
+    def assert_parity(self, data, shown=None):
+        shown = shown or self.calculate(data)
         client = APIClient(enforce_csrf_checks=True)
         response = self.redeem(shown['case_link']['url'].split('#')[1], client)
         self.assertEqual(response.status_code, 200, response.content)

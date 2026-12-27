@@ -1,7 +1,8 @@
 """The one admission call of the public surface: a free limit for each client address, shared by every endpoint.
 
 The window lives in the shared PostgreSQL table (`metrics.admission`), so it is exact across workers and slots and
-survives a deploy. Only an HMAC of the address is stored. An admitted call is counted as `api_call`.
+survives a deploy. Only an HMAC of the address is stored. An admitted call is counted as `api_call`, an MCP tool call
+as `mcp_call`.
 """
 from django.conf import settings
 
@@ -9,7 +10,7 @@ from api.throttling import ClientIdent
 from metrics import admission
 from metrics.record import record
 
-SCOPE = 'public_api'  # one bucket: MCP (Story 20.5) shares it
+SCOPE = 'public_api'  # one bucket, the MCP server's too
 WINDOW_SECONDS = 3600
 
 
@@ -25,9 +26,9 @@ class Unavailable(Exception):
     """The counter store failed, so nothing may be served."""
 
 
-def admit(request, locale):
+def admit(request, locale, event='api_call'):
     """Consume one call for this request's client, once for each external invocation. Raises OverLimit or
-    Unavailable. A failed event count is logged by `record` and changes nothing."""
+    Unavailable. An admitted call is counted as `event`; a failed count is logged by `record` and changes nothing."""
     try:
         result = admission.admit(SCOPE, ClientIdent().get_ident(request), settings.PUBLIC_API_FREE_PER_IP_PER_HOUR,
                                  WINDOW_SECONDS)
@@ -35,4 +36,4 @@ def admit(request, locale):
         raise Unavailable() from None
     if not result.allowed:
         raise OverLimit(result.retry_after_seconds)
-    record('api_call', locale=locale, request=request)
+    record(event, locale=locale, request=request)
