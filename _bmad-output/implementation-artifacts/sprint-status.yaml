@@ -168,7 +168,7 @@ development_status:
   20-5-let-assistants-connect-through-the-mcp-server: done
   20-6-issue-meter-and-revoke-billable-api-keys: done
   20-7-explain-the-api-mcp-setup-and-terms-on-one-page: done
-  20-8-prove-the-public-surface-meets-capacity-and-observability-ga: backlog
+  20-8-prove-the-public-surface-meets-capacity-and-observability-ga: done
   epic-20-retrospective: optional
 action_items:
   - id: "epic-8-retro-item-1-accept-revision-on-choose_school-preview"
