@@ -386,6 +386,16 @@
             ],
             "type": "object"
           },
+          "case_link": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseLink"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "comparison_outcome": {
             "anyOf": [
               {
@@ -861,6 +871,11 @@
             ],
             "type": "object"
           },
+          "include_case_link": {
+            "default": true,
+            "description": "False leaves `case_link` out and stores nothing.",
+            "type": "boolean"
+          },
           "locale": {
             "$ref": "#/components/schemas/Locale",
             "default": "en"
@@ -884,6 +899,25 @@
             "$ref": "#/components/schemas/RefusedResult"
           }
         ]
+      },
+      "CaseLink": {
+        "description": "Null when there is no Case to open or the link could not be made.",
+        "properties": {
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "url": {
+            "description": "Opens a confirm page for this family; its button works once.",
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "expires_at"
+        ],
+        "type": "object"
       },
       "CompareBasis": {
         "additionalProperties": false,
@@ -1720,6 +1754,16 @@
           "basis": {
             "$ref": "#/components/schemas/ResultBasis"
           },
+          "case_link": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseLink"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "direction": {
             "enum": [
               "ltr",
@@ -2215,6 +2259,16 @@
             ],
             "type": "object"
           },
+          "case_link": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseLink"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "comparison_outcome": {
             "enum": [
               "agreement",
@@ -2492,7 +2546,7 @@
     }
   },
   "info": {
-    "description": "Exact Islamic inheritance shares from the Mawareeth engine.\n\nLook up codes with `relationships/` and `bases/` first. Show the disclaimer of every result. Errors are in English and carry a stable `error` code; refusals are results (`status: refused`) with a reason and no shares.\n\nWithout a key, each IP address has one free hourly limit, which every call that is answered uses, the lists and this document included; keep them instead of fetching them again. A request that is not valid does not count. Over the limit, the answer is 429 with the time to retry and how to ask for an API key.\n\nClients must ignore response keys they do not know: keys can be added within `/v1/`. They must also accept codes they do not know in responses: countries, refusal reasons, error codes and relationships can be added too.",
+    "description": "Exact Islamic inheritance shares from the Mawareeth engine.\n\nLook up codes with `relationships/` and `bases/` first. Show the disclaimer of every result. Errors are in English and carry a stable `error` code; refusals are results (`status: refused`) with a reason and no shares.\n\nWithout a key, each IP address has one free hourly limit, which every call that is answered uses, the lists and this document included; keep them instead of fetching them again. A request that is not valid does not count. Over the limit, the answer is 429 with the time to retry and how to ask for an API key.\n\nEach result carries `case_link`, a link that opens the family in the Mawareeth web app without any name; it works once and expires after 7 days. Send `include_case_link: false` when it is not wanted.\n\nClients must ignore response keys they do not know: keys can be added within `/v1/`. They must also accept codes they do not know in responses: countries, refusal reasons, error codes and relationships can be added too.",
     "title": "Mawareeth public API",
     "version": "1"
   },

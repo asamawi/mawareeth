@@ -1,8 +1,8 @@
 """The public endpoints: bounded, stateless and anonymous.
 
 They have no authentication class and never read the session, so they set no cookie, and their only queries are the
-admission counter and the event count (`public_api.admission`). A request is validated first, then admitted, so an
-invalid one is never counted. A log
+admission counter, the event count (`public_api.admission`) and, for a result with a Case link, one prefill token
+(`public_api.prefill`). A request is validated first, then admitted, so an invalid one is never counted. A log
 line holds a fixed outcome code, the status, the latency and, for a calculation, the Heir count: never the body, the
 query, a name, a relationship, an amount or an exception message.
 """
@@ -25,7 +25,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from public_api import admission, lists
+from public_api import admission, lists, prefill
 from public_api.calculate import calculate
 from public_api.request import DEFAULT_LOCALE, RequestError, parse_request
 
@@ -135,7 +135,10 @@ class CalculateView(PublicView):
         try:
             parsed = parse_request(_read(request._request))
             heirs = parsed.heir_count
-            body = calculate(parsed, lambda: admission.admit(request._request, parsed.locale))
+            body = calculate(
+                parsed, lambda: admission.admit(request._request, parsed.locale),
+                lambda case: prefill.link(case, parsed.locale,
+                                          request._request.build_absolute_uri(f'/{parsed.locale}/open/')))
             status, outcome, language = 200, body['status'], parsed.locale
         except (admission.OverLimit, admission.Unavailable) as error:
             status, outcome, body, headers = _not_admitted(error, request._request)

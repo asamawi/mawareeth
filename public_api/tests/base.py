@@ -22,14 +22,15 @@ def body(rows, basis=HANBALI, gender='male', amount=None, locale=None, currency=
     return request
 
 
-# SimpleTestCase forbids database access, so apart from admission (patched out here; test_admission.py runs it
-# against PostgreSQL) every request these tests make is held to zero queries.
+# SimpleTestCase forbids database access, so apart from admission and the Case link (patched out here;
+# test_admission.py and test_prefill.py run them against PostgreSQL) every request these tests make is held to zero queries.
 @override_settings(ROOT_URLCONF='public_api.tests.urls')
 class PublicApiTestCase(SimpleTestCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
         cls.enterClassContext(patch('public_api.admission.admit'))
+        cls.enterClassContext(patch('public_api.prefill.link', return_value=None))  # test_prefill.py runs it
 
     def post(self, data):
         raw = data if isinstance(data, (str, bytes)) else json.dumps(data)

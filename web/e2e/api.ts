@@ -62,6 +62,8 @@ export type Stubs = {
   getShares?: Answer;
   postReceivedView?: Answer;
   postInviteAccept?: Answer;
+  postPrefill?: Answer;
+  postPrefillRedeem?: Answer;
   getDraftReport?: Answer;
   getContactMeta?: Answer;
   postTicket?: Answer;
@@ -108,6 +110,8 @@ export class Api {
   deleteSaves: { url: string; csrf: string | undefined }[] = [];
   shareViewPosts: string[] = [];
   inviteAcceptPosts: string[] = [];
+  prefillPosts: string[] = [];
+  prefillRedeemPosts: string[] = [];
   ticketPosts: { body: string; csrf: string | undefined }[] = [];
 
   set(stubs: Stubs): void {
@@ -225,6 +229,14 @@ export class Api {
       if (pathname === "/api/v1/invites/accept/" && method === "POST") {
         this.inviteAcceptPosts.push(request.postData() ?? "");
         return this.answer(route, this.stubs.postInviteAccept, "post invite accept");
+      }
+      if (pathname === "/api/v1/case/prefill/" && method === "POST") {
+        this.prefillPosts.push(request.postData() ?? "");
+        return this.answer(route, this.stubs.postPrefill, "post prefill");
+      }
+      if (pathname === "/api/v1/case/prefill/redeem/" && method === "POST") {
+        this.prefillRedeemPosts.push(request.postData() ?? "");
+        return this.answer(route, this.stubs.postPrefillRedeem, "post prefill redeem");
       }
       if (pathname === "/api/v1/reports/draft/" && method === "GET") {
         return this.answer(route, this.stubs.getDraftReport, "get draft report");

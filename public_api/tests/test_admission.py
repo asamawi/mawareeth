@@ -14,6 +14,7 @@ from jsonschema import Draft202012Validator
 from metrics import admission as counter
 from metrics.models import DailyCount, RateWindow
 from public_api import admission, lists, views
+from public_api.models import PrefillToken
 from public_api.tests.base import URL, body, heirs
 from public_api.tests.test_openapi import closed, committed
 
@@ -84,19 +85,23 @@ class WithinTheLimitTests(AdmissionTestCase):
         self.assertEqual(self.window(), [('public_api', 7)])
         self.assertEqual(self.calls(), {'en': 4, 'fr': 1, 'ar': 1, 'unknown': 1})
 
-    def test_the_only_queries_are_the_counter_and_the_count_and_no_cookie_is_set(self):
+    def test_the_only_queries_are_the_counter_the_count_and_the_link_and_no_cookie_is_set(self):
         self.client.cookies['sessionid'] = 'a' * 32
-        for send in (lambda: self.post(body(heirs('son')), HTTP_AUTHORIZATION='Bearer unknown-key'),
-                     lambda: self.get(RELATIONSHIPS_URL, HTTP_AUTHORIZATION='Basic x')):
+        for send, writes in (
+                (lambda: self.post(body(heirs('son')), HTTP_AUTHORIZATION='Bearer unknown-key'), 3),
+                (lambda: self.post({**body(heirs('son')), 'include_case_link': False}), 2),
+                (lambda: self.get(RELATIONSHIPS_URL, HTTP_AUTHORIZATION='Basic x'), 2)):
             with CaptureQueriesContext(connection) as queries:
                 response = send()
             self.assertEqual(response.status_code, 200)
             self.assertFalse(response.cookies)
             statements = [q['sql'] for q in queries.captured_queries]
             tables = [s for s in statements if s.startswith(('SELECT', 'INSERT', 'UPDATE', 'DELETE'))]
-            self.assertEqual(len(tables), 2, statements)
+            self.assertEqual(len(tables), writes, statements)
             self.assertIn(RateWindow._meta.db_table, tables[0])
             self.assertIn(DailyCount._meta.db_table, tables[1])
+            for insert in tables[2:]:
+                self.assertTrue(insert.startswith(f'INSERT INTO "{PrefillToken._meta.db_table}"'), insert)
 
     def test_the_count_holds_the_country_caddy_vouched_for(self):
         for country in ({'HTTP_X_MAWAREETH_COUNTRY': 'FR'}, {'HTTP_X_MAWAREETH_COUNTRY': 'xx'}, {}):

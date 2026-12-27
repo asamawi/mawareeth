@@ -26,8 +26,8 @@
 #                                    ledger (export_support_deletions) to
 #                                    $state_dir/support-deletions.tsv (mode 0600,
 #                                    written atomically, left unchanged on any
-#                                    failure); the only command here that
-#                                    touches a container or the database
+#                                    failure), then delete expired prefill links
+#                                    (purge_prefill_tokens)
 #   sudo deploy/monitor.sh support-outbox
 #                                    send due support emails (manage.py
 #                                    send_support_outbox) in the active slot's
@@ -469,7 +469,11 @@ cmd_clear_sessions() {
   atomic_write "$support_cleanup_file" 0644 "# HELP mawareeth_support_cleanup_last_success_timestamp_seconds $help_cleanup
 # TYPE mawareeth_support_cleanup_last_success_timestamp_seconds gauge
 mawareeth_support_cleanup_last_success_timestamp_seconds $cleaned_at" || install_fail "could not write $support_cleanup_file"
-  say "cleared expired sessions, old metric markers and expired support data in app-$ACTIVE_SLOT"
+  # Expired prefill links (family data without names). Last, so that its failure fails the unit without also
+  # ageing the support cleanup series.
+  timeout --kill-after=5 "$((sessions_timeout + 30))" docker exec "$ids" timeout "$sessions_timeout" python manage.py purge_prefill_tokens 9>&- \
+    || install_fail "purge_prefill_tokens failed in app-$ACTIVE_SLOT"
+  say "cleared expired sessions, old metric markers, expired support data and expired prefill links in app-$ACTIVE_SLOT"
 }
 
 # unit_service in backup.sh runs backup.sh; this runs monitor.sh and needs Docker. A deploy

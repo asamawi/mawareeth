@@ -25,8 +25,8 @@ from metrics.record import country_of, record
 
 METRICS_DIR = Path(__file__).resolve().parent
 WIRED = ['case_started', 'first_preview_with_shares', 'full_results_opened', 'pdf_downloaded', 'case_saved',
-         'basis_chosen', 'locale_used', 'api_call']
-PLANNED = {'ticket_opened': 13, 'ticket_first_reply': 13, 'mcp_call': 20, 'prefill_opened': 20}
+         'basis_chosen', 'locale_used', 'api_call', 'prefill_opened']
+PLANNED = {'ticket_opened': 13, 'ticket_first_reply': 13, 'mcp_call': 20}
 
 
 def request_with(country=None):

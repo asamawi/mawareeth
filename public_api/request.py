@@ -46,6 +46,7 @@ class CalculationRequest:
     currency: object  # a currency code, or None for the default
     locale: str
     heir_count: int
+    include_case_link: bool = True
 
 
 def _object(value, path, required=(), optional=()):
@@ -353,7 +354,7 @@ def _basis(value):
 
 def parse_request(data):
     """The CalculationRequest of a decoded JSON body, or a RequestError."""
-    _object(data, 'request', ('family', 'basis'), ('estate', 'locale'))
+    _object(data, 'request', ('family', 'basis'), ('estate', 'locale', 'include_case_link'))
     family = _object(data['family'], 'family', ('deceased', 'heirs'),
                      ('deaths', 'died_before', 'links', 'answers', 'gifts', 'bequests'))
     heirs, deaths, died_before, count = _bounded(family)
@@ -364,6 +365,9 @@ def parse_request(data):
     locale = data.get('locale', DEFAULT_LOCALE)
     if not isinstance(locale, str) or locale not in published_codes():
         raise RequestError('unsupported_locale', 'locale is not a live Locale', published_codes())
+    include_case_link = data.get('include_case_link', True)
+    if not isinstance(include_case_link, bool):
+        raise RequestError('invalid_request', 'include_case_link must be true or false')
     basis = _basis(data['basis'])
     amount, currency = _estate(data.get('estate', {}))
 
@@ -378,4 +382,4 @@ def parse_request(data):
     }
     case['answers'] = _answers(family.get('answers', []), case, given)
     case['offsets'] = _offsets(family, {row['id'] for row in first + before_rows}, given)
-    return CalculationRequest(case, basis, currency, locale, count)
+    return CalculationRequest(case, basis, currency, locale, count, include_case_link)

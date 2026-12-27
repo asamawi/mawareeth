@@ -1,7 +1,8 @@
 """One stateless calculation: resolve the Basis, build the Family, evaluate, present and shape the answer.
 
 Callable without HTTP. Shares, comparison, rounding, labels and notices all come from `presentation`, and the Country
-facts and the Obligatory-bequest prompt from the web preview's own helpers. Nothing is stored or logged here.
+facts and the Obligatory-bequest prompt from the web preview's own helpers. Nothing is stored or logged here: the Case
+link is stored by the `link` callable the caller passes.
 """
 import time
 
@@ -136,10 +137,13 @@ def _schools(schools, people, locale):
     return [{**school, 'shares': [share(entry) for entry in school['shares']]} for school in schools]
 
 
-def calculate(request, admit):
+def calculate(request, admit, link):
     """The response body of a parsed CalculationRequest. Raises RequestError or BudgetPassed.
 
-    `admit` is called once, after every validation and before the engine or a refusal; what it raises passes through."""
+    `admit` is called once, after every validation and before the engine or a refusal; what it raises passes through.
+
+    `link(case)` gives the `case_link` of a result, or None. It is called after the calculation, only when the request
+    asks for a link and there is a case to open."""
     budget = _Budget()
     locale = request.locale
     with translation.override(locale):
@@ -147,7 +151,16 @@ def calculate(request, admit):
         budget.check()
         if found is None:
             admit()
-            return _refused(locale, _basis_body(request, None, None, locale), 'preset_unavailable')
+            body = _refused(locale, _basis_body(request, None, None, locale), 'preset_unavailable')
+            if request.include_case_link:
+                body['case_link'] = None  # no Case can be opened under a version that is not available
+            return body
+
+        def linked(body):
+            if request.include_case_link:
+                body['case_link'] = link(case)
+            return body
+
         resolved, item = found
         case = _case(request, item)
         admit()
@@ -175,7 +188,7 @@ def calculate(request, admit):
             if error.code != 'citation_missing':
                 raise
             budget.check()
-            return _refused(locale, basis, 'citation_missing')
+            return linked(_refused(locale, basis, 'citation_missing'))
         shown = dump_fresh_presented_result(presented)
         budget.check()
         body = _shape(shown, family, basis, locale)
@@ -187,7 +200,7 @@ def calculate(request, admit):
             if offsets:
                 body['offsets'] = offsets
         budget.check()
-        return body
+        return linked(body)
 
 
 def _shape(shown, family, basis, locale):

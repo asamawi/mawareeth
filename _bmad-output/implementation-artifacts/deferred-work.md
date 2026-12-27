@@ -1307,3 +1307,13 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-20-3-limit-keyless-use-fairly-and-explain-the-limit.md`
   summary: Native review wanted for the new Contact text `contact.requestApiKey` in the 7 Locales other than English (ar, fr, ur, hi, id, ms, tr).
   evidence: `web/src/i18n/messages.ts`.
+
+## Story 20.4
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-20-4-link-every-result-to-a-prefilled-interview.md`
+  summary: Request native review of the new `prefill.*` strings (the confirm page, the replace question and the expired state) in all 8 Locales.
+  evidence: The strings in `web/src/i18n/messages.ts` were drafted without native review; the English is the source text.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-20-4-link-every-result-to-a-prefilled-interview.md`
+  summary: Update the privacy text, which still lists prefilled links as planned.
+  evidence: Story 20.4 stores a name-free family and Basis for up to 7 days behind a hashed token; the story excluded changes to the privacy text.

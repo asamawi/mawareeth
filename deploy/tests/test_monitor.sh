@@ -1811,6 +1811,7 @@ case "\$1" in
   ps) [[ ! -e '$S/docker-ps-fails' ]] || exit 1; [[ ! -e '$S/docker-ids' ]] || cat '$S/docker-ids' ;;
   exec) [[ ! -e '$S/docker-exec-fails' ]] || exit 1
     case "\$*" in
+      *purge_prefill_tokens*) [[ ! -e '$S/docker-purge-prefill-fails' ]] || exit 1 ;;
       *support_metrics*) [[ ! -e '$S/docker-metrics-fails' ]] || exit 1; [[ ! -e '$S/docker-metrics-output' ]] || cat '$S/docker-metrics-output' ;;
       *) [[ ! -e '$S/docker-exec-output' ]] || cat '$S/docker-exec-output' ;;
     esac ;;
@@ -1831,6 +1832,7 @@ compose_project="$(sed -n 's/^project=//p' "$root/deploy/runtime.sh")"
 need "$S/calls.log" "label=com.docker.compose.project=$compose_project"
 need "$S/calls.log" "docker exec $container timeout 300 python manage.py clearsessions"
 need "$S/calls.log" "docker exec $container timeout 300 python manage.py purge_metric_markers"
+need "$S/calls.log" "docker exec $container timeout 300 python manage.py purge_prefill_tokens"
 lacks "$S/calls.log" 'app-blue'
 # A successful run publishes the cleanup freshness series (and nothing else) for MawareethSupportCleanupStale.
 grep -Eq '^mawareeth_support_cleanup_last_success_timestamp_seconds [1-9][0-9]{9}$' "$cprom" || fail 'clear-sessions must publish the cleanup timestamp'
@@ -1885,6 +1887,12 @@ for bad in 'garbage' "$hash_a"$'\t0\trequest\t2026-12-04T10:20:30Z' "$hash_a"$'\
   [[ ! -e "$cprom" ]] || fail 'a malformed export must not publish the cleanup timestamp'
 done
 rm -f "$S/docker-exec-output"
+# A failed prefill purge fails the run, after the support cleanup was published.
+rm -f "$cprom"
+: > "$S/docker-purge-prefill-fails"
+run "$monitor" clear-sessions; expect_rc 1 'clear-sessions when the prefill purge fails'
+[[ -e "$cprom" ]] || fail 'a failed prefill purge must not hold back the support cleanup timestamp'
+rm -f "$S/docker-purge-prefill-fails"
 # install refuses a bad timeout before writing any unit.
 rm -f "$units"/mawareeth-*
 run "$monitor" MAWAREETH_CLEAR_SESSIONS_TIMEOUT=0 install; expect_rc 2 'install with a bad clear-sessions timeout'

@@ -38,6 +38,9 @@ Without a key, each IP address has one free hourly limit, which every call that 
 document included; keep them instead of fetching them again. A request that is not valid does not count. Over the \
 limit, the answer is 429 with the time to retry and how to ask for an API key.
 
+Each result carries `case_link`, a link that opens the family in the Mawareeth web app without any name; it works \
+once and expires after 7 days. Send `include_case_link: false` when it is not wanted.
+
 Clients must ignore response keys they do not know: keys can be added within `/v1/`. They must also accept codes \
 they do not know in responses: countries, refusal reasons, error codes and relationships can be added too."""
 
@@ -151,7 +154,9 @@ def _request_schemas(presets):
             'basis': {'oneOf': [_ref('CompareBasis'), _ref('SchoolBasis'), _ref('CountryBasis')]},
             'estate': _closed({'amount': amount, 'currency': _ref('Currency')}, optional=('amount', 'currency')),
             'locale': {**_ref('Locale'), 'default': request.DEFAULT_LOCALE},
-        }, optional=('estate', 'locale')),
+            'include_case_link': {**_BOOLEAN, 'default': True,
+                                  'description': 'False leaves `case_link` out and stores nothing.'},
+        }, optional=('estate', 'locale', 'include_case_link')),
     }
 
 
@@ -241,7 +246,7 @@ def _result_schemas():
 
     def head(status):
         return {'status': _const(status), 'locale': _ref('Locale'), 'direction': direction, 'basis': _ref('ResultBasis'),
-                'disclaimer': _string()}
+                'disclaimer': _string(), 'case_link': _nullable(_ref('CaseLink'))}
 
     calculated = _object({
         **head('calculated'), 'notices': notices,
@@ -254,18 +259,23 @@ def _result_schemas():
         'proof': _array(_ref('Evidence')),
         'bequest': _nullable(_ref('Bequest')),
         'bequest_prompt': prompt,
-    }, optional=('bequest_prompt',))
+    }, optional=('bequest_prompt', 'case_link'))
     differ = _object({
         **head('schools_differ'), 'notices': notices,
         'comparison_outcome': _enum(engine_codes.COMPARISON_OUTCOMES),
         'schools': _array(school), 'differing_persons': _array(_string()), 'refusals': _array(refusal(True)),
         'bequest_prompt': prompt,
-    }, optional=('bequest_prompt',))
+    }, optional=('bequest_prompt', 'case_link'))
     refused = _object({
         **head('refused'), 'reason': _ref('RefusalReason'), 'text': _string(), 'notices': notices,
         'refusals': _array(refusal(True)), 'questions': _array(question), 'offsets': offsets,
-    }, optional=('notices', 'refusals', 'questions', 'offsets'))
+    }, optional=('notices', 'refusals', 'questions', 'offsets', 'case_link'))
+    case_link = _object({
+        'url': _string(format='uri', description='Opens a confirm page for this family; its button works once.'),
+        'expires_at': _string(format='date-time'),
+    }, description='Null when there is no Case to open or the link could not be made.')
     return {
+        'CaseLink': case_link,
         'Fraction': fraction, 'FractionText': fraction_text, 'Money': money, 'Relationship': relationship,
         'ResultBasis': basis, 'CalculatedResult': calculated, 'SchoolsDifferResult': differ, 'RefusedResult': refused,
         'CalculationResult': {'oneOf': [_ref('CalculatedResult'), _ref('SchoolsDifferResult'), _ref('RefusedResult')]},

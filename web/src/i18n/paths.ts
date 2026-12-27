@@ -53,5 +53,6 @@ export function shareUrl(origin: string, locale: string, token: string): string 
   return `${origin}${sharedPath(locale)}#${token}`;
 }
 
+export function interviewPath(locale: string): string { return `/${locale}/interview/`; }
 export function invitePath(locale: string): string { return `/${locale}/invite/`; }
 export function receivedPath(locale: string, id: number): string { return `/${locale}/received/#${id}`; }

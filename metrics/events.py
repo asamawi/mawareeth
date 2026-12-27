@@ -64,7 +64,7 @@ EVENTS = {
         'dimensions': BASE_DIMENSIONS, 'dedup': DEDUP_NONE, 'status': PLANNED, 'owner_epic': 20,
     },
     'prefill_opened': {
-        'trigger': 'A prefilled link is opened; distinct from its redemption.',
-        'dimensions': BASE_DIMENSIONS, 'dedup': DEDUP_NONE, 'status': PLANNED, 'owner_epic': 20,
+        'trigger': 'A prefilled link\'s confirm page is first shown or, failing that, the link is redeemed; once per link.',
+        'dimensions': BASE_DIMENSIONS, 'dedup': DEDUP_NONE, 'status': WIRED,
     },
 }

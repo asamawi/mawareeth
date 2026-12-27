@@ -8,6 +8,8 @@ from api.models import SavedCase, ShareLink, ShareInvite
 from api import snapshots
 from mawareeth.ops_views import _schema_ready
 from mawareeth.release_gates import catalogs
+from public_api import prefill
+from public_api.models import PrefillToken
 
 
 class Command(BaseCommand):
@@ -52,6 +54,11 @@ class Command(BaseCommand):
                 if model is ShareInvite and row.accepted_at and (row.accepted_by_id is None or not users.filter(pk=row.accepted_by_id).exists()):
                     failed += 1
             self.stdout.write(model.__name__ + " " + " ".join(f"{key}={value}" for key, value in counts.items()))
+        # A restored backup brings back expired links; the runbook purges them before this check.
+        expired = prefill.expired().count()
+        if expired:
+            failed += 1
+        self.stdout.write(f"prefill tokens={PrefillToken.objects.count()} expired={expired}")
         failed += self.check_support()
         self.stdout.write(f"failures={failed}")
         if failed:

@@ -11,12 +11,17 @@ Names and amounts are never logged here.
 import copy
 import json
 
-from django.utils import timezone
+from django.conf import settings
+from django.db import connection, transaction
+from django.utils import timezone, translation
 
 from api import anonymous_case
-from api.snapshots import SnapshotError
+from api.models import SavedCase
+from api.snapshots import SnapshotError, decode
 from engine.queries import delete_impact
-from calc.adapters import family_from_session
+from calc.adapters import family_from_session, session_currency
+from metrics.record import record
+from public_api import prefill
 
 
 class Conflict(Exception):
@@ -55,6 +60,16 @@ class InvalidInput(Exception):
 
 class InvalidSnapshot(Exception):
     """A restore snapshot is not exactly what the Case would export."""
+
+
+class CaseExists(Exception):
+    """A live Case that is not fully saved would be replaced and the visitor has not agreed to lose this one.
+    `case_id` and `revision` are None when the stored Case cannot be read."""
+
+    def __init__(self, case_id, revision):
+        super().__init__('A case already exists.')
+        self.case_id = case_id
+        self.revision = revision
 
 
 def valid_revision(value):
@@ -215,3 +230,84 @@ def restore(request, snapshot, case_id):
     except SnapshotError:
         # Lineage the snapshot writer in use cannot store: nothing was written.
         raise InvalidSnapshot()
+
+
+# Prefilled links
+
+def _fully_saved(request, current):
+    """Whether My cases holds this working Case as it is now."""
+    saved_id = anonymous_case.get_saved_link(request, current['id'])
+    return (saved_id is not None and current['saved']['revision'] == current['revision']
+            and request.user.is_authenticated
+            # Another device may have saved over it since: then this working Case is the only copy of itself.
+            and SavedCase.objects.filter(
+                pk=saved_id, owner=request.user,
+                revision=anonymous_case.get_saved_base_revision(request, current['id'])).exists())
+
+
+def _ask_before_replacing(request, replace, case_id, revision):
+    """Raise CaseExists unless there is no live Case, it is fully saved, or the visitor agreed to lose this one."""
+    if anonymous_case.is_expired(request):
+        return
+    try:
+        current = anonymous_case.get(request, decorate=False)
+    except SnapshotError:
+        current = {'id': None, 'revision': None}  # unreadable is not "no Case"
+    else:
+        if current is None or _fully_saved(request, current):
+            return
+    # The type too: JSON `true` equals 1.
+    if not (replace and case_id == current['id'] and revision == current['revision']
+            and type(revision) is type(current['revision'])):
+        raise CaseExists(current['id'], current['revision'])
+
+
+def _load_prefill(request, snapshot, locale):
+    """Write the stored family as a new session Case, computed in `locale` with the currency of the answer."""
+    stored = snapshot['family']['estate']['currency']
+    with translation.override(locale):
+        case = decode(2, snapshot, 'prefill', timezone.now().isoformat(), decorate=False)
+        # An implicit currency re-defaults on read: keep the answer's code when the default no longer gives it.
+        if stored and not stored['explicit'] and session_currency(case, locale)['code'] != stored['code']:
+            case['currency'] = {'code': stored['code'], 'explicit': True}
+        anonymous_case.load_snapshot(request, anonymous_case.export_snapshot(case))
+    value = dict(request.session[anonymous_case.SESSION_KEY])
+    value['revision'] = anonymous_case.revision_of(value) + 1
+    value['changed_at'] = timezone.now().isoformat()
+    request.session[anonymous_case.SESSION_KEY] = value
+
+
+def redeem(request, token, answer, replace=False, case_id=None, revision=None):
+    """Spend a prefill token on a new session Case and return `answer(case, locale)`, made in the stored Locale.
+
+    One transaction, with or without a session cookie: claim the token, write and save the Case, delete the
+    payload, build the answer. Raises prefill.Unusable or CaseExists; on any failure the previous Case, its saved link and the token
+    are as they were. A lock waited for too long raises OperationalError.
+    """
+    session = request.session
+    backup, modified = None, session.modified
+    try:
+        with transaction.atomic():
+            if connection.vendor == 'postgresql':
+                with connection.cursor() as cursor:
+                    cursor.execute(f"SET LOCAL lock_timeout = '{int(settings.CASE_LOCK_TIMEOUT_MS)}ms'")
+            row = prefill.claim(token)
+            _ask_before_replacing(request, replace, case_id, revision)
+            backup = copy.deepcopy(dict(session.items()))
+            _load_prefill(request, row.family_and_basis, row.locale)
+            first_open = row.opened_at is None
+            prefill.consume(row)
+            if first_open:
+                record('prefill_opened', locale=row.locale, request=request)
+            with translation.override(row.locale):
+                shown = answer(anonymous_case.get(request), row.locale)
+            # Last: the session row commits with the token, and nothing after it can fail short of the commit.
+            session.save()
+    except BaseException:
+        if backup is not None:
+            # SessionMiddleware would otherwise still save the Case that was not opened.
+            session.clear()
+            session.update(backup)
+            session.modified = modified
+        raise
+    return shown

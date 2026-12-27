@@ -9,6 +9,7 @@ from django.db.backends.base.base import BaseDatabaseWrapper
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.utils import timezone
 from api.models import SavedCase, ShareLink, ShareInvite
+from public_api.models import PrefillToken
 
 class ReleaseTests(SimpleTestCase):
     def test_database_free(self):
@@ -140,6 +141,21 @@ class RestoreTests(TestCase):
         self.assertIn("version=2 count=1", out.getvalue())
         self.assertIn("active=1 revoked=1 expired=1", out.getvalue())
         self.assertNotIn("sentinel", out.getvalue())
+
+    def test_an_expired_prefill_link_fails_until_it_is_purged(self):
+        now = timezone.now()
+        for name, days in (("a", 1), ("b", -1)):
+            PrefillToken.objects.create(token_hash=name, family_and_basis={"sentinel": 1}, locale="en", created_at=now,
+                                        expires_at=now + timedelta(days=days))
+        out = io.StringIO()
+        with self.assertRaises(SystemExit):
+            call_command("restore_check", stdout=out)
+        self.assertIn("prefill tokens=2 expired=1", out.getvalue())
+        self.assertNotIn("sentinel", out.getvalue())
+        call_command("purge_prefill_tokens", stdout=io.StringIO())
+        out = io.StringIO()
+        call_command("restore_check", stdout=out)
+        self.assertIn("prefill tokens=1 expired=0", out.getvalue())
 
     def test_a_long_name_within_100_graphemes_passes_and_one_beyond_fails(self):
         name = "\u0645\u064e" * 100
