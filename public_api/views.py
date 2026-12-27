@@ -1,6 +1,8 @@
 """The public endpoints: bounded, stateless and anonymous.
 
-They have no authentication class and never read the session, so they touch no database and set no cookie. A log
+They have no authentication class and never read the session, so they set no cookie, and their only queries are the
+admission counter and the event count (`public_api.admission`). A request is validated first, then admitted, so an
+invalid one is never counted. A log
 line holds a fixed outcome code, the status, the latency and, for a calculation, the Heir count: never the body, the
 query, a name, a relationship, an amount or an exception message.
 """
@@ -8,9 +10,11 @@ import json
 import logging
 import time
 import traceback
+from datetime import datetime, timedelta, timezone as dt_timezone
 from pathlib import Path
 from types import SimpleNamespace
 
+from django.conf import settings
 from django.contrib.auth.decorators import login_not_required
 from django.http import Http404, HttpResponse
 from django.utils.decorators import method_decorator
@@ -21,9 +25,9 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from public_api import lists
+from public_api import admission, lists
 from public_api.calculate import calculate
-from public_api.request import RequestError, parse_request
+from public_api.request import DEFAULT_LOCALE, RequestError, parse_request
 
 logger = logging.getLogger('mawareeth.public_api')
 
@@ -81,6 +85,21 @@ def _unavailable(error):
     return 503, 'unavailable', {'error': 'unavailable', 'detail': 'try again later'}
 
 
+def _not_admitted(error, request):
+    """`(status, outcome, body, headers)` for a request that admission did not let through."""
+    if isinstance(error, admission.Unavailable):
+        return 503, 'admission_unavailable', {'error': 'unavailable', 'detail': 'try again later'}, {}
+    retry_at = datetime.now(dt_timezone.utc) + timedelta(seconds=error.retry_after)
+    retry_at = retry_at.strftime('%Y-%m-%dT%H:%M:%SZ')
+    url = request.build_absolute_uri('/en/contact/')
+    detail = (f'Too many requests; try again after {retry_at}. The free limit is {settings.PUBLIC_API_FREE_PER_IP_PER_HOUR} '
+              f'requests an hour for each IP address. For an API key with a higher limit, open a Ticket with the topic '
+              f'"API access" at {url}')
+    body = {'error': 'rate_limited', 'detail': detail, 'retry_after': error.retry_after, 'retry_at': retry_at,
+            'key_request_url': url}
+    return 429, 'rate_limited', body, {'Retry-After': str(error.retry_after)}
+
+
 def _error_body(error):
     body = {'error': error.error, 'detail': error.detail}
     if error.candidates is not None:
@@ -112,11 +131,14 @@ class CalculateView(PublicView):
     def post(self, request):
         started = time.monotonic()
         heirs = language = None
+        headers = {}
         try:
             parsed = parse_request(_read(request._request))
             heirs = parsed.heir_count
-            body = calculate(parsed)
+            body = calculate(parsed, lambda: admission.admit(request._request, parsed.locale))
             status, outcome, language = 200, body['status'], parsed.locale
+        except (admission.OverLimit, admission.Unavailable) as error:
+            status, outcome, body, headers = _not_admitted(error, request._request)
         except RequestError as error:
             status, outcome = error.status, error.error
             body = _error_body(error)
@@ -125,7 +147,7 @@ class CalculateView(PublicView):
         logger.info('public_api outcome=%s status=%d latency_ms=%d heirs=%s', outcome, status,
                     int((time.monotonic() - started) * 1000), heirs)
         # Errors are in English, whatever language the request's headers ask the rest of the site for.
-        return Response(body, status=status, headers={'Content-Language': language or 'en'})
+        return Response(body, status=status, headers={**headers, 'Content-Language': language or 'en'})
 
 
 class _AnyFormat(DefaultContentNegotiation):
@@ -157,15 +179,21 @@ class _ListView(PublicView):
     def get(self, request):
         started = time.monotonic()
         language = 'en'
+        headers = {}
         try:
-            body = self.listing(_locale(request._request.GET))
+            locale = _locale(request._request.GET)
+            lists.requested_locales(locale)  # an unknown Locale is refused before it could count
+            admission.admit(request._request, locale or DEFAULT_LOCALE)  # `all` is counted as an unknown Locale
+            body = self.listing(locale)
             status, outcome, language = 200, 'listed', ', '.join(body['locales'])
+        except (admission.OverLimit, admission.Unavailable) as error:
+            status, outcome, body, headers = _not_admitted(error, request._request)
         except RequestError as error:
             status, outcome, body = error.status, error.error, _error_body(error)
         except Exception as error:
             status, outcome, body = _unavailable(error)
         _log(outcome, status, started)
-        return Response(body, status=status, headers={'Content-Language': language})
+        return Response(body, status=status, headers={**headers, 'Content-Language': language})
 
 
 class RelationshipsView(_ListView):
@@ -182,8 +210,12 @@ class OpenAPIView(PublicView):
     def get(self, request):
         started = time.monotonic()
         try:
+            admission.admit(request._request, DEFAULT_LOCALE)
             response = HttpResponse(DOCUMENT.read_bytes(), content_type='application/json')
             outcome = 'described'
+        except (admission.OverLimit, admission.Unavailable) as error:
+            status, outcome, body, headers = _not_admitted(error, request._request)
+            response = Response(body, status=status, headers=headers)
         except Exception as error:
             status, outcome, body = _unavailable(error)
             response = Response(body, status=status)

@@ -449,6 +449,7 @@ export type Messages = {
     whatsappLabel: string;
     whatsappGreeting: string;
     retryAt: string;
+    requestApiKey: string;
     errorNetwork: string;
     errorRejected: string;
     errorUnknown: string;
@@ -906,6 +907,7 @@ export const messages: Record<Locale, Messages> = {
       whatsappLabel: "تواصل عبر واتساب",
       whatsappGreeting: "مرحبًا، أحتاج مساعدة في مواريث.",
       retryAt: "طلبات كثيرة. حاول مرة أخرى بعد {time}.",
+      requestApiKey: "اطلب مفتاح API",
       errorNetwork: "تعذّر الاتصال بالخادم. لم يُرسَل طلبك.",
       errorRejected: "لم نتمكن من معالجة طلبك. تأكد من التفاصيل وحاول مرة أخرى.",
       errorUnknown: "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.",
@@ -1359,6 +1361,7 @@ export const messages: Record<Locale, Messages> = {
       whatsappLabel: "Contact us on WhatsApp",
       whatsappGreeting: "Hello, I need help with Mawareeth.",
       retryAt: "Too many requests. Try again after {time}.",
+      requestApiKey: "Request an API key",
       errorNetwork: "Could not reach the server. Your message was not sent.",
       errorRejected: "Your request could not be processed. Check your details and try again.",
       errorUnknown: "An unexpected error occurred. Please try again.",
@@ -1814,6 +1817,7 @@ export const messages: Record<Locale, Messages> = {
       whatsappLabel: "Nous contacter sur WhatsApp",
       whatsappGreeting: "Bonjour, j'ai besoin d'aide avec Mawareeth.",
       retryAt: "Trop de demandes. Réessayez après {time}.",
+      requestApiKey: "Demander une clé d'API",
       errorNetwork: "Impossible de joindre le serveur. Votre message n'a pas été envoyé.",
       errorRejected: "Votre demande n'a pas pu être traitée. Vérifiez vos informations et réessayez.",
       errorUnknown: "Une erreur inattendue s'est produite. Veuillez réessayer.",
@@ -2267,6 +2271,7 @@ export const messages: Record<Locale, Messages> = {
       whatsappLabel: "واٹس ایپ پر ہم سے رابطہ کریں",
       whatsappGreeting: "السلام علیکم، مجھے مواریث کے بارے میں مدد چاہیے۔",
       retryAt: "بہت زیادہ درخواستیں۔ {time} کے بعد دوبارہ کوشش کریں۔",
+      requestApiKey: "API کلید کی درخواست کریں",
       errorNetwork: "سرور تک رسائی نہیں ہو سکی۔ آپ کا پیغام نہیں بھیجا گیا۔",
       errorRejected: "آپ کی درخواست پر کارروائی نہیں ہو سکی۔ اپنی تفصیلات جانچیں اور دوبارہ کوشش کریں۔",
       errorUnknown: "ایک غیر متوقع خرابی پیش آئی۔ براہ کرم دوبارہ کوشش کریں۔",
@@ -2892,6 +2897,7 @@ export const messages: Record<Locale, Messages> = {
       whatsappLabel: "व्हाट्सऐप पर हमसे संपर्क करें",
       whatsappGreeting: "नमस्ते, मुझे मवारीस के बारे में मदद चाहिए।",
       retryAt: "बहुत अधिक अनुरोध। {time} के बाद फिर से कोशिश करें।",
+      requestApiKey: "API कुंजी का अनुरोध करें",
       errorNetwork: "सर्वर तक पहुँच नहीं हो सकी। आपका संदेश नहीं भेजा गया।",
       errorRejected: "आपके अनुरोध पर कार्रवाई नहीं हो सकी। अपना ब्योरा जाँचें और फिर से कोशिश करें।",
       errorUnknown: "एक अप्रत्याशित त्रुटि हुई। कृपया फिर से कोशिश करें।",
@@ -3345,6 +3351,7 @@ export const messages: Record<Locale, Messages> = {
       whatsappLabel: "Hubungi kami di WhatsApp",
       whatsappGreeting: "Halo, saya butuh bantuan dengan Mawareeth.",
       retryAt: "Terlalu banyak permintaan. Coba lagi setelah {time}.",
+      requestApiKey: "Minta kunci API",
       errorNetwork: "Tidak dapat menjangkau server. Pesan Anda tidak terkirim.",
       errorRejected: "Permintaan Anda tidak dapat diproses. Periksa data Anda lalu coba lagi.",
       errorUnknown: "Terjadi kesalahan tak terduga. Silakan coba lagi.",
@@ -3798,6 +3805,7 @@ export const messages: Record<Locale, Messages> = {
       whatsappLabel: "Hubungi kami di WhatsApp",
       whatsappGreeting: "Helo, saya memerlukan bantuan dengan Mawareeth.",
       retryAt: "Terlalu banyak permintaan. Cuba lagi selepas {time}.",
+      requestApiKey: "Minta kunci API",
       errorNetwork: "Tidak dapat menghubungi pelayan. Mesej anda tidak dihantar.",
       errorRejected: "Permintaan anda tidak dapat diproses. Semak butiran anda dan cuba lagi.",
       errorUnknown: "Ralat yang tidak dijangka berlaku. Sila cuba lagi.",
@@ -4251,6 +4259,7 @@ export const messages: Record<Locale, Messages> = {
       whatsappLabel: "Bize WhatsApp'tan ulaşın",
       whatsappGreeting: "Merhaba, Mawareeth konusunda yardıma ihtiyacım var.",
       retryAt: "Çok fazla istek. {time} sonrasında tekrar deneyin.",
+      requestApiKey: "API anahtarı isteyin",
       errorNetwork: "Sunucuya ulaşılamadı. Mesajınız gönderilmedi.",
       errorRejected: "Talebiniz işlenemedi. Bilgilerinizi kontrol edip tekrar deneyin.",
       errorUnknown: "Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.",

@@ -19,7 +19,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from api.permissions import CsrfProtectedWrites
-from api.throttling import ClientThrottle
+from api.throttling import ClientIdent
 from api.views import ApiView
 from i18n import resolve_locale
 from metrics.admission import AdmissionUnavailable, admit
@@ -44,13 +44,6 @@ class _UnparsedBody(BaseParser):
 
     def parse(self, stream, media_type=None, parser_context=None):
         return {}
-
-
-class _ClientIdent(ClientThrottle):
-    """Only for `get_ident`: the trusted client address, with IPv6 grouped by /64. It throttles nothing."""
-
-    scope = 'support_contact'
-    rate = '1/s'
 
 
 @method_decorator([ensure_csrf_cookie, never_cache], name='dispatch')
@@ -148,7 +141,7 @@ class TicketCreateView(ApiView):
             return _answer(existing, 200), 'replayed'
         limit = settings.SUPPORT_CONTACT_PER_IP_PER_HOUR
         try:
-            admission = admit('contact', _ClientIdent().get_ident(request), limit, WINDOW_SECONDS)
+            admission = admit('contact', ClientIdent().get_ident(request), limit, WINDOW_SECONDS)
         except AdmissionUnavailable:
             return _unavailable(), 'unavailable'
         if not admission.allowed:

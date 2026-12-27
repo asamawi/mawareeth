@@ -1301,3 +1301,9 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-20-1-calculate-a-family-through-the-public-endpoint.md`
   summary: A family where one person's relationships contradict each other across estates can be calculated.
   evidence: Medium, unverified. Two sons of the Deceased, one of whom is also listed as the other's son in a later estate, gets shares from the public endpoint. To settle it, enter the same family in the web Interview and decide whether the engine should refuse it.
+
+## Story 20.3: keyless use limit
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-20-3-limit-keyless-use-fairly-and-explain-the-limit.md`
+  summary: Native review wanted for the new Contact text `contact.requestApiKey` in the 7 Locales other than English (ar, fr, ur, hi, id, ms, tr).
+  evidence: `web/src/i18n/messages.ts`.

@@ -21,9 +21,9 @@ ERROR_CODES = (
     'ambiguous_relationship', 'conflicting_name', 'duplicate_answer', 'duplicate_id', 'duplicate_key',
     'gender_mismatch', 'graph_cycle', 'graph_too_deep', 'invalid_amount', 'invalid_answer', 'invalid_basis',
     'invalid_id', 'invalid_link', 'invalid_name', 'invalid_offset', 'invalid_request', 'malformed_json',
-    'method_not_allowed', 'no_heirs', 'not_acceptable', 'not_found', 'person_not_alive', 'too_large',
-    'too_many_deaths', 'too_many_heirs', 'unavailable', 'unknown_key', 'unknown_person', 'unknown_relationship',
-    'unsupported_currency', 'unsupported_locale',
+    'method_not_allowed', 'no_heirs', 'not_acceptable', 'not_found', 'person_not_alive', 'rate_limited',
+    'too_large', 'too_many_deaths', 'too_many_heirs', 'unavailable', 'unknown_key', 'unknown_person',
+    'unknown_relationship', 'unsupported_currency', 'unsupported_locale',
 )
 _DATE = r'^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
 _VERSES = ('quran_4_11', 'quran_4_12', 'quran_4_176')
@@ -33,6 +33,10 @@ Exact Islamic inheritance shares from the Mawareeth engine.
 
 Look up codes with `relationships/` and `bases/` first. Show the disclaimer of every result. Errors are in English \
 and carry a stable `error` code; refusals are results (`status: refused`) with a reason and no shares.
+
+Without a key, each IP address has one free hourly limit, which every call that is answered uses, the lists and this \
+document included; keep them instead of fetching them again. A request that is not valid does not count. Over the \
+limit, the answer is 429 with the time to retry and how to ask for an API key.
 
 Clients must ignore response keys they do not know: keys can be added within `/v1/`. They must also accept codes \
 they do not know in responses: countries, refusal reasons, error codes and relationships can be added too."""
@@ -311,9 +315,9 @@ def _errors(*statuses):
                          Allow={'description': 'The allowed methods.', 'schema': _string()}),
         '406': _response('Only JSON can be returned.', _ref('Error')),
         '413': _response(f'The body is over {views.MAX_BODY_BYTES} bytes.', _ref('Error')),
-        '429': _response('Too many requests.', _ref('AdmissionError'),
+        '429': _response('The free limit for the client address is used up.', _ref('RateLimited'),
                          Retry_After={'description': 'Seconds to wait before retrying.',
-                                      'schema': {'type': 'integer', 'minimum': 0}}),
+                                      'schema': {'type': 'integer', 'minimum': 1}}),
         '503': _response('The service cannot answer now; try again later.', _ref('Error')),
     }
     return {status: described[status] for status in statuses}
@@ -326,7 +330,7 @@ def _list_operation(operation, summary, schema):
                         'description': f'A live Locale, or "{lists.ALL}" for every one. Left out, English. No other '
                                        'parameter is accepted.',
                         'schema': _ref('ListLocale')}],
-        'responses': {'200': _response('The list.', _ref(schema)), **_errors('400', '405', '406', '503')},
+        'responses': {'200': _response('The list.', _ref(schema)), **_errors('400', '405', '406', '429', '503')},
     }}
 
 
@@ -354,7 +358,7 @@ def build():
             '/openapi.json': {'get': {
                 'operationId': 'describe', 'summary': 'This document.',
                 'responses': {'200': _response('The OpenAPI document.', {'type': 'object'}),
-                              **_errors('405', '406', '503')},
+                              **_errors('405', '406', '429', '503')},
             }},
         },
         'components': {
@@ -365,6 +369,11 @@ def build():
                 **_list_schemas(),
                 'Error': _object(error, optional=('candidates',)),
                 'AdmissionError': _object({'error': _string(), 'detail': _string()}),
+                'RateLimited': _object({
+                    'error': _const('rate_limited'), 'detail': _string(),
+                    'retry_after': {'type': 'integer', 'minimum': 1},
+                    'retry_at': _string(format='date-time'),
+                    'key_request_url': _string(format='uri', description='Where to ask for an API key.')}),
             },
         },
         'x-limits': _limits(),

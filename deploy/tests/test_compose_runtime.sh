@@ -463,6 +463,17 @@ expect_optional_snapshot optional-inbound "$tmp/expected-inbound.snapshot.env" "
 expect_optional_refused 'three inbound secrets' 'SUPPORT_INBOUND_SECRETS' "$inbound_one,$inbound_one,$inbound_one"   "SUPPORT_INBOUND_SECRETS=$inbound_one,$inbound_one,$inbound_one"
 expect_optional_refused 'short inbound secret' 'SUPPORT_INBOUND_SECRETS' "short-secret-value" "SUPPORT_INBOUND_SECRETS=short-secret-value"
 expect_optional_refused 'inbound secret with a slash' 'SUPPORT_INBOUND_SECRETS' "${inbound_one}/x" "SUPPORT_INBOUND_SECRETS=${inbound_one}/x"
+# The public API switch and free limit, appended after the webhook secrets.
+{ cat "$tmp/expected-eight.snapshot.env"; printf '%s\n' PUBLIC_API_ENABLED=False PUBLIC_API_FREE_PER_IP_PER_HOUR=999999; } > "$tmp/expected-public-api.snapshot.env"
+expect_optional_snapshot optional-public-api "$tmp/expected-public-api.snapshot.env" PUBLIC_API_FREE_PER_IP_PER_HOUR=999999 PUBLIC_API_ENABLED=False
+{ cat "$tmp/expected-eight.snapshot.env"; printf '%s\n' PUBLIC_API_ENABLED=True PUBLIC_API_FREE_PER_IP_PER_HOUR=1; } > "$tmp/expected-public-api-on.snapshot.env"
+expect_optional_snapshot optional-public-api-on "$tmp/expected-public-api-on.snapshot.env" PUBLIC_API_ENABLED=True PUBLIC_API_FREE_PER_IP_PER_HOUR=1
+for bad in true 1 yes FALSE; do
+  expect_optional_refused "PUBLIC_API_ENABLED=$bad" 'PUBLIC_API_ENABLED must be True or False' "=$bad" "PUBLIC_API_ENABLED=$bad"
+done
+for bad in 0 060 -1 abc 1000000; do
+  expect_optional_refused "PUBLIC_API_FREE_PER_IP_PER_HOUR=$bad" 'PUBLIC_API_FREE_PER_IP_PER_HOUR must be 1 to 6 digits' "=$bad" "PUBLIC_API_FREE_PER_IP_PER_HOUR=$bad"
+done
 for bad in abc 12a -5 "$(printf '1%.0s' {1..33})"; do
   expect_optional_refused "FACEBOOK_KEY=$bad" 'FACEBOOK_KEY' "$bad" "FACEBOOK_KEY=$bad" "FACEBOOK_SECRET=$fb_secret"
 done

@@ -145,7 +145,12 @@ class DocumentTests(PublicApiTestCase):
         self.assertEqual(calculate['security'], [{}, {'apiKey': []}])
         self.assertEqual(document['components']['securitySchemes']['apiKey']['scheme'], 'bearer')
         self.assertLessEqual({'400', '401', '404', '405', '413', '429', '503'}, set(calculate['responses']))
-        self.assertIn('Retry-After', calculate['responses']['429']['headers'])
+        for path in paths.values():
+            for operation in path.values():
+                limited = operation['responses']['429']
+                self.assertEqual(limited['headers']['Retry-After']['schema'], {'type': 'integer', 'minimum': 1})
+                self.assertEqual(limited['content']['application/json']['schema'],
+                                 {'$ref': '#/components/schemas/RateLimited'})
         for path in ('/relationships/', '/bases/'):
             self.assertLessEqual({'200', '400', '405', '503'}, set(paths[path]['get']['responses']))
         self.assertLessEqual({'200', '405', '503'}, set(paths['/openapi.json']['get']['responses']))

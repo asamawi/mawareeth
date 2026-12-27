@@ -57,7 +57,7 @@ file_metadata() {
 
 # Optional application keys, appended to the app snapshot in this order when
 # present. Absent keys leave the snapshot (and its hash) unchanged.
-optional_app_keys=(SITE_ID FACEBOOK_KEY FACEBOOK_SECRET LINKEDIN_KEY LINKEDIN_SECRET SNAPSHOT_WRITE_VERSION SNAPSHOT_WRITE_EXTENDED SUPPORT_INBOUND_SECRETS)
+optional_app_keys=(SITE_ID FACEBOOK_KEY FACEBOOK_SECRET LINKEDIN_KEY LINKEDIN_SECRET SNAPSHOT_WRITE_VERSION SNAPSHOT_WRITE_EXTENDED SUPPORT_INBOUND_SECRETS PUBLIC_API_ENABLED PUBLIC_API_FREE_PER_IP_PER_HOUR)
 # Optional edge keys. They configure Caddy only and never enter the app
 # snapshot, so they leave its content and hash unchanged.
 optional_edge_keys=(EDGE_MODE REDIRECT_DOMAIN ORIGIN_CLIENT_AUTH)
@@ -295,6 +295,9 @@ validate_optional_values() {
   [[ -z "${runtime_values[SNAPSHOT_WRITE_VERSION]+x}" || "${runtime_values[SNAPSHOT_WRITE_VERSION]}" =~ ^[12]$ ]] || die 'SNAPSHOT_WRITE_VERSION must be 1 or 2'
   # 1 lets a save carry content outside the pre-Epic-14 baseline; set it only once the rollback slot advertises it.
   [[ -z "${runtime_values[SNAPSHOT_WRITE_EXTENDED]+x}" || "${runtime_values[SNAPSHOT_WRITE_EXTENDED]}" =~ ^[01]$ ]] || die 'SNAPSHOT_WRITE_EXTENDED must be 0 or 1'
+  # The public API switch and its free limit of requests an hour for each client IP address.
+  [[ -z "${runtime_values[PUBLIC_API_ENABLED]+x}" || "${runtime_values[PUBLIC_API_ENABLED]}" =~ ^(True|False)$ ]] || die 'PUBLIC_API_ENABLED must be True or False'
+  [[ -z "${runtime_values[PUBLIC_API_FREE_PER_IP_PER_HOUR]+x}" || "${runtime_values[PUBLIC_API_FREE_PER_IP_PER_HOUR]}" =~ ^[1-9][0-9]{0,5}$ ]] || die 'PUBLIC_API_FREE_PER_IP_PER_HOUR must be 1 to 6 digits without leading zeros'
   # Brevo inbound webhook path secrets: at most two (current and previous), each 32-128 URL-safe characters.
   if [[ -n "${runtime_values[SUPPORT_INBOUND_SECRETS]+x}" ]]; then
     local -a inbound_secrets=()

@@ -191,10 +191,14 @@ PRESETS_ALLOW_UNCHECKED = config("PRESETS_ALLOW_UNCHECKED", default=False, cast=
 if IS_PRODUCTION and PRESETS_ALLOW_UNCHECKED:
     raise ImproperlyConfigured("PRESETS_ALLOW_UNCHECKED must be False when DJANGO_ENV=production.")
 
-# The public calculation API. It stays off in production until it has admission limits (Story 20.3 removes the guard).
-PUBLIC_API_ENABLED = config("PUBLIC_API_ENABLED", default=not IS_PRODUCTION, cast=bool)
-if IS_PRODUCTION and PUBLIC_API_ENABLED:
-    raise ImproperlyConfigured("PUBLIC_API_ENABLED must be False when DJANGO_ENV=production.")
+# The public calculation API and its free limit for each client IP address (public_api.admission).
+PUBLIC_API_ENABLED = config("PUBLIC_API_ENABLED", default=True, cast=bool)
+try:
+    PUBLIC_API_FREE_PER_IP_PER_HOUR = config("PUBLIC_API_FREE_PER_IP_PER_HOUR", default=60, cast=int)
+except ValueError as error:
+    raise ImproperlyConfigured("PUBLIC_API_FREE_PER_IP_PER_HOUR must be an integer of at least 1.") from error
+if PUBLIC_API_FREE_PER_IP_PER_HOUR < 1:
+    raise ImproperlyConfigured("PUBLIC_API_FREE_PER_IP_PER_HOUR must be an integer of at least 1.")
 
 ALLOWED_HOSTS = _production_hosts()
 CSRF_TRUSTED_ORIGINS = _csrf_trusted_origins()

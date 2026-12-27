@@ -136,17 +136,21 @@ def _schools(schools, people, locale):
     return [{**school, 'shares': [share(entry) for entry in school['shares']]} for school in schools]
 
 
-def calculate(request):
-    """The response body of a parsed CalculationRequest. Raises RequestError or BudgetPassed."""
+def calculate(request, admit):
+    """The response body of a parsed CalculationRequest. Raises RequestError or BudgetPassed.
+
+    `admit` is called once, after every validation and before the engine or a refusal; what it raises passes through."""
     budget = _Budget()
     locale = request.locale
     with translation.override(locale):
         found = _resolve(request.basis)
         budget.check()
         if found is None:
+            admit()
             return _refused(locale, _basis_body(request, None, None, locale), 'preset_unavailable')
         resolved, item = found
         case = _case(request, item)
+        admit()
         basis = _basis_body(request, resolved, item, locale)
         budget.check()
 

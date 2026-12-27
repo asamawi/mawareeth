@@ -17,6 +17,7 @@ from django.db import connection, transaction
 from django.utils import timezone
 
 from metrics.models import RateWindow
+from public_api.admission import SCOPE as PUBLIC_API_SCOPE
 from support.models import Outbox, SupportSignal, Ticket, TicketDeletion
 
 logger = logging.getLogger('mawareeth.support')
@@ -85,7 +86,8 @@ def purge(limit=500, deadline=None, now=None):
         status=Outbox.SENT, sent_at__lte=now - timedelta(days=settings.SUPPORT_SENT_PAYLOAD_DAYS)
     ).exclude(body='').update(body='')
     windows = RateWindow.objects.filter(
-        scope='contact', window_start__lt=now - timedelta(hours=settings.SUPPORT_CONTACT_WINDOW_HOURS)
+        scope__in=('contact', PUBLIC_API_SCOPE),  # both windows are one hour long
+        window_start__lt=now - timedelta(hours=settings.SUPPORT_CONTACT_WINDOW_HOURS)
     ).delete()[0]
     ledger = TicketDeletion.objects.filter(
         deleted_at__lt=now - timedelta(days=settings.SUPPORT_DELETION_LEDGER_DAYS)).delete()[0]

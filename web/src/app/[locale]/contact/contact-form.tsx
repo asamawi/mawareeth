@@ -17,6 +17,8 @@ function fmt(template: string, values: Record<string, string | number>): string 
   return template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? `{${key}}`));
 }
 
+const API_TOPIC = "api_access"; // support/topics.py
+
 const SHOWN_FIELDS = ["topic", "message", "email", "case_link"] as const;
 
 /** Map a server error code on a shown field to that field's localized message. */
@@ -70,7 +72,7 @@ export function ContactForm({
   // Error / result state
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [globalError, setGlobalError] = useState<string | null>(null);
-  const [retryAt, setRetryAt] = useState<string | null>(null);
+  const [retryTime, setRetryTime] = useState<string | null>(null);
   const [showWhatsApp, setShowWhatsApp] = useState(false);
   const [ticketResult, setTicketResult] = useState<{ number: number; email: "sent" | "pending" } | null>(null);
   const submittingRef = useRef(false);
@@ -116,7 +118,7 @@ export function ContactForm({
       setStatus("submitting");
       setFieldErrors({});
       setGlobalError(null);
-      setRetryAt(null);
+      setRetryTime(null);
       setShowWhatsApp(false);
 
       const idempotencyKey = crypto.randomUUID();
@@ -180,8 +182,7 @@ export function ContactForm({
         const time = Number.isFinite(retryDate.getTime())
           ? retryDate.toLocaleTimeString(locale)
           : String(error.retry_after);
-        setGlobalError(fmt(messages.retryAt, { time }));
-        setRetryAt(time);
+        setRetryTime(time);
         setShowWhatsApp(true);
         return;
       }
@@ -251,6 +252,14 @@ export function ContactForm({
   // Render: form (loading or ready or submitting)
   // -------------------------------------------------------------------------
 
+  const offersApiKey = topics.some((t) => t.code === API_TOPIC);
+
+  function requestApiKey() {
+    setTopic(API_TOPIC);
+    setFieldErrors((prev) => { const { topic: _, ...rest } = prev; return rest; });
+    document.getElementById(topicId)?.focus();
+  }
+
   const charCount = fmt(messages.characterCount, { count: message.length, limit: messageMax });
 
   return (
@@ -262,6 +271,16 @@ export function ContactForm({
         <p id={globalErrorId} role="alert" className="text-sm font-medium">
           {globalError}
         </p>
+      ) : null}
+
+      {/* Rate limit: the region stays in the form, so that a screen reader hears the text arrive */}
+      <p role="status" className="text-sm font-medium empty:sr-only">
+        {retryTime === null ? null : fmt(messages.retryAt, { time: retryTime })}
+      </p>
+      {retryTime !== null && offersApiKey ? (
+        <button type="button" className="self-start text-sm underline underline-offset-4" onClick={requestApiKey}>
+          {messages.requestApiKey}
+        </button>
       ) : null}
 
       {/* Honeypot — hidden from humans */}

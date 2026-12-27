@@ -314,10 +314,12 @@ test("400 rejected — shows generic rejection message", async () => {
 // 429 rate limited
 // ---------------------------------------------------------------------------
 
-test("429 rate limited — retry time shown and WhatsApp visible", async () => {
+async function submitLimited(topics = TOPICS) {
   const retryAt = new Date(Date.now() + 60_000).toISOString();
   (globalThis as Record<string, unknown>).fetch = (input: RequestInfo | URL, init?: RequestInit) => {
-    if (!init?.method || init.method === "GET") return Promise.resolve(json(metaOk()));
+    if (!init?.method || init.method === "GET") {
+      return Promise.resolve(json(JSON.stringify({ topics, form_token: "tok.valid", limits: { message_max: 5000 } })));
+    }
     return Promise.resolve(json(
       JSON.stringify({ error: "rate_limited", retry_after: 60, retry_at: retryAt }),
       429,
@@ -326,17 +328,44 @@ test("429 rate limited — retry time shown and WhatsApp visible", async () => {
 
   await act(() => { root.render(<ContactForm messages={contact} locale="en" waNumber="1234567890" />); });
   await settle();
+  // The live region is there, empty, before there is anything to say.
+  assert.equal(container.querySelector("[role=status]")?.textContent, "");
 
   await fillAndSubmit();
+  return contact.retryAt.replace("{time}", new Date(retryAt).toLocaleTimeString("en"));
+}
 
-  const alert = container.querySelector("[role=alert]");
-  assert.ok(alert, "error alert should be shown for rate limit");
-  assert.ok(alert!.textContent!.length > 0, "retry message should not be empty");
-  const expectedTime = new Date(retryAt).toLocaleTimeString("en");
-  assert.ok(alert!.textContent!.includes(expectedTime), "retry time should appear in rate-limit alert");
-  // WhatsApp should be visible
-  const wa = container.querySelector("a[href*='wa.me']");
-  assert.ok(wa, "WhatsApp link should appear on rate limit");
+const keyButton = () =>
+  [...container.querySelectorAll("button")].find((b) => b.textContent === contact.requestApiKey);
+
+test("429 rate limited — retry time announced politely and WhatsApp visible", async () => {
+  const expected = await submitLimited();
+
+  assert.equal(container.querySelector("[role=status]")?.textContent, expected);
+  assert.equal(container.querySelector("[role=alert]"), null);
+  assert.ok(container.querySelector("a[href*='wa.me']"), "WhatsApp link should appear on rate limit");
+});
+
+test("429 rate limited — the key action selects API access and keeps the typed input", async () => {
+  await submitLimited();
+  const button = keyButton();
+  assert.ok(button, "the key request action should be shown");
+  assert.equal(button!.getAttribute("type"), "button");
+
+  await act(() => { button!.click(); });
+
+  const select = container.querySelector("select")!;
+  assert.equal(select.value, "api_access");
+  assert.equal(document.activeElement, select);
+  assert.equal(container.querySelector("textarea")!.value, "Test message");
+  assert.equal(container.querySelector<HTMLInputElement>("input[type=email]")!.value, "test@example.com");
+});
+
+test("429 rate limited — no key action when the topic is not offered", async () => {
+  const expected = await submitLimited(TOPICS.filter((t) => t.code !== "api_access"));
+
+  assert.equal(container.querySelector("[role=status]")?.textContent, expected);
+  assert.equal(keyButton(), undefined);
 });
 
 // ---------------------------------------------------------------------------

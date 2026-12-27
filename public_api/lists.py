@@ -20,7 +20,7 @@ class MissingName(LookupError):
     """A list has no name for one of its codes in a live Locale."""
 
 
-def _locales(locale):
+def requested_locales(locale):
     """The Locales asked for: the default for None, every live one for `all`, else the live one named."""
     live = i18n.published_codes()
     if locale is None:
@@ -68,7 +68,7 @@ def live_presets():
 
 def relationships(locale=None):
     """Every public relationship code, in engine order, with its gender and names."""
-    locales = _locales(locale)
+    locales = requested_locales(locale)
     rows = []
     for code in codes.PUBLIC_RELATIONSHIPS:
         engine_code = codes.engine_code(code)
@@ -90,7 +90,7 @@ def _country(preset_id, items, locales):
 
 def bases(locale=None):
     """Compare, the Schools and the live Country presets; each `basis` can be sent unchanged to `calculate`."""
-    locales = _locales(locale)
+    locales = requested_locales(locale)
     return {
         'locales': locales,
         'compare': {'basis': {'kind': 'compare'}, 'names': _names('basis.compare', locales)},

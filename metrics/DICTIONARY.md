@@ -15,7 +15,7 @@ What each daily count means, how to read the success metrics from them, and what
 | `locale_used` | The first available preview of a started Case in a Locale; once per Case per Locale. | day, locale, country | once per Case per Locale | wired | Epic 12 (Story 12.4) |
 | `ticket_opened` | A support Ticket is opened. | day, locale, country | none (every success counts) | planned | Epic 13 |
 | `ticket_first_reply` | The first staff reply is sent on a Ticket. | day, locale, country | none (every success counts) | planned | Epic 13 |
-| `api_call` | A public API call is admitted (counted apart from billable usage). | day, locale, country | none (every success counts) | planned | Epic 20 |
+| `api_call` | A public API call is admitted (counted apart from billable usage). | day, locale, country | none (every success counts) | wired | Epic 20 (Story 20.3) |
 | `mcp_call` | An MCP tool call is admitted (counted apart from billable usage). | day, locale, country | none (every success counts) | planned | Epic 20 |
 | `prefill_opened` | A prefilled link is opened; distinct from its redemption. | day, locale, country | none (every success counts) | planned | Epic 20 |
 
@@ -83,6 +83,8 @@ Wave 1 stays releasable without any of these producers.
 ### API/MCP (Epic 20)
 
 `api_call` and `mcp_call` count admitted invocations. Dimensions: day, locale, country. No dedup. Owner epic 20. This is separate from AD-23 billable usage, which lives in `public_api` billing rows and excludes validation errors.
+
+`api_call` is wired (Story 20.3): each request to `calculate/`, `relationships/`, `bases/` or `openapi.json` that admission lets through counts once, refusals included; validation errors, 429s and 503s from the counter store do not. Locale: the calculation's; for a list the one asked for (none is `en`, `all` is `unknown`); for the document `en`. `mcp_call` stays planned.
 
 ### Prefill (Epic 20)
 

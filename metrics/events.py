@@ -57,7 +57,7 @@ EVENTS = {
     },
     'api_call': {
         'trigger': 'A public API call is admitted (counted apart from billable usage).',
-        'dimensions': BASE_DIMENSIONS, 'dedup': DEDUP_NONE, 'status': PLANNED, 'owner_epic': 20,
+        'dimensions': BASE_DIMENSIONS, 'dedup': DEDUP_NONE, 'status': WIRED,
     },
     'mcp_call': {
         'trigger': 'An MCP tool call is admitted (counted apart from billable usage).',

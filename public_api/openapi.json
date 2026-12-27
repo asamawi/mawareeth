@@ -1032,6 +1032,7 @@
           "not_acceptable",
           "not_found",
           "person_not_alive",
+          "rate_limited",
           "too_large",
           "too_many_deaths",
           "too_many_heirs",
@@ -1651,6 +1652,38 @@
           "sa"
         ],
         "type": "string"
+      },
+      "RateLimited": {
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "error": {
+            "const": "rate_limited",
+            "type": "string"
+          },
+          "key_request_url": {
+            "description": "Where to ask for an API key.",
+            "format": "uri",
+            "type": "string"
+          },
+          "retry_after": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "retry_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error",
+          "detail",
+          "retry_after",
+          "retry_at",
+          "key_request_url"
+        ],
+        "type": "object"
       },
       "RefusalReason": {
         "enum": [
@@ -2459,7 +2492,7 @@
     }
   },
   "info": {
-    "description": "Exact Islamic inheritance shares from the Mawareeth engine.\n\nLook up codes with `relationships/` and `bases/` first. Show the disclaimer of every result. Errors are in English and carry a stable `error` code; refusals are results (`status: refused`) with a reason and no shares.\n\nClients must ignore response keys they do not know: keys can be added within `/v1/`. They must also accept codes they do not know in responses: countries, refusal reasons, error codes and relationships can be added too.",
+    "description": "Exact Islamic inheritance shares from the Mawareeth engine.\n\nLook up codes with `relationships/` and `bases/` first. Show the disclaimer of every result. Errors are in English and carry a stable `error` code; refusals are results (`status: refused`) with a reason and no shares.\n\nWithout a key, each IP address has one free hourly limit, which every call that is answered uses, the lists and this document included; keep them instead of fetching them again. A request that is not valid does not count. Over the limit, the answer is 429 with the time to retry and how to ask for an API key.\n\nClients must ignore response keys they do not know: keys can be added within `/v1/`. They must also accept codes they do not know in responses: countries, refusal reasons, error codes and relationships can be added too.",
     "title": "Mawareeth public API",
     "version": "1"
   },
@@ -2527,6 +2560,25 @@
               }
             },
             "description": "Only JSON can be returned."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimited"
+                }
+              }
+            },
+            "description": "The free limit for the client address is used up.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
           },
           "503": {
             "content": {
@@ -2639,16 +2691,16 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AdmissionError"
+                  "$ref": "#/components/schemas/RateLimited"
                 }
               }
             },
-            "description": "Too many requests.",
+            "description": "The free limit for the client address is used up.",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before retrying.",
                 "schema": {
-                  "minimum": 0,
+                  "minimum": 1,
                   "type": "integer"
                 }
               }
@@ -2715,6 +2767,25 @@
               }
             },
             "description": "Only JSON can be returned."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimited"
+                }
+              }
+            },
+            "description": "The free limit for the client address is used up.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
           },
           "503": {
             "content": {
@@ -2792,6 +2863,25 @@
               }
             },
             "description": "Only JSON can be returned."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimited"
+                }
+              }
+            },
+            "description": "The free limit for the client address is used up.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
           },
           "503": {
             "content": {
