@@ -12,7 +12,7 @@ import zlib
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
-from django.db import IntegrityError, OperationalError, connection, transaction
+from django.db import IntegrityError, OperationalError, transaction
 from django.db.models import F
 from django.contrib.auth.decorators import login_not_required
 from django.shortcuts import get_object_or_404
@@ -978,9 +978,7 @@ class PrefillCheckView(ApiView):
 
         def run():
             with transaction.atomic():
-                if connection.vendor == 'postgresql':
-                    with connection.cursor() as cursor:
-                        cursor.execute(f"SET LOCAL lock_timeout = '{int(settings.CASE_LOCK_TIMEOUT_MS)}ms'")
+                prefill.limit_lock_wait()
                 row = prefill.claim(data.get('token'))
                 if prefill.mark_opened(row):
                     record('prefill_opened', locale=row.locale, request=request)

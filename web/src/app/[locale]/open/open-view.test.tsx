@@ -94,6 +94,21 @@ test("an unusable token shows the expired state with one new-case action", async
   }
 });
 
+test("the new-case action on an expired link keeps a live case, and stays when the case cannot be read", async () => {
+  for (const [status, body, expected] of [
+    [409, { detail: "A case already exists.", case: CASE }, ["/en/interview/"]], [422, { detail: "Unsupported.", code: "snapshot_version_unsupported" }, []],
+  ] as const) {
+    await withPage("http://localhost/en/open/#tok", (path) => (path === "/api/v1/case/" ? [status, body] : [410, { error: "used" }]), async ({ container, posts, routes, button, click }) => {
+      await click(text.cases.newCase);
+      assert.deepEqual(routes, expected);
+      assert.equal((posts.at(-1)!.body as { replace?: boolean }).replace ?? false, false);
+      if (status === 409) return;
+      assert.equal(container.querySelector("[role=alert]")!.textContent, text.prefill.error);
+      assert.equal(button(text.cases.newCase)!.disabled, false);
+    });
+  }
+});
+
 test("a fault is not an expired link and can be retried", async () => {
   let fail = true;
   await withPage("http://localhost/en/open/#tok", () => (fail ? [503, { error: "busy" }] : ready), async ({ container, button, click }) => {
@@ -163,13 +178,20 @@ test("a case that changed again, or that cannot be read, is asked about again wi
   });
 });
 
-test("a link that fails after its check: used up is expired, a fault keeps the link and the button", async () => {
+test("a link that fails at its check or after it: used up is expired, a fault keeps the link and the button", async () => {
   for (const [status, body, problem] of [
     [404, { error: "unknown" }, null], [410, { error: "expired" }, null], [410, { error: "used" }, null],
     [429, { detail: "Request was throttled." }, text.shared.throttled],
     [503, { error: "busy", detail: "The case is busy. Try again.", retryable: true }, text.prefill.error],
     [503, { error: "unavailable" }, text.prefill.error], [403, { detail: "CSRF Failed" }, text.prefill.error],
   ] as const) {
+    await withPage("http://localhost/en/open/#tok", () => [status, body], ({ container, button }) => {
+      assert.equal(sessionStorage.getItem("mawareeth.prefill-token"), problem ? "tok" : null, "at the check");
+      if (problem) {
+        assert.equal(container.querySelector("[role=alert]")!.textContent, problem);
+        assert.ok(button(text.shared.retry));
+      } else assert.equal(container.querySelector("h2")!.textContent, text.interview.expiredTitle);
+    });
     await withPage("http://localhost/en/open/#tok", (path) => (path.endsWith("redeem/") ? [status, body] : ready), async ({ container, routes, button, click }) => {
       await click(text.prefill.open);
       assert.deepEqual(routes, []);

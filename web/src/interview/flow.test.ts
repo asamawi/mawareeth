@@ -2805,6 +2805,14 @@ test("Hand-off: a matching working id enters the Case directly with no prompt", 
   assert.equal((await runAction("load", signal, withHandoff(plain.value, CASE.id))).name, "started", "a new Case handed off enters directly too");
 });
 
+test("Hand-off: a Case from My cases is resumed; a prefilled one with a School is new", async () => {
+  for (const [kase, resumed] of [[{ ...CHOSEN, saved: { revision: 2 } }, true], [{ ...CHOSEN, saved: null }, false]] as const) {
+    const { value } = deps({ read: async () => kase });
+    const view = await runAction("load", signal, withHandoff(value, kase.id));
+    assert.equal(view.name === "started" && view.resumed, resumed);
+  }
+});
+
 test("Hand-off: another Case or none is the open-failed view and never starts", async () => {
   for (const read of [async () => NEW_CASE, async () => null, async () => EXPIRED as typeof EXPIRED] as (() => Promise<Case | null | typeof EXPIRED>)[]) {
     const { value, log } = deps({ seen: true, read });

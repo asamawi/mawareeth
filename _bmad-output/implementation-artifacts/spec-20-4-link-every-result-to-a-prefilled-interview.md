@@ -5,7 +5,7 @@ created: '2026-12-27'
 status: 'done'
 baseline_revision: '32c1fb405e2e8ead18d8cbc7a5ff2351bda6d899'
 review_loop_iteration: 0
-followup_review_recommended: true
+followup_review_recommended: false
 context: ['{project-root}/_bmad-output/implementation-artifacts/epic-20-context.md', '{project-root}/AGENTS.md', '{project-root}/web/AGENTS.md']
 warnings: ['oversized']
 deferred:
@@ -274,6 +274,142 @@ Reviewer: one combined read-only codex call (deep tier) ran all five layers. The
   - `[low]` `[patch]` cross-story-contract: failures of the open request were not tested in the page — confirmed; a table of 404, 410, 429, 503 and 403 answers now runs through the page
   - `[low]` `[reject]` cross-story-contract: framework errors read as a temporary fault — only a broken client or proxy sends them; retry text is a fair answer
 
+### 2026-12-27 — Review pass (follow-up)
+
+Reviewer: one combined read-only codex call (deep tier) ran all five layers on `32c1fb40..b690803f`, judged at `3d637e7f`. The last row was found by the parent in the live journey. The parent applied the patches; no implementation subagent was left to continue.
+
+- verdicts: 129 findings — high 0, medium 13, low 106, false 10, maybe-false 0
+- findings:
+  - `[low]` `[reject]` blind-hunter: a failed second session save can spend the only link of a visitor without a cookie — carried: SessionMiddleware saves a second time after the commit; it needs the database to fail in the milliseconds after a successful commit
+  - `[low]` `[reject]` blind-hunter: with a cookie, an error returned after the first save still commits — true that a returned error does not roll back the outer transaction, but the second save writes a row this request already holds locked, and a lost connection also fails the outer commit, which undoes everything; a fix changes shared session handling
+  - `[false]` `[reject]` blind-hunter: the response is rendered after the commit — the body holds only plain JSON values, built from a Case that was just read from a JSON session; building it, the part that can fail, is inside the transaction
+  - `[low]` `[reject]` blind-hunter: a redemption whose response is lost cannot be recovered — carried: a lost answer after a successful open shows Expired on retry; its button leads to the Interview, which offers the Case that was opened
+  - `[low]` `[reject]` blind-hunter: consent for an unreadable Case is not bound to that Case — carried: consent for one unreadable Case is accepted for another; the intent fixes both values as null
+  - `[low]` `[reject]` blind-hunter: an unreadable Case is replaced without its identity fields — carried: only our page calls this and it always sends both fields
+  - `[low]` `[reject]` blind-hunter: the fully-saved check races another device — carried: a window of milliseconds between two devices of one person
+  - `[low]` `[reject]` blind-hunter: a failed count is never repeated — carried: counts are best effort and never change an answer
+  - `[low]` `[reject]` blind-hunter: the count is taken before the page is shown — carried: the count is taken at the check, as the intent defines it
+  - `[low]` `[reject]` blind-hunter: the count after the commit has no time limit — true, and the same for every event of the website: one upsert of one row, held for milliseconds; the token and the Case are already safe
+  - `[low]` `[reject]` blind-hunter: the check answers ready for a payload that cannot be opened — needs a damaged row, or a switch back to the schema 1 writer within 7 days; `ensure_writable` stops such links at issue
+  - `[low]` `[reject]` blind-hunter: a restore can bring back a used link — carried: needs a restore within 7 days, and only the holder of the token can open that name-free family
+  - `[low]` `[reject]` blind-hunter: the restore check accepts an unusable payload — carried: a broken payload means one link that does not open, for at most 7 days
+  - `[low]` `[reject]` blind-hunter: a visit without a fragment offers the earlier link of the tab — carried: that is how a reload keeps the link, and nothing opens without the button
+  - `[low]` `[reject]` blind-hunter: a second link pasted during a redemption does not undo the first — true, but needs a second link pasted in the moment the first is opening; the visitor had pressed the button for the first, and any Case it would replace is asked about
+  - `[low]` `[reject]` blind-hunter: the direct opening is lost without browser storage — carried: without session storage the Interview asks to resume the Case just opened; one extra press
+  - `[low]` `[reject]` blind-hunter: the only action of the expired page fails on an unreadable Case — carried: needs a stored Case newer than the running version
+  - `[low]` `[reject]` blind-hunter: the shown expiry drops the fraction of a second — carried: the shown time is under one second early, which is the safe side
+  - `[low]` `[reject]` blind-hunter: a failed billing write leaves a stored family — already rejected in Story 20.6, which added billing: a name-free row behind a token nobody holds, removed after 7 days
+  - `[low]` `[reject]` blind-hunter: the confirm text promises shares and a PDF for results that have none — true for a refused or undecided result, but the Interview then shows the reason or asks for a School at once; other text needs a result state in the check and 8 reviewed translations
+  - `[medium]` `[defer]` blind-hunter: the privacy text still calls prefilled links planned — carried: already in the deferred list; the text is a separate task that follows this review
+  - `[low]` `[reject]` blind-hunter: the purge is one transaction without batches — carried: one DELETE by indexed time of at most a day of small rows
+  - `[low]` `[patch]` blind-hunter: a canceled lookup can put the token hash in the database log — confirmed: PostgreSQL logs the text of a canceled statement by default, and that text holds the token hash, which the intent forbids in any log; both endpoints now use `prefill.limit_lock_wait`, with the protection Story 20.8 gave the public calls; tested
+  - `[low]` `[reject]` edge-case-hunter: the second session save fails without a cookie — carried: SessionMiddleware saves a second time after the commit; it needs the database to fail in the milliseconds after a successful commit
+  - `[low]` `[reject]` edge-case-hunter: the second session save fails with a cookie — true that a returned error does not roll back the outer transaction, but the second save writes a row this request already holds locked, and a lost connection also fails the outer commit, which undoes everything; a fix changes shared session handling
+  - `[false]` `[reject]` edge-case-hunter: rendering fails after the redemption — the body holds only plain JSON values, built from a Case that was just read from a JSON session; building it, the part that can fail, is inside the transaction
+  - `[low]` `[reject]` edge-case-hunter: another kind of error escapes the count after the commit — the callback catches database errors, and no other error was shown to be reachable
+  - `[low]` `[reject]` edge-case-hunter: the saved copy changes after the check — carried: a window of milliseconds between two devices of one person
+  - `[low]` `[reject]` edge-case-hunter: a different unreadable Case is live before the confirmation — carried: consent for one unreadable Case is accepted for another; the intent fixes both values as null
+  - `[low]` `[reject]` edge-case-hunter: `replace: true` without identity fields — carried: only our page calls this and it always sends both fields
+  - `[low]` `[reject]` edge-case-hunter: a stored Case without an id is treated as absent — needs a session Case without an id, which nothing writes; every other Case endpoint treats it as absent too
+  - `[low]` `[reject]` edge-case-hunter: an unredeemed token with a null payload — needs a damaged row, or a switch back to the schema 1 writer within 7 days; `ensure_writable` stops such links at issue
+  - `[low]` `[reject]` edge-case-hunter: the running version cannot decode or write the snapshot — needs a damaged row, or a switch back to the schema 1 writer within 7 days; `ensure_writable` stops such links at issue
+  - `[low]` `[reject]` edge-case-hunter: the issue time has microseconds — carried: the shown time is under one second early, which is the safe side
+  - `[low]` `[reject]` edge-case-hunter: the token expires between the claim and its use — a recorded time a few milliseconds past the expiry harms nothing; the row was valid when it was claimed
+  - `[low]` `[reject]` edge-case-hunter: the browser disconnects before the page is shown — carried: the count is taken at the check, as the intent defines it
+  - `[low]` `[reject]` edge-case-hunter: the count fails after the marker is stored — carried: counts are best effort and never change an answer
+  - `[low]` `[reject]` edge-case-hunter: the count of a check waits on a locked row — true, and the same for every event of the website: one upsert of one row, held for milliseconds; the token and the Case are already safe
+  - `[low]` `[reject]` edge-case-hunter: the count of a redemption waits on a locked row — true, and the same for every event of the website: one upsert of one row, held for milliseconds; the token and the Case are already safe
+  - `[low]` `[patch]` edge-case-hunter: the token lookup of a redemption is canceled — confirmed: PostgreSQL logs the text of a canceled statement by default, and that text holds the token hash, which the intent forbids in any log; both endpoints now use `prefill.limit_lock_wait`, with the protection Story 20.8 gave the public calls; tested
+  - `[low]` `[patch]` edge-case-hunter: the token lookup of a check is canceled — confirmed: PostgreSQL logs the text of a canceled statement by default, and that text holds the token hash, which the intent forbids in any log; both endpoints now use `prefill.limit_lock_wait`, with the protection Story 20.8 gave the public calls; tested
+  - `[low]` `[reject]` edge-case-hunter: the backup is older than a redemption — carried: needs a restore within 7 days, and only the holder of the token can open that name-free family
+  - `[low]` `[reject]` edge-case-hunter: a restored token holds an invalid snapshot — carried: a broken payload means one link that does not open, for at most 7 days
+  - `[low]` `[reject]` edge-case-hunter: the backlog is larger than the purge can delete in time — carried: one DELETE by indexed time of at most a day of small rows
+  - `[low]` `[reject]` edge-case-hunter: a visit without a fragment after an abandoned link — carried: that is how a reload keeps the link, and nothing opens without the button
+  - `[low]` `[reject]` edge-case-hunter: storing the second token fails while the first stays readable — true only if the browser itself fails to change its address or to navigate; nothing in ordinary use does
+  - `[low]` `[reject]` edge-case-hunter: the browser refuses to change the address — true only if the browser itself fails to change its address or to navigate; nothing in ordinary use does
+  - `[low]` `[reject]` edge-case-hunter: a second fragment arrives after the first redemption was sent — true, but needs a second link pasted in the moment the first is opening; the visitor had pressed the button for the first, and any Case it would replace is asked about
+  - `[low]` `[reject]` edge-case-hunter: the response is lost after the commit — carried: a lost answer after a successful open shows Expired on retry; its button leads to the Interview, which offers the Case that was opened
+  - `[low]` `[reject]` edge-case-hunter: session storage refuses the hand-off — carried: without session storage the Interview asks to resume the Case just opened; one extra press
+  - `[low]` `[reject]` edge-case-hunter: navigation fails after the token is forgotten — true only if the browser itself fails to change its address or to navigate; nothing in ordinary use does
+  - `[low]` `[reject]` edge-case-hunter: New case meets an unreadable session Case — carried: needs a stored Case newer than the running version
+  - `[low]` `[reject]` edge-case-hunter: a `case_exists` answer without its identity — carried: the server always sends both fields and checks the identity again
+  - `[low]` `[reject]` edge-case-hunter: a ready answer without a usable `expires_at` — carried: the page does not use `expires_at`; pressing the button then shows the Expired state
+  - `[false]` `[reject]` edge-case-hunter: claim: each calculated family is stored — the intent allows null when the token cannot be stored, and production runs the schema 2 writer
+  - `[false]` `[reject]` edge-case-hunter: claim: only the button redeems — the intent asks for one explicit POST; the CSRF check keeps other sites from sending it, and the page sends it from the button only
+  - `[low]` `[reject]` edge-case-hunter: claim: counted once per link — carried: counts are best effort and never change an answer
+  - `[low]` `[reject]` edge-case-hunter: claim: the Case opens directly — carried: without session storage the Interview asks to resume the Case just opened; one extra press
+  - `[false]` `[reject]` edge-case-hunter: claim: every link gives shares, agreement and a PDF — the intent has a row for families that are refused: the Interview shows the reason and no numbers
+  - `[low]` `[reject]` verification-gap: no test fails the second save without a cookie — carried: SessionMiddleware saves a second time after the commit; it needs the database to fail in the milliseconds after a successful commit
+  - `[low]` `[reject]` verification-gap: no test fails the second save with a cookie — true that a returned error does not roll back the outer transaction, but the second save writes a row this request already holds locked, and a lost connection also fails the outer commit, which undoes everything; a fix changes shared session handling
+  - `[false]` `[reject]` verification-gap: no test fails the rendering — the body holds only plain JSON values, built from a Case that was just read from a JSON session; building it, the part that can fail, is inside the transaction
+  - `[low]` `[reject]` verification-gap: no test fails the count itself after the commit — carried: counts are best effort and never change an answer
+  - `[low]` `[reject]` verification-gap: the race tests use a longer lock limit than production — both outcomes are in the intent and each is tested: `used` in the race test, `busy` with a held lock at the configured limit
+  - `[low]` `[reject]` verification-gap: no test changes the saved copy during a redemption — carried: a window of milliseconds between two devices of one person
+  - `[low]` `[reject]` verification-gap: no test swaps one unreadable Case for another — carried: consent for one unreadable Case is accepted for another; the intent fixes both values as null
+  - `[medium]` `[patch]` verification-gap: the privacy test has no later estate — confirmed; the privacy test now has a later estate with a repeated named person and a new one
+  - `[low]` `[reject]` verification-gap: no test switches the writer between issue and redemption — needs a damaged row, or a switch back to the schema 1 writer within 7 days; `ensure_writable` stops such links at issue
+  - `[low]` `[patch]` verification-gap: the expiry boundary is not pinned — confirmed; a test with a fixed clock checks one microsecond before the expiry and the expiry itself, for the check and the purge
+  - `[medium]` `[patch]` verification-gap: the write limit is not tested on the new endpoints — confirmed; a test uses up the limit through the check and sees 429 from both endpoints, with the token unspent
+  - `[medium]` `[patch]` verification-gap: the browser journey uses a made-up answer and Case — confirmed; `web/e2e-live/prefill.spec.ts` runs a real calculation, its link, the page, redeem, the Interview and the real PDF against Django and PostgreSQL
+  - `[medium]` `[patch]` verification-gap: the PDF in the browser journey is a stub — confirmed; `web/e2e-live/prefill.spec.ts` runs a real calculation, its link, the page, redeem, the Interview and the real PDF against Django and PostgreSQL
+  - `[medium]` `[patch]` verification-gap: the language of the preview is not checked across the journey — confirmed; `web/e2e-live/prefill.spec.ts` runs a real calculation, its link, the page, redeem, the Interview and the real PDF against Django and PostgreSQL
+  - `[medium]` `[patch]` verification-gap: New case with an existing or unreadable Case is not tested — confirmed for a live Case (409) and an unreadable one (422); both answers now run through the page
+  - `[low]` `[reject]` verification-gap: parity compares only part of disagreements and refusals — the compared rows already prove the family, Basis and Locale; the other fields come from the same presenter on that same family
+  - `[low]` `[reject]` verification-gap: the restore test accepts an unusable payload — carried: a broken payload means one link that does not open, for at most 7 days
+  - `[low]` `[reject]` verification-gap: the billing failure tests do not look at stored families — already rejected in Story 20.6, which added billing: a name-free row behind a token nobody holds, removed after 7 days
+  - `[low]` `[reject]` verification-gap other: the session is saved again after the last step — carried: SessionMiddleware saves a second time after the commit; it needs the database to fail in the milliseconds after a successful commit
+  - `[low]` `[reject]` verification-gap other: any unreadable Case is accepted, also without identity fields — carried: consent for one unreadable Case is accepted for another; the intent fixes both values as null
+  - `[low]` `[reject]` verification-gap other: the count precedes the page, and a failed count is not repeated — carried: the count is taken at the check, as the intent defines it
+  - `[low]` `[reject]` verification-gap other: the shown expiry is less precise than the enforced one — carried: the shown time is under one second early, which is the safe side
+  - `[low]` `[reject]` verification-gap other: an earlier token of the tab is reused — carried: that is how a reload keeps the link, and nothing opens without the button
+  - `[low]` `[reject]` verification-gap other: New case cannot get past an unreadable Case — carried: needs a stored Case newer than the running version
+  - `[low]` `[reject]` verification-gap other: a broken payload passes the restore check, and a used link can come back — carried: a broken payload means one link that does not open, for at most 7 days
+  - `[low]` `[reject]` verification-gap other: a failed billing write keeps a family — already rejected in Story 20.6, which added billing: a name-free row behind a token nobody holds, removed after 7 days
+  - `[low]` `[reject]` intent-alignment: success of the command is not success of the request — carried: SessionMiddleware saves a second time after the commit; it needs the database to fail in the milliseconds after a successful commit
+  - `[low]` `[reject]` intent-alignment: a visitor without a cookie can have a session but no cookie — carried: SessionMiddleware saves a second time after the commit; it needs the database to fail in the milliseconds after a successful commit
+  - `[low]` `[reject]` intent-alignment: a returned error does not undo the outer transaction — true that a returned error does not roll back the outer transaction, but the second save writes a row this request already holds locked, and a lost connection also fails the outer commit, which undoes everything; a fix changes shared session handling
+  - `[low]` `[reject]` intent-alignment: a sent response is not a received one — carried: a lost answer after a successful open shows Expired on retry; its button leads to the Interview, which offers the Case that was opened
+  - `[low]` `[reject]` intent-alignment: the Case asked about against any unreadable Case — carried: consent for one unreadable Case is accepted for another; the intent fixes both values as null
+  - `[low]` `[reject]` intent-alignment: the saved copy at the decision against the commit — carried: a window of milliseconds between two devices of one person
+  - `[low]` `[reject]` intent-alignment: the loser of a race can get busy instead of used — both outcomes are in the intent and each is tested: `used` in the race test, `busy` with a held lock at the configured limit
+  - `[false]` `[reject]` intent-alignment: a family the writer refuses gets a null link — the intent allows null when the token cannot be stored, and production runs the schema 2 writer
+  - `[low]` `[reject]` intent-alignment: shown page against successful check — carried: the count is taken at the check, as the intent defines it
+  - `[low]` `[reject]` intent-alignment: one count against one attempt — carried: counts are best effort and never change an answer
+  - `[low]` `[reject]` intent-alignment: the shown expiry against the stored one — carried: the shown time is under one second early, which is the safe side
+  - `[false]` `[reject]` intent-alignment: stored ids such as `p1` can equal what a client sent — the wording is satisfied as meant: the ids are new numbers whatever was sent
+  - `[false]` `[reject]` intent-alignment: opting out still writes admission and counts — the wording is satisfied as meant: nothing of the family is written
+  - `[false]` `[reject]` intent-alignment: the link itself holds the token — the wording is satisfied as meant: the intent itself puts the token in the fragment
+  - `[low]` `[patch]` intent-alignment: the application logs are clean, but the database log is not covered — confirmed: PostgreSQL logs the text of a canceled statement by default, and that text holds the token hash, which the intent forbids in any log; both endpoints now use `prefill.limit_lock_wait`, with the protection Story 20.8 gave the public calls; tested
+  - `[medium]` `[patch]` intent-alignment: server and browser tests use separate surfaces — confirmed; `web/e2e-live/prefill.spec.ts` runs a real calculation, its link, the page, redeem, the Interview and the real PDF against Django and PostgreSQL
+  - `[medium]` `[patch]` intent-alignment: the language of the answer is not checked in the browser — confirmed; `web/e2e-live/prefill.spec.ts` runs a real calculation, its link, the page, redeem, the Interview and the real PDF against Django and PostgreSQL
+  - `[medium]` `[patch]` intent-alignment: the browser test downloads a made-up PDF — confirmed; `web/e2e-live/prefill.spec.ts` runs a real calculation, its link, the page, redeem, the Interview and the real PDF against Django and PostgreSQL
+  - `[low]` `[reject]` intent-alignment: the text promises output that some results do not have — true for a refused or undecided result, but the Interview then shows the reason or asks for a School at once; other text needs a result state in the check and 8 reviewed translations
+  - `[low]` `[reject]` intent-alignment: single use does not survive a restore — carried: needs a restore within 7 days, and only the holder of the token can open that name-free family
+  - `[low]` `[reject]` cross-story-contract: the load tool rejects a null link — the load tool must measure real token writes, so a missing link rightly stops the run; it is an operator tool
+  - `[low]` `[reject]` cross-story-contract: the load tool ignores the expiry and most of the URL — the tool measures load; the URL and the expiry are checked by the tests of the link
+  - `[low]` `[reject]` cross-story-contract: the page drops `expires_at` — carried: the page does not use `expires_at`; pressing the button then shows the Expired state
+  - `[low]` `[reject]` cross-story-contract: a 422 shows the retry text — needs a damaged row, or a switch back to the schema 1 writer within 7 days; `ensure_writable` stops such links at issue
+  - `[medium]` `[patch]` cross-story-contract: no complete real answer goes through the TypeScript parser — confirmed; `web/e2e-live/prefill.spec.ts` runs a real calculation, its link, the page, redeem, the Interview and the real PDF against Django and PostgreSQL
+  - `[medium]` `[patch]` cross-story-contract: no family with a later death goes through the browser — confirmed; `web/e2e-live/prefill.spec.ts` runs a real calculation, its link, the page, redeem, the Interview and the real PDF against Django and PostgreSQL
+  - `[low]` `[reject]` cross-story-contract: no Country, facts or offsets go through the browser — `GET /api/v1/case/` sends the same body through the same `parseCase`, which has tests for these fields
+  - `[low]` `[patch]` cross-story-contract: no expired answer at the check — both requests share one classifier; the table of failures now runs through the check as well
+  - `[low]` `[patch]` cross-story-contract: no complete busy answer at the check — both requests share one classifier; the table of failures now runs through the check as well
+  - `[low]` `[patch]` cross-story-contract: no unavailable answer at the check — both requests share one classifier; the table of failures now runs through the check as well
+  - `[low]` `[patch]` cross-story-contract: no throttled answer at the check — both requests share one classifier; the table of failures now runs through the check as well
+  - `[low]` `[patch]` cross-story-contract: no CSRF refusal at the check — both requests share one classifier; the table of failures now runs through the check as well
+  - `[low]` `[reject]` cross-story-contract: no test of a 422 from a stored payload — needs a damaged row, or a switch back to the schema 1 writer within 7 days; `ensure_writable` stops such links at issue
+  - `[low]` `[reject]` cross-story-contract: the 503 body is not compared exactly on the server — the body is one constant; the log line is already tested to hold no message
+  - `[medium]` `[patch]` cross-story-contract: no real 429 from the prefill endpoints — confirmed; a test uses up the limit through the check and sees 429 from both endpoints, with the token unspent
+  - `[low]` `[reject]` cross-story-contract: no MCP disagreement without a link — MCP passes the body of `calculate` on unchanged, and each kind of result is tested over HTTP
+  - `[low]` `[reject]` cross-story-contract: no MCP refusal without a link — MCP passes the body of `calculate` on unchanged, and each kind of result is tested over HTTP
+  - `[low]` `[reject]` cross-story-contract: no MCP disagreement with a failed store — MCP passes the body of `calculate` on unchanged, and each kind of result is tested over HTTP
+  - `[low]` `[reject]` cross-story-contract: no MCP test of the unavailable-version and uncited refusals — MCP passes the body of `calculate` on unchanged, and each kind of result is tested over HTTP
+  - `[low]` `[reject]` cross-story-contract: no real link on a disagreement with a bequest prompt — the link is added in one place for every kind of result, and each kind is tested with a real link
+  - `[low]` `[reject]` cross-story-contract: no real link on a facts-required refusal with offsets — the link is added in one place for every kind of result, and each kind is tested with a real link
+  - `[low]` `[reject]` cross-story-contract: no MCP test of an invalid `include_case_link` — MCP passes the body of `calculate` on unchanged, and each kind of result is tested over HTTP
+  - `[low]` `[reject]` cross-story-contract: no page test of an error from the second save — carried: SessionMiddleware saves a second time after the commit; it needs the database to fail in the milliseconds after a successful commit
+  - `[low]` `[patch]` live journey (parent): a first-time visitor is welcomed back — confirmed: a Case with a School opened with "Welcome back. Your case has been resumed."; only a Case from My cases says so now, tested in the flow and in the live journey
+
 ## Design Notes
 
 "Counted once" settles the open question in the metric dictionary: repeat opens of one link count once, marked on the token row (`opened_at`), never by an id in the counts.
@@ -362,3 +498,70 @@ Status: done
 - If the answer to a successful redeem is lost, a retry shows Expired; its button leads to the Case that was opened.
 - With the schema 1 writer, a family with links between people gets `case_link: null`.
 - The new text has had no native review.
+
+### Follow-up review, 2026-12-27
+
+Status: done
+
+**Summary:** The redeem transaction holds up: no reachable path was found that spends a link without giving a Case. The whole journey now has a test in a browser against the real server, and it passes. Two small faults were fixed.
+
+**Files changed:**
+- `public_api/prefill.py`, `api/case_commands.py`, `api/views.py` -- one helper bounds the lock wait of both endpoints and keeps the token hash out of the PostgreSQL log.
+- `web/src/interview/flow.ts` -- a Case from a link is no longer greeted as a resumed one.
+- `web/e2e-live/prefill.spec.ts` (new) -- the live journey, local only.
+- `public_api/tests/test_prefill.py`, `web/src/app/[locale]/open/open-view.test.tsx`, `web/src/interview/flow.test.ts` -- the tests named in the triage log.
+
+**Review:** 129 findings. 8 entries patched (high 0, medium 4, low 4). Nothing new was deferred; the privacy text stays in the deferred list. Rejected, one line for each distinct finding:
+- A failed second session save can spend the only link of a visitor without a cookie: carried: SessionMiddleware saves a second time after the commit; it needs the database to fail in the milliseconds after a successful commit.
+- With a cookie, an error returned after the first save still commits: true that a returned error does not roll back the outer transaction, but the second save writes a row this request already holds locked, and a lost connection also fails the outer commit, which undoes everything; a fix changes shared session handling.
+- The response is rendered after the commit: the body holds only plain JSON values, built from a Case that was just read from a JSON session; building it, the part that can fail, is inside the transaction.
+- A redemption whose response is lost cannot be recovered: carried: a lost answer after a successful open shows Expired on retry; its button leads to the Interview, which offers the Case that was opened.
+- Consent for an unreadable Case is not bound to that Case: carried: consent for one unreadable Case is accepted for another; the intent fixes both values as null.
+- An unreadable Case is replaced without its identity fields: carried: only our page calls this and it always sends both fields.
+- The fully-saved check races another device: carried: a window of milliseconds between two devices of one person.
+- A failed count is never repeated: carried: counts are best effort and never change an answer.
+- The count is taken before the page is shown: carried: the count is taken at the check, as the intent defines it.
+- The count after the commit has no time limit: true, and the same for every event of the website: one upsert of one row, held for milliseconds; the token and the Case are already safe.
+- The check answers ready for a payload that cannot be opened: needs a damaged row, or a switch back to the schema 1 writer within 7 days; `ensure_writable` stops such links at issue.
+- A restore can bring back a used link: carried: needs a restore within 7 days, and only the holder of the token can open that name-free family.
+- The restore check accepts an unusable payload: carried: a broken payload means one link that does not open, for at most 7 days.
+- A visit without a fragment offers the earlier link of the tab: carried: that is how a reload keeps the link, and nothing opens without the button.
+- A second link pasted during a redemption does not undo the first: true, but needs a second link pasted in the moment the first is opening; the visitor had pressed the button for the first, and any Case it would replace is asked about.
+- The direct opening is lost without browser storage: carried: without session storage the Interview asks to resume the Case just opened; one extra press.
+- The only action of the expired page fails on an unreadable Case: carried: needs a stored Case newer than the running version.
+- The shown expiry drops the fraction of a second: carried: the shown time is under one second early, which is the safe side.
+- A failed billing write leaves a stored family: already rejected in Story 20.6, which added billing: a name-free row behind a token nobody holds, removed after 7 days.
+- The confirm text promises shares and a PDF for results that have none: true for a refused or undecided result, but the Interview then shows the reason or asks for a School at once; other text needs a result state in the check and 8 reviewed translations.
+- The purge is one transaction without batches: carried: one DELETE by indexed time of at most a day of small rows.
+- Another kind of error escapes the count after the commit: the callback catches database errors, and no other error was shown to be reachable.
+- A stored Case without an id is treated as absent: needs a session Case without an id, which nothing writes; every other Case endpoint treats it as absent too.
+- The token expires between the claim and its use: a recorded time a few milliseconds past the expiry harms nothing; the row was valid when it was claimed.
+- Storing the second token fails while the first stays readable: true only if the browser itself fails to change its address or to navigate; nothing in ordinary use does.
+- A `case_exists` answer without its identity: carried: the server always sends both fields and checks the identity again.
+- A ready answer without a usable `expires_at`: carried: the page does not use `expires_at`; pressing the button then shows the Expired state.
+- Claim: each calculated family is stored: the intent allows null when the token cannot be stored, and production runs the schema 2 writer.
+- Claim: only the button redeems: the intent asks for one explicit POST; the CSRF check keeps other sites from sending it, and the page sends it from the button only.
+- Claim: every link gives shares, agreement and a PDF: the intent has a row for families that are refused: the Interview shows the reason and no numbers.
+- The race tests use a longer lock limit than production: both outcomes are in the intent and each is tested: `used` in the race test, `busy` with a held lock at the configured limit.
+- Parity compares only part of disagreements and refusals: the compared rows already prove the family, Basis and Locale; the other fields come from the same presenter on that same family.
+- Stored ids such as `p1` can equal what a client sent: the wording is satisfied as meant: the ids are new numbers whatever was sent.
+- Opting out still writes admission and counts: the wording is satisfied as meant: nothing of the family is written.
+- The link itself holds the token: the wording is satisfied as meant: the intent itself puts the token in the fragment.
+- The load tool rejects a null link: the load tool must measure real token writes, so a missing link rightly stops the run; it is an operator tool.
+- The load tool ignores the expiry and most of the URL: the tool measures load; the URL and the expiry are checked by the tests of the link.
+- No Country, facts or offsets go through the browser: `GET /api/v1/case/` sends the same body through the same `parseCase`, which has tests for these fields.
+- The 503 body is not compared exactly on the server: the body is one constant; the log line is already tested to hold no message.
+- No MCP disagreement without a link: MCP passes the body of `calculate` on unchanged, and each kind of result is tested over HTTP.
+- No real link on a disagreement with a bequest prompt: the link is added in one place for every kind of result, and each kind is tested with a real link.
+
+**Follow-up review:** not recommended; no high entry was patched.
+
+**Verification (after the patches):**
+- `uv run python scripts/test_changed.py` -- 2066 tests, 3 skipped, 1 failure: the new privacy assertion expected another order of ids. Only that assertion was changed; then `uv run python manage.py test public_api.tests.test_prefill public_api.tests.test_store_limits --noinput --keepdb --parallel 2` -- exit 0, 39 tests OK. The full selection was not run again.
+- `uv run python manage.py public_api_openapi --check` and `uv run python manage.py makemigrations --check --dry-run` -- both exit 0.
+- In `web/`: `npm run lint` (0 errors), `npm run typecheck`, `npm run i18n`, `npm test` (1236 pass) and `npm run build` with `WHATSAPP_NUMBER=+15555550100` -- all exit 0.
+- `npx playwright test e2e/prefill.spec.ts e2e/cases.spec.ts --project=chromium` -- 91 passed.
+- `npm run test:e2e:live -- prefill.spec.ts` with a temporary database (`DATABASE_NAME`, dropped afterwards) and `WEASYPRINT_DLL_DIRECTORIES` set -- 3 passed.
+- `bash deploy/tests/test_monitor.sh` was not run: no file under `deploy/` changed.
+
+**Residual risks:** as listed above. The live journey runs on `next dev`, not behind Caddy with the production export, and GitHub Actions does not run it.

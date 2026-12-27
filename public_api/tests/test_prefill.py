@@ -158,19 +158,22 @@ class LinkTests(PrefillTestCase):
                      {'id': 'ZebedeeSon', 'relationship': 'son', 'name': 'Barnaby'}],
                     died_before=[{'id': 'ZebedeeLost', 'relationship': 'daughter', 'name': 'Orsolya'}],
                     links=[{'kind': 'spouse_of', 'from': 'ZebedeeWife', 'to': 'root'}],
-                    gifts=[{'person': 'ZebedeeSon', 'amount': '1'}], amount='800')
+                    gifts=[{'person': 'ZebedeeSon', 'amount': '1'}], amount='800',
+                    deaths=[{'person': 'ZebedeeSon', 'heirs': [
+                        {'id': 'ZebedeeWife', 'relationship': 'mother', 'name': 'Quillon'},
+                        {'id': 'ZebedeeGrandson', 'relationship': 'son', 'name': 'Thaddeus'}]}])
         with self.assertLogs(level='INFO') as logs:
             link = self.calculate(data)['case_link']
             token = link['url'].split('#')[1]
             stored = PrefillToken.objects.values().get()  # before the payload is deleted
-            self.assertEqual([p['id'] for p in stored['family_and_basis']['family']['persons']], ['p1', 'p2', 'p3'])
+            self.assertEqual({p['id'] for p in stored['family_and_basis']['family']['persons']}, {'p1', 'p2', 'p3', 'p4'})
             self.assertEqual(self.check(token).status_code, 200)
             self.assertEqual(self.redeem(token).status_code, 200)
         for secret in (token, self.row().token_hash):
             self.assertNotIn(secret, '\n'.join(logs.output))
         routes = [(r.route, r.outcome) for r in logs.records if r.name == 'mawareeth.foundation']
         self.assertEqual(routes, [('case-prefill', 'ok'), ('case-prefill-redeem', 'ok')])
-        for word in ('Zebedee', 'Quillon', 'Barnaby', 'Orsolya'):
+        for word in ('Zebedee', 'Quillon', 'Barnaby', 'Orsolya', 'Thaddeus'):
             self.assertNotIn(word, link['url'] + '\n'.join(logs.output) + str(stored))
 
 
@@ -223,6 +226,45 @@ class CheckTests(PrefillTestCase):
             response = send(token)
             self.assertEqual((response.status_code, response.json()), (410, {'error': 'expired'}))
         self.assertEqual(self.opened(), 0)
+
+    def test_a_link_stops_at_its_expiry_and_is_purged_from_then_on(self):
+        token = self.token()
+        expires_at = self.row().expires_at
+        with patch('public_api.prefill.timezone.now', return_value=expires_at - timedelta(microseconds=1)):
+            self.assertEqual(self.check(token).status_code, 200)
+            self.assertEqual(prefill.purge(), 0)
+        with patch('public_api.prefill.timezone.now', return_value=expires_at):
+            self.assertEqual(self.check(token).json(), {'error': 'expired'})
+            self.assertEqual(prefill.purge(), 1)
+
+    def test_both_endpoints_share_the_limit_of_case_writes(self):
+        token = self.token()
+        for _ in range(119):
+            self.assertEqual(self.post(CHECK_URL, {'token': 'short'}).status_code, 404)
+        self.assertEqual(self.check(token).status_code, 200)
+        for send in (self.check, self.redeem):
+            self.assertEqual(send(token).status_code, 429)
+        self.assert_unredeemed()
+
+    @skipUnless(connection.vendor == 'postgresql', 'lock limits are PostgreSQL settings')
+    def test_a_canceled_statement_keeps_the_hash_out_of_the_database_log(self):
+        token, shown, claim = self.token(), [], prefill.claim
+
+        def spy(value):
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT current_setting('lock_timeout'), current_setting('is_superuser'), "
+                               "current_setting('log_min_error_statement')")
+                shown.append(cursor.fetchone())
+            return claim(value)
+
+        with patch('public_api.prefill.claim', side_effect=spy):
+            self.assertEqual(self.check(token).status_code, 200)
+            self.assertEqual(self.redeem(token).status_code, 200)
+        for timeout, superuser, level in shown:
+            self.assertEqual(timeout, f'{settings.CASE_LOCK_TIMEOUT_MS}ms')
+            if superuser == 'on':
+                self.assertEqual(level, 'panic')
+        self.assertEqual(len(shown), 2)
 
     def test_the_writes_need_a_csrf_token(self):
         token = self.token()

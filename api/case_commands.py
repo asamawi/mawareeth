@@ -11,8 +11,7 @@ Names and amounts are never logged here.
 import copy
 import json
 
-from django.conf import settings
-from django.db import connection, transaction
+from django.db import transaction
 from django.utils import timezone, translation
 
 from api import anonymous_case
@@ -288,9 +287,7 @@ def redeem(request, token, answer, replace=False, case_id=None, revision=None):
     backup, modified = None, session.modified
     try:
         with transaction.atomic():
-            if connection.vendor == 'postgresql':
-                with connection.cursor() as cursor:
-                    cursor.execute(f"SET LOCAL lock_timeout = '{int(settings.CASE_LOCK_TIMEOUT_MS)}ms'")
+            prefill.limit_lock_wait()
             row = prefill.claim(token)
             _ask_before_replacing(request, replace, case_id, revision)
             backup = copy.deepcopy(dict(session.items()))

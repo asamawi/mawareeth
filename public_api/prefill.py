@@ -11,6 +11,7 @@ import secrets
 from datetime import timedelta, timezone as dt_timezone
 
 from django.conf import settings
+from django.db import connection
 from django.utils import timezone
 
 from api import anonymous_case
@@ -90,6 +91,16 @@ def link(case, locale, page_url):
 
 def _digest(token):
     return hashlib.sha256(token.encode('ascii')).hexdigest()
+
+
+def limit_lock_wait():
+    """Bound the lock waits of the surrounding transaction. A canceled statement holds the token's hash, so where the
+    role may set it (a superuser), PostgreSQL is also told not to write its text to its log (as `metrics.admission.bounded`)."""
+    if connection.vendor == 'postgresql':
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SET LOCAL lock_timeout = %s; SELECT set_config('log_min_error_statement', 'panic', true) "
+                "WHERE current_setting('is_superuser') = 'on'", [int(settings.CASE_LOCK_TIMEOUT_MS)])
 
 
 def claim(token):
