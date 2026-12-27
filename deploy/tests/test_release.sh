@@ -815,7 +815,7 @@ expect_rc 2 'inactive host timers'
 need "$tmp/out" 'host timers are not active: mawareeth-clear-sessions.timer mawareeth-support-outbox.timer'
 need "$tmp/out" 'run sudo deploy/monitor.sh install'
 assert_untouched 'inactive host timers'
-for timer in mawareeth-monitor-collect mawareeth-github-token-check mawareeth-clear-sessions mawareeth-support-outbox; do
+for timer in mawareeth-monitor-collect mawareeth-github-token-check mawareeth-clear-sessions mawareeth-support-outbox mawareeth-public-api-metrics; do
   grep -Fxq "is-active --quiet $timer.timer" "$S/systemctl.log" || fail "the deploy did not check $timer.timer"
 done
 

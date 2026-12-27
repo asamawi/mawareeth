@@ -816,8 +816,16 @@ runtime_prepare() {
 
 # up restarts the recorded active release only; releases change through
 # deploy/release.sh deploy, which also bootstraps the first one.
+# `up --no-edge` is for a restore: PostgreSQL and the active slot without Caddy, so
+# that no traffic arrives before the restored data is checked, and without waiting
+# for the slot's readiness, as a restored schema may need `migrate` first.
 runtime_up() {
-  local active hash
+  local active hash edge=1
+  case "$#:${1:-}" in
+    0:) ;;
+    1:--no-edge) edge=0 ;;
+    *) die 'usage: runtime.sh up [--no-edge]' ;;
+  esac
   [[ "$startup_timeout" =~ ^[1-9][0-9]{0,3}$ ]] || die 'MAWAREETH_RUNTIME_WAIT_TIMEOUT must be 1-9999 seconds'
   preflight; validate_compose_model
   guard_mutation
@@ -832,6 +840,11 @@ runtime_up() {
   prepare_volumes; use_existing_snapshot
   load_slot_images "$APP_IMAGE"
   compose up -d --no-build --pull never --wait --wait-timeout "$startup_timeout" postgres || die 'PostgreSQL did not become healthy'
+  if ((edge == 0)); then
+    compose up -d --no-build --pull never --no-deps "app-$active" || die "app-$active did not start"
+    info "app-$active started without Caddy; runtime.sh up starts the edge"
+    return 0
+  fi
   compose up -d --no-build --pull never --no-deps --wait --wait-timeout "$startup_timeout" "app-$active" || die "app-$active did not become healthy"
   compose up -d --no-build --pull never --no-deps caddy || die 'Caddy did not start'
 }
@@ -865,11 +878,11 @@ runtime_inspect() {
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
   case "${1:-}" in
     prepare) runtime_prepare ;;
-    up) runtime_up ;;
+    up) shift; runtime_up "$@" ;;
     config) preflight; validate_compose_model ;;
     status) runtime_inspect; compose ps ;;
     logs) shift; runtime_inspect; compose logs "$@" ;;
     down) preflight; validate_compose_model; guard_mutation; write_snapshot; load_slot_images "$APP_IMAGE"; compose down ;;
-    *) die 'usage: runtime.sh {prepare|up|config|status|logs|down}' ;;
+    *) die 'usage: runtime.sh {prepare|up [--no-edge]|config|status|logs|down}' ;;
   esac
 fi

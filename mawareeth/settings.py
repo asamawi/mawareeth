@@ -203,6 +203,9 @@ if PUBLIC_API_FREE_PER_IP_PER_HOUR < 1:
 # The monthly usage counts of API keys are kept this long (public_api.keys).
 PUBLIC_API_USAGE_RETENTION_MONTHS = 24
 
+# The longest a store call of a public request waits for a lock or a statement (metrics.admission.bounded).
+PUBLIC_API_STORE_TIMEOUT_MS = 500
+
 ALLOWED_HOSTS = _production_hosts()
 CSRF_TRUSTED_ORIGINS = _csrf_trusted_origins()
 

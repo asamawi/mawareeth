@@ -911,6 +911,18 @@ cmp -s "$tmp/runtime/routes/active-slot.caddy" "$tmp/route.green" || fail 'runti
 need "$tmp/compose.env" "APP_GREEN_IMAGE=$image_a"
 need "$tmp/compose.env" "APP_BLUE_IMAGE=$other_image"
 
+# up --no-edge (restore): PostgreSQL and the routed slot, no Caddy, and no wait
+# for the slot, whose restored schema may still need migrate.
+: > "$tmp/compose.log"
+run_runtime up --no-edge >/dev/null 2>&1 || fail 'runtime up --no-edge failed'
+[[ "$(grep -E -- ' up -d ' "$tmp/compose.log" | sed -E 's/.* //')" == $'postgres\napp-green' ]] || fail 'runtime up --no-edge did not start only postgres and the routed slot'
+grep -E -- ' up -d .*--wait --wait-timeout [0-9]+ postgres$' "$tmp/compose.log" >/dev/null || fail 'runtime up --no-edge did not wait for PostgreSQL'
+! grep -E -- ' up -d .*--wait.* app-green$' "$tmp/compose.log" >/dev/null || fail 'runtime up --no-edge waited for the slot'
+: > "$tmp/compose.log"
+if output="$(run_runtime up --edge 2>&1)"; then fail 'runtime up accepted an unknown option'; fi
+[[ "$output" == *'usage: runtime.sh up [--no-edge]'* ]] || fail 'runtime up refused an unknown option without its usage'
+[[ "$(compose_starts)" == 0 ]] || fail 'runtime up started services despite an unknown option'
+
 # A missing route with recorded releases, or a missing seed, is refused clearly.
 mv "$tmp/runtime/routes/active-slot.caddy" "$tmp/route.moved"
 if output="$(run_runtime prepare 2>&1)"; then fail 'prepare reseeded a route over recorded releases'; fi

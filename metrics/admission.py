@@ -7,6 +7,7 @@ import hashlib
 import hmac
 import logging
 from collections import namedtuple
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone as dt_timezone
 
 from django.conf import settings
@@ -32,12 +33,31 @@ def _window_start(now, window_seconds):
     return datetime.fromtimestamp(epoch - epoch % window_seconds, dt_timezone.utc)
 
 
-def admit(scope, ident, limit, window_seconds, now=None):
+@contextmanager
+def bounded(timeout_ms):
+    """One transaction in which a lock wait or a statement is canceled, as a DatabaseError, after `timeout_ms`.
+
+    The limits are transaction-local. They are left out for None, off PostgreSQL, and inside an outer transaction,
+    which they would outlive. A canceled statement's text can hold family data or a hash, so where the role may set it
+    (a superuser), PostgreSQL is also told not to write that text to its log.
+    """
+    limited = timeout_ms is not None and connection.vendor == 'postgresql' and not connection.in_atomic_block
+    with transaction.atomic():
+        if limited:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    'SET LOCAL lock_timeout = %s; SET LOCAL statement_timeout = %s; '
+                    "SELECT set_config('log_min_error_statement', 'panic', true) "
+                    "WHERE current_setting('is_superuser') = 'on'", [int(timeout_ms), int(timeout_ms)])
+        yield
+
+
+def admit(scope, ident, limit, window_seconds, now=None, timeout_ms=None):
     now = now or datetime.now(dt_timezone.utc)
     start = _window_start(now, window_seconds)
     table = connection.ops.quote_name(RateWindow._meta.db_table)
     try:
-        with transaction.atomic():
+        with bounded(timeout_ms):
             with connection.cursor() as cursor:
                 cursor.execute(
                     f'INSERT INTO {table} (scope, subject, window_start, count) VALUES (%s, %s, %s, 1) '

@@ -4,7 +4,8 @@ They have no authentication class and never read the session, so they set no coo
 admission counter, the event count (`public_api.admission`), for a request with an API key the key row and, for a
 calculation answered for it, its usage counter, and, for a result with a Case link, one prefill token
 (`public_api.prefill`). A request is validated first, then admitted, so an invalid one is never counted. A log
-line holds a fixed outcome code, the status, the latency and, for a calculation, the Heir count: never the body, the
+line holds the endpoint's fixed name, a fixed outcome code, the status, the latency and, for a calculation, the Heir
+count: never the body, the
 query, a name, a relationship, an amount or an exception message.
 """
 import json
@@ -162,7 +163,7 @@ class CalculateView(PublicView):
             body = _error_body(error)
         except Exception as error:
             status, outcome, body = _unavailable(error)
-        logger.info('public_api outcome=%s status=%d latency_ms=%d heirs=%s', outcome, status,
+        logger.info('public_api endpoint=calculate outcome=%s status=%d latency_ms=%d heirs=%s', outcome, status,
                     int((time.monotonic() - started) * 1000), heirs)
         # Errors are in English, whatever language the request's headers ask the rest of the site for.
         return Response(body, status=status, headers={'Content-Language': language or 'en', **headers})
@@ -185,14 +186,15 @@ def _locale(query):
     return values[0] if values else None
 
 
-def _log(outcome, status, started):
-    logger.info('public_api outcome=%s status=%d latency_ms=%d', outcome, status,
+def _log(endpoint, outcome, status, started):
+    logger.info('public_api endpoint=%s outcome=%s status=%d latency_ms=%d', endpoint, outcome, status,
                 int((time.monotonic() - started) * 1000))
 
 
 class _ListView(PublicView):
     content_negotiation_class = _AnyFormat
     listing = None  # the function of `public_api.lists` this view serves
+    endpoint = None  # its name in the log
 
     def get(self, request):
         started = time.monotonic()
@@ -210,16 +212,18 @@ class _ListView(PublicView):
             status, outcome, body = error.status, error.error, _error_body(error)
         except Exception as error:
             status, outcome, body = _unavailable(error)
-        _log(outcome, status, started)
+        _log(self.endpoint, outcome, status, started)
         return Response(body, status=status, headers={'Content-Language': language, **headers})
 
 
 class RelationshipsView(_ListView):
     listing = staticmethod(lists.relationships)
+    endpoint = 'relationships'
 
 
 class BasesView(_ListView):
     listing = staticmethod(lists.bases)
+    endpoint = 'bases'
 
 
 class OpenAPIView(PublicView):
@@ -238,5 +242,5 @@ class OpenAPIView(PublicView):
             status, outcome, body = _unavailable(error)
             response = Response(body, status=status)
         response['Content-Language'] = 'en'
-        _log(outcome, response.status_code, started)
+        _log('openapi', outcome, response.status_code, started)
         return response

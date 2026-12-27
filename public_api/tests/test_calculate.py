@@ -265,7 +265,7 @@ class PrivacyTests(PublicApiTestCase):
         logged = '\n'.join(handler.lines)
         for secret in (NAME, 'Hiddenname', 'daughter', 'cousin', 'secretid', '987654', '98765432'):
             self.assertNotIn(secret, logged)
-        outcomes = re.findall(r'public_api outcome=(\w+) status=(\d+) latency_ms=\d+ heirs=(\w+)', logged)
+        outcomes = re.findall(r'public_api endpoint=calculate outcome=(\w+) status=(\d+) latency_ms=\d+ heirs=(\w+)', logged)
         self.assertEqual(outcomes, [('calculated', '200', '1'), ('refused', '200', '1'),
                                     ('unknown_key', '400', 'None'), ('unknown_relationship', '400', 'None'),
                                     ('unavailable', '503', '1')])

@@ -88,6 +88,8 @@ Wave 1 stays releasable without any of these producers.
 
 `mcp_call` is wired (Story 20.5): each MCP tool call that admission lets through counts once, refusals included, and never as `api_call`; each call of a batch counts. `server/discover`, `tools/list`, notifications, invalid calls, 429s and 503s from the counter store do not count. Locale: as for `api_call`.
 
+The load run (`public_api_load`, Story 20.8) is not use of the product: it counts under the country `BV`, which has no inhabitants, and removes its own `api_call` and `mcp_call` counts when it ends.
+
 ### Prefill (Epic 20)
 
 `prefill_opened` is wired (Story 20.4). It is counted once per link: when its confirm page is first shown or, failing that, when it is redeemed (AD-22). Repeat opens of one link are marked on the token row (`opened_at`), never by an id in the counts. Redemption has no event of its own, and opening a link counts no `case_started`, like opening a Saved case. Locale: the one of the calculation. Country: that of the request that was counted. Dimensions: day, locale, country. Owner epic 20.

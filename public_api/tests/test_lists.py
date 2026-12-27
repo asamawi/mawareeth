@@ -194,5 +194,5 @@ class StatelessTests(PublicApiTestCase):
         for url, query in ((RELATIONSHIPS_URL, 'locale=fr'), (BASES_URL, 'secretparameter=Qadir')):
             with self.assertLogs('mawareeth.public_api', 'INFO') as logs:
                 self.client.get(f'{url}?{query}', secure=True)
-            self.assertRegex(logs.output[0], r'^INFO:mawareeth.public_api:public_api outcome=[a-z_]+ status=\d+ '
-                                             r'latency_ms=\d+$')
+            self.assertRegex(logs.output[0], r'^INFO:mawareeth.public_api:public_api endpoint=(relationships|bases) '
+                                             r'outcome=[a-z_]+ status=\d+ latency_ms=\d+$')

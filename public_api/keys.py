@@ -13,6 +13,7 @@ from django.db import connection, transaction
 from django.db.models import Sum
 from django.utils import timezone
 
+from metrics.admission import bounded
 from public_api.models import ApiKey, UsageCounter
 
 PREFIX = 'mwr_'
@@ -47,7 +48,8 @@ def from_header(request):
 
 def find(secret):
     """The row of a key, revoked or not, or None for one that is not known. Never cached."""
-    return ApiKey.objects.filter(key_hash=digest(secret)).first()
+    with bounded(settings.PUBLIC_API_STORE_TIMEOUT_MS):
+        return ApiKey.objects.filter(key_hash=digest(secret)).first()
 
 
 def issue(name, contact_reference, quota_per_hour):
@@ -73,7 +75,7 @@ def _month(moment):
 def record_usage(key_id, now=None):
     """Add one unit to the key's current UTC month, in one atomic upsert."""
     table = connection.ops.quote_name(UsageCounter._meta.db_table)
-    with transaction.atomic():
+    with bounded(settings.PUBLIC_API_STORE_TIMEOUT_MS):
         with connection.cursor() as cursor:
             cursor.execute(
                 f'INSERT INTO {table} (api_key_id, month, count) VALUES (%s, %s, 1) '

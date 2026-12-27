@@ -1,5 +1,6 @@
 import io
 import json
+import tempfile
 from pathlib import Path
 from unittest.mock import patch
 from datetime import timedelta
@@ -9,6 +10,7 @@ from django.db.backends.base.base import BaseDatabaseWrapper
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.utils import timezone
 from api.models import SavedCase, ShareLink, ShareInvite
+from mawareeth import release_files
 from public_api.models import PrefillToken
 
 class ReleaseTests(SimpleTestCase):
@@ -196,3 +198,63 @@ class RestoreTests(TestCase):
             with self.assertRaises(SystemExit):
                 call_command("restore_check", stdout=out)
         self.assertNotIn("secret", out.getvalue())
+
+    def restore_check(self, code=0):
+        out = io.StringIO()
+        if code:
+            with self.assertRaises(SystemExit) as error:
+                call_command("restore_check", stdout=out)
+            self.assertEqual(error.exception.code, code)
+        else:
+            call_command("restore_check", stdout=out)
+        return out.getvalue()
+
+    def test_it_names_the_release_files_and_counts_the_live_presets(self):
+        shown = self.restore_check()
+        self.assertIn(release_files.line() + "\n", shown)
+        self.assertRegex(shown, r"presets live=[1-9]")
+        self.assertNotIn("unresolved_preset", shown)
+
+    def test_a_pinned_preset_version_the_image_lacks_fails_by_name(self):
+        value = json.loads((Path(__file__).parent / "fixtures/snapshots/v2-country.json").read_text())
+        value["basis"]["preset_version"] = "1900-01-01"
+        now = timezone.now()
+        token = PrefillToken.objects.create(token_hash="a", family_and_basis=value, locale="en", created_at=now,
+                                            expires_at=now + timedelta(days=1))
+        named = f"unresolved_preset={value['basis']['preset_id']}@1900-01-01"
+        self.assertIn(named, self.restore_check(1))
+        token.delete()
+        older = json.loads((Path(__file__).parent / "fixtures/snapshots/v1-country.json").read_text())
+        older["country"] = {"preset_id": "sentinel", "preset_version": "sentinel"}
+        SavedCase.objects.filter(pk=self.row.pk).update(schema_version=1, snapshot=older)
+        shown = self.restore_check(1)
+        self.assertIn("unresolved_preset=invalid", shown)
+        self.assertNotIn("sentinel", shown)
+
+    def test_it_fails_without_a_live_preset(self):
+        with patch("public_api.lists.live_presets", return_value=[]):
+            self.assertIn("presets live=0", self.restore_check(1))
+
+
+class ReleaseFilesTests(SimpleTestCase):
+    def test_one_digest_over_the_data_files_leaves_test_fixtures_out(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            written = {"presets/eg/2020-01-01.toml": "a", "presets/eg/2020-01-01.checklist.toml": "b",
+                       "presets/zz_test/2020-01-01.toml": "c", "i18n/en/core.json": "d",
+                       "locale/ar/LC_MESSAGES/django.mo": "e"}
+            for name, text in written.items():
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text(text)
+            first = release_files.line(root)
+            self.assertTrue(first.startswith("release_files presets=1 checklists=1 i18n=1 locale=1 sha256="), first)
+            self.assertEqual(release_files.line(root), first)
+            (root / "presets/zz_test/2020-01-01.toml").write_text("changed")
+            self.assertEqual(release_files.line(root), first)
+            for name in written:
+                if "zz_test" not in name:
+                    with self.subTest(name):
+                        (root / name).write_text("changed")
+                        self.assertNotEqual(release_files.line(root), first)
+                        (root / name).write_text(written[name])
+                        self.assertEqual(release_files.line(root), first)

@@ -30,8 +30,15 @@
 #                                    (export_api_key_revocations) to
 #                                    $state_dir/api-key-revocations.tsv in the same
 #                                    way, then delete expired prefill links
-#                                    (purge_prefill_tokens) and old API usage counts
-#                                    (purge_api_usage)
+#                                    (purge_prefill_tokens, publishing when and how
+#                                    many to mawareeth-prefill-cleanup.prom) and old
+#                                    API usage counts (purge_api_usage)
+#   sudo deploy/monitor.sh public-api-metrics
+#                                    count the public API and MCP log lines of the
+#                                    last 15 minutes of each running slot
+#                                    (public_api_metrics in the active slot's
+#                                    container) and publish
+#                                    mawareeth-public-api.prom
 #   sudo deploy/monitor.sh support-outbox
 #                                    send due support emails (manage.py
 #                                    send_support_outbox) in the active slot's
@@ -39,11 +46,12 @@
 #                                    then run support_metrics in the same container
 #                                    (outbox backlog and last-hour outcomes) and
 #                                    publish all of it in one write
-#   sudo deploy/monitor.sh support-drill start backlog|rejections|unavailable|cleanup
+#   sudo deploy/monitor.sh support-drill start backlog|rejections|unavailable|cleanup|
+#                                    apierrors|apilimit|prefillcleanup
 #   sudo deploy/monitor.sh support-drill stop
 #                                    write, then remove, mawareeth-support-drill.prom:
 #                                    series labelled drill="<condition>" that make the
-#                                    matching support alert fire through the real
+#                                    matching support or public API alert fire through the real
 #                                    operator route; each start and stop appends a line
 #                                    to $drill_dir/support-drill-history; touches no
 #                                    container or database
@@ -71,8 +79,9 @@
 # and waits for it instead of giving up the day's check). The token value is never
 # printed, logged, or put on argv or in the environment. Staleness and expiry
 # are judged by the Prometheus rules (time() - metric); this script never
-# compares clocks. Apart from `clear-sessions` and `support-outbox` (which read the persisted route and
-# runs one command in the active slot's container), it never takes the deploy or
+# compares clocks. Apart from `clear-sessions`, `support-outbox` and `public-api-metrics` (which read the
+# persisted route and run commands in the active slot's container; `public-api-metrics` also reads the logs
+# of the running slots), it never takes the deploy or
 # backup locks and never touches slots, routes, the deploy journal, snapshots,
 # containers, or the database. `clear-sessions` exits 0 on success, 1 when it cannot
 # clean (the unit retries, then fails and the existing failed-unit alert fires), 2 when
@@ -107,7 +116,10 @@ drill_file="$drill_dir/drill"
 drill_history_file="$drill_dir/drill-history"
 support_drill_file="$textfile_dir/mawareeth-support-drill.prom"
 support_drill_history="$drill_dir/support-drill-history"
-support_drill_usage='usage: monitor.sh support-drill {start backlog|rejections|unavailable|cleanup|stop}'
+support_drill_usage='usage: monitor.sh support-drill {start backlog|rejections|unavailable|cleanup|apierrors|apilimit|prefillcleanup|stop}'
+prefill_cleanup_file="$textfile_dir/mawareeth-prefill-cleanup.prom"
+help_api_requests='Public API and MCP requests in the last 15 minutes.'
+help_prefill_cleanup='When expired prefill links were last deleted.'
 support_cleanup_file="$textfile_dir/mawareeth-support-cleanup.prom"
 # One text per metric: the drill file repeats it, because node_exporter rejects one metric family with two helps.
 help_pending='Support emails waiting to be sent.'
@@ -431,6 +443,12 @@ revocations_file="$state_dir/api-key-revocations.tsv"
 check_sessions_timeout() {
   [[ "$sessions_timeout" =~ ^[1-9][0-9]{0,3}$ ]] || die 'MAWAREETH_CLEAR_SESSIONS_TIMEOUT must be 1-9999 seconds'
 }
+# The commands clear-sessions runs in the container, each of which may use its whole timeout (and 35s for the
+# outer one to stop it), plus 180s for finding the container and writing the files. The start limit window holds
+# 3 such starts and their 900s restart delays, so a failure that repeats still ends `failed`.
+sessions_commands=7
+sessions_deadline() { printf '%s' "$((sessions_commands * (sessions_timeout + 35) + 180))"; }
+sessions_start_window() { printf '%s' "$((3 * ($(sessions_deadline) + 900) + 600))"; }
 
 cmd_clear_sessions() {
   require_root
@@ -502,21 +520,32 @@ mawareeth_support_cleanup_last_success_timestamp_seconds $cleaned_at" || install
     atomic_write "$revocations_file" 0600 "$revocations" || install_fail 'cannot write the API key revocations'
   fi
   # Expired prefill links (family data without names).
-  timeout --kill-after=5 "$((sessions_timeout + 30))" docker exec "$ids" timeout "$sessions_timeout" python manage.py purge_prefill_tokens 9>&- \
+  local purged purged_count purged_at
+  purged="$(timeout --kill-after=5 "$((sessions_timeout + 30))" docker exec "$ids" timeout "$sessions_timeout" python manage.py purge_prefill_tokens 9>&-)" \
     || install_fail "purge_prefill_tokens failed in app-$ACTIVE_SLOT"
+  purged_count="$(printf '%s\n' "$purged" | sed -n 's/^prefill_purge tokens=\([0-9][0-9]*\)$/\1/p' | tail -n 1)"
+  [[ "$purged_count" =~ ^[0-9]{1,9}$ ]] || install_fail 'purge_prefill_tokens printed no count'
+  purged_at="$(date +%s)"
+  [[ "$purged_at" =~ $epoch_re ]] || install_fail 'cannot read the clock'
+  atomic_write "$prefill_cleanup_file" 0644 "# HELP mawareeth_prefill_cleanup_last_success_timestamp_seconds $help_prefill_cleanup
+# TYPE mawareeth_prefill_cleanup_last_success_timestamp_seconds gauge
+mawareeth_prefill_cleanup_last_success_timestamp_seconds $purged_at
+# HELP mawareeth_prefill_cleanup_tokens_deleted Expired prefill links the last cleanup deleted.
+# TYPE mawareeth_prefill_cleanup_tokens_deleted gauge
+mawareeth_prefill_cleanup_tokens_deleted $purged_count" || install_fail "could not write $prefill_cleanup_file"
   timeout --kill-after=5 "$((sessions_timeout + 30))" docker exec "$ids" timeout "$sessions_timeout" python manage.py purge_api_usage 9>&- \
     || install_fail "purge_api_usage failed in app-$ACTIVE_SLOT"
-  say "cleared expired sessions, old metric markers, expired support data, expired prefill links and old API usage in app-$ACTIVE_SLOT"
+  say "cleared expired sessions, old metric markers, expired support data, $purged_count expired prefill links and old API usage in app-$ACTIVE_SLOT"
 }
 
 # unit_service in backup.sh runs backup.sh; this runs monitor.sh and needs Docker. A deploy
-# can remove the container mid-run, so a failure retries (3 starts in 2 hours) and only a
+# can remove the container mid-run, so a failure retries (3 starts, see sessions_start_window) and only a
 # persistent one ends failed and alerts.
 sessions_service_content() {
   printf '[Unit]\nDescription=Mawareeth expired session cleanup\nWants=network-online.target\nAfter=network-online.target docker.service\nRequires=docker.service\n'
-  printf 'StartLimitIntervalSec=7200\nStartLimitBurst=3\n'
+  printf 'StartLimitIntervalSec=%s\nStartLimitBurst=3\n' "$(sessions_start_window)"
   printf '[Service]\nType=oneshot\nEnvironment=HOME=/root\nEnvironment=MAWAREETH_RUNTIME_DIR=%s\nEnvironment=MAWAREETH_TEXTFILE_DIR=%s\nEnvironment=MAWAREETH_CLEAR_SESSIONS_TIMEOUT=%s\n' "$state_dir" "$textfile_dir" "$sessions_timeout"
-  printf 'ExecStart=/bin/bash %s/monitor.sh clear-sessions\nTimeoutStartSec=%s\nNice=10\n' "$deploy_dir" "$((sessions_timeout + 120))"
+  printf 'ExecStart=/bin/bash %s/monitor.sh clear-sessions\nTimeoutStartSec=%s\nNice=10\n' "$deploy_dir" "$(sessions_deadline)"
   printf 'Restart=on-failure\nRestartSec=900\n'
 }
 
@@ -583,6 +612,72 @@ support_service_content() {
   printf '[Unit]\nDescription=Mawareeth support email outbox\nWants=network-online.target\nAfter=network-online.target docker.service\nRequires=docker.service\n'
   printf '[Service]\nType=oneshot\nEnvironment=HOME=/root\nEnvironment=MAWAREETH_RUNTIME_DIR=%s\nEnvironment=MAWAREETH_TEXTFILE_DIR=%s\nEnvironment=MAWAREETH_SUPPORT_OUTBOX_TIMEOUT=%s\n' "$state_dir" "$textfile_dir" "$support_timeout"
   printf 'ExecStart=/bin/bash %s/monitor.sh support-outbox\nTimeoutStartSec=%s\nNice=10\n' "$deploy_dir" "$((support_timeout + 120))"
+}
+# The public API metrics: every 5 minutes the public_api_metrics command in the active slot's container counts
+# the log lines of the last 15 minutes of each running slot, so no request writes a row for a metric and a
+# request the database failed is still counted. A failed run or a line outside the allowed series leaves the
+# published file unchanged, and MawareethPublicApiMetricsStale fires.
+public_api_metrics_unit=mawareeth-public-api-metrics
+public_api_metrics_timeout="${MAWAREETH_PUBLIC_API_METRICS_TIMEOUT:-120}"
+public_api_prom_file="$textfile_dir/mawareeth-public-api.prom"
+check_public_api_metrics_timeout() {
+  [[ "$public_api_metrics_timeout" =~ ^[1-9][0-9]{0,3}$ ]] || die 'MAWAREETH_PUBLIC_API_METRICS_TIMEOUT must be 1-9999 seconds'
+}
+
+# Every line must be one of the known series with a fixed endpoint, outcome or bucket and a whole number, and
+# all 55 samples (5 endpoints by 6 outcomes and 5 buckets) must be there.
+public_api_metrics_valid() {
+  local name='mawareeth_public_api_(requests|latency)_last_15m' endpoint='endpoint="(calculate|relationships|bases|openapi|mcp)"'
+  local line samples=0 re
+  re="^(# HELP $name [A-Za-z0-9 .]{1,100}|# TYPE $name gauge"
+  re+="|mawareeth_public_api_requests_last_15m\\{$endpoint,outcome=\"(ok|refused|invalid|limited|revoked|unavailable)\"\\} [0-9]{1,9}"
+  re+="|mawareeth_public_api_latency_last_15m\\{$endpoint,bucket=\"(le_100|le_250|le_500|le_1000|gt_1000)\"\\} [0-9]{1,9})\$"
+  while IFS= read -r line; do
+    [[ "$line" =~ $re ]] || return 1
+    [[ "$line" == '#'* ]] || samples=$((samples + 1))
+  done <<< "$1"
+  ((samples == 55))
+}
+
+cmd_public_api_metrics() {
+  require_root
+  require_command docker; require_command timeout; require_command date
+  clean_path "$state_dir" MAWAREETH_RUNTIME_DIR
+  clean_path "$textfile_dir" MAWAREETH_TEXTFILE_DIR
+  check_public_api_metrics_timeout
+  check_textfile_dir
+  read_active_slot || die 'no persisted route exists; run deploy/runtime.sh prepare, then bootstrap with deploy/release.sh deploy'
+  local slot id ids active='' running=() metrics now
+  for slot in blue green; do
+    ids="$(timeout 60 docker ps --filter "label=com.docker.compose.project=$project" \
+      --filter "label=com.docker.compose.service=app-$slot" --format '{{.ID}}' 9>&-)" \
+      || install_fail 'cannot list running containers'
+    [[ -n "$ids" ]] || continue
+    [[ "$ids" =~ ^[0-9a-f]{12,64}$ ]] || install_fail "expected at most one running app-$slot container, found: $ids"
+    running+=("$ids")
+    [[ "$slot" != "$ACTIVE_SLOT" ]] || active="$ids"
+  done
+  [[ -n "$active" ]] || install_fail "expected exactly one running app-$ACTIVE_SLOT container, found: none"
+  # The application logs to stderr, which `docker logs` keeps apart.
+  metrics="$(for id in "${running[@]}"; do
+      timeout --kill-after=5 "$public_api_metrics_timeout" docker logs --since 15m "$id" 2>&1 9>&- || exit 1
+    done | timeout --kill-after=5 "$((public_api_metrics_timeout + 30))" docker exec -i "$active" \
+      timeout "$public_api_metrics_timeout" python manage.py public_api_metrics 9>&-)" \
+    || install_fail "cannot count the public API log lines in app-$ACTIVE_SLOT; the metrics file is unchanged"
+  public_api_metrics_valid "$metrics" || install_fail 'public_api_metrics printed a line outside the allowed series; the metrics file is unchanged'
+  now="$(date +%s)"
+  [[ "$now" =~ $epoch_re ]] || install_fail 'cannot read the clock'
+  atomic_write "$public_api_prom_file" 0644 "$metrics
+# HELP mawareeth_public_api_metrics_last_success_timestamp_seconds When the public API log lines were last counted.
+# TYPE mawareeth_public_api_metrics_last_success_timestamp_seconds gauge
+mawareeth_public_api_metrics_last_success_timestamp_seconds $now" || die "could not write $public_api_prom_file"
+  say "public API metrics counted from ${#running[@]} running slot(s)"
+}
+
+public_api_metrics_service_content() {
+  printf '[Unit]\nDescription=Mawareeth public API metrics\nAfter=docker.service\nRequires=docker.service\n'
+  printf '[Service]\nType=oneshot\nEnvironment=HOME=/root\nEnvironment=MAWAREETH_RUNTIME_DIR=%s\nEnvironment=MAWAREETH_TEXTFILE_DIR=%s\nEnvironment=MAWAREETH_PUBLIC_API_METRICS_TIMEOUT=%s\n' "$state_dir" "$textfile_dir" "$public_api_metrics_timeout"
+  printf 'ExecStart=/bin/bash %s/monitor.sh public-api-metrics\nTimeoutStartSec=%s\nNice=10\n' "$deploy_dir" "$((public_api_metrics_timeout + 180))"
 }
 # --- container-commands end ---
 
@@ -752,6 +847,12 @@ support_drill_content() {
       printf '# HELP mawareeth_support_events_last_hour %s\n# TYPE mawareeth_support_events_last_hour gauge\nmawareeth_support_events_last_hour{source="contact",outcome="unavailable",drill="unavailable"} 1' "$help_events" ;;
     cleanup)
       printf '# HELP mawareeth_support_cleanup_last_success_timestamp_seconds %s\n# TYPE mawareeth_support_cleanup_last_success_timestamp_seconds gauge\nmawareeth_support_cleanup_last_success_timestamp_seconds{drill="cleanup"} 1' "$help_cleanup" ;;
+    apierrors)
+      printf '# HELP mawareeth_public_api_requests_last_15m %s\n# TYPE mawareeth_public_api_requests_last_15m gauge\nmawareeth_public_api_requests_last_15m{endpoint="calculate",outcome="unavailable",drill="apierrors"} 5' "$help_api_requests" ;;
+    apilimit)
+      printf '# HELP mawareeth_public_api_requests_last_15m %s\n# TYPE mawareeth_public_api_requests_last_15m gauge\nmawareeth_public_api_requests_last_15m{endpoint="calculate",outcome="limited",drill="apilimit"} 100' "$help_api_requests" ;;
+    prefillcleanup)
+      printf '# HELP mawareeth_prefill_cleanup_last_success_timestamp_seconds %s\n# TYPE mawareeth_prefill_cleanup_last_success_timestamp_seconds gauge\nmawareeth_prefill_cleanup_last_success_timestamp_seconds{drill="prefillcleanup"} 1' "$help_prefill_cleanup" ;;
   esac
 }
 
@@ -768,7 +869,7 @@ cmd_support_drill() {
     start)
       (($# == 2)) || die "$support_drill_usage"
       condition="$2"
-      case "$condition" in backlog | rejections | unavailable | cleanup) ;; *) die "$support_drill_usage" ;; esac ;;
+      case "$condition" in backlog | rejections | unavailable | cleanup | apierrors | apilimit | prefillcleanup) ;; *) die "$support_drill_usage" ;; esac ;;
     stop) (($# == 1)) || die "$support_drill_usage" ;;
     *) die "$support_drill_usage" ;;
   esac
@@ -797,7 +898,7 @@ cmd_support_drill() {
         rm -f -- "$support_drill_file"
         install_fail "could not append to $support_drill_history; the support drill was not started"
       fi
-      say "support drill $condition started: the matching alert fires after its for-duration (5 to 10 minutes) through the operator route; then run: monitor.sh support-drill stop"
+      say "support drill $condition started: the matching alert fires after its for-duration (at once to 30 minutes, see deploy/README.md) through the operator route; then run: monitor.sh support-drill stop"
       ;;
     stop)
       [[ -e "$support_drill_file" ]] || die 'no support drill is active; nothing was changed'
@@ -868,6 +969,7 @@ cmd_install() {
   clean_path "$state_dir" MAWAREETH_RUNTIME_DIR
   check_sessions_timeout
   check_support_timeout
+  check_public_api_metrics_timeout
   clean_path "$textfile_dir" MAWAREETH_TEXTFILE_DIR
   clean_path "$systemd_dir" MAWAREETH_SYSTEMD_DIR
   clean_path "$journald_dir" MAWAREETH_JOURNALD_DIR
@@ -939,6 +1041,9 @@ cmd_install() {
   atomic_write "$systemd_dir/$sessions_unit.service" 0644 "$(sessions_service_content)" || install_fail "could not write $sessions_unit.service"
   atomic_write "$systemd_dir/$support_unit.service" 0644 "$(support_service_content)" || install_fail "could not write $support_unit.service"
   atomic_write "$systemd_dir/$support_unit.timer" 0644 "$(unit_timer 'Mawareeth support email outbox every 5 minutes' '*:0/5' '' "$support_unit.service")"     || install_fail "could not write $support_unit.timer"
+  atomic_write "$systemd_dir/$public_api_metrics_unit.service" 0644 "$(public_api_metrics_service_content)" || install_fail "could not write $public_api_metrics_unit.service"
+  atomic_write "$systemd_dir/$public_api_metrics_unit.timer" 0644 "$(unit_timer 'Mawareeth public API metrics every 5 minutes' '*:0/5' '' "$public_api_metrics_unit.service")" \
+    || install_fail "could not write $public_api_metrics_unit.timer"
   atomic_write "$systemd_dir/$sessions_unit.timer" 0644 "$(unit_timer 'Mawareeth expired session cleanup every day' daily 1h "$sessions_unit.service")" \
     || install_fail "could not write $sessions_unit.timer"
 
@@ -957,6 +1062,7 @@ cmd_install() {
   timeout 60 systemctl enable --now "$token_unit.timer" || install_fail "could not enable $token_unit.timer"
   timeout 60 systemctl enable --now "$sessions_unit.timer" || install_fail "could not enable $sessions_unit.timer"
   timeout 60 systemctl enable --now "$support_unit.timer" || install_fail "could not enable $support_unit.timer"
+  timeout 60 systemctl enable --now "$public_api_metrics_unit.timer" || install_fail "could not enable $public_api_metrics_unit.timer"
   say "installed; join the tailnet with 'sudo tailscale up' if not done yet, then add the p1 snippets (deploy/README.md)"
 }
 
@@ -969,9 +1075,10 @@ monitor_main() {
     token-check) cmd_token_check ;;
     clear-sessions) cmd_clear_sessions ;;
     support-outbox) cmd_support_outbox ;;
+    public-api-metrics) cmd_public_api_metrics ;;
     support-drill) shift; cmd_support_drill "$@" ;;
     drill) shift; cmd_drill "$@" ;;
-    *) die 'usage: monitor.sh {install|collect|token-check|clear-sessions|support-outbox|support-drill|status|drill}' ;;
+    *) die 'usage: monitor.sh {install|collect|token-check|clear-sessions|support-outbox|public-api-metrics|support-drill|status|drill}' ;;
   esac
 }
 

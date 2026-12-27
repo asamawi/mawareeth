@@ -268,6 +268,59 @@ groups:
           description: 'mawareeth-clear-sessions.timer on {{ $labels.alias }} last completed the support cleanup (retention, deletion ledger copy) more than 36 hours ago, so a daily run was missed. The alert only fires while the series exists.'
           runbook: 'deploy/README.md#runbook-mawareethsupportcleanupstale'
 
+      - alert: MawareethPublicApiUnavailable
+        expr: sum by (job, instance, alias, drill) (mawareeth_public_api_requests_last_15m{job="mawareeth-node",outcome="unavailable"}) >= 5
+        for: 5m
+        labels:
+          severity: warning
+          project: mawareeth
+        annotations:
+          summary: 'Mawareeth public API or MCP answered {{ $value | printf "%.0f" }} requests unavailable in 15 minutes'
+          description: 'At least 5 public API or MCP requests to {{ $labels.alias }} were answered with a 5xx status in the last 15 minutes, for 5 minutes: a store did not answer in time, or a calculation failed.'
+          runbook: 'deploy/README.md#runbook-mawareethpublicapiunavailable'
+
+      - alert: MawareethPublicApiOverLimit
+        expr: sum by (job, instance, alias, drill) (mawareeth_public_api_requests_last_15m{job="mawareeth-node",outcome="limited"}) >= 100
+        for: 30m
+        labels:
+          severity: warning
+          project: mawareeth
+        annotations:
+          summary: 'Mawareeth public API or MCP refused {{ $value | printf "%.0f" }} requests over a limit in 15 minutes'
+          description: 'At least 100 public API or MCP requests to {{ $labels.alias }} were over the free limit or a key quota in the last 15 minutes, for 30 minutes.'
+          runbook: 'deploy/README.md#runbook-mawareethpublicapioverlimit'
+
+      - alert: MawareethPublicApiMetricsStale
+        expr: (time() - mawareeth_public_api_metrics_last_success_timestamp_seconds{job="mawareeth-node"}) > 30 * 60
+        labels:
+          severity: warning
+          project: mawareeth
+        annotations:
+          summary: 'Mawareeth public API metrics have not been counted for over 30 minutes'
+          description: 'mawareeth-public-api-metrics.timer on {{ $labels.alias }} last counted the log lines more than 30 minutes ago (it runs every 5 minutes), so the public API alerts read old counts.'
+          runbook: 'deploy/README.md#runbook-mawareethpublicapimetricsstale'
+
+      - alert: MawareethPublicApiMetricsStale
+        expr: absent(mawareeth_public_api_metrics_last_success_timestamp_seconds{job="mawareeth-node"})
+        for: 30m
+        labels:
+          severity: warning
+          project: mawareeth
+        annotations:
+          summary: 'Mawareeth public API metrics have never been reported'
+          description: 'The public API metrics last-success series has been missing for 30 minutes: mawareeth-public-api-metrics.timer is not installed (monitor.sh install was not re-run) or has never completed a run, so the public API alerts see nothing.'
+          runbook: 'deploy/README.md#runbook-mawareethpublicapimetricsstale'
+
+      - alert: MawareethPrefillCleanupStale
+        expr: (time() - mawareeth_prefill_cleanup_last_success_timestamp_seconds{job="mawareeth-node"}) > 36 * 3600
+        labels:
+          severity: warning
+          project: mawareeth
+        annotations:
+          summary: 'Mawareeth expired prefill links have not been deleted for over 36 hours'
+          description: 'mawareeth-clear-sessions.timer on {{ $labels.alias }} last deleted expired prefill links more than 36 hours ago, so a daily run was missed. The alert only fires while the series exists.'
+          runbook: 'deploy/README.md#runbook-mawareethprefillcleanupstale'
+
       - alert: MawareethInodesLow
         expr: |
           100 * (1 - node_filesystem_files_free{job="mawareeth-node",fstype=~"ext4|xfs|btrfs"}

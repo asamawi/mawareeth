@@ -10,10 +10,12 @@ import re
 import secrets
 from datetime import timedelta, timezone as dt_timezone
 
+from django.conf import settings
 from django.utils import timezone
 
 from api import anonymous_case
 from api.snapshots import encode_v2, ensure_writable
+from metrics.admission import bounded
 from public_api.models import PrefillToken
 
 logger = logging.getLogger('mawareeth.public_api')
@@ -65,8 +67,9 @@ def issue(case, locale):
     snapshot = encode_v2(anonymous_case.export_snapshot(value), currency=value['currency'])
     token = secrets.token_urlsafe(TOKEN_BYTES)
     now = timezone.now()
-    PrefillToken.objects.create(token_hash=_digest(token), family_and_basis=snapshot, locale=locale, created_at=now,
-                                expires_at=now + LIFETIME)
+    with bounded(settings.PUBLIC_API_STORE_TIMEOUT_MS):
+        PrefillToken.objects.create(token_hash=_digest(token), family_and_basis=snapshot, locale=locale,
+                                    created_at=now, expires_at=now + LIFETIME)
     return token, now + LIFETIME
 
 

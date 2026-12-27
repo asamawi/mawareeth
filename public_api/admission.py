@@ -5,7 +5,8 @@ A request with a known key (`public_api.keys`) uses that key's quota and leaves 
 key is refused; any other request uses the free limit of its address. The window lives in the shared PostgreSQL table
 (`metrics.admission`), so it is exact across workers and slots and survives a deploy. Only an HMAC of the address, or
 of the key's hash, is stored there. An admitted call is counted as `api_call`, an MCP tool call as `mcp_call`, and a
-calculation answered for a key is billed by `bill`.
+calculation answered for a key is billed by `bill`. Each store call waits at most
+`PUBLIC_API_STORE_TIMEOUT_MS`.
 """
 from django.conf import settings
 from django.db import DatabaseError
@@ -68,12 +69,13 @@ def admit(request, locale, event='api_call'):
         # 64 hex characters, never an address.
         ident, limit = key.key_hash, key.quota_per_hour
     try:
-        result = admission.admit(SCOPE, ident, limit, WINDOW_SECONDS)
+        result = admission.admit(SCOPE, ident, limit, WINDOW_SECONDS,
+                                 timeout_ms=settings.PUBLIC_API_STORE_TIMEOUT_MS)
     except admission.AdmissionUnavailable:
         raise Unavailable() from None
     if not result.allowed:
         raise OverLimit(result.retry_after_seconds, None if key is None else key.quota_per_hour)
-    record(event, locale=locale, request=request)
+    record(event, locale=locale, request=request, timeout_ms=settings.PUBLIC_API_STORE_TIMEOUT_MS)
     return key
 
 
