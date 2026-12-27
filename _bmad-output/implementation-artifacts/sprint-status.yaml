@@ -165,7 +165,7 @@ development_status:
   20-2-publish-the-openapi-document-and-code-lists: done
   20-3-limit-keyless-use-fairly-and-explain-the-limit: done
   20-4-link-every-result-to-a-prefilled-interview: done
-  20-5-let-assistants-connect-through-the-mcp-server: backlog
+  20-5-let-assistants-connect-through-the-mcp-server: done
   20-6-issue-meter-and-revoke-billable-api-keys: backlog
   20-7-explain-the-api-mcp-setup-and-terms-on-one-page: backlog
   20-8-prove-the-public-surface-meets-capacity-and-observability-ga: backlog
