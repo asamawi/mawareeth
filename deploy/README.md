@@ -18,7 +18,7 @@ Optional keys carry the sites-framework ID, social-login credentials, the Saved-
 - `SNAPSHOT_WRITE_VERSION`: `1` or `2`, the SavedCase snapshot schema new saves are written in. Absent, settings use `1`. Set `2` only with a `--rotate-config` deploy whose rollback slot reads schema 2; `release_check` refuses otherwise (see [Capacity evidence](#capacity-evidence)). Then run `backfill_saved_cases`.
 - `SNAPSHOT_WRITE_EXTENDED`: `0` (default) or `1`. At `1` a save may carry the newer relationship codes, and (with `SNAPSHOT_WRITE_VERSION=2`) a Country pin and answers; set it only with a `--rotate-config` deploy whose rollback slot advertises that content (see the content check under [Capacity evidence](#capacity-evidence)).
 - `SUPPORT_INBOUND_SECRETS`: the Brevo inbound-parsing webhook path secrets, comma-separated, at most 2 (current, then previous during rotation), each 32-128 characters from `A-Z a-z 0-9 _ -`. Absent or empty, the webhook answers 404 and visitor email replies are not received. See [Inbound email replies](#inbound-email-replies).
-- `PUBLIC_API_ENABLED`: `True` (default) or `False`. At `False` the public API under `/api/public/v1/`, the MCP server at `/api/public/v1/mcp/` included, is not routed.
+- `PUBLIC_API_ENABLED`: `True` (default) or `False`. At `False` the public API under `/api/public/v1/`, the MCP server at `/api/public/v1/mcp/` included, is not routed. The MCP server serves revision 2026-07-28 and, for clients that open with `initialize`, 2025-11-25, 2025-06-18 and 2025-03-26, without sessions; this needs no setting.
 - `PUBLIC_API_FREE_PER_IP_PER_HOUR`: the public API's free limit of requests an hour for each client IP address, 1 to 6 digits without leading zeros. Absent, settings use `60`.
 
 `FACEBOOK_SECRET`, `LINKEDIN_KEY` and `LINKEDIN_SECRET` must each be at most 256 characters with no whitespace (an empty value is refused for every key). `FACEBOOK_KEY` and `FACEBOOK_SECRET` must both be set or both be absent, and so must `LINKEDIN_KEY` and `LINKEDIN_SECRET`. Errors name only the key, never the value. `settings.py` reads them as `SITE_ID`, `SOCIAL_AUTH_FACEBOOK_KEY`/`SOCIAL_AUTH_FACEBOOK_SECRET` and `SOCIAL_AUTH_LINKEDIN_OPENIDCONNECT_KEY`/`SOCIAL_AUTH_LINKEDIN_OPENIDCONNECT_SECRET`, and without them falls back to placeholder credentials that break social login.
@@ -1011,7 +1011,7 @@ A signal write is a separate savepoint with `SET LOCAL lock_timeout = '200ms'`; 
 
 | Metric | Labels | Meaning |
 |--------|--------|---------|
-| `mawareeth_public_api_requests_last_15m` | `endpoint` (`calculate`, `relationships`, `bases`, `openapi`, `mcp`), `outcome` | Requests of the last 15 minutes. `outcome` is `ok`, `refused` (a calculation refused), `invalid` (the request was not accepted), `limited` (429), `revoked` (401) or `unavailable` (any 5xx) |
+| `mawareeth_public_api_requests_last_15m` | `endpoint` (`calculate`, `relationships`, `bases`, `openapi`, `mcp`), `outcome` | Requests of the last 15 minutes. `outcome` is `ok`, `refused` (a calculation refused), `invalid` (the request was not accepted; an older MCP client can be refused at status 200), `limited` (429), `revoked` (401) or `unavailable` (any 5xx) |
 | `mawareeth_public_api_latency_last_15m` | `endpoint`, `bucket` (`le_100`, `le_250`, `le_500`, `le_1000`, `gt_1000`) | The same requests by latency in ms; each is in one bucket |
 | `mawareeth_public_api_metrics_last_success_timestamp_seconds` | none | When the lines were last counted |
 

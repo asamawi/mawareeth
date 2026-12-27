@@ -34,7 +34,7 @@ from public_api.models import ApiKey, UsageCounter
 from public_api.tests.base import COMPARE, URL, body, heirs
 from public_api.tests.test_admission import (BASES_URL, DOCUMENT_URL, IP, JAFARI, NO_SUCH_VERSION, RELATIONSHIPS_URL,
                                              AdmissionTestCase)
-from public_api.tests.test_mcp import message, send
+from public_api.tests.test_mcp import initialize, message, old, old_headers, send
 from public_api.tests.test_openapi import closed, committed
 from support.deletion import export_lines
 from support.models import Ticket, TicketDeletion
@@ -237,6 +237,20 @@ class ValidKeyTests(KeyTestCase):
         self.assertEqual(answers[2]['error']['code'], 429)
         self.assertEqual(self.used(key), 2)
 
+    def test_an_older_client_is_billed_for_its_calls_only(self):
+        key, secret = make_key()
+        headers = {**old_headers(), 'Authorization': f'Bearer {secret}'}
+        # Each step with the quota units and the billed units it adds.
+        steps = ((initialize(), 0, 0), (old('ping'), 0, 0), (old('tools/list'), 0, 0), (old(), 1, 1),
+                 (old(name='list_bases', arguments={}), 1, 0), (old(arguments=body(heirs('son'), basis=JAFARI)), 1, 1),
+                 (old(arguments=body(heirs('cousin'))), 0, 0))
+        quota = billed = 0
+        for index, (data, counted, used) in enumerate(steps):
+            with self.subTest(step=index, method=data['method']):
+                self.assertEqual(send(self.client, data, headers, HTTP_X_FORWARDED_FOR=IP).status_code, 200)
+                quota, billed = quota + counted, billed + used
+                self.assertEqual((self.bucket(key.key_hash), self.bucket(IP), self.used(key)), (quota, 0, billed))
+
     def test_no_secret_reaches_a_log_or_a_stored_row(self):
         _, secret = make_key(quota=2)
         with every_log() as logs:
@@ -285,6 +299,18 @@ class RevokedKeyTests(KeyTestCase):
             self.assertEqual(shown['data'], {'error': 'key_revoked', 'detail': 'Clé API révoquée.'})
             self.assertEqual(response['WWW-Authenticate'], 'Bearer error="invalid_token"')
         self.assertEqual(self.mcp(message('tools/list'), self.secret).status_code, 200)
+        self.assertEqual((self.window(), UsageCounter.objects.count()), ([], 0))
+
+    def test_an_older_client_connects_and_its_calls_are_refused(self):
+        headers = {**old_headers(), 'Authorization': f'Bearer {self.secret}'}
+        for data in (initialize(), old('ping'), old('tools/list')):
+            self.assertEqual(send(self.client, data, headers).status_code, 200)
+        for data in (old(arguments=body(heirs('son'), locale='fr')),
+                     old(name='list_bases', arguments={'locale': 'fr'})):
+            response = send(self.client, data, headers)
+            shown = response.json()['error']
+            self.assertEqual((response.status_code, shown['code'], shown['message']), (401, 401, 'Clé API révoquée.'))
+            self.assertEqual(response['WWW-Authenticate'], 'Bearer error="invalid_token"')
         self.assertEqual((self.window(), UsageCounter.objects.count()), ([], 0))
 
     def test_every_published_locale_says_so_in_its_own_words(self):

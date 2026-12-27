@@ -50,9 +50,14 @@ test("the page is complete in every Locale before anything is loaded, and is not
     assert.ok(markup.includes("https://www.mawareeth.com/api/public/v1/mcp/"));
     assert.ok(markup.includes(`href="/${locale}/contact/?topic=api_access"`));
     for (const tool of ["calculate_inheritance", "list_relationships", "list_bases"]) assert.ok(markup.includes(tool));
-    for (const shown of ["2026-07-28</bdi>", "Authorization: Bearer &lt;key&gt;</code></span>", "401</bdi>", text.limitValue.replace("{limit}", "…")]) {
+    for (const shown of ["Authorization: Bearer &lt;key&gt;</code></span>", "401</bdi>", text.limitValue.replace("{limit}", "…")]) {
       assert.ok(markup.includes(shown), `${locale}: ${shown}`);
     }
+    container.innerHTML = markup;
+    const revisions = examples.mcp.revisions;
+    const protocol = [...container.querySelectorAll("p")].find((paragraph) => paragraph.textContent!.includes(revisions[0]) && !paragraph.closest("pre"))!;
+    assert.equal(protocol.textContent, text.mcpProtocol.replace("{revisions}", new Intl.ListFormat(locale).format(revisions)), locale);
+    assert.deepEqual([...protocol.querySelectorAll('bdi[dir="ltr"]')].map((part) => part.textContent), revisions, locale);
     assert.ok(!/\{\w+\}/.test(markup.replace(/<pre[\s\S]*?<\/pre>/g, "")), `${locale}: an unfilled placeholder`);
     assert.equal(markup.match(/<pre dir="ltr" translate="no"/g)?.length, 5);
     const metadata = await generateMetadata({ params });

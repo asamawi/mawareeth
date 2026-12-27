@@ -356,8 +356,8 @@ NFR-X7: Screen/PDF numeric and date formats must agree, including RTL; CI reject
 - AD-22: **No stored state.** It calls the core in memory through `presentation` (AD-19). It never touches the session or creates Case rows. Its only writes are admission counters (AD-23) and prefill tokens. Names are never persisted or logged.
 - AD-22: **Input errors.** Unknown or ambiguous relationship codes return a typed error listing the candidate codes.
 - AD-22: **MCP.**
-  - It is a stateless Streamable-HTTP endpoint with JSON responses, implemented as a Django view, targeting MCP protocol revision **2026-07-28**.
-  - It validates `Origin` and the `MCP-Protocol-Version`, `Mcp-Method` and `Mcp-Name` headers, and answers 405 to GET and DELETE.
+  - It is a stateless Streamable-HTTP endpoint with JSON responses, implemented as a Django view, targeting MCP protocol revision **2026-07-28** and, for clients that open with `initialize`, the older Streamable HTTP revisions **2025-11-25**, **2025-06-18** and **2025-03-26** (owner decision, 2026-12-28; it replaces "2026-07-28 only").
+  - It validates `Origin` and, under 2026-07-28, the `MCP-Protocol-Version`, `Mcp-Method` and `Mcp-Name` headers, and answers 405 to GET and DELETE. An older request is served without a session or stored state and is not asked for `Mcp-Method` or `Mcp-Name`; the two-endpoint HTTP+SSE transport and revision 2024-11-05 are not served.
   - Its tools (`calculate_inheritance`, `list_relationships`, `list_bases`) call the same functions as the public API and return fractions as both text and numbers, the disclaimer and the Case link.
   - CI runs the official MCP Python SDK client against it.
   - Acceptance by hosted Claude and ChatGPT connectors is a manual wave-4 gate.
@@ -433,7 +433,7 @@ NFR-X7: Screen/PDF numeric and date formats must agree, including RTL; CI reject
 - AD-25: Time: UTC in storage and in billing months; Locale formatting only at presentation. _(Consistency Conventions)_
 - AD-25: Deferred work: Durable row + `manage.py` command + systemd timer; never a thread. _(Consistency Conventions)_
 - AD-25: State mutation: Cases through the command service only; schema via Django ORM and committed migrations (inherited); presets and catalogs via git commits with tests. _(Consistency Conventions)_
-- AD-1 / AD-21 / AD-22: Retain brownfield stack constraints: Python: 3.12 (`>=3.12,<3.13`); Django: 5.2.17 (LTS to 2028-04; 5.2.19 available); Django REST framework: 3.18.3; django-polymorphic: 4.1.0 (legacy `calc` models only); WeasyPrint: 70.0; Babel: 2.18.0; MCP protocol revision: 2026-07-28; MCP Python SDK: 2.3.0 (CI test client only); Next.js: 16.4.5 (static export; 16.4.6 available); React: 19.3.0; TypeScript: 5.9.3; PostgreSQL: 17.11 (inherited; 17.12 available); PDF fonts: Noto core + Noto CJK + an Urdu Nastaliq face, selected per Locale; Email: Brevo SMTP + inbound-parse webhook. Patch upgrades belong to code; TypeScript stays 5.x. _(Stack)_
+- AD-1 / AD-21 / AD-22: Retain brownfield stack constraints: Python: 3.12 (`>=3.12,<3.13`); Django: 5.2.17 (LTS to 2028-04; 5.2.19 available); Django REST framework: 3.18.3; django-polymorphic: 4.1.0 (legacy `calc` models only); WeasyPrint: 70.0; Babel: 2.18.0; MCP protocol revisions: 2026-07-28, 2025-11-25, 2025-06-18, 2025-03-26; MCP Python SDK: 2.3.0 (CI test client only); Next.js: 16.4.5 (static export; 16.4.6 available); React: 19.3.0; TypeScript: 5.9.3; PostgreSQL: 17.11 (inherited; 17.12 available); PDF fonts: Noto core + Noto CJK + an Urdu Nastaliq face, selected per Locale; Email: Brevo SMTP + inbound-parse webhook. Patch upgrades belong to code; TypeScript stays 5.x. _(Stack)_
 - AD-3 / AD-20 / AD-23 / AD-24: Commit Django ORM migrations for SavedCase snapshot/schema_version/revision/name; PrefillToken token_hash/name-free family_and_basis/expires_at; Ticket, TicketMessage, optional API-key reference, transactional Outbox, APIKey, UsageCounter, RateWindow and EventCount. Explicitly backfill phase-1 SavedCase names and Basis, migrate guest snapshots on read and preserve legacy/share/invite/received readers and rollback compatibility through AD-20 expand — switch — contract. _(Structural Seed; AD-20)_
 - AD-15 / AD-25: Enforce the dependency graph: engine imports only itself and the Python standard library; support/metrics never import engine; web computes no fiqh, shares, rounding or formatting; API/public API/reports render the shared presentation contracts; preset discovery and all I/O stay in shell modules. Retain engine, presets registry, i18n, calc adapter, api, presentation, public_api, support, metrics, reports and web module boundaries. _(Design Paradigm; Structural Seed)_
 
@@ -4021,7 +4021,7 @@ So that I can relay Mawareeth's exact answer, the disclaimer and a Case link to 
 **Acceptance Criteria:**
 
 **Given** the Epic 8 core and Stories 20.1 to 20.4
-**When** a client calls the stateless Streamable-HTTP endpoint at `/api/public/v1/mcp/` (a Django view, protocol revision 2026-07-28)
+**When** a client calls the stateless Streamable-HTTP endpoint at `/api/public/v1/mcp/` (a Django view, protocol revision 2026-07-28; also 2025-11-25, 2025-06-18 and 2025-03-26 for clients that open with `initialize`, owner decision of 2026-12-28)
 **Then** it offers `calculate_inheritance`, `list_relationships` and `list_bases`, which call the same functions as the public API and return fractions as text and numbers, the disclaimer and the Case link (FR-40, AD-22)
 **And** the MCP view holds no state or session and creates no Case rows.
 
@@ -4030,7 +4030,7 @@ So that I can relay Mawareeth's exact answer, the disclaimer and a Case link to 
 **Then** they tell it to look up relationship codes first, ask the user when a relative is ambiguous, show the disclaimer and not round or restate shares as rulings (FR-40, UJ-7, UX-DR89)
 **And** an ambiguous relative returns the typed candidate-codes error so the assistant can ask the user.
 
-**Given** a request with a bad `Origin`, `MCP-Protocol-Version`, `Mcp-Method` or `Mcp-Name`, a GET or a DELETE
+**Given** a request with a bad `Origin`, `MCP-Protocol-Version`, `Mcp-Method` or `Mcp-Name` (the last two under 2026-07-28 only; `initialize` does not read the version header), a GET or a DELETE
 **When** it reaches the endpoint
 **Then** bad headers are rejected, and GET and DELETE return 405 (AD-22, AD-26)
 **And** the endpoint is CSRF-exempt, never reads the session cookie, and logs no bodies.
@@ -4042,7 +4042,7 @@ So that I can relay Mawareeth's exact answer, the disclaimer and a Case link to 
 
 **Given** CI
 **When** the official MCP Python SDK client (2.3.0) connects
-**Then** it lists tools, calls each one and checks that results equal the public API's for the same input (FR-40, AD-22)
+**Then** it lists tools, calls each one and checks that results equal the public API's for the same input, in its default and its legacy mode (FR-40, AD-22)
 **And** CI covers the error, refusal, 405 and over-limit paths.
 
 **Given** the wave-4 acceptance gate

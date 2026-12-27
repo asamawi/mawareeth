@@ -59,6 +59,9 @@ export default async function ApiPage({ params }: { params: Promise<{ locale: st
   const text = publicText[locale].api;
   const { contact } = messages[locale];
   const copyText = { copy: text.copy, copyName: text.copyName, copied: text.copied, copyFailed: text.copyFailed };
+  // Each revision stays left to right; the separators are the Locale's.
+  const revisions = new Intl.ListFormat(locale).formatToParts(examples.mcp.revisions).map((part, index) =>
+    part.type === "element" ? <bdi key={index} dir="ltr" className="whitespace-nowrap">{part.value}</bdi> : part.value);
   const tools = [
     ["calculate_inheritance", text.toolCalculate],
     ["list_relationships", text.toolRelationships],
@@ -85,7 +88,7 @@ export default async function ApiPage({ params }: { params: Promise<{ locale: st
           <h2 className={headingClass}>{text.mcpHeading}</h2>
           <p>{text.mcpBody}</p>
           <CodeBlock title={text.mcpUrlLabel} code={`${API_URL}${examples.mcp.path}`} text={copyText} />
-          <p>{withParts(text.mcpProtocol, { revision: <bdi dir="ltr" className="whitespace-nowrap">{examples.mcp.headers["MCP-Protocol-Version"]}</bdi> })}</p>
+          <p>{withParts(text.mcpProtocol, { revisions })}</p>
           <p>{text.mcpToolsIntro}</p>
           <ul className="list-disc space-y-2 ps-6">
             {tools.map(([name, what]) => (

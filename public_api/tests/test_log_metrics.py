@@ -11,7 +11,7 @@ from django.test import SimpleTestCase
 from public_api import log_metrics
 from public_api.tests.base import PublicApiTestCase, body, heirs
 from public_api.tests.test_admission import JAFARI
-from public_api.tests.test_mcp import ABSENT, message, send
+from public_api.tests.test_mcp import ABSENT, initialize, message, old, old_headers, send
 
 TOKEN = 'T' * 43
 KEY = 'mwr_' + 'k' * 43
@@ -102,7 +102,13 @@ class EndpointTests(PublicApiTestCase):
                 ('mcp', lambda: send(self.client, message('notifications/progress', request_id=ABSENT)), 'ok'),
                 ('mcp', lambda: send(self.client, message(arguments=body(heirs('son'), basis=JAFARI))), 'refused'),
                 ('mcp', lambda: send(self.client, message(arguments=body(heirs('uncle')))), 'invalid'),
-                ('mcp', lambda: send(self.client, message('initialize')), 'invalid')):
+                ('mcp', lambda: send(self.client, message('initialize')), 'invalid'),
+                ('mcp', lambda: send(self.client, initialize(), old_headers(None)), 'ok'),
+                ('mcp', lambda: send(self.client, old('ping'), old_headers()), 'ok'),
+                ('mcp', lambda: send(self.client, old('tools/list'), old_headers()), 'ok'),
+                ('mcp', lambda: send(self.client, old(), old_headers()), 'ok'),
+                ('mcp', lambda: send(self.client, old('prompts/list'), old_headers()), 'invalid'),
+                ('mcp', lambda: send(self.client, initialize(5), old_headers(None)), 'invalid')):
             with self.subTest(endpoint, outcome=outcome):
                 with self.assertLogs('mawareeth.public_api', 'INFO') as logs:
                     request_()

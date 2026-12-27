@@ -1,14 +1,24 @@
-"""The MCP server: one stateless Streamable-HTTP endpoint of protocol revision 2026-07-28, in plain JSON.
+"""The MCP server: one stateless Streamable-HTTP endpoint, in plain JSON, of protocol revision 2026-07-28 and of the
+older revisions 2025-11-25, 2025-06-18 and 2025-03-26.
+
+Each request says by itself which rules it follows: `params._meta` with
+`io.modelcontextprotocol/protocolVersion` or `io.modelcontextprotocol/clientCapabilities` means 2026-07-28. Without
+either, `initialize` is the older handshake, and any other request is older when its
+`MCP-Protocol-Version` names an older revision or is absent. An older request needs no earlier `initialize` and gets no
+session. It has no `Mcp-Method` or `Mcp-Name` to compare, its results carry no 2026-07-28 fields, and an unknown method
+or tool is refused at status 200 when sent alone, as its client reads a 4xx as a broken connection. The limit, the keys
+and the statuses of a tool call are the same for every revision.
 
 Its three tools call the functions the public endpoints call, behind the same admission buckets and billing, so their
 results are the API's. Nothing is kept between requests: there is no session, no stream and no Case. The whole envelope (Origin,
 body, message shapes, headers, `_meta`, method and tool) is checked before any work; each tool call is then validated,
 admitted and answered on its own.
 
-A batch (a JSON array) is wider than the revision, which sends one message a POST: it holds at most `MAX_BATCH`
-messages and every call in it pays. A response never echoes a request's method or header values, apart from the
-version `-32022` has to name. A log line holds the tool's fixed name, a fixed outcome code, the status, the latency
-and the Heir count: never the body, a header, a client name, an address or an exception message.
+A batch (a JSON array) is wider than 2026-07-28, which sends one message a POST: it holds at most `MAX_BATCH`
+messages and every call in it pays. It may not hold `initialize`. A response never echoes a request's method or header
+values, apart from a version that is not served, which the refusal has to name. A log line holds the tool's fixed name,
+a fixed outcome code, the status, the latency and the Heir count: never the body, a header, a client name, an address
+or an exception message.
 """
 import base64
 import binascii
@@ -31,6 +41,8 @@ from public_api.request import DEFAULT_LOCALE, RequestError, parse_request
 logger = logging.getLogger('mawareeth.public_api')
 
 PROTOCOL_VERSION = '2026-07-28'
+# Newest first: `initialize` offers the first one to a client that asks for none of them.
+OLDER_VERSIONS = ('2025-11-25', '2025-06-18', '2025-03-26')
 MAX_BATCH = 5
 # Hosted assistants that may call from a page of their own; the server's own origin is allowed as well.
 ALLOWED_ORIGINS = ('https://claude.ai', 'https://claude.com', 'https://chatgpt.com')
@@ -51,7 +63,8 @@ UNAUTHORIZED = 401
 _VERSION_KEY = 'io.modelcontextprotocol/protocolVersion'
 _CAPABILITIES_KEY = 'io.modelcontextprotocol/clientCapabilities'
 _SERVER_INFO_KEY = 'io.modelcontextprotocol/serverInfo'
-_SERVED = f'Only MCP {PROTOCOL_VERSION} is served.'
+_SERVED = (f'Served: MCP {PROTOCOL_VERSION} with its params._meta keys, and {", ".join(OLDER_VERSIONS)} '
+           'without them.')
 _BASE64 = re.compile(r'=\?base64\?(.*)\?=', re.DOTALL)
 
 INSTRUCTIONS = (
@@ -145,9 +158,10 @@ def _error(request_id, code, message, data=None):
     return body
 
 
-def _result(request_id, result):
-    return {'jsonrpc': '2.0', 'id': request_id,
-            'result': {'resultType': 'complete', **result, '_meta': {_SERVER_INFO_KEY: SERVER_INFO}}}
+def _result(request_id, result, older):
+    if not older:
+        result = {'resultType': 'complete', **result, '_meta': {_SERVER_INFO_KEY: SERVER_INFO}}
+    return {'jsonrpc': '2.0', 'id': request_id, 'result': result}
 
 
 def _valid_id(value):
@@ -168,16 +182,55 @@ def _header_value(value):
         return None
 
 
-def _checked(message, headers):
-    """`(id, method, params)` of a request, or None for a notification; `_Rejected` for anything else."""
+def _modern(params):
+    """Whether a message follows 2026-07-28: its `_meta` holds one of the keys the server reads."""
+    meta = params.get('_meta') if isinstance(params, dict) else None
+    return isinstance(meta, dict) and (_VERSION_KEY in meta or _CAPABILITIES_KEY in meta)
+
+
+def _unserved(version, request_id=None):
+    """The refusal of a message without `_meta` keys whose version header names no older revision."""
+    return _Rejected(INVALID_PARAMS, 'unsupported_version', f'unsupported protocol version. {_SERVED}', request_id,
+                     data={'supported': list(OLDER_VERSIONS), 'requested': version})
+
+
+def _checked_tool(params, request_id, status):
+    if params.get('name') not in TOOLS:
+        raise _Rejected(INVALID_PARAMS, 'unknown_tool', 'unknown tool', request_id, status=status)
+    if not isinstance(params.get('arguments', {}), dict):
+        raise _Rejected(INVALID_PARAMS, 'invalid_params', 'arguments must be an object', request_id, status=status)
+
+
+def _checked_older(request_id, method, params, batched):
+    """As `_checked`, for a request of an older revision other than `initialize`. A message sent alone is refused at
+    status 200."""
+    def status(of_batch):
+        return of_batch if batched else 200
+
+    if method not in ('ping', 'tools/list', 'tools/call'):
+        raise _Rejected(METHOD_NOT_FOUND, 'unknown_method', 'method not found', request_id, status=status(404))
+    params = {} if params is None else params
+    if not isinstance(params, dict):
+        raise _Rejected(INVALID_PARAMS, 'invalid_params', 'params must be an object', request_id, status=status(400))
+    if method == 'tools/call':
+        _checked_tool(params, request_id, status(400))
+    return request_id, method, params, True
+
+
+def _checked(message, headers, batched):
+    """`(id, method, params, older)` of a request, or None for a notification; `_Rejected` for anything else."""
     invalid = _Rejected(INVALID_REQUEST, 'invalid_request', 'not a JSON-RPC 2.0 request or notification')
     if not isinstance(message, dict) or message.get('jsonrpc') != '2.0' or not isinstance(message.get('method'), str):
         raise invalid
-    method = message['method']
+    method, params = message['method'], message.get('params')
+    modern = _modern(params)
+    version = headers.get('MCP-Protocol-Version')
     if 'id' not in message:
-        if method.startswith('notifications/'):
-            return None
-        raise invalid
+        if not method.startswith('notifications/'):
+            raise invalid
+        if not modern and version not in (None, PROTOCOL_VERSION, *OLDER_VERSIONS):
+            raise _unserved(version)
+        return None
     request_id = message['id']
     if not _valid_id(request_id):
         raise invalid
@@ -185,13 +238,23 @@ def _checked(message, headers):
     def rejected(code, outcome, text, **extra):
         return _Rejected(code, outcome, text, request_id, **extra)
 
-    params = message.get('params')
+    if not modern:
+        if method == 'initialize':  # whatever the version header says
+            if batched:
+                raise rejected(INVALID_REQUEST, 'invalid_request', 'initialize cannot be part of a batch')
+            if not isinstance(params, dict) or not isinstance(params.get('protocolVersion'), str):
+                raise rejected(INVALID_PARAMS, 'invalid_params', 'params.protocolVersion must be a string', status=200)
+            return request_id, method, params, True
+        if version is None or version in OLDER_VERSIONS:  # absent is read as 2025-03-26
+            return _checked_older(request_id, method, params, batched)
+        if version != PROTOCOL_VERSION:
+            raise _unserved(version, request_id)
+
     meta = params.get('_meta') if isinstance(params, dict) else None
     if not isinstance(meta, dict) or _VERSION_KEY not in meta or not isinstance(meta.get(_CAPABILITIES_KEY), dict):
         raise rejected(INVALID_PARAMS, 'invalid_params',
                        f'params._meta must hold {_VERSION_KEY} and {_CAPABILITIES_KEY}. {_SERVED}')
 
-    version = headers.get('MCP-Protocol-Version')
     mismatch = None
     if version is None or version != meta[_VERSION_KEY]:
         mismatch = 'MCP-Protocol-Version'
@@ -206,26 +269,26 @@ def _checked(message, headers):
                        f'the {mismatch} header is missing or does not match the body. {_SERVED}')
     if version != PROTOCOL_VERSION:
         raise rejected(UNSUPPORTED_VERSION, 'unsupported_version', f'unsupported protocol version. {_SERVED}',
-                       data={'supported': [PROTOCOL_VERSION], 'requested': version})
+                       # Every served revision: an SDK client that shares no newer one falls back to `initialize`
+                       # only when an older one is listed.
+                       data={'supported': [PROTOCOL_VERSION, *OLDER_VERSIONS], 'requested': version})
 
     if method not in ('server/discover', 'tools/list', 'tools/call'):
         raise rejected(METHOD_NOT_FOUND, 'unknown_method', 'method not found', status=404)
     if method == 'tools/call':
-        if params.get('name') not in TOOLS:
-            raise rejected(INVALID_PARAMS, 'unknown_tool', 'unknown tool')
-        if not isinstance(params.get('arguments', {}), dict):
-            raise rejected(INVALID_PARAMS, 'invalid_params', 'arguments must be an object')
-    return request_id, method, params
+        _checked_tool(params, request_id, 400)
+    return request_id, method, params, False
 
 
 def _envelope(data, headers):
     """The requests of a decoded body, in order; notifications are left out, as nothing is done for them."""
-    messages = data if isinstance(data, list) else [data]
+    batched = isinstance(data, list)
+    messages = data if batched else [data]
     if not 1 <= len(messages) <= MAX_BATCH:
         raise _Rejected(INVALID_REQUEST, 'invalid_request', f'a batch holds 1 to {MAX_BATCH} messages')
     requests, ids = [], set()
     for message in messages:
-        checked = _checked(message, headers)
+        checked = _checked(message, headers, batched)
         if checked is None:
             continue
         key = (type(checked[0]), checked[0])
@@ -256,7 +319,7 @@ def _tool_result(body, is_error):
     return result
 
 
-def _call(request, request_id, params):
+def _call(request, request_id, params, older):
     """`(HTTP status, outcome, message, headers, Heir count)` of one tool call."""
     name, arguments = params['name'], params.get('arguments', {})
     heirs = None
@@ -271,7 +334,7 @@ def _call(request, request_id, params):
             outcome = body['status']
         else:
             body, outcome = _listed(request, name, arguments), 'listed'
-        answer = _result(request_id, _tool_result(body, False))
+        answer = _result(request_id, _tool_result(body, False), older)
         admission.bill(*admitted)  # only a calculation leaves its key here
         return 200, outcome, answer, {}, heirs
     except admission.NOT_ADMITTED as error:
@@ -280,22 +343,29 @@ def _call(request, request_id, params):
         return status, outcome, _error(request_id, code, body['detail'], body), headers, heirs
     except RequestError as error:
         body = views._error_body(error)
-        return 200, error.error, _result(request_id, _tool_result(body, True)), {}, heirs
+        return 200, error.error, _result(request_id, _tool_result(body, True), older), {}, heirs
     except Exception as error:
         status, outcome, body = views._unavailable(error)
         return status, outcome, _error(request_id, INTERNAL_ERROR, body['detail'], body), {}, heirs
 
 
-def _answer(request, request_id, method, params):
+def _answer(request, request_id, method, params, older):
     """As `_call`, for any request of a checked envelope."""
     if method == 'tools/call':
-        return _call(request, request_id, params)
-    cached = {'ttlMs': CACHE_TTL_MS, 'cacheScope': 'public'}
+        return _call(request, request_id, params, older)
+    cached = {} if older else {'ttlMs': CACHE_TTL_MS, 'cacheScope': 'public'}
+    offered = {'capabilities': {'tools': {}}, 'instructions': INSTRUCTIONS}
     if method == 'tools/list':
-        return 200, 'tools_listed', _result(request_id, {'tools': _tools(), **cached}), {}, None
-    result = {'supportedVersions': [PROTOCOL_VERSION], 'capabilities': {'tools': {}}, 'instructions': INSTRUCTIONS,
-              **cached}
-    return 200, 'discovered', _result(request_id, result), {}, None
+        outcome, result = 'tools_listed', {'tools': _tools(), **cached}
+    elif method == 'ping':  # only an older request gets this far
+        outcome, result = 'pong', {}
+    elif method == 'initialize':
+        requested = params['protocolVersion']
+        version = requested if requested in OLDER_VERSIONS else OLDER_VERSIONS[0]
+        outcome, result = 'initialized', {'protocolVersion': version, **offered, 'serverInfo': SERVER_INFO}
+    else:
+        outcome, result = 'discovered', {'supportedVersions': [PROTOCOL_VERSION], **offered, **cached}
+    return 200, outcome, _result(request_id, result, older), {}, None
 
 
 def _log(tool, outcome, status, started, heirs=None):
@@ -338,10 +408,10 @@ class MCPView(views.PublicView):
                 return HttpResponse(status=202)
 
             messages, statuses, headers, languages = [], [], {}, set()
-            for request_id, method, params in requests:
+            for request_id, method, params, older in requests:
                 began = time.monotonic()
                 try:
-                    status, outcome, message, extra, heirs = _answer(request, request_id, method, params)
+                    status, outcome, message, extra, heirs = _answer(request, request_id, method, params, older)
                 except Exception as error:  # the other requests keep their answers, which they have paid for
                     status, outcome, body = views._unavailable(error)
                     message, extra, heirs = _error(request_id, INTERNAL_ERROR, body['detail'], body), {}, None

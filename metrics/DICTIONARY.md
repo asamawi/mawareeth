@@ -86,7 +86,7 @@ Wave 1 stays releasable without any of these producers.
 
 `api_call` is wired (Story 20.3): each request to `calculate/`, `relationships/`, `bases/` or `openapi.json` that admission lets through counts once, refusals included; validation errors, 429s and 503s from the counter store do not. Locale: the calculation's; for a list the one asked for (none is `en`, `all` is `unknown`); for the document `en`.
 
-`mcp_call` is wired (Story 20.5): each MCP tool call that admission lets through counts once, refusals included, and never as `api_call`; each call of a batch counts. `server/discover`, `tools/list`, notifications, invalid calls, 429s and 503s from the counter store do not count. Locale: as for `api_call`.
+`mcp_call` is wired (Story 20.5): each MCP tool call that admission lets through counts once, refusals included, and never as `api_call`; each call of a batch counts. `server/discover`, `initialize`, `ping`, `tools/list`, notifications, invalid calls, 429s and 503s from the counter store do not count. All served MCP revisions count alike, and neither the revision nor the client is recorded. Locale: as for `api_call`.
 
 The load run (`public_api_load`, Story 20.8) is not use of the product: it counts under the country `BV`, which has no inhabitants, and removes its own `api_call` and `mcp_call` counts when it ends.
 
