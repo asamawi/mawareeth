@@ -5,6 +5,7 @@ import tempfile
 from pathlib import Path
 from unittest.mock import patch
 
+from babel import Locale, dates
 from django.conf import settings
 from django.test import Client
 
@@ -69,10 +70,14 @@ class BasisListTests(PublicApiTestCase):
         self.assertEqual(shown['compare']['basis'], {'kind': 'compare'})
         self.assertEqual([(s['code'], s['supported']) for s in shown['schools']],
                          [(school, school != 'jafari') for school in SCHOOLS])
+        self.assertEqual([s['basis'] for s in shown['schools']],
+                         [{'kind': 'school', 'school': school} for school in SCHOOLS])
         live = [item for item in registry.choices() if not item.fixture]
         self.assertTrue(live)
         self.assertEqual([(c['code'], c['preset_version'], c['beta']) for c in shown['countries']],
                          [(item.id, item.version, item.beta) for item in live])
+        self.assertEqual([c['basis'] for c in shown['countries']],
+                         [{'kind': 'country', 'preset_id': item.id, 'preset_version': item.version} for item in live])
         self.assertEqual(shown['countries'][0]['names'].keys(), {'ar'})
         saudi = next(c for c in shown['countries'] if c['code'] == 'sa')
         self.assertIn('2022-06-17', [v['preset_version'] for v in saudi['versions']])
@@ -84,11 +89,38 @@ class BasisListTests(PublicApiTestCase):
             shown = self.client.get(url, {'locale': 'all'}, secure=True).json()
             self.assertEqual(shown['locales'], live)
         # The build fails here when a live Locale has no name for a code.
+        def named(key):
+            return {locale: i18n.catalog(locale).terms[key].text for locale in live}
+
+        babel = {locale: Locale.parse(i18n.locale_config(locale)['babel_locale']) for locale in live}
         for entry in lists.relationships('all')['relationships']:
-            self.assertEqual(list(entry['names']), live)
+            self.assertEqual(entry['names'], named(f'relationship.{codes.engine_code(entry["code"])}'))
         shown = lists.bases('all')
-        for entry in [shown['compare'], *shown['schools'], *shown['countries']]:
-            self.assertEqual(list(entry['names']), live)
+        self.assertEqual(shown['compare']['names'], named('basis.compare'))
+        for school in shown['schools']:
+            self.assertEqual(school['names'], named(f'school.{school["code"]}'))
+        for country in shown['countries']:
+            self.assertEqual(country['names'],
+                             {locale: babel[locale].territories[country['code'].upper()] for locale in live})
+
+    def test_each_version_has_its_own_state_and_date(self):
+        real, resolve = registry.basis_presets(), registry.resolve
+        held = resolve('sa', '2025-02-21')
+        newer = type(held)('sa', '2026-01-01', held.rule_set, held.preset, not held.beta, False)
+        with patch('presets.registry.basis_presets', return_value={**real, ('sa', '2026-01-01'): 'hanbali'}), \
+                patch('presets.registry.resolve',
+                      side_effect=lambda i, v: newer if (i, v) == ('sa', '2026-01-01') else resolve(i, v)):
+            shown = self.get(locale='all')
+        saudi = next(c for c in shown['countries'] if c['code'] == 'sa')
+        self.assertEqual((saudi['preset_version'], saudi['beta']), ('2026-01-01', newer.beta))
+        versions = sorted(version for preset_id, version in real if preset_id == 'sa')
+        self.assertEqual([(v['preset_version'], v['current'], v['beta']) for v in saudi['versions']],
+                         [*((v, False, resolve('sa', v).beta) for v in versions), ('2026-01-01', True, newer.beta)])
+        for version in saudi['versions']:
+            day = datetime.date.fromisoformat(version['preset_version'])
+            self.assertEqual(list(version['labels']), i18n.published_codes())
+            for locale in ('en', 'fr'):
+                self.assertEqual(version['labels'][locale], dates.format_date(day, 'long', locale))
 
     def test_no_locale_is_english_whatever_the_headers_ask(self):
         for url in URLS:
@@ -122,6 +154,7 @@ class AcceptedByCalculateTests(PublicApiTestCase):
         for entry in entries:
             with self.subTest(basis=entry['basis']):
                 result = self.answer(body(heirs('son'), basis=entry['basis']))
+                self.assertEqual({key: result['basis'][key] for key in entry['basis']}, entry['basis'])
                 reason = result.get('reason')
                 if entry.get('supported') is False:
                     self.assertEqual(reason, 'school_not_supported')
@@ -137,7 +170,7 @@ class ListErrorTests(PublicApiTestCase):
 
     def test_a_locale_that_is_not_live(self):
         for url in URLS:
-            for locale in ('de', ''):
+            for locale in ('xx', ''):
                 with self.subTest(url=url, locale=locale):
                     shown = self.check(self.client.get(url, {'locale': locale}, secure=True), 400, 'unsupported_locale')
                     self.assertEqual(shown['candidates'], i18n.published_codes())
@@ -158,6 +191,7 @@ class ListErrorTests(PublicApiTestCase):
                 self.assertIn('GET', response['Allow'])
 
     def test_a_missing_name_gives_no_partial_list(self):
+        catalog = i18n.catalog
         for url, key in ((RELATIONSHIPS_URL, 'relationship.maternal_aunt'), (BASES_URL, 'school.jafari')):
             for missing in (True, False):
                 real = i18n.catalog('fr')
@@ -167,10 +201,12 @@ class ListErrorTests(PublicApiTestCase):
                 else:
                     terms[key] = type(real.terms[key])('  ', 'pending', {})
                 broken = type(real)(real.schema_version, real.locale, terms)
-                with self.subTest(url=url, missing=missing), \
-                        patch('i18n.catalog', side_effect=lambda code: broken), \
-                        self.assertLogs('mawareeth.public_api', 'ERROR'):
-                    self.check(self.client.get(url, {'locale': 'fr'}, secure=True), 503, 'unavailable')
+                # Only the French catalog is broken: the others could stand in for it, and must not.
+                for locale in ('fr', 'all'):
+                    with self.subTest(url=url, missing=missing, locale=locale), \
+                            patch('i18n.catalog', side_effect=lambda code: broken if code == 'fr' else catalog(code)), \
+                            self.assertLogs('mawareeth.public_api', 'ERROR'):
+                        self.check(self.client.get(url, {'locale': locale}, secure=True), 503, 'unavailable')
 
     def test_a_missing_territory_gives_no_partial_list(self):
         with patch('public_api.lists.Locale') as locale, self.assertLogs('mawareeth.public_api', 'ERROR'):

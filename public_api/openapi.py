@@ -409,10 +409,19 @@ def render(document):
     return json.dumps(document, indent=2, sort_keys=True, ensure_ascii=False) + '\n'
 
 
+def _enum_codes(node):
+    """Every code of the enums in a schema, however deep they are."""
+    if isinstance(node, list):
+        return {code for item in node for code in _enum_codes(item)}
+    if not isinstance(node, dict):
+        return set()
+    return {*node.get('enum', ()), *_enum_codes(list(node.values()))}
+
+
 def _code_lists(document):
-    """{list name: its codes} for every vocabulary in a document, and for the live preset versions."""
+    """{schema name: the codes its enums hold}, and the live preset versions."""
     schemas = document.get('components', {}).get('schemas', {})
-    found = {name: set(schema['enum']) for name, schema in schemas.items() if 'enum' in schema}
+    found = {name: _enum_codes(schema) for name, schema in schemas.items()}
     live = schemas.get('CountryBasis', {}).get('x-live-presets', [])
     found['preset versions'] = {f'{preset["preset_id"]}@{version}' for preset in live
                                 for version in preset['versions']}

@@ -85,6 +85,11 @@ class CurrentTests(PublicApiTestCase):
                       side_effect=lambda i, v: newer if v == '2026-01-01' else resolve(i, v)):
             self.assert_out_of_date('preset versions: added sa@2026-01-01; removed none')
 
+    def test_a_changed_code_inside_a_schema_is_named(self):
+        with patch.object(openapi, 'NOTICE_CODES', (*openapi.NOTICE_CODES[1:], 'new_notice')):
+            self.assert_out_of_date('CalculatedResult: added new_notice; removed disclaimer',
+                                    'RefusedResult: added new_notice; removed disclaimer')
+
     def test_any_other_difference_counts(self):
         with patch.object(openapi, 'DESCRIPTION', 'other'):
             self.assert_out_of_date('differs outside its code lists')
@@ -205,11 +210,20 @@ class RealResponseTests(PublicApiTestCase):
             errors += [f'  {sub.json_path}: {sub.message[:300]}' for sub in error.context]
         self.assertEqual(errors, [], json.dumps(value)[:500])
 
+    def assert_described(self, response):
+        """The body matches the schema the document gives its own path and status, not one this test names."""
+        path = response.request['PATH_INFO'].removeprefix('/api/public/v1')
+        (operation,) = self.document['paths'][path].values()  # a refused method has none of its own
+        schema = operation['responses'][str(response.status_code)]['content']['application/json']['schema']
+        self.assert_valid(response.json(), schema['$ref'].rpartition('/')[2])
+
     def check(self, request, status='calculated'):
         self.assert_valid(request, 'CalculationRequest', self.document['components'])
-        shown = self.answer(request)
+        response = self.post(request)
+        self.assertEqual(response.status_code, 200, response.content)
+        shown = response.json()
         self.assertEqual(shown['status'], status, shown.get('reason'))
-        self.assert_valid(shown, 'CalculationResult')
+        self.assert_described(response)
         return shown
 
     def test_school_and_compare(self):
@@ -222,6 +236,21 @@ class RealResponseTests(PublicApiTestCase):
                           'paternal_brother')
         shown = self.check(body(malikiyya, basis=COMPARE, gender='female'), 'schools_differ')
         self.assertTrue(shown['refusals'])
+
+    def test_schools_that_differ_over_named_heirs_with_the_bequest_prompt(self):
+        rows = [{**row, 'name': f'N{i}'} for i, row in enumerate(heirs('grandfather', 'brother', 'son_of_daughter'))]
+        shown = self.check(body(rows, basis=COMPARE, died_before=[{'id': 'k', 'relationship': 'daughter'}],
+                                links=[{'kind': 'parent_of', 'from': 'k', 'to': 'h2'}]), 'schools_differ')
+        self.assertTrue(shown['bequest_prompt']['choices'])
+        self.assertTrue(shown['schools'][0]['shares'][0]['name'])
+
+    def test_a_gift_without_an_estate_asks_for_the_estate(self):
+        request = body(heirs('wife', 'son', 'son_of_son', 'daughter_of_son'),
+                       basis={'kind': 'country', 'preset_id': 'eg'}, gifts=[{'person': 'h2', 'amount': '50'}],
+                       **family_with_a_dead_son())
+        shown = self.check(request, 'refused')
+        self.assertTrue(shown['offsets']['estate_required'])
+        self.assertIn({'kind': 'gift', 'person': 'h2', 'amount': '50'}, shown['offsets']['items'])
 
     def test_later_deaths(self):
         self.check(body(
@@ -285,19 +314,19 @@ class RealResponseTests(PublicApiTestCase):
         self.assert_valid(shown, 'CalculationResult')
 
     def test_input_errors(self):
-        for request in (body(heirs('cousin')), body(heirs('son'), locale='de'), {}):
+        for request in (body(heirs('cousin')), body(heirs('son'), locale='xx'), {}):
             response = self.post(request)
             self.assertEqual(response.status_code, 400)
-            self.assert_valid(response.json(), 'Error')
+            self.assert_described(response)
         for response, status in ((self.client.get('/api/public/v1/calculate/', secure=True), 405),
                                  (self.post(' ' * (views.MAX_BODY_BYTES + 1)), 413)):
             self.assertEqual(response.status_code, status)
-            self.assert_valid(response.json(), 'Error')
+            self.assert_described(response)
 
     def assert_error(self, response, status, error):
         self.assertEqual((response.status_code, response.json()['error']), (status, error), response.content)
         self.assertEqual(response['Content-Language'], 'en')
-        self.assert_valid(response.json(), 'Error')
+        self.assert_described(response)
 
     def test_an_uncited_refusal(self):
         with patch('public_api.calculate.present', side_effect=PresentationError('citation_missing', 'key')):
@@ -338,13 +367,21 @@ class RealResponseTests(PublicApiTestCase):
     def test_bases_with_no_live_preset(self):
         with patch('presets.registry.basis_presets', return_value={}):
             shown = self.client.get('/api/public/v1/bases/', secure=True).json()
+            document = openapi.build()
         self.assertEqual(shown['countries'], [])
         self.assert_valid(shown, 'BasisList')
+        validate(document, cls=OpenAPIV31SpecValidator)
+        self.assertEqual(document['components']['schemas']['PresetId']['enum'], [])
+        self.assert_valid(body(heirs('son')), 'CalculationRequest', document['components'])
+        self.assert_valid(shown, 'BasisList', closed(document['components']))
 
     def test_calculate_failures(self):
         response = self.client.post('/api/public/v1/calculate/?format=xml', json.dumps(body(heirs('son'))),
                                     content_type='application/json', secure=True)
         self.assert_error(response, 404, 'not_found')
+        response = self.client.post('/api/public/v1/calculate/', json.dumps(body(heirs('son'))),
+                                    content_type='application/json', secure=True, HTTP_ACCEPT='text/html')
+        self.assert_error(response, 406, 'not_acceptable')
         with patch('public_api.views.calculate', side_effect=RuntimeError), \
                 self.assertLogs('mawareeth.public_api', 'ERROR'):
             self.assert_error(self.post(body(heirs('son'))), 503, 'unavailable')
@@ -380,13 +417,13 @@ class RealResponseTests(PublicApiTestCase):
                 self.assertEqual(self.post(request).status_code, 400)
 
     def test_lists(self):
-        for url, name in (('relationships/', 'RelationshipList'), ('bases/', 'BasisList')):
+        for url, key in (('relationships/', 'relationships'), ('bases/', 'countries')):
             for locale in ('all', *i18n.published_codes()[:2]):
                 with self.subTest(url=url, locale=locale):
-                    shown = self.client.get(f'/api/public/v1/{url}', {'locale': locale}, secure=True).json()
-                    self.assert_valid(shown, name)
-            response = self.client.get(f'/api/public/v1/{url}', {'locale': 'de'}, secure=True)
-            self.assert_valid(response.json(), 'Error')
+                    response = self.client.get(f'/api/public/v1/{url}', {'locale': locale}, secure=True)
+                    self.assertTrue(response.json()[key])
+                    self.assert_described(response)
+            self.assert_described(self.client.get(f'/api/public/v1/{url}', {'locale': 'xx'}, secure=True))
 
     def test_the_strict_copy_does_refuse_an_undocumented_key(self):
         shown = self.answer(body(heirs('son')))

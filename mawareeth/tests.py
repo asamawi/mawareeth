@@ -1334,3 +1334,13 @@ class InboundSecretSettingTests(SimpleTestCase):
         for bad in (f'{one},{two},{one}', f'{one},,{two}', f'{one},', f',{one}', f'{one}/x', 'short', 'a' * 129):
             with self.assertRaises(ImproperlyConfigured, msg=bad):
                 _inbound_secrets(bad)
+
+
+class LocalTestSelectionTests(SimpleTestCase):
+    def test_public_api_inputs_select_its_tests(self):
+        from scripts.test_changed import select
+
+        chosen, _unmatched = select(["i18n/terms/fr.json"])
+        self.assertLessEqual({"public_api.tests.test_lists", "public_api.tests.test_openapi"}, set(chosen))
+        for name in ("presets/sa/2025-02-21.toml", "presets/sa/2025-02-21.checklist.toml"):
+            self.assertIn("public_api.tests.test_openapi", select([name])[0])

@@ -5,7 +5,7 @@ created: '2026-12-27'
 status: 'done'
 baseline_revision: '9c8f15db7865ac4c612089bb065f3ee6295200da'
 review_loop_iteration: 0
-followup_review_recommended: true
+followup_review_recommended: false
 context: ['{project-root}/_bmad-output/implementation-artifacts/epic-20-context.md', '{project-root}/AGENTS.md']
 warnings: ['oversized']
 deferred:
@@ -153,6 +153,82 @@ Reviewer: the combined call failed with codex (out of memory), gemini (not signe
   - `[medium]` `[patch]` cross-story-contract: question.share not validated — the envelope is now validated against the strict schema, with optional keys asserted present
   - `[medium]` `[patch]` cross-story-contract: empty countries not validated — the envelope is now validated against the strict schema, with optional keys asserted present
 
+### 2026-12-27 — Review pass (follow-up)
+
+Reviewer: codex (OpenAI Codex CLI, deep tier) ran all five layers in one read-only call, on the diff `9c8f15db..8a82543c` only; each finding was judged against the code at HEAD, after Story 20.8.
+
+- verdicts: 69 findings — high 0, medium 11, low 47, false 11, maybe-false 0
+- findings:
+  - `[false]` `[reject]` blind-hunter: CountryBasis lists only live preset ids — carried: deliberate and tested; the enum lists what a client should send, and the refusal is described
+  - `[low]` `[reject]` blind-hunter: estate and offset amounts are an unrestricted string — carried: the server answers a clear typed 400, and the schema cannot express every parser rule
+  - `[low]` `[reject]` blind-hunter: every question accepts every answer value — carried: the server answers a clear typed 400, and the schema cannot express every parser rule
+  - `[low]` `[reject]` blind-hunter: an answer without its required person validates — carried: the server answers a clear typed 400, and the schema cannot express every parser rule
+  - `[low]` `[reject]` blind-hunter: impossible calendar dates pass the version pattern — carried: the server answers a clear typed 400, and the schema cannot express every parser rule
+  - `[low]` `[reject]` blind-hunter: response enums are closed although new codes may come — true, but the description tells clients to accept unknown codes, and the story wants the live codes in the document; open response enums would need a second set of vocabularies
+  - `[low]` `[patch]` blind-hunter: a changed code inside a schema is not named — `differences` now collects the enums at any depth under each schema name; a test changes a notice code
+  - `[low]` `[reject]` blind-hunter: --check crashes on JSON of the wrong structure — carried: only a hand-broken generated file reaches it, and it still fails loudly
+  - `[low]` `[reject]` blind-hunter: the file is rewritten in place while it can be read — only the developer command writes the file, never a running server, and a truncated file fails the freshness test; the fix adds a temporary file
+  - `[low]` `[reject]` blind-hunter: openapi.json ignores its query — carried: harmless, the document takes no parameter; refusing them adds a branch
+  - `[low]` `[reject]` blind-hunter: too many query fields give a framework 400 — carried: no ordinary client sends over 1000 parameters and the fix adds a guard
+  - `[low]` `[reject]` blind-hunter: bases/ scans the registry once per version — carried: a request takes 7 ms with 7 live versions; a fix needs a new registry function
+  - `[low]` `[reject]` blind-hunter: a listing can span midnight — carried: needs midnight between two registry reads and an eligibility change; the answer is a retryable 503
+  - `[low]` `[patch]` blind-hunter: the preset test fails when unchecked fixtures are enabled — reproduced with `PRESETS_ALLOW_UNCHECKED=True` (2 failures); the shared test base now sets it to False
+  - `[low]` `[patch]` blind-hunter: tests assume that German is never published — the public list and document tests now ask for `xx`, which is no language
+  - `[low]` `[reject]` edge-case-hunter: too many query fields — carried: no ordinary client sends over 1000 parameters and the fix adds a guard
+  - `[low]` `[reject]` edge-case-hunter: OPTIONS answers 200 metadata — true (200 metadata, no family data, not counted); no ordinary client meets it and the fix adds a method restriction
+  - `[low]` `[reject]` edge-case-hunter: eligibility changes between two registry reads — carried: needs midnight between two registry reads and an eligibility change; the answer is a retryable 503
+  - `[false]` `[reject]` edge-case-hunter: a catalog can declare another Locale than its file name — `i18n/tests.py:287` fails the build when it does
+  - `[low]` `[reject]` edge-case-hunter: a lone surrogate in catalog text breaks rendering — catalogs are committed and reviewed text, none holds one, and the fix adds a guard
+  - `[low]` `[reject]` edge-case-hunter: generation can stop after truncating the file — only the developer command writes the file, never a running server, and a truncated file fails the freshness test; the fix adds a temporary file
+  - `[false]` `[reject]` edge-case-hunter: the view can serve an invalid document — the served file is the committed one, and a test holds it byte for byte to the generator
+  - `[low]` `[reject]` edge-case-hunter: the document parses to a non-object — carried: only a hand-broken generated file reaches it, and it still fails loudly
+  - `[low]` `[reject]` edge-case-hunter: a stale enum holds non-string codes — only a hand-broken generated file reaches it, and it still fails loudly
+  - `[false]` `[reject]` edge-case-hunter: an error constructor called with keywords crashes the code test — no such call exists, and the test would fail loudly
+  - `[low]` `[patch]` edge-case-hunter: unchecked fixtures enabled in the preset test — reproduced with `PRESETS_ALLOW_UNCHECKED=True` (2 failures); the shared test base now sets it to False
+  - `[low]` `[patch]` edge-case-hunter: German becomes a published Locale — the public list and document tests now ask for `xx`, which is no language
+  - `[low]` `[reject]` edge-case-hunter: claim: strict query parsing on all three views — carried: harmless, the document takes no parameter; refusing them adds a branch
+  - `[false]` `[reject]` edge-case-hunter: claim: valid request bodies pass the schema — carried: deliberate and tested; the enum lists what a client should send, and the refusal is described
+  - `[low]` `[patch]` edge-case-hunter: claim: differences name the codes — `differences` now collects the enums at any depth under each schema name; a test changes a notice code
+  - `[medium]` `[patch]` verification-gap: operation-to-schema references can drift — real bodies are now validated through the schema their own path and status reference; swapping the two list schemas fails
+  - `[medium]` `[patch]` verification-gap: localized names can be wrong under the right key — `all` names are now compared with each Locale's catalog and Babel territory
+  - `[medium]` `[patch]` verification-gap: the missing-name test cannot see a fallback — only the French catalog is now broken, for `fr` and `all`; a fallback to English fails the test
+  - `[medium]` `[patch]` verification-gap: a nested basis can point to another choice — each nested basis is now asserted exactly, and the Basis `calculate/` echoes must equal it
+  - `[medium]` `[patch]` verification-gap: version state and date have no independent check — a new test adds a later version with another `beta` state and compares every row and its date
+  - `[low]` `[patch]` verification-gap: the empty registry never builds the document — the document is now built and validated with no live preset
+  - `[low]` `[patch]` verification-gap: nested vocabulary diagnostics are untested — `differences` now collects the enums at any depth under each schema name; a test changes a notice code
+  - `[low]` `[patch]` verification-gap: the local test selection has no test — `LocalTestSelectionTests` checks a catalog, a preset and a checklist
+  - `[low]` `[patch]` verification-gap: other: fixtures in the preset test — reproduced with `PRESETS_ALLOW_UNCHECKED=True` (2 failures); the shared test base now sets it to False
+  - `[low]` `[reject]` verification-gap: other: structurally malformed JSON — carried: only a hand-broken generated file reaches it, and it still fails loudly
+  - `[false]` `[reject]` verification-gap: other: keyword-only error constructor — no such call exists, and the test would fail loudly
+  - `[false]` `[reject]` intent-alignment: an unknown preset id is left out of request validation — carried: deliberate and tested; the enum lists what a client should send, and the refusal is described
+  - `[low]` `[reject]` intent-alignment: some invalid inputs still validate — carried: the server answers a clear typed 400, and the schema cannot express every parser rule
+  - `[medium]` `[patch]` intent-alignment: the failure fixture cannot prove Locale isolation — only the French catalog is now broken, for `fr` and `all`; a fallback to English fails the test
+  - `[medium]` `[patch]` intent-alignment: the row and its resolved basis are not compared — each nested basis is now asserted exactly, and the Basis `calculate/` echoes must equal it
+  - `[false]` `[reject]` intent-alignment: the served file can lag the registry by date — carried: the story requires CI to fail until the document is regenerated; `presets/README.md` says when
+  - `[low]` `[patch]` intent-alignment: nested enum changes get a generic diagnostic — `differences` now collects the enums at any depth under each schema name; a test changes a notice code
+  - `[low]` `[reject]` intent-alignment: response enums are closed — true, but the description tells clients to accept unknown codes, and the story wants the live codes in the document; open response enums would need a second set of vocabularies
+  - `[low]` `[reject]` intent-alignment: the document view accepts any query — carried: harmless, the document takes no parameter; refusing them adds a branch
+  - `[low]` `[reject]` intent-alignment: too many query fields escape the JSON errors — carried: no ordinary client sends over 1000 parameters and the fix adds a guard
+  - `[false]` `[reject]` intent-alignment: the endpoints are no longer free of queries — Story 20.3 added admission on purpose; its own tests cover those queries
+  - `[false]` `[reject]` cross-story-contract: an accepted country request fails the schema — carried: deliberate and tested; the enum lists what a client should send, and the refusal is described
+  - `[false]` `[reject]` cross-story-contract: the MCP input schema inherits the live-country enum — same deliberate choice: the enum lists what a client should send; MCP is Story 20.5
+  - `[low]` `[reject]` cross-story-contract: amount schema hides the bounds — carried: the server answers a clear typed 400, and the schema cannot express every parser rule
+  - `[low]` `[reject]` cross-story-contract: answers lose their question-specific types — carried: the server answers a clear typed 400, and the schema cannot express every parser rule
+  - `[low]` `[reject]` cross-story-contract: date syntax is not date validity — carried: the server answers a clear typed 400, and the schema cannot express every parser rule
+  - `[low]` `[reject]` cross-story-contract: the comparison schema allows impossible combinations — the responses the server really sends do validate; only a server fault would produce this body, and `presented.py` checks it first; a stricter schema adds conditional branches
+  - `[low]` `[reject]` cross-story-contract: a resolved country may lack its metadata — the responses the server really sends do validate; only a server fault would produce this body, and `presented.py` checks it first; a stricter schema adds conditional branches
+  - `[low]` `[reject]` cross-story-contract: refusal fields are optional whatever the reason — the responses the server really sends do validate; only a server fault would produce this body, and `presented.py` checks it first; a stricter schema adds conditional branches
+  - `[low]` `[reject]` cross-story-contract: proof parameters and zero denominators validate — the responses the server really sends do validate; only a server fault would produce this body, and `presented.py` checks it first; a stricter schema adds conditional branches
+  - `[low]` `[reject]` cross-story-contract: direction enums are wider than the wire — the responses the server really sends do validate; only a server fault would produce this body, and `presented.py` checks it first; a stricter schema adds conditional branches
+  - `[low]` `[reject]` cross-story-contract: `locales` and the keys of `names` are not tied — JSON Schema cannot express it, the description says it, and `names` is now checked against every Locale
+  - `[low]` `[reject]` cross-story-contract: a cached schema rejects a new code — true, but the description tells clients to accept unknown codes, and the story wants the live codes in the document; open response enums would need a second set of vocabularies
+  - `[low]` `[reject]` cross-story-contract: MCP treats a null locale as left out — Story 20.5 code; more lenient than its schema and answers in English
+  - `[medium]` `[patch]` cross-story-contract: schools_differ with bequest_prompt not validated — a real response with the prompt is now validated
+  - `[medium]` `[patch]` cross-story-contract: schools_differ with names not validated — the same response now has named heirs
+  - `[medium]` `[patch]` cross-story-contract: facts_required with estate_required not validated — a real response to a gift without an estate is now validated
+  - `[medium]` `[patch]` cross-story-contract: calculate 406 not validated — now validated against the document
+  - `[low]` `[reject]` cross-story-contract: OPTIONS envelope is undocumented — true (200 metadata, no family data, not counted); no ordinary client meets it and the fix adds a method restriction
+
 ## Design Notes
 
 `names` is always a map, so one Locale and all Locales have the same shape. `basis` can be sent unchanged to `calculate/`.
@@ -214,3 +290,43 @@ Status: done
 **Verification:** `public_api_openapi --check` exit 0; `makemigrations --check --dry-run` no changes; `scripts/test_changed.py` 216 tests, OK, 1 skipped. The full suite was not run; GitHub Actions runs it on the pull request.
 
 **Residual risks:** A preset version that goes live by date fails CI, for every pull request, until the document is regenerated. Stories 20.3 and 20.6 must add their 429 and 401 codes to `ERROR_CODES`, and describe them on the lists if those are limited too.
+
+### Follow-up review (2026-12-27)
+
+**Summary:** A second model reviewed this story's own diff, and found no real response that the published contract describes wrongly; the schemas are only looser than the server in places. The fixes are one diagnostic and stronger tests; `openapi.json` and every endpoint are unchanged.
+
+**Files changed:**
+- `public_api/openapi.py` -- `differences` also names a changed code inside a schema, such as a notice or a proof rule.
+- `public_api/tests/test_openapi.py` -- bodies validated through their own path and status; four more response variants; the document built with no live preset.
+- `public_api/tests/test_lists.py` -- names, nested bases and version rows compared with their sources; the missing-name test can see a fallback.
+- `public_api/tests/base.py` -- the tests do not depend on `PRESETS_ALLOW_UNCHECKED`.
+- `mawareeth/tests.py` -- the local test selection for catalogs and presets.
+
+**Review:** 14 entries patched (high 0, medium 9, low 5), nothing deferred. Rejected, one line per cause:
+- CountryBasis lists only live preset ids: deliberate and tested; the enum lists what a client should send, and the refusal is described.
+- estate and offset amounts are an unrestricted string: the server answers a clear typed 400, and the schema cannot express every parser rule.
+- response enums are closed although new codes may come: true, but the description tells clients to accept unknown codes, and the story wants the live codes in the document; open response enums would need a second set of vocabularies.
+- --check crashes on JSON of the wrong structure: only a hand-broken generated file reaches it, and it still fails loudly.
+- the file is rewritten in place while it can be read: only the developer command writes the file, never a running server, and a truncated file fails the freshness test; the fix adds a temporary file.
+- openapi.json ignores its query: harmless, the document takes no parameter; refusing them adds a branch.
+- too many query fields give a framework 400: no ordinary client sends over 1000 parameters and the fix adds a guard.
+- bases/ scans the registry once per version: a request takes 7 ms with 7 live versions; a fix needs a new registry function.
+- a listing can span midnight: needs midnight between two registry reads and an eligibility change; the answer is a retryable 503.
+- OPTIONS answers 200 metadata: true (200 metadata, no family data, not counted); no ordinary client meets it and the fix adds a method restriction.
+- a catalog can declare another Locale than its file name: `i18n/tests.py:287` fails the build when it does.
+- a lone surrogate in catalog text breaks rendering: catalogs are committed and reviewed text, none holds one, and the fix adds a guard.
+- the view can serve an invalid document: the served file is the committed one, and a test holds it byte for byte to the generator.
+- a stale enum holds non-string codes: only a hand-broken generated file reaches it, and it still fails loudly.
+- an error constructor called with keywords crashes the code test: no such call exists, and the test would fail loudly.
+- the served file can lag the registry by date: the story requires CI to fail until the document is regenerated; `presets/README.md` says when.
+- the endpoints are no longer free of queries: Story 20.3 added admission on purpose; its own tests cover those queries.
+- the MCP input schema inherits the live-country enum: same deliberate choice: the enum lists what a client should send; MCP is Story 20.5.
+- the comparison schema allows impossible combinations: the responses the server really sends do validate; only a server fault would produce this body, and `presented.py` checks it first; a stricter schema adds conditional branches.
+- `locales` and the keys of `names` are not tied: JSON Schema cannot express it, the description says it, and `names` is now checked against every Locale.
+- MCP treats a null locale as left out: Story 20.5 code; more lenient than its schema and answers in English.
+
+**Follow-up review recommended:** false (no high entry patched).
+
+**Verification:** `public_api_openapi --check` exit 0; `makemigrations --check --dry-run` no changes; `scripts/test_changed.py --base HEAD` 386 tests, OK, 1 skipped; `test_lists` and `test_openapi` also pass with `PRESETS_ALLOW_UNCHECKED=True`. Four faults put in by hand (English fallback, wrong nested School, one date for every version, swapped list schemas) each failed the new tests. The full suite was not run; GitHub Actions runs it on the pull request.
+
+**Residual risks:** A preset version that goes live by date still fails CI until the document is regenerated. A client that enforces the response enums of an old copy of the document rejects a new code; the description tells it not to.
