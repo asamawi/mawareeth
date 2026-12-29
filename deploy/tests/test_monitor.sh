@@ -1640,10 +1640,8 @@ elif command -v promtool >/dev/null 2>&1; then
       printf "      - {series: 'mawareeth_prefill_cleanup_last_success_timestamp_seconds{%s,drill=\"prefillcleanup\"}', values: '1x60'}\n" "$labels"
       printf '    alert_rule_test:\n'
       printf '      - eval_time: 38h\n        alertname: MawareethPrefillCleanupStale\n        exp_alerts:\n'; alert_labels warning MawareethPrefillCleanupStale ', drill: prefillcleanup'
-    } >> "$long_groups"
-    # Last ok more than 2 days old, with the token still usable (a transient
-    # failure that persists).
-    {
+      # Last ok more than 2 days old, with the token still usable (a transient
+      # failure that persists).
       printf '  - interval: 15m\n    input_series:\n'
       printf "      - {series: 'mawareeth_github_token_usable{%s}', values: '1x200'}\n" "$labels"
       printf "      - {series: 'mawareeth_github_token_last_ok_timestamp_seconds{%s}', values: '0x200'}\n" "$labels"
@@ -1651,10 +1649,8 @@ elif command -v promtool >/dev/null 2>&1; then
       printf '    alert_rule_test:\n'
       printf '      - {eval_time: 47h, alertname: MawareethGithubTokenUnhealthy, exp_alerts: []}\n'
       printf '      - eval_time: 49h\n        alertname: MawareethGithubTokenUnhealthy\n        exp_alerts:\n'; alert_labels warning MawareethGithubTokenUnhealthy
-    } >> "$long_groups"
-    # Support cleanup (no for:; the series must exist): exactly 36h old is silent, older fires, and a
-    # drill-labelled series fires it too (in production time() is far past 36h from the drill's epoch 1).
-    {
+      # Support cleanup (no for:; the series must exist): exactly 36h old is silent, older fires, and a
+      # drill-labelled series fires it too (in production time() is far past 36h from the drill's epoch 1).
       printf '  - interval: 1h\n    input_series:\n'
       printf "      - {series: 'mawareeth_support_cleanup_last_success_timestamp_seconds{%s}', values: '3600x60'}\n" "$labels"
       printf '    alert_rule_test:\n'
