@@ -2,7 +2,8 @@ name: Django CI
 
 # Feature branches are validated through their pull request; master is also
 # validated on push because that run gates Publish Release Image. The Django
-# tests run in one job, django-tests; the validate job gates on it.
+# tests run in one job, django-tests, on four runners; the validate job gates on
+# all of them.
 on:
   push:
     branches: [master]
@@ -42,9 +43,15 @@ jobs:
         run: |
           "$RUNNER_TEMP/gitleaks" git --redact --no-banner --verbose --exit-code 1 --config .gitleaks.toml .
 
+  # Four runners share the test classes (mawareeth/sharding.py). The quick gates
+  # before the tests run on each, which costs less than a job of their own.
   django-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     services:
       postgres:
         image: postgres:17.11
@@ -153,10 +160,10 @@ jobs:
         env:
           DATABASE_URL: postgres://postgres:postgres@127.0.0.1:${{ job.services.postgres.ports[5432] }}/mydb_test
           PYTHONFAULTHANDLER: "1"
-        run: timeout --signal=ABRT --kill-after=30s 20m python manage.py test --parallel auto --durations 20
+        run: timeout --signal=ABRT --kill-after=30s 20m python manage.py test --testrunner mawareeth.sharding.ShardRunner --shard ${{ matrix.shard }}/4 --parallel auto --durations 20
 
   # Branch protection requires a check named exactly "validate", so this job
-  # keeps that name and fails unless the Django test job succeeded. always()
+  # keeps that name and fails unless every django-tests shard succeeded. always()
   # makes it report a failure, not a skip, when that job fails or is cancelled.
   validate:
     needs: [django-tests]
@@ -212,11 +219,17 @@ jobs:
           echo "compared ${base:-nothing} to HEAD; run deploy suites: $deploy"
           echo "deploy=$deploy" >> "$GITHUB_OUTPUT"
 
+  # Three runners share the suites: the two slowest, then every other one, so a
+  # new suite is picked up without a change here.
   deploy-shell:
     needs: changes
     if: needs.changes.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        suites: [release, monitor, others]
     permissions:
       contents: read
     env:
@@ -256,11 +269,26 @@ jobs:
           amtool --version
 
       - name: ShellCheck deploy scripts
+        # Once is enough; the monitor runner has the most time to spare.
+        if: matrix.suites == 'monitor'
         run: '"$RUNNER_TEMP/tools-bin/shellcheck" deploy/*.sh deploy/tests/*.sh'
+
+      - name: Select this runner's suites
+        env:
+          SUITES: ${{ matrix.suites }}
+        run: |
+          shopt -s extglob nullglob
+          case "$SUITES" in
+            others) selected=(deploy/tests/test_!(release|monitor).sh) ;;
+            *) selected=("deploy/tests/test_$SUITES.sh") ;;
+          esac
+          [ "${#selected[@]}" -gt 0 ]
+          ls -- "${selected[@]}"
+          echo "DEPLOY_SUITES=${selected[*]}" >> "$GITHUB_ENV"
 
       - name: Run deploy suites unprivileged
         run: |
-          for suite in deploy/tests/test_*.sh; do
+          for suite in $DEPLOY_SUITES; do
             echo "::group::$suite (unprivileged)"
             bash "$suite" || { echo "::endgroup::"; echo "::error::$suite failed (unprivileged)"; exit 1; }
             echo "::endgroup::"
@@ -272,7 +300,7 @@ jobs:
         env:
           MAWAREETH_SKIP_RULE_TOOLS: "1"
         run: |
-          for suite in deploy/tests/test_*.sh; do
+          for suite in $DEPLOY_SUITES; do
             echo "::group::$suite (root)"
             sudo --preserve-env=CI,MAWAREETH_SKIP_RULE_TOOLS env "PATH=$PATH" bash "$suite" || { echo "::endgroup::"; echo "::error::$suite failed (root)"; exit 1; }
             echo "::endgroup::"
