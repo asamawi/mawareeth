@@ -63,7 +63,7 @@ The full suite runs in GitHub Actions on every pull request, so you do not need 
 uv run python manage.py test --keepdb api.test_preview_corpus.LayeredPreviewTests
 ```
 
-The parallel runner gives a whole class to one worker, so give a long test a class of its own.
+GitHub Actions shares the test classes between four machines (`mawareeth/sharding.py`), and the parallel runner gives a whole class to one worker. Give a long test a class of its own, or the whole run waits for that class.
 
 The engine's answers are held in `engine/tests`: hand-checked families, properties that hold for every family, and `frozen_answers.json`, which keeps the answers of the database calculation the engine replaced. `python -m unittest discover -s engine/tests -t .` runs them without a database. If an intended rule change alters a frozen answer, run `python -m engine.tests.test_frozen_answers --write` and review the changed lines.
 
