@@ -1659,7 +1659,7 @@ class GermanReportTests(SimpleTestCase):
         self.assertIn(f'<strong class="beta">{i18n.term("basis.beta", "de")}</strong> {escape(note)}', html)
         self.assertLess(html.index('data-notice="locale_beta"'), html.index('<table'))
         cells = re.findall(r'<td><bdi lang="(\w+)" dir="(\w+)">([^<]*)</bdi> <bdi lang="ar" dir="rtl">\(([^<]*)\)</bdi></td>', html)
-        self.assertEqual([c[2:] for c in cells], [('Ehefrau', 'زوجة'), ('Sohn', 'ابن'), ('Tochter', 'بنت')])
+        self.assertEqual(cells, [('de', 'ltr', 'Ehefrau', 'زوجة'), ('de', 'ltr', 'Sohn', 'ابن'), ('de', 'ltr', 'Tochter', 'بنت')])
         self.assertIn(i18n.term('comparison.same_in_all_schools', 'de'), html)
         self.assertIn(f'data-notice="civil_law"><p>{escape(i18n.term("notice.civil_law", "de"))}</p>', html)
         self.assertEqual(context['estate'], '1.234.567,50\xa0€')
@@ -1726,6 +1726,161 @@ class GermanReportTests(SimpleTestCase):
             heading = gettext('Heirs and shares')
         flat = self.pdf_flat(case, body)
         note = ' '.join(i18n.term('notice.locale_beta', 'de').split())
+        self.assertIn(note, flat)
+        self.assertLess(flat.index(note), flat.index(' '.join(heading.split())))
+        for row in body['presented']['rows']:
+            self.assertIn(row['relationship']['translated']['text'], flat)
+        self.assertIn(self.NAME, flat)
+        self.assertIn('1.234.567,50 €', flat)
+
+
+class SpanishReportTests(SimpleTestCase):
+    """Story 19.2: Spanish drafts, from the Agree family and from a Country answer with the longest relationship label."""
+
+    NAME = 'Íñigo Tomás Gómez Núñez Pingüino José María Raúl Ñandú ¿¡'
+    LONGEST = 'Hijo del tío paterno consanguíneo'
+
+    @staticmethod
+    def agree(name=None):
+        fixture = next(f for f in AVAILABLE if f['title'] == 'Agree: wife, son and daughter in every school')
+        case = copy.deepcopy(fixture['case'])
+        case['currency'] = None  # implicit: the Locale's default currency applies (EUR for es)
+        case['deceased']['estate'] = '1234567.50'
+        case['heirs'][0]['name'] = name
+        return case
+
+    def widest(self):
+        """An Egyptian answer: a bequest beneficiary row and a son of the father's half-brother, with large amounts."""
+        from api import preview
+        from presets import registry
+        override = override_settings(PRESETS_ALLOW_UNCHECKED=True)
+        override.enable()
+        registry._build.cache_clear()
+        self.addCleanup(registry._build.cache_clear)
+        self.addCleanup(override.disable)
+        heirs = [{'id': pid, 'relationship': relationship, 'gender': gender, 'name': None}
+                 for pid, relationship, gender in (('W', 'wife', 'female'), ('T', 'daughter', 'female'),
+                                                   ('P', 'son_of_paternal_uncle', 'male'), ('N', 'son_of_daughter', 'male'))]
+        case = {'id': 'c1', 'deceased': {'gender': 'male', 'estate': '1234567.50'}, 'heirs': heirs, 'deaths': [],
+                'madhab': None, 'currency': {'code': 'EUR', 'explicit': True},
+                'country': {'preset_id': 'eg', 'preset_version': '2017-12-31'},
+                'died_before': [{'id': 'S', 'gender': 'female', 'name': None, 'relationship': 'daughter'}],
+                'edges': [{'kind': 'parent_of', 'from': 'S', 'to': 'N'}],
+                'offsets': [{'kind': kind, 'person': 'N', 'amount': '0'} for kind in ('gift', 'bequest')],
+                'answers': [{'question': q, 'person': None, 'value': False}
+                            for q in ('pregnancy', 'killing', 'mixed_religion', 'unknown_death_order')]}
+        with translation.override('es'):
+            body = preview.preview(case, offer_prompt=False)
+        self.assertEqual(body['status'], 'available', body.get('reason'))
+        return case, body
+
+    def require_pdf(self):
+        try:
+            import weasyprint  # noqa: F401
+        except (OSError, ImportError) as error:
+            self.skipTest(type(error).__name__ + ': WeasyPrint native libraries unavailable')
+        if not shutil.which('pdftotext'):
+            self.skipTest('pdftotext unavailable for PDF text extraction')
+
+    def pdf_flat(self, case, body):
+        with translation.override('es'):
+            pdf = render_pdf(case, body)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'es.pdf'
+            path.write_bytes(pdf)
+            return ' '.join(pdf_text(path).split())
+
+    def test_the_spanish_draft_is_ltr_with_beta_before_the_table_and_spanish_formats(self):
+        import re
+        from django.utils.html import escape
+        from api import preview
+        case = self.agree()
+        with translation.override('es'):
+            body = preview.preview(case, offer_prompt=False)
+            html = render_html(case, body)
+            context = build_context(case, body)
+        self.assertIn('<html lang="es" dir="ltr">', html)
+        self.assertIn('font-family: "Noto Sans", "Noto Naskh Arabic", sans-serif;', html)
+        note = i18n.term('notice.locale_beta', 'es')
+        self.assertIn(f'<strong class="beta">{i18n.term("basis.beta", "es")}</strong> {escape(note)}', html)
+        self.assertLess(html.index('data-notice="locale_beta"'), html.index('<table'))
+        cells = re.findall(r'<td><bdi lang="(\w+)" dir="(\w+)">([^<]*)</bdi> <bdi lang="ar" dir="rtl">\(([^<]*)\)</bdi></td>', html)
+        self.assertEqual(cells, [('es', 'ltr', 'Esposa', 'زوجة'), ('es', 'ltr', 'Hijo', 'ابن'), ('es', 'ltr', 'Hija', 'بنت')])
+        self.assertIn(i18n.term('comparison.same_in_all_schools', 'es'), html)
+        self.assertIn(f'data-notice="civil_law"><p>{escape(i18n.term("notice.civil_law", "es"))}</p>', html)
+        self.assertEqual(context['estate'], '1.234.567,50\xa0€')
+        self.assertIn(context['estate'], html)
+        # The generation stamp is the shared medium date and UTC time; long dates are checked on the Country line.
+        self.assertRegex(context['generated'], r'^\d{1,2} \w{3,4} \d{4}, \d{1,2}:\d{2} UTC$')
+
+    def test_the_spanish_draft_keeps_accents_enye_and_inverted_marks(self):
+        from django.utils.html import escape
+        from api import preview
+        case = self.agree(self.NAME)
+        with translation.override('es'):
+            body = preview.preview(case, offer_prompt=False)
+            html = render_html(case, body)
+        for letter in 'áéíóúüñÑ¿¡':
+            self.assertIn(letter, self.NAME)
+        self.assertIn(escape(self.NAME), html)
+
+    def test_a_four_digit_amount_is_printed_as_babel_writes_it(self):
+        from api import preview
+        case = self.agree()
+        case['deceased']['estate'] = '1234.50'
+        with translation.override('es'):
+            context = build_context(case, preview.preview(case, offer_prompt=False))
+        # The actual Babel output for Spanish: this version groups four-digit amounts too.
+        self.assertEqual(context['estate'], '1.234,50\xa0€')
+
+    def test_a_spanish_country_law_draft_has_the_country_notices_and_no_civil_law_notice(self):
+        from django.utils.html import escape
+        case, body = self.widest()
+        codes = [notice['code'] for notice in body['presented']['notices']]
+        self.assertNotIn('civil_law', codes)
+        with translation.override('es'):
+            html = render_html(case, body)
+        self.assertNotIn('data-notice="civil_law"', html)
+        self.assertIn(escape(body['presented']['school_line']['text']), html)
+        self.assertIn('Ley del país: Egipto, versión del 31 de diciembre de 2017', html)
+        notices = {notice['code']: notice['text'] for notice in body['presented']['notices']}
+        self.assertIn('country_notice', notices)
+        self.assertEqual(notices['country_notice'], i18n.term('preset.eg.notice', 'es'))
+        self.assertIn(escape(notices['country_notice']), html)
+
+    def test_the_widest_spanish_table_keeps_numeric_cells_and_headers_unbreakable(self):
+        case, body = self.widest()
+        with translation.override('es'):
+            html = render_html(case, body)
+        self.assertIn(self.LONGEST, html)
+        self.assertIn(i18n.term('bequest.beneficiary_note', 'es'), html)
+        self.assertIn('th { overflow-wrap: normal; } td.num { white-space: nowrap; overflow-wrap: normal; }', html)
+        for row in body['presented']['rows']:
+            self.assertIn(f'<td class="num"><bdi dir="{row["amount"]["dir"]}">{row["amount"]["text"]}</bdi></td>', html)
+
+    def test_real_widest_spanish_pdf_text_keeps_amounts_fractions_and_headers_whole(self):
+        from django.utils.translation import gettext
+        self.require_pdf()
+        case, body = self.widest()
+        flat = self.pdf_flat(case, body)
+        with translation.override('es'):
+            headers = [gettext(word) for word in ('Name', 'Relationship', 'Fraction', 'Percentage', 'Kirat', 'Amount')]
+        for row in body['presented']['rows']:
+            for text in (row['amount']['text'], row['share']['text']):
+                self.assertIn(' '.join(text.split()), flat)
+        for header in headers:
+            self.assertIn(header, flat)
+
+    def test_real_spanish_pdf_text_has_the_beta_note_before_the_shares_and_the_spanish_letters(self):
+        from django.utils.translation import gettext
+        from api import preview
+        self.require_pdf()
+        case = self.agree(self.NAME)
+        with translation.override('es'):
+            body = preview.preview(case, offer_prompt=False)
+            heading = gettext('Heirs and shares')
+        flat = self.pdf_flat(case, body)
+        note = ' '.join(i18n.term('notice.locale_beta', 'es').split())
         self.assertIn(note, flat)
         self.assertLess(flat.index(note), flat.index(' '.join(heading.split())))
         for row in body['presented']['rows']:

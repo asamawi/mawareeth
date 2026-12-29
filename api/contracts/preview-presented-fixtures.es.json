@@ -1,0 +1,1510 @@
+{
+  "presented": {
+    "Agree: wife, son and daughter in every school": {
+      "version": 7,
+      "locale": "es",
+      "direction": "ltr",
+      "basis": {
+        "kind": "compare"
+      },
+      "state": "answer",
+      "comparison_outcome": "agreement",
+      "school_line": {
+        "code": "same_in_all_schools",
+        "text": "Mismo resultado en las cuatro escuelas suníes"
+      },
+      "rows": [
+        {
+          "person": "h1",
+          "name": null,
+          "relationship": {
+            "translated": {
+              "text": "Esposa",
+              "lang": "es",
+              "dir": "ltr"
+            },
+            "original": {
+              "text": "زوجة",
+              "lang": "ar",
+              "dir": "rtl"
+            }
+          },
+          "kind": "fixed",
+          "blocked": false,
+          "share": {
+            "fraction": {
+              "numerator": 1,
+              "denominator": 8
+            },
+            "text": "1/8",
+            "dir": "ltr"
+          },
+          "percent": {
+            "text": "12,5 %",
+            "dir": "ltr"
+          },
+          "kirat": {
+            "text": "3,00",
+            "dir": "ltr"
+          },
+          "amount": {
+            "amount_minor": 112500,
+            "currency": "SAR",
+            "text": "1.125,00 SAR",
+            "dir": "auto"
+          }
+        },
+        {
+          "person": "h2",
+          "name": null,
+          "relationship": {
+            "translated": {
+              "text": "Hijo",
+              "lang": "es",
+              "dir": "ltr"
+            },
+            "original": {
+              "text": "ابن",
+              "lang": "ar",
+              "dir": "rtl"
+            }
+          },
+          "kind": "residue",
+          "blocked": false,
+          "share": {
+            "fraction": {
+              "numerator": 7,
+              "denominator": 12
+            },
+            "text": "7/12",
+            "dir": "ltr"
+          },
+          "percent": {
+            "text": "58,3 %",
+            "dir": "ltr"
+          },
+          "kirat": {
+            "text": "14,00",
+            "dir": "ltr"
+          },
+          "amount": {
+            "amount_minor": 525000,
+            "currency": "SAR",
+            "text": "5.250,00 SAR",
+            "dir": "auto"
+          }
+        },
+        {
+          "person": "h3",
+          "name": null,
+          "relationship": {
+            "translated": {
+              "text": "Hija",
+              "lang": "es",
+              "dir": "ltr"
+            },
+            "original": {
+              "text": "بنت",
+              "lang": "ar",
+              "dir": "rtl"
+            }
+          },
+          "kind": "residue",
+          "blocked": false,
+          "share": {
+            "fraction": {
+              "numerator": 7,
+              "denominator": 24
+            },
+            "text": "7/24",
+            "dir": "ltr"
+          },
+          "percent": {
+            "text": "29,2 %",
+            "dir": "ltr"
+          },
+          "kirat": {
+            "text": "7,00",
+            "dir": "ltr"
+          },
+          "amount": {
+            "amount_minor": 262500,
+            "currency": "SAR",
+            "text": "2.625,00 SAR",
+            "dir": "auto"
+          }
+        }
+      ],
+      "rounding": null,
+      "unallocated": null,
+      "comparison": null,
+      "evidence": [
+        {
+          "order": 1,
+          "deceased": null,
+          "inherited": null,
+          "heirs": [
+            {
+              "person": "h1",
+              "stage": {
+                "step": "correction",
+                "base": 24
+              },
+              "rule": {
+                "code": "fixed",
+                "text": "Parte fija"
+              },
+              "condition": {
+                "code": "descendant",
+                "text": "Hay un descendiente"
+              },
+              "blocked_by": null,
+              "school_rule": null,
+              "option": null,
+              "verses": [
+                {
+                  "code": "quran_4_12",
+                  "text": "Corán 4:12 (An-Nisa)"
+                }
+              ],
+              "group": null,
+              "sources": null
+            },
+            {
+              "person": "h2",
+              "stage": {
+                "step": "correction",
+                "base": 24
+              },
+              "rule": {
+                "code": "residuary",
+                "text": "Heredero del resto, que recibe lo que queda"
+              },
+              "condition": null,
+              "blocked_by": null,
+              "school_rule": null,
+              "option": null,
+              "verses": [
+                {
+                  "code": "quran_4_11",
+                  "text": "Corán 4:11 (An-Nisa)"
+                }
+              ],
+              "group": null,
+              "sources": null
+            },
+            {
+              "person": "h3",
+              "stage": {
+                "step": "correction",
+                "base": 24
+              },
+              "rule": {
+                "code": "residuary",
+                "text": "Heredero del resto, que recibe lo que queda"
+              },
+              "condition": {
+                "code": "with_son",
+                "text": "Junto con un hijo"
+              },
+              "blocked_by": null,
+              "school_rule": null,
+              "option": null,
+              "verses": [
+                {
+                  "code": "quran_4_11",
+                  "text": "Corán 4:11 (An-Nisa)"
+                }
+              ],
+              "group": null,
+              "sources": null
+            }
+          ],
+          "school_rules": [],
+          "steps": [
+            {
+              "step": "base",
+              "text": "La base común de las partes fijas",
+              "params": {
+                "base": {
+                  "type": "int",
+                  "value": 8
+                }
+              }
+            },
+            {
+              "step": "correction",
+              "text": "Corrección: la base se multiplica para que cada heredero reciba partes enteras",
+              "params": {
+                "base": {
+                  "type": "int",
+                  "value": 24
+                }
+              }
+            }
+          ],
+          "unallocated": {
+            "fraction": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "text": "0/1",
+            "dir": "ltr"
+          }
+        }
+      ],
+      "refusals": [],
+      "notices": [
+        {
+          "code": "disclaimer",
+          "text": "Mawareeth es una ayuda para el cálculo, no una fatua ni asesoramiento jurídico."
+        },
+        {
+          "code": "civil_law",
+          "text": "El derecho civil local puede determinar qué forma parte de la herencia y quién puede reclamar sobre ella. Pida a un abogado local que lo confirme antes de repartir nada."
+        },
+        {
+          "code": "locale_beta",
+          "text": "Esta traducción todavía no ha sido revisada por un hablante nativo"
+        }
+      ],
+      "table": {
+        "columns": [
+          {
+            "code": "base",
+            "label": "Partes",
+            "total": {
+              "value": 8,
+              "text": "8",
+              "dir": "ltr"
+            }
+          },
+          {
+            "code": "correction",
+            "label": "Corrección",
+            "total": {
+              "value": 24,
+              "text": "24",
+              "dir": "ltr"
+            }
+          }
+        ],
+        "rows": [
+          {
+            "heir": "h1",
+            "blocked": false,
+            "group_span": 1,
+            "prescribed": {
+              "value": {
+                "numerator": 1,
+                "denominator": 8
+              },
+              "text": "1/8",
+              "dir": "ltr"
+            },
+            "cells": [
+              {
+                "value": {
+                  "value": 1,
+                  "text": "1",
+                  "dir": "ltr"
+                },
+                "span": 1
+              },
+              {
+                "value": {
+                  "value": 3,
+                  "text": "3",
+                  "dir": "ltr"
+                },
+                "span": 1
+              }
+            ]
+          },
+          {
+            "heir": "h2",
+            "blocked": false,
+            "group_span": 2,
+            "prescribed": null,
+            "cells": [
+              {
+                "value": {
+                  "value": 7,
+                  "text": "7",
+                  "dir": "ltr"
+                },
+                "span": 2
+              },
+              {
+                "value": {
+                  "value": 14,
+                  "text": "14",
+                  "dir": "ltr"
+                },
+                "span": 1
+              }
+            ]
+          },
+          {
+            "heir": "h3",
+            "blocked": false,
+            "group_span": 0,
+            "prescribed": null,
+            "cells": [
+              {
+                "value": {
+                  "value": 7,
+                  "text": "7",
+                  "dir": "ltr"
+                },
+                "span": 0
+              },
+              {
+                "value": {
+                  "value": 7,
+                  "text": "7",
+                  "dir": "ltr"
+                },
+                "span": 1
+              }
+            ]
+          }
+        ]
+      },
+      "bequest": null
+    },
+    "Differ: grandfather and full brother": {
+      "version": 7,
+      "locale": "es",
+      "direction": "ltr",
+      "basis": {
+        "kind": "compare"
+      },
+      "state": "selection_required",
+      "comparison_outcome": "difference",
+      "school_line": null,
+      "rows": [],
+      "rounding": null,
+      "unallocated": null,
+      "comparison": {
+        "schools": [
+          {
+            "school": "hanafi",
+            "label": "Hanafí",
+            "status": "calculated",
+            "refusal": null,
+            "shares": [
+              {
+                "person": "h1",
+                "blocked": false,
+                "share": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 1
+                  },
+                  "text": "1/1",
+                  "dir": "ltr"
+                }
+              },
+              {
+                "person": "h2",
+                "blocked": true,
+                "share": {
+                  "fraction": {
+                    "numerator": 0,
+                    "denominator": 1
+                  },
+                  "text": "0/1",
+                  "dir": "ltr"
+                }
+              }
+            ]
+          },
+          {
+            "school": "maliki",
+            "label": "Malikí",
+            "status": "calculated",
+            "refusal": null,
+            "shares": [
+              {
+                "person": "h1",
+                "blocked": false,
+                "share": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 2
+                  },
+                  "text": "1/2",
+                  "dir": "ltr"
+                }
+              },
+              {
+                "person": "h2",
+                "blocked": false,
+                "share": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 2
+                  },
+                  "text": "1/2",
+                  "dir": "ltr"
+                }
+              }
+            ]
+          },
+          {
+            "school": "shafii",
+            "label": "Shafií",
+            "status": "calculated",
+            "refusal": null,
+            "shares": [
+              {
+                "person": "h1",
+                "blocked": false,
+                "share": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 2
+                  },
+                  "text": "1/2",
+                  "dir": "ltr"
+                }
+              },
+              {
+                "person": "h2",
+                "blocked": false,
+                "share": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 2
+                  },
+                  "text": "1/2",
+                  "dir": "ltr"
+                }
+              }
+            ]
+          },
+          {
+            "school": "hanbali",
+            "label": "Hanbalí",
+            "status": "calculated",
+            "refusal": null,
+            "shares": [
+              {
+                "person": "h1",
+                "blocked": false,
+                "share": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 2
+                  },
+                  "text": "1/2",
+                  "dir": "ltr"
+                }
+              },
+              {
+                "person": "h2",
+                "blocked": false,
+                "share": {
+                  "fraction": {
+                    "numerator": 1,
+                    "denominator": 2
+                  },
+                  "text": "1/2",
+                  "dir": "ltr"
+                }
+              }
+            ]
+          }
+        ],
+        "differing_persons": [
+          "h1",
+          "h2"
+        ]
+      },
+      "evidence": [],
+      "refusals": [],
+      "notices": [
+        {
+          "code": "disclaimer",
+          "text": "Mawareeth es una ayuda para el cálculo, no una fatua ni asesoramiento jurídico."
+        },
+        {
+          "code": "civil_law",
+          "text": "El derecho civil local puede determinar qué forma parte de la herencia y quién puede reclamar sobre ella. Pida a un abogado local que lo confirme antes de repartir nada."
+        },
+        {
+          "code": "locale_beta",
+          "text": "Esta traducción todavía no ha sido revisada por un hablante nativo"
+        }
+      ],
+      "table": null,
+      "bequest": null
+    }
+  },
+  "chosen": {
+    "Differ: grandfather and full brother": {
+      "hanafi": {
+        "version": 7,
+        "locale": "es",
+        "direction": "ltr",
+        "basis": {
+          "kind": "school",
+          "school": "hanafi"
+        },
+        "state": "answer",
+        "comparison_outcome": "difference",
+        "school_line": {
+          "code": "school",
+          "text": "Hanafí"
+        },
+        "rows": [
+          {
+            "person": "h1",
+            "name": null,
+            "relationship": {
+              "translated": {
+                "text": "Abuelo paterno",
+                "lang": "es",
+                "dir": "ltr"
+              },
+              "original": {
+                "text": "جد",
+                "lang": "ar",
+                "dir": "rtl"
+              }
+            },
+            "kind": "residue",
+            "blocked": false,
+            "share": {
+              "fraction": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "text": "1/1",
+              "dir": "ltr"
+            },
+            "percent": {
+              "text": "100,0 %",
+              "dir": "ltr"
+            },
+            "kirat": {
+              "text": "24,00",
+              "dir": "ltr"
+            },
+            "amount": null
+          },
+          {
+            "person": "h2",
+            "name": null,
+            "relationship": {
+              "translated": {
+                "text": "Hermano germano",
+                "lang": "es",
+                "dir": "ltr"
+              },
+              "original": {
+                "text": "أخ شقيق",
+                "lang": "ar",
+                "dir": "rtl"
+              }
+            },
+            "kind": "blocked",
+            "blocked": true,
+            "share": {
+              "fraction": {
+                "numerator": 0,
+                "denominator": 1
+              },
+              "text": "0/1",
+              "dir": "ltr"
+            },
+            "percent": {
+              "text": "0,0 %",
+              "dir": "ltr"
+            },
+            "kirat": {
+              "text": "0,00",
+              "dir": "ltr"
+            },
+            "amount": null
+          }
+        ],
+        "rounding": null,
+        "unallocated": null,
+        "comparison": null,
+        "evidence": [
+          {
+            "order": 1,
+            "deceased": null,
+            "inherited": null,
+            "heirs": [
+              {
+                "person": "h1",
+                "stage": {
+                  "step": "base",
+                  "base": 1
+                },
+                "rule": {
+                  "code": "residuary",
+                  "text": "Heredero del resto, que recibe lo que queda"
+                },
+                "condition": {
+                  "code": "no_descendant",
+                  "text": "No hay ningún descendiente"
+                },
+                "blocked_by": null,
+                "school_rule": {
+                  "code": "grandfather_blocks_siblings",
+                  "text": "Escuela Hanafí: el abuelo paterno bloquea a los hermanos germanos y consanguíneos"
+                },
+                "option": null,
+                "verses": [],
+                "group": null,
+                "sources": null
+              },
+              {
+                "person": "h2",
+                "stage": null,
+                "rule": {
+                  "code": "blocked",
+                  "text": "Bloqueado: no hereda"
+                },
+                "condition": null,
+                "blocked_by": {
+                  "code": "grandfather",
+                  "text": "Bloqueado por el abuelo paterno"
+                },
+                "school_rule": {
+                  "code": "grandfather_blocks_siblings",
+                  "text": "Escuela Hanafí: el abuelo paterno bloquea a los hermanos germanos y consanguíneos"
+                },
+                "option": null,
+                "verses": [],
+                "group": null,
+                "sources": null
+              }
+            ],
+            "school_rules": [
+              {
+                "code": "grandfather_blocks_siblings",
+                "text": "Escuela Hanafí: el abuelo paterno bloquea a los hermanos germanos y consanguíneos"
+              }
+            ],
+            "steps": [
+              {
+                "step": "base",
+                "text": "La base común de las partes fijas",
+                "params": {
+                  "base": {
+                    "type": "int",
+                    "value": 1
+                  }
+                }
+              }
+            ],
+            "unallocated": {
+              "fraction": {
+                "numerator": 0,
+                "denominator": 1
+              },
+              "text": "0/1",
+              "dir": "ltr"
+            }
+          }
+        ],
+        "refusals": [],
+        "notices": [
+          {
+            "code": "disclaimer",
+            "text": "Mawareeth es una ayuda para el cálculo, no una fatua ni asesoramiento jurídico."
+          },
+          {
+            "code": "civil_law",
+            "text": "El derecho civil local puede determinar qué forma parte de la herencia y quién puede reclamar sobre ella. Pida a un abogado local que lo confirme antes de repartir nada."
+          },
+          {
+            "code": "locale_beta",
+            "text": "Esta traducción todavía no ha sido revisada por un hablante nativo"
+          }
+        ],
+        "table": {
+          "columns": [
+            {
+              "code": "base",
+              "label": "Partes",
+              "total": {
+                "value": 1,
+                "text": "1",
+                "dir": "ltr"
+              }
+            }
+          ],
+          "rows": [
+            {
+              "heir": "h1",
+              "blocked": false,
+              "group_span": 1,
+              "prescribed": null,
+              "cells": [
+                {
+                  "value": {
+                    "value": 1,
+                    "text": "1",
+                    "dir": "ltr"
+                  },
+                  "span": 1
+                }
+              ]
+            },
+            {
+              "heir": "h2",
+              "blocked": true,
+              "group_span": 1,
+              "prescribed": null,
+              "cells": [
+                {
+                  "value": null,
+                  "span": 1
+                }
+              ]
+            }
+          ]
+        },
+        "bequest": null
+      },
+      "maliki": {
+        "version": 7,
+        "locale": "es",
+        "direction": "ltr",
+        "basis": {
+          "kind": "school",
+          "school": "maliki"
+        },
+        "state": "answer",
+        "comparison_outcome": "difference",
+        "school_line": {
+          "code": "school",
+          "text": "Malikí"
+        },
+        "rows": [
+          {
+            "person": "h1",
+            "name": null,
+            "relationship": {
+              "translated": {
+                "text": "Abuelo paterno",
+                "lang": "es",
+                "dir": "ltr"
+              },
+              "original": {
+                "text": "جد",
+                "lang": "ar",
+                "dir": "rtl"
+              }
+            },
+            "kind": "residue",
+            "blocked": false,
+            "share": {
+              "fraction": {
+                "numerator": 1,
+                "denominator": 2
+              },
+              "text": "1/2",
+              "dir": "ltr"
+            },
+            "percent": {
+              "text": "50,0 %",
+              "dir": "ltr"
+            },
+            "kirat": {
+              "text": "12,00",
+              "dir": "ltr"
+            },
+            "amount": null
+          },
+          {
+            "person": "h2",
+            "name": null,
+            "relationship": {
+              "translated": {
+                "text": "Hermano germano",
+                "lang": "es",
+                "dir": "ltr"
+              },
+              "original": {
+                "text": "أخ شقيق",
+                "lang": "ar",
+                "dir": "rtl"
+              }
+            },
+            "kind": "residue",
+            "blocked": false,
+            "share": {
+              "fraction": {
+                "numerator": 1,
+                "denominator": 2
+              },
+              "text": "1/2",
+              "dir": "ltr"
+            },
+            "percent": {
+              "text": "50,0 %",
+              "dir": "ltr"
+            },
+            "kirat": {
+              "text": "12,00",
+              "dir": "ltr"
+            },
+            "amount": null
+          }
+        ],
+        "rounding": null,
+        "unallocated": null,
+        "comparison": null,
+        "evidence": [
+          {
+            "order": 1,
+            "deceased": null,
+            "inherited": null,
+            "heirs": [
+              {
+                "person": "h1",
+                "stage": {
+                  "step": "base",
+                  "base": 2
+                },
+                "rule": {
+                  "code": "grandfather_best_option",
+                  "text": "El abuelo paterno recibe la más favorable de sus opciones con los hermanos"
+                },
+                "condition": {
+                  "code": "with_siblings",
+                  "text": "Junto con hermanos germanos o consanguíneos"
+                },
+                "blocked_by": null,
+                "school_rule": {
+                  "code": "grandfather_shares_with_siblings",
+                  "text": "Escuelas Hanbalí, Malikí y Shafií: el abuelo paterno reparte la herencia con los hermanos germanos y consanguíneos"
+                },
+                "option": {
+                  "code": "muqasama",
+                  "text": "Repartir la herencia con los hermanos como un hermano más"
+                },
+                "verses": [],
+                "group": null,
+                "sources": null
+              },
+              {
+                "person": "h2",
+                "stage": {
+                  "step": "base",
+                  "base": 2
+                },
+                "rule": {
+                  "code": "residuary",
+                  "text": "Heredero del resto, que recibe lo que queda"
+                },
+                "condition": {
+                  "code": "with_grandfather",
+                  "text": "Junto con el abuelo paterno"
+                },
+                "blocked_by": null,
+                "school_rule": {
+                  "code": "grandfather_shares_with_siblings",
+                  "text": "Escuelas Hanbalí, Malikí y Shafií: el abuelo paterno reparte la herencia con los hermanos germanos y consanguíneos"
+                },
+                "option": null,
+                "verses": [
+                  {
+                    "code": "quran_4_176",
+                    "text": "Corán 4:176 (An-Nisa)"
+                  }
+                ],
+                "group": null,
+                "sources": null
+              }
+            ],
+            "school_rules": [
+              {
+                "code": "grandfather_shares_with_siblings",
+                "text": "Escuelas Hanbalí, Malikí y Shafií: el abuelo paterno reparte la herencia con los hermanos germanos y consanguíneos"
+              }
+            ],
+            "steps": [
+              {
+                "step": "base",
+                "text": "La base común de las partes fijas",
+                "params": {
+                  "base": {
+                    "type": "int",
+                    "value": 2
+                  }
+                }
+              }
+            ],
+            "unallocated": {
+              "fraction": {
+                "numerator": 0,
+                "denominator": 1
+              },
+              "text": "0/1",
+              "dir": "ltr"
+            }
+          }
+        ],
+        "refusals": [],
+        "notices": [
+          {
+            "code": "disclaimer",
+            "text": "Mawareeth es una ayuda para el cálculo, no una fatua ni asesoramiento jurídico."
+          },
+          {
+            "code": "civil_law",
+            "text": "El derecho civil local puede determinar qué forma parte de la herencia y quién puede reclamar sobre ella. Pida a un abogado local que lo confirme antes de repartir nada."
+          },
+          {
+            "code": "locale_beta",
+            "text": "Esta traducción todavía no ha sido revisada por un hablante nativo"
+          }
+        ],
+        "table": {
+          "columns": [
+            {
+              "code": "base",
+              "label": "Partes",
+              "total": {
+                "value": 2,
+                "text": "2",
+                "dir": "ltr"
+              }
+            }
+          ],
+          "rows": [
+            {
+              "heir": "h1",
+              "blocked": false,
+              "group_span": 1,
+              "prescribed": null,
+              "cells": [
+                {
+                  "value": {
+                    "value": 1,
+                    "text": "1",
+                    "dir": "ltr"
+                  },
+                  "span": 1
+                }
+              ]
+            },
+            {
+              "heir": "h2",
+              "blocked": false,
+              "group_span": 1,
+              "prescribed": null,
+              "cells": [
+                {
+                  "value": {
+                    "value": 1,
+                    "text": "1",
+                    "dir": "ltr"
+                  },
+                  "span": 1
+                }
+              ]
+            }
+          ]
+        },
+        "bequest": null
+      },
+      "shafii": {
+        "version": 7,
+        "locale": "es",
+        "direction": "ltr",
+        "basis": {
+          "kind": "school",
+          "school": "shafii"
+        },
+        "state": "answer",
+        "comparison_outcome": "difference",
+        "school_line": {
+          "code": "school",
+          "text": "Shafií"
+        },
+        "rows": [
+          {
+            "person": "h1",
+            "name": null,
+            "relationship": {
+              "translated": {
+                "text": "Abuelo paterno",
+                "lang": "es",
+                "dir": "ltr"
+              },
+              "original": {
+                "text": "جد",
+                "lang": "ar",
+                "dir": "rtl"
+              }
+            },
+            "kind": "residue",
+            "blocked": false,
+            "share": {
+              "fraction": {
+                "numerator": 1,
+                "denominator": 2
+              },
+              "text": "1/2",
+              "dir": "ltr"
+            },
+            "percent": {
+              "text": "50,0 %",
+              "dir": "ltr"
+            },
+            "kirat": {
+              "text": "12,00",
+              "dir": "ltr"
+            },
+            "amount": null
+          },
+          {
+            "person": "h2",
+            "name": null,
+            "relationship": {
+              "translated": {
+                "text": "Hermano germano",
+                "lang": "es",
+                "dir": "ltr"
+              },
+              "original": {
+                "text": "أخ شقيق",
+                "lang": "ar",
+                "dir": "rtl"
+              }
+            },
+            "kind": "residue",
+            "blocked": false,
+            "share": {
+              "fraction": {
+                "numerator": 1,
+                "denominator": 2
+              },
+              "text": "1/2",
+              "dir": "ltr"
+            },
+            "percent": {
+              "text": "50,0 %",
+              "dir": "ltr"
+            },
+            "kirat": {
+              "text": "12,00",
+              "dir": "ltr"
+            },
+            "amount": null
+          }
+        ],
+        "rounding": null,
+        "unallocated": null,
+        "comparison": null,
+        "evidence": [
+          {
+            "order": 1,
+            "deceased": null,
+            "inherited": null,
+            "heirs": [
+              {
+                "person": "h1",
+                "stage": {
+                  "step": "base",
+                  "base": 2
+                },
+                "rule": {
+                  "code": "grandfather_best_option",
+                  "text": "El abuelo paterno recibe la más favorable de sus opciones con los hermanos"
+                },
+                "condition": {
+                  "code": "with_siblings",
+                  "text": "Junto con hermanos germanos o consanguíneos"
+                },
+                "blocked_by": null,
+                "school_rule": {
+                  "code": "grandfather_shares_with_siblings",
+                  "text": "Escuelas Hanbalí, Malikí y Shafií: el abuelo paterno reparte la herencia con los hermanos germanos y consanguíneos"
+                },
+                "option": {
+                  "code": "muqasama",
+                  "text": "Repartir la herencia con los hermanos como un hermano más"
+                },
+                "verses": [],
+                "group": null,
+                "sources": null
+              },
+              {
+                "person": "h2",
+                "stage": {
+                  "step": "base",
+                  "base": 2
+                },
+                "rule": {
+                  "code": "residuary",
+                  "text": "Heredero del resto, que recibe lo que queda"
+                },
+                "condition": {
+                  "code": "with_grandfather",
+                  "text": "Junto con el abuelo paterno"
+                },
+                "blocked_by": null,
+                "school_rule": {
+                  "code": "grandfather_shares_with_siblings",
+                  "text": "Escuelas Hanbalí, Malikí y Shafií: el abuelo paterno reparte la herencia con los hermanos germanos y consanguíneos"
+                },
+                "option": null,
+                "verses": [
+                  {
+                    "code": "quran_4_176",
+                    "text": "Corán 4:176 (An-Nisa)"
+                  }
+                ],
+                "group": null,
+                "sources": null
+              }
+            ],
+            "school_rules": [
+              {
+                "code": "grandfather_shares_with_siblings",
+                "text": "Escuelas Hanbalí, Malikí y Shafií: el abuelo paterno reparte la herencia con los hermanos germanos y consanguíneos"
+              }
+            ],
+            "steps": [
+              {
+                "step": "base",
+                "text": "La base común de las partes fijas",
+                "params": {
+                  "base": {
+                    "type": "int",
+                    "value": 2
+                  }
+                }
+              }
+            ],
+            "unallocated": {
+              "fraction": {
+                "numerator": 0,
+                "denominator": 1
+              },
+              "text": "0/1",
+              "dir": "ltr"
+            }
+          }
+        ],
+        "refusals": [],
+        "notices": [
+          {
+            "code": "disclaimer",
+            "text": "Mawareeth es una ayuda para el cálculo, no una fatua ni asesoramiento jurídico."
+          },
+          {
+            "code": "civil_law",
+            "text": "El derecho civil local puede determinar qué forma parte de la herencia y quién puede reclamar sobre ella. Pida a un abogado local que lo confirme antes de repartir nada."
+          },
+          {
+            "code": "locale_beta",
+            "text": "Esta traducción todavía no ha sido revisada por un hablante nativo"
+          }
+        ],
+        "table": {
+          "columns": [
+            {
+              "code": "base",
+              "label": "Partes",
+              "total": {
+                "value": 2,
+                "text": "2",
+                "dir": "ltr"
+              }
+            }
+          ],
+          "rows": [
+            {
+              "heir": "h1",
+              "blocked": false,
+              "group_span": 1,
+              "prescribed": null,
+              "cells": [
+                {
+                  "value": {
+                    "value": 1,
+                    "text": "1",
+                    "dir": "ltr"
+                  },
+                  "span": 1
+                }
+              ]
+            },
+            {
+              "heir": "h2",
+              "blocked": false,
+              "group_span": 1,
+              "prescribed": null,
+              "cells": [
+                {
+                  "value": {
+                    "value": 1,
+                    "text": "1",
+                    "dir": "ltr"
+                  },
+                  "span": 1
+                }
+              ]
+            }
+          ]
+        },
+        "bequest": null
+      },
+      "hanbali": {
+        "version": 7,
+        "locale": "es",
+        "direction": "ltr",
+        "basis": {
+          "kind": "school",
+          "school": "hanbali"
+        },
+        "state": "answer",
+        "comparison_outcome": "difference",
+        "school_line": {
+          "code": "school",
+          "text": "Hanbalí"
+        },
+        "rows": [
+          {
+            "person": "h1",
+            "name": null,
+            "relationship": {
+              "translated": {
+                "text": "Abuelo paterno",
+                "lang": "es",
+                "dir": "ltr"
+              },
+              "original": {
+                "text": "جد",
+                "lang": "ar",
+                "dir": "rtl"
+              }
+            },
+            "kind": "residue",
+            "blocked": false,
+            "share": {
+              "fraction": {
+                "numerator": 1,
+                "denominator": 2
+              },
+              "text": "1/2",
+              "dir": "ltr"
+            },
+            "percent": {
+              "text": "50,0 %",
+              "dir": "ltr"
+            },
+            "kirat": {
+              "text": "12,00",
+              "dir": "ltr"
+            },
+            "amount": null
+          },
+          {
+            "person": "h2",
+            "name": null,
+            "relationship": {
+              "translated": {
+                "text": "Hermano germano",
+                "lang": "es",
+                "dir": "ltr"
+              },
+              "original": {
+                "text": "أخ شقيق",
+                "lang": "ar",
+                "dir": "rtl"
+              }
+            },
+            "kind": "residue",
+            "blocked": false,
+            "share": {
+              "fraction": {
+                "numerator": 1,
+                "denominator": 2
+              },
+              "text": "1/2",
+              "dir": "ltr"
+            },
+            "percent": {
+              "text": "50,0 %",
+              "dir": "ltr"
+            },
+            "kirat": {
+              "text": "12,00",
+              "dir": "ltr"
+            },
+            "amount": null
+          }
+        ],
+        "rounding": null,
+        "unallocated": null,
+        "comparison": null,
+        "evidence": [
+          {
+            "order": 1,
+            "deceased": null,
+            "inherited": null,
+            "heirs": [
+              {
+                "person": "h1",
+                "stage": {
+                  "step": "base",
+                  "base": 2
+                },
+                "rule": {
+                  "code": "grandfather_best_option",
+                  "text": "El abuelo paterno recibe la más favorable de sus opciones con los hermanos"
+                },
+                "condition": {
+                  "code": "with_siblings",
+                  "text": "Junto con hermanos germanos o consanguíneos"
+                },
+                "blocked_by": null,
+                "school_rule": {
+                  "code": "grandfather_shares_with_siblings",
+                  "text": "Escuelas Hanbalí, Malikí y Shafií: el abuelo paterno reparte la herencia con los hermanos germanos y consanguíneos"
+                },
+                "option": {
+                  "code": "muqasama",
+                  "text": "Repartir la herencia con los hermanos como un hermano más"
+                },
+                "verses": [],
+                "group": null,
+                "sources": null
+              },
+              {
+                "person": "h2",
+                "stage": {
+                  "step": "base",
+                  "base": 2
+                },
+                "rule": {
+                  "code": "residuary",
+                  "text": "Heredero del resto, que recibe lo que queda"
+                },
+                "condition": {
+                  "code": "with_grandfather",
+                  "text": "Junto con el abuelo paterno"
+                },
+                "blocked_by": null,
+                "school_rule": {
+                  "code": "grandfather_shares_with_siblings",
+                  "text": "Escuelas Hanbalí, Malikí y Shafií: el abuelo paterno reparte la herencia con los hermanos germanos y consanguíneos"
+                },
+                "option": null,
+                "verses": [
+                  {
+                    "code": "quran_4_176",
+                    "text": "Corán 4:176 (An-Nisa)"
+                  }
+                ],
+                "group": null,
+                "sources": null
+              }
+            ],
+            "school_rules": [
+              {
+                "code": "grandfather_shares_with_siblings",
+                "text": "Escuelas Hanbalí, Malikí y Shafií: el abuelo paterno reparte la herencia con los hermanos germanos y consanguíneos"
+              }
+            ],
+            "steps": [
+              {
+                "step": "base",
+                "text": "La base común de las partes fijas",
+                "params": {
+                  "base": {
+                    "type": "int",
+                    "value": 2
+                  }
+                }
+              }
+            ],
+            "unallocated": {
+              "fraction": {
+                "numerator": 0,
+                "denominator": 1
+              },
+              "text": "0/1",
+              "dir": "ltr"
+            }
+          }
+        ],
+        "refusals": [],
+        "notices": [
+          {
+            "code": "disclaimer",
+            "text": "Mawareeth es una ayuda para el cálculo, no una fatua ni asesoramiento jurídico."
+          },
+          {
+            "code": "civil_law",
+            "text": "El derecho civil local puede determinar qué forma parte de la herencia y quién puede reclamar sobre ella. Pida a un abogado local que lo confirme antes de repartir nada."
+          },
+          {
+            "code": "locale_beta",
+            "text": "Esta traducción todavía no ha sido revisada por un hablante nativo"
+          }
+        ],
+        "table": {
+          "columns": [
+            {
+              "code": "base",
+              "label": "Partes",
+              "total": {
+                "value": 2,
+                "text": "2",
+                "dir": "ltr"
+              }
+            }
+          ],
+          "rows": [
+            {
+              "heir": "h1",
+              "blocked": false,
+              "group_span": 1,
+              "prescribed": null,
+              "cells": [
+                {
+                  "value": {
+                    "value": 1,
+                    "text": "1",
+                    "dir": "ltr"
+                  },
+                  "span": 1
+                }
+              ]
+            },
+            {
+              "heir": "h2",
+              "blocked": false,
+              "group_span": 1,
+              "prescribed": null,
+              "cells": [
+                {
+                  "value": {
+                    "value": 1,
+                    "text": "1",
+                    "dir": "ltr"
+                  },
+                  "span": 1
+                }
+              ]
+            }
+          ]
+        },
+        "bequest": null
+      }
+    }
+  }
+}

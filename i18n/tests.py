@@ -103,7 +103,7 @@ class LookupTests(SimpleTestCase):
             self.assertEqual(i18n.resolve_locale('qaa'), 'en')
 
     def test_registry_values(self):
-        self.assertEqual(i18n.published_codes(), ['ar', 'en', 'fr', 'ur', 'hi', 'id', 'ms', 'tr', 'de'])
+        self.assertEqual(i18n.published_codes(), ['ar', 'en', 'fr', 'ur', 'hi', 'id', 'ms', 'tr', 'de', 'es'])
         self.assertEqual((i18n.default_locale(), i18n.fallback_locale()), ('ar', 'en'))
         self.assertEqual(i18n.locale_config('ar')['direction'], 'rtl')
         self.assertEqual((i18n.locale_config('ur')['direction'], i18n.locale_config('ur')['review']), ('rtl', 'pending'))
@@ -111,13 +111,13 @@ class LookupTests(SimpleTestCase):
         self.assertEqual((hindi['direction'], hindi['review'], hindi['numbering_system'], hindi['babel_locale'], hindi['own_name']),
                          ('ltr', 'pending', 'latn', 'hi', 'हिन्दी'))
         self.assertEqual(hindi['pdf_font_stack'], ['Noto Sans Devanagari', 'Noto Sans', 'Noto Naskh Arabic'])
-        for code, own_name in (('id', 'Bahasa Indonesia'), ('ms', 'Bahasa Melayu'), ('tr', 'Türkçe'), ('de', 'Deutsch')):
+        for code, own_name in (('id', 'Bahasa Indonesia'), ('ms', 'Bahasa Melayu'), ('tr', 'Türkçe'), ('de', 'Deutsch'), ('es', 'Español')):
             config = i18n.locale_config(code)
             self.assertEqual((config['direction'], config['review'], config['numbering_system'], config['babel_locale'], config['own_name']),
                              ('ltr', 'pending', 'latn', code, own_name))
             self.assertEqual(config['pdf_font_stack'], ['Noto Sans', 'Noto Naskh Arabic'])
         self.assertEqual({c: i18n.locale_config(c)['default_currency'] for c in i18n.published_codes()},
-                         {'ar': 'SAR', 'en': 'USD', 'fr': 'EUR', 'ur': 'PKR', 'hi': 'INR', 'id': 'IDR', 'ms': 'MYR', 'tr': 'TRY', 'de': 'EUR'})
+                         {'ar': 'SAR', 'en': 'USD', 'fr': 'EUR', 'ur': 'PKR', 'hi': 'INR', 'id': 'IDR', 'ms': 'MYR', 'tr': 'TRY', 'de': 'EUR', 'es': 'EUR'})
         from babel import numbers
         for code in i18n.published_codes():
             self.assertIn(i18n.locale_config(code)['default_currency'], numbers.list_currencies())
@@ -248,6 +248,49 @@ class GermanServerTextTests(SimpleTestCase):
                 self.assertIn(f'Großmutter {side}', text, key)
 
 
+class SpanishServerTextTests(SimpleTestCase):
+    """Story 19.2: the Spanish server text uses the owner-confirmed terms and never the forbidden words."""
+
+    @staticmethod
+    def msgstrs(code='es'):
+        return MalayServerTextTests.msgstrs(code)
+
+    def test_the_spanish_catalog_is_complete(self):
+        spanish = self.msgstrs()
+        self.assertEqual(set(spanish), set(self.msgstrs('fr')))
+        self.assertTrue(all(str(value).strip() for value in spanish.values()))
+
+    def test_the_confirmed_terms_are_used_for_the_legacy_relationship_labels_and_radd(self):
+        spanish = self.msgstrs()
+        self.assertEqual((spanish['Shortage'], spanish['Shortage calc'], spanish['Excess']), ('Radd', 'Cálculo del radd', 'Awl'))
+        self.assertEqual((spanish['School'], spanish['Heir'], spanish['Deceased'], spanish['Estate']),
+                         ('Escuela', 'Heredero', 'Persona fallecida', 'Herencia'))
+        for msgid, key in (('Brother', 'brother'), ('Sister', 'sister'), ('GrandFather', 'grandfather'),
+                           ('GrandMother', 'paternal_grandmother'), ('Uncle', 'uncle'), ('Wife', 'wife'),
+                           ('Husband', 'husband'), ('Mother', 'mother'), ('Father', 'father'), ('Son', 'son'),
+                           ('Daughter', 'daughter')):
+            self.assertEqual(str(spanish[msgid]).strip(), i18n.term(f'relationship.{key}', 'es'), msgid)
+
+    def test_the_arithmetic_relation_of_two_deaths_is_not_called_kinship(self):
+        for code, relation, kinship in (('de', 'Zahlenverhältnis', 'Verwandtschaft'), ('es', 'Relación numérica', 'Parentesco')):
+            texts = self.msgstrs(code)
+            self.assertEqual((texts['Relation'], texts['Relationship']), (relation, kinship))
+
+    def test_no_spanish_text_says_stepsibling_and_legitima_is_only_denied(self):
+        import unicodedata
+        texts = {**{f'po:{k}': str(v) for k, v in self.msgstrs().items()},
+                 **{k: i18n.term(k, 'es') for k in i18n.catalog('es').terms}}
+        for key, text in texts.items():
+            self.assertNotRegex(text.lower(), 'hermanastr', key)
+            self.assertNotRegex(text, '[\u0600-\u06ff]', key)
+            # The one permitted use denies it; anything left over, in any case, affirms it.
+            self.assertNotRegex(unicodedata.normalize('NFC', text).replace('no es la legítima', '').lower(), 'leg[ií]tima', key)
+
+    def test_the_maliki_texts_name_both_grandmothers(self):
+        for key in ('proof.rule.grandfather_malikiyya', 'refusal.malikiyya_disputed'):
+            self.assertRegex(i18n.term(key, 'es'), r'abuela \(paterna o materna\)|abuela paterna o materna', key)
+
+
 class ConsumerTests(SimpleTestCase):
     def test_settings_derive_from_the_registry(self):
         self.assertEqual(settings.LANGUAGES, i18n.django_languages())
@@ -342,6 +385,16 @@ class GlyphCheckTests(SimpleTestCase):
         self.assertEqual(len(errors), 1)
         for part in ('en', 'proof.step.base', 'U+007A'):
             self.assertIn(part, errors[0])
+
+    def test_the_typed_spanish_letters_are_sampled(self):
+        sample = glyphs.texts_of('es')['typed:characters']
+        for character in 'áéíóúüñÑ¿¡':
+            self.assertIn(character, sample)
+        missing = {ord('ü'), ord('Ñ'), ord('¡')}
+        covered = {ord(char) for char in sample} - missing
+        errors = glyphs.check({'es': ['A']}, {'es': {'typed:characters': sample}}, {'A': covered}.get)
+        for point in missing:
+            self.assertTrue(any(f'U+{point:04X}' in error for error in errors), point)
 
     def test_format_samples_cover_every_offered_currency_and_the_date_kinds(self):
         from presentation.formatting import DIGITS

@@ -210,8 +210,8 @@ test("every locale has its own interview text", () => {
     for (let i = 0; translatable && i < locales.length; i++) {
       for (let j = i + 1; j < locales.length; j++) {
         // The spec deliberately uses the same Zoom status sentence in English and French.
-        // German uses the word "Zoom" too.
-        if (path === "interview.treeZoomStatus" && ["en", "fr", "de"].includes(locales[i]) && ["en", "fr", "de"].includes(locales[j])) {
+        // German and Spanish use the word "Zoom" too.
+        if (path === "interview.treeZoomStatus" && ["en", "fr", "de", "es"].includes(locales[i]) && ["en", "fr", "de", "es"].includes(locales[j])) {
           assert.equal(byLocale[i].get(path), "Zoom {percent}");
           assert.equal(byLocale[j].get(path), "Zoom {percent}");
           continue;
@@ -226,6 +226,30 @@ test("every locale has its own interview text", () => {
           const literal = path === "interview.heirNameLabel" ? "Name (optional)" : "{heir} {n}";
           assert.equal(byLocale[i].get(path), literal);
           assert.equal(byLocale[j].get(path), literal);
+          continue;
+        }
+        // Spanish writes the numbered heir "{heir} {n}" as English and German do.
+        if (path === "interview.heirNumbered" && locales[j] === "es" && ["en", "de"].includes(locales[i])) {
+          assert.equal(byLocale[i].get(path), "{heir} {n}");
+          assert.equal(byLocale[j].get(path), "{heir} {n}");
+          continue;
+        }
+        // "No" is the same word in English and Spanish.
+        if ((path === "interview.relativesNo" || path === "interview.countryFacts.no") && locales[i] === "en" && locales[j] === "es") {
+          assert.equal(byLocale[i].get(path), "No");
+          assert.equal(byLocale[j].get(path), "No");
+          continue;
+        }
+        // "de" is the same word in French and Spanish.
+        if (path === "interview.previewOf" && locales[i] === "fr" && locales[j] === "es") {
+          assert.equal(byLocale[i].get(path), "{heir} de {deceased}");
+          assert.equal(byLocale[j].get(path), "{heir} de {deceased}");
+          continue;
+        }
+        // Spanish writes "Beta" as English, German, Indonesian, Malay and Turkish do.
+        if (path === "interview.countryLawBeta" && locales[j] === "es" && ["en", "de", "id", "ms", "tr"].includes(locales[i])) {
+          assert.equal(byLocale[i].get(path), "Beta");
+          assert.equal(byLocale[j].get(path), "Beta");
           continue;
         }
         // German writes "Beta" as English, Indonesian, Malay and Turkish do.

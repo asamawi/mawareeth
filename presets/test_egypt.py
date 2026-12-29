@@ -779,7 +779,7 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
         self.assertTrue(all(step['sources'] for step in block['steps']))
 
     def test_the_presets_list_has_eg_with_beta_in_every_locale(self):
-        for locale in LOCALES:
+        for locale in i18n.published_codes():
             with self.subTest(locale=locale):
                 response = self.client.get('/api/v1/presets/', secure=True, headers={'Accept-Language': locale})
                 choices = response.json()['choices']

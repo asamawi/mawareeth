@@ -107,7 +107,7 @@ msgid "SonOfPaternalUncle"
 msgstr "Sohn des väterlichen Halbbruders des Vaters"
 
 msgid "Relation"
-msgstr "Verwandtschaft"
+msgstr "Zahlenverhältnis"
 
 msgid "Name"
 msgstr "Name"

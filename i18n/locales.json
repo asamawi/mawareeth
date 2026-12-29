@@ -128,6 +128,20 @@
       "published": true,
       "review": "pending",
       "default_currency": "EUR"
+    },
+    {
+      "babel_locale": "es",
+      "code": "es",
+      "direction": "ltr",
+      "numbering_system": "latn",
+      "own_name": "Español",
+      "pdf_font_stack": [
+        "Noto Sans",
+        "Noto Naskh Arabic"
+      ],
+      "published": true,
+      "review": "pending",
+      "default_currency": "EUR"
     }
   ],
   "schema_version": 1

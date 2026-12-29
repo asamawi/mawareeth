@@ -15,6 +15,7 @@ TEXTS = {
         'ms': 'Undang-undang negara ini tidak lagi tersedia.',
         'tr': 'Bu ülke hukuku artık kullanılamıyor.',
         'de': 'Dieses Landesrecht ist nicht mehr verfügbar.',
+        'es': 'Esta ley de país ya no está disponible.',
     },
     'citation_missing': {
         'ar': 'لا يستطيع قانون هذا البلد الاستشهاد بقاعدة تحتاجها هذه الأسرة، لذلك لا تُعرض أي أنصبة.',
@@ -26,5 +27,6 @@ TEXTS = {
         'ms': 'Undang-undang negara ini tidak dapat memetik peraturan yang diperlukan oleh keluarga ini, jadi tiada bahagian dipaparkan.',
         'tr': 'Bu ülke hukuku, bu ailenin ihtiyaç duyduğu bir kurala atıf yapamıyor, bu yüzden pay gösterilmiyor.',
         'de': 'Dieses Landesrecht kann eine Regel, die diese Familie benötigt, nicht belegen, daher werden keine Anteile angezeigt.',
+        'es': 'Esta ley de país no puede citar una regla que esta familia necesita, así que no se muestran partes.',
     },
 }

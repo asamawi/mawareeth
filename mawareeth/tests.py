@@ -738,6 +738,9 @@ class WebRootRedirectTests(TestCase):
             "en-US,en;q=0.9": "/en/",
             "ms-MY": "/ms/",
             "de-DE,de;q=0.9": "/de/",
+            "es-MX,es;q=0.9": "/es/",
+            "es-MX": "/es/",
+            "de-AT": "/de/",
             "nl-NL,nl;q=0.9,tr;q=0.8,en;q=0.7": "/tr/",
             "en;q=0.5,ur;q=0.9": "/ur/",
             "*": "/ar/",
@@ -752,6 +755,10 @@ class WebRootRedirectTests(TestCase):
         self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
         response = self.client.get("/", secure=True, headers={"accept-language": "fr"})
         self.assertRedirectsTo(response, "/en/")
+
+    def test_spanish_language_cookie(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "es"
+        self.assertRedirectsTo(self.client.get("/", secure=True), "/es/")
 
     def test_german_language_cookie(self):
         self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "de"

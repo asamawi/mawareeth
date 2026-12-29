@@ -14,4 +14,5 @@ export const pageErrors: Record<Locale, Messages["pageError"]> = {
   "ms": { title: "Halaman ini tidak dimuatkan dengan betul", body: "Muat semula halaman untuk meneruskan. Jawapan anda yang disimpan dikekalkan.", reload: "Muat semula halaman", interview: "Kembali ke temu duga" },
   "tr": { title: "Bu sayfa doğru yüklenmedi", body: "Devam etmek için sayfayı yeniden yükleyin. Kayıtlı yanıtlarınız korunur.", reload: "Sayfayı yeniden yükle", interview: "Görüşmeye dön" },
   "de": { title: "Diese Seite wurde nicht richtig geladen", body: "Laden Sie die Seite neu, um fortzufahren. Ihre gespeicherten Antworten bleiben erhalten.", reload: "Seite neu laden", interview: "Zurück zur Befragung" },
+  "es": { title: "Esta página no se cargó correctamente", body: "Vuelva a cargar la página para continuar. Sus respuestas guardadas se conservan.", reload: "Volver a cargar la página", interview: "Volver a la entrevista" },
 };

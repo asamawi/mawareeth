@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page, Route } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { directionOf, messages } from "../src/i18n/messages";
@@ -10,6 +10,12 @@ const agree = (JSON.parse(readFileSync(join(process.cwd(), "..", "api", "contrac
   .fixtures.find((item) => item.title === "Agree: wife, son and daughter in every school")!;
 const served = JSON.parse(readFileSync(join(process.cwd(), "..", "api", "contracts", "preview-presented-fixtures.json"), "utf8")) as { presented: Record<string, unknown> };
 const agreeResponse = { ...agree.response, presented: served.presented[agree.title] };
+
+/** The bridge's own output in this Locale, for the Locales that have a fixture file (all with the Beta notice). */
+function ownPresented(locale: string): unknown {
+  const file = join(process.cwd(), "..", "api", "contracts", `preview-presented-fixtures.${locale}.json`);
+  return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as { presented: Record<string, unknown> }).presented[agree.title] : null;
+}
 
 const SUGGESTION = "Estate of the deceased, 1 January 2026";
 
@@ -270,7 +276,7 @@ for (const locale of ["en", "ar", "ur"] as const) {
   });
 }
 
-for (const locale of ["en", "ar", "fr", "ur", "hi", "id", "ms", "tr", "de"] as const) {
+for (const locale of ["en", "ar", "fr", "ur", "hi", "id", "ms", "tr", "de", "es"] as const) {
   const text = messages[locale].results;
   const names = [text.pdfDownload, text.save, text.shareAction, text.whatsappAction];
   const action = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -373,9 +379,11 @@ for (const locale of ["en", "ar", "fr", "ur", "hi", "id", "ms", "tr", "de"] as c
         test(`axe at ${width}px in ${scheme} mode`, async ({ page, api }) => {
           await page.emulateMedia({ colorScheme: scheme });
           await page.setViewportSize({ width, height: 800 });
-          stubResults(api);
+          const own = ownPresented(locale);
+          stubResults(api, own ? { getPreview: json(200, { ...agree.response, presented: own }) } : {});
           await page.goto(`/${locale}/results/`);
           await expect(action(page, text.pdfDownload)).toBeVisible();
+          if (own) await expect(page.locator("main [data-notice='locale_beta']").first()).toBeVisible();
           expect(await serious(page)).toEqual([]);
         });
       }
@@ -383,7 +391,7 @@ for (const locale of ["en", "ar", "fr", "ur", "hi", "id", "ms", "tr", "de"] as c
   });
 }
 
-for (const locale of ["en", "ar", "fr", "ur", "hi", "id", "ms", "tr", "de"] as const) {
+for (const locale of ["en", "ar", "fr", "ur", "hi", "id", "ms", "tr", "de", "es"] as const) {
   const text = messages[locale].results;
   for (const withAmount of [true, false]) {
     test(`Story 11.6: the supplied-facts notice sits between the disclaimer and Download PDF ${withAmount ? "with" : "without"} an amount in ${locale}`, async ({ page, api }) => {
@@ -411,7 +419,7 @@ const fixtureNamed = (title: string) =>
   (JSON.parse(readFileSync(join(process.cwd(), "..", "api", "contracts", "preview-fixtures.json"), "utf8")) as { fixtures: { title: string; case: Record<string, unknown>; response: Record<string, unknown> }[] })
     .fixtures.find((item) => item.title === title)!;
 
-for (const locale of ["en", "ar", "fr", "ur", "hi", "id", "ms", "tr", "de"] as const) {
+for (const locale of ["en", "ar", "fr", "ur", "hi", "id", "ms", "tr", "de", "es"] as const) {
   test.describe(`Story 11.7 rounding line in ${locale}`, () => {
     test("the negative adjustment shows its label and served text after the shares, at 320px", async ({ page, api }) => {
       const title = "Two wives and a son, rounded half up";
@@ -552,6 +560,23 @@ for (const scheme of ["light", "dark"] as const) {
     const shares = page.locator("section[aria-labelledby=results-shares]");
     await expect(shares).toBeVisible();
     await expect(shares.getByText("Ehefrau").first()).toBeVisible();
+    expect(await serious(page)).toEqual([]);
+  });
+}
+
+// Story 19.2: Full results in Spanish, left to right, in light and dark.
+const servedSpanish = JSON.parse(readFileSync(join(process.cwd(), "..", "api", "contracts", "preview-presented-fixtures.es.json"), "utf8")) as { presented: Record<string, unknown> };
+for (const scheme of ["light", "dark"] as const) {
+  test(`Full results in Spanish (${scheme}) has no serious or critical axe violations`, async ({ page, api }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    stubResults(api, { getPreview: json(200, { ...agree.response, presented: servedSpanish.presented[agree.title] }) });
+    await page.goto("/es/results/");
+    await expect(page.locator("html")).toHaveAttribute("lang", "es");
+    await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+    await expect(page.getByRole("heading", { name: messages.es.results.heading })).toBeVisible();
+    const shares = page.locator("section[aria-labelledby=results-shares]");
+    await expect(shares).toBeVisible();
+    await expect(shares.getByText("Esposa").first()).toBeVisible();
     expect(await serious(page)).toEqual([]);
   });
 }

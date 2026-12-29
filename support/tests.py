@@ -426,6 +426,13 @@ class ContactFormTests(SupportCase):
         self.assertEqual(self.client.get(CONTACT_URL, {'locale': 'nl'}).json()['topics'], fallback)
         self.assertEqual(self.client.get(CONTACT_URL).json()['topics'], fallback)
 
+    def test_spanish_labels(self):
+        from i18n import fallback_locale
+        labels = [t['label'] for t in self.client.get(CONTACT_URL, {'locale': 'es'}).json()['topics']]
+        self.assertEqual(labels, ['Pregunta sobre mi resultado', 'Acceso a la API', 'Otro asunto'])
+        fallback = self.client.get(CONTACT_URL, {'locale': fallback_locale()}).json()['topics']
+        self.assertNotEqual(labels, [t['label'] for t in fallback])
+
     def test_german_labels(self):
         from i18n import fallback_locale
         labels = [t['label'] for t in self.client.get(CONTACT_URL, {'locale': 'de'}).json()['topics']]

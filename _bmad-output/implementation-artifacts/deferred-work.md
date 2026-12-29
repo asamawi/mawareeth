@@ -1362,3 +1362,18 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-19-1-publish-mawareeth-in-german.md`
   summary: Owner text decision: the About and Terms pages still say that Mawareeth is in Arabic, English and French. This was already outdated before Epic 19.
   evidence: `web/src/i18n/locales/*.public.ts`.
+
+## Story 19.2 (Spanish Locale)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-2-publish-mawareeth-in-spanish.md`
+  summary: Native Spanish review of all AI-drafted Spanish text: the term catalog, web messages, public pages and the `.po` (server messages, emails, PDF labels). The `es` Locale is published with `review: "pending"` and every term `review: "pending"`. The owner confirmed only the fiqh terms (2026-12-29); all other wording is AI-drafted neutral Spanish with formal address (usted).
+  evidence: `i18n/terms/es.json`, `web/src/i18n/locales/es.messages.ts`, `web/src/i18n/locales/es.public.ts`, `locale/es/LC_MESSAGES/django.po`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-2-publish-mawareeth-in-spanish.md`
+  summary: The Spanish draft PDF's real-render tests (text extraction, widest table) and `uv run python -m i18n.glyphs` need a CI run, because WeasyPrint's native libraries and the Noto fonts are not installed on the dev machine. The `django.mo` for `es` was written with Babel because GNU gettext is not installed.
+  evidence: `reports/tests.py` (`SpanishReportTests`), `i18n/glyphs.py` (`TYPED_CHARACTERS`), `locale/es/LC_MESSAGES/django.mo`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-2-publish-mawareeth-in-spanish.md`
+  summary: The heading of the arithmetic relation between two deaths in the draft PDF ("Relation": equality, common factor, coprime) is translated as kinship in Arabic, Urdu, Hindi and Turkish, and with the same word as kinship in Indonesian and Malay. Corrected for German and Spanish in 19.2; the older translations need a native decision.
+  evidence: `reports/templates/reports/draft.html` (`<dl class="combination">`), msgid "Relation" in `locale/{ar,ur,hi,tr,id,ms}/LC_MESSAGES/django.po`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-2-publish-mawareeth-in-spanish.md`
+  summary: The planning text expects Spanish to leave four-digit amounts ungrouped (1234,50 €). Babel prints 1.234,50 €, and the tests follow Babel.
+  evidence: `reports/tests.py` (`SpanishReportTests.test_a_four_digit_amount_is_printed_as_babel_writes_it`).

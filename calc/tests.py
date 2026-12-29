@@ -396,7 +396,7 @@ class ProofLabelTests(TestCase):
     def test_every_code_has_a_label_in_every_language(self):
         import i18n
         from calc.proof import VOCABULARY, label
-        for lang in ('ar', 'en', 'fr'):
+        for lang in i18n.published_codes():
             labels = []
             for kind, codes in VOCABULARY.items():
                 for code in codes:

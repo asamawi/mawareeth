@@ -5,7 +5,7 @@ import { act, createRef } from "react";
 import type { Window } from "happy-dom";
 
 import { parseCase, parsePreview, type CountryFact } from "@/api/case";
-import { messages } from "@/i18n/messages";
+import { messages, type Locale } from "@/i18n/messages";
 import { installDom, teardownDom } from "@/test/dom";
 import { previewFixture } from "@/test/preview-fixtures";
 import type { SharePreviewView } from "./share-preview";
@@ -490,9 +490,10 @@ test("a refused Country result shows its served notice once, and none without it
 });
 
 // The date as each Locale writes it: Gregorian and Western digits, never shifted by a time zone.
-const LONG_DATES: Record<string, RegExp> = {
+const LONG_DATES: Record<Locale, RegExp> = {
   ar: /^2 يوليو 2019$/, en: /^July 2, 2019$/, fr: /^2 juillet 2019$/, ur: /^2 جولائی،? 2019$/,
   hi: /^2 जुलाई 2019$/, id: /^2 Juli 2019$/, ms: /^2 Julai 2019$/, tr: /^2 Temmuz 2019$/,
+  de: /^2\. Juli 2019$/, es: /^2 de julio de 2019$/,
 };
 
 test("the date-of-death question names the law's date as each Locale writes it", async () => {
