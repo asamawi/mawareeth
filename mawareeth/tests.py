@@ -699,7 +699,7 @@ class WebExportTests(TestCase):
         self.assertEqual(headers_for("/static/admin/css/base.css"), {})
 
     def test_unknown_locale_is_404(self):
-        self.assertEqual(self.client.get("/de/", secure=True).status_code, 404)
+        self.assertEqual(self.client.get("/nl/", secure=True).status_code, 404)
 
     def test_hashed_asset_is_immutable_for_one_year(self):
         response = self.client.get(self.ASSET, secure=True)
@@ -729,7 +729,7 @@ class WebRootRedirectTests(TestCase):
         self.assertRedirectsTo(self.client.get("/", secure=True), "/ar/")
 
     def test_unsupported_language_falls_back_to_arabic(self):
-        response = self.client.get("/", secure=True, headers={"accept-language": "de"})
+        response = self.client.get("/", secure=True, headers={"accept-language": "nl"})
         self.assertRedirectsTo(response, "/ar/")
 
     def test_first_visit_uses_the_browser_language(self):
@@ -737,7 +737,8 @@ class WebRootRedirectTests(TestCase):
             "fr-FR,fr;q=0.9": "/fr/",
             "en-US,en;q=0.9": "/en/",
             "ms-MY": "/ms/",
-            "de-DE,de;q=0.9,tr;q=0.8,en;q=0.7": "/tr/",
+            "de-DE,de;q=0.9": "/de/",
+            "nl-NL,nl;q=0.9,tr;q=0.8,en;q=0.7": "/tr/",
             "en;q=0.5,ur;q=0.9": "/ur/",
             "*": "/ar/",
             "not a header;;q=x": "/ar/",
@@ -752,12 +753,16 @@ class WebRootRedirectTests(TestCase):
         response = self.client.get("/", secure=True, headers={"accept-language": "fr"})
         self.assertRedirectsTo(response, "/en/")
 
-    def test_unsupported_language_cookie_falls_back_to_arabic(self):
+    def test_german_language_cookie(self):
         self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "de"
+        self.assertRedirectsTo(self.client.get("/", secure=True), "/de/")
+
+    def test_unsupported_language_cookie_falls_back_to_arabic(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "nl"
         self.assertRedirectsTo(self.client.get("/", secure=True), "/ar/")
 
     def test_unsupported_language_cookie_falls_back_to_the_browser_language(self):
-        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "de"
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "nl"
         response = self.client.get("/", secure=True, headers={"accept-language": "fr"})
         self.assertRedirectsTo(response, "/fr/")
 

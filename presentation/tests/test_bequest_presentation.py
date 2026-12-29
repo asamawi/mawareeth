@@ -154,7 +154,7 @@ class WorkedExampleTests(unittest.TestCase):
 
     def test_bequests_reduced_to_the_cap_are_explained_with_each_final_share(self):
         for competing, want in (('obligatory_first', (F(1, 5), F(2, 15))), ('proportional', (F(1, 6), F(1, 6)))):
-            for locale in ('ar', 'en', 'fr', 'hi', 'id', 'ms', 'tr', 'ur'):
+            for locale in i18n.published_codes():
                 with self.subTest(competing=competing, locale=locale):
                     fmt = p.formatting.formatter(locale)
                     block = self.reconciles(country(self.one_grandson(amount=90000, bequests=[('G', 36000)]), locale,

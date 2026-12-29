@@ -143,7 +143,7 @@ test("registry errors name the locale and field", () => {
   bad.locales[2].pdf_font_stack = [];
   bad.locales.push(entry("fr"));
   delete (bad.locales[0] as Partial<(typeof bad.locales)[0]>).own_name;
-  bad.default_locale = "de";
+  bad.default_locale = "nl";
   const errors = validateRegistry(bad, ["ar", "en"]);
   assert.ok(errors.includes("i18n/locales.json: en: field direction must be rtl or ltr"));
   assert.ok(errors.includes("i18n/locales.json: fr: field pdf_font_stack must be a non-empty array of family names"));

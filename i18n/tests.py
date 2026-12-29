@@ -70,7 +70,7 @@ class LookupTests(SimpleTestCase):
     def test_term_resolves_regional_tags_unknown_locales_and_keys(self):
         self.assertEqual(i18n.term('relationship.father', 'fr-ca'), i18n.term('relationship.father', 'fr'))
         self.assertNotEqual(i18n.term('relationship.father', 'fr'), i18n.term('relationship.father', 'en'))
-        self.assertEqual(i18n.term('relationship.father', 'de'), i18n.term('relationship.father', i18n.fallback_locale()))
+        self.assertEqual(i18n.term('relationship.father', 'nl'), i18n.term('relationship.father', i18n.fallback_locale()))
         with self.assertRaises(KeyError):
             i18n.term('relationship.nobody', 'en')
 
@@ -103,7 +103,7 @@ class LookupTests(SimpleTestCase):
             self.assertEqual(i18n.resolve_locale('qaa'), 'en')
 
     def test_registry_values(self):
-        self.assertEqual(i18n.published_codes(), ['ar', 'en', 'fr', 'ur', 'hi', 'id', 'ms', 'tr'])
+        self.assertEqual(i18n.published_codes(), ['ar', 'en', 'fr', 'ur', 'hi', 'id', 'ms', 'tr', 'de'])
         self.assertEqual((i18n.default_locale(), i18n.fallback_locale()), ('ar', 'en'))
         self.assertEqual(i18n.locale_config('ar')['direction'], 'rtl')
         self.assertEqual((i18n.locale_config('ur')['direction'], i18n.locale_config('ur')['review']), ('rtl', 'pending'))
@@ -111,20 +111,20 @@ class LookupTests(SimpleTestCase):
         self.assertEqual((hindi['direction'], hindi['review'], hindi['numbering_system'], hindi['babel_locale'], hindi['own_name']),
                          ('ltr', 'pending', 'latn', 'hi', 'हिन्दी'))
         self.assertEqual(hindi['pdf_font_stack'], ['Noto Sans Devanagari', 'Noto Sans', 'Noto Naskh Arabic'])
-        for code, own_name in (('id', 'Bahasa Indonesia'), ('ms', 'Bahasa Melayu'), ('tr', 'Türkçe')):
+        for code, own_name in (('id', 'Bahasa Indonesia'), ('ms', 'Bahasa Melayu'), ('tr', 'Türkçe'), ('de', 'Deutsch')):
             config = i18n.locale_config(code)
             self.assertEqual((config['direction'], config['review'], config['numbering_system'], config['babel_locale'], config['own_name']),
                              ('ltr', 'pending', 'latn', code, own_name))
             self.assertEqual(config['pdf_font_stack'], ['Noto Sans', 'Noto Naskh Arabic'])
         self.assertEqual({c: i18n.locale_config(c)['default_currency'] for c in i18n.published_codes()},
-                         {'ar': 'SAR', 'en': 'USD', 'fr': 'EUR', 'ur': 'PKR', 'hi': 'INR', 'id': 'IDR', 'ms': 'MYR', 'tr': 'TRY'})
+                         {'ar': 'SAR', 'en': 'USD', 'fr': 'EUR', 'ur': 'PKR', 'hi': 'INR', 'id': 'IDR', 'ms': 'MYR', 'tr': 'TRY', 'de': 'EUR'})
         from babel import numbers
         for code in i18n.published_codes():
             self.assertIn(i18n.locale_config(code)['default_currency'], numbers.list_currencies())
         self.assertEqual(i18n.resolve_locale('AR_sa'), 'ar')
         self.assertEqual(i18n.resolve_locale(None), 'en')
         with self.assertRaises(KeyError):
-            i18n.locale_config('de')
+            i18n.locale_config('qaa')
 
 
 class MalayServerTextTests(SimpleTestCase):
@@ -206,6 +206,46 @@ class TurkishServerTextTests(SimpleTestCase):
             self.assertIsNone(re.search(r'(?<![^\W\d_])red(?![^\W\d_])', msgstr.lower()), msgid)
         for key in i18n.catalog('tr').terms:
             self.assertNotIn('üvey', i18n.term(key, 'tr').lower(), key)
+
+
+class GermanServerTextTests(SimpleTestCase):
+    """Story 19.1: the German server text uses the owner-confirmed terms and never the forbidden words."""
+
+    @staticmethod
+    def msgstrs(code='de'):
+        return MalayServerTextTests.msgstrs(code)
+
+    def test_the_german_catalog_is_complete(self):
+        german = self.msgstrs()
+        self.assertEqual(set(german), set(self.msgstrs('fr')))
+        self.assertTrue(all(str(value).strip() for value in german.values()))
+
+    def test_the_confirmed_terms_are_used_for_the_legacy_relationship_labels_and_radd(self):
+        german = self.msgstrs()
+        self.assertEqual((german['Shortage'], german['Shortage calc'], german['Excess']), ('Radd', 'Radd-Rechnung', 'Awl'))
+        self.assertEqual((german['School'], german['Heir'], german['Deceased'], german['Estate']),
+                         ('Rechtsschule', 'Erbe', 'Verstorbene Person', 'Nachlass'))
+        for msgid, key in (('Brother', 'brother'), ('Sister', 'sister'), ('GrandFather', 'grandfather'),
+                           ('GrandMother', 'paternal_grandmother'), ('Uncle', 'uncle'), ('Wife', 'wife'),
+                           ('Husband', 'husband'), ('Mother', 'mother'), ('Father', 'father'), ('Son', 'son'),
+                           ('Daughter', 'daughter')):
+            self.assertEqual(str(german[msgid]).strip(), i18n.term(f'relationship.{key}', 'de'), msgid)
+
+    def test_no_german_text_says_stepsibling_and_pflichtteil_is_only_denied(self):
+        import re
+        texts = {**{f'po:{k}': str(v) for k, v in self.msgstrs().items()},
+                 **{k: i18n.term(k, 'de') for k in i18n.catalog('de').terms}}
+        for key, text in texts.items():
+            self.assertNotRegex(text.lower(), 'stiefbruder|stiefschwester', key)
+            self.assertNotRegex(text, '[\u0600-\u06ff]', key)
+            # The one permitted use denies it; anything left over, in any case, affirms it.
+            self.assertNotIn('pflichtteil', text.replace('nicht der Pflichtteil', '').lower(), key)
+
+    def test_the_maliki_texts_name_both_grandmothers(self):
+        for key in ('proof.rule.grandfather_malikiyya', 'refusal.malikiyya_disputed'):
+            text = i18n.term(key, 'de')
+            for side in ('väterlicherseits', 'mütterlicherseits'):
+                self.assertIn(f'Großmutter {side}', text, key)
 
 
 class ConsumerTests(SimpleTestCase):

@@ -11,6 +11,7 @@ import { publicText as publicText_hi } from "./locales/hi.public.ts";
 import { publicText as publicText_id } from "./locales/id.public.ts";
 import { publicText as publicText_ms } from "./locales/ms.public.ts";
 import { publicText as publicText_tr } from "./locales/tr.public.ts";
+import { publicText as publicText_de } from "./locales/de.public.ts";
 
 export const publicText: Record<Locale, PublicPageText> = {
   "ar": publicText_ar,
@@ -21,4 +22,5 @@ export const publicText: Record<Locale, PublicPageText> = {
   "id": publicText_id,
   "ms": publicText_ms,
   "tr": publicText_tr,
+  "de": publicText_de,
 };

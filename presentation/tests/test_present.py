@@ -210,7 +210,7 @@ class MatrixTests(unittest.TestCase):
         self.assertEqual(p.default_currency('en', preset={'default_currency': 'LBP'}), 'LBP')
 
     def test_unregistered_locale_falls_back(self):
-        r = run(family(['son'], 100), locale='de')
+        r = run(family(['son'], 100), locale='nl')
         self.assertEqual(r.locale, 'en')
         self.assertEqual(r.rows[0]['relationship']['translated']['text'], i18n.term('relationship.son', 'en'))
 

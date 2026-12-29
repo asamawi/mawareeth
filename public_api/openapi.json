@@ -1599,6 +1599,7 @@
           "id",
           "ms",
           "tr",
+          "de",
           "all"
         ],
         "type": "string"
@@ -1612,7 +1613,8 @@
           "hi",
           "id",
           "ms",
-          "tr"
+          "tr",
+          "de"
         ],
         "type": "string"
       },

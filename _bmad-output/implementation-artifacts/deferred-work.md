@@ -1344,3 +1344,21 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-20-5-serve-older-mcp-clients.md`
   summary: Native review wanted for the changed API page sentence that names the MCP protocol revisions (`api.mcpProtocol` in `public-pages.ts`) in the 7 Locales other than English (ar, fr, ur, hi, id, ms, tr).
   evidence: `web/src/i18n/public-pages.ts`, drafted without native review; the English is "Transport: Streamable HTTP. Protocol revisions: {revisions}."
+
+## Story 19.1 (German Locale)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-1-publish-mawareeth-in-german.md`
+  summary: Native German review of all AI-drafted German text: the term catalog, web messages, public pages and the `.po` (server messages, emails, PDF labels). The `de` Locale is published with `review: "pending"` and every term `review: "pending"`. The owner confirmed only the fiqh terms (2026-12-29); all other wording is AI-drafted general German with formal address (Sie).
+  evidence: `i18n/terms/de.json`, `web/src/i18n/locales/de.messages.ts`, `web/src/i18n/locales/de.public.ts`, `locale/de/LC_MESSAGES/django.po`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-1-publish-mawareeth-in-german.md`
+  summary: The German draft PDF's real-render tests (text extraction, widest table) and `uv run python -m i18n.glyphs` need a CI run, because WeasyPrint's native libraries and the Noto fonts are not installed on the dev machine. The `django.mo` for `de` was written with Babel because GNU gettext is not installed.
+  evidence: `reports/tests.py` (`GermanReportTests`), `locale/de/LC_MESSAGES/django.mo`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-1-publish-mawareeth-in-german.md`
+  summary: The browser test for rounding serves the English presented result under every Locale, so a wrong rounding text in another language would pass. Add a rounding case to the per-Locale fixtures and their drift tests.
+  evidence: `web/e2e/results.spec.ts` (rounding loop), `api/contracts/preview-presented-fixtures.json`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-1-publish-mawareeth-in-german.md`
+  summary: No test compares each public page's title, description and Open Graph text with the catalog of its own Locale.
+  evidence: `web/src/app/[locale]/landing.test.tsx`, `web/src/seo/seo.test.ts`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-1-publish-mawareeth-in-german.md`
+  summary: Owner text decision: the About and Terms pages still say that Mawareeth is in Arabic, English and French. This was already outdated before Epic 19.
+  evidence: `web/src/i18n/locales/*.public.ts`.

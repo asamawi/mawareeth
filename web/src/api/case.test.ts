@@ -210,7 +210,8 @@ test("every locale has its own interview text", () => {
     for (let i = 0; translatable && i < locales.length; i++) {
       for (let j = i + 1; j < locales.length; j++) {
         // The spec deliberately uses the same Zoom status sentence in English and French.
-        if (path === "interview.treeZoomStatus" && locales[i] === "en" && locales[j] === "fr") {
+        // German uses the word "Zoom" too.
+        if (path === "interview.treeZoomStatus" && ["en", "fr", "de"].includes(locales[i]) && ["en", "fr", "de"].includes(locales[j])) {
           assert.equal(byLocale[i].get(path), "Zoom {percent}");
           assert.equal(byLocale[j].get(path), "Zoom {percent}");
           continue;
@@ -218,6 +219,20 @@ test("every locale has its own interview text", () => {
         // "Parents" is the same word in English and French.
         if (path === "interview.addGroupParents" && locales[i] === "en" && locales[j] === "fr") {
           assert.equal(byLocale[i].get(path), byLocale[j].get(path));
+          continue;
+        }
+        // "Name (optional)" and the numbered heir "{heir} {n}" are written the same in English and German.
+        if ((path === "interview.heirNameLabel" || path === "interview.heirNumbered") && locales[i] === "en" && locales[j] === "de") {
+          const literal = path === "interview.heirNameLabel" ? "Name (optional)" : "{heir} {n}";
+          assert.equal(byLocale[i].get(path), literal);
+          assert.equal(byLocale[j].get(path), literal);
+          continue;
+        }
+        // German writes "Beta" as English, Indonesian, Malay and Turkish do.
+        if (path === "interview.countryLawBeta" && (locales[i] === "de" || locales[j] === "de")
+          && ["en", "id", "ms", "tr"].includes(locales[i] === "de" ? locales[j] : locales[i])) {
+          assert.equal(byLocale[i].get(path), "Beta");
+          assert.equal(byLocale[j].get(path), "Beta");
           continue;
         }
         // Indonesian and Malay share short common words ("Ya", "Tidak", "Batal", "Pasangan"). Their distinctness

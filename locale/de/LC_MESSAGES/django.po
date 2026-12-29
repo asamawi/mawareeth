@@ -1,0 +1,445 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2020 THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2020.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version:  \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2020-04-22 14:51+0300\n"
+"PO-Revision-Date: 2026-12-22 12:00+0000\n"
+"Last-Translator: \n"
+"Language: de\n"
+"Language-Team: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: ./calc/models.py:54
+msgid "father already exist"
+msgstr "Der Vater ist bereits vorhanden"
+
+#: ./calc/models.py:66 ./calc/views.py:90
+msgid "Mother already exist"
+msgstr "Die Mutter ist bereits vorhanden"
+
+#: ./calc/models.py:84 ./calc/views.py:144
+msgid "Husband already exist"
+msgstr "Der Ehemann ist bereits vorhanden"
+
+#: ./calc/models.py:94
+msgid "Can't have more than 4 wives"
+msgstr "Mehr als 4 Ehefrauen sind nicht möglich"
+
+msgid "login"
+msgstr "Anmelden"
+
+msgid "Deceased"
+msgstr "Verstorbene Person"
+
+msgid "Mother"
+msgstr "Mutter"
+
+msgid "Father"
+msgstr "Vater"
+
+msgid "Wife"
+msgstr "Ehefrau"
+
+msgid "Husband"
+msgstr "Ehemann"
+
+msgid "Daughter"
+msgstr "Tochter"
+
+msgid "Son"
+msgstr "Sohn"
+
+msgid "Brother"
+msgstr "Vollbruder"
+
+msgid "Sister"
+msgstr "Vollschwester"
+
+msgid "GrandFather"
+msgstr "Großvater väterlicherseits"
+
+msgid "GrandMother"
+msgstr "Großmutter väterlicherseits"
+
+msgid "SonOfSon"
+msgstr "Sohn des Sohnes"
+
+msgid "DaughterOfSon"
+msgstr "Tochter des Sohnes"
+
+msgid "PaternalSister"
+msgstr "Halbschwester väterlicherseits"
+
+msgid "PaternalBrother"
+msgstr "Halbbruder väterlicherseits"
+
+msgid "MaternalSister"
+msgstr "Halbschwester mütterlicherseits"
+
+msgid "MaternalBrother"
+msgstr "Halbbruder mütterlicherseits"
+
+msgid "SonOfBrother"
+msgstr "Sohn des Vollbruders"
+
+msgid "SonOfPaternalBrother"
+msgstr "Sohn des Halbbruders väterlicherseits"
+
+msgid "Uncle"
+msgstr "Vollbruder des Vaters"
+
+msgid "PaternalUncle"
+msgstr "Väterlicher Halbbruder des Vaters"
+
+msgid "SonOfUncle"
+msgstr "Sohn des Vollbruders des Vaters"
+
+msgid "SonOfPaternalUncle"
+msgstr "Sohn des väterlichen Halbbruders des Vaters"
+
+msgid "Relation"
+msgstr "Verwandtschaft"
+
+msgid "Name"
+msgstr "Name"
+
+msgid "Male"
+msgstr "Männlich"
+
+msgid "Female"
+msgstr "Weiblich"
+
+msgid "error"
+msgstr "Fehler"
+
+msgid "Heir"
+msgstr "Erbe"
+
+#: ./calc/templates/404.html:7
+msgid "Mawareeth"
+msgstr "Mawareeth"
+
+msgid "Shares"
+msgstr "Anteile"
+
+msgid "Excess"
+msgstr "Awl"
+
+msgid "Shortage"
+msgstr "Radd"
+
+msgid "Shortage calc"
+msgstr "Radd-Rechnung"
+
+msgid "Calc Union"
+msgstr "Zusammengeführte Rechnung"
+
+msgid "Correction"
+msgstr "Korrektur"
+
+msgid "Amount"
+msgstr "Betrag"
+
+msgid "asaba"
+msgstr "Resterbe"
+
+msgid "blocked"
+msgstr "ausgeschlossen"
+
+msgid "To initiate the password reset process for your"
+msgstr "Um das Passwort zurückzusetzen für Ihr"
+
+msgid "Mawareeth account,"
+msgstr "Mawareeth-Konto,"
+
+msgid "click the link below:"
+msgstr "klicken Sie auf den folgenden Link:"
+
+msgid ""
+"If clicking the link above doesn't work, please copy and paste the URL in"
+" a new browser window instead."
+msgstr "Wenn das Anklicken des obigen Links nicht funktioniert, kopieren Sie die URL bitte stattdessen in ein neues Browserfenster."
+
+msgid "Sincerely,"
+msgstr "Mit freundlichen Grüßen"
+
+msgid "The Mawareeth team,"
+msgstr "Ihr Mawareeth-Team"
+
+#: ./mawareeth/settings.py:156
+msgid "Arabic"
+msgstr "Arabisch"
+
+#: ./mawareeth/settings.py:157
+msgid "English"
+msgstr "Englisch"
+
+#: ./mawareeth/settings.py:158
+msgid "French"
+msgstr "Französisch"
+
+#: ./user_auth/forms.py:9
+msgid "Email address"
+msgstr "E-Mail-Adresse"
+
+#: ./user_auth/forms.py:10
+msgid "Required."
+msgstr "Erforderlich."
+
+#: ./calc/templates/404.html:7 ./calc/templates/404.html:15
+msgid "Page not found"
+msgstr "Seite nicht gefunden"
+
+#: ./calc/templates/404.html:16
+msgid "This page doesn't exist, or you don't have access to it."
+msgstr "Diese Seite existiert nicht, oder Sie haben keinen Zugriff darauf."
+
+#: ./calc/templates/404.html:18
+msgid "Go to the home page"
+msgstr "Zur Startseite"
+
+msgid "Something went wrong"
+msgstr "Etwas ist schiefgelaufen"
+
+msgid "We couldn't complete your request. Please try again in a moment."
+msgstr "Wir konnten Ihre Anfrage nicht abschließen. Bitte versuchen Sie es gleich noch einmal."
+
+#: api/preview.py
+msgid "Remainder"
+msgstr "Rest"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Draft inheritance report"
+msgstr "Entwurf eines Erbschaftsberichts"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Draft / not certified"
+msgstr "Entwurf / nicht beglaubigt"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Generation date"
+msgstr "Erstellungsdatum"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "School"
+msgstr "Rechtsschule"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Deceased and estate"
+msgstr "Verstorbene Person und Nachlass"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Estate"
+msgstr "Nachlass"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Heirs and shares"
+msgstr "Erben und Anteile"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Relationship"
+msgstr "Verwandtschaft"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Fraction"
+msgstr "Bruchteil"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Percentage"
+msgstr "Prozentsatz"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Kirat"
+msgstr "Kirat"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Blocked"
+msgstr "Ausgeschlossen"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Scholars' table"
+msgstr "Gelehrtentabelle"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Death"
+msgstr "Todesfall"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Unallocated remainder"
+msgstr "Nicht zugeteilter Rest"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Deceased's parts"
+msgstr "Teile der verstorbenen Person"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Combined parts"
+msgstr "Zusammengeführte Teile"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Proof summary"
+msgstr "Zusammenfassung des Nachweises"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Equality"
+msgstr "Gleichheit"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Common factor"
+msgstr "Gemeinsamer Faktor"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Coprime"
+msgstr "Teilerfremd"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "No share"
+msgstr "Kein Anteil"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "GCD"
+msgstr "ggT"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Old jami'a multiplier"
+msgstr "Multiplikator der alten Dschami'a"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "New problem multiplier"
+msgstr "Multiplikator der neuen Aufgabe"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "New jami'a"
+msgstr "Neue Dschami'a"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Starting jami'a"
+msgstr "Anfangs-Dschami'a"
+
+msgid "You have been invited to view a draft case"
+msgstr "Sie wurden eingeladen, einen Fallentwurf anzusehen"
+
+#, python-format
+msgid ""
+"Sign in or register to accept this invitation. The invitation expires in "
+"30 days.\n"
+"\n"
+"%(link)s"
+msgstr ""
+"Melden Sie sich an oder registrieren Sie sich, um diese Einladung anzunehmen. Die Einladung läuft in 30 Tagen ab.\n"
+"\n"
+"%(link)s"
+
+#, python-format
+msgid "Estate of %(deceased)s, %(date)s"
+msgstr "Nachlass von %(deceased)s, %(date)s"
+
+msgid "the deceased"
+msgstr "die verstorbene Person"
+
+#: reports/templates/reports/draft.html
+msgid "Rounding adjustment"
+msgstr "Rundungsausgleich"
+
+#: calc/templates/calc/moved.html
+msgid "This page has moved"
+msgstr "Diese Seite wurde verschoben"
+
+#: calc/templates/calc/moved.html
+msgid "Your saved cases and their results are now in My cases."
+msgstr "Ihre gespeicherten Fälle und ihre Ergebnisse finden Sie jetzt unter „Meine Fälle“."
+
+#: ./calc/templates/404.html:17 calc/templates/calc/moved.html
+msgid "My cases"
+msgstr "Meine Fälle"
+
+#: metrics/templates/admin/metrics/dailycount/change_list.html
+msgid "No recorded events for this selection."
+msgstr "Für diese Auswahl sind keine Ereignisse erfasst."
+
+#: metrics/templates/admin/metrics/dailycount/change_list.html
+#, python-format
+msgid "Total events in this selection: %(total)s"
+msgstr "Ereignisse in dieser Auswahl insgesamt: %(total)s"
+
+#: support/topics.py
+msgid "Question about my result"
+msgstr "Frage zu meinem Ergebnis"
+
+#: support/topics.py
+msgid "API access"
+msgstr "API-Zugang"
+
+#: support/topics.py
+msgid "Something else"
+msgstr "Etwas anderes"
+
+#: support/views.py
+#, python-format
+msgid "Mawareeth support: your request, Ticket %(number)s"
+msgstr "Mawareeth-Support: Ihre Anfrage, Ticket %(number)s"
+
+#: support/views.py
+#, python-format
+msgid ""
+"Thank you for contacting Mawareeth.\n"
+"\n"
+"Your Ticket number is %(number)s.\n"
+"\n"
+"You can reply to this email to add to your request."
+msgstr ""
+"Vielen Dank, dass Sie Mawareeth kontaktiert haben.\n"
+"\n"
+"Ihre Ticketnummer ist %(number)s.\n"
+"\n"
+"Sie können auf diese E-Mail antworten, um Ihre Anfrage zu ergänzen."
+
+#: support/admin.py
+msgid "Reply to the visitor"
+msgstr "Dem Besucher antworten"
+
+#: support/admin.py
+msgid "Sent by email when you save."
+msgstr "Wird beim Speichern per E-Mail gesendet."
+
+#: support/admin.py
+msgid "Delivery"
+msgstr "Zustellung"
+
+#: support/admin.py
+msgid "Sent at"
+msgstr "Gesendet am"
+
+#: support/replies.py
+#, python-format
+msgid ""
+"We received your email about Ticket %(number)s. Attachments are not "
+"accepted, so any files you attached were not kept. Please write the "
+"details in the text of your email."
+msgstr "Wir haben Ihre E-Mail zum Ticket %(number)s erhalten. Anhänge werden nicht angenommen, daher wurden angehängte Dateien nicht gespeichert. Bitte schreiben Sie die Einzelheiten in den Text Ihrer E-Mail."
+
+#: support/replies.py
+#, python-format
+msgid ""
+"We received a request to delete Ticket %(number)s and all its messages. "
+"To confirm, open this link and press the button: %(link)s\n"
+"\n"
+"The link works for 7 days. If you did not ask for this, ignore this email"
+" and nothing will be deleted."
+msgstr ""
+"Wir haben eine Anfrage erhalten, das Ticket %(number)s und alle zugehörigen Nachrichten zu löschen. Öffnen Sie zur Bestätigung diesen Link und drücken Sie die Schaltfläche: %(link)s\n"
+"\n"
+"Der Link ist 7 Tage lang gültig. Wenn Sie dies nicht angefordert haben, ignorieren Sie diese E-Mail; dann wird nichts gelöscht."
+
+#: public_api/views.py
+msgid "API key revoked."
+msgstr "API-Schlüssel widerrufen."

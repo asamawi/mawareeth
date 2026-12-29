@@ -151,7 +151,7 @@ class InputErrorTests(PublicApiTestCase):
             ('invalid_request', body(son, gender='other')),
             ('invalid_basis', body(son, basis={'kind': 'school', 'school': 'none'})),
             ('invalid_basis', body(son, basis={'kind': 'compare', 'school': 'hanafi'})),
-            ('unsupported_locale', body(son, locale='de')),
+            ('unsupported_locale', body(son, locale='nl')),
             ('invalid_amount', body(son, amount='-1')),
             ('invalid_amount', body(son, amount='')),
             ('invalid_amount', body(son, amount=5)),

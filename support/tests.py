@@ -249,7 +249,7 @@ class SubmissionTests(SupportCase):
         self.assertEqual(Ticket.objects.filter(case_link='').count(), 2)
 
     def test_unknown_topic_or_locale_is_invalid_and_creates_nothing(self):
-        response = self.post(topic='x', locale='de')
+        response = self.post(topic='x', locale='nl')
         self.assertEqual(response.status_code, 400)
         self.assertEqual(response.json(), {'error': 'invalid', 'fields': {'topic': 'invalid', 'locale': 'invalid'}})
         self.assertNothingCreated()
@@ -423,8 +423,15 @@ class ContactFormTests(SupportCase):
     def test_an_unpublished_locale_falls_back(self):
         from i18n import fallback_locale
         fallback = self.client.get(CONTACT_URL, {'locale': fallback_locale()}).json()['topics']
-        self.assertEqual(self.client.get(CONTACT_URL, {'locale': 'de'}).json()['topics'], fallback)
+        self.assertEqual(self.client.get(CONTACT_URL, {'locale': 'nl'}).json()['topics'], fallback)
         self.assertEqual(self.client.get(CONTACT_URL).json()['topics'], fallback)
+
+    def test_german_labels(self):
+        from i18n import fallback_locale
+        labels = [t['label'] for t in self.client.get(CONTACT_URL, {'locale': 'de'}).json()['topics']]
+        self.assertEqual(labels, ['Frage zu meinem Ergebnis', 'API-Zugang', 'Etwas anderes'])
+        fallback = self.client.get(CONTACT_URL, {'locale': fallback_locale()}).json()['topics']
+        self.assertNotEqual(labels, [t['label'] for t in fallback])
 
     def test_the_form_token_age_is_exact_to_the_millisecond(self):
         with mock.patch('support.forms.time') as clock:

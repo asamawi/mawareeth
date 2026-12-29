@@ -114,6 +114,20 @@
       "published": true,
       "review": "pending",
       "default_currency": "TRY"
+    },
+    {
+      "babel_locale": "de",
+      "code": "de",
+      "direction": "ltr",
+      "numbering_system": "latn",
+      "own_name": "Deutsch",
+      "pdf_font_stack": [
+        "Noto Sans",
+        "Noto Naskh Arabic"
+      ],
+      "published": true,
+      "review": "pending",
+      "default_currency": "EUR"
     }
   ],
   "schema_version": 1
