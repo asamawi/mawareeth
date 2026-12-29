@@ -139,4 +139,4 @@ Status: done
 
 **Follow-up review recommended:** one high and several medium fixes were applied after the review, and the new page scanner has not had an independent review.
 
-**Verification.** All strings identical in 8 Locales (script). `npm run i18n`, typecheck, lint, 1251 unit tests, build and `check-export` pass. The Chromium specs in Verification plus review-ui and support-contact pass with two workers. 119 Django tests (metrics, i18n, public API calculate) pass. An earlier browser run with four workers had 8 failures while the machine was out of memory; the same tests passed on a rerun.
+**Verification.** All strings identical in 8 Locales (script). `npm run i18n`, typecheck, lint, 1251 unit tests, build and `check-export` pass. The Chromium specs in Verification plus review-ui pass with two workers. The first run of support-contact failed 21 tests because that build lacked `WHATSAPP_NUMBER` (see `web/README.md`); after a rebuild with the CI value, all 33 pass. 119 Django tests (metrics, i18n, public API calculate) pass. An earlier browser run with four workers had 8 failures while the machine was out of memory; the same tests passed on a rerun.
