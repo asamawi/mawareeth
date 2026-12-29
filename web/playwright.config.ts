@@ -15,6 +15,8 @@ export default defineConfig({
   testDir: "e2e",
   testMatch: "*.spec.ts",
   forbidOnly: !!process.env.CI,
+  // Lets CI shards split a large file by test; review-ui.spec.ts opts out with serial mode.
+  fullyParallel: !LIVE,
   retries: 0,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: {
