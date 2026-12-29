@@ -19,7 +19,7 @@ Without a `web-dist/` directory, which is the normal case in development, Django
 
 ## Checks
 
-These are what the `web` job in `.github/workflows/django.yml` runs:
+These are what the `web` and `web-e2e` jobs in `.github/workflows/django.yml` run. `web-e2e` runs the browser tests, split across four runners with `--shard`:
 
 ```console
 npm ci
