@@ -5,9 +5,11 @@ from django.core.exceptions import ObjectDoesNotExist, PermissionDenied
 from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
 from metrics.admin import is_owner
+from public_api import keys
 from support import deletion, signals
 from support.models import Ticket, TicketDeletion, TicketMessage
 from support.replies import queue_reply
@@ -40,6 +42,8 @@ class TicketAdminForm(forms.ModelForm):
 
     def clean(self):
         cleaned = super().clean()
+        if keys.holds_key(cleaned.get('reply')):
+            raise forms.ValidationError('The reply holds an API key. Never send a key by Ticket.')
         if cleaned.get('deletion') and (cleaned.get('reply') or '').strip():
             raise forms.ValidationError(_('Choose either a reply or a deletion action, not both.'))
         return cleaned
@@ -101,12 +105,26 @@ class TicketAdmin(admin.ModelAdmin):
     ordering = ('-created_at', '-number')
     actions = None
     readonly_fields = ('number', 'topic', 'email', 'locale', 'case_link', 'closed_at', 'first_reply_at',
-                       'created_at', 'deletion_request', 'deletion_requested_at', 'deletion_link_expires_at')
+                       'created_at', 'deletion_request', 'deletion_requested_at', 'deletion_link_expires_at', 'api_key_link')
 
     def get_fields(self, request, obj=None):
+        key = ['api_key_link'] if obj and (obj.api_key_id or obj.topic == 'api_access') else []
         return ['number', 'topic', 'email', 'locale', 'case_link', 'created_at', 'first_reply_at', 'closed_at',
                 'state', 'opened_state', 'deletion_request', 'deletion_requested_at', 'deletion_link_expires_at',
-                'reply', 'deletion']
+                *key, 'reply', 'deletion']
+
+    @admin.display(description='API key')
+    def api_key_link(self, obj):
+        """The key issued for this Ticket, and for an API access Ticket the way to issue one."""
+        links = []
+        if obj.api_key_id:
+            links.append(format_html('<a href="{}">{}</a>',
+                                     reverse('admin:public_api_apikey_change', args=[obj.api_key_id]), obj.api_key))
+        if obj.topic == 'api_access':
+            links.append(format_html('<a href="{}?ticket={}">Issue {} API key</a>',
+                                     reverse('admin:public_api_apikey_add'), obj.number,
+                                     'another' if obj.api_key_id else 'an'))
+        return format_html(' &middot; '.join(['{}'] * len(links)), *links)
 
     def has_module_permission(self, request):
         return is_owner(request)

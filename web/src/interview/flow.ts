@@ -797,7 +797,8 @@ export async function runAction(
     if (handoff !== null) {
       if (found && found.id === handoff) {
         deps.seen.set(true);
-        return startedFor(found, found.madhab !== null, deps);
+        // A Case from My cases is resumed; one from a prefilled link is new to this visitor.
+        return startedFor(found, found.saved != null && found.madhab !== null, deps);
       }
       return { name: "openFailed" };
     }

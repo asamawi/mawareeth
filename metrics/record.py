@@ -11,6 +11,7 @@ from datetime import datetime, timezone as dt_timezone
 from django.conf import settings
 from django.db import DatabaseError, connection, transaction
 
+from metrics.admission import bounded
 from metrics.countries import ISO_COUNTRIES, UNKNOWN
 from metrics.events import BASIS_KINDS, DEDUP_CASE, DEDUP_CASE_LOCALE, DEDUP_NONE, EVENTS, WIRED
 from metrics.models import CaseMarker, DailyCount
@@ -76,9 +77,9 @@ def _insert_marker(case_uuid, marker):
         return cursor.rowcount == 1
 
 
-def _write(event, locale, country, basis_kind, basis_id, case_uuid, marker):
+def _write(event, locale, country, basis_kind, basis_id, case_uuid, marker, timeout_ms=None):
     try:
-        with transaction.atomic():
+        with bounded(timeout_ms):
             if marker is not None:
                 if marker != STARTED and not CaseMarker.objects.filter(case_id=case_uuid, marker=STARTED).exists():
                     return
@@ -89,11 +90,11 @@ def _write(event, locale, country, basis_kind, basis_id, case_uuid, marker):
         logger.warning('metrics write failed event=%s error=%s', event, type(error).__name__)
 
 
-def record(event, *, locale, request, basis_kind='', basis_id='', case_id=None):
+def record(event, *, locale, request, basis_kind='', basis_id='', case_id=None, timeout_ms=None):
     """Count one occurrence of a wired event once the surrounding transaction commits.
 
     `case_id` (the Case's hex id) is used only for the once-per-Case marker and is never stored in
-    an aggregate row or logged.
+    an aggregate row or logged. `timeout_ms` bounds the write (`metrics.admission.bounded`).
     """
     entry = EVENTS.get(event)
     if entry is None or entry['status'] != WIRED:
@@ -124,4 +125,5 @@ def record(event, *, locale, request, basis_kind='', basis_id='', case_id=None):
             # Not a Case this app started (its ids are uuid hex): it can never pass the started marker.
             return
         marker = _marker_name(event, locale)
-    transaction.on_commit(lambda: _write(event, locale, country, basis_kind, basis_id, case_uuid, marker))
+    transaction.on_commit(
+        lambda: _write(event, locale, country, basis_kind, basis_id, case_uuid, marker, timeout_ms))

@@ -8,7 +8,7 @@ The release image also contains the Next.js static export (`web-dist/`, built fr
 
 Run runtime operations as root with `sudo`; Docker-group access is root-equivalent and is not the supported operator boundary. Copy the directly installable `runtime.env.example` to `/etc/mawareeth/runtime.env`, keep it `root:root` mode `0600`, and edit it with `sudoedit`. Values use a strict raw `KEY=VALUE` schema: no comments, blank lines, control characters, shell expansion, or extra keys. Compose consumes the generated app snapshot with `env_file.format: raw`, so values are passed literally rather than interpolated. PostgreSQL passwords must contain only URL-safe unreserved characters (`A-Z`, `a-z`, `0-9`, `.`, `_`, `~`, `-`) because the same value is embedded in `DATABASE_URL` without lossy transformation. Keep `DOMAIN` lowercase and within DNS label/total-length limits; `BREVO_SMTP_LOGIN` must also be a valid hostname. `SUPPORT_REPLY_DOMAIN` is required, lowercase, and a DNS hostname.
 
-Six optional keys carry the sites-framework ID, social-login credentials and the Saved-case snapshot writer version. They are left out of `runtime.env.example` so the example stays directly installable without fake OAuth credentials. Any that are present are appended to the app snapshot under the same names, after the standard lines, in this order:
+Optional keys carry the sites-framework ID, social-login credentials, the Saved-case snapshot writer version, the inbound webhook secrets and the public API settings. They are left out of `runtime.env.example` so the example stays directly installable without fake OAuth credentials. Any that are present are appended to the app snapshot under the same names, after the standard lines, in this order:
 
 - `SITE_ID`: a positive integer without leading zeros (`^[1-9][0-9]{0,9}$`) and at most `2147483647`, because Django's `Site.id` is a PostgreSQL `integer`. `mawareeth/settings.py` falls back to `1` when it is absent.
 - `FACEBOOK_KEY`: the Facebook **App ID**, 1–32 digits (`^[0-9]{1,32}$`), because settings cast it to `int`.
@@ -18,6 +18,8 @@ Six optional keys carry the sites-framework ID, social-login credentials and the
 - `SNAPSHOT_WRITE_VERSION`: `1` or `2`, the SavedCase snapshot schema new saves are written in. Absent, settings use `1`. Set `2` only with a `--rotate-config` deploy whose rollback slot reads schema 2; `release_check` refuses otherwise (see [Capacity evidence](#capacity-evidence)). Then run `backfill_saved_cases`.
 - `SNAPSHOT_WRITE_EXTENDED`: `0` (default) or `1`. At `1` a save may carry the newer relationship codes, and (with `SNAPSHOT_WRITE_VERSION=2`) a Country pin and answers; set it only with a `--rotate-config` deploy whose rollback slot advertises that content (see the content check under [Capacity evidence](#capacity-evidence)).
 - `SUPPORT_INBOUND_SECRETS`: the Brevo inbound-parsing webhook path secrets, comma-separated, at most 2 (current, then previous during rotation), each 32-128 characters from `A-Z a-z 0-9 _ -`. Absent or empty, the webhook answers 404 and visitor email replies are not received. See [Inbound email replies](#inbound-email-replies).
+- `PUBLIC_API_ENABLED`: `True` (default) or `False`. At `False` the public API under `/api/public/v1/`, the MCP server at `/api/public/v1/mcp/` included, is not routed. The MCP server serves revision 2026-07-28 and, for clients that open with `initialize`, 2025-11-25, 2025-06-18 and 2025-03-26, without sessions; this needs no setting.
+- `PUBLIC_API_FREE_PER_IP_PER_HOUR`: the public API's free limit of requests an hour for each client IP address, 1 to 6 digits without leading zeros. Absent, settings use `60`.
 
 `FACEBOOK_SECRET`, `LINKEDIN_KEY` and `LINKEDIN_SECRET` must each be at most 256 characters with no whitespace (an empty value is refused for every key). `FACEBOOK_KEY` and `FACEBOOK_SECRET` must both be set or both be absent, and so must `LINKEDIN_KEY` and `LINKEDIN_SECRET`. Errors name only the key, never the value. `settings.py` reads them as `SITE_ID`, `SOCIAL_AUTH_FACEBOOK_KEY`/`SOCIAL_AUTH_FACEBOOK_SECRET` and `SOCIAL_AUTH_LINKEDIN_OPENIDCONNECT_KEY`/`SOCIAL_AUTH_LINKEDIN_OPENIDCONNECT_SECRET`, and without them falls back to placeholder credentials that break social login.
 
@@ -70,7 +72,7 @@ The persisted route authority is `<state dir>/routes/active-slot.caddy` (default
 
 Each slot's release is recorded in root-only `<state dir>/slots/<slot>.env` (`IMAGE`, `COMMIT`, `SNAPSHOT`), written only by `release.sh deploy`. The deploy writes the candidate's record in the `switching` phase: after the candidate passed its readiness and release-identity gates, immediately before the route file is replaced, and therefore *before* the edge verification. At the same moment the record it replaces is saved as `<slot>.env.prev` (or a stale `.prev` is removed when the slot had no record). If the switch or the edge verification then fails, the deploy puts the record back first, journals `records=untouched`, and only then puts the earlier `.prev` back (removing the record if the slot had none), so a failed deploy never leaves an unverified release recorded. If that journal write fails, `.prev` keeps the pre-deploy record and the deploy prints a WARNING, because a journal that still says `records=replaced` makes `recover` restore the record from `.prev`. The journal's `records=` line says whether `.prev` already holds the pre-deploy record, so a crash anywhere in this sequence is visible as a non-idle journal that `release.sh recover` can resolve (see Crash recovery).
 
-`up` restarts the recorded active release after `down`; it never changes releases. It refuses when the route or the active slot's record is absent (bootstrap the first release with `release.sh deploy`), when the manifest image or commit differs from the active record (use `release.sh deploy`), and when the runtime configuration differs from the recorded snapshot. It starts PostgreSQL (waiting for health), then the active slot (waiting for health), then Caddy, each bounded by `MAWAREETH_RUNTIME_WAIT_TIMEOUT` (default 300s); it never starts the idle slot and never runs migrations. `prepare`, `up`, and `down` take the deploy lock and refuse while the deploy journal is not idle. `status` and `logs` are read-only: they create no state directory, snapshot, or record and tolerate configuration drift.
+`up` restarts the recorded active release after `down`; it never changes releases. It refuses when the route or the active slot's record is absent (bootstrap the first release with `release.sh deploy`), when the manifest image or commit differs from the active record (use `release.sh deploy`), and when the runtime configuration differs from the recorded snapshot. It starts PostgreSQL (waiting for health), then the active slot (waiting for health), then Caddy, each bounded by `MAWAREETH_RUNTIME_WAIT_TIMEOUT` (default 300s); it never starts the idle slot and never runs migrations. `up --no-edge` is for the [restore runbook](#manual-restore-runbook): after the same checks it starts PostgreSQL and the active slot, never Caddy, and does not wait for the slot's readiness, so a restored schema can be migrated and checked before any traffic arrives. `prepare`, `up`, and `down` take the deploy lock and refuse while the deploy journal is not idle. `status` and `logs` are read-only: they create no state directory, snapshot, or record and tolerate configuration drift.
 
 **Reboots.** Containers use `restart: unless-stopped`, so after a host reboot Docker itself restarts PostgreSQL, the slot that was running, and Caddy, without the runtime's ordering, lock, or journal checks. Expect brief `502` responses until the slot is ready again. After every reboot, as root: confirm `<state dir>/deploy.journal` is absent or `phase=idle` (otherwise preview with `deploy/release.sh recover --dry-run`, then run `deploy/release.sh recover` before anything else); run `deploy/runtime.sh status` and check that only the routed slot is running and healthy; confirm `curl -sD - --resolve DOMAIN:443:127.0.0.1 https://DOMAIN/health/ready/` (in `cloudflare` mode add `--cacert deploy/cloudflare-origin-ca.pem`, run from the checkout root; with `ORIGIN_CLIENT_AUTH=require` also add `--cert /etc/mawareeth/origin-tls/aop-client.pem --key /etc/mawareeth/origin-tls/aop-client-key.pem`, as root) shows the routed slot's `X-Mawareeth-Slot` and that the slot itself reports the recorded commit (`docker compose -p mawareeth exec -T app-<slot> python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8000/health/release/').read().decode())"`; Caddy answers `/health/release/` with `404`); if anything is off, run `deploy/runtime.sh up` with the active release's manifest.
 
@@ -380,7 +382,7 @@ sudo MAWAREETH_RELEASE_MANIFEST=/etc/mawareeth/release-manifest.json deploy/rele
 
 The deploy holds an exclusive non-blocking `flock` on `<state dir>/deploy.lock` for its whole run and journals each phase atomically (temporary file, `fsync`, rename, directory `fsync`) to root-only `<state dir>/deploy.journal` before acting: `idle → candidate-starting → migrating → candidate-ready → switching → verifying → draining → idle`. The journal has eleven lines: `phase`, `prior_slot` (empty for bootstrap), `candidate_slot`, `manifest_commit`, `prior_commit`, `result` (`in-progress`, `verified`, `success`, or `failed:<phase>`), `started_at`, `updated_at`, `deploy_log`, `migrate_log`, and `records`. `records=untouched` means the candidate's slot record has not been touched; in `switching` the deploy first publishes `<candidate>.env.prev` (the pre-deploy record, or removes it when there was none), then journals `records=replaced`, and only then writes the candidate record and the route. Journals written before `records=` existed have ten lines; the deploy and the runtime still parse them, but `recover` refuses them. A deploy refuses to start unless the journal is absent or a well-formed, root-owned mode-0600 file with `phase=idle`.
 
-1. Preflight reuses `runtime.sh` validation of the runtime file, manifest, local images, and Compose model. The active slot is read from the persisted route; the candidate is always the other, idle slot. The deploy refuses (exit 2) when the current runtime configuration does not hash to the snapshot recorded for the active slot (rotate configuration separately), when the active slot's container does not run its recorded image, when the active slot is not ready, when the running Caddy container was created from a different Compose model (a reload cannot fix stale mounts; run `runtime.sh up` first), when the production edge does not already confirm the active slot (its `X-Mawareeth-Slot` header on `/health/ready/` over verified TLS, and its commit read directly from the slot; see step 6), or when any timer that `monitor.sh install` writes (`mawareeth-monitor-collect`, `mawareeth-github-token-check`, `mawareeth-clear-sessions`, `mawareeth-support-outbox`) is not active: run `sudo deploy/monitor.sh install` and deploy again. A bootstrap does not check the timers. Bootstrap instead refuses when any slot or Caddy is already running without slot records (a pre-0.6 runtime is live; migrate it manually).
+1. Preflight reuses `runtime.sh` validation of the runtime file, manifest, local images, and Compose model. The active slot is read from the persisted route; the candidate is always the other, idle slot. The deploy refuses (exit 2) when the current runtime configuration does not hash to the snapshot recorded for the active slot (rotate configuration separately), when the active slot's container does not run its recorded image, when the active slot is not ready, when the running Caddy container was created from a different Compose model (a reload cannot fix stale mounts; run `runtime.sh up` first), when the production edge does not already confirm the active slot (its `X-Mawareeth-Slot` header on `/health/ready/` over verified TLS, and its commit read directly from the slot; see step 6), or when any timer that `monitor.sh install` writes (`mawareeth-monitor-collect`, `mawareeth-github-token-check`, `mawareeth-clear-sessions`, `mawareeth-support-outbox`, `mawareeth-public-api-metrics`) is not active: run `sudo deploy/monitor.sh install` and deploy again. A bootstrap does not check the timers. Bootstrap instead refuses when any slot or Caddy is already running without slot records (a pre-0.6 runtime is live; migrate it manually).
 2. The candidate slot is recreated with the manifest image, its container's image ID must equal the local manifest image, and it must answer `/health/live/`.
 3. **Contract gate.** While the journal still says `candidate-starting`, `python manage.py migrate --plan --no-color` runs inside the candidate (bounded by `MAWAREETH_DEPLOY_MIGRATE_TIMEOUT`) and its stdout and stderr are appended to the migrate log only; only stdout is matched. If the plan cannot be computed, or if any plan operation (a line of four spaces followed by Django's description) starts with one of these seven phrases, the candidate is aborted (exit 5, route unchanged, `result=failed:candidate-starting`) before anything is migrated:
 
@@ -488,7 +490,7 @@ sudo deploy/release.sh recover
 
 ## Encrypted backup and restore
 
-`deploy/backup.sh` backs PostgreSQL up off-host into a client-side encrypted [Restic](https://restic.net/) repository on a dedicated Hetzner BX11 Storage Box sub-account, proves monthly that the latest dump restores, and gates irreplaceable writes on that proof. Restic runs only from the `RESTIC_IMAGE` pinned by digest in `runtime-images.lock` (load it like the other runtime images and check its `RepoDigests`); the script never builds or pulls. It never takes the deploy lock and never writes slots, routes, the deploy journal, or runtime snapshots; it only reads the runtime file, slots, routes, and the snapshots the slot records name, to archive them as encrypted host state. Run every command as root.
+`deploy/backup.sh` backs PostgreSQL up off-host into a client-side encrypted [Restic](https://restic.net/) repository on a dedicated Hetzner BX11 Storage Box sub-account, proves monthly that the latest dump restores, and gates irreplaceable writes on that proof. Restic runs only from the `RESTIC_IMAGE` pinned by digest in `runtime-images.lock` (load it like the other runtime images and check its `RepoDigests`); the script never builds or pulls. It never takes the deploy lock and never writes slots, routes, the deploy journal, or runtime snapshots; it only reads the runtime file, slots, routes, the snapshots the slot records name, and the API key revocations and support deletion ledger that `monitor.sh clear-sessions` keeps, to archive them as encrypted host state. Run every command as root.
 
 ### One-time setup
 
@@ -536,29 +538,42 @@ sudo deploy/release.sh recover
 
 ### Manual restore runbook
 
-For a real recovery (a rebuilt host, or a deliberate data rollback), run as root from the deployment checkout on a host with the runtime images loaded and the four secrets under `/etc/mawareeth` restored from escrow. Set `STATE` to the absolute state directory (default `<checkout>/deploy/runtime`).
+For a real recovery (a rebuilt host, or a deliberate data rollback), run as root from the deployment checkout on a host with the runtime images loaded and the four secrets under `/etc/mawareeth` restored from escrow. Set `STATE` to the absolute state directory (default `<checkout>/deploy/runtime`; for any other one also `export MAWAREETH_RUNTIME_DIR="$STATE"`).
+
+Two more things no backup holds, and `runtime.sh` and `release.sh` refuse without them:
+
+- The release manifest, at `/root/release-manifest.json` (`root:root`, mode 0600), with the checkout at its commit and its image loaded. On an existing host it is the one of the routed slot (`COMMIT=` in `$STATE/slots/<slot>.env`), normally a copy of `/etc/mawareeth/release-manifest.json`. On a rebuilt host step 4 says which one.
+- With `EDGE_MODE=cloudflare`, the files of `/etc/mawareeth/origin-tls` (see [Cloudflare edge](#cloudflare-edge) and, with `ORIGIN_CLIENT_AUTH=require`, [Authenticated Origin Pulls](#authenticated-origin-pulls)). A rebuilt host needs them before step 4.
 
 0. **Data rollback while the app still runs:** stop new traffic and the writers first, so no deletion can be confirmed after the export, then refresh the deletion ledger from the still-running app container (routed slot, here `blue`), and only then stop the app:
 
    ```console
    docker compose -p mawareeth stop caddy
    systemctl stop mawareeth-support-outbox.timer mawareeth-support-outbox.service mawareeth-clear-sessions.timer mawareeth-clear-sessions.service
+   systemctl stop mawareeth-public-api-metrics.timer mawareeth-public-api-metrics.service
    docker compose -p mawareeth exec -T app-blue python manage.py export_support_deletions > "$STATE/support-deletions.tsv.new" && chmod 0600 "$STATE/support-deletions.tsv.new" && mv -f "$STATE/support-deletions.tsv.new" "$STATE/support-deletions.tsv"
+   merge_revocations() { touch "$STATE/api-key-revocations.tsv" && awk -F'\t' '!($1 in line) { order[++n] = $1 } !($1 in line) || NF > cols[$1] { line[$1] = $0; cols[$1] = NF } END { for (i = 1; i <= n; i++) print line[order[i]] }' "$STATE/api-key-revocations.tsv" "$STATE/api-key-revocations.tsv.new" > "$STATE/api-key-revocations.tsv.all" && chmod 0600 "$STATE/api-key-revocations.tsv.all" && mv -f "$STATE/api-key-revocations.tsv.all" "$STATE/api-key-revocations.tsv" && rm -f "$STATE/api-key-revocations.tsv.new"; }
+   docker compose -p mawareeth exec -T app-blue python manage.py export_api_key_revocations > "$STATE/api-key-revocations.tsv.new" && merge_revocations
    ```
+
+   `merge_revocations` only adds to the revocations file: a revocation and an erasure are final, so for each key the line the file already holds is kept, unless the export's line adds an erasure (a third column) to it. Nothing is dropped, even when the export comes from a database that is already restored. The deletion ledger export has no such protection. **When you start this runbook again after a restore that stopped in step 6 or later,** the running database is the restored one: do not repeat the `export_support_deletions` line, and in step 5 keep the volume copy and the final backup of the first pass instead of overwriting them with restored data.
 
    A failed export must stop the rollback until the cause is fixed; the previous file stays in place. On a rebuilt host there is nothing to refresh; see the residual risk in step 9.
 
-1. Stop the remaining timers and the writers:
+1. Stop the remaining timers and the writers (a rebuilt host has no unit or container yet: skip this step). They stay stopped until step 10, and Caddy until the end of it:
 
    ```console
    systemctl stop mawareeth-backup.timer mawareeth-restore-check.timer mawareeth-backup.service mawareeth-restore-check.service
+   systemctl stop mawareeth-support-outbox.timer mawareeth-clear-sessions.timer mawareeth-public-api-metrics.timer
+   systemctl stop mawareeth-support-outbox.service mawareeth-clear-sessions.service mawareeth-public-api-metrics.service
    docker compose -p mawareeth stop app-blue app-green caddy
    ```
 
-2. Define the helpers. Restic runs exactly like the script (secrets stay in mounted files, same SSH options) and holds `backup.lock` for each call:
+2. Define the helpers. Restic runs exactly like the script (secrets stay in mounted files, same SSH options) and holds `backup.lock` for each call. On a rebuilt host `runtime.env` is missing until step 4, which sets `PGU` and `PGD` again:
 
    ```console
-   STATE="$(realpath deploy/runtime)"; LOCK="$STATE/backup.lock"; install -d -o root -g root -m 0700 "$STATE"
+   set -o pipefail
+   STATE="${STATE:-$(realpath deploy/runtime)}"; LOCK="$STATE/backup.lock"; install -d -o root -g root -m 0700 "$STATE"
    U="$(sed -n 's/^STORAGE_BOX_USER=//p' /etc/mawareeth/backup.env)"; H="$(sed -n 's/^STORAGE_BOX_HOST=//p' /etc/mawareeth/backup.env)"
    P="$(sed -n 's/^RESTIC_REPOSITORY_PATH=//p' /etc/mawareeth/backup.env)"; IMAGE="$(sed -n 's/^RESTIC_IMAGE=//p' deploy/runtime-images.lock)"
    PGU="$(sed -n 's/^POSTGRES_USER=//p' /etc/mawareeth/runtime.env)"; PGD="$(sed -n 's/^POSTGRES_DB=//p' /etc/mawareeth/runtime.env)"
@@ -577,16 +592,52 @@ For a real recovery (a rebuilt host, or a deliberate data rollback), run as root
    install -d -o root -g root -m 0700 /etc/mawareeth
    restic dump HOST_ID /host-state.tar | tar -t
    restic dump HOST_ID /host-state.tar | tar -x --numeric-owner -C /
+   PGU="$(sed -n 's/^POSTGRES_USER=//p' /etc/mawareeth/runtime.env)"; PGD="$(sed -n 's/^POSTGRES_DB=//p' /etc/mawareeth/runtime.env)"
+   grep ^COMMIT= "$STATE"/slots/*.env
    MAWAREETH_RELEASE_MANIFEST=/root/release-manifest.json deploy/runtime.sh status
    ```
 
-   The release manifest for the `status` check is the `release-manifest.json` of the commit in the restored slot record of the routed slot (`COMMIT=` in `$STATE/slots/<slot>.env`): download the workflow's `release-manifest-<commit>` artifact, or your archived copy of it, as described in [Immutable release artifacts](#immutable-release-artifacts), and keep it root-only (mode 0600). The deploy journal is not archived: an absent journal means idle. The archive is a point-in-time copy taken without the deploy lock, so a backup that ran during a deploy can pair a new slot record with the old route. Check that `runtime.sh status` and the restored route and records agree (the routed slot's record names the release you mean to serve); if they disagree, fix them with the [Crash recovery](#crash-recovery) steps (`release.sh recover`, or its manual recovery fallback) before deploying. On a data rollback of an existing host, skip this step: its host state is current.
-5. **Data rollback on an existing host: never destroy the current data.** Take a final backup (`deploy/backup.sh backup`, with the timers still stopped), stop PostgreSQL (`docker compose -p mawareeth stop postgres`), and keep the current volume: copy it into a retained volume such as `mawareeth-postgres-data-before-<date>` (`docker volume create mawareeth-postgres-data-before-<date>` then `docker run --rm --network none -v mawareeth-postgres-data:/from:ro -v mawareeth-postgres-data-before-<date>:/to IMAGE_POSTGRES sh -c 'cp -a /from/. /to/'`). Only after the copy is verified, remove `mawareeth-postgres-data` so `runtime.sh prepare` creates a fresh empty one. On a rebuilt host the volume is already new and empty.
-6. Start only PostgreSQL on the empty volume (`deploy/runtime.sh prepare`, then `docker compose -p mawareeth start postgres` or `runtime.sh up` with the release manifest and stop the slot again) and stream the dump in without writing it to disk:
+   Then take the API key revocations and the support deletion ledger from the **newest** complete run, `NEWEST_HOST_ID`, whichever run you restore: both files only matter for what happened after the chosen dump. Skip this only when the chosen run is the newest.
 
    ```console
-   restic dump ID /mawareeth.dump | pg pg_restore --exit-on-error --no-owner --no-acl -U "$PGU" -d "$PGD"
+   restic dump NEWEST_HOST_ID /host-state.tar | tar -x --numeric-owner -C / "${STATE#/}/api-key-revocations.tsv" "${STATE#/}/support-deletions.tsv"
    ```
+
+   `tar` says `Not found in archive` for a file the run does not have (runs from before these files were archived have neither). Take each file from the newest run that has it; see the residual risk in step 9 when none does.
+
+   The release manifest for the `status` check, which you need before that command, is the `release-manifest.json` of the commit in the restored slot record of the routed slot (`COMMIT=` in `$STATE/slots/<slot>.env`): download the workflow's `release-manifest-<commit>` artifact, or your archived copy of it, as described in [Immutable release artifacts](#immutable-release-artifacts), and keep it root-only (mode 0600). The deploy journal is not archived: an absent journal means idle. The archive is a point-in-time copy taken without the deploy lock, so a backup that ran during a deploy can pair a new slot record with the old route. Check that `runtime.sh status` and the restored route and records agree (the routed slot's record names the release you mean to serve); if they disagree, fix them with the [Crash recovery](#crash-recovery) steps (`release.sh recover`, or its manual recovery fallback) before deploying. On a data rollback of an existing host, skip this step: its host state is current.
+5. **Data rollback on an existing host: never destroy the current data.** (On a rebuilt host the volume is already new and empty: skip this step.) In this order:
+
+   Check that the runtime can start again, because step 6 refuses otherwise and the volume is gone by then: `MAWAREETH_RELEASE_MANIFEST=/root/release-manifest.json deploy/runtime.sh status` succeeds, the manifest's commit is the routed slot's `COMMIT=`, and `$STATE/deploy.journal` says `phase=idle` or does not exist.
+
+   If the app was not running in step 0 but PostgreSQL still is, read the revocations and the support deletions from the current database now (first paste the line that defines `merge_revocations` in step 0). As in step 0, do not do this for the deletions when the running database is already a restored one:
+
+   ```console
+   pg psql -X -q -A -t -v ON_ERROR_STOP=1 -U "$PGU" -d "$PGD" > "$STATE/api-key-revocations.tsv.new" <<'SQL' && merge_revocations
+   SELECT concat_ws(chr(9), key_hash, to_char(revoked_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'), to_char((to_jsonb(k)->>'erased_at')::timestamptz AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')) FROM public_api_apikey AS k WHERE revoked_at IS NOT NULL ORDER BY id;
+   SQL
+   pg psql -X -q -A -t -v ON_ERROR_STOP=1 -U "$PGU" -d "$PGD" > "$STATE/support-deletions.tsv.new" <<'SQL' && chmod 0600 "$STATE/support-deletions.tsv.new" && mv -f "$STATE/support-deletions.tsv.new" "$STATE/support-deletions.tsv"
+   COPY (SELECT token_hash, number, reason, to_char(deleted_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') FROM support_ticketdeletion ORDER BY id) TO STDOUT;
+   SQL
+   ```
+
+   The first statement also works on a database that has no `erased_at` column yet: its lines then have two columns.
+
+   **Hold the chosen run before the final backup.** A backup ends with the retention, which keeps only the newest run of each day: the final backup would delete the run of last night that you are about to restore. Take `RUN` from the chosen dump's `run:<RUN>` tag. Tagging gives the snapshots new IDs, so take `ID`, `MANIFEST_ID` and `GLOBALS_ID` again from the list, which must show all the snapshots of the run (`--tag complete` no longer shows them):
+
+   ```console
+   restic tag --host mawareeth --tag "run:RUN" --add restore-source --remove complete
+   restic snapshots --tag restore-source
+   ```
+
+   Take a final backup (`deploy/backup.sh backup`, with the timers still stopped) and require exit 0. Then stop PostgreSQL and remove its container, which would otherwise hold the volume (`docker compose -p mawareeth stop postgres && docker compose -p mawareeth rm -f postgres`), and keep the current volume: copy it into a retained volume such as `mawareeth-postgres-data-before-<date>`, under a name that `docker volume ls` does not show yet (`docker volume create mawareeth-postgres-data-before-<date>` then `docker run --rm --network none -v mawareeth-postgres-data:/from:ro -v mawareeth-postgres-data-before-<date>:/to IMAGE_POSTGRES sh -c 'cp -a /from/. /to/'`). Only after the copy is verified, remove `mawareeth-postgres-data` so `runtime.sh prepare` creates a fresh empty one.
+6. Start only PostgreSQL on the empty volume. Export `MAWAREETH_RELEASE_MANIFEST` first, as in step 8, then run `deploy/runtime.sh prepare`, then `deploy/runtime.sh up --no-edge` with the release manifest (PostgreSQL and the routed slot, never Caddy), and stop the slot again (`docker compose -p mawareeth stop app-blue app-green`). A host with no slot record has no `up`: run `release.sh deploy --allow-contract` there (a bootstrap deploy, which checks no timers; on an empty database the plan holds every migration ever made, so the contract gate refuses without the option, and no older slot is serving that it could break). It opens the edge on the empty database for a moment, and must reach it over verified TLS. With `EDGE_MODE=cloudflare` that works with the host's DNS record or cloud firewall closed: keep visitors out until step 10. With `acme` Caddy first needs its certificate, so the DNS record and ports 80 and 443 must be open for this deploy; close them to visitors as soon as it ends, before the dump, until step 10. Then stop the edge and the slots again at once (`docker compose -p mawareeth stop caddy app-blue app-green`), and empty the database it migrated (`pg dropdb -U "$PGU" "$PGD" && pg createdb -U "$PGU" "$PGD"`, after step 2 defines `pg`). Then stream the dump in without writing it to disk:
+
+   ```console
+   restic dump ID /mawareeth.dump | pg pg_restore --exit-on-error --no-owner --no-acl -U "$PGU" -d "$PGD" && echo restored
+   ```
+
+   It must print `restored`.
 
 7. Compare the counts, then the content checksums, with the manifest. The output settings must come first, exactly as in `backup.sh`, or the checksums of date, time, interval, float, `money`, and `bytea` columns differ:
 
@@ -599,10 +650,11 @@ For a real recovery (a rebuilt host, or a deliberate data rollback), run as root
    SET extra_float_digits = 1;
    SET bytea_output = 'hex';
    SET lc_monetary = 'C';
+   SET search_path = '';
    SELECT format('SELECT %L, count(*), coalesce(sum((''x'' || left(md5(t.*::text), 16))::bit(64)::bigint::numeric), 0) FROM %I.%I AS t', CASE WHEN k ~ '[[:cntrl:]]' THEN 'hex:' || encode(convert_to(k, 'UTF8'), 'hex') ELSE k END, schemaname, tablename) FROM (SELECT schemaname, tablename, format('%I.%I', schemaname, tablename) AS k FROM pg_catalog.pg_tables WHERE schemaname NOT IN ('pg_catalog', 'information_schema') AND schemaname !~ '^pg_(toast_)?temp_') AS t ORDER BY schemaname, tablename \gexec
    SQL
-   diff <(cut -f1,2 /dev/shm/manifest.tsv) <(cut -f1,2 /dev/shm/restored.tsv) && echo counts match
-   diff /dev/shm/manifest.tsv /dev/shm/restored.tsv && echo checksums match
+   test -s /dev/shm/manifest.tsv && diff <(cut -f1,2 /dev/shm/manifest.tsv) <(cut -f1,2 /dev/shm/restored.tsv) && echo counts match
+   test -s /dev/shm/manifest.tsv && diff /dev/shm/manifest.tsv /dev/shm/restored.tsv && echo checksums match
    rm -f /dev/shm/manifest.tsv /dev/shm/restored.tsv
    ```
 
@@ -610,30 +662,80 @@ For a real recovery (a rebuilt host, or a deliberate data rollback), run as root
 
    **Roles and globals.** `globals.sql` is never restored automatically. The restore above uses `--no-owner --no-acl`, so the application needs only the `POSTGRES_USER` role that the PostgreSQL image creates. If the old cluster had extra roles, role settings, or tablespaces, read the file without writing it to disk (it holds role password hashes) and recreate only what is missing, by hand, after review: `restic dump GLOBALS_ID /globals.sql | less`. Do not pipe it into `psql` wholesale: it also re-creates the existing superuser and would fail or overwrite its password.
 
-8. Deploy the matching release with `release.sh deploy` and verify the edge.
-9. Before reopening writes, run the application restore check in the routed slot (replace `blue` with the routed slot):
+8. Start the matching release without the edge. Caddy and the timers stay stopped, so nothing reaches the restored data. `migrate` changes nothing for a backup of the same release; the last command must succeed (repeat it for a few seconds while the slot starts). Replace `blue` with the routed slot, here and below:
 
    ```console
-   docker compose -p mawareeth exec -T app-blue python manage.py restore_check
+   export MAWAREETH_RELEASE_MANIFEST=/root/release-manifest.json
+   deploy/runtime.sh up --no-edge
+   docker compose -p mawareeth exec -T app-blue python manage.py migrate --noinput
+   docker compose -p mawareeth exec -T app-blue python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready/', timeout=3)"
    ```
 
-   Run the support replay below first for a clean exit: before the replay, a failing `support` line alone (`unreplayed` above 0 or `sequence_ok=0`) is expected and makes this exit 1, and the final exit 0 is required after the replay. Compare snapshot-version and share/invite state counts with the source database. The check is read-only: it checks migrations, snapshot decoding, names, revisions, owners, references and the image's locale catalogs. Failed Saved cases are identified only by primary key.
+   Moving to another release is a normal deploy after step 10.
 
-   Then replay the support deletions, so Tickets deleted after the chosen backup are deleted again (and their pending outbox emails cannot be sent):
+9. Before reopening writes, delete the expired prefill links the backup brought back:
+
+   ```console
+   docker compose -p mawareeth exec -T app-blue python manage.py purge_prefill_tokens
+   ```
+
+   Replay the support deletions, so Tickets deleted after the chosen backup are deleted again (and their pending outbox emails cannot be sent):
 
    ```console
    [ -f "$STATE/support-deletions.tsv" ] && docker compose -p mawareeth exec -T app-blue python manage.py replay_support_deletions < "$STATE/support-deletions.tsv"
    ```
 
-   If the file exists, run the replay and require exit 0 and a `support_replay entries=N deleted=N` line. If it does not exist (a rebuilt host), skip the replay and record the residual risk below. Any malformed line aborts with an error and changes nothing; fix the file and run it again (it is safe to repeat). **Residual risk:** on a rebuilt host the ledger file is lost with the host, so deletions made after the chosen backup cannot be replayed; the 400-day ledger inside older backups still covers deletions made before them.
-   Only after the replay, run the restore check again and require exit 0 with `unreplayed=0 sequence_ok=1` on its `support` line. (If `restore_check` is run before the replay, a failing `support` line alone is expected: restored Tickets deleted since the backup are still present and the sequence is behind the ledger.)
+   If the file exists, run the replay and require exit 0 and a `support_replay entries=N deleted=N` line. If it does not exist (a rebuilt host whose backups do not hold it), skip the replay and record the residual risk below. Any malformed line aborts with an error and changes nothing; fix the file and run it again (it is safe to repeat). **Residual risk:** on a rebuilt host the ledger file is the copy in the newest off-site backup (step 4), so deletions made after that copy cannot be replayed; the 400-day ledger inside older backups still covers deletions made before them.
+
+   Then reapply the API key revocations and erasures, so a key revoked after the chosen backup does not work again and details erased since do not stay back:
+
+   ```console
+   docker compose -p mawareeth exec -T app-blue python manage.py replay_api_key_revocations < "$STATE/api-key-revocations.tsv"
+   ```
+
+   Require exit 0 and an `api_key_replay entries=N revoked=N created=N erased=N` line, then run the same command again and require `revoked=0 created=0 erased=0`. An erased key has its name, contact reference and admin log entries erased again, at the original times. A revoked key is answered 401 by the API and the MCP server, never given the free limit. A key issued and revoked after the backup is stored as revoked under the name `Restored revocation`, or `Erased` if its details were erased. Any malformed line aborts and changes nothing. `No such file or directory` means that nothing was replayed: check `STATE` and step 4, and go on without the file only when no backup holds it. A key issued after the backup and not revoked is gone: it is answered with the free limit, so issue its owner a new one. **Residual risk:** on an existing host nothing is lost when step 0 or step 5 read the current database; when neither could, revocations made since the last daily copy cannot be replayed. On a rebuilt host, revocations made after the newest backup cannot be replayed, and when you restore an older dump than the newest, also not those made between the last daily copy (between 00:00 and 01:00) and that backup. With both timers healthy this is a window of up to about 27 hours before the loss; it is longer if backups or the daily run were failing. A key revoked in the window works again (or, if it was issued after the backup, gets the free limit) until you revoke it: check `/admin/` against your own records. Copying a revocation off-site at once closes the window for it (see [API keys](#api-keys)). Usage counted after the backup is lost, and so are changes to a quota, name or contact and a Ticket's link to its key. An erasure is at risk in the same windows: the name and contact of a key erased then come back with an older dump, so erase it again on its page.
+
+   **With a release older than erasure** the replay refuses a file that holds one (`malformed line N`) and changes nothing. Give it the first two columns, then erase the details in the database itself, so that they are gone before step 10 takes a backup and opens the edge:
+
+   ```console
+   cut -f1,2 "$STATE/api-key-revocations.tsv" | docker compose -p mawareeth exec -T app-blue python manage.py replay_api_key_revocations
+   { printf 'BEGIN;\nCREATE TEMP TABLE erased (key_hash text);\nCOPY erased FROM STDIN;\n'; awk -F'\t' 'NF == 3 { print $1 }' "$STATE/api-key-revocations.tsv"; printf '\\.\n'; cat <<'SQL'; } | pg psql -X -v ON_ERROR_STOP=1 -U "$PGU" -d "$PGD"
+   UPDATE django_admin_log AS l SET object_repr = 'Erased (#' || l.object_id || ')' FROM django_content_type AS c, public_api_apikey AS k, erased AS e WHERE c.id = l.content_type_id AND c.app_label = 'public_api' AND c.model = 'apikey' AND l.object_id = k.id::text AND k.key_hash = e.key_hash;
+   UPDATE public_api_apikey SET name = 'Erased', contact_reference = '' WHERE key_hash IN (SELECT key_hash FROM erased);
+   COMMIT;
+   SQL
+   ```
+
+   It must end with `COMMIT`, and the second `UPDATE` must count the lines of the file with three columns. The replay and `restore_check` of such a release print no `erased=`. Keep the file, and run the full replay once a release with erasure is deployed. Until then do not edit an erased key in the admin. The export of the older release has no third column, so the daily run of this checkout refuses it and leaves the file as it is. The `monitor.sh` of a checkout that old does not: it would replace the file and lose the erasures, so copy the file aside before using one.
+
+   Only after both replays, run the application restore check and require exit 0:
 
    ```console
    docker compose -p mawareeth exec -T app-blue python manage.py restore_check
    ```
 
-   The line reads `support tickets=N pending=N failed=N ledger=N unreplayed=0 sequence_ok=1`. `unreplayed` counts restored Tickets whose reply-token hash is in the deletion ledger (a deletion the replay did not apply); `sequence_ok=0` means the Ticket number sequence is behind the ledger, so a new Ticket could reuse a deleted number. Either one counts as a failure and exits 1. The replay itself moves the sequence past every Ticket and ledger number, so a failure here after a replay means the replay did not run or did not finish: run it again. Do not go on to step 10 (which restarts the outbox timer) until this passes; the pending emails of deleted Tickets must be gone before the outbox can send again.
-10. Re-enable the timers only after the replay (`systemctl start mawareeth-backup.timer mawareeth-restore-check.timer mawareeth-support-outbox.timer mawareeth-clear-sessions.timer`), then run `backup.sh backup` and `backup.sh verify-restore` and confirm `backup.sh gate` before reopening writes. Keep the retained volume until the restored data has been accepted, then remove it in a separately approved step.
+   It is read-only: it checks migrations, snapshot decoding, names, revisions, owners, references and the image's locale catalogs, and counts the new tables. Compare snapshot-version and share/invite state counts with the source database when you still have it. Failed Saved cases are identified only by primary key.
+   - `prefill tokens=N expired=N` counts the prefill links; `expired` above 0 is a failure: run `purge_prefill_tokens` again.
+   - `api_keys active=N revoked=N erased=N usage_rows=N` shows what the database holds of the API keys and their usage.
+   - `support tickets=N pending=N failed=N ledger=N unreplayed=0 sequence_ok=1`: `unreplayed` counts restored Tickets whose reply-token hash is in the deletion ledger (a deletion the replay did not apply); `sequence_ok=0` means the Ticket number sequence is behind the ledger, so a new Ticket could reuse a deleted number. Either one fails the check: run the replay again. The pending emails of deleted Tickets must be gone before the outbox can send again.
+   - `unresolved_preset=id@version` is a Saved case or prefill link pinned to a Country preset version this image does not have: restore with the release that has it. `presets live=N` must be above 0.
+
+   Last, confirm that the preset, checklist, `i18n` and catalog files of the running slot are those of the manifest's image. The two lines must be identical (`restore_check` prints the same one):
+
+   ```console
+   docker compose -p mawareeth exec -T app-blue python -m mawareeth.release_files
+   docker run --rm --network none "$(sed -n 's/^IMAGE=//p' "$STATE/slots/blue.env")" python -m mawareeth.release_files
+   ```
+
+10. Only after step 9 passed, take and verify a new backup, start the timers, and last open the edge. Each command needs the one before it, so a failure keeps the edge closed:
+
+    ```console
+    deploy/backup.sh backup && deploy/backup.sh verify-restore && deploy/backup.sh gate \
+      && systemctl start mawareeth-backup.timer mawareeth-restore-check.timer mawareeth-support-outbox.timer mawareeth-clear-sessions.timer mawareeth-public-api-metrics.timer \
+      && deploy/runtime.sh up
+    ```
+
+    A rebuilt host has no units yet: put `deploy/backup.sh install && deploy/monitor.sh install` in the place of the `systemctl start`. `runtime.sh up` starts Caddy; verify the edge as after a reboot (see [Reboots](#routes-slot-records-and-runtime-commands)). Keep the retained volume until the restored data has been accepted, then remove it in a separately approved step, and give the held run back to the normal retention: `restic tag --host mawareeth --tag restore-source --add complete --remove restore-source`.
 
 ### Support data retention and deletion
 
@@ -643,14 +745,22 @@ Support Tickets hold what a visitor typed (topic, message, email, Locale, option
 |------|--------|------------------------------------|
 | Closed Tickets | deleted 12 months after closing (calendar months, UTC; reopening clears the closing time) | `SUPPORT_CLOSED_TICKET_RETENTION_MONTHS` |
 | Body of sent outbox emails | cleared 30 days after sending (the `message_id` stays for threading; pending, sending and failed rows are never cleared) | `SUPPORT_SENT_PAYLOAD_DAYS` |
-| Contact admission windows | deleted after 2 hours | `SUPPORT_CONTACT_WINDOW_HOURS` |
+| Prefill links (`public_api.PrefillToken`: a token hash and a family without names; the family is deleted when the link is redeemed) | the link is valid 7 days; the row is deleted by the first daily run after that | `LIFETIME` in `public_api/prefill.py` |
+| API usage counts (`public_api.UsageCounter`: the key, the UTC month and a count, nothing else) | deleted once the month ended 24 months ago, by the daily run | `PUBLIC_API_USAGE_RETENTION_MONTHS` |
+| API keys (`public_api.ApiKey`: name, contact reference, SHA-256 of the key, quota and times) | never deleted; the name and contact reference are erased on request (see *Deletion on request*) | not a setting |
+| Contact and public API admission windows (an HMAC of the client address, or of a key's hash, and a count) | deleted once older than 2 hours, by the daily run | `SUPPORT_CONTACT_WINDOW_HOURS` |
 | Deletion ledger rows | pruned after 400 days (longer than the oldest kept backup: Restic keeps 6 monthly) | `SUPPORT_DELETION_LEDGER_DAYS` |
 | Deletion confirmation link | valid 7 days | `SUPPORT_DELETION_LINK_DAYS` |
 | Support signal counters (`support.SupportSignal`, per-minute outcome counts, no content) | deleted after 2 days (`SIGNAL_DAYS` in `support/deletion.py`); the alerts read the last hour | not a setting |
 
 **Commands** (all run in the active slot's container):
 
-- `python manage.py purge_support_data [--limit 500] [--max-seconds 240]` runs daily from `mawareeth-clear-sessions.timer`. It purges due Tickets (one transaction each, re-checked under the row lock), clears sent payloads, deletes old Contact windows, prunes the ledger, deletes support signal rows older than 2 days and turns expired `link_sent` requests into `unverified`. It prints `support_purge tickets=N payloads=N windows=N ledger=N links=N signals=N`; a database failure exits non-zero with `database unreachable: <class>`. Running it twice is a no-op.
+- `python manage.py purge_support_data [--limit 500] [--max-seconds 240]` runs daily from `mawareeth-clear-sessions.timer`. It purges due Tickets (one transaction each, re-checked under the row lock), clears sent payloads, deletes old Contact and public API admission windows, prunes the ledger, deletes support signal rows older than 2 days and turns expired `link_sent` requests into `unverified`. It prints `support_purge tickets=N payloads=N windows=N ledger=N links=N signals=N`; a database failure exits non-zero with `database unreachable: <class>`. Running it twice is a no-op.
+- `python manage.py purge_prefill_tokens` runs daily from the same timer. It deletes the prefill links at or past their expiry and prints `prefill_purge tokens=N`; a database failure exits non-zero with `database unreachable: <class>`. Running it twice is a no-op. `monitor.sh clear-sessions` then writes `mawareeth-prefill-cleanup.prom` with `mawareeth_prefill_cleanup_last_success_timestamp_seconds` and `mawareeth_prefill_cleanup_tokens_deleted`; a failed run leaves the old time, so `MawareethPrefillCleanupStale` fires once it is 36 hours old.
+- The clear-sessions unit's deadline (`TimeoutStartSec`) is longer than its 7 commands together, each of which may use its whole `MAWAREETH_CLEAR_SESSIONS_TIMEOUT` (300s by default, so 2525s), and its start limit (3 starts in 10875s) holds three such runs with their 900s restart delays, so a failure that repeats still ends `failed`.
+- `python manage.py export_api_key_revocations` prints the revoked keys, one line each: `<key_hash> <revoked_at as YYYY-MM-DDTHH:MM:SSZ>`, tab separated, with a third column `<erased_at>` in the same format for a key whose details were erased. It holds no personal detail. `monitor.sh clear-sessions` validates every line and writes `$STATE/api-key-revocations.tsv` atomically with mode 0600; on any failure the old file is left untouched and the unit fails. The nightly backup archives the file off-site with the host state. `clear-sessions` also refuses, leaving the file untouched, an export (an empty one too) that lacks a key or an erasure the file holds, as from a restored database: run the replay first.
+- `python manage.py replay_api_key_revocations < file` reads that format, validates every line first and revokes every listed key that is active, at its listed time, and stores as revoked every one the database does not hold; a key listed with an erasure time has its details erased again. It prints `api_key_replay entries=N revoked=N created=N erased=N`; running it twice changes nothing. The runbook step 9 above uses it.
+- `python manage.py purge_api_usage` runs daily from the same timer. It deletes the usage counts past their retention and prints `api_usage_purge rows=N`.
 - `python manage.py export_support_deletions` prints the ledger, one tab-separated line per row: `<token_hash> <number> <reason> <deleted_at as YYYY-MM-DDTHH:MM:SSZ>`. `monitor.sh clear-sessions` validates every line and writes `$STATE/support-deletions.tsv` atomically with mode 0600; on any failure the old file is left untouched and the unit fails.
 - `python manage.py replay_support_deletions < file` reads that format from stdin, validates every line first (a malformed line aborts and changes nothing), reinserts missing ledger rows and deletes every Ticket whose reply-token hash is listed. It prints `support_replay entries=N deleted=N`, and then moves the Ticket number sequence past the highest Ticket and ledger number (PostgreSQL `setval`), so a restore never reissues a number that was deleted after the backup. The runbook step 9 above uses it. Tickets are matched by the token hash, never by number: a restore rewinds the Ticket number sequence, so a number can be reissued to a new visitor.
 
@@ -662,14 +772,42 @@ Support Tickets hold what a visitor typed (topic, message, email, Locale, option
 
 A reply and a deletion action cannot be sent together. Do the deletion within 30 days of the request. The ledger is visible, read-only and owner-only, under *Ticket deletions*.
 
+**Deletion on request for an API key (owner, `/admin/` API keys).** A request is honoured only if it came from the key's contact or from the address of its Ticket; do it within 30 days.
+
+1. Look for a key **before** the Ticket is deleted, because the link goes with the Ticket (and before emailing a confirmation link, which lets the visitor delete it). The Ticket page shows the key it points to; also look through the *Contact reference* column of the key list, for keys that were replaced or issued without a Ticket.
+2. On each key's page follow *Erase the holder's details* and confirm. The key is revoked, its name becomes `Erased`, its contact reference is emptied and its admin log entries no longer hold the name. It cannot be undone. The number, hash, quota, times, monthly usage and Ticket links stay, so billing totals do not change.
+3. Copy the erasure off-site at once, without waiting for the Ticket: `sudo deploy/monitor.sh clear-sessions && sudo deploy/backup.sh backup`.
+4. Delete the Ticket as above. *Delete now* only if the request came from the Ticket's own address; otherwise email the confirmation link.
+
+**What erasure of a key cannot retract:** backups taken before it (for about 6 months at most while the nightly backups run: the Restic retention runs only after a successful backup), a run held with `restore-source` and a retained PostgreSQL volume until they are removed, CSV files exported before it, and invoices.
+
 **What deletion cannot retract:** mail already handed to SMTP, copies in the visitor's mailbox, WhatsApp chats (they stay in WhatsApp), and Brevo's own copies of delivered mail. Brevo's retention is a recorded open question for the owner.
 
 **Privacy facts for the legal page owner (Epic 12):** closed Tickets are kept 12 months after closing; deletion on request is done within 30 days; requests go through Contact or by replying to the Ticket email; a request is honoured only from the Ticket's own email or after confirming a link sent to it; email goes through Brevo; WhatsApp chats stay in WhatsApp. The published privacy text is not edited by this story (see `deferred-work.md`, Story 13.5).
 
+For API keys: the name and contact reference are kept until the holder asks for their erasure; a request is honoured only from the key's contact or its Ticket's address, within 30 days; the key is then revoked, and its number, hash, quota, times and Ticket links are kept, with monthly usage counts for 24 months; backups keep the erased details for about 6 months at most, while the nightly backups run; exported usage files and invoices are not changed.
+
+### API keys
+
+The public API and the MCP server are free within a limit per address. A higher quota needs an API key, which only the owner handles, in `/admin/` under *API keys*.
+
+- **Issue.** On the "API access" Ticket, follow *Issue an API key* (or use *Add* under API keys), and give a name, a contact reference and the quota in requests an hour. The next page shows the key **once**. Only its SHA-256 is stored, so a lost key cannot be recovered. Do not reload that page: it would issue a second key.
+- **Hand over** the key over a channel you trust with a secret. Never by Ticket, reply or support email (a reply that holds a key is refused), and never paste it into a name, a contact reference or a note.
+- **Change** the quota, name or contact on the key's page. It applies to the next request, but every call made earlier in the same hour counts, those refused as over the quota too, so a raised quota may only help from the next full hour.
+- **Revoke** with the *Revoke this key* box. The next request is answered 401, not moved to the free limit. A revocation is final and a key is never deleted. Then copy the revocation off-site, so that it survives the loss of the host; otherwise that waits for the daily run and the nightly backup:
+
+  ```console
+  sudo deploy/monitor.sh clear-sessions && sudo deploy/backup.sh backup
+  ```
+
+- **Erase the holder's details** when they ask for it: see *Deletion on request for an API key* above.
+- **Replace** a lost or leaked key: revoke it and issue a new one from the same Ticket, which then points to the new key. If a visitor pastes a key into a Ticket, revoke it and issue a new one.
+- **Invoice** by hand. The key's page shows the billable requests by UTC month (a calculation answered with a result or a refusal; lists, errors, 401, 429 and 503 are not counted). *Export as CSV* gives one key, and *Export all usage (CSV)* on the list gives every key that has usage. The product holds no price, payment or invoice.
+
 ### Known limits (deferred)
 
 - The host holds the repository password and an SSH key with write access, so a compromised host can delete or prune the backups; the repository is not append-only (append-only or object-locked storage is deferred).
-- Only the application database is restored and verified. Roles and other cluster globals are archived as `globals.sql` but are never restored automatically (restores use `--no-owner --no-acl`; see the runbook), and host state is archived only partly: `host-state.tar` holds `runtime.env`, slot records, routes, and the snapshots the records name, but not the deploy journal or the other `/etc/mawareeth` secrets (keep those in escrow). Restoring host state is a manual runbook step (no automated command), and so is a full host rebuild.
+- Only the application database is restored and verified. Roles and other cluster globals are archived as `globals.sql` but are never restored automatically (restores use `--no-owner --no-acl`; see the runbook), and host state is archived only partly: `host-state.tar` holds `runtime.env`, slot records, routes, the snapshots the records name, the API key revocations and the support deletion ledger, but not the deploy journal or the other `/etc/mawareeth` secrets (keep those in escrow). Restoring host state is a manual runbook step (no automated command), and so is a full host rebuild.
 - The host-state archive is taken without the deploy lock. A deploy that overlaps the nightly backup can change a record, route, or snapshot while it is read and fail that night's run (`failed:host-state`); rerun `backup.sh backup` after the deploy.
 - The checksum reads and detoasts every row of every table, so it lengthens both the nightly snapshot transaction (and with it how long old row versions are held) and the restore check, roughly in proportion to the database size. Columns whose text differs between clusters for identical data, such as `oid` or `reg*` columns or large-object references, would report `checksum-mismatch` after a correct restore; Django's schema has none, so a new table with such a column needs this revisited.
 - Content checksums detect corruption, not tampering (a sum of 64-bit hash prefixes); the archive's integrity rests on Restic's authenticated encryption. Runs from before content checksums are verified on counts alone. No application-level check (such as `manage.py migrate --check`) runs against the restored database: it would need networking and runtime secrets in the throwaway, and the checksums already cover `django_migrations` content exactly.
@@ -691,7 +829,8 @@ Mawareeth reuses SCDF's monitoring stack instead of running its own. This host r
    - Writes `/etc/systemd/journald.conf.d/50-mawareeth.conf` (`SystemMaxUse=500M`, `SystemKeepFree=1G`, `MaxRetentionSec=30day`) and restarts journald.
    - Writes and enables `mawareeth-monitor-collect.{service,timer}` (`OnCalendar=*:0/5`, `Persistent=true`).
    - Writes and enables `mawareeth-github-token-check.{service,timer}` (`OnCalendar=daily`, `RandomizedDelaySec=1h`, `Persistent=true`), runs one [token check](#github-read-token-check), and publishes the first metrics, so `mawareeth.prom` already holds the certificate and token series. A host without `/etc/mawareeth/github-read.token` yet records `result=missing` and `MawareethGithubTokenUnhealthy` fires until the token is installed.
-   - Writes and enables `mawareeth-clear-sessions.{service,timer}` (`OnCalendar=daily`, `RandomizedDelaySec=1h`, `Persistent=true`). The service runs `monitor.sh clear-sessions`, which finds the active slot from the persisted route and runs `python manage.py clearsessions` and then `python manage.py purge_metric_markers` (deletes once-per-Case metric dedup markers older than 30 days) and then `python manage.py purge_support_data` in that slot's container, and finally copies the support deletion ledger (`export_support_deletions`) to `$STATE/support-deletions.tsv` (see [Support data retention and deletion](#support-data-retention-and-deletion)). Without it, expired anonymous interview cases (24 hours idle) and logged-in sessions stay in the database forever. A failed run leaves the unit failed, so `MawareethSystemdUnitFailed` fires; fix the cause (usually no running `app-<slot>` container during a deploy) and run `sudo deploy/monitor.sh clear-sessions` again. After the ledger copy succeeds it writes `mawareeth-support-cleanup.prom` with `mawareeth_support_cleanup_last_success_timestamp_seconds` (the service needs `MAWAREETH_TEXTFILE_DIR`, which `install` sets); a failed run leaves the old value, so `MawareethSupportCleanupStale` fires once it is 36 hours old. Exit codes: 0 cleaned, 1 could not clean, 2 refused.
+   - Writes and enables `mawareeth-clear-sessions.{service,timer}` (`OnCalendar=daily`, `RandomizedDelaySec=1h`, `Persistent=true`). The service runs `monitor.sh clear-sessions`, which finds the active slot from the persisted route and runs `python manage.py clearsessions` and then `python manage.py purge_metric_markers` (deletes once-per-Case metric dedup markers older than 30 days) and then `python manage.py purge_support_data` in that slot's container, and finally copies the support deletion ledger (`export_support_deletions`) to `$STATE/support-deletions.tsv` (see [Support data retention and deletion](#support-data-retention-and-deletion)), then copies the revoked API keys (`export_api_key_revocations`) to `$STATE/api-key-revocations.tsv`, and last runs `python manage.py purge_prefill_tokens` (deletes expired prefill links, then publishes when and how many) and `python manage.py purge_api_usage` (deletes old API usage counts). Without it, expired anonymous interview cases (24 hours idle) and logged-in sessions stay in the database forever. A failed run leaves the unit failed, so `MawareethSystemdUnitFailed` fires; fix the cause (usually no running `app-<slot>` container during a deploy) and run `sudo deploy/monitor.sh clear-sessions` again. After the ledger copy succeeds it writes `mawareeth-support-cleanup.prom` with `mawareeth_support_cleanup_last_success_timestamp_seconds` (the service needs `MAWAREETH_TEXTFILE_DIR`, which `install` sets); a failed run leaves the old value, so `MawareethSupportCleanupStale` fires once it is 36 hours old. Exit codes: 0 cleaned, 1 could not clean, 2 refused.
+   - Writes and enables `mawareeth-public-api-metrics.{service,timer}` (`OnCalendar=*:0/5`, `Persistent=true`). The service runs `monitor.sh public-api-metrics`, which publishes the [public API metrics](#public-api-metrics).
    - Writes and enables `mawareeth-support-outbox.{service,timer}` (`OnCalendar=*:0/5`, `Persistent=true`). The service runs `monitor.sh support-outbox`, which finds the active slot from the persisted route, runs `python manage.py send_support_outbox` in that slot's container (it sends due support emails, retries failed ones with backoff, and marks rows older than 24 hours failed), and then runs `python manage.py support_metrics` in the same container and atomically writes `mawareeth-support.prom` in the textfile directory with `mawareeth_support_outbox_failed`, `mawareeth_support_outbox_last_success_timestamp_seconds` and the series listed under [Support metrics](#support-metrics). Every `support_metrics` line is checked against a strict pattern (known metric names, label values `[a-z_]{1,16}`, numeric values); a malformed line, or a missing backlog gauge, fails the run with exit 1 and leaves the file unchanged. A failed run publishes nothing new, so the timestamp goes stale. Exit codes: 0 ran, 1 could not run, 2 refused. Delivery is at-least-once: if SMTP accepts a message and the process dies before the row is marked sent, the row is sent again with the same Message-ID. Each new Ticket and each stored visitor reply also queues a content-free email to `SUPPORT_STAFF_EMAIL` (default `support@mawareeth.com`) through the same outbox, sent by this timer and never inside the Contact or webhook request: the event, Ticket number, topic code and admin link only, with `Reply-To` set to the no-reply address.
 
    Re-run `install` after moving the checkout, and on an existing host whenever a release adds a timer. `release.sh deploy` refuses (exit 2) while any of these timers is inactive, so a release that adds one fails before changing anything until `install` has been run from that release's checkout (`git -C /srv/mawareeth checkout <sha>`, then `sudo deploy/monitor.sh install`, then deploy again); the new service may fail until the release is live, which clears on its next run. Re-running it also upgrades a host whose wrapper predates a flag (such as `--collector.systemd`): it rewrites the wrapper and restarts the exporter.
@@ -704,7 +843,7 @@ Mawareeth reuses SCDF's monitoring stack instead of running its own. This host r
    - `curl -s http://$(tailscale ip -4):9100/metrics | grep '^mawareeth_'` lists the eleven metrics, plus one `mawareeth_origin_certificate_expiry_timestamp_seconds` series per origin certificate file on the host.
    - `curl -s http://$(tailscale ip -4):9100/metrics | grep -c '^node_systemd_unit_state'` prints a number above 0 (the systemd collector is on).
    - `curl -s http://$(tailscale ip -4):9100/metrics | grep -oE '^node_(vmstat_oom_kill|timex_sync_status|filesystem_files|filesystem_readonly)' | sort -u` prints all four names (the host-health rules need them).
-   - `systemctl list-timers mawareeth-monitor-collect.timer mawareeth-github-token-check.timer mawareeth-clear-sessions.timer` shows all three timers.
+   - `systemctl list-timers mawareeth-monitor-collect.timer mawareeth-github-token-check.timer mawareeth-clear-sessions.timer mawareeth-support-outbox.timer mawareeth-public-api-metrics.timer` shows all five timers.
 
 **Collector.** `monitor.sh collect` runs every 5 minutes. It reads `<state dir>/backup/last-backup` and `restore-verified` with the same strict reader as `backup.sh gate`: root-owned, mode 0600, `key=value` lines. It then atomically writes `/var/lib/prometheus/node-exporter/mawareeth.prom` (0644). That file holds these gauges:
 - `mawareeth_backup_last_result_ok` and `mawareeth_backup_last_ok_timestamp_seconds` (the finish time when the result is `ok`).
@@ -786,6 +925,10 @@ The steps:
 | `MawareethAlertDrill` | An alert-path drill is active (`mawareeth_drill_active_code > 0`); fires at once and carries the code in its summary | info |
 | `MawareethDrillOverdue` | The last passed drill is older than 92 days, none has passed (or the drill record is unusable), it is more than 5 minutes in the future, or the metric is absent for 5 minutes | warning |
 | `MawareethSupportMailUndelivered` | `mawareeth_support_outbox_failed > 0` for 5 minutes: a support email was given up on after 24 hours (the Ticket is saved) | warning |
+| `MawareethPublicApiUnavailable` | 5 or more public API or MCP requests answered 5xx in the last 15 minutes, for 5 minutes | warning |
+| `MawareethPublicApiOverLimit` | 100 or more requests over a limit (429) in the last 15 minutes, for 30 minutes | warning |
+| `MawareethPublicApiMetricsStale` | The public API log lines were last counted over 30 minutes ago, or the metric has never appeared for 30 minutes | warning |
+| `MawareethPrefillCleanupStale` | Expired prefill links were last deleted over 36 hours ago | warning |
 | `MawareethSupportOutboxStale` | The last successful `send_support_outbox` run is older than 30 minutes, or the metric has never appeared for 30 minutes (the timer is not installed) | warning |
 | `MawareethSupportOutboxBacklog` | The oldest unsent support email is older than 2 hours, or more than 50 are pending or sending, for 10 minutes | warning |
 | `MawareethSupportWebhookRejections` | At least 20 inbound webhook calls rejected (`not_found`, `invalid`, `too_large` or `unavailable`) in the last hour, for 5 minutes | warning |
@@ -860,11 +1003,25 @@ A signal write is a separate savepoint with `SET LOCAL lock_timeout = '200ms'`; 
 - The outbox timer runs every 5 minutes with backoff 1m, 5m, 15m, 1h and then 3h. `MawareethSupportOutboxBacklog` fires when the oldest pending row is older than 2 hours (past the first hour-long backoff) or more than 50 rows are pending, for 10 minutes.
 - `MawareethSupportWebhookRejections`: at least 20 rejected inbound calls in an hour, for 5 minutes.
 - `MawareethSupportUnavailable`: any `unavailable` from Contact, a deletion confirmation or the inbound webhook in the last hour (the store failed closed), for 5 minutes.
-- `MawareethSupportCleanupStale`: the daily timer has up to 1 hour of random delay and 3 starts in 2 hours, so 36 hours means a day was missed.
+- `MawareethSupportCleanupStale`: the daily timer has up to 1 hour of random delay and 3 starts in 10875s, so 36 hours means a day was missed.
+
+### Public API metrics
+
+`monitor.sh public-api-metrics` runs every 5 minutes. It pipes `docker logs --since 15m` of each running slot (one outside a deploy) into `python manage.py public_api_metrics` in the active slot, which needs no database, checks every line it prints and writes `mawareeth-public-api.prom`. No request writes a row for a metric, and a request the database failed is still counted, from its log line.
+
+| Metric | Labels | Meaning |
+|--------|--------|---------|
+| `mawareeth_public_api_requests_last_15m` | `endpoint` (`calculate`, `relationships`, `bases`, `openapi`, `mcp`), `outcome` | Requests of the last 15 minutes. `outcome` is `ok`, `refused` (a calculation refused), `invalid` (the request was not accepted; an older MCP client can be refused at status 200), `limited` (429), `revoked` (401) or `unavailable` (any 5xx) |
+| `mawareeth_public_api_latency_last_15m` | `endpoint`, `bucket` (`le_100`, `le_250`, `le_500`, `le_1000`, `gt_1000`) | The same requests by latency in ms; each is in one bucket |
+| `mawareeth_public_api_metrics_last_success_timestamp_seconds` | none | When the lines were last counted |
+
+Only a whole line in the logger's own format counts, so an access-log line that quotes one, and lines of a release before the `endpoint` field, are left out. Each MCP request of a batch counts once; notifications count only as one, when the body holds nothing else. The labels are fixed codes; no key, address or family data is read into them. A slot stopped by a deploy takes its last minutes out of the counts. A failed run, or an unknown line, leaves the file unchanged and `MawareethPublicApiMetricsStale` fires after 30 minutes.
+
+**Store timeout.** Each store call of a public request (key lookup, admission, event count, prefill token, usage) waits at most 500 ms (`PUBLIC_API_STORE_TIMEOUT_MS`) for a lock or a statement. A stalled key lookup, admission or usage write answers 503; a stalled event count or token write keeps the answer (the count is missing, or `case_link` is null). A canceled statement's text is kept out of the PostgreSQL log when the database role is a superuser, as `POSTGRES_USER` is. The limit does not cover a PostgreSQL server that is frozen as a whole, which cannot cancel its own statement: the readiness probe takes the slot out and gunicorn's 60 s limit ends the request. It does not cover connecting either (`DATABASE_CONNECT_TIMEOUT` does).
 
 ### Support drill
 
-`sudo deploy/monitor.sh support-drill start backlog|rejections|unavailable|cleanup` writes `mawareeth-support-drill.prom` with one series carrying a `drill="<condition>"` label, so the matching alert fires through the real operator route (Prometheus, Alertmanager, the `mawareeth-email` receiver) without touching a container or the database. `sudo deploy/monitor.sh support-drill stop` removes the file. Each start and stop appends a line (`at=`, `event=`, `condition=`, `by=`) to `<state dir>/monitor/support-drill-history` (mode 0600). A bad condition, a start while a drill is active, or a stop with none active exits 2 and changes nothing; a held monitor lock exits 3.
+`sudo deploy/monitor.sh support-drill start backlog|rejections|unavailable|cleanup|apierrors|apilimit|prefillcleanup` writes `mawareeth-support-drill.prom` with one series carrying a `drill="<condition>"` label, so the matching alert fires through the real operator route (Prometheus, Alertmanager, the `mawareeth-email` receiver) without touching a container or the database. `sudo deploy/monitor.sh support-drill stop` removes the file. Each start and stop appends a line (`at=`, `event=`, `condition=`, `by=`) to `<state dir>/monitor/support-drill-history` (mode 0600). A bad condition, a start while a drill is active, or a stop with none active exits 2 and changes nothing; a held monitor lock exits 3.
 
 | Condition | Series written | Alert that fires |
 |-----------|----------------|------------------|
@@ -872,6 +1029,9 @@ A signal write is a separate savepoint with `SET LOCAL lock_timeout = '200ms'`; 
 | `rejections` | `mawareeth_support_events_last_hour{source="inbound",outcome="not_found",drill="rejections"} 20` | `MawareethSupportWebhookRejections` (about 5 minutes) |
 | `unavailable` | `mawareeth_support_events_last_hour{source="contact",outcome="unavailable",drill="unavailable"} 1` | `MawareethSupportUnavailable` (about 5 minutes) |
 | `cleanup` | `mawareeth_support_cleanup_last_success_timestamp_seconds{drill="cleanup"} 1` | `MawareethSupportCleanupStale` (at once) |
+| `apierrors` | `mawareeth_public_api_requests_last_15m{endpoint="calculate",outcome="unavailable",drill="apierrors"} 5` | `MawareethPublicApiUnavailable` (about 5 minutes) |
+| `apilimit` | `mawareeth_public_api_requests_last_15m{endpoint="calculate",outcome="limited",drill="apilimit"} 100` | `MawareethPublicApiOverLimit` (about 30 minutes) |
+| `prefillcleanup` | `mawareeth_prefill_cleanup_last_success_timestamp_seconds{drill="prefillcleanup"} 1` | `MawareethPrefillCleanupStale` (at once) |
 
 Run one condition at a time, wait for the firing email, then `stop` and wait for the resolved email (about 15 minutes) before the next. Keep the emails with the release evidence (`_bmad-output/implementation-artifacts/epic-13-support-release-evidence.md`).
 
@@ -879,7 +1039,7 @@ Run one condition at a time, wait for the firing email, then `stop` and wait for
 
 Support (Epic 13) is not complete until the host rows of the release evidence record are verified. On the host, in this order:
 1. Deploy, then run `python manage.py capacity_check` (see [Capacity evidence](#capacity-evidence)) while both slots run Contact and the timers (`mawareeth-support-outbox`, `mawareeth-clear-sessions`); keep the preview and lock budgets recorded there.
-2. Run all four `support-drill` conditions and keep each firing and resolved email.
+2. Run the four support `support-drill` conditions and keep each firing and resolved email.
 3. Confirm Brevo inbound routing: the MX records of `SUPPORT_REPLY_DOMAIN`, then reply to a real acknowledgement and see the message on its Ticket in `/admin/`.
 4. Rehearse a restore with the replay and `restore_check` (see [Manual restore runbook](#manual-restore-runbook)) and require `unreplayed=0 sequence_ok=1`.
 5. With SMTP deliberately failing then recovered (wrong key, then right key), confirm pending mail resumes through the outbox with the same Message-ID.
@@ -1028,6 +1188,28 @@ A missing metric fires only after 5 minutes, so a single failed scrape does not 
 **MawareethSupportCleanupStale.** The support cleanup (`purge_support_data` and the deletion ledger copy) has not completed for 36 hours; the daily timer missed a day. Closed Tickets and expired deletion links are not being removed on schedule.
 1. Run `systemctl status mawareeth-clear-sessions.service` and `journalctl -u mawareeth-clear-sessions.service -n 50`.
 2. Run `sudo deploy/monitor.sh clear-sessions` by hand and read its error. The series updates only after the ledger copy succeeds. `systemctl list-timers mawareeth-clear-sessions.timer` shows whether the timer is enabled; re-run `sudo deploy/monitor.sh install` if not.
+3. The alert only fires while the series exists, and resolves on the next successful run.
+
+<a id="runbook-mawareethpublicapiunavailable"></a>
+**MawareethPublicApiUnavailable.** The public API or the MCP server answered 5xx at least 5 times in 15 minutes.
+1. Read the routed slot's lines: `docker compose -p mawareeth logs --since 30m app-<slot> | grep -E 'public_api|admission store failed|metrics write failed'`. `outcome=admission_unavailable` with `admission store failed` is the counter or key store; `public_api failure type=...` is an exception, with its frames.
+2. For a store failure, check PostgreSQL (`docker compose -p mawareeth logs --since 30m postgres`, disk, memory) and look for a transaction holding a lock: `SELECT pid, state, wait_event_type, now() - xact_start FROM pg_stat_activity WHERE datname = current_database() AND xact_start IS NOT NULL ORDER BY 4 DESC;`.
+3. It resolves 15 minutes after the last failure.
+
+<a id="runbook-mawareethpublicapioverlimit"></a>
+**MawareethPublicApiOverLimit.** At least 100 requests in 15 minutes were over the free limit or a key's quota, for 30 minutes. Refusals are cheap and counted; nothing is broken.
+1. Check that latency is normal (`mawareeth_public_api_latency_last_15m`) and the host is not short of memory or CPU.
+2. A client with a key is over its quota: raise it in `/admin/` if the owner agrees. Many calls without a key: the client should ask for a key through an "API access" Ticket. Abuse from one network is blocked at the edge (Cloudflare), not in the app.
+
+<a id="runbook-mawareethpublicapimetricsstale"></a>
+**MawareethPublicApiMetricsStale.** The public API alerts read old counts, or none.
+1. Run `systemctl status mawareeth-public-api-metrics.service` and `journalctl -u mawareeth-public-api-metrics.service -n 50`. A run during a deploy can fail because the active slot's container was being replaced; the next run recovers.
+2. Run `sudo deploy/monitor.sh public-api-metrics` by hand and read its error. `systemctl list-timers mawareeth-public-api-metrics.timer` shows whether the timer is enabled; re-run `sudo deploy/monitor.sh install` if not.
+
+<a id="runbook-mawareethprefillcleanupstale"></a>
+**MawareethPrefillCleanupStale.** Expired prefill links (family data without names) have not been deleted for 36 hours.
+1. Run `systemctl status mawareeth-clear-sessions.service` and `journalctl -u mawareeth-clear-sessions.service -n 50`. The prefill purge runs after the support cleanup and the two exports, so an earlier failure stops it too.
+2. Run `sudo deploy/monitor.sh clear-sessions` by hand and read its error.
 3. The alert only fires while the series exists, and resolves on the next successful run.
 
 <a id="runbook-mawareethinodeslow"></a>
@@ -1425,7 +1607,43 @@ even on failure, and never modifies Saved cases, shares or invitations. Its requ
 count in the product metrics (`metrics/DICTIONARY.md`).
 
 Epic 8 adds no tables: its schema additions are `api_savedcase.revision` and
-`api_savedcase.name`. No Ticket, API-key, counter or prefill table exists yet.
+`api_savedcase.name`. Story 20.4 adds `public_api_prefilltoken` and Story 20.6 adds `public_api_apikey` and `public_api_usagecounter` (a request with a key reads one row, and a calculation answered for it writes one); these are part of the public API's budget.
+
+### Public API load run
+
+`public_api_load` proves the capacity and exactness gates of the public API and the MCP server with **both slots running**. It is run by hand before a wave of the public surface ships, never by `release.sh`. It makes synthetic traffic only and removes its own windows, tokens, keys, usage and event counts, also after a failure; what a killed run left is removed by the next run that uses the same `--json` path. It locks only rows it made, and real clients' limits and counts are unaffected. It does load the host, so run it in a quiet hour. The stall phase makes 8 answers of 503 on purpose, 4 on each slot, so `MawareethPublicApiUnavailable` (5 or more) may send one email and its resolved email; whether it does depends on how long the idle slot stays up.
+
+Both slots must run the same release: deploy the release twice, so that both slot records name it, then start the idle slot. If the run says a target `did not answer`, the slot is still starting: run it again.
+
+```console
+docker compose -p mawareeth start app-<idle>
+docker compose -p mawareeth exec -T app-<active> python manage.py public_api_load \
+  --target http://app-blue:8000 --target http://app-green:8000 --label "shared host, <date>" --json /tmp/load.json
+```
+
+A token whose answer never arrived (a request that timed out) cannot be removed; it expires within 7 days. Exit 0: every gate passed. Exit 1: a gate missed and is named; read `gates` in the result. Exit 2: the run cannot be trusted (a target unreachable or on another release, the public API off, an unexpected status or answer); there is no result file. Options: `--samples` (requests of each group, default 20), `--concurrency` (default 4).
+
+| Gate | Passes when |
+|------|-------------|
+| `latency` | every request of the group was answered 200 and its p95 is under 1000 ms, measured by the client with the connection. Groups: keyless API, keyed API and keyless MCP, each for 50 Heirs and for 50 Heirs with 2 later deaths, compare, one School and the preset with the most data; plus 50 Heirs under every other live preset |
+| `admission` | the admission windows and event counts equal the requests admitted, and one address and one small-quota key, each sending 20 over their limit at once to both slots, get exactly their limit |
+| `usage` | each key's usage equals its answered calculations |
+| `lock_wait` | no sampled lock wait on the public tables reaches 500 ms and no request of the timed phase got 503; the burst of the `admission` gate is sampled too |
+| `stall` | with the run's own window row, then its own usage row, locked, each slot answers 503 in under 1000 ms, and 200 after release |
+| `database_scan` | no table holds the run's sentinel name, a raw key, a raw token or a synthetic address |
+
+Then scan the logs, giving the file of hashes the run wrote beside its result (`/tmp/load.json.hashes`, hashes only), and copy both files off the container before stopping the idle slot:
+
+```console
+set -o pipefail
+docker compose -p mawareeth logs --no-color --since 1h app-blue app-green caddy postgres 2>&1 \
+  | docker compose -p mawareeth exec -T app-<active> python manage.py public_api_scan_logs --hashes /tmp/load.json.hashes; echo "exit $?"
+docker compose -p mawareeth cp app-<active>:/tmp/load.json /root/public-api-load.json
+docker compose -p mawareeth cp app-<active>:/tmp/load.json.hashes /root/public-api-load.json.hashes
+docker compose -p mawareeth stop app-<idle>
+```
+
+It prints counts and line numbers, never the text: exit 0 nothing found, 1 a hit, 2 the input holds no public API line or the hashes file holds no hashes; with `pipefail`, any other exit means the logs could not be read whole. Record the results in `_bmad-output/implementation-artifacts/wave-4-checklist.md`.
 
 ## Legacy draft purge
 

@@ -431,3 +431,7 @@ msgstr ""
 "Kami menerima permintaan untuk memadam Tiket %(number)s dan semua mesejnya. Untuk mengesahkan, buka pautan ini dan tekan butang: %(link)s\n"
 "\n"
 "Pautan ini berfungsi selama 7 hari. Jika Anda tidak membuat permintaan ini, abaikan e-mel ini dan tiada apa-apa akan dipadam."
+
+#: public_api/views.py
+msgid "API key revoked."
+msgstr "Kunci API telah dibatalkan."

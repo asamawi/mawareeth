@@ -34,6 +34,9 @@ class Ticket(models.Model):
     deletion_requested_at = models.DateTimeField(null=True, blank=True)
     deletion_token_hash = models.CharField(max_length=64, null=True, blank=True, unique=True, editable=False)
     deletion_link_expires_at = models.DateTimeField(null=True, blank=True)
+    # The API key issued for this Ticket (Story 20.6); the Ticket holds no part of the key itself.
+    api_key = models.ForeignKey('public_api.ApiKey', null=True, blank=True, on_delete=models.SET_NULL,
+                                related_name='tickets', editable=False)
 
 
 class TicketMessage(models.Model):

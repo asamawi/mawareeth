@@ -26,6 +26,18 @@ export type PublicPageText = {
   faq: { heading: string; items: { q: string; a: string }[] };
   terms: { title: string; metaDescription: string; blocks: LegalBlock[] };
   privacy: { title: string; metaDescription: string; blocks: LegalBlock[] };
+  /** The page that explains the public API and MCP server, `/{locale}/api/`. */
+  api: {
+    metaTitle: string; metaDescription: string; heading: string; intro: string;
+    openapiHeading: string; openapiBody: string; openapiLink: string;
+    mcpHeading: string; mcpBody: string; mcpUrlLabel: string; mcpProtocol: string; mcpToolsIntro: string;
+    toolCalculate: string; toolRelationships: string; toolBases: string; mcpKeyBody: string; keyHeaderLabel: string;
+    examplesHeading: string; exampleCalculate: string; exampleRelationships: string; exampleMcp: string;
+    limitHeading: string; limitValue: string; limitUnknown: string;
+    termsHeading: string; terms: string[];
+    keyHeading: string; keyBody: string; keyHow: string;
+    copy: string; copyName: string; copied: string; copyFailed: string;
+  };
 };
 
 export const publicText: Record<Locale, PublicPageText> = {
@@ -140,6 +152,41 @@ export const publicText: Record<Locale, PublicPageText> = {
           "a": "نعم، بعد إنشاء حساب. تُحفظ حالاتك في «حالاتي المحفوظة» ويمكنك مشاركتها برابط أو بدعوة عبر البريد الإلكتروني أو عبر واتساب."
         }
       ]
+    },
+    api: {
+      metaTitle: "واجهة البرمجة وMCP: مواريث",
+      metaDescription: "كيفية استخدام واجهة برمجة مواريث وخادم MCP: الإعداد بالرابط، وأمثلة الطلبات، والحد المجاني، والشروط، وطلب مفتاح API.",
+      heading: "واجهة البرمجة وMCP",
+      intro: "يمكن للبرامج والمساعدات الذكية حساب أنصبة الميراث بالمحرك نفسه الذي يستخدمه هذا الموقع، دون حاجة إلى حساب.",
+      openapiHeading: "مستند OpenAPI",
+      openapiBody: "يصف مستند OpenAPI كل نقطة وصول وكل حقل ورمز. ويُحتسب فتحه طلبًا واحدًا.",
+      openapiLink: "افتح مستند OpenAPI",
+      mcpHeading: "ربط مساعد عبر MCP",
+      mcpBody: "أضف هذا العنوان خادم MCP بعيدًا في مساعدك أو برنامجك. لا يلزم تسجيل الدخول.",
+      mcpUrlLabel: "عنوان خادم MCP",
+      mcpProtocol: "النقل: Streamable HTTP. إصدارات البروتوكول: {revisions}.",
+      mcpToolsIntro: "يوفر الخادم ثلاث أدوات:",
+      toolCalculate: "تحسب أنصبة أسرة",
+      toolRelationships: "تسرد رموز القرابة",
+      toolBases: "تسرد المذاهب وقوانين الدول التي يمكن الحساب وفقها",
+      mcpKeyBody: "مفتاح API اختياري. لاستخدامه أرسل هذه الترويسة:",
+      keyHeaderLabel: "ترويسة مفتاح API",
+      examplesHeading: "أمثلة الطلبات",
+      exampleCalculate: "حساب أسرة",
+      exampleRelationships: "سرد رموز القرابة",
+      exampleMcp: "سرد أدوات MCP",
+      limitHeading: "الحد المجاني",
+      limitValue: "الحد: {limit} من الطلبات في الساعة لكل عنوان IP، وتشترك فيه واجهة البرمجة وخادم MCP.",
+      limitUnknown: "تعذر تحميل العدد.",
+      termsHeading: "شروط الاستخدام",
+      terms: ["الاستخدام مجاني ضمن الحد المجاني، ويشمل ذلك الاستخدام التجاري.", "ما زاد على الحد يتطلب مفتاح API مدفوعًا.", "يجب أن يعرض برنامجك إخلاء المسؤولية المرفق بكل نتيجة وأن يذكر مواريث مصدرًا.", "تُقدَّم الأسعار عند الطلب ولا تُعرض هنا."],
+      keyHeading: "مفاتيح API",
+      keyBody: "لكل مفتاح حصة خاصة به في الساعة، تشترك فيها واجهة البرمجة وخادم MCP. أرسله بالصيغة {header}. ويُرفض المفتاح الملغى بالخطأ {status}.",
+      keyHow: "لطلب مفتاح، افتح تذكرة من صفحة التواصل بموضوع «الوصول إلى واجهة البرمجة (API)».",
+      copy: "نسخ",
+      copyName: "نسخ: {name}",
+      copied: "تم النسخ.",
+      copyFailed: "تعذر النسخ. حدد النص وانسخه يدويًا.",
     },
     terms: {
       "title": "الشروط والأحكام",
@@ -256,7 +303,7 @@ export const publicText: Record<Locale, PublicPageText> = {
     },
     privacy: {
       "title": "سياسة الخصوصية",
-      "metaDescription": "ما يحفظه مواريث عن الحالات والحسابات، ومدة الحفظ، ومن يعالج البيانات، والميزات المخطَّطة التي لم تتوفر بعد.",
+      "metaDescription": "ما يحفظه مواريث عن الحالات والحسابات وتذاكر الدعم واستخدام واجهة البرمجة (API)، ومدة الحفظ، ومن يعالج البيانات.",
       "blocks": [
       {
         "kind": "p",
@@ -347,39 +394,63 @@ export const publicText: Record<Locale, PublicPageText> = {
       {
         "kind": "h2",
         "parts": [
-          "حقوق الأسر التي تُدخل بياناتها"
+          "تذاكر الدعم"
         ]
       },
       {
         "kind": "p",
         "parts": [
-          "يحق لمن ترد بيانات أسرته في حالة، ومنها المعلومات عن المتوفى، أن يسأل عمّا يُحفظ عنه وأن يطلب تصحيحه أو حذفه. ولم تتحدد بعد طريقة إرسال هذا الطلب، وستُنشر في هذه الصفحة، ويُخطَّط لنموذج دعم."
+          "عندما تكتب إلينا من صفحة التواصل، نحفظ رسالتك وبريدك الإلكتروني وردودنا في تذكرة. وتمر رسائل التذاكر عبر Brevo، وهي مزوّد البريد لدينا. ونحذف التذكرة المغلقة بعد 12 شهرًا من إغلاقها. ويمكنك طلب حذفها قبل ذلك من صفحة التواصل أو بالرد على رسالة التذكرة. وننفذ ذلك خلال 30 يومًا بعد تأكيد الطلب من البريد الإلكتروني للتذكرة."
         ]
       },
       {
         "kind": "h2",
         "parts": [
-          "ميزات مخطَّطة"
+          "واجهة البرمجة (API) والمساعدات الذكية"
         ]
       },
       {
         "kind": "p",
         "parts": [
-          "الميزات التالية غير متاحة بعد. يصف هذا القسم ما سيسري عند توفرها، ولا يعني أنها تعمل اليوم."
+          "يمكن لبرنامج أو مساعد ذكاء اصطناعي أن يرسل بيانات أسرة إلى مواريث لحساب الأنصبة. ولا تُستخدم الأسماء الواردة في الطلب إلا لتسمية الأشخاص في ذلك الجواب، ولا تُحفظ. وإذا استخدمت مساعد ذكاء اصطناعي، فإن مزوّده يتعامل مع محادثتك وفق سياسته الخاصة."
         ]
       },
       {
         "kind": "ul",
         "items": [
           [
-            "تذاكر الدعم: ستُحفظ التذاكر المغلقة 12 شهرًا، وستُعالَج طلبات الحذف خلال 30 يومًا."
+            "الروابط المعبّأة مسبقًا: يأتي الجواب عادةً مع رابط خاص يفتح الأسرة نفسها في مواريث. ولأجل هذا الرابط نحفظ بيانات الأسرة والمبالغ وإعدادات الحساب الواردة في الطلب، دون أسماء. ويعمل الرابط مرة واحدة وتنتهي صلاحيته بعد 7 أيام. ونحذف هذه البيانات عند استخدام الرابط، أو في التنظيف اليومي بعد انتهاء صلاحيته إن لم يُستخدم."
           ],
           [
-            "واجهة برمجية (API)."
+            "الحد لكل ساعة: لعدّ الطلبات نحفظ صيغة مرمّزة من عنوان IP أو من مفتاح API لمدة قصيرة، ويحذفها التنظيف اليومي."
           ],
           [
-            "روابط معبّأة مسبقًا: لن تتضمن أسماء، وستنتهي صلاحيتها بعد مدة محدودة."
+            "مفاتيح API: نحفظ لكل مفتاح اسم صاحبه ووسيلة التواصل معه، والحصة، وعدد الحسابات في كل شهر. ونحتفظ بالأعداد الشهرية 24 شهرًا. ولا يُحفظ المفتاح نفسه إلا بصيغة مرمّزة. ويمكن لصاحب المفتاح أن يطلب محو اسمه ووسيلة التواصل معه، بالكتابة إلينا من وسيلة التواصل نفسها أو من البريد الإلكتروني للتذكرة. وننفذ ذلك خلال 30 يومًا، ويتوقف المفتاح عن العمل. ويبقى سجل المفتاح وأعداده الشهرية دون الاسم ووسيلة التواصل."
           ]
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "النسخ الاحتياطية"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "قد تبقى المعلومات التي حذفناها في نسخنا الاحتياطية المشفّرة مدة تصل إلى نحو 6 أشهر."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "حقوق الأسر التي تُدخل بياناتها"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "يحق لمن ترد بيانات أسرته في حالة، ومنها المعلومات عن المتوفى، أن يسأل عمّا يُحفظ عنه وأن يطلب تصحيحه أو حذفه. ولم تتحدد بعد طريقة مخصصة لإرسال هذا الطلب، وستُنشر في هذه الصفحة. وحتى ذلك الحين يمكنك الكتابة إلينا من صفحة التواصل."
         ]
       },
       {
@@ -509,6 +580,41 @@ export const publicText: Record<Locale, PublicPageText> = {
         }
       ]
     },
+    api: {
+      metaTitle: "API and MCP: Mawareeth",
+      metaDescription: "How to use the Mawareeth API and MCP server: setup by URL, example requests, the free limit, the terms and how to ask for an API key.",
+      heading: "API and MCP",
+      intro: "Programs and AI assistants can calculate inheritance shares with the same engine as this site. No account is needed.",
+      openapiHeading: "OpenAPI document",
+      openapiBody: "The OpenAPI document describes every endpoint, field and code. Opening it counts as one request.",
+      openapiLink: "Open the OpenAPI document",
+      mcpHeading: "Connect an assistant with MCP",
+      mcpBody: "Add this address as a remote MCP server in your assistant or client. No sign-in is needed.",
+      mcpUrlLabel: "MCP server address",
+      mcpProtocol: "Transport: Streamable HTTP. Protocol revisions: {revisions}.",
+      mcpToolsIntro: "The server offers three tools:",
+      toolCalculate: "calculates the shares of a family",
+      toolRelationships: "lists the relationship codes",
+      toolBases: "lists the Schools and country laws to calculate under",
+      mcpKeyBody: "An API key is optional. To use one, send this header:",
+      keyHeaderLabel: "API key header",
+      examplesHeading: "Example requests",
+      exampleCalculate: "Calculate a family",
+      exampleRelationships: "List the relationship codes",
+      exampleMcp: "List the MCP tools",
+      limitHeading: "Free limit",
+      limitValue: "{limit} requests an hour for each IP address, shared by the API and the MCP server.",
+      limitUnknown: "The number could not be loaded.",
+      termsHeading: "Terms of use",
+      terms: ["Use is free within the free limit, commercial use included.", "Above the limit, you need a paid API key.", "Your client must show the disclaimer of every result and name Mawareeth as the source.", "Prices are given on request and are not shown here."],
+      keyHeading: "API keys",
+      keyBody: "A key has its own hourly quota, shared by the API and the MCP server. Send it as {header}. A revoked key is refused with error {status}.",
+      keyHow: "To ask for a key, open a Ticket on the Contact page with the topic “API access”.",
+      copy: "Copy",
+      copyName: "Copy: {name}",
+      copied: "Copied.",
+      copyFailed: "Could not copy. Select the text and copy it yourself.",
+    },
     terms: {
       "title": "Terms and Conditions",
       "metaDescription": "The terms for using Mawareeth: a free calculation aid for the four Sunni Schools, with open-source code under AGPL-3.0.",
@@ -624,7 +730,7 @@ export const publicText: Record<Locale, PublicPageText> = {
     },
     privacy: {
       "title": "Privacy Policy",
-      "metaDescription": "What Mawareeth stores about Cases and accounts, how long, who processes it, and which features are planned but not yet available.",
+      "metaDescription": "What Mawareeth stores about Cases, accounts, support Tickets and use of the API, how long it keeps it, and who processes it.",
       "blocks": [
       {
         "kind": "p",
@@ -715,39 +821,63 @@ export const publicText: Record<Locale, PublicPageText> = {
       {
         "kind": "h2",
         "parts": [
-          "Rights of the families whose information is entered"
+          "Support Tickets"
         ]
       },
       {
         "kind": "p",
         "parts": [
-          "People whose family information appears in a Case, including information about the Deceased, can ask what is held about them and ask for it to be corrected or deleted. The way to send such a request has not been set yet. It will be published on this page, and a support form is planned."
+          "When you write to us through the Contact page, we keep your message, your email address and our replies in a Ticket. Ticket emails go through Brevo, our email provider. We delete a closed Ticket 12 months after it is closed. You can ask for it to be deleted sooner, through the Contact page or by replying to a Ticket email. We do this within 30 days, once the request is confirmed from the Ticket's email address."
         ]
       },
       {
         "kind": "h2",
         "parts": [
-          "Planned features"
+          "The API and AI assistants"
         ]
       },
       {
         "kind": "p",
         "parts": [
-          "The following are not available yet. This section describes what will apply when they arrive and does not mean they operate today."
+          "A program or an AI assistant can send a family to Mawareeth to calculate its shares. Names in the request are used only to label that answer and are not stored. If you use an AI assistant, its provider handles your conversation under its own policy."
         ]
       },
       {
         "kind": "ul",
         "items": [
           [
-            "Support Tickets: closed Tickets will be kept for 12 months, and deletion requests will be handled within 30 days."
+            "Prefilled links: an answer normally comes with a private link that opens the same family in the Interview. For this link we store the family details, amounts and calculation settings of the request, without names. The link works once and expires after 7 days. We delete these details when the link is used or, if it is not used, in the daily cleanup after it expires."
           ],
           [
-            "An API."
+            "Hourly limit: to count requests, we keep a coded form of the IP address or of the API key for a short time. A daily cleanup deletes it."
           ],
           [
-            "Prefilled links: they will carry no names and will expire after a limited time."
+            "API keys: for each key we store the holder's name and contact, the quota and the number of calculations per month. We keep the monthly numbers for 24 months. The key itself is stored only in a coded form. The holder can ask us to erase the name and contact, by writing from that contact or from the Ticket's email address. We do this within 30 days, and the key stops working. The key's record and its monthly numbers stay, without the name and contact."
           ]
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Backups"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Information we have deleted can remain in our encrypted backups for up to about 6 months."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Rights of the families whose information is entered"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "People whose family information appears in a Case, including information about the Deceased, can ask what is held about them and ask for it to be corrected or deleted. A dedicated way to send such a request has not been set yet. It will be published on this page. Until then, you can write to us through the Contact page."
         ]
       },
       {
@@ -877,6 +1007,41 @@ export const publicText: Record<Locale, PublicPageText> = {
         }
       ]
     },
+    api: {
+      metaTitle: "API et MCP : Mawareeth",
+      metaDescription: "Utiliser l’API et le serveur MCP de Mawareeth : configuration par URL, exemples de requêtes, limite gratuite, conditions et demande d’une clé d’API.",
+      heading: "API et MCP",
+      intro: "Les programmes et les assistants IA peuvent calculer les parts d’héritage avec le même moteur que ce site. Aucun compte n’est requis.",
+      openapiHeading: "Document OpenAPI",
+      openapiBody: "Le document OpenAPI décrit chaque point d’accès, champ et code. L’ouvrir compte pour une requête.",
+      openapiLink: "Ouvrir le document OpenAPI",
+      mcpHeading: "Connecter un assistant avec MCP",
+      mcpBody: "Ajoutez cette adresse comme serveur MCP distant dans votre assistant ou client. Aucune connexion n’est requise.",
+      mcpUrlLabel: "Adresse du serveur MCP",
+      mcpProtocol: "Transport : Streamable HTTP. Révisions du protocole : {revisions}.",
+      mcpToolsIntro: "Le serveur propose trois outils :",
+      toolCalculate: "calcule les parts d’une famille",
+      toolRelationships: "liste les codes de lien de parenté",
+      toolBases: "liste les écoles et les lois nationales selon lesquelles calculer",
+      mcpKeyBody: "La clé d’API est facultative. Pour en utiliser une, envoyez cet en-tête :",
+      keyHeaderLabel: "En-tête de la clé d’API",
+      examplesHeading: "Exemples de requêtes",
+      exampleCalculate: "Calculer une famille",
+      exampleRelationships: "Lister les codes de lien de parenté",
+      exampleMcp: "Lister les outils MCP",
+      limitHeading: "Limite gratuite",
+      limitValue: "{limit} requêtes par heure pour chaque adresse IP, partagées entre l’API et le serveur MCP.",
+      limitUnknown: "Le nombre n’a pas pu être chargé.",
+      termsHeading: "Conditions d’utilisation",
+      terms: ["L’utilisation est gratuite dans la limite gratuite, usage commercial compris.", "Au-delà de la limite, une clé d’API payante est nécessaire.", "Votre client doit afficher l’avertissement de chaque résultat et citer Mawareeth comme source.", "Les prix sont communiqués sur demande et ne sont pas affichés ici."],
+      keyHeading: "Clés d’API",
+      keyBody: "Une clé a son propre quota horaire, partagé entre l’API et le serveur MCP. Envoyez-la sous la forme {header}. Une clé révoquée est refusée avec l’erreur {status}.",
+      keyHow: "Pour demander une clé, ouvrez un ticket sur la page Contact avec le sujet « Accès à l'API ».",
+      copy: "Copier",
+      copyName: "Copier : {name}",
+      copied: "Copié.",
+      copyFailed: "Impossible de copier. Sélectionnez le texte et copiez-le vous-même.",
+    },
     terms: {
       "title": "Conditions d’utilisation",
       "metaDescription": "Les conditions d’utilisation de Mawareeth : une aide au calcul gratuite pour les quatre écoles sunnites, dont le code source est ouvert sous licence AGPL-3.0.",
@@ -992,7 +1157,7 @@ export const publicText: Record<Locale, PublicPageText> = {
     },
     privacy: {
       "title": "Politique de confidentialité",
-      "metaDescription": "Ce que Mawareeth conserve sur les cas et les comptes, pendant combien de temps, qui traite les données, et les fonctions prévues mais pas encore disponibles.",
+      "metaDescription": "Ce que Mawareeth conserve sur les cas, les comptes, les tickets d’assistance et l’utilisation de l’API, pendant combien de temps, et qui traite les données.",
       "blocks": [
       {
         "kind": "p",
@@ -1083,39 +1248,63 @@ export const publicText: Record<Locale, PublicPageText> = {
       {
         "kind": "h2",
         "parts": [
-          "Droits des familles dont les informations sont saisies"
+          "Tickets d’assistance"
         ]
       },
       {
         "kind": "p",
         "parts": [
-          "Les personnes dont les informations de famille figurent dans un cas, y compris celles sur la personne décédée, peuvent demander ce qui est conservé à leur sujet et demander que ce soit corrigé ou supprimé. La manière d’envoyer une telle demande n’est pas encore définie. Elle sera publiée sur cette page, et un formulaire d’assistance est prévu."
+          "Lorsque vous nous écrivez depuis la page Contact, nous conservons votre message, votre adresse e-mail et nos réponses dans un ticket. Les e-mails des tickets passent par Brevo, notre prestataire d’e-mail. Nous supprimons un ticket clos 12 mois après sa clôture. Vous pouvez demander sa suppression plus tôt, depuis la page Contact ou en répondant à un e-mail du ticket. Nous le faisons dans un délai de 30 jours, une fois la demande confirmée depuis l’adresse e-mail du ticket."
         ]
       },
       {
         "kind": "h2",
         "parts": [
-          "Fonctions prévues"
+          "L’API et les assistants IA"
         ]
       },
       {
         "kind": "p",
         "parts": [
-          "Les éléments suivants ne sont pas encore disponibles. Cette section décrit ce qui s’appliquera à leur arrivée et ne signifie pas qu’ils fonctionnent aujourd’hui."
+          "Un programme ou un assistant IA peut envoyer une famille à Mawareeth pour en calculer les parts. Les noms contenus dans la requête servent uniquement à libeller cette réponse et ne sont pas conservés. Si vous utilisez un assistant IA, son fournisseur traite votre conversation selon sa propre politique."
         ]
       },
       {
         "kind": "ul",
         "items": [
           [
-            "Tickets d’assistance : les tickets clos seront conservés 12 mois et les demandes de suppression seront traitées dans un délai de 30 jours."
+            "Liens préremplis : une réponse est normalement accompagnée d’un lien privé qui ouvre la même famille dans Mawareeth. Pour ce lien, nous conservons les informations de famille, les montants et les réglages de calcul de la requête, sans les noms. Le lien fonctionne une seule fois et expire après 7 jours. Nous supprimons ces informations lorsque le lien est utilisé ou, s’il ne l’est pas, lors du nettoyage quotidien qui suit son expiration."
           ],
           [
-            "Une API."
+            "Limite horaire : pour compter les requêtes, nous conservons peu de temps une forme codée de l’adresse IP ou de la clé d’API. Un nettoyage quotidien la supprime."
           ],
           [
-            "Des liens préremplis : ils ne contiendront aucun nom et expireront après une durée limitée."
+            "Clés d’API : pour chaque clé, nous conservons le nom et le contact de son titulaire, le quota et le nombre de calculs par mois. Nous conservons les nombres mensuels pendant 24 mois. La clé elle-même n’est conservée que sous une forme codée. Le titulaire peut demander l’effacement du nom et du contact, en écrivant depuis ce contact ou depuis l’adresse e-mail du ticket. Nous le faisons dans un délai de 30 jours, et la clé cesse de fonctionner. L’enregistrement de la clé et ses nombres mensuels restent, sans le nom ni le contact."
           ]
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Sauvegardes"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Les informations que nous avons supprimées peuvent rester dans nos sauvegardes chiffrées pendant environ 6 mois au maximum."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Droits des familles dont les informations sont saisies"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Les personnes dont les informations de famille figurent dans un cas, y compris celles sur la personne décédée, peuvent demander ce qui est conservé à leur sujet et demander que ce soit corrigé ou supprimé. Aucune procédure dédiée à une telle demande n’est encore définie. Elle sera publiée sur cette page. D’ici là, vous pouvez nous écrire depuis la page Contact."
         ]
       },
       {
@@ -1245,6 +1434,41 @@ export const publicText: Record<Locale, PublicPageText> = {
         }
       ]
     },
+    api: {
+      metaTitle: "API اور MCP: مواریث",
+      metaDescription: "مواریث کا API اور MCP سرور استعمال کرنے کا طریقہ: URL سے ترتیب، درخواستوں کی مثالیں، مفت حد، شرائط اور API کلید کی درخواست۔",
+      heading: "API اور MCP",
+      intro: "پروگرام اور AI معاون اسی انجن سے وراثت کے حصے نکال سکتے ہیں جو یہ سائٹ استعمال کرتی ہے۔ اکاؤنٹ کی ضرورت نہیں۔",
+      openapiHeading: "OpenAPI دستاویز",
+      openapiBody: "OpenAPI دستاویز ہر اینڈ پوائنٹ، فیلڈ اور کوڈ کی وضاحت کرتی ہے۔ اسے کھولنا ایک درخواست شمار ہوتا ہے۔",
+      openapiLink: "OpenAPI دستاویز کھولیں",
+      mcpHeading: "MCP کے ذریعے معاون جوڑیں",
+      mcpBody: "یہ پتہ اپنے معاون یا کلائنٹ میں ریموٹ MCP سرور کے طور پر شامل کریں۔ سائن ان کی ضرورت نہیں۔",
+      mcpUrlLabel: "MCP سرور کا پتہ",
+      mcpProtocol: "ٹرانسپورٹ: Streamable HTTP۔ پروٹوکول کی نظرِ ثانیاں: {revisions}۔",
+      mcpToolsIntro: "سرور تین ٹول فراہم کرتا ہے:",
+      toolCalculate: "خاندان کے حصوں کا حساب کرتا ہے",
+      toolRelationships: "رشتوں کے کوڈ دکھاتا ہے",
+      toolBases: "وہ مسالک اور ملکی قوانین دکھاتا ہے جن کے تحت حساب ہو سکتا ہے",
+      mcpKeyBody: "API کلید اختیاری ہے۔ استعمال کرنے کے لیے یہ ہیڈر بھیجیں:",
+      keyHeaderLabel: "API کلید کا ہیڈر",
+      examplesHeading: "درخواستوں کی مثالیں",
+      exampleCalculate: "خاندان کا حساب کریں",
+      exampleRelationships: "رشتوں کے کوڈ دیکھیں",
+      exampleMcp: "MCP ٹول دیکھیں",
+      limitHeading: "مفت حد",
+      limitValue: "ہر IP پتے کے لیے فی گھنٹہ {limit} درخواستیں، جو API اور MCP سرور میں مشترک ہیں۔",
+      limitUnknown: "تعداد لوڈ نہیں ہو سکی۔",
+      termsHeading: "استعمال کی شرائط",
+      terms: ["مفت حد کے اندر استعمال مفت ہے، تجارتی استعمال سمیت۔", "حد سے زیادہ استعمال کے لیے ادائیگی والی API کلید ضروری ہے۔", "آپ کے کلائنٹ کو ہر نتیجے کا اعلانِ دستبرداری دکھانا اور مواریث کو ماخذ کے طور پر بتانا لازم ہے۔", "قیمتیں درخواست پر بتائی جاتی ہیں اور یہاں نہیں دکھائی جاتیں۔"],
+      keyHeading: "API کلیدیں",
+      keyBody: "ہر کلید کا اپنا فی گھنٹہ کوٹا ہوتا ہے جو API اور MCP سرور میں مشترک ہے۔ اسے {header} کی صورت میں بھیجیں۔ منسوخ کلید {status} خرابی کے ساتھ رد کی جاتی ہے۔",
+      keyHow: "کلید مانگنے کے لیے رابطہ صفحے پر «API تک رسائی» موضوع کے ساتھ ٹکٹ کھولیں۔",
+      copy: "کاپی کریں",
+      copyName: "کاپی کریں: {name}",
+      copied: "کاپی ہو گیا۔",
+      copyFailed: "کاپی نہیں ہو سکا۔ متن منتخب کر کے خود کاپی کریں۔",
+    },
     terms: {
       "title": "شرائط و ضوابط",
       "metaDescription": "مواریث کے استعمال کی شرائط: چاروں سنی مسالک کے لیے حساب کا ایک مفت معاون ذریعہ، جس کا اوپن سورس کوڈ AGPL-3.0 کے تحت ہے۔",
@@ -1360,7 +1584,7 @@ export const publicText: Record<Locale, PublicPageText> = {
     },
     privacy: {
       "title": "رازداری کی پالیسی",
-      "metaDescription": "مواریث کیسز اور اکاؤنٹس کے بارے میں کیا محفوظ کرتا ہے، کتنی دیر کے لیے، اسے کون پروسیس کرتا ہے، اور کون سی سہولیات منصوبے میں ہیں مگر ابھی دستیاب نہیں۔",
+      "metaDescription": "مواریث کیسز، اکاؤنٹس، سپورٹ ٹکٹس اور API کے استعمال کے بارے میں کیا محفوظ کرتا ہے، کتنی دیر کے لیے، اور اسے کون پروسیس کرتا ہے۔",
       "blocks": [
         {
           "kind": "p",
@@ -1451,39 +1675,63 @@ export const publicText: Record<Locale, PublicPageText> = {
         {
           "kind": "h2",
           "parts": [
-            "ان خاندانوں کے حقوق جن کی معلومات درج کی جاتی ہیں"
+            "سپورٹ ٹکٹس"
           ]
         },
         {
           "kind": "p",
           "parts": [
-            "وہ لوگ جن کی خاندانی معلومات کسی کیس میں آتی ہیں، بشمول مرحوم کی معلومات، پوچھ سکتے ہیں کہ ان کے بارے میں کیا رکھا گیا ہے اور اسے درست یا حذف کروانے کی درخواست کر سکتے ہیں۔ ایسی درخواست بھیجنے کا طریقہ ابھی طے نہیں ہوا۔ اسے اس صفحے پر شائع کیا جائے گا، اور ایک سپورٹ فارم منصوبے میں ہے۔"
+            "جب آپ رابطہ صفحے سے ہمیں لکھتے ہیں تو ہم آپ کا پیغام، آپ کا ای میل ایڈریس اور اپنے جوابات ایک ٹکٹ میں رکھتے ہیں۔ ٹکٹ کی ای میلز ہمارے ای میل فراہم کنندہ Brevo کے ذریعے جاتی ہیں۔ ہم بند ٹکٹ کو اس کے بند ہونے کے 12 ماہ بعد حذف کر دیتے ہیں۔ آپ اسے پہلے حذف کروانے کی درخواست رابطہ صفحے سے یا ٹکٹ کی ای میل کا جواب دے کر کر سکتے ہیں۔ ٹکٹ کے ای میل ایڈریس سے درخواست کی تصدیق ہونے پر ہم 30 دن کے اندر ایسا کرتے ہیں۔"
           ]
         },
         {
           "kind": "h2",
           "parts": [
-            "منصوبہ بند سہولیات"
+            "API اور AI اسسٹنٹس"
           ]
         },
         {
           "kind": "p",
           "parts": [
-            "درج ذیل ابھی دستیاب نہیں ہیں۔ یہ حصہ بیان کرتا ہے کہ ان کے آنے پر کیا لاگو ہوگا، اور اس کا مطلب یہ نہیں کہ وہ آج کام کر رہی ہیں۔"
+            "کوئی پروگرام یا AI اسسٹنٹ حصوں کے حساب کے لیے کسی خاندان کی تفصیلات مواریث کو بھیج سکتا ہے۔ درخواست میں دیے گئے نام صرف اسی جواب میں افراد کی نشاندہی کے لیے استعمال ہوتے ہیں اور محفوظ نہیں کیے جاتے۔ اگر آپ AI اسسٹنٹ استعمال کرتے ہیں تو اس کا فراہم کنندہ آپ کی گفتگو کو اپنی پالیسی کے مطابق سنبھالتا ہے۔"
           ]
         },
         {
           "kind": "ul",
           "items": [
             [
-              "سپورٹ ٹکٹس: بند ٹکٹ 12 ماہ تک رکھے جائیں گے، اور حذف کی درخواستیں 30 دن کے اندر نمٹائی جائیں گی۔"
+              "پہلے سے بھرے ہوئے لنک: جواب کے ساتھ عام طور پر ایک نجی لنک آتا ہے جو اسی خاندان کو مواریث میں کھولتا ہے۔ اس لنک کے لیے ہم درخواست کی خاندانی تفصیلات، رقوم اور حساب کی ترتیبات ناموں کے بغیر محفوظ کرتے ہیں۔ لنک صرف ایک بار کام کرتا ہے اور 7 دن بعد ختم ہو جاتا ہے۔ لنک استعمال ہونے پر ہم یہ تفصیلات حذف کر دیتے ہیں، اور استعمال نہ ہو تو اس کے ختم ہونے کے بعد روزانہ کی صفائی میں۔"
             ],
             [
-              "ایک API۔"
+              "فی گھنٹہ حد: درخواستیں گننے کے لیے ہم IP پتے یا API کلید کی ایک کوڈ شدہ شکل تھوڑی دیر کے لیے رکھتے ہیں۔ روزانہ کی صفائی اسے حذف کر دیتی ہے۔"
             ],
             [
-              "پہلے سے بھرے ہوئے لنک: ان میں کوئی نام نہیں ہوں گے اور وہ محدود مدت کے بعد ختم ہو جائیں گے۔"
+              "API کلیدیں: ہر کلید کے لیے ہم اس کے حامل کا نام اور رابطہ، کوٹا اور ہر ماہ کے حسابات کی تعداد محفوظ کرتے ہیں۔ ماہانہ تعداد ہم 24 ماہ تک رکھتے ہیں۔ خود کلید صرف کوڈ شدہ شکل میں محفوظ ہوتی ہے۔ کلید کا حامل اسی رابطے سے یا ٹکٹ کے ای میل ایڈریس سے لکھ کر نام اور رابطہ مٹانے کی درخواست کر سکتا ہے۔ ہم 30 دن کے اندر ایسا کرتے ہیں، اور کلید کام کرنا بند کر دیتی ہے۔ کلید کا ریکارڈ اور اس کی ماہانہ تعداد نام اور رابطے کے بغیر باقی رہتی ہے۔"
             ]
+          ]
+        },
+        {
+          "kind": "h2",
+          "parts": [
+            "بیک اپ"
+          ]
+        },
+        {
+          "kind": "p",
+          "parts": [
+            "جو معلومات ہم حذف کر چکے ہیں وہ ہمارے خفیہ کردہ بیک اپ میں زیادہ سے زیادہ تقریباً 6 ماہ تک باقی رہ سکتی ہیں۔"
+          ]
+        },
+        {
+          "kind": "h2",
+          "parts": [
+            "ان خاندانوں کے حقوق جن کی معلومات درج کی جاتی ہیں"
+          ]
+        },
+        {
+          "kind": "p",
+          "parts": [
+            "وہ لوگ جن کی خاندانی معلومات کسی کیس میں آتی ہیں، بشمول مرحوم کی معلومات، پوچھ سکتے ہیں کہ ان کے بارے میں کیا رکھا گیا ہے اور اسے درست یا حذف کروانے کی درخواست کر سکتے ہیں۔ ایسی درخواست بھیجنے کا مخصوص طریقہ ابھی طے نہیں ہوا۔ اسے اس صفحے پر شائع کیا جائے گا۔ تب تک آپ رابطہ صفحے سے ہمیں لکھ سکتے ہیں۔"
           ]
         },
         {
@@ -1613,6 +1861,41 @@ export const publicText: Record<Locale, PublicPageText> = {
         },
       ],
     },
+    api: {
+      metaTitle: "API और MCP: मवारीस",
+      metaDescription: "मवारीस का API और MCP सर्वर कैसे इस्तेमाल करें: URL से सेटअप, अनुरोधों के उदाहरण, मुफ़्त सीमा, शर्तें और API कुंजी का अनुरोध।",
+      heading: "API और MCP",
+      intro: "प्रोग्राम और AI सहायक उसी इंजन से विरासत के हिस्से निकाल सकते हैं जो यह साइट इस्तेमाल करती है। खाते की ज़रूरत नहीं है।",
+      openapiHeading: "OpenAPI दस्तावेज़",
+      openapiBody: "OpenAPI दस्तावेज़ हर एंडपॉइंट, फ़ील्ड और कोड का वर्णन करता है। इसे खोलना एक अनुरोध गिना जाता है।",
+      openapiLink: "OpenAPI दस्तावेज़ खोलें",
+      mcpHeading: "MCP से सहायक जोड़ें",
+      mcpBody: "यह पता अपने सहायक या क्लाइंट में रिमोट MCP सर्वर के रूप में जोड़ें। साइन इन की ज़रूरत नहीं है।",
+      mcpUrlLabel: "MCP सर्वर का पता",
+      mcpProtocol: "ट्रांसपोर्ट: Streamable HTTP। प्रोटोकॉल संस्करण: {revisions}।",
+      mcpToolsIntro: "सर्वर तीन टूल देता है:",
+      toolCalculate: "परिवार के हिस्सों की गणना करता है",
+      toolRelationships: "रिश्तों के कोड बताता है",
+      toolBases: "वे मसलक और देशों के क़ानून बताता है जिनके अनुसार गणना हो सकती है",
+      mcpKeyBody: "API कुंजी वैकल्पिक है। इस्तेमाल करने के लिए यह हेडर भेजें:",
+      keyHeaderLabel: "API कुंजी का हेडर",
+      examplesHeading: "अनुरोधों के उदाहरण",
+      exampleCalculate: "परिवार की गणना करें",
+      exampleRelationships: "रिश्तों के कोड देखें",
+      exampleMcp: "MCP टूल देखें",
+      limitHeading: "मुफ़्त सीमा",
+      limitValue: "हर IP पते के लिए प्रति घंटा {limit} अनुरोध, जो API और MCP सर्वर में साझा हैं।",
+      limitUnknown: "संख्या लोड नहीं हो सकी।",
+      termsHeading: "उपयोग की शर्तें",
+      terms: ["मुफ़्त सीमा के भीतर उपयोग मुफ़्त है, व्यावसायिक उपयोग सहित।", "सीमा से ऊपर उपयोग के लिए भुगतान वाली API कुंजी चाहिए।", "आपके क्लाइंट को हर परिणाम का अस्वीकरण दिखाना और स्रोत के रूप में मवारीस का नाम देना ज़रूरी है।", "कीमतें अनुरोध पर बताई जाती हैं और यहाँ नहीं दिखाई जातीं।"],
+      keyHeading: "API कुंजियाँ",
+      keyBody: "हर कुंजी का अपना प्रति घंटा कोटा होता है, जो API और MCP सर्वर में साझा है। इसे {header} के रूप में भेजें। रद्द की गई कुंजी {status} त्रुटि के साथ अस्वीकार होती है।",
+      keyHow: "कुंजी माँगने के लिए संपर्क पृष्ठ पर «API पहुँच» विषय के साथ टिकट खोलें।",
+      copy: "कॉपी करें",
+      copyName: "कॉपी करें: {name}",
+      copied: "कॉपी हो गया।",
+      copyFailed: "कॉपी नहीं हो सका। टेक्स्ट चुनकर खुद कॉपी करें।",
+    },
     terms: {
       title: "नियम और शर्तें",
       metaDescription: "मवारीस के इस्तेमाल के नियम: चार सुन्नी मसलकों के लिए एक निःशुल्क गणना-सहायक, जिसका ओपन-सोर्स कोड AGPL-3.0 के तहत है।",
@@ -1728,7 +2011,7 @@ export const publicText: Record<Locale, PublicPageText> = {
     },
     privacy: {
       title: "गोपनीयता नीति",
-      metaDescription: "मवारीस केस और खातों के बारे में क्या रखता है, कितने समय तक, कौन उसे प्रोसेस करता है, और कौन-सी सुविधाएँ प्रस्तावित हैं पर अभी उपलब्ध नहीं हैं।",
+      metaDescription: "मवारीस केस, खातों, सहायता टिकटों और API के इस्तेमाल के बारे में क्या रखता है, कितने समय तक, और कौन उसे प्रोसेस करता है।",
       blocks: [
         {
           kind: "p",
@@ -1819,39 +2102,63 @@ export const publicText: Record<Locale, PublicPageText> = {
         {
           kind: "h2",
           parts: [
-            "उन परिवारों के अधिकार जिनकी जानकारी भरी जाती है",
+            "सहायता टिकट",
           ],
         },
         {
           kind: "p",
           parts: [
-            "जिन लोगों के परिवार की जानकारी किसी केस में आती है, जिसमें मृतक की जानकारी भी शामिल है, वे पूछ सकते हैं कि उनके बारे में क्या रखा गया है और उसे सुधारने या हटाने को कह सकते हैं। ऐसा अनुरोध भेजने का तरीका अभी तय नहीं हुआ है। वह इसी पेज पर प्रकाशित किया जाएगा, और एक सहायता फ़ॉर्म प्रस्तावित है।",
+            "जब आप संपर्क पृष्ठ से हमें लिखते हैं, तो हम आपका संदेश, आपका ईमेल पता और अपने जवाब एक टिकट में रखते हैं। टिकट के ईमेल हमारे ईमेल प्रदाता Brevo के ज़रिए जाते हैं। बंद टिकट को हम उसके बंद होने के 12 महीने बाद हटा देते हैं। आप उसे पहले हटाने का अनुरोध संपर्क पृष्ठ से या टिकट के ईमेल का जवाब देकर कर सकते हैं। टिकट के ईमेल पते से अनुरोध की पुष्टि होने पर हम 30 दिन के भीतर ऐसा करते हैं।",
           ],
         },
         {
           kind: "h2",
           parts: [
-            "प्रस्तावित सुविधाएँ",
+            "API और AI सहायक",
           ],
         },
         {
           kind: "p",
           parts: [
-            "निम्नलिखित अभी उपलब्ध नहीं हैं। यह भाग बताता है कि उनके आने पर क्या लागू होगा; इसका मतलब यह नहीं कि वे आज चल रही हैं।",
+            "कोई प्रोग्राम या AI सहायक हिस्सों की गणना के लिए किसी परिवार का ब्योरा मवारीस को भेज सकता है। अनुरोध में दिए गए नाम केवल उसी जवाब में लोगों की पहचान के लिए इस्तेमाल होते हैं और रखे नहीं जाते। अगर आप AI सहायक इस्तेमाल करते हैं, तो उसका प्रदाता आपकी बातचीत को अपनी नीति के अनुसार संभालता है।",
           ],
         },
         {
           kind: "ul",
           items: [
             [
-              "सहायता टिकट: बंद टिकट 12 महीने तक रखे जाएँगे, और हटाने के अनुरोध 30 दिन के भीतर निपटाए जाएँगे।",
+              "पहले से भरे लिंक: जवाब के साथ आम तौर पर एक निजी लिंक आता है जो उसी परिवार को मवारीस में खोलता है। इस लिंक के लिए हम अनुरोध का पारिवारिक ब्योरा, रकम और गणना की सेटिंग बिना नामों के रखते हैं। लिंक केवल एक बार काम करता है और 7 दिन बाद समाप्त हो जाता है। लिंक इस्तेमाल होने पर हम यह ब्योरा हटा देते हैं; इस्तेमाल न हो, तो समाप्त होने के बाद रोज़ की सफ़ाई में हटाते हैं।",
             ],
             [
-              "एक API।",
+              "प्रति घंटा सीमा: अनुरोध गिनने के लिए हम IP पते या API कुंजी का एक कोडित रूप थोड़े समय के लिए रखते हैं। रोज़ की सफ़ाई उसे हटा देती है।",
             ],
             [
-              "पहले से भरे लिंक: उनमें कोई नाम नहीं होगा और वे सीमित समय बाद समाप्त हो जाएँगे।",
+              "API कुंजियाँ: हर कुंजी के लिए हम उसके धारक का नाम और संपर्क, कोटा और हर महीने की गणनाओं की संख्या रखते हैं। मासिक संख्याएँ हम 24 महीने तक रखते हैं। कुंजी खुद केवल कोडित रूप में रखी जाती है। धारक उसी संपर्क से या टिकट के ईमेल पते से लिखकर नाम और संपर्क मिटाने का अनुरोध कर सकता है। हम 30 दिन के भीतर ऐसा करते हैं, और कुंजी काम करना बंद कर देती है। कुंजी का रिकॉर्ड और उसकी मासिक संख्याएँ नाम और संपर्क के बिना बनी रहती हैं।",
             ],
+          ],
+        },
+        {
+          kind: "h2",
+          parts: [
+            "बैकअप",
+          ],
+        },
+        {
+          kind: "p",
+          parts: [
+            "जो जानकारी हम हटा चुके हैं, वह हमारे एन्क्रिप्ट किए गए बैकअप में ज़्यादा से ज़्यादा लगभग 6 महीने तक रह सकती है।",
+          ],
+        },
+        {
+          kind: "h2",
+          parts: [
+            "उन परिवारों के अधिकार जिनकी जानकारी भरी जाती है",
+          ],
+        },
+        {
+          kind: "p",
+          parts: [
+            "जिन लोगों के परिवार की जानकारी किसी केस में आती है, जिसमें मृतक की जानकारी भी शामिल है, वे पूछ सकते हैं कि उनके बारे में क्या रखा गया है और उसे सुधारने या हटाने को कह सकते हैं। ऐसा अनुरोध भेजने का कोई विशेष तरीका अभी तय नहीं हुआ है। वह इसी पेज पर प्रकाशित किया जाएगा। तब तक आप संपर्क पृष्ठ से हमें लिख सकते हैं।",
           ],
         },
         {
@@ -1981,6 +2288,41 @@ export const publicText: Record<Locale, PublicPageText> = {
         }
       ]
     },
+    api: {
+      metaTitle: "API dan MCP: Mawareeth",
+      metaDescription: "Cara memakai API dan server MCP Mawareeth: penyiapan lewat URL, contoh permintaan, batas gratis, ketentuan, dan cara meminta kunci API.",
+      heading: "API dan MCP",
+      intro: "Program dan asisten AI dapat menghitung bagian waris dengan mesin yang sama seperti situs ini. Tidak perlu akun.",
+      openapiHeading: "Dokumen OpenAPI",
+      openapiBody: "Dokumen OpenAPI menjelaskan setiap endpoint, kolom, dan kode. Membukanya dihitung sebagai satu permintaan.",
+      openapiLink: "Buka dokumen OpenAPI",
+      mcpHeading: "Hubungkan asisten dengan MCP",
+      mcpBody: "Tambahkan alamat ini sebagai server MCP jarak jauh di asisten atau klien Anda. Tidak perlu masuk.",
+      mcpUrlLabel: "Alamat server MCP",
+      mcpProtocol: "Transport: Streamable HTTP. Revisi protokol: {revisions}.",
+      mcpToolsIntro: "Server menyediakan tiga alat:",
+      toolCalculate: "menghitung bagian sebuah keluarga",
+      toolRelationships: "menampilkan kode hubungan keluarga",
+      toolBases: "menampilkan mazhab dan hukum negara yang dapat dipakai untuk menghitung",
+      mcpKeyBody: "Kunci API bersifat opsional. Untuk memakainya, kirim header ini:",
+      keyHeaderLabel: "Header kunci API",
+      examplesHeading: "Contoh permintaan",
+      exampleCalculate: "Hitung sebuah keluarga",
+      exampleRelationships: "Tampilkan kode hubungan keluarga",
+      exampleMcp: "Tampilkan alat MCP",
+      limitHeading: "Batas gratis",
+      limitValue: "{limit} permintaan per jam untuk setiap alamat IP, dipakai bersama oleh API dan server MCP.",
+      limitUnknown: "Angkanya tidak dapat dimuat.",
+      termsHeading: "Ketentuan penggunaan",
+      terms: ["Penggunaan gratis dalam batas gratis, termasuk penggunaan komersial.", "Di atas batas itu, Anda memerlukan kunci API berbayar.", "Klien Anda wajib menampilkan sanggahan pada setiap hasil dan menyebut Mawareeth sebagai sumber.", "Harga diberikan atas permintaan dan tidak ditampilkan di sini."],
+      keyHeading: "Kunci API",
+      keyBody: "Setiap kunci memiliki kuota per jam sendiri, dipakai bersama oleh API dan server MCP. Kirimkan sebagai {header}. Kunci yang dicabut ditolak dengan galat {status}.",
+      keyHow: "Untuk meminta kunci, buka Tiket di halaman Kontak dengan topik “Akses API”.",
+      copy: "Salin",
+      copyName: "Salin: {name}",
+      copied: "Tersalin.",
+      copyFailed: "Tidak dapat menyalin. Pilih teksnya dan salin sendiri.",
+    },
     terms: {
       "title": "Syarat dan Ketentuan",
       "metaDescription": "Syarat penggunaan Mawareeth: alat bantu hitung gratis untuk keempat mazhab Sunni, dengan kode sumber terbuka di bawah AGPL-3.0.",
@@ -2096,7 +2438,7 @@ export const publicText: Record<Locale, PublicPageText> = {
     },
     privacy: {
       "title": "Kebijakan Privasi",
-      "metaDescription": "Apa yang disimpan Mawareeth tentang Kasus dan akun, berapa lama, siapa yang memprosesnya, dan fitur apa yang direncanakan tetapi belum tersedia.",
+      "metaDescription": "Apa yang disimpan Mawareeth tentang Kasus, akun, Tiket Dukungan, dan penggunaan API, berapa lama, dan siapa yang memprosesnya.",
       "blocks": [
       {
         "kind": "p",
@@ -2187,39 +2529,63 @@ export const publicText: Record<Locale, PublicPageText> = {
       {
         "kind": "h2",
         "parts": [
-          "Hak keluarga yang informasinya dimasukkan"
+          "Tiket Dukungan"
         ]
       },
       {
         "kind": "p",
         "parts": [
-          "Orang yang informasi keluarganya muncul dalam suatu Kasus, termasuk informasi tentang pewaris, dapat menanyakan apa yang disimpan tentang mereka dan meminta agar informasi itu diperbaiki atau dihapus. Cara mengirim permintaan seperti itu belum ditetapkan. Cara itu akan dipublikasikan di halaman ini, dan formulir dukungan direncanakan."
+          "Ketika Anda menulis kepada kami melalui halaman Kontak, kami menyimpan pesan Anda, alamat email Anda, dan balasan kami dalam sebuah Tiket. Email Tiket dikirim melalui Brevo, penyedia email kami. Kami menghapus Tiket yang ditutup 12 bulan setelah penutupannya. Anda dapat meminta penghapusan lebih awal melalui halaman Kontak atau dengan membalas email Tiket. Kami melakukannya dalam 30 hari setelah permintaan dikonfirmasi dari alamat email Tiket."
         ]
       },
       {
         "kind": "h2",
         "parts": [
-          "Fitur yang direncanakan"
+          "API dan asisten AI"
         ]
       },
       {
         "kind": "p",
         "parts": [
-          "Hal-hal berikut belum tersedia. Bagian ini menjelaskan apa yang akan berlaku ketika semuanya tersedia dan tidak berarti semuanya sudah berjalan saat ini."
+          "Sebuah program atau asisten AI dapat mengirim data keluarga ke Mawareeth untuk menghitung bagiannya. Nama dalam permintaan hanya dipakai untuk memberi label pada jawaban itu dan tidak disimpan. Jika Anda memakai asisten AI, penyedianya menangani percakapan Anda menurut kebijakannya sendiri."
         ]
       },
       {
         "kind": "ul",
         "items": [
           [
-            "Tiket Dukungan: Tiket yang sudah ditutup akan disimpan selama 12 bulan, dan permintaan penghapusan akan ditangani dalam 30 hari."
+            "Tautan terisi otomatis: jawaban biasanya disertai tautan pribadi yang membuka keluarga yang sama di Mawareeth. Untuk tautan ini kami menyimpan data keluarga, jumlah uang, dan pengaturan perhitungan dari permintaan, tanpa nama. Tautan berfungsi sekali dan kedaluwarsa setelah 7 hari. Kami menghapus data ini ketika tautan dipakai atau, jika tidak dipakai, dalam pembersihan harian setelah tautan kedaluwarsa."
           ],
           [
-            "Sebuah API."
+            "Batas per jam: untuk menghitung permintaan, kami menyimpan bentuk terkode dari alamat IP atau kunci API untuk waktu singkat. Pembersihan harian menghapusnya."
           ],
           [
-            "Tautan terisi otomatis: tautan ini tidak akan memuat nama dan akan kedaluwarsa setelah jangka waktu tertentu."
+            "Kunci API: untuk setiap kunci kami menyimpan nama dan kontak pemegangnya, kuota, dan jumlah perhitungan per bulan. Jumlah bulanan kami simpan selama 24 bulan. Kunci itu sendiri hanya disimpan dalam bentuk terkode. Pemegang kunci dapat meminta kami menghapus nama dan kontak dengan menulis dari kontak tersebut atau dari alamat email Tiket. Kami melakukannya dalam 30 hari, dan kunci berhenti berfungsi. Catatan kunci dan jumlah bulanannya tetap ada, tanpa nama dan kontak."
           ]
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Cadangan"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Informasi yang sudah kami hapus dapat tetap ada dalam cadangan terenkripsi kami hingga sekitar 6 bulan."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Hak keluarga yang informasinya dimasukkan"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Orang yang informasi keluarganya muncul dalam suatu Kasus, termasuk informasi tentang pewaris, dapat menanyakan apa yang disimpan tentang mereka dan meminta agar informasi itu diperbaiki atau dihapus. Cara khusus untuk mengirim permintaan seperti itu belum ditetapkan. Cara itu akan dipublikasikan di halaman ini. Sampai saat itu, Anda dapat menulis kepada kami melalui halaman Kontak."
         ]
       },
       {
@@ -2349,6 +2715,41 @@ export const publicText: Record<Locale, PublicPageText> = {
         },
       ],
     },
+    api: {
+      metaTitle: "API dan MCP: Mawareeth",
+      metaDescription: "Cara menggunakan API dan pelayan MCP Mawareeth: persediaan melalui URL, contoh permintaan, had percuma, terma dan cara meminta kunci API.",
+      heading: "API dan MCP",
+      intro: "Program dan pembantu AI boleh mengira bahagian pusaka dengan enjin yang sama seperti laman ini. Akaun tidak diperlukan.",
+      openapiHeading: "Dokumen OpenAPI",
+      openapiBody: "Dokumen OpenAPI menerangkan setiap titik akhir, medan dan kod. Membukanya dikira sebagai satu permintaan.",
+      openapiLink: "Buka dokumen OpenAPI",
+      mcpHeading: "Sambungkan pembantu dengan MCP",
+      mcpBody: "Tambahkan alamat ini sebagai pelayan MCP jauh dalam pembantu atau klien anda. Log masuk tidak diperlukan.",
+      mcpUrlLabel: "Alamat pelayan MCP",
+      mcpProtocol: "Pengangkutan: Streamable HTTP. Semakan protokol: {revisions}.",
+      mcpToolsIntro: "Pelayan menyediakan tiga alat:",
+      toolCalculate: "mengira bahagian sesebuah keluarga",
+      toolRelationships: "menyenaraikan kod pertalian",
+      toolBases: "menyenaraikan mazhab dan undang-undang negara yang boleh digunakan untuk pengiraan",
+      mcpKeyBody: "Kunci API adalah pilihan. Untuk menggunakannya, hantar pengepala ini:",
+      keyHeaderLabel: "Pengepala kunci API",
+      examplesHeading: "Contoh permintaan",
+      exampleCalculate: "Kira sebuah keluarga",
+      exampleRelationships: "Senaraikan kod pertalian",
+      exampleMcp: "Senaraikan alat MCP",
+      limitHeading: "Had percuma",
+      limitValue: "{limit} permintaan sejam bagi setiap alamat IP, dikongsi oleh API dan pelayan MCP.",
+      limitUnknown: "Angka itu tidak dapat dimuatkan.",
+      termsHeading: "Terma penggunaan",
+      terms: ["Penggunaan adalah percuma dalam had percuma, termasuk penggunaan komersial.", "Melebihi had itu, anda memerlukan kunci API berbayar.", "Klien anda mesti memaparkan penafian bagi setiap keputusan dan menamakan Mawareeth sebagai sumber.", "Harga diberikan atas permintaan dan tidak dipaparkan di sini."],
+      keyHeading: "Kunci API",
+      keyBody: "Setiap kunci mempunyai kuota sejam sendiri, dikongsi oleh API dan pelayan MCP. Hantarnya sebagai {header}. Kunci yang dibatalkan ditolak dengan ralat {status}.",
+      keyHow: "Untuk meminta kunci, buka tiket di halaman Hubungi dengan topik “Akses API”.",
+      copy: "Salin",
+      copyName: "Salin: {name}",
+      copied: "Disalin.",
+      copyFailed: "Tidak dapat menyalin. Pilih teks itu dan salin sendiri.",
+    },
     terms: {
       title: "Terma dan Syarat",
       metaDescription: "Terma penggunaan Mawareeth: alat bantu pengiraan percuma untuk empat mazhab Sunni, dengan kod sumber terbuka di bawah AGPL-3.0.",
@@ -2464,7 +2865,7 @@ export const publicText: Record<Locale, PublicPageText> = {
     },
     privacy: {
       title: "Dasar Privasi",
-      metaDescription: "Apa yang Mawareeth simpan tentang Kes dan akaun, untuk berapa lama, siapa yang memprosesnya, dan ciri mana yang dirancang tetapi belum tersedia.",
+      metaDescription: "Apa yang Mawareeth simpan tentang Kes, akaun, Tiket Sokongan dan penggunaan API, untuk berapa lama, dan siapa yang memprosesnya.",
       blocks: [
         {
           kind: "p",
@@ -2555,39 +2956,63 @@ export const publicText: Record<Locale, PublicPageText> = {
         {
           kind: "h2",
           parts: [
-            "Hak keluarga yang maklumatnya dimasukkan",
+            "Tiket Sokongan",
           ],
         },
         {
           kind: "p",
           parts: [
-            "Orang yang maklumat keluarganya terdapat dalam sesuatu Kes, termasuk maklumat tentang si mati, boleh bertanya apa yang disimpan tentang mereka dan meminta supaya ia dibetulkan atau dipadamkan. Cara menghantar permintaan sedemikian belum ditetapkan. Ia akan diterbitkan pada halaman ini, dan borang sokongan dirancang.",
+            "Apabila anda menulis kepada kami melalui halaman Hubungi, kami menyimpan mesej anda, alamat e-mel anda dan balasan kami dalam sebuah Tiket. E-mel Tiket dihantar melalui Brevo, penyedia e-mel kami. Kami memadamkan Tiket yang ditutup 12 bulan selepas ia ditutup. Anda boleh meminta ia dipadamkan lebih awal melalui halaman Hubungi atau dengan membalas e-mel Tiket. Kami melakukannya dalam tempoh 30 hari selepas permintaan disahkan daripada alamat e-mel Tiket.",
           ],
         },
         {
           kind: "h2",
           parts: [
-            "Ciri yang dirancang",
+            "API dan pembantu AI",
           ],
         },
         {
           kind: "p",
           parts: [
-            "Yang berikut belum tersedia. Bahagian ini menerangkan apa yang akan terpakai apabila ia tiba dan tidak bermaksud ia beroperasi hari ini.",
+            "Sebuah program atau pembantu AI boleh menghantar maklumat keluarga kepada Mawareeth untuk mengira bahagiannya. Nama dalam permintaan hanya digunakan untuk melabelkan jawapan itu dan tidak disimpan. Jika anda menggunakan pembantu AI, penyedianya mengendalikan perbualan anda mengikut dasarnya sendiri.",
           ],
         },
         {
           kind: "ul",
           items: [
             [
-              "Tiket Sokongan: Tiket yang ditutup akan disimpan selama 12 bulan, dan permintaan pemadaman akan dikendalikan dalam tempoh 30 hari.",
+              "Pautan yang diisi terlebih dahulu: jawapan biasanya disertakan dengan pautan peribadi yang membuka keluarga yang sama di Mawareeth. Untuk pautan ini, kami menyimpan butiran keluarga, jumlah wang dan tetapan pengiraan daripada permintaan itu, tanpa nama. Pautan berfungsi sekali dan tamat tempoh selepas 7 hari. Kami memadamkan butiran ini apabila pautan digunakan atau, jika tidak digunakan, dalam pembersihan harian selepas ia tamat tempoh.",
             ],
             [
-              "API.",
+              "Had setiap jam: untuk mengira permintaan, kami menyimpan bentuk berkod alamat IP atau kunci API untuk masa yang singkat. Pembersihan harian memadamkannya.",
             ],
             [
-              "Pautan yang diisi terlebih dahulu: ia tidak akan membawa nama dan akan tamat tempoh selepas masa yang terhad.",
+              "Kunci API: bagi setiap kunci, kami menyimpan nama dan maklumat hubungan pemegangnya, kuota dan bilangan pengiraan setiap bulan. Bilangan bulanan kami simpan selama 24 bulan. Kunci itu sendiri hanya disimpan dalam bentuk berkod. Pemegang kunci boleh meminta kami memadamkan nama dan maklumat hubungan dengan menulis daripada hubungan tersebut atau daripada alamat e-mel Tiket. Kami melakukannya dalam tempoh 30 hari, dan kunci itu berhenti berfungsi. Rekod kunci dan bilangan bulanannya kekal, tanpa nama dan maklumat hubungan.",
             ],
+          ],
+        },
+        {
+          kind: "h2",
+          parts: [
+            "Sandaran",
+          ],
+        },
+        {
+          kind: "p",
+          parts: [
+            "Maklumat yang telah kami padamkan boleh kekal dalam sandaran kami yang disulitkan sehingga kira-kira 6 bulan.",
+          ],
+        },
+        {
+          kind: "h2",
+          parts: [
+            "Hak keluarga yang maklumatnya dimasukkan",
+          ],
+        },
+        {
+          kind: "p",
+          parts: [
+            "Orang yang maklumat keluarganya terdapat dalam sesuatu Kes, termasuk maklumat tentang si mati, boleh bertanya apa yang disimpan tentang mereka dan meminta supaya ia dibetulkan atau dipadamkan. Cara khusus untuk menghantar permintaan sedemikian belum ditetapkan. Ia akan diterbitkan pada halaman ini. Sehingga itu, anda boleh menulis kepada kami melalui halaman Hubungi.",
           ],
         },
         {
@@ -2717,6 +3142,41 @@ export const publicText: Record<Locale, PublicPageText> = {
         }
       ]
     },
+    api: {
+      metaTitle: "API ve MCP: Mawareeth",
+      metaDescription: "Mawareeth API’sini ve MCP sunucusunu kullanma: URL ile kurulum, örnek istekler, ücretsiz sınır, koşullar ve API anahtarı isteme.",
+      heading: "API ve MCP",
+      intro: "Programlar ve yapay zekâ asistanları, bu sitenin kullandığı hesaplayıcıyla miras paylarını hesaplayabilir. Hesap gerekmez.",
+      openapiHeading: "OpenAPI belgesi",
+      openapiBody: "OpenAPI belgesi her uç noktayı, alanı ve kodu açıklar. Açmak bir istek sayılır.",
+      openapiLink: "OpenAPI belgesini aç",
+      mcpHeading: "MCP ile bir asistan bağlayın",
+      mcpBody: "Bu adresi asistanınıza veya istemcinize uzak MCP sunucusu olarak ekleyin. Oturum açmak gerekmez.",
+      mcpUrlLabel: "MCP sunucusu adresi",
+      mcpProtocol: "Aktarım: Streamable HTTP. Protokol sürümleri: {revisions}.",
+      mcpToolsIntro: "Sunucu üç araç sunar:",
+      toolCalculate: "bir ailenin paylarını hesaplar",
+      toolRelationships: "akrabalık kodlarını listeler",
+      toolBases: "hesaplamada kullanılabilecek mezhepleri ve ülke yasalarını listeler",
+      mcpKeyBody: "API anahtarı isteğe bağlıdır. Kullanmak için şu başlığı gönderin:",
+      keyHeaderLabel: "API anahtarı başlığı",
+      examplesHeading: "Örnek istekler",
+      exampleCalculate: "Bir aileyi hesaplayın",
+      exampleRelationships: "Akrabalık kodlarını listeleyin",
+      exampleMcp: "MCP araçlarını listeleyin",
+      limitHeading: "Ücretsiz sınır",
+      limitValue: "Her IP adresi için saatte {limit} istek; API ve MCP sunucusu bunu ortak kullanır.",
+      limitUnknown: "Sayı yüklenemedi.",
+      termsHeading: "Kullanım koşulları",
+      terms: ["Ücretsiz sınır içinde kullanım, ticari kullanım dahil, ücretsizdir.", "Sınırın üzerinde ücretli bir API anahtarı gerekir.", "İstemciniz her sonucun sorumluluk reddi metnini göstermeli ve kaynak olarak Mawareeth’i belirtmelidir.", "Fiyatlar istek üzerine bildirilir ve burada gösterilmez."],
+      keyHeading: "API anahtarları",
+      keyBody: "Her anahtarın, API ve MCP sunucusunun ortak kullandığı kendi saatlik kotası vardır. Anahtarı {header} biçiminde gönderin. İptal edilen anahtar {status} hatasıyla reddedilir.",
+      keyHow: "Anahtar istemek için İletişim sayfasında “API erişimi” konusuyla bir destek talebi açın.",
+      copy: "Kopyala",
+      copyName: "Kopyala: {name}",
+      copied: "Kopyalandı.",
+      copyFailed: "Kopyalanamadı. Metni seçip kendiniz kopyalayın.",
+    },
     terms: {
       "title": "Şartlar ve Koşullar",
       "metaDescription": "Mawareeth'in kullanım şartları: AGPL-3.0 altında açık kaynak koduyla, dört Sünni mezhep için ücretsiz bir hesaplama aracı.",
@@ -2832,7 +3292,7 @@ export const publicText: Record<Locale, PublicPageText> = {
     },
     privacy: {
       "title": "Gizlilik Politikası",
-      "metaDescription": "Mawareeth'in dosyalar ve hesaplar hakkında neleri sakladığı, ne kadar süre sakladığı, kimin işlediği ve hangi özelliklerin planlandığı ancak henüz sunulmadığı.",
+      "metaDescription": "Mawareeth'in dosyalar, hesaplar, destek talepleri ve API kullanımı hakkında neleri sakladığı, ne kadar süre sakladığı ve kimin işlediği.",
       "blocks": [
       {
         "kind": "p",
@@ -2923,39 +3383,63 @@ export const publicText: Record<Locale, PublicPageText> = {
       {
         "kind": "h2",
         "parts": [
-          "Bilgileri girilen ailelerin hakları"
+          "Destek talepleri"
         ]
       },
       {
         "kind": "p",
         "parts": [
-          "Aile bilgileri bir dosyada yer alan kişiler, miras bırakanla ilgili bilgiler dahil, kendileri hakkında nelerin tutulduğunu sorabilir ve bunların düzeltilmesini veya silinmesini isteyebilir. Böyle bir talebin nasıl gönderileceği henüz belirlenmedi. Bu sayfada yayımlanacak ve bir destek formu planlanıyor."
+          "İletişim sayfasından bize yazdığınızda mesajınızı, e-posta adresinizi ve yanıtlarımızı bir destek talebinde saklarız. Destek talebi e-postaları, e-posta sağlayıcımız Brevo üzerinden iletilir. Kapatılan bir talebi, kapatılmasından 12 ay sonra sileriz. Daha erken silinmesini İletişim sayfasından veya talebin e-postasını yanıtlayarak isteyebilirsiniz. İstek, talebin e-posta adresinden doğrulandıktan sonra bunu 30 gün içinde yaparız."
         ]
       },
       {
         "kind": "h2",
         "parts": [
-          "Planlanan özellikler"
+          "API ve yapay zekâ asistanları"
         ]
       },
       {
         "kind": "p",
         "parts": [
-          "Aşağıdakiler henüz kullanılamıyor. Bu bölüm, geldiklerinde nelerin geçerli olacağını açıklar; bugün çalıştıkları anlamına gelmez."
+          "Bir program veya yapay zekâ asistanı, payların hesaplanması için bir ailenin bilgilerini Mawareeth'e gönderebilir. İstekteki adlar yalnızca o yanıttaki kişileri belirtmek için kullanılır ve saklanmaz. Bir yapay zekâ asistanı kullanıyorsanız, sağlayıcısı konuşmanızı kendi politikasına göre işler."
         ]
       },
       {
         "kind": "ul",
         "items": [
           [
-            "Destek kayıtları: kapatılan kayıtlar 12 ay saklanacak ve silme talepleri 30 gün içinde ele alınacak."
+            "Önceden doldurulmuş bağlantılar: yanıtla birlikte normalde aynı aileyi Mawareeth'te açan özel bir bağlantı gelir. Bu bağlantı için istekteki aile bilgilerini, tutarları ve hesaplama ayarlarını adlar olmadan saklarız. Bağlantı bir kez çalışır ve 7 gün sonra sona erer. Bu bilgileri bağlantı kullanıldığında, kullanılmazsa süresi dolduktan sonraki günlük temizlikte sileriz."
           ],
           [
-            "Bir API."
+            "Saatlik sınır: istekleri saymak için IP adresinin veya API anahtarının kodlanmış bir biçimini kısa süre tutarız. Günlük temizlik bunu siler."
           ],
           [
-            "Önceden doldurulmuş bağlantılar: ad içermeyecek ve sınırlı bir süre sonra sona erecek."
+            "API anahtarları: her anahtar için sahibinin adını ve iletişim bilgisini, kotayı ve aylık hesaplama sayısını saklarız. Aylık sayıları 24 ay tutarız. Anahtarın kendisi yalnızca kodlanmış biçimde saklanır. Anahtar sahibi, bu iletişim adresinden veya destek talebinin e-posta adresinden yazarak adın ve iletişim bilgisinin silinmesini isteyebilir. Bunu 30 gün içinde yaparız ve anahtar çalışmaz hale gelir. Anahtarın kaydı ve aylık sayıları, ad ve iletişim bilgisi olmadan kalır."
           ]
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Yedekler"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Sildiğimiz bilgiler, şifreli yedeklerimizde en fazla yaklaşık 6 ay kalabilir."
+        ]
+      },
+      {
+        "kind": "h2",
+        "parts": [
+          "Bilgileri girilen ailelerin hakları"
+        ]
+      },
+      {
+        "kind": "p",
+        "parts": [
+          "Aile bilgileri bir dosyada yer alan kişiler, miras bırakanla ilgili bilgiler dahil, kendileri hakkında nelerin tutulduğunu sorabilir ve bunların düzeltilmesini veya silinmesini isteyebilir. Böyle bir talep için özel bir yol henüz belirlenmedi. Bu sayfada yayımlanacak. O zamana kadar İletişim sayfasından bize yazabilirsiniz."
         ]
       },
       {

@@ -221,8 +221,8 @@ All of the parent spine's AD-1 to AD-14 stay binding. These are the ones that sh
   - **No stored state.** It calls the core in memory through `presentation` (AD-19). It never touches the session or creates Case rows. Its only writes are admission counters (AD-23) and prefill tokens. Names are never persisted or logged.
   - **Input errors.** Unknown or ambiguous relationship codes return a typed error listing the candidate codes.
   - **MCP.**
-    - It is a stateless Streamable-HTTP endpoint with JSON responses, implemented as a Django view, targeting MCP protocol revision **2026-07-28**.
-    - It validates `Origin` and the `MCP-Protocol-Version`, `Mcp-Method` and `Mcp-Name` headers, and answers 405 to GET and DELETE.
+    - It is a stateless Streamable-HTTP endpoint with JSON responses, implemented as a Django view, targeting MCP protocol revision **2026-07-28** and, for clients that open with `initialize`, the older Streamable HTTP revisions **2025-11-25**, **2025-06-18** and **2025-03-26** (owner decision, 2026-12-28; it replaces "2026-07-28 only").
+    - It validates `Origin` and, under 2026-07-28, the `MCP-Protocol-Version`, `Mcp-Method` and `Mcp-Name` headers, and answers 405 to GET and DELETE. An older request is served without a session or stored state and is not asked for `Mcp-Method` or `Mcp-Name`; the two-endpoint HTTP+SSE transport and revision 2024-11-05 are not served.
     - Its tools (`calculate_inheritance`, `list_relationships`, `list_bases`) call the same functions as the public API and return fractions as both text and numbers, the disclaimer and the Case link.
     - CI runs the official MCP Python SDK client against it.
     - Acceptance by hosted Claude and ChatGPT connectors is a manual wave-4 gate.
@@ -337,7 +337,7 @@ These are the versions pinned in the repo at authoring time. Patch upgrades belo
 | django-polymorphic | 4.1.0 (legacy `calc` models only) |
 | WeasyPrint | 70.0 |
 | Babel | 2.18.0 |
-| MCP protocol revision | 2026-07-28 |
+| MCP protocol revisions | 2026-07-28, 2025-11-25, 2025-06-18, 2025-03-26 |
 | MCP Python SDK | 2.3.0 (CI test client only) |
 | Next.js | 16.4.5 (static export; 16.4.6 available) |
 | React | 19.3.0 |

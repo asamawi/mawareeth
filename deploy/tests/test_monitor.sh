@@ -18,7 +18,8 @@ scrape="$root/deploy/monitoring/prometheus-scrape.yml"
 route="$root/deploy/monitoring/alertmanager-route.yml"
 bash -n "$monitor_src" "$root/deploy/backup.sh" "$root/deploy/runtime.sh" "$0"
 ! grep -Eq '\|\|[[:space:]]*(true|:)([[:space:]]|$|;)' "$monitor_src" || fail 'monitor.sh must not mask failures with || true'
-# Only the marked container-commands block (clear-sessions, support-outbox) may reach a container, and only through the active route.
+# Only the marked container-commands block (clear-sessions, support-outbox, public-api-metrics) may reach a container, and only
+# through the active route.
 ! sed '/^# --- container-commands begin/,/^# --- container-commands end/d' "$monitor_src" \
   | grep -Eq 'acquire_deploy_lock|deploy_lock_file|journal_file|route_file|slots_dir|write_snapshot|routes_dir|acquire_backup_lock|backup_lock_file|docker|compose' \
   || fail 'monitor.sh must not take the deploy or backup locks or touch slots, routes, the journal, snapshots, containers, or the database outside the container-commands block'
@@ -996,7 +997,7 @@ need "$S/calls.log" 'systemctl enable --now mawareeth-github-token-check.timer'
 # The daily session cleanup: its timer is enabled and its service runs clear-sessions with Docker.
 sessions_timer="$units/mawareeth-clear-sessions.timer"; sessions_service="$units/mawareeth-clear-sessions.service"
 for line in 'OnCalendar=daily' 'RandomizedDelaySec=1h' 'Persistent=true' 'Unit=mawareeth-clear-sessions.service' 'WantedBy=timers.target'; do need "$sessions_timer" "$line"; done
-for line in 'Type=oneshot' 'Requires=docker.service' "Environment=MAWAREETH_RUNTIME_DIR=$state" "Environment=MAWAREETH_TEXTFILE_DIR=$textfile" 'Environment=MAWAREETH_CLEAR_SESSIONS_TIMEOUT=300'   "ExecStart=/bin/bash $bundle/deploy/monitor.sh clear-sessions" 'TimeoutStartSec=420' 'Restart=on-failure' 'RestartSec=900'   'StartLimitIntervalSec=7200' 'StartLimitBurst=3'; do need "$sessions_service" "$line"; done
+for line in 'Type=oneshot' 'Requires=docker.service' "Environment=MAWAREETH_RUNTIME_DIR=$state" "Environment=MAWAREETH_TEXTFILE_DIR=$textfile" 'Environment=MAWAREETH_CLEAR_SESSIONS_TIMEOUT=300'   "ExecStart=/bin/bash $bundle/deploy/monitor.sh clear-sessions" 'TimeoutStartSec=2525' 'Restart=on-failure' 'RestartSec=900'   'StartLimitIntervalSec=10875' 'StartLimitBurst=3'; do need "$sessions_service" "$line"; done
 # The limits belong to [Unit] (before [Service]) and the restart policy to [Service].
 [[ "$(grep -n '^StartLimitBurst=' "$sessions_service" | cut -d: -f1)" -lt "$(grep -n '^\[Service\]' "$sessions_service" | cut -d: -f1)" ]] || fail 'StartLimit lines must be in [Unit]'
 [[ "$(grep -n '^Restart=' "$sessions_service" | cut -d: -f1)" -gt "$(grep -n '^\[Service\]' "$sessions_service" | cut -d: -f1)" ]] || fail 'Restart must be in [Service]'
@@ -1008,6 +1009,12 @@ for line in 'OnCalendar=*:0/5' 'Persistent=true' 'Unit=mawareeth-support-outbox.
 for line in 'Type=oneshot' 'Requires=docker.service' "Environment=MAWAREETH_RUNTIME_DIR=$state" "Environment=MAWAREETH_TEXTFILE_DIR=$textfile" 'Environment=MAWAREETH_SUPPORT_OUTBOX_TIMEOUT=300' "ExecStart=/bin/bash $bundle/deploy/monitor.sh support-outbox" 'TimeoutStartSec=420'; do need "$support_service" "$line"; done
 lacks "$support_timer" 'RandomizedDelaySec'
 need "$S/calls.log" 'systemctl enable --now mawareeth-support-outbox.timer'
+# The public API metrics: a 5-minute timer runs public-api-metrics with Docker.
+api_timer="$units/mawareeth-public-api-metrics.timer"; api_service="$units/mawareeth-public-api-metrics.service"
+for line in 'OnCalendar=*:0/5' 'Persistent=true' 'Unit=mawareeth-public-api-metrics.service' 'WantedBy=timers.target'; do need "$api_timer" "$line"; done
+for line in 'Type=oneshot' 'Requires=docker.service' "Environment=MAWAREETH_RUNTIME_DIR=$state" "Environment=MAWAREETH_TEXTFILE_DIR=$textfile" 'Environment=MAWAREETH_PUBLIC_API_METRICS_TIMEOUT=120' "ExecStart=/bin/bash $bundle/deploy/monitor.sh public-api-metrics" 'TimeoutStartSec=300'; do need "$api_service" "$line"; done
+lacks "$api_timer" 'RandomizedDelaySec'
+need "$S/calls.log" 'systemctl enable --now mawareeth-public-api-metrics.timer'
 [[ "$(grep -c rate_limit "$S/calls.log")" == 1 ]] || fail 'install must run exactly one token check'
 expect_cert cert.pem "$end90" 'install publishes the certificate series'
 expect_metric mawareeth_github_token_usable 1 'install publishes the token series'
@@ -1097,7 +1104,8 @@ need "$route" '    equal: [project, mountpoint]'
 host_rules='MawareethInodesLow MawareethFilesystemReadOnly MawareethMemoryPressure MawareethOOMKill MawareethSystemdUnitFailed MawareethClockUnsynced MawareethHostMetricsMissing'
 all_rules="MawareethHostDown MawareethBackupUnhealthy MawareethBackupIncomplete MawareethRestoreUnhealthy MawareethDiskWarning MawareethDiskCritical
   MawareethCollectorStale MawareethAlertDrill MawareethDrillOverdue MawareethOriginCertificateExpiring MawareethGithubTokenUnhealthy MawareethSupportMailUndelivered MawareethSupportOutboxStale
-  MawareethSupportOutboxBacklog MawareethSupportWebhookRejections MawareethSupportUnavailable MawareethSupportCleanupStale $host_rules MawareethWatchdog"
+  MawareethSupportOutboxBacklog MawareethSupportWebhookRejections MawareethSupportUnavailable MawareethSupportCleanupStale
+  MawareethPublicApiUnavailable MawareethPublicApiOverLimit MawareethPublicApiMetricsStale MawareethPrefillCleanupStale $host_rules MawareethWatchdog"
 for name in $all_rules; do
   need "$alerts" "alert: $name"
   # Each rule's own runbook annotation names a README anchor that exists.
@@ -1105,10 +1113,10 @@ for name in $all_rules; do
   [[ -n "$anchor" ]] || fail "$name has no runbook annotation"
   need "$root/deploy/README.md" "<a id=\"$anchor\"></a>"
 done
-[[ "$(grep -c '^ *- alert:' "$alerts")" == 29 ]] || fail 'expected exactly twenty-nine alert rules'
-[[ "$(grep -c '^ *project: mawareeth$' "$alerts")" == 29 ]] || fail 'every rule needs a project: mawareeth label'
-[[ "$(grep -c '^ *severity: ' "$alerts")" == 29 ]] || fail 'every rule needs a severity label'
-[[ "$(grep -c '^ *runbook: ' "$alerts")" == 29 ]] || fail 'every rule needs a runbook annotation'
+[[ "$(grep -c '^ *- alert:' "$alerts")" == 34 ]] || fail 'expected exactly thirty-four alert rules'
+[[ "$(grep -c '^ *project: mawareeth$' "$alerts")" == 34 ]] || fail 'every rule needs a project: mawareeth label'
+[[ "$(grep -c '^ *severity: ' "$alerts")" == 34 ]] || fail 'every rule needs a severity label'
+[[ "$(grep -c '^ *runbook: ' "$alerts")" == 34 ]] || fail 'every rule needs a runbook annotation'
 [[ "$(grep -c '^ *- alert: MawareethOriginCertificateExpiring$' "$alerts")" == 2 ]] || fail 'the certificate alert needs a warning and a critical rule'
 # shellcheck disable=SC2013 # anchors are single words without spaces.
 for anchor in $(grep -o 'README.md#runbook-[a-z]*' "$alerts" | sort -u | cut -d# -f2); do
@@ -1154,9 +1162,9 @@ for text in 'up{job="mawareeth-node"} == 0 or absent(up{job="mawareeth-node"})' 
 # GitHub token, and collector/drill absent-only branches 5m (missing metrics
 # must wait for HostDown to inhibit them); memory and clock 10m. Backup,
 # restore, collector/drill thresholds, certificates, OOM, and Watchdog fire at once.
-[[ "$(grep -c '^ *for: ' "$alerts")" == 17 ]] || fail 'expected exactly seventeen for: delays'
+[[ "$(grep -c '^ *for: ' "$alerts")" == 20 ]] || fail 'expected exactly twenty for: delays'
 [[ "$(grep -c '^ *for: 2m$' "$alerts")" == 2 ]] || fail 'HostDown and the read-only alert need for: 2m'
-[[ "$(grep -c '^ *for: 5m$' "$alerts")" == 11 ]] || fail 'expected eleven for: 5m delays'
+[[ "$(grep -c '^ *for: 5m$' "$alerts")" == 12 ]] || fail 'expected twelve for: 5m delays'
 for name in MawareethCollectorStale MawareethDrillOverdue; do
   awk -v name="$name" '
     /^ *- alert: / { selected = ($3 == name); absent = 0; delay = "" }
@@ -1199,12 +1207,20 @@ awk '
   END { exit (bad || count != 2 || missing != 1 || threshold != 1) }
 ' "$alerts" || fail 'MawareethSupportOutboxStale needs an immediate threshold rule and an absent-only rule with for: 30m'
 [[ "$(grep -c 'absent(mawareeth_support' "$alerts")" == 1 ]] || fail 'only the outbox last-success series may be checked for absence'
-[[ "$(grep -c '^ *for: 30m$' "$alerts")" == 1 ]] || fail 'only the outbox absent rule needs for: 30m'
+[[ "$(grep -c '^ *for: 30m$' "$alerts")" == 3 ]] || fail 'only the outbox and public API metrics absent rules and the over-limit alert need for: 30m'
 [[ "$(grep -c '^ *for: 10m$' "$alerts")" == 3 ]] || fail 'the memory, clock and support backlog alerts need for: 10m'
 for name in MawareethOOMKill MawareethOriginCertificateExpiring MawareethWatchdog; do
   ! sed -n "/alert: $name\$/,/labels:/p" "$alerts" | grep -q 'for: ' || fail "$name must fire at once"
 done
 ! sed -n '/alert: MawareethSupportCleanupStale$/,/labels:/p' "$alerts" | grep -q 'for: ' || fail 'MawareethSupportCleanupStale must fire at once'
+need "$alerts" 'sum by (job, instance, alias, drill) (mawareeth_public_api_requests_last_15m{job="mawareeth-node",outcome="unavailable"}) >= 5'
+need "$alerts" 'sum by (job, instance, alias, drill) (mawareeth_public_api_requests_last_15m{job="mawareeth-node",outcome="limited"}) >= 100'
+need "$alerts" '(time() - mawareeth_public_api_metrics_last_success_timestamp_seconds{job="mawareeth-node"}) > 30 * 60'
+need "$alerts" 'expr: absent(mawareeth_public_api_metrics_last_success_timestamp_seconds{job="mawareeth-node"})'
+need "$alerts" '(time() - mawareeth_prefill_cleanup_last_success_timestamp_seconds{job="mawareeth-node"}) > 36 * 3600'
+sed -n '/alert: MawareethPublicApiUnavailable$/,/labels:/p' "$alerts" | grep -q 'for: 5m' || fail 'MawareethPublicApiUnavailable needs for: 5m'
+sed -n '/alert: MawareethPublicApiOverLimit$/,/labels:/p' "$alerts" | grep -q 'for: 30m' || fail 'MawareethPublicApiOverLimit needs for: 30m'
+! sed -n '/alert: MawareethPrefillCleanupStale$/,/labels:/p' "$alerts" | grep -q 'for: ' || fail 'MawareethPrefillCleanupStale must fire at once'
 
 # Under CI the external validators are mandatory.
 missing_tool() {
@@ -1276,6 +1292,7 @@ elif command -v promtool >/dev/null 2>&1; then
     printf "      - {series: 'node_timex_sync_status{%s}', values: '1x40'}\n" "$labels"
     printf "      - {series: 'node_timex_offset_seconds{%s}', values: '0.002x40'}\n" "$labels"
     printf "      - {series: 'mawareeth_support_outbox_last_success_timestamp_seconds{%s}', values: '0+60x40'}\n" "$labels"
+    printf "      - {series: 'mawareeth_public_api_metrics_last_success_timestamp_seconds{%s}', values: '0+60x40'}\n" "$labels"
     for collector in filesystem meminfo vmstat timex; do
       printf "      - {series: 'node_scrape_collector_success{%s,collector=\"%s\"}', values: '1x40'}\n" "$labels" "$collector"
     done
@@ -1571,9 +1588,60 @@ elif command -v promtool >/dev/null 2>&1; then
     printf "      - {series: 'mawareeth_support_events_last_hour{%s,source=\"contact\",outcome=\"unavailable\",drill=\"unavailable\"}', values: '1x15'}\n" "$labels"
     printf '    alert_rule_test:\n'
     printf '      - eval_time: 6m\n        alertname: MawareethSupportUnavailable\n        exp_alerts:\n'; alert_labels warning MawareethSupportUnavailable ', source: contact, drill: unavailable'
-    # Last ok more than 2 days old, with the token still usable (a transient
-    # failure that persists).
+    # Public API: 5 unavailable answers over all endpoints fire after 5m, 4 never do; the drill series fires too.
+    printf '  - interval: 1m\n    input_series:\n'
+    printf "      - {series: 'mawareeth_public_api_requests_last_15m{%s,endpoint=\"calculate\",outcome=\"unavailable\"}', values: '3x15'}\n" "$labels"
+    printf "      - {series: 'mawareeth_public_api_requests_last_15m{%s,endpoint=\"mcp\",outcome=\"unavailable\"}', values: '2x15'}\n" "$labels"
+    printf '    alert_rule_test:\n'
+    printf '      - {eval_time: 4m, alertname: MawareethPublicApiUnavailable, exp_alerts: []}\n'
+    printf '      - eval_time: 6m\n        alertname: MawareethPublicApiUnavailable\n        exp_alerts:\n'; alert_labels warning MawareethPublicApiUnavailable
+    printf '  - interval: 1m\n    input_series:\n'
+    printf "      - {series: 'mawareeth_public_api_requests_last_15m{%s,endpoint=\"calculate\",outcome=\"unavailable\"}', values: '4x15'}\n" "$labels"
+    printf "      - {series: 'mawareeth_public_api_requests_last_15m{%s,endpoint=\"calculate\",outcome=\"invalid\"}', values: '500x15'}\n" "$labels"
+    printf '    alert_rule_test:\n'
+    printf '      - {eval_time: 14m, alertname: MawareethPublicApiUnavailable, exp_alerts: []}\n'
+    printf '  - interval: 1m\n    input_series:\n'
+    printf "      - {series: 'mawareeth_public_api_requests_last_15m{%s,endpoint=\"calculate\",outcome=\"unavailable\",drill=\"apierrors\"}', values: '5x15'}\n" "$labels"
+    printf '    alert_rule_test:\n'
+    printf '      - eval_time: 6m\n        alertname: MawareethPublicApiUnavailable\n        exp_alerts:\n'; alert_labels warning MawareethPublicApiUnavailable ', drill: apierrors'
+    # 100 over-limit answers fire after 30m, 99 never do; the drill series fires too.
+    printf '  - interval: 1m\n    input_series:\n'
+    printf "      - {series: 'mawareeth_public_api_requests_last_15m{%s,endpoint=\"calculate\",outcome=\"limited\"}', values: '100x40'}\n" "$labels"
+    printf '    alert_rule_test:\n'
+    printf '      - {eval_time: 29m, alertname: MawareethPublicApiOverLimit, exp_alerts: []}\n'
+    printf '      - eval_time: 31m\n        alertname: MawareethPublicApiOverLimit\n        exp_alerts:\n'; alert_labels warning MawareethPublicApiOverLimit
+    printf '  - interval: 1m\n    input_series:\n'
+    printf "      - {series: 'mawareeth_public_api_requests_last_15m{%s,endpoint=\"calculate\",outcome=\"limited\"}', values: '99x40'}\n" "$labels"
+    printf '    alert_rule_test:\n'
+    printf '      - {eval_time: 39m, alertname: MawareethPublicApiOverLimit, exp_alerts: []}\n'
+    printf '  - interval: 1m\n    input_series:\n'
+    printf "      - {series: 'mawareeth_public_api_requests_last_15m{%s,endpoint=\"calculate\",outcome=\"limited\",drill=\"apilimit\"}', values: '100x40'}\n" "$labels"
+    printf '    alert_rule_test:\n'
+    printf '      - eval_time: 31m\n        alertname: MawareethPublicApiOverLimit\n        exp_alerts:\n'; alert_labels warning MawareethPublicApiOverLimit ', drill: apilimit'
+    # Public API metrics: a count over 30 minutes old fires at once; a series that never appeared fires after 30m.
+    printf '  - interval: 1m\n    input_series:\n'
+    printf "      - {series: 'mawareeth_public_api_metrics_last_success_timestamp_seconds{%s}', values: '0x40'}\n" "$labels"
+    printf '    alert_rule_test:\n'
+    printf '      - {eval_time: 30m, alertname: MawareethPublicApiMetricsStale, exp_alerts: []}\n'
+    printf '      - eval_time: 31m\n        alertname: MawareethPublicApiMetricsStale\n        exp_alerts:\n'; alert_labels warning MawareethPublicApiMetricsStale
+    printf '  - interval: 1m\n    input_series:\n'
+    printf "      - {series: 'up{%s}', values: '1x40'}\n" "$labels"
+    printf '    alert_rule_test:\n'
+    printf '      - {eval_time: 29m, alertname: MawareethPublicApiMetricsStale, exp_alerts: []}\n'
+    printf '      - eval_time: 31m\n        alertname: MawareethPublicApiMetricsStale\n        exp_alerts:\n          - exp_labels: {severity: warning, project: mawareeth, alertname: MawareethPublicApiMetricsStale, job: mawareeth-node}\n'
+    # Prefill cleanup (no for:): exactly 36h old is silent, older fires, and the drill series fires it too.
     {
+      printf '  - interval: 1h\n    input_series:\n'
+      printf "      - {series: 'mawareeth_prefill_cleanup_last_success_timestamp_seconds{%s}', values: '3600x60'}\n" "$labels"
+      printf '    alert_rule_test:\n'
+      printf '      - {eval_time: 37h, alertname: MawareethPrefillCleanupStale, exp_alerts: []}\n'
+      printf '      - eval_time: 38h\n        alertname: MawareethPrefillCleanupStale\n        exp_alerts:\n'; alert_labels warning MawareethPrefillCleanupStale
+      printf '  - interval: 1h\n    input_series:\n'
+      printf "      - {series: 'mawareeth_prefill_cleanup_last_success_timestamp_seconds{%s,drill=\"prefillcleanup\"}', values: '1x60'}\n" "$labels"
+      printf '    alert_rule_test:\n'
+      printf '      - eval_time: 38h\n        alertname: MawareethPrefillCleanupStale\n        exp_alerts:\n'; alert_labels warning MawareethPrefillCleanupStale ', drill: prefillcleanup'
+      # Last ok more than 2 days old, with the token still usable (a transient
+      # failure that persists).
       printf '  - interval: 15m\n    input_series:\n'
       printf "      - {series: 'mawareeth_github_token_usable{%s}', values: '1x200'}\n" "$labels"
       printf "      - {series: 'mawareeth_github_token_last_ok_timestamp_seconds{%s}', values: '0x200'}\n" "$labels"
@@ -1581,10 +1649,8 @@ elif command -v promtool >/dev/null 2>&1; then
       printf '    alert_rule_test:\n'
       printf '      - {eval_time: 47h, alertname: MawareethGithubTokenUnhealthy, exp_alerts: []}\n'
       printf '      - eval_time: 49h\n        alertname: MawareethGithubTokenUnhealthy\n        exp_alerts:\n'; alert_labels warning MawareethGithubTokenUnhealthy
-    } >> "$long_groups"
-    # Support cleanup (no for:; the series must exist): exactly 36h old is silent, older fires, and a
-    # drill-labelled series fires it too (in production time() is far past 36h from the drill's epoch 1).
-    {
+      # Support cleanup (no for:; the series must exist): exactly 36h old is silent, older fires, and a
+      # drill-labelled series fires it too (in production time() is far past 36h from the drill's epoch 1).
       printf '  - interval: 1h\n    input_series:\n'
       printf "      - {series: 'mawareeth_support_cleanup_last_success_timestamp_seconds{%s}', values: '3600x60'}\n" "$labels"
       printf '    alert_rule_test:\n'
@@ -1785,7 +1851,7 @@ elif command -v promtool >/dev/null 2>&1; then
   sed '/^        annotations:$/,/^          runbook: /d' "$alerts" > "$tmp/mawareeth-alerts.yml"
   ! grep -v '^#' "$tmp/mawareeth-alerts.yml" | grep -Eq 'annotations|summary|runbook' || fail 'annotation stripping for promtool failed'
   promtool test rules "$tmp/alerts.test.yml" > "$tmp/out" 2>&1 || fail 'promtool rule unit tests failed'
-  [[ "$(grep -c '^  - interval: \(1[hd]\|15m\)$' "$long_groups")" == 7 ]] || fail 'the day-scale rule test groups were not collected'
+  [[ "$(grep -c '^  - interval: \(1[hd]\|15m\)$' "$long_groups")" == 9 ]] || fail 'the day-scale rule test groups were not collected'
   ! grep -q '^  - interval: 1[hd]$' "$tmp/alerts.test.yml" || fail 'a day-scale rule test group would run at the 1m evaluation interval'
   { printf 'rule_files: [mawareeth-alerts.yml]\nevaluation_interval: 15m\ntests:\n'; cat "$long_groups"; } > "$tmp/alerts-long.test.yml"
   promtool test rules "$tmp/alerts-long.test.yml" > "$tmp/out" 2>&1 || fail 'promtool day-scale rule unit tests failed'
@@ -1808,9 +1874,20 @@ cat > "$stub/docker" <<EOF
 #!/usr/bin/env bash
 printf '%s\n' "docker \$*" >> '$S/calls.log'
 case "\$1" in
-  ps) [[ ! -e '$S/docker-ps-fails' ]] || exit 1; [[ ! -e '$S/docker-ids' ]] || cat '$S/docker-ids' ;;
+  ps) [[ ! -e '$S/docker-ps-fails' ]] || exit 1
+    # "$S/docker-ids-<slot>", when present, answers for that slot instead of "$S/docker-ids".
+    ids='$S/docker-ids'
+    for slot in blue green; do [[ "\$*" != *"service=app-\$slot "* || ! -e '$S'/docker-ids-\$slot ]] || ids='$S'/docker-ids-\$slot; done
+    [[ ! -e "\$ids" ]] || cat "\$ids" ;;
+  logs) [[ ! -e '$S/docker-logs-fails' ]] || exit 1; printf 'a line of %s\n' "\${@: -1}"; printf 'its stderr\n' >&2 ;;
   exec) [[ ! -e '$S/docker-exec-fails' ]] || exit 1
     case "\$*" in
+      *purge_prefill_tokens*) [[ ! -e '$S/docker-purge-prefill-fails' ]] || exit 1
+        if [[ -e '$S/docker-purge-prefill-output' ]]; then cat '$S/docker-purge-prefill-output'; else printf 'prefill_purge tokens=3\n'; fi ;;
+      *public_api_metrics*) cat > '$S/docker-api-metrics-input'; [[ ! -e '$S/docker-api-metrics-fails' ]] || exit 1
+        [[ ! -e '$S/docker-api-metrics-output' ]] || cat '$S/docker-api-metrics-output' ;;
+      *export_api_key_revocations*) [[ ! -e '$S/docker-revocations-fails' ]] || exit 1; [[ ! -e '$S/docker-revocations-output' ]] || cat '$S/docker-revocations-output' ;;
+      *purge_api_usage*) [[ ! -e '$S/docker-purge-usage-fails' ]] || exit 1 ;;
       *support_metrics*) [[ ! -e '$S/docker-metrics-fails' ]] || exit 1; [[ ! -e '$S/docker-metrics-output' ]] || cat '$S/docker-metrics-output' ;;
       *) [[ ! -e '$S/docker-exec-output' ]] || cat '$S/docker-exec-output' ;;
     esac ;;
@@ -1831,11 +1908,19 @@ compose_project="$(sed -n 's/^project=//p' "$root/deploy/runtime.sh")"
 need "$S/calls.log" "label=com.docker.compose.project=$compose_project"
 need "$S/calls.log" "docker exec $container timeout 300 python manage.py clearsessions"
 need "$S/calls.log" "docker exec $container timeout 300 python manage.py purge_metric_markers"
+need "$S/calls.log" "docker exec $container timeout 300 python manage.py purge_prefill_tokens"
 lacks "$S/calls.log" 'app-blue'
 # A successful run publishes the cleanup freshness series (and nothing else) for MawareethSupportCleanupStale.
 grep -Eq '^mawareeth_support_cleanup_last_success_timestamp_seconds [1-9][0-9]{9}$' "$cprom" || fail 'clear-sessions must publish the cleanup timestamp'
 need "$cprom" '# TYPE mawareeth_support_cleanup_last_success_timestamp_seconds gauge'
 [[ "$(grep -c '^mawareeth_' "$cprom")" == 1 ]] || fail 'the cleanup file must hold exactly one series'
+# The unit deadline covers this many commands, each using its whole timeout.
+[[ "$(grep -c '^docker exec ' "$S/calls.log")" == "$(sed -n 's/^sessions_commands=//p' "$root/deploy/monitor.sh")" ]] \
+  || fail 'sessions_commands must be the number of commands clear-sessions runs'
+pprom="$textfile/mawareeth-prefill-cleanup.prom"
+grep -Eq '^mawareeth_prefill_cleanup_last_success_timestamp_seconds [1-9][0-9]{9}$' "$pprom" || fail 'clear-sessions must publish the prefill cleanup time'
+need "$pprom" 'mawareeth_prefill_cleanup_tokens_deleted 3'
+need "$pprom" '# HELP mawareeth_prefill_cleanup_last_success_timestamp_seconds When expired prefill links were last deleted.'
 if (( modes_work )); then [[ "$("$real_stat" -c %a "$cprom")" == 644 ]] || fail 'the cleanup file must be mode 0644'; fi
 [[ -z "$(find "$textfile" -name '.tmp.*' -print -quit)" ]] || fail 'clear-sessions left a temporary file in the textfile directory'
 rm -f "$cprom"
@@ -1885,6 +1970,116 @@ for bad in 'garbage' "$hash_a"$'\t0\trequest\t2026-12-04T10:20:30Z' "$hash_a"$'\
   [[ ! -e "$cprom" ]] || fail 'a malformed export must not publish the cleanup timestamp'
 done
 rm -f "$S/docker-exec-output"
+# A failed prefill purge fails the run, after the support cleanup was published.
+rm -f "$cprom"
+: > "$S/docker-purge-prefill-fails"
+run "$monitor" clear-sessions; expect_rc 1 'clear-sessions when the prefill purge fails'
+[[ -e "$cprom" ]] || fail 'a failed prefill purge must not hold back the support cleanup timestamp'
+rm -f "$S/docker-purge-prefill-fails"
+# A failed purge, or one that prints no count, keeps the old time.
+printf 'old\n' > "$pprom"
+: > "$S/docker-purge-prefill-fails"
+run "$monitor" clear-sessions; expect_rc 1 'clear-sessions when the prefill purge fails again'
+[[ "$(cat "$pprom")" == old ]] || fail 'a failed prefill purge must leave its metrics file unchanged'
+rm -f "$S/docker-purge-prefill-fails"
+printf 'something else\n' > "$S/docker-purge-prefill-output"
+run "$monitor" clear-sessions; expect_rc 1 'clear-sessions when the prefill purge prints no count'
+[[ "$(cat "$pprom")" == old ]] || fail 'a purge with no count must leave its metrics file unchanged'
+rm -f "$S/docker-purge-prefill-output"
+# The revoked API keys are copied to the host the same way, after the support cleanup was published.
+run "$monitor" clear-sessions; expect_rc 0 'clear-sessions with no revoked key'
+need "$S/calls.log" "docker exec $container timeout 300 python manage.py export_api_key_revocations"
+need "$S/calls.log" "docker exec $container timeout 300 python manage.py purge_api_usage"
+revocations_file="$state/api-key-revocations.tsv"
+[[ -f "$revocations_file" && ! -s "$revocations_file" ]] || fail 'an empty export must write an empty revocations file'
+printf '%s\t2026-12-04T10:20:30Z\n%s\t2026-12-05T00:00:01Z\n' "$hash_a" "$hash_b" > "$S/docker-revocations-output"
+run "$monitor" clear-sessions; expect_rc 0 'clear-sessions with a valid revocations export'
+if (( modes_work )); then [[ "$("$real_stat" -c %a "$revocations_file")" == 600 ]] || fail 'the revocations file must be mode 0600'; fi
+[[ "$(wc -l < "$revocations_file")" == 2 ]] || fail 'the revocations file must hold the two exported lines'
+need "$revocations_file" "$hash_a"$'\t2026-12-04T10:20:30Z'
+cp "$revocations_file" "$S/revocations-before"
+for bad in 'garbage' "${hash_a^^}"$'\t2026-12-04T10:20:30Z' "$hash_a"$'\t2026-12-04 10:20:30' "$hash_a"$'\t2026-12-04T10:20:30Z\textra'; do
+  printf '%s\t2026-12-06T00:00:00Z\n%s\n' "$hash_b" "$bad" > "$S/docker-revocations-output"
+  rm -f "$cprom"
+  run "$monitor" clear-sessions; expect_rc 1 "clear-sessions with a malformed revocation line: $bad"
+  cmp -s "$revocations_file" "$S/revocations-before" || fail 'a malformed export must leave the revocations file unchanged'
+  [[ -e "$cprom" ]] || fail 'a failed revocations copy must not hold back the support cleanup timestamp'
+done
+# A revocation the file holds cannot go away: an export without it (a restored database before the replay) is refused.
+for lacking in "$hash_a"$'\t2026-12-04T10:20:30Z' ''; do
+  printf '%s' "$lacking" > "$S/docker-revocations-output"
+  run "$monitor" clear-sessions; expect_rc 1 "clear-sessions with an export that lacks a revocation: ${lacking:-empty}"
+  cmp -s "$revocations_file" "$S/revocations-before" || fail 'an export that lacks a revocation must leave the file unchanged'
+  need "$tmp/out" 'run replay_api_key_revocations first'
+done
+# A superset is accepted, and the hashes are compared, not the times.
+hash_c="$(printf 'c%.0s' {1..64})"
+printf '%s\t2026-12-04T10:20:31Z\n%s\t2026-12-05T00:00:01Z\n%s\t2026-12-07T00:00:00Z\n' "$hash_a" "$hash_b" "$hash_c" > "$S/docker-revocations-output"
+run "$monitor" clear-sessions; expect_rc 0 'clear-sessions with a superset of the held revocations'
+[[ "$(wc -l < "$revocations_file")" == 3 ]] || fail 'a superset must replace the revocations file'
+cp "$revocations_file" "$S/revocations-before"
+: > "$S/docker-revocations-fails"
+run "$monitor" clear-sessions; expect_rc 1 'clear-sessions when the revocations export fails'
+cmp -s "$revocations_file" "$S/revocations-before" || fail 'a failed export must leave the revocations file unchanged'
+rm -f "$S/docker-revocations-fails"
+# The restore runbook as one sequence, with the commands step 0 of the README gives, against the same file.
+sed -n '/^0\. \*\*Data rollback/,/^1\. /p' "$root/deploy/README.md" | grep -E 'merge_revocations' | grep -E '^   (merge_revocations\(\)|docker )' \
+  | sed 's/docker compose -p mawareeth exec -T/docker exec/' > "$S/step0.sh" # the stub answers `docker exec`
+[[ "$(wc -l < "$S/step0.sh")" == 2 ]] || fail 'step 0 of the runbook does not hold the two revocation commands'
+step0() { STATE="$state" PATH="$stub:$PATH" bash -e "$S/step0.sh"; }
+hash_d="$(printf 'd%.0s' {1..64})"
+# Step 0 on the running app: a revocation since the daily copy (d) is added.
+{ cat "$S/revocations-before"; printf '%s\t2026-12-08T00:00:00Z\n' "$hash_d"; } > "$S/docker-revocations-output"
+cp "$S/docker-revocations-output" "$S/revocations-full"
+step0 || fail 'step 0 failed'
+cmp -s "$revocations_file" "$S/revocations-full" || fail 'step 0 must add the revocations made since the daily copy'
+if (( modes_work )); then [[ "$("$real_stat" -c %a "$revocations_file")" == 600 ]] || fail 'step 0 must keep the revocations file at mode 0600'; fi
+# An older dump is restored and the replay has not run: neither step 0 again nor the daily run may lose a line.
+for restored in "$hash_a"$'\t2026-12-04T10:20:31Z\n' ''; do
+  printf '%s' "$restored" > "$S/docker-revocations-output"
+  step0 || fail 'step 0 against a restored database failed'
+  cmp -s "$revocations_file" "$S/revocations-full" || fail 'step 0 against a restored database lost a revocation'
+  run "$monitor" clear-sessions; expect_rc 1 'clear-sessions before the replay'
+  cmp -s "$revocations_file" "$S/revocations-full" || fail 'clear-sessions before the replay changed the revocations file'
+done
+: > "$S/docker-revocations-fails"
+! step0 || fail 'step 0 must fail when the export fails'
+cmp -s "$revocations_file" "$S/revocations-full" || fail 'a failed step 0 changed the revocations file'
+rm -f "$S/docker-revocations-fails"
+# After the replay the database holds every line again, and the daily run goes on. Without a file, step 0 makes one.
+cp "$S/revocations-full" "$S/docker-revocations-output"
+run "$monitor" clear-sessions; expect_rc 0 'clear-sessions after the replay'
+rm -f "$revocations_file"; step0 || fail 'step 0 without a file failed'
+cmp -s "$revocations_file" "$S/revocations-full" || fail 'step 0 without a file must write the export'
+[[ -z "$(find "$state" -maxdepth 1 -name 'api-key-revocations.tsv.*' -print -quit)" ]] || { rm -f "$revocations_file".*; fail 'step 0 left a temporary file'; }
+# An erasure is an optional third column. Step 0 adds a new one to a line the file holds with two columns.
+{ printf '%s\t2026-12-04T10:20:31Z\t2026-12-09T00:00:00Z\n' "$hash_a"; tail -n +2 "$S/revocations-full"; } > "$S/revocations-erased"
+cp "$S/revocations-erased" "$S/docker-revocations-output"
+step0 || fail 'step 0 with a new erasure failed'
+cmp -s "$revocations_file" "$S/revocations-erased" || fail 'step 0 must add an erasure made since the daily copy'
+run "$monitor" clear-sessions; expect_rc 0 'clear-sessions with an erasure'
+cmp -s "$revocations_file" "$S/revocations-erased" || fail 'the daily copy must hold the erasure'
+# A restored database before the replay: the key is there, the erasure is not.
+cp "$S/revocations-full" "$S/docker-revocations-output"
+run "$monitor" clear-sessions; expect_rc 1 'clear-sessions with an export that lacks an erasure'
+cmp -s "$revocations_file" "$S/revocations-erased" || fail 'an export that lacks an erasure must leave the file unchanged'
+need "$tmp/out" 'holds an erasure the export lacks'
+# Another key's erasure does not stand in for it.
+{ head -n 1 "$S/revocations-full"; printf '%s\t2026-12-05T00:00:01Z\t2026-12-09T00:00:00Z\n' "$hash_b"; tail -n +3 "$S/revocations-full"; } > "$S/docker-revocations-output"
+run "$monitor" clear-sessions; expect_rc 1 'clear-sessions with the erasure of another key only'
+need "$tmp/out" 'holds an erasure the export lacks'
+cmp -s "$revocations_file" "$S/revocations-erased" || fail 'the erasure of another key must leave the file unchanged'
+cp "$S/revocations-full" "$S/docker-revocations-output"
+need "$tmp/out" 'run replay_api_key_revocations first'
+step0 || fail 'step 0 against a restored database with an erasure failed'
+cmp -s "$revocations_file" "$S/revocations-erased" || fail 'step 0 against a restored database lost an erasure'
+printf '%s\t2026-12-04T10:20:31Z\t2026-12-09\n' "$hash_a" > "$S/docker-revocations-output"
+run "$monitor" clear-sessions; expect_rc 1 'clear-sessions with a malformed erasure time'
+cmp -s "$revocations_file" "$S/revocations-erased" || fail 'a malformed erasure time must leave the file unchanged'
+cp "$S/revocations-erased" "$S/docker-revocations-output"
+: > "$S/docker-purge-usage-fails"
+run "$monitor" clear-sessions; expect_rc 1 'clear-sessions when the usage purge fails'
+rm -f "$S/docker-purge-usage-fails" "$S/docker-revocations-output"
 # install refuses a bad timeout before writing any unit.
 rm -f "$units"/mawareeth-*
 run "$monitor" MAWAREETH_CLEAR_SESSIONS_TIMEOUT=0 install; expect_rc 2 'install with a bad clear-sessions timeout'
@@ -2002,6 +2197,70 @@ printf '%s
 run "$monitor" MAWAREETH_SUPPORT_OUTBOX_TIMEOUT=0 support-outbox; expect_rc 2 'support-outbox with a bad timeout'
 [[ ! -e "$state/backup.lock" && ! -e "$state/deploy.lock" ]] || fail 'support-outbox opened the backup or deploy lock'
 rm -f "$S/docker-exec-output" "$S/docker-metrics-output" "$sprom"
+
+# --- public-api-metrics: counts the log lines of each running slot in the active one --------------------------------
+aprom="$textfile/mawareeth-public-api.prom"; other=abcdef012345
+api_metrics_output() {
+  local endpoint value
+  printf '# HELP mawareeth_public_api_requests_last_15m Public API and MCP requests in the last 15 minutes.\n'
+  printf '# TYPE mawareeth_public_api_requests_last_15m gauge\n'
+  for endpoint in calculate relationships bases openapi mcp; do
+    for value in ok refused invalid limited revoked unavailable; do
+      printf 'mawareeth_public_api_requests_last_15m{endpoint="%s",outcome="%s"} 2\n' "$endpoint" "$value"
+    done
+  done
+  printf '# HELP mawareeth_public_api_latency_last_15m Public API and MCP requests in the last 15 minutes by latency bucket.\n'
+  printf '# TYPE mawareeth_public_api_latency_last_15m gauge\n'
+  for endpoint in calculate relationships bases openapi mcp; do
+    for value in le_100 le_250 le_500 le_1000 gt_1000; do
+      printf 'mawareeth_public_api_latency_last_15m{endpoint="%s",bucket="%s"} 0\n' "$endpoint" "$value"
+    done
+  done
+}
+api_metrics_output > "$S/docker-api-metrics-output"
+# The drill file repeats the help of the real one, or node_exporter rejects both.
+need "$monitor_src" "help_api_requests='Public API and MCP requests in the last 15 minutes.'"
+need "$root/public_api/log_metrics.py" "REQUESTS_HELP = 'Public API and MCP requests in the last 15 minutes.'"
+write_route green; rm -f "$aprom" "$S/docker-ids"
+printf '%s\n' "$container" > "$S/docker-ids-green"
+run "$monitor" public-api-metrics; expect_rc 0 'public-api-metrics with one running slot'
+need "$S/calls.log" "docker logs --since 15m $container"
+need "$S/calls.log" "docker exec -i $container timeout 120 python manage.py public_api_metrics"
+[[ "$(cat "$S/docker-api-metrics-input")" == $'a line of 0123456789ab\nits stderr' ]] || fail 'the command must be given both streams of the log'
+need "$aprom" 'mawareeth_public_api_requests_last_15m{endpoint="mcp",outcome="unavailable"} 2'
+grep -Eq '^mawareeth_public_api_metrics_last_success_timestamp_seconds [1-9][0-9]{9}$' "$aprom" || fail 'public-api-metrics must publish its last success'
+[[ "$(grep -c '^mawareeth_' "$aprom")" == 56 ]] || fail 'the public API file must hold 55 counts and one time'
+if (( modes_work )); then [[ "$("$real_stat" -c %a "$aprom")" == 644 ]] || fail 'mawareeth-public-api.prom must be mode 0644'; fi
+printf '%s\n' "$other" > "$S/docker-ids-blue"
+run "$monitor" public-api-metrics; expect_rc 0 'public-api-metrics with both slots running'
+[[ "$(cat "$S/docker-api-metrics-input")" == $'a line of abcdef012345\nits stderr\na line of 0123456789ab\nits stderr' ]] \
+  || fail 'the command must be given the logs of both slots'
+need "$S/calls.log" "docker exec -i $container timeout 120 python manage.py public_api_metrics"
+cp "$aprom" "$tmp/aprom-before"
+api_unchanged() { cmp -s "$aprom" "$tmp/aprom-before" || fail "$1 must leave mawareeth-public-api.prom unchanged"; }
+for marker in docker-api-metrics-fails docker-logs-fails docker-ps-fails; do
+  : > "$S/$marker"
+  run "$monitor" public-api-metrics; expect_rc 1 "public-api-metrics with $marker"
+  api_unchanged "$marker"; rm -f "$S/$marker"
+done
+for bad in 'mawareeth_public_api_requests_last_15m{endpoint="secret",outcome="ok"} 1' 'mawareeth_public_api_requests_last_15m{endpoint="mcp",outcome="ok"} x' 'Traceback'; do
+  { api_metrics_output; printf '%s\n' "$bad"; } > "$S/docker-api-metrics-output"
+  run "$monitor" public-api-metrics; expect_rc 1 "public-api-metrics with the line $bad"
+  api_unchanged 'an unknown line'
+done
+api_metrics_output | sed '$d' > "$S/docker-api-metrics-output"
+run "$monitor" public-api-metrics; expect_rc 1 'public-api-metrics with a series missing'
+api_unchanged 'a missing series'
+api_metrics_output > "$S/docker-api-metrics-output"
+rm -f "$S/docker-ids-green"
+run "$monitor" public-api-metrics; expect_rc 1 'public-api-metrics with the active slot not running'
+lacks "$S/calls.log" 'docker exec'
+api_unchanged 'a missing active slot'
+run "$monitor" MAWAREETH_PUBLIC_API_METRICS_TIMEOUT=0 public-api-metrics; expect_rc 2 'public-api-metrics with a bad timeout'
+rm -f "$route_active"
+run "$monitor" public-api-metrics; expect_rc 2 'public-api-metrics with no persisted route'
+[[ ! -e "$state/backup.lock" && ! -e "$state/deploy.lock" ]] || fail 'public-api-metrics opened the backup or deploy lock'
+rm -f "$S"/docker-ids-* "$S"/docker-api-metrics-* "$aprom"
 rm -f "$stub/docker" "$route_active"
 
 # --- support-drill: a drill-labelled textfile that makes one support alert fire, removed by stop -------------
@@ -2021,11 +2280,11 @@ for args in '' bogus 'start' 'start nope' 'start backlog extra' 'start BACKLOG' 
 done
 sdrill stop; expect_rc 2 'support-drill stop with no drill active'; need "$tmp/out" 'no support drill is active'
 [[ ! -e "$shist" ]] || fail 'a refused stop wrote history'
-for condition in backlog rejections unavailable cleanup; do
+for condition in backlog rejections unavailable cleanup apierrors apilimit prefillcleanup; do
   sdrill start "$condition"; expect_rc 0 "support-drill start $condition"
   [[ -f "$sdp" ]] || fail "support-drill start $condition wrote no file"
   need "$sdp" "drill=\"$condition\""
-  ! grep -vE '^(# (HELP|TYPE) mawareeth_[a-z_]+ .+|mawareeth_[a-z_]+\{[a-z_]+="[a-z_]{1,16}"(,[a-z_]+="[a-z_]{1,16}")*\} [0-9]+)$' "$sdp" || fail "the $condition drill file has a malformed line"
+  ! grep -vE '^(# (HELP|TYPE) mawareeth_[a-z0-9_]+ .+|mawareeth_[a-z0-9_]+\{[a-z_]+="[a-z_]{1,16}"(,[a-z_]+="[a-z_]{1,16}")*\} [0-9]+)$' "$sdp" || fail "the $condition drill file has a malformed line"
   [[ "$(grep -c '^mawareeth_' "$sdp")" == 1 ]] || fail "the $condition drill file must hold exactly one series"
   if (( modes_work )); then [[ "$("$real_stat" -c %a "$sdp")" == 644 ]] || fail 'the support drill file must be mode 0644'; fi
   case "$condition" in
@@ -2034,6 +2293,11 @@ for condition in backlog rejections unavailable cleanup; do
     unavailable) need "$sdp" 'mawareeth_support_events_last_hour{source="contact",outcome="unavailable",drill="unavailable"} 1'; need "$sdp" "# HELP mawareeth_support_events_last_hour $help_events" ;;
     cleanup) need "$sdp" 'mawareeth_support_cleanup_last_success_timestamp_seconds{drill="cleanup"} 1'
       need "$sdp" '# HELP mawareeth_support_cleanup_last_success_timestamp_seconds When the support cleanup last ran to completion.' ;;
+    apierrors) need "$sdp" 'mawareeth_public_api_requests_last_15m{endpoint="calculate",outcome="unavailable",drill="apierrors"} 5'
+      need "$sdp" '# HELP mawareeth_public_api_requests_last_15m Public API and MCP requests in the last 15 minutes.' ;;
+    apilimit) need "$sdp" 'mawareeth_public_api_requests_last_15m{endpoint="calculate",outcome="limited",drill="apilimit"} 100' ;;
+    prefillcleanup) need "$sdp" 'mawareeth_prefill_cleanup_last_success_timestamp_seconds{drill="prefillcleanup"} 1'
+      need "$sdp" '# HELP mawareeth_prefill_cleanup_last_success_timestamp_seconds When expired prefill links were last deleted.' ;;
   esac
   grep -Eq "^at=[0-9T:Z-]+ event=start condition=$condition by=[A-Za-z0-9._-]+\$" "$shist" || fail "no start history line for $condition"
   cp "$sdp" "$tmp/sdp-before"
@@ -2048,7 +2312,7 @@ for condition in backlog rejections unavailable cleanup; do
   [[ -z "$(find "$textfile" -name '.tmp.*' -print -quit)" ]] || fail 'support-drill left a temporary file'
   sdrill stop; expect_rc 2 'support-drill stop twice'
 done
-[[ "$(wc -l < "$shist")" == 8 ]] || fail 'the history must hold one start and one stop line per condition'
+[[ "$(wc -l < "$shist")" == 14 ]] || fail 'the history must hold one start and one stop line per condition'
 if (( modes_work )); then [[ "$("$real_stat" -c %a "$shist")" == 600 ]] || fail 'the support drill history must be mode 0600'; fi
 lacks "$shist" 'visitor'
 lacks "$S/calls.log" 'docker'

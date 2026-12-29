@@ -10,7 +10,7 @@ const out = join(dirname(fileURLToPath(import.meta.url)), "..", "out");
 const registry = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "i18n", "locales.json"), "utf8"));
 const expected = Object.fromEntries(registry.locales.filter((entry) => entry.published).map((entry) => [entry.code, entry.direction]));
 // Every page under a locale that Django links to; each must exist in every locale.
-const pages = ["", "interview", "results", "about", "terms", "privacy"];
+const pages = ["", "interview", "results", "about", "terms", "privacy", "api"];
 // Crawler files that must sit at the root of the export.
 // Only these pages are indexable; every other page must carry a robots noindex.
 const publicPages = ["", "about", "terms", "privacy"];
@@ -93,6 +93,7 @@ for (const locale of Object.keys(expected)) {
     if (!markup.includes("rel=\"canonical\"")) problems.push(`${name} has no canonical link`);
     if (/noindex/.test(robotsMeta(markup))) problems.push(`${name} has a noindex robots meta`);
   }
+  if (!/noindex/.test(robotsMeta(html(locale, "api")))) problems.push(`out/${locale}/api/index.html has no noindex robots meta`);
   const interview = html(locale, "interview");
   if (!/noindex/.test(robotsMeta(interview))) problems.push(`out/${locale}/interview/index.html has no noindex robots meta`);
   // The private pages' scripts must not carry the public pages' text.

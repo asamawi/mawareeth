@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 
 import type { Messages } from "@/i18n/messages";
-import { contactWhatsappHref } from "@/i18n/paths";
+import { API_TOPIC, apiPagePath, contactWhatsappHref } from "@/i18n/paths";
 import { fetchContactMeta, submitTicket, type FieldErrors, type Topic } from "@/api/support";
 import { buttonClass, FieldError, inputClass } from "../interview/form-bits";
 
@@ -70,7 +70,7 @@ export function ContactForm({
   // Error / result state
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [globalError, setGlobalError] = useState<string | null>(null);
-  const [retryAt, setRetryAt] = useState<string | null>(null);
+  const [retryTime, setRetryTime] = useState<string | null>(null);
   const [showWhatsApp, setShowWhatsApp] = useState(false);
   const [ticketResult, setTicketResult] = useState<{ number: number; email: "sent" | "pending" } | null>(null);
   const submittingRef = useRef(false);
@@ -99,7 +99,9 @@ export function ContactForm({
       setTopics(meta.topics);
       setFormToken(meta.form_token);
       setMessageMax(meta.limits.message_max);
-      setTopic(meta.topics[0]?.code ?? "");
+      // A link can name the topic (`?topic=api_access`); any other value leaves the first one.
+      const wanted = new URLSearchParams(window.location.search).get("topic");
+      setTopic((meta.topics.find((t) => t.code === wanted) ?? meta.topics[0])?.code ?? "");
       setStatus("ready");
     });
     return () => own.abort();
@@ -116,7 +118,7 @@ export function ContactForm({
       setStatus("submitting");
       setFieldErrors({});
       setGlobalError(null);
-      setRetryAt(null);
+      setRetryTime(null);
       setShowWhatsApp(false);
 
       const idempotencyKey = crypto.randomUUID();
@@ -180,8 +182,7 @@ export function ContactForm({
         const time = Number.isFinite(retryDate.getTime())
           ? retryDate.toLocaleTimeString(locale)
           : String(error.retry_after);
-        setGlobalError(fmt(messages.retryAt, { time }));
-        setRetryAt(time);
+        setRetryTime(time);
         setShowWhatsApp(true);
         return;
       }
@@ -251,6 +252,14 @@ export function ContactForm({
   // Render: form (loading or ready or submitting)
   // -------------------------------------------------------------------------
 
+  const offersApiKey = topics.some((t) => t.code === API_TOPIC);
+
+  function requestApiKey() {
+    setTopic(API_TOPIC);
+    setFieldErrors((prev) => { const { topic: _, ...rest } = prev; return rest; });
+    document.getElementById(topicId)?.focus();
+  }
+
   const charCount = fmt(messages.characterCount, { count: message.length, limit: messageMax });
 
   return (
@@ -262,6 +271,22 @@ export function ContactForm({
         <p id={globalErrorId} role="alert" className="text-sm font-medium">
           {globalError}
         </p>
+      ) : null}
+
+      {/* Rate limit: the region stays in the form, so that a screen reader hears the text arrive */}
+      <p role="status" className="text-sm font-medium empty:sr-only">
+        {retryTime === null ? null : fmt(messages.retryAt, { time: retryTime })}
+      </p>
+      {retryTime !== null && offersApiKey ? (
+        <button type="button" className="self-start text-sm underline underline-offset-4" onClick={requestApiKey}>
+          {messages.requestApiKey}
+        </button>
+      ) : null}
+      {/* In a new tab, so that the typed message is not lost */}
+      {retryTime !== null ? (
+        <Link href={apiPagePath(locale)} prefetch={false} target="_blank" rel="noopener" className="self-start text-sm underline underline-offset-4">
+          {messages.apiPageLink}
+        </Link>
       ) : null}
 
       {/* Honeypot — hidden from humans */}

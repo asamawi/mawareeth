@@ -444,3 +444,7 @@ msgstr ""
 "Nous avons reçu une demande de suppression du ticket %(number)s et de tous ses messages. Pour confirmer, ouvrez ce lien et appuyez sur le bouton : %(link)s\n"
 "\n"
 "Le lien est valable 7 jours. Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail : rien ne sera supprimé."
+
+#: public_api/views.py
+msgid "API key revoked."
+msgstr "Clé API révoquée."

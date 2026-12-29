@@ -1,0 +1,3056 @@
+{
+  "components": {
+    "schemas": {
+      "AdmissionError": {
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error",
+          "detail"
+        ],
+        "type": "object"
+      },
+      "BasisList": {
+        "properties": {
+          "compare": {
+            "properties": {
+              "basis": {
+                "properties": {
+                  "kind": {
+                    "const": "compare",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "type": "object"
+              },
+              "names": {
+                "$ref": "#/components/schemas/Names"
+              }
+            },
+            "required": [
+              "basis",
+              "names"
+            ],
+            "type": "object"
+          },
+          "countries": {
+            "items": {
+              "properties": {
+                "basis": {
+                  "properties": {
+                    "kind": {
+                      "const": "country",
+                      "type": "string"
+                    },
+                    "preset_id": {
+                      "$ref": "#/components/schemas/PresetId"
+                    },
+                    "preset_version": {
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "preset_id",
+                    "preset_version"
+                  ],
+                  "type": "object"
+                },
+                "beta": {
+                  "type": "boolean"
+                },
+                "code": {
+                  "$ref": "#/components/schemas/PresetId"
+                },
+                "names": {
+                  "$ref": "#/components/schemas/Names"
+                },
+                "preset_version": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                  "type": "string"
+                },
+                "versions": {
+                  "items": {
+                    "properties": {
+                      "beta": {
+                        "type": "boolean"
+                      },
+                      "current": {
+                        "type": "boolean"
+                      },
+                      "labels": {
+                        "$ref": "#/components/schemas/Names"
+                      },
+                      "preset_version": {
+                        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "preset_version",
+                      "current",
+                      "beta",
+                      "labels"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "code",
+                "preset_version",
+                "beta",
+                "names",
+                "basis",
+                "versions"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "locales": {
+            "items": {
+              "$ref": "#/components/schemas/Locale"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "schools": {
+            "items": {
+              "properties": {
+                "basis": {
+                  "properties": {
+                    "kind": {
+                      "const": "school",
+                      "type": "string"
+                    },
+                    "school": {
+                      "$ref": "#/components/schemas/School"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "school"
+                  ],
+                  "type": "object"
+                },
+                "code": {
+                  "$ref": "#/components/schemas/School"
+                },
+                "names": {
+                  "$ref": "#/components/schemas/Names"
+                },
+                "supported": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "code",
+                "supported",
+                "basis",
+                "names"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "locales",
+          "compare",
+          "schools",
+          "countries"
+        ],
+        "type": "object"
+      },
+      "Bequest": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "beneficiaries": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "label": {
+            "type": "string"
+          },
+          "method": {
+            "properties": {
+              "code": {
+                "enum": [
+                  "two_pass",
+                  "two_phase"
+                ],
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "text"
+            ],
+            "type": "object"
+          },
+          "remainder": {
+            "properties": {
+              "amount": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Money"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "share": {
+                "$ref": "#/components/schemas/FractionText"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "share",
+              "amount",
+              "text"
+            ],
+            "type": "object"
+          },
+          "share": {
+            "$ref": "#/components/schemas/FractionText"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "key": {
+                  "enum": [
+                    "eligibility",
+                    "excluded_heirs",
+                    "already_inherited",
+                    "hypothetical_share",
+                    "cap",
+                    "offset",
+                    "split",
+                    "reduction",
+                    "remainder"
+                  ],
+                  "type": "string"
+                },
+                "persons": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "sources": {
+                  "items": {
+                    "$ref": "#/components/schemas/Source"
+                  },
+                  "type": "array"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "text",
+                "persons",
+                "sources"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "voluntary": {
+            "properties": {
+              "amount": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Money"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "label": {
+                "type": "string"
+              },
+              "share": {
+                "$ref": "#/components/schemas/FractionText"
+              }
+            },
+            "required": [
+              "label",
+              "share",
+              "amount"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "label",
+          "share",
+          "amount",
+          "beneficiaries",
+          "method",
+          "sources",
+          "remainder",
+          "steps"
+        ],
+        "type": "object"
+      },
+      "CalculatedResult": {
+        "properties": {
+          "basis": {
+            "$ref": "#/components/schemas/ResultBasis"
+          },
+          "bequest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Bequest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bequest_prompt": {
+            "properties": {
+              "choices": {
+                "items": {
+                  "properties": {
+                    "beta": {
+                      "type": "boolean"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "preset_id": {
+                      "pattern": "^[a-z]{2}$",
+                      "type": "string"
+                    },
+                    "preset_version": {
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                      "type": "string"
+                    },
+                    "version_label": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "preset_id",
+                    "preset_version",
+                    "name",
+                    "version_label",
+                    "beta"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "choices"
+            ],
+            "type": "object"
+          },
+          "case_link": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseLink"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "comparison_outcome": {
+            "anyOf": [
+              {
+                "enum": [
+                  "agreement",
+                  "difference",
+                  "all_refused"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "direction": {
+            "enum": [
+              "ltr",
+              "rtl"
+            ],
+            "type": "string"
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "heirs": {
+            "items": {
+              "properties": {
+                "amount": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Money"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "blocked": {
+                  "type": "boolean"
+                },
+                "kind": {
+                  "enum": [
+                    "fixed",
+                    "residue",
+                    "bequest",
+                    "blocked",
+                    "refused"
+                  ],
+                  "type": "string"
+                },
+                "kirat": {
+                  "properties": {
+                    "dir": {
+                      "enum": [
+                        "ltr",
+                        "rtl",
+                        "auto"
+                      ],
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "text",
+                    "dir"
+                  ],
+                  "type": "object"
+                },
+                "name": {
+                  "anyOf": [
+                    {
+                      "properties": {
+                        "dir": {
+                          "enum": [
+                            "ltr",
+                            "rtl",
+                            "auto"
+                          ],
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "text",
+                        "dir"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "percent": {
+                  "properties": {
+                    "dir": {
+                      "enum": [
+                        "ltr",
+                        "rtl",
+                        "auto"
+                      ],
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "text",
+                    "dir"
+                  ],
+                  "type": "object"
+                },
+                "person": {
+                  "type": "string"
+                },
+                "relationship": {
+                  "$ref": "#/components/schemas/Relationship"
+                },
+                "share": {
+                  "$ref": "#/components/schemas/FractionText"
+                }
+              },
+              "required": [
+                "person",
+                "name",
+                "relationship",
+                "kind",
+                "blocked",
+                "share",
+                "percent",
+                "kirat",
+                "amount"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "locale": {
+            "$ref": "#/components/schemas/Locale"
+          },
+          "notices": {
+            "items": {
+              "properties": {
+                "code": {
+                  "enum": [
+                    "disclaimer",
+                    "country_notice",
+                    "citation",
+                    "civil_law",
+                    "obligatory_bequest_prompt",
+                    "locale_beta",
+                    "country_beta"
+                  ],
+                  "type": "string"
+                },
+                "text": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "code",
+                "text"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "proof": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "type": "array"
+          },
+          "rounding": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "school_line": {
+            "properties": {
+              "code": {
+                "enum": [
+                  "same_in_all_schools",
+                  "school",
+                  "country"
+                ],
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "text"
+            ],
+            "type": "object"
+          },
+          "status": {
+            "const": "calculated",
+            "type": "string"
+          },
+          "unallocated": {
+            "anyOf": [
+              {
+                "properties": {
+                  "amount": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/Money"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "dir": {
+                    "enum": [
+                      "ltr",
+                      "rtl"
+                    ],
+                    "type": "string"
+                  },
+                  "fraction": {
+                    "$ref": "#/components/schemas/Fraction"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "fraction",
+                  "text",
+                  "dir",
+                  "amount"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "locale",
+          "direction",
+          "basis",
+          "disclaimer",
+          "notices",
+          "comparison_outcome",
+          "school_line",
+          "heirs",
+          "unallocated",
+          "rounding",
+          "proof",
+          "bequest"
+        ],
+        "type": "object"
+      },
+      "CalculationRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CompareBasis"
+              },
+              {
+                "$ref": "#/components/schemas/SchoolBasis"
+              },
+              {
+                "$ref": "#/components/schemas/CountryBasis"
+              }
+            ]
+          },
+          "estate": {
+            "additionalProperties": false,
+            "properties": {
+              "amount": {
+                "description": "A decimal amount as a string, never a number, with at most 3 decimals and no more than the currency allows.",
+                "type": "string"
+              },
+              "currency": {
+                "$ref": "#/components/schemas/Currency"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "family": {
+            "additionalProperties": false,
+            "description": "At most 50 heirs over every estate and 50 people in died_before; at most 2 later deaths; at most 6 parent links in one line.",
+            "properties": {
+              "answers": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "person": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "question": {
+                      "$ref": "#/components/schemas/FactQuestion"
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "enum": [
+                            "sunni",
+                            "shia",
+                            "other_religion",
+                            "unknown",
+                            "not_muslim"
+                          ],
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "question",
+                    "value"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "bequests": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "amount": {
+                      "description": "A decimal amount as a string, never a number, with at most 3 decimals and no more than the currency allows.",
+                      "type": "string"
+                    },
+                    "person": {
+                      "description": "The id of an heir of the first estate or of one who died before.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "person",
+                    "amount"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "deaths": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "heirs": {
+                      "items": {
+                        "$ref": "#/components/schemas/Person"
+                      },
+                      "maxItems": 50,
+                      "minItems": 1,
+                      "type": "array"
+                    },
+                    "person": {
+                      "description": "The id of an heir of an earlier estate.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "person",
+                    "heirs"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 2,
+                "type": "array"
+              },
+              "deceased": {
+                "additionalProperties": false,
+                "properties": {
+                  "gender": {
+                    "$ref": "#/components/schemas/Gender"
+                  }
+                },
+                "required": [
+                  "gender"
+                ],
+                "type": "object"
+              },
+              "died_before": {
+                "items": {
+                  "$ref": "#/components/schemas/Person"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              "gifts": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "amount": {
+                      "description": "A decimal amount as a string, never a number, with at most 3 decimals and no more than the currency allows.",
+                      "type": "string"
+                    },
+                    "person": {
+                      "description": "The id of an heir of the first estate or of one who died before.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "person",
+                    "amount"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "heirs": {
+                "items": {
+                  "$ref": "#/components/schemas/Person"
+                },
+                "maxItems": 50,
+                "minItems": 1,
+                "type": "array"
+              },
+              "links": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "from": {
+                      "description": "A person id, or \"root\" for the deceased.",
+                      "type": "string"
+                    },
+                    "kind": {
+                      "$ref": "#/components/schemas/LinkKind"
+                    },
+                    "to": {
+                      "description": "A person id, or \"root\" for the deceased.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "from",
+                    "to"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "deceased",
+              "heirs"
+            ],
+            "type": "object"
+          },
+          "include_case_link": {
+            "default": true,
+            "description": "False leaves `case_link` out and stores nothing.",
+            "type": "boolean"
+          },
+          "locale": {
+            "$ref": "#/components/schemas/Locale",
+            "default": "en"
+          }
+        },
+        "required": [
+          "family",
+          "basis"
+        ],
+        "type": "object"
+      },
+      "CalculationResult": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/CalculatedResult"
+          },
+          {
+            "$ref": "#/components/schemas/SchoolsDifferResult"
+          },
+          {
+            "$ref": "#/components/schemas/RefusedResult"
+          }
+        ]
+      },
+      "CaseLink": {
+        "description": "Null when there is no Case to open or the link could not be made.",
+        "properties": {
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "url": {
+            "description": "Opens a confirm page for this family; its button works once.",
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "expires_at"
+        ],
+        "type": "object"
+      },
+      "CompareBasis": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "compare",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "CountryBasis": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "country",
+            "type": "string"
+          },
+          "preset_id": {
+            "$ref": "#/components/schemas/PresetId"
+          },
+          "preset_version": {
+            "description": "Left out, the current version is used.",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "preset_id"
+        ],
+        "type": "object",
+        "x-live-presets": [
+          {
+            "preset_id": "ae",
+            "preset_version": "2024-10-14",
+            "versions": [
+              "2024-10-14"
+            ]
+          },
+          {
+            "preset_id": "eg",
+            "preset_version": "2017-12-31",
+            "versions": [
+              "2017-12-31"
+            ]
+          },
+          {
+            "preset_id": "jo",
+            "preset_version": "2019-07-02",
+            "versions": [
+              "2019-07-02"
+            ]
+          },
+          {
+            "preset_id": "lb",
+            "preset_version": "2025-05-01",
+            "versions": [
+              "2025-05-01"
+            ]
+          },
+          {
+            "preset_id": "ma",
+            "preset_version": "2021-07-29",
+            "versions": [
+              "2021-07-29"
+            ]
+          },
+          {
+            "preset_id": "sa",
+            "preset_version": "2025-02-21",
+            "versions": [
+              "2022-06-17",
+              "2025-02-21"
+            ]
+          }
+        ]
+      },
+      "Currency": {
+        "enum": [
+          "SAR",
+          "AED",
+          "EGP",
+          "JOD",
+          "MAD",
+          "DZD",
+          "LBP",
+          "USD",
+          "EUR",
+          "GBP",
+          "PKR",
+          "INR",
+          "TRY",
+          "IDR",
+          "MYR",
+          "CNY"
+        ],
+        "type": "string"
+      },
+      "Error": {
+        "properties": {
+          "candidates": {
+            "description": "The values that would be accepted.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "error": {
+            "$ref": "#/components/schemas/ErrorCode"
+          }
+        },
+        "required": [
+          "error",
+          "detail"
+        ],
+        "type": "object"
+      },
+      "ErrorCode": {
+        "enum": [
+          "ambiguous_relationship",
+          "conflicting_name",
+          "duplicate_answer",
+          "duplicate_id",
+          "duplicate_key",
+          "gender_mismatch",
+          "graph_cycle",
+          "graph_too_deep",
+          "invalid_amount",
+          "invalid_answer",
+          "invalid_basis",
+          "invalid_id",
+          "invalid_link",
+          "invalid_name",
+          "invalid_offset",
+          "invalid_request",
+          "key_revoked",
+          "malformed_json",
+          "method_not_allowed",
+          "no_heirs",
+          "not_acceptable",
+          "not_found",
+          "person_not_alive",
+          "rate_limited",
+          "too_large",
+          "too_many_deaths",
+          "too_many_heirs",
+          "unavailable",
+          "unknown_key",
+          "unknown_person",
+          "unknown_relationship",
+          "unsupported_currency",
+          "unsupported_locale"
+        ],
+        "type": "string"
+      },
+      "Evidence": {
+        "properties": {
+          "deceased": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "heirs": {
+            "items": {
+              "properties": {
+                "blocked_by": {
+                  "anyOf": [
+                    {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "male_descendant",
+                            "descendant",
+                            "father",
+                            "grandfather",
+                            "mother",
+                            "son",
+                            "daughters",
+                            "brother",
+                            "sisters",
+                            "paternal_brother",
+                            "paternal_sister",
+                            "son_of_brother",
+                            "son_of_paternal_brother",
+                            "uncle",
+                            "paternal_uncle",
+                            "son_of_uncle",
+                            "son_of_son",
+                            "heirs",
+                            "nearer_distant_kin",
+                            "not_an_heir"
+                          ],
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "text"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "condition": {
+                  "anyOf": [
+                    {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "male_descendant",
+                            "female_descendant",
+                            "descendant",
+                            "no_descendant",
+                            "siblings",
+                            "no_descendant_or_siblings",
+                            "spouse_and_father",
+                            "with_son",
+                            "with_son_of_son",
+                            "with_daughter",
+                            "with_brother",
+                            "with_paternal_brother",
+                            "with_grandfather",
+                            "with_siblings",
+                            "with_sister",
+                            "with_maternal_siblings",
+                            "no_mother",
+                            "single",
+                            "several",
+                            "estate_exhausted",
+                            "excluded_by_full_siblings",
+                            "with_daughter_of_son",
+                            "with_son_of_son_of_son",
+                            "in_place_of_daughter",
+                            "in_place_of_father",
+                            "in_place_of_mother",
+                            "distant_class_1",
+                            "distant_class_2",
+                            "distant_class_4",
+                            "distant_class_4_equal"
+                          ],
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "text"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "group": {
+                  "anyOf": [
+                    {
+                      "properties": {
+                        "count": {
+                          "type": "integer"
+                        },
+                        "fraction": {
+                          "$ref": "#/components/schemas/FractionText"
+                        },
+                        "share": {
+                          "$ref": "#/components/schemas/FractionText"
+                        },
+                        "text": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "count",
+                        "fraction",
+                        "share",
+                        "text"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "option": {
+                  "anyOf": [
+                    {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "muqasama",
+                            "third_of_remainder",
+                            "sixth_of_estate",
+                            "residue_after_shares"
+                          ],
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "text"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "person": {
+                  "type": "string"
+                },
+                "rule": {
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        "fixed",
+                        "fixed_and_residuary",
+                        "residuary",
+                        "blocked",
+                        "grandfather_best_option",
+                        "mushtaraka",
+                        "akdariyya",
+                        "distant_kin",
+                        "obligatory_bequest",
+                        "grandfather_by_siblings_present",
+                        "distant_kin_ranked",
+                        "grandfather_malikiyya"
+                      ],
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "text"
+                  ],
+                  "type": "object"
+                },
+                "school_rule": {
+                  "anyOf": [
+                    {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "grandfather_blocks_siblings",
+                            "grandfather_shares_with_siblings",
+                            "mushtaraka",
+                            "no_mushtaraka",
+                            "radd",
+                            "radd_later_scholars",
+                            "father_blocks_his_mother",
+                            "grandmother_inherits_with_her_son"
+                          ],
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "text"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "sources": {
+                  "anyOf": [
+                    {
+                      "items": {
+                        "$ref": "#/components/schemas/Source"
+                      },
+                      "type": "array"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "stage": {
+                  "anyOf": [
+                    {
+                      "properties": {
+                        "base": {
+                          "type": "integer"
+                        },
+                        "step": {
+                          "enum": [
+                            "base",
+                            "awl",
+                            "radd",
+                            "correction",
+                            "unallocated",
+                            "obligatory_bequest"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "step",
+                        "base"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "verses": {
+                  "items": {
+                    "properties": {
+                      "code": {
+                        "enum": [
+                          "quran_4_11",
+                          "quran_4_12",
+                          "quran_4_176"
+                        ],
+                        "type": "string"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "text"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "person",
+                "stage",
+                "rule",
+                "condition",
+                "blocked_by",
+                "school_rule",
+                "option",
+                "verses",
+                "group",
+                "sources"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "inherited": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FractionText"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "order": {
+            "type": "integer"
+          },
+          "school_rules": {
+            "items": {
+              "properties": {
+                "code": {
+                  "enum": [
+                    "grandfather_blocks_siblings",
+                    "grandfather_shares_with_siblings",
+                    "mushtaraka",
+                    "no_mushtaraka",
+                    "radd",
+                    "radd_later_scholars",
+                    "father_blocks_his_mother",
+                    "grandmother_inherits_with_her_son"
+                  ],
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "text"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "params": {
+                  "additionalProperties": {
+                    "properties": {
+                      "type": {
+                        "enum": [
+                          "int",
+                          "fraction",
+                          "person",
+                          "code",
+                          "citation"
+                        ],
+                        "type": "string"
+                      },
+                      "value": {
+                        "anyOf": [
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "$ref": "#/components/schemas/Fraction"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "value"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "object"
+                },
+                "step": {
+                  "enum": [
+                    "base",
+                    "awl",
+                    "radd",
+                    "correction",
+                    "unallocated",
+                    "obligatory_bequest"
+                  ],
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "step",
+                "text",
+                "params"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "unallocated": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FractionText"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "order",
+          "deceased",
+          "inherited",
+          "heirs",
+          "school_rules",
+          "steps",
+          "unallocated"
+        ],
+        "type": "object"
+      },
+      "FactQuestion": {
+        "enum": [
+          "died_before_law",
+          "sect",
+          "religion",
+          "other_law",
+          "pregnancy",
+          "killing",
+          "mixed_religion",
+          "unknown_death_order",
+          "child_spouse_alive",
+          "child_other_parent",
+          "child_parent_alive",
+          "child_half_siblings",
+          "child_already_inherited"
+        ],
+        "type": "string"
+      },
+      "Fraction": {
+        "properties": {
+          "denominator": {
+            "type": "integer"
+          },
+          "numerator": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "type": "object"
+      },
+      "FractionText": {
+        "properties": {
+          "dir": {
+            "enum": [
+              "ltr",
+              "rtl"
+            ],
+            "type": "string"
+          },
+          "fraction": {
+            "$ref": "#/components/schemas/Fraction"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "fraction",
+          "text",
+          "dir"
+        ],
+        "type": "object"
+      },
+      "Gender": {
+        "enum": [
+          "male",
+          "female"
+        ],
+        "type": "string"
+      },
+      "LinkKind": {
+        "enum": [
+          "parent_of",
+          "spouse_of"
+        ],
+        "type": "string"
+      },
+      "ListLocale": {
+        "enum": [
+          "ar",
+          "en",
+          "fr",
+          "ur",
+          "hi",
+          "id",
+          "ms",
+          "tr",
+          "all"
+        ],
+        "type": "string"
+      },
+      "Locale": {
+        "enum": [
+          "ar",
+          "en",
+          "fr",
+          "ur",
+          "hi",
+          "id",
+          "ms",
+          "tr"
+        ],
+        "type": "string"
+      },
+      "Money": {
+        "properties": {
+          "amount_minor": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "dir": {
+            "const": "auto",
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount_minor",
+          "currency",
+          "text",
+          "dir"
+        ],
+        "type": "object"
+      },
+      "Names": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "Text by Locale, one entry for each of `locales`.",
+        "minProperties": 1,
+        "propertyNames": {
+          "$ref": "#/components/schemas/Locale"
+        },
+        "type": "object"
+      },
+      "Person": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "not": {
+              "const": "root"
+            },
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "type": "string"
+          },
+          "name": {
+            "description": "Optional, at most 100 characters after trimming, with no control characters. Labels this response only and is never stored.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "relationship": {
+            "$ref": "#/components/schemas/RelationshipCode"
+          }
+        },
+        "required": [
+          "relationship"
+        ],
+        "type": "object"
+      },
+      "PresetId": {
+        "enum": [
+          "ae",
+          "eg",
+          "jo",
+          "lb",
+          "ma",
+          "sa"
+        ],
+        "type": "string"
+      },
+      "RateLimited": {
+        "properties": {
+          "api_page_url": {
+            "description": "The page that explains the API, its free limit and its terms.",
+            "format": "uri",
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "error": {
+            "const": "rate_limited",
+            "type": "string"
+          },
+          "key_request_url": {
+            "description": "Where to ask for an API key.",
+            "format": "uri",
+            "type": "string"
+          },
+          "retry_after": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "retry_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error",
+          "detail",
+          "retry_after",
+          "retry_at",
+          "key_request_url",
+          "api_page_url"
+        ],
+        "type": "object"
+      },
+      "RefusalReason": {
+        "enum": [
+          "school_not_supported",
+          "malikiyya_disputed",
+          "manasikhat_unsupported",
+          "invalid_family",
+          "distant_kin_unsupported",
+          "facts_required",
+          "sect_shia_unsupported",
+          "sect_other_religion",
+          "sect_unknown",
+          "pregnancy_unsupported",
+          "killing_unsupported",
+          "mixed_religion_unsupported",
+          "unknown_death_order_unsupported",
+          "no_heirs_unsupported",
+          "heir_without_share_unsupported",
+          "bequest_family_unsupported",
+          "bequest_above_part_unsupported",
+          "death_before_law_unsupported",
+          "religion_shia_unsupported",
+          "religion_not_muslim",
+          "religion_unknown",
+          "other_law_unsupported",
+          "grandfather_siblings_unsupported",
+          "preset_unavailable",
+          "citation_missing"
+        ],
+        "type": "string"
+      },
+      "RefusedResult": {
+        "properties": {
+          "basis": {
+            "$ref": "#/components/schemas/ResultBasis"
+          },
+          "case_link": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseLink"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "direction": {
+            "enum": [
+              "ltr",
+              "rtl"
+            ],
+            "type": "string"
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "locale": {
+            "$ref": "#/components/schemas/Locale"
+          },
+          "notices": {
+            "items": {
+              "properties": {
+                "code": {
+                  "enum": [
+                    "disclaimer",
+                    "country_notice",
+                    "citation",
+                    "civil_law",
+                    "obligatory_bequest_prompt",
+                    "locale_beta",
+                    "country_beta"
+                  ],
+                  "type": "string"
+                },
+                "text": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "code",
+                "text"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "offsets": {
+            "properties": {
+              "estate_required": {
+                "type": "boolean"
+              },
+              "items": {
+                "items": {
+                  "properties": {
+                    "amount": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "kind": {
+                      "enum": [
+                        "gift",
+                        "bequest"
+                      ],
+                      "type": "string"
+                    },
+                    "person": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "person",
+                    "amount"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "items",
+              "estate_required"
+            ],
+            "type": "object"
+          },
+          "questions": {
+            "items": {
+              "properties": {
+                "date": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                  "type": "string"
+                },
+                "options": {
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "type": "array"
+                },
+                "person": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "question": {
+                  "$ref": "#/components/schemas/FactQuestion"
+                },
+                "share": {
+                  "$ref": "#/components/schemas/Fraction"
+                },
+                "value": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "question",
+                "person",
+                "options",
+                "value"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/RefusalReason"
+          },
+          "refusals": {
+            "items": {
+              "properties": {
+                "reason": {
+                  "$ref": "#/components/schemas/RefusalReason"
+                },
+                "school": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/School"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "school",
+                "reason",
+                "text"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "status": {
+            "const": "refused",
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "locale",
+          "direction",
+          "basis",
+          "disclaimer",
+          "reason",
+          "text"
+        ],
+        "type": "object"
+      },
+      "Relationship": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/RelationshipCode"
+          },
+          "original": {
+            "properties": {
+              "dir": {
+                "enum": [
+                  "ltr",
+                  "rtl"
+                ],
+                "type": "string"
+              },
+              "lang": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "text",
+              "lang",
+              "dir"
+            ],
+            "type": "object"
+          },
+          "translated": {
+            "properties": {
+              "dir": {
+                "enum": [
+                  "ltr",
+                  "rtl"
+                ],
+                "type": "string"
+              },
+              "lang": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "text",
+              "lang",
+              "dir"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "code",
+          "translated",
+          "original"
+        ],
+        "type": "object"
+      },
+      "RelationshipCode": {
+        "enum": [
+          "father",
+          "mother",
+          "husband",
+          "wife",
+          "son",
+          "daughter",
+          "son_of_son",
+          "daughter_of_son",
+          "grandfather",
+          "paternal_grandmother",
+          "maternal_grandmother",
+          "brother",
+          "sister",
+          "paternal_brother",
+          "paternal_sister",
+          "maternal_brother",
+          "maternal_sister",
+          "son_of_brother",
+          "son_of_paternal_brother",
+          "full_paternal_uncle",
+          "paternal_uncle",
+          "son_of_full_paternal_uncle",
+          "son_of_paternal_uncle",
+          "maternal_grandfather",
+          "son_of_daughter",
+          "daughter_of_daughter",
+          "son_of_son_of_son",
+          "daughter_of_son_of_son",
+          "paternal_aunt",
+          "maternal_uncle",
+          "maternal_aunt"
+        ],
+        "type": "string"
+      },
+      "RelationshipList": {
+        "properties": {
+          "locales": {
+            "items": {
+              "$ref": "#/components/schemas/Locale"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "relationships": {
+            "items": {
+              "properties": {
+                "code": {
+                  "$ref": "#/components/schemas/RelationshipCode"
+                },
+                "gender": {
+                  "$ref": "#/components/schemas/Gender"
+                },
+                "names": {
+                  "$ref": "#/components/schemas/Names"
+                }
+              },
+              "required": [
+                "code",
+                "gender",
+                "names"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "locales",
+          "relationships"
+        ],
+        "type": "object"
+      },
+      "ResultBasis": {
+        "anyOf": [
+          {
+            "properties": {
+              "kind": {
+                "const": "compare",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          },
+          {
+            "properties": {
+              "kind": {
+                "const": "school",
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "school": {
+                "$ref": "#/components/schemas/School"
+              }
+            },
+            "required": [
+              "kind",
+              "school",
+              "label"
+            ],
+            "type": "object"
+          },
+          {
+            "properties": {
+              "beta": {
+                "type": "boolean"
+              },
+              "kind": {
+                "const": "country",
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "preset_id": {
+                "pattern": "^[a-z]{2}$",
+                "type": "string"
+              },
+              "preset_version": {
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                "type": "string"
+              },
+              "version_label": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "preset_id",
+              "preset_version",
+              "name",
+              "version_label",
+              "beta"
+            ],
+            "type": "object"
+          },
+          {
+            "properties": {
+              "kind": {
+                "const": "country",
+                "type": "string"
+              },
+              "preset_id": {
+                "pattern": "^[a-z]{2}$",
+                "type": "string"
+              },
+              "preset_version": {
+                "anyOf": [
+                  {
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "preset_id",
+              "preset_version"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "School": {
+        "enum": [
+          "hanafi",
+          "maliki",
+          "shafii",
+          "hanbali",
+          "jafari"
+        ],
+        "type": "string"
+      },
+      "SchoolBasis": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "school",
+            "type": "string"
+          },
+          "school": {
+            "$ref": "#/components/schemas/School"
+          }
+        },
+        "required": [
+          "kind",
+          "school"
+        ],
+        "type": "object"
+      },
+      "SchoolsDifferResult": {
+        "properties": {
+          "basis": {
+            "$ref": "#/components/schemas/ResultBasis"
+          },
+          "bequest_prompt": {
+            "properties": {
+              "choices": {
+                "items": {
+                  "properties": {
+                    "beta": {
+                      "type": "boolean"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "preset_id": {
+                      "pattern": "^[a-z]{2}$",
+                      "type": "string"
+                    },
+                    "preset_version": {
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                      "type": "string"
+                    },
+                    "version_label": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "preset_id",
+                    "preset_version",
+                    "name",
+                    "version_label",
+                    "beta"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "choices"
+            ],
+            "type": "object"
+          },
+          "case_link": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseLink"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "comparison_outcome": {
+            "enum": [
+              "agreement",
+              "difference",
+              "all_refused"
+            ],
+            "type": "string"
+          },
+          "differing_persons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "direction": {
+            "enum": [
+              "ltr",
+              "rtl"
+            ],
+            "type": "string"
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "locale": {
+            "$ref": "#/components/schemas/Locale"
+          },
+          "notices": {
+            "items": {
+              "properties": {
+                "code": {
+                  "enum": [
+                    "disclaimer",
+                    "country_notice",
+                    "citation",
+                    "civil_law",
+                    "obligatory_bequest_prompt",
+                    "locale_beta",
+                    "country_beta"
+                  ],
+                  "type": "string"
+                },
+                "text": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "code",
+                "text"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "refusals": {
+            "items": {
+              "properties": {
+                "reason": {
+                  "$ref": "#/components/schemas/RefusalReason"
+                },
+                "school": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/School"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "school",
+                "reason",
+                "text"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "schools": {
+            "items": {
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "refusal": {
+                  "anyOf": [
+                    {
+                      "properties": {
+                        "reason": {
+                          "$ref": "#/components/schemas/RefusalReason"
+                        },
+                        "text": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "reason",
+                        "text"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "school": {
+                  "$ref": "#/components/schemas/School"
+                },
+                "shares": {
+                  "items": {
+                    "properties": {
+                      "blocked": {
+                        "type": "boolean"
+                      },
+                      "name": {
+                        "anyOf": [
+                          {
+                            "properties": {
+                              "dir": {
+                                "enum": [
+                                  "ltr",
+                                  "rtl",
+                                  "auto"
+                                ],
+                                "type": "string"
+                              },
+                              "text": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "text",
+                              "dir"
+                            ],
+                            "type": "object"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "person": {
+                        "type": "string"
+                      },
+                      "relationship": {
+                        "$ref": "#/components/schemas/Relationship"
+                      },
+                      "share": {
+                        "$ref": "#/components/schemas/FractionText"
+                      }
+                    },
+                    "required": [
+                      "person",
+                      "blocked",
+                      "share",
+                      "relationship",
+                      "name"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "status": {
+                  "enum": [
+                    "calculated",
+                    "refused"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "school",
+                "label",
+                "status",
+                "refusal",
+                "shares"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "status": {
+            "const": "schools_differ",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "locale",
+          "direction",
+          "basis",
+          "disclaimer",
+          "notices",
+          "comparison_outcome",
+          "schools",
+          "differing_persons",
+          "refusals"
+        ],
+        "type": "object"
+      },
+      "Source": {
+        "properties": {
+          "context": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "key": {
+            "anyOf": [
+              {
+                "enum": [
+                  "grandfather_with_siblings",
+                  "mushtaraka",
+                  "father_blocks_his_mother",
+                  "malikiyya_disputed",
+                  "radd_position",
+                  "akdariyya",
+                  "spouse_radd",
+                  "distant_kin",
+                  "bequest_method",
+                  "bequest_lines",
+                  "bequest_son_line_depth",
+                  "bequest_daughter_line_depth",
+                  "bequest_ancestor_blocking",
+                  "bequest_excluded_if_heir",
+                  "bequest_cap",
+                  "bequest_split",
+                  "bequest_offsets",
+                  "bequest_competing",
+                  "bequest_excluded_if_inherited"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "enum": [
+              "statute",
+              "gap"
+            ],
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "text",
+          "context"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "apiKey": {
+        "description": "Optional: `Authorization: Bearer <key>`.",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "Exact Islamic inheritance shares from the Mawareeth engine.\n\nLook up codes with `relationships/` and `bases/` first. Show the disclaimer of every result. Errors are in English and carry a stable `error` code, except that the `detail` of the 401 for a revoked key is in the request's Locale; refusals are results (`status: refused`) with a reason and no shares.\n\nWithout a key, each IP address has one free hourly limit, which every call that is answered uses, the lists and this document included; keep them instead of fetching them again. A request that is not valid does not count. Over the limit, the answer is 429 with the time to retry and how to ask for an API key.\n\nAn API key is asked for with a Ticket of the topic \"API access\" and sent as `Authorization: Bearer <key>`. It has its own quota of requests an hour, shared by every endpoint and the MCP server, in place of the free limit of the address. Each calculation answered for a key with a result or a refusal is one billable request; the lists and this document use the quota but are not billed, and an error is not billed. A revoked key is answered 401 and is not moved to the free limit. A credential that is not a known key is ignored: the free limit applies.\n\nEach result carries `case_link`, a link that opens the family in the Mawareeth web app without any name; it works once and expires after 7 days. Send `include_case_link: false` when it is not wanted.\n\nClients must ignore response keys they do not know: keys can be added within `/v1/`. They must also accept codes they do not know in responses: countries, refusal reasons, error codes and relationships can be added too.",
+    "title": "Mawareeth public API",
+    "version": "1"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/bases/": {
+      "get": {
+        "operationId": "listBases",
+        "parameters": [
+          {
+            "description": "A live Locale, or \"all\" for every one. Left out, English. No other parameter is accepted.",
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ListLocale"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BasisList"
+                }
+              }
+            },
+            "description": "The list."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request is not valid."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdmissionError"
+                }
+              }
+            },
+            "description": "The API key was revoked; `detail` is in the request's Locale.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Always `Bearer error=\"invalid_token\"`.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Another method was used.",
+            "headers": {
+              "Allow": {
+                "description": "The allowed methods.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "406": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Only JSON can be returned."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimited"
+                }
+              }
+            },
+            "description": "The free limit for the client address, or the quota of the API key, is used up.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The service cannot answer now; try again later."
+          }
+        },
+        "security": [
+          {},
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "The Bases: compare, the Schools and the Country presets."
+      }
+    },
+    "/calculate/": {
+      "post": {
+        "operationId": "calculate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalculationRequest"
+              }
+            }
+          },
+          "description": "At most 65536 bytes of UTF-8 JSON.",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculationResult"
+                }
+              }
+            },
+            "description": "A result or a refusal."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request is not valid."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdmissionError"
+                }
+              }
+            },
+            "description": "The API key was revoked; `detail` is in the request's Locale.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Always `Bearer error=\"invalid_token\"`.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The `format` query parameter names a format other than JSON."
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Another method was used.",
+            "headers": {
+              "Allow": {
+                "description": "The allowed methods.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "406": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Only JSON can be returned."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The body is over 65536 bytes."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimited"
+                }
+              }
+            },
+            "description": "The free limit for the client address, or the quota of the API key, is used up.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The service cannot answer now; try again later."
+          }
+        },
+        "security": [
+          {},
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Calculate the shares of a family."
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "operationId": "describe",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The OpenAPI document."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdmissionError"
+                }
+              }
+            },
+            "description": "The API key was revoked; `detail` is in the request's Locale.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Always `Bearer error=\"invalid_token\"`.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Another method was used.",
+            "headers": {
+              "Allow": {
+                "description": "The allowed methods.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "406": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Only JSON can be returned."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimited"
+                }
+              }
+            },
+            "description": "The free limit for the client address, or the quota of the API key, is used up.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The service cannot answer now; try again later."
+          }
+        },
+        "security": [
+          {},
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "This document."
+      }
+    },
+    "/relationships/": {
+      "get": {
+        "operationId": "listRelationships",
+        "parameters": [
+          {
+            "description": "A live Locale, or \"all\" for every one. Left out, English. No other parameter is accepted.",
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ListLocale"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RelationshipList"
+                }
+              }
+            },
+            "description": "The list."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request is not valid."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdmissionError"
+                }
+              }
+            },
+            "description": "The API key was revoked; `detail` is in the request's Locale.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Always `Bearer error=\"invalid_token\"`.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Another method was used.",
+            "headers": {
+              "Allow": {
+                "description": "The allowed methods.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "406": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Only JSON can be returned."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimited"
+                }
+              }
+            },
+            "description": "The free limit for the client address, or the quota of the API key, is used up.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The service cannot answer now; try again later."
+          }
+        },
+        "security": [
+          {},
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "The relationship codes."
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "/api/public/v1"
+    }
+  ],
+  "x-limits": {
+    "max_amount_decimals": 3,
+    "max_body_bytes": 65536,
+    "max_deaths": 2,
+    "max_died_before": 50,
+    "max_heirs": 50,
+    "max_name_length": 100,
+    "max_parent_links_in_one_line": 6
+  }
+}

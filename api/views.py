@@ -9,6 +9,7 @@ import unicodedata
 import uuid
 import zlib
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.db import IntegrityError, OperationalError, transaction
@@ -41,6 +42,7 @@ from api.permissions import CsrfProtectedWrites
 from api.throttling import CasePreviewThrottle, CaseWriteThrottle, ShareInviteThrottle, ShareViewThrottle
 from mawareeth.middleware import busy_response, is_lock_timeout
 from metrics.record import record
+from public_api import prefill
 from reports.status import report_status
 
 logger = logging.getLogger(__name__)
@@ -262,6 +264,22 @@ class PresetsView(ApiView):
                          ''.join(traceback.format_tb(error.__traceback__)))
             return Response({'detail': 'The country laws are unavailable.'}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
         return Response({'choices': choices})
+
+
+@method_decorator(never_cache, name='dispatch')
+class PublicApiSettingsView(ApiView):
+    """The public API's free limit, for the page that explains it (`/{locale}/api/`).
+
+    The web export is built before this setting exists, so the page reads it when viewed. Configuration only: no
+    session, database query, admission or event count, so reading it never spends the visitor's free limit."""
+
+    sessionless = True  # see public_api.middleware
+    http_method_names = ['get']
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        return Response({'free_per_ip_per_hour': settings.PUBLIC_API_FREE_PER_IP_PER_HOUR})
 
 
 @method_decorator(never_cache, name='dispatch')
@@ -922,6 +940,70 @@ class OpenSavedCaseView(AskedLanguageMixin, ApiView):
         anonymous_case.set_saved_link(request, case['id'], row.pk, row.revision, case['revision'])
         # Read again: the answer carries the link's state.
         return Response({'case': _with_snapshot(anonymous_case.get(request))})
+
+
+PREFILL_STATUS = {'unknown': status.HTTP_404_NOT_FOUND, 'expired': status.HTTP_410_GONE,
+                  'used': status.HTTP_410_GONE}
+
+
+def _prefill_answer(run):
+    """The answer of a prefilled-link endpoint. A failure is logged without its message or locals: either can
+    hold the token or family data."""
+    try:
+        return run()
+    except prefill.Unusable as unusable:
+        return Response({'error': unusable.code}, status=PREFILL_STATUS[unusable.code])
+    except case_commands.CaseExists as exists:
+        return Response({'error': 'case_exists', 'case_id': exists.case_id, 'revision': exists.revision},
+                        status=status.HTTP_409_CONFLICT)
+    except SnapshotError:
+        raise
+    except Exception as error:
+        if isinstance(error, OperationalError) and is_lock_timeout(error):
+            return busy_response()
+        frames = [f'{frame.filename}:{frame.lineno}:{frame.name}' for frame in traceback.extract_tb(error.__traceback__)]
+        logger.error('prefill failure type=%s frames=%s', type(error).__name__, ' '.join(frames))
+        return Response({'error': 'unavailable'}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+
+@method_decorator(never_cache, name='dispatch')
+class PrefillCheckView(ApiView):
+    """Whether a prefilled link can still be opened. Nothing is consumed; the first check of a link counts it."""
+
+    permission_classes = [CsrfProtectedWrites]
+    throttle_classes = [CaseWriteThrottle]
+
+    def post(self, request):
+        data = request.data if isinstance(request.data, dict) else {}
+
+        def run():
+            with transaction.atomic():
+                prefill.limit_lock_wait()
+                row = prefill.claim(data.get('token'))
+                if prefill.mark_opened(row):
+                    record('prefill_opened', locale=row.locale, request=request)
+            return Response({'status': 'ready', 'locale': row.locale, 'expires_at': prefill.stamp(row.expires_at)})
+
+        return _prefill_answer(run)
+
+
+@method_decorator(never_cache, name='dispatch')
+class PrefillRedeemView(AskedLanguageMixin, ApiView):
+    """Open a prefilled link as a new Case."""
+
+    permission_classes = [CsrfProtectedWrites]
+    throttle_classes = [CaseWriteThrottle]
+
+    def post(self, request):
+        data = request.data if isinstance(request.data, dict) else {}
+
+        def run():
+            return case_commands.redeem(
+                request, data.get('token'),
+                lambda case, locale: Response({'case': _with_snapshot(case), 'locale': locale}),
+                replace=data.get('replace') is True, case_id=data.get('case_id'), revision=data.get('revision'))
+
+        return _prefill_answer(run)
 
 
 def _visibility(data, creating):

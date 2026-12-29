@@ -57,7 +57,7 @@ file_metadata() {
 
 # Optional application keys, appended to the app snapshot in this order when
 # present. Absent keys leave the snapshot (and its hash) unchanged.
-optional_app_keys=(SITE_ID FACEBOOK_KEY FACEBOOK_SECRET LINKEDIN_KEY LINKEDIN_SECRET SNAPSHOT_WRITE_VERSION SNAPSHOT_WRITE_EXTENDED SUPPORT_INBOUND_SECRETS)
+optional_app_keys=(SITE_ID FACEBOOK_KEY FACEBOOK_SECRET LINKEDIN_KEY LINKEDIN_SECRET SNAPSHOT_WRITE_VERSION SNAPSHOT_WRITE_EXTENDED SUPPORT_INBOUND_SECRETS PUBLIC_API_ENABLED PUBLIC_API_FREE_PER_IP_PER_HOUR)
 # Optional edge keys. They configure Caddy only and never enter the app
 # snapshot, so they leave its content and hash unchanged.
 optional_edge_keys=(EDGE_MODE REDIRECT_DOMAIN ORIGIN_CLIENT_AUTH)
@@ -295,6 +295,9 @@ validate_optional_values() {
   [[ -z "${runtime_values[SNAPSHOT_WRITE_VERSION]+x}" || "${runtime_values[SNAPSHOT_WRITE_VERSION]}" =~ ^[12]$ ]] || die 'SNAPSHOT_WRITE_VERSION must be 1 or 2'
   # 1 lets a save carry content outside the pre-Epic-14 baseline; set it only once the rollback slot advertises it.
   [[ -z "${runtime_values[SNAPSHOT_WRITE_EXTENDED]+x}" || "${runtime_values[SNAPSHOT_WRITE_EXTENDED]}" =~ ^[01]$ ]] || die 'SNAPSHOT_WRITE_EXTENDED must be 0 or 1'
+  # The public API switch and its free limit of requests an hour for each client IP address.
+  [[ -z "${runtime_values[PUBLIC_API_ENABLED]+x}" || "${runtime_values[PUBLIC_API_ENABLED]}" =~ ^(True|False)$ ]] || die 'PUBLIC_API_ENABLED must be True or False'
+  [[ -z "${runtime_values[PUBLIC_API_FREE_PER_IP_PER_HOUR]+x}" || "${runtime_values[PUBLIC_API_FREE_PER_IP_PER_HOUR]}" =~ ^[1-9][0-9]{0,5}$ ]] || die 'PUBLIC_API_FREE_PER_IP_PER_HOUR must be 1 to 6 digits without leading zeros'
   # Brevo inbound webhook path secrets: at most two (current and previous), each 32-128 URL-safe characters.
   if [[ -n "${runtime_values[SUPPORT_INBOUND_SECRETS]+x}" ]]; then
     local -a inbound_secrets=()
@@ -813,8 +816,16 @@ runtime_prepare() {
 
 # up restarts the recorded active release only; releases change through
 # deploy/release.sh deploy, which also bootstraps the first one.
+# `up --no-edge` is for a restore: PostgreSQL and the active slot without Caddy, so
+# that no traffic arrives before the restored data is checked, and without waiting
+# for the slot's readiness, as a restored schema may need `migrate` first.
 runtime_up() {
-  local active hash
+  local active hash edge=1
+  case "$#:${1:-}" in
+    0:) ;;
+    1:--no-edge) edge=0 ;;
+    *) die 'usage: runtime.sh up [--no-edge]' ;;
+  esac
   [[ "$startup_timeout" =~ ^[1-9][0-9]{0,3}$ ]] || die 'MAWAREETH_RUNTIME_WAIT_TIMEOUT must be 1-9999 seconds'
   preflight; validate_compose_model
   guard_mutation
@@ -829,6 +840,11 @@ runtime_up() {
   prepare_volumes; use_existing_snapshot
   load_slot_images "$APP_IMAGE"
   compose up -d --no-build --pull never --wait --wait-timeout "$startup_timeout" postgres || die 'PostgreSQL did not become healthy'
+  if ((edge == 0)); then
+    compose up -d --no-build --pull never --no-deps "app-$active" || die "app-$active did not start"
+    info "app-$active started without Caddy; runtime.sh up starts the edge"
+    return 0
+  fi
   compose up -d --no-build --pull never --no-deps --wait --wait-timeout "$startup_timeout" "app-$active" || die "app-$active did not become healthy"
   compose up -d --no-build --pull never --no-deps caddy || die 'Caddy did not start'
 }
@@ -862,11 +878,11 @@ runtime_inspect() {
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
   case "${1:-}" in
     prepare) runtime_prepare ;;
-    up) runtime_up ;;
+    up) shift; runtime_up "$@" ;;
     config) preflight; validate_compose_model ;;
     status) runtime_inspect; compose ps ;;
     logs) shift; runtime_inspect; compose logs "$@" ;;
     down) preflight; validate_compose_model; guard_mutation; write_snapshot; load_slot_images "$APP_IMAGE"; compose down ;;
-    *) die 'usage: runtime.sh {prepare|up|config|status|logs|down}' ;;
+    *) die 'usage: runtime.sh {prepare|up [--no-edge]|config|status|logs|down}' ;;
   esac
 fi

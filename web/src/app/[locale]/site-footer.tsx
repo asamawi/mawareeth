@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import type { Locale, Messages } from "@/i18n/messages";
-import { contactWhatsappHref } from "@/i18n/paths";
+import { apiPagePath, contactWhatsappHref } from "@/i18n/paths";
 import { LocaleBeta } from "./locale-beta";
 
 const linkClass =
@@ -26,6 +26,7 @@ export function SiteFooter({
             {/* No prefetch: the static export lays its prefetch files out where Django answers 404. */}
             <li><Link href={`/${locale}/contact/`} prefetch={false} className={linkClass}>{footer.contact}</Link></li>
             <li><Link href={`/${locale}/about/`} prefetch={false} className={linkClass}>{footer.about}</Link></li>
+            <li><Link href={apiPagePath(locale)} prefetch={false} className={linkClass}>{footer.api}</Link></li>
             <li><Link href={`/${locale}/terms/`} prefetch={false} className={linkClass}>{footer.terms}</Link></li>
             <li><Link href={`/${locale}/privacy/`} prefetch={false} className={linkClass}>{footer.privacy}</Link></li>
             {waNumber ? (

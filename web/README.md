@@ -19,7 +19,7 @@ Without a `web-dist/` directory, which is the normal case in development, Django
 
 ## Checks
 
-These are what the `web` job in `.github/workflows/django.yml` runs:
+These are what the `web` and `web-e2e` jobs in `.github/workflows/django.yml` run. `web-e2e` runs the browser tests, split across four runners with `--shard`:
 
 ```console
 npm ci
@@ -33,6 +33,10 @@ npm run test:e2e
 ```
 
 `npm run build` writes the export to `out/`. The support WhatsApp number is read from `WHATSAPP_NUMBER` at build time; there is no default, and without it the WhatsApp links are hidden. Release images take it from the `WHATSAPP_NUMBER` GitHub repository variable, and the release workflow refuses to build when it is unset.
+
+## The API page
+
+`/<locale>/api/` explains the public API and MCP server. It is static, except for the free limit, which it reads when viewed from `GET /api/v1/public-api/` (Django's `PUBLIC_API_FREE_PER_IP_PER_HOUR`; the request does not count against the limit). It never calls `/api/public/v1/`. Its example requests are data in `src/app/[locale]/api/examples.json`, which `public_api/tests/test_page_examples.py` posts to the server. The MCP protocol revisions the page names are `mcp.revisions` there, which the same test holds equal to the server's.
 
 ## Browser tests
 

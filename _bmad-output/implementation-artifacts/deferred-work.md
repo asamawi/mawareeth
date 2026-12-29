@@ -847,6 +847,7 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-13-5-delete-support-data-on-schedule-and-on-request.md`
   summary: Hand-off to the Epic 12 legal-page owner. The published privacy text states the support-Ticket retention in the future tense and does not name the channel. It should now say, as present fact: closed Tickets are kept 12 months after closing; deletion on request is done within 30 days; requests go through Contact or by replying to the Ticket email; a request is honoured only from the Ticket's own email or after confirming a link sent to it; email goes through Brevo; WhatsApp chats stay in WhatsApp. This story did not edit the privacy text. Whether Brevo keeps copies of delivered mail, and for how long, is an open retention question.
   evidence: `web/src/i18n/public-pages.ts` (support-Ticket bullet in each locale); `web/src/i18n/privacy-support-facts.test.ts` guards the 12 and 30 figures; `deploy/README.md` "Support data retention and deletion".
+  resolution: Done on 2026-12-28: the privacy text describes support Tickets as it works now, in all 8 Locales. Native and owner review of the new text is still open.
 - source_spec: `_bmad-output/implementation-artifacts/spec-13-5-delete-support-data-on-schedule-and-on-request.md`
   summary: For Story 13.6. After a restore, the Ticket number sequence is rewound, so a number deleted after the backup can be issued again to a new visitor. Replay matches by reply-token hash, so it is safe, but any alert or runbook that talks about Ticket numbers across a restore must account for reuse. On a rebuilt host the host ledger file is lost, so deletions after the chosen backup cannot be replayed (a documented residual risk).
   evidence: `support/deletion.py` `replay`; `deploy/README.md` restore runbook steps 0 and 9.
@@ -1298,3 +1299,48 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/epic-14-retro-2026-12-10.md`
   summary: Native review wanted for four new reasons that name no School (`father_blocks_his_mother`, `grandfather_blocks_siblings`, `no_mushtaraka`, `grandfather_shares_with_all_siblings`), in all 8 languages. Each is the existing sentence without its School prefix, not a new translation.
   evidence: `proof.school_rule_statute.*` in `i18n/terms/*.json`; `presentation/citations.py` `_STATUTE_REASONS`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-20-1-calculate-a-family-through-the-public-endpoint.md`
+  summary: A family where one person's relationships contradict each other across estates can be calculated.
+  evidence: Medium, unverified. Two sons of the Deceased, one of whom is also listed as the other's son in a later estate, gets shares from the public endpoint. To settle it, enter the same family in the web Interview and decide whether the engine should refuse it.
+
+## Story 20.3: keyless use limit
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-20-3-limit-keyless-use-fairly-and-explain-the-limit.md`
+  summary: Native review wanted for the new Contact text `contact.requestApiKey` in the 7 Locales other than English (ar, fr, ur, hi, id, ms, tr).
+  evidence: `web/src/i18n/messages.ts`.
+
+## Story 20.4
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-20-4-link-every-result-to-a-prefilled-interview.md`
+  summary: Request native review of the new `prefill.*` strings (the confirm page, the replace question and the expired state) in all 8 Locales.
+  evidence: The strings in `web/src/i18n/messages.ts` were drafted without native review; the English is the source text.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-20-4-link-every-result-to-a-prefilled-interview.md`
+  summary: Update the privacy text, which still lists prefilled links as planned.
+  evidence: Story 20.4 stores a name-free family and Basis for up to 7 days behind a hashed token; the story excluded changes to the privacy text.
+  resolution: Done on 2026-12-28: the privacy text describes prefilled links as it works now, in all 8 Locales. Native and owner review of the new text is still open.
+
+## Story 20.6
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-20-6-issue-meter-and-revoke-billable-api-keys.md`
+  summary: Native review wanted for the new server text "API key revoked." in the 7 Locales other than English (ar, fr, ur, hi, id, ms, tr).
+  evidence: ar "تم إلغاء مفتاح API."; fr "Clé API révoquée."; ur "API کلید منسوخ کر دی گئی ہے۔"; hi "API कुंजी रद्द कर दी गई है।"; id "Kunci API telah dicabut."; ms "Kunci API telah dibatalkan."; tr "API anahtarı iptal edildi." (`locale/*/LC_MESSAGES/django.po`), drafted without native review.
+
+## Story 20.7
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-20-7-explain-the-api-mcp-setup-and-terms-on-one-page.md`
+  summary: Native review wanted for the new API page text (`api.*` in `public-pages.ts`), the footer link (`footer.api`) and `contact.apiPageLink` in the 7 Locales other than English (ar, fr, ur, hi, id, ms, tr).
+  evidence: `web/src/i18n/public-pages.ts` and `web/src/i18n/messages.ts`, drafted without native review; the English is the source text and the page's terms of use are part of it.
+- source_spec: `_bmad-output/implementation-artifacts/spec-20-7-explain-the-api-mcp-setup-and-terms-on-one-page.md`
+  summary: Owner choice whether `/{locale}/api/` should be indexable and listed in `sitemap.xml` and `llms.txt`.
+  evidence: The page is `noindex`, as every page outside the landing, about, terms and privacy pages; assistants and developers cannot find it through search.
+- source_spec: `_bmad-output/implementation-artifacts/spec-20-7-explain-the-api-mcp-setup-and-terms-on-one-page.md`
+  summary: Update the privacy text, which still lists an API as planned.
+  evidence: The `privacy` blocks of `web/src/i18n/public-pages.ts` ("Planned features"); the story excluded changes to existing translated strings.
+  resolution: Done on 2026-12-28: the privacy text describes the API as it works now, in all 8 Locales. Native and owner review of the new text is still open.
+
+## Story 20.5 follow-up: older MCP clients
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-20-5-serve-older-mcp-clients.md`
+  summary: Native review wanted for the changed API page sentence that names the MCP protocol revisions (`api.mcpProtocol` in `public-pages.ts`) in the 7 Locales other than English (ar, fr, ur, hi, id, ms, tr).
+  evidence: `web/src/i18n/public-pages.ts`, drafted without native review; the English is "Transport: Streamable HTTP. Protocol revisions: {revisions}."

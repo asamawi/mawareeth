@@ -463,6 +463,17 @@ expect_optional_snapshot optional-inbound "$tmp/expected-inbound.snapshot.env" "
 expect_optional_refused 'three inbound secrets' 'SUPPORT_INBOUND_SECRETS' "$inbound_one,$inbound_one,$inbound_one"   "SUPPORT_INBOUND_SECRETS=$inbound_one,$inbound_one,$inbound_one"
 expect_optional_refused 'short inbound secret' 'SUPPORT_INBOUND_SECRETS' "short-secret-value" "SUPPORT_INBOUND_SECRETS=short-secret-value"
 expect_optional_refused 'inbound secret with a slash' 'SUPPORT_INBOUND_SECRETS' "${inbound_one}/x" "SUPPORT_INBOUND_SECRETS=${inbound_one}/x"
+# The public API switch and free limit, appended after the webhook secrets.
+{ cat "$tmp/expected-eight.snapshot.env"; printf '%s\n' PUBLIC_API_ENABLED=False PUBLIC_API_FREE_PER_IP_PER_HOUR=999999; } > "$tmp/expected-public-api.snapshot.env"
+expect_optional_snapshot optional-public-api "$tmp/expected-public-api.snapshot.env" PUBLIC_API_FREE_PER_IP_PER_HOUR=999999 PUBLIC_API_ENABLED=False
+{ cat "$tmp/expected-eight.snapshot.env"; printf '%s\n' PUBLIC_API_ENABLED=True PUBLIC_API_FREE_PER_IP_PER_HOUR=1; } > "$tmp/expected-public-api-on.snapshot.env"
+expect_optional_snapshot optional-public-api-on "$tmp/expected-public-api-on.snapshot.env" PUBLIC_API_ENABLED=True PUBLIC_API_FREE_PER_IP_PER_HOUR=1
+for bad in true 1 yes FALSE; do
+  expect_optional_refused "PUBLIC_API_ENABLED=$bad" 'PUBLIC_API_ENABLED must be True or False' "=$bad" "PUBLIC_API_ENABLED=$bad"
+done
+for bad in 0 060 -1 abc 1000000; do
+  expect_optional_refused "PUBLIC_API_FREE_PER_IP_PER_HOUR=$bad" 'PUBLIC_API_FREE_PER_IP_PER_HOUR must be 1 to 6 digits' "=$bad" "PUBLIC_API_FREE_PER_IP_PER_HOUR=$bad"
+done
 for bad in abc 12a -5 "$(printf '1%.0s' {1..33})"; do
   expect_optional_refused "FACEBOOK_KEY=$bad" 'FACEBOOK_KEY' "$bad" "FACEBOOK_KEY=$bad" "FACEBOOK_SECRET=$fb_secret"
 done
@@ -899,6 +910,18 @@ cmp -s "$tmp/runtime/routes/active-slot.caddy" "$tmp/route.green" || fail 'runti
 [[ "$(grep -E -- ' up -d ' "$tmp/compose.log" | sed -E 's/.* //')" == $'postgres\napp-green\ncaddy' ]] || fail 'runtime up did not restart the routed green slot'
 need "$tmp/compose.env" "APP_GREEN_IMAGE=$image_a"
 need "$tmp/compose.env" "APP_BLUE_IMAGE=$other_image"
+
+# up --no-edge (restore): PostgreSQL and the routed slot, no Caddy, and no wait
+# for the slot, whose restored schema may still need migrate.
+: > "$tmp/compose.log"
+run_runtime up --no-edge >/dev/null 2>&1 || fail 'runtime up --no-edge failed'
+[[ "$(grep -E -- ' up -d ' "$tmp/compose.log" | sed -E 's/.* //')" == $'postgres\napp-green' ]] || fail 'runtime up --no-edge did not start only postgres and the routed slot'
+grep -E -- ' up -d .*--wait --wait-timeout [0-9]+ postgres$' "$tmp/compose.log" >/dev/null || fail 'runtime up --no-edge did not wait for PostgreSQL'
+! grep -E -- ' up -d .*--wait.* app-green$' "$tmp/compose.log" >/dev/null || fail 'runtime up --no-edge waited for the slot'
+: > "$tmp/compose.log"
+if output="$(run_runtime up --edge 2>&1)"; then fail 'runtime up accepted an unknown option'; fi
+[[ "$output" == *'usage: runtime.sh up [--no-edge]'* ]] || fail 'runtime up refused an unknown option without its usage'
+[[ "$(compose_starts)" == 0 ]] || fail 'runtime up started services despite an unknown option'
 
 # A missing route with recorded releases, or a missing seed, is refused clearly.
 mv "$tmp/runtime/routes/active-slot.caddy" "$tmp/route.moved"

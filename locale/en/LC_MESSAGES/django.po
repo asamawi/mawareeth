@@ -441,3 +441,7 @@ msgstr ""
 "We received a request to delete Ticket %(number)s and all its messages. To confirm, open this link and press the button: %(link)s\n"
 "\n"
 "The link works for 7 days. If you did not ask for this, ignore this email and nothing will be deleted."
+
+#: public_api/views.py
+msgid "API key revoked."
+msgstr "API key revoked."

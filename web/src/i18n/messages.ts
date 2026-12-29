@@ -47,6 +47,7 @@ export type Messages = {
   title: string;
   cases: { heading: string; empty: string; error: string; signIn: string; open: string; updated: string; heirs: string; draft: string; discardTitle: string; discardBody: string; discardYes: string; discardNo: string; sortLabel: string; sortRecent: string; sortName: string; rename: string; renameSave: string; renameCancel: string; renameSaving: string; renameFailed: string; renameConflict: string; retry: string; loading: string; untitled: string; newCase: string; newCaseFailed: string; discardConfirmNew: string; delete: string; deleteTitle: string; deleteBody: string; deleteConfirm: string; deleteCancel: string; deleting: string; deleted: string; deleteFailed: string };
   share: { heading: string; preparing: string; created: string; urlLabel: string; copy: string; copied: string; copyFailed: string; createError: string; listHeading: string; none: string; privateBadge: string; publicBadge: string; expires: string; expired: string; makePublic: string; makePrivate: string; revoke: string; actionError: string; warningTitle: string; warningBody: string; warningConfirm: string; cancel: string; whatsappReady: string; whatsappOpen: string; whatsappUnavailable: string };
+  prefill: { heading: string; intro: string; open: string; loading: string; opening: string; replaceBody: string; replaceYes: string; expiredBody: string; error: string; };
   shared: { heading: string; loading: string; signInTitle: string; signIn: string; createAccount: string; unavailable: string; error: string; retry: string; banner: string; readOnly: string; throttled: string; privateBadge: string; publicBadge: string };
   checking: string;
   connected: string;
@@ -449,6 +450,8 @@ export type Messages = {
     whatsappLabel: string;
     whatsappGreeting: string;
     retryAt: string;
+    requestApiKey: string;
+    apiPageLink: string;
     errorNetwork: string;
     errorRejected: string;
     errorUnknown: string;
@@ -462,7 +465,7 @@ export type Messages = {
     loadError: string;
     characterCount: string;
   };
-  footer: { label: string; about: string; terms: string; privacy: string; note: string; contact: string; whatsapp: string; whatsappGreeting: string };
+  footer: { label: string; api: string; about: string; terms: string; privacy: string; note: string; contact: string; whatsapp: string; whatsappGreeting: string };
   cta: string;
   pageError: { title: string; body: string; reload: string; interview: string };
 };
@@ -479,6 +482,7 @@ export const messages: Record<Locale, Messages> = {
     unavailable: "الخدمة غير متاحة حاليًا. يرجى المحاولة لاحقًا.",
     cases: { heading: "حالاتي المحفوظة", empty: "لا توجد حالات محفوظة.", error: "تعذر تحميل أو فتح الحالة. حاول مرة أخرى.", signIn: "سجّل الدخول لعرض حالاتك المحفوظة.", open: "فتح", updated: "آخر تحديث", heirs: "عدد الورثة", draft: "مسودة", discardTitle: "تجاهل التغييرات غير المحفوظة؟", discardBody: "ستُفقد التغييرات التي لم تُحفظ في حالتك الحالية.", discardYes: "نعم، تجاهلها وافتح", discardNo: "لا، أبقِ حالتي الحالية", sortLabel: "ترتيب حسب", sortRecent: "آخر تغيير", sortName: "الاسم", rename: "إعادة تسمية {name}", renameSave: "حفظ", renameCancel: "إلغاء", renameSaving: "جارٍ الحفظ…", renameFailed: "تعذرت إعادة التسمية. حاول مرة أخرى.", renameConflict: "تغيّرت هذه الحالة في مكان آخر. الاسم المحفوظ معروض، ويبقى ما كتبته، واضغط حفظ لإعادة المحاولة.", retry: "إعادة المحاولة", loading: "جارٍ تحميل حالاتك المحفوظة…", untitled: "حالة بلا اسم", newCase: "بدء حالة جديدة", newCaseFailed: "تعذّر بدء حالة جديدة. حاول مرة أخرى.", discardConfirmNew: "نعم، تجاهلها وابدأ حالة جديدة", delete: "حذف {name}", deleteTitle: "حذف «{name}»؟", deleteBody: "الحذف نهائي ولا يمكن التراجع عنه. سيفقد كل من شاركتَ الحالة معه إمكانية الوصول إليها، وتتوقف روابط المشاركة والدعوات عن العمل فورًا.", deleteConfirm: "نعم، احذف الحالة", deleteCancel: "لا، أبقِ الحالة", deleting: "جارٍ الحذف…", deleted: "تم حذف الحالة.", deleteFailed: "تعذّر حذف الحالة. حاول مرة أخرى." },
     share: {"heading": "روابط المشاركة", "preparing": "جارٍ إنشاء الرابط…", "created": "تم إنشاء رابط خاص. انسخه الآن، فلن يظهر مرة أخرى.", "urlLabel": "رابط المشاركة", "copy": "نسخ الرابط", "copied": "تم النسخ.", "copyFailed": "تعذر النسخ. حدد الرابط وانسخه يدويًا.", "createError": "تعذر إنشاء الرابط. حاول مرة أخرى.", "listHeading": "الروابط الحالية", "none": "لا توجد روابط نشطة.", "privateBadge": "خاص", "publicBadge": "عام", "expires": "ينتهي في", "expired": "منتهي الصلاحية", "makePublic": "جعله عامًا", "makePrivate": "جعله خاصًا", "revoke": "إلغاء الرابط", "actionError": "تعذر تنفيذ الإجراء. حاول مرة أخرى.", "warningTitle": "تحذير: رابط عام", "warningBody": "أي شخص لديه هذا الرابط يمكنه الاطلاع على معلومات عائلية خاصة دون تسجيل الدخول. لا تجعله عامًا إلا إذا كنت تقبل ذلك.", "warningConfirm": "أفهم، اجعله عامًا", "cancel": "إلغاء", "whatsappReady": "الرابط الخاص جاهز للإرسال عبر واتساب.", "whatsappOpen": "فتح واتساب", "whatsappUnavailable": "تعذر فتح واتساب هنا. انسخ الرابط أعلاه وأرسله بطريقة أخرى."},
+    prefill: {"heading": "فتح الحالة", "intro": "أُعدّ هذا الرابط لعائلة حُسبت أنصبتها خارج هذا الموقع. افتحها هنا لمراجعة الشجرة والأنصبة وتنزيل مسودة PDF. لا تتضمن أي أسماء، ولا يعمل الرابط إلا مرة واحدة.", "open": "فتح هذه الحالة", "loading": "جارٍ التحقق من الرابط…", "opening": "جارٍ فتح الحالة…", "replaceBody": "لديك حالة غير محفوظة في «حالاتي المحفوظة». فتح هذه الحالة سيحل محلها.", "replaceYes": "نعم، استبدلها وافتح", "expiredBody": "يعمل رابط الحالة لمدة 7 أيام ومرة واحدة فقط. هذا الرابط لم يعد يفتح أي حالة.", "error": "تعذر فتح الحالة. يرجى المحاولة مرة أخرى."},
     shared: {"heading": "حالة مشاركة", "loading": "جارٍ تحميل الحالة المشاركة…", "signInTitle": "سجّل الدخول لعرض هذه الحالة المشاركة.", "signIn": "تسجيل الدخول", "createAccount": "إنشاء حساب", "unavailable": "هذا الرابط غير متاح.", "error": "تعذر تحميل الحالة المشاركة.", "retry": "إعادة المحاولة", "banner": "مسودة أولية غير معتمدة، للعرض فقط وليست فتوى ولا حكمًا.", "readOnly": "عرض للقراءة فقط لآخر نسخة محفوظة من حالة المالك. لا يمكنك تعديلها أو إعادة تسميتها هنا.", "throttled": "طلبات كثيرة. حاول لاحقًا.", "privateBadge": "خاص", "publicBadge": "عام"},
     nav: {
       cases: "حالاتي المحفوظة",
@@ -883,6 +887,7 @@ export const messages: Record<Locale, Messages> = {
     pageError: { title: "لم يتم تحميل هذه الصفحة بشكل صحيح", body: "أعد تحميل الصفحة للمتابعة. إجاباتك المحفوظة باقية.", reload: "إعادة تحميل الصفحة", interview: "العودة إلى المقابلة" },
     footer: {
       "label": "معلومات الموقع",
+      api: "واجهة البرمجة (API)",
       "about": "من نحن",
       "terms": "الأحكام و الشروط",
       "privacy": "سياسة الخصوصية",
@@ -906,6 +911,8 @@ export const messages: Record<Locale, Messages> = {
       whatsappLabel: "تواصل عبر واتساب",
       whatsappGreeting: "مرحبًا، أحتاج مساعدة في مواريث.",
       retryAt: "طلبات كثيرة. حاول مرة أخرى بعد {time}.",
+      requestApiKey: "اطلب مفتاح API",
+      apiPageLink: "عن واجهة البرمجة وحدّها وشروطها",
       errorNetwork: "تعذّر الاتصال بالخادم. لم يُرسَل طلبك.",
       errorRejected: "لم نتمكن من معالجة طلبك. تأكد من التفاصيل وحاول مرة أخرى.",
       errorUnknown: "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.",
@@ -931,6 +938,7 @@ export const messages: Record<Locale, Messages> = {
     unavailable: "The service is unavailable right now. Please try again later.",
     cases: {"heading": "My saved cases", "empty": "No saved cases yet.", "error": "Could not load or open the case. Please try again.", "signIn": "Sign in to see your saved cases.", "open": "Open", "updated": "Updated", "heirs": "Heirs", "draft": "Draft", "discardTitle": "Discard unsaved changes?", "discardBody": "Changes to your current case that are not saved to My cases will be lost.", "discardYes": "Yes, discard and open", "discardNo": "No, keep my current case", "sortLabel": "Sort by", "sortRecent": "Last changed", "sortName": "Name", "rename": "Rename {name}", "renameSave": "Save", "renameCancel": "Cancel", "renameSaving": "Saving…", "renameFailed": "Could not rename the case. Please try again.", "renameConflict": "This case was changed elsewhere. The stored name is shown and your text is kept; press Save to try again.", "retry": "Retry", "loading": "Loading your saved cases…", "untitled": "Untitled case", "newCase": "Start a new case", "newCaseFailed": "Could not start a new case. Please try again.", "discardConfirmNew": "Yes, discard and start a new case", "delete": "Delete {name}", "deleteTitle": "Delete “{name}”?", "deleteBody": "This cannot be undone. Anyone this case was shared with loses access, and its share links and invitations stop working at once.", "deleteConfirm": "Yes, delete the case", "deleteCancel": "No, keep the case", "deleting": "Deleting…", "deleted": "The case was deleted.", "deleteFailed": "Could not delete the case. Please try again."},
     share: {"heading": "Share links", "preparing": "Creating the link…", "created": "Private link created. Copy it now; it is shown only once.", "urlLabel": "Share link", "copy": "Copy link", "copied": "Copied.", "copyFailed": "Could not copy. Select the link and copy it by hand.", "createError": "Could not create the link. Please try again.", "listHeading": "Current links", "none": "No active links.", "privateBadge": "Private", "publicBadge": "Public", "expires": "Expires", "expired": "Expired", "makePublic": "Make public", "makePrivate": "Make private", "revoke": "Revoke", "actionError": "That did not work. Please try again.", "warningTitle": "Warning: public link", "warningBody": "Anyone with this link can see private family information without signing in. Make it public only if you accept that.", "warningConfirm": "I understand, make it public", "cancel": "Cancel", "whatsappReady": "Your private link is ready to send on WhatsApp.", "whatsappOpen": "Open WhatsApp", "whatsappUnavailable": "WhatsApp could not be opened here. Copy the link above and send it another way."},
+    prefill: {"heading": "Open a case", "intro": "This link holds a family calculated outside this site. Open it here to check the tree and the shares and to download the draft PDF. It has no names, and the link works once.", "open": "Open this case", "loading": "Checking the link…", "opening": "Opening the case…", "replaceBody": "You have a case that is not saved to My cases. Opening this one replaces it.", "replaceYes": "Yes, replace it and open", "expiredBody": "A case link works for 7 days and only once. This link no longer opens a case.", "error": "Could not open the case. Please try again."},
     shared: {"heading": "Shared case", "loading": "Loading the shared case…", "signInTitle": "Sign in to view this shared case.", "signIn": "Sign in", "createAccount": "Create account", "unavailable": "This link is unavailable.", "error": "Could not load the shared case.", "retry": "Try again", "banner": "Draft, not certified. Preliminary results for information only; not a fatwa or legal ruling.", "readOnly": "Read-only view of the owner's latest saved case. You cannot edit or rename it here.", "throttled": "Too many requests. Try again later.", "privateBadge": "Private", "publicBadge": "Public"},
     nav: {
       cases: "My saved cases",
@@ -1336,6 +1344,7 @@ export const messages: Record<Locale, Messages> = {
     pageError: { title: "This page did not load correctly", body: "Reload the page to continue. Your saved answers are kept.", reload: "Reload page", interview: "Back to the interview" },
     footer: {
       "label": "Site information",
+      api: "API",
       "about": "About",
       "terms": "Terms and Conditions",
       "privacy": "Privacy Policy",
@@ -1359,6 +1368,8 @@ export const messages: Record<Locale, Messages> = {
       whatsappLabel: "Contact us on WhatsApp",
       whatsappGreeting: "Hello, I need help with Mawareeth.",
       retryAt: "Too many requests. Try again after {time}.",
+      requestApiKey: "Request an API key",
+      apiPageLink: "About the API, its limit and terms",
       errorNetwork: "Could not reach the server. Your message was not sent.",
       errorRejected: "Your request could not be processed. Check your details and try again.",
       errorUnknown: "An unexpected error occurred. Please try again.",
@@ -1384,6 +1395,7 @@ export const messages: Record<Locale, Messages> = {
     unavailable: "Le service est indisponible pour le moment. Veuillez réessayer plus tard.",
     cases: { heading: "Mes cas enregistrés", empty: "Aucun cas enregistré.", error: "Impossible de charger ou ouvrir le cas. Réessayez.", signIn: "Connectez-vous pour voir vos cas enregistrés.", open: "Ouvrir", updated: "Mis à jour", heirs: "Héritiers", draft: "Brouillon", discardTitle: "Abandonner les modifications non enregistrées ?", discardBody: "Les modifications de votre cas actuel non enregistrées dans Mes cas seront perdues.", discardYes: "Oui, abandonner et ouvrir", discardNo: "Non, garder mon cas actuel", sortLabel: "Trier par", sortRecent: "Dernière modification", sortName: "Nom", rename: "Renommer {name}", renameSave: "Enregistrer", renameCancel: "Annuler", renameSaving: "Enregistrement…", renameFailed: "Impossible de renommer le cas. Réessayez.", renameConflict: "Ce cas a été modifié ailleurs. Le nom enregistré est affiché et votre texte est conservé ; appuyez sur Enregistrer pour réessayer.", retry: "Réessayer", loading: "Chargement de vos cas enregistrés…", untitled: "Cas sans nom", newCase: "Commencer un nouveau cas", newCaseFailed: "Impossible de commencer un nouveau cas. Réessayez.", discardConfirmNew: "Oui, abandonner et commencer un nouveau cas", delete: "Supprimer {name}", deleteTitle: "Supprimer « {name} » ?", deleteBody: "Cette action est irréversible. Les personnes avec qui ce cas a été partagé perdent l'accès, et ses liens de partage et invitations cessent de fonctionner immédiatement.", deleteConfirm: "Oui, supprimer le cas", deleteCancel: "Non, garder le cas", deleting: "Suppression…", deleted: "Le cas a été supprimé.", deleteFailed: "Impossible de supprimer le cas. Réessayez." },
     share: {"heading": "Liens de partage", "preparing": "Création du lien…", "created": "Lien privé créé. Copiez-le maintenant : il ne s’affiche qu’une fois.", "urlLabel": "Lien de partage", "copy": "Copier le lien", "copied": "Copié.", "copyFailed": "Copie impossible. Sélectionnez le lien et copiez-le à la main.", "createError": "Impossible de créer le lien. Réessayez.", "listHeading": "Liens actuels", "none": "Aucun lien actif.", "privateBadge": "Privé", "publicBadge": "Public", "expires": "Expire le", "expired": "Expiré", "makePublic": "Rendre public", "makePrivate": "Rendre privé", "revoke": "Révoquer", "actionError": "L’action a échoué. Réessayez.", "warningTitle": "Attention : lien public", "warningBody": "Toute personne disposant de ce lien peut voir des informations familiales privées sans se connecter. Ne le rendez public que si vous l’acceptez.", "warningConfirm": "Je comprends, rendre public", "cancel": "Annuler", "whatsappReady": "Votre lien privé est prêt à être envoyé sur WhatsApp.", "whatsappOpen": "Ouvrir WhatsApp", "whatsappUnavailable": "Impossible d’ouvrir WhatsApp ici. Copiez le lien ci-dessus et envoyez-le autrement."},
+    prefill: {"heading": "Ouvrir un cas", "intro": "Ce lien contient une famille calculée en dehors de ce site. Ouvrez-la ici pour vérifier l’arbre et les parts et télécharger le PDF brouillon. Elle ne contient aucun nom et le lien ne fonctionne qu’une fois.", "open": "Ouvrir ce cas", "loading": "Vérification du lien…", "opening": "Ouverture du cas…", "replaceBody": "Vous avez un cas qui n’est pas enregistré dans Mes cas. L’ouverture de celui-ci le remplacera.", "replaceYes": "Oui, le remplacer et ouvrir", "expiredBody": "Un lien de cas fonctionne pendant 7 jours et une seule fois. Ce lien n’ouvre plus de cas.", "error": "Impossible d’ouvrir le cas. Réessayez."},
     shared: {"heading": "Cas partagé", "loading": "Chargement du cas partagé…", "signInTitle": "Connectez-vous pour voir ce cas partagé.", "signIn": "Se connecter", "createAccount": "Créer un compte", "unavailable": "Ce lien est indisponible.", "error": "Impossible de charger le cas partagé.", "retry": "Réessayer", "banner": "Brouillon non certifié. Résultats préliminaires, à titre informatif uniquement ; ne constitue ni une fatwa ni une décision juridique.", "readOnly": "Vue en lecture seule de la dernière version enregistrée du dossier du propriétaire. Vous ne pouvez pas le modifier ni le renommer ici.", "throttled": "Trop de requêtes. Réessayez plus tard.", "privateBadge": "Privé", "publicBadge": "Public"},
     nav: {
       cases: "Mes cas enregistrés",
@@ -1791,6 +1803,7 @@ export const messages: Record<Locale, Messages> = {
     pageError: { title: "Cette page ne s'est pas chargée correctement", body: "Rechargez la page pour continuer. Vos réponses enregistrées sont conservées.", reload: "Recharger la page", interview: "Retour à l'entretien" },
     footer: {
       "label": "Informations sur le site",
+      api: "API",
       "about": "À propos",
       "terms": "Termes et conditions",
       "privacy": "Politique de confidentialité",
@@ -1814,6 +1827,8 @@ export const messages: Record<Locale, Messages> = {
       whatsappLabel: "Nous contacter sur WhatsApp",
       whatsappGreeting: "Bonjour, j'ai besoin d'aide avec Mawareeth.",
       retryAt: "Trop de demandes. Réessayez après {time}.",
+      requestApiKey: "Demander une clé d'API",
+      apiPageLink: "À propos de l’API, de sa limite et de ses conditions",
       errorNetwork: "Impossible de joindre le serveur. Votre message n'a pas été envoyé.",
       errorRejected: "Votre demande n'a pas pu être traitée. Vérifiez vos informations et réessayez.",
       errorUnknown: "Une erreur inattendue s'est produite. Veuillez réessayer.",
@@ -1839,6 +1854,7 @@ export const messages: Record<Locale, Messages> = {
     unavailable: "سروس ابھی دستیاب نہیں۔ براہ کرم کچھ دیر بعد دوبارہ کوشش کریں۔",
     cases: {"heading": "میرے محفوظ کیسز", "empty": "ابھی کوئی محفوظ کیس نہیں۔", "error": "کیس لوڈ یا کھولا نہیں جا سکا۔ براہ کرم دوبارہ کوشش کریں۔", "signIn": "اپنے محفوظ کیسز دیکھنے کے لیے سائن اِن کریں۔", "open": "کھولیں", "updated": "آخری تبدیلی", "heirs": "وارث", "draft": "مسودہ", "discardTitle": "غیر محفوظ تبدیلیاں ترک کریں؟", "discardBody": "آپ کے موجودہ کیس کی وہ تبدیلیاں جو میرے کیسز میں محفوظ نہیں ہوئیں ضائع ہو جائیں گی۔", "discardYes": "ہاں، ترک کریں اور کھولیں", "discardNo": "نہیں، میرا موجودہ کیس رکھیں", "sortLabel": "ترتیب بلحاظ", "sortRecent": "آخری تبدیلی", "sortName": "نام", "rename": "{name} کا نام تبدیل کریں", "renameSave": "محفوظ کریں", "renameCancel": "منسوخ کریں", "renameSaving": "محفوظ کیا جا رہا ہے…", "renameFailed": "کیس کا نام تبدیل نہیں ہو سکا۔ براہ کرم دوبارہ کوشش کریں۔", "renameConflict": "یہ کیس کہیں اور تبدیل ہو چکا ہے۔ محفوظ شدہ نام دکھایا گیا ہے اور آپ کا متن برقرار ہے؛ دوبارہ کوشش کے لیے محفوظ کریں دبائیں۔", "retry": "دوبارہ کوشش کریں", "loading": "آپ کے محفوظ کیسز لوڈ ہو رہے ہیں…", "untitled": "بے نام کیس", "newCase": "نیا کیس شروع کریں", "newCaseFailed": "نیا کیس شروع نہیں ہو سکا۔ براہ کرم دوبارہ کوشش کریں۔", "discardConfirmNew": "ہاں، ترک کریں اور نیا کیس شروع کریں", "delete": "{name} حذف کریں", "deleteTitle": "“{name}” حذف کریں؟", "deleteBody": "اسے واپس نہیں کیا جا سکتا۔ جن کے ساتھ یہ کیس شیئر کیا گیا تھا ان کی رسائی ختم ہو جائے گی، اور اس کے شیئر لنکس اور دعوتیں فوراً کام کرنا بند کر دیں گی۔", "deleteConfirm": "ہاں، کیس حذف کریں", "deleteCancel": "نہیں، کیس رکھیں", "deleting": "حذف کیا جا رہا ہے…", "deleted": "کیس حذف کر دیا گیا۔", "deleteFailed": "کیس حذف نہیں ہو سکا۔ براہ کرم دوبارہ کوشش کریں۔"},
     share: {"heading": "شیئر لنکس", "preparing": "لنک بنایا جا رہا ہے…", "created": "نجی لنک بن گیا۔ اسے ابھی کاپی کر لیں؛ یہ صرف ایک بار دکھایا جاتا ہے۔", "urlLabel": "شیئر لنک", "copy": "لنک کاپی کریں", "copied": "کاپی ہو گیا۔", "copyFailed": "کاپی نہیں ہو سکا۔ لنک منتخب کر کے خود کاپی کریں۔", "createError": "لنک نہیں بن سکا۔ براہ کرم دوبارہ کوشش کریں۔", "listHeading": "موجودہ لنکس", "none": "کوئی فعال لنک نہیں۔", "privateBadge": "نجی", "publicBadge": "عوامی", "expires": "میعاد ختم ہوتی ہے", "expired": "میعاد ختم", "makePublic": "عوامی بنائیں", "makePrivate": "نجی بنائیں", "revoke": "منسوخ کریں", "actionError": "یہ کام نہیں ہو سکا۔ براہ کرم دوبارہ کوشش کریں۔", "warningTitle": "تنبیہ: عوامی لنک", "warningBody": "اس لنک والا ہر شخص سائن اِن کیے بغیر خاندان کی نجی معلومات دیکھ سکتا ہے۔ اسے صرف تب عوامی بنائیں جب آپ اس پر راضی ہوں۔", "warningConfirm": "میں سمجھتا ہوں، اسے عوامی بنائیں", "cancel": "منسوخ کریں", "whatsappReady": "آپ کا نجی لنک واٹس ایپ پر بھیجنے کے لیے تیار ہے۔", "whatsappOpen": "واٹس ایپ کھولیں", "whatsappUnavailable": "یہاں واٹس ایپ نہیں کھل سکا۔ اوپر دیا گیا لنک کاپی کر کے کسی اور طریقے سے بھیجیں۔"},
+    prefill: {"heading": "کیس کھولیں", "intro": "اس لنک میں ایک ایسا خاندان ہے جس کا حساب اس ویب سائٹ سے باہر کیا گیا ہے۔ شجرہ اور حصے دیکھنے اور مسودہ PDF ڈاؤن لوڈ کرنے کے لیے اسے یہاں کھولیں۔ اس میں کوئی نام نہیں، اور لنک صرف ایک بار کام کرتا ہے۔", "open": "یہ کیس کھولیں", "loading": "لنک کی جانچ ہو رہی ہے…", "opening": "کیس کھولا جا رہا ہے…", "replaceBody": "آپ کا ایک کیس میرے کیسز میں محفوظ نہیں ہے۔ اس کیس کو کھولنے سے وہ بدل جائے گا۔", "replaceYes": "ہاں، بدلیں اور کھولیں", "expiredBody": "کیس کا لنک 7 دن تک اور صرف ایک بار کام کرتا ہے۔ اس لنک سے اب کوئی کیس نہیں کھلتا۔", "error": "کیس نہیں کھولا جا سکا۔ براہ کرم دوبارہ کوشش کریں۔"},
     shared: {"heading": "شیئر کیا گیا کیس", "loading": "شیئر کیا گیا کیس لوڈ ہو رہا ہے…", "signInTitle": "یہ شیئر کیا گیا کیس دیکھنے کے لیے سائن اِن کریں۔", "signIn": "سائن اِن کریں", "createAccount": "اکاؤنٹ بنائیں", "unavailable": "یہ لنک دستیاب نہیں۔", "error": "شیئر کیا گیا کیس لوڈ نہیں ہو سکا۔", "retry": "دوبارہ کوشش کریں", "banner": "مسودہ، غیر مصدقہ۔ ابتدائی نتائج صرف معلومات کے لیے ہیں؛ یہ فتویٰ یا قانونی حکم نہیں۔", "readOnly": "مالک کے تازہ ترین محفوظ کیس کا صرف مطالعے کے لیے منظر۔ آپ اسے یہاں تبدیل یا اس کا نام تبدیل نہیں کر سکتے۔", "throttled": "بہت زیادہ درخواستیں۔ کچھ دیر بعد دوبارہ کوشش کریں۔", "privateBadge": "نجی", "publicBadge": "عوامی"},
     nav: {
       cases: "میرے محفوظ کیسز",
@@ -2244,6 +2260,7 @@ export const messages: Record<Locale, Messages> = {
     pageError: { title: "یہ صفحہ درست طور پر لوڈ نہیں ہوا", body: "جاری رکھنے کے لیے صفحہ دوبارہ لوڈ کریں۔ آپ کے محفوظ جوابات برقرار ہیں۔", reload: "صفحہ دوبارہ لوڈ کریں", interview: "انٹرویو پر واپس جائیں" },
     footer: {
       "label": "سائٹ کی معلومات",
+      api: "API",
       "about": "تعارف",
       "terms": "شرائط و ضوابط",
       "privacy": "رازداری کی پالیسی",
@@ -2267,6 +2284,8 @@ export const messages: Record<Locale, Messages> = {
       whatsappLabel: "واٹس ایپ پر ہم سے رابطہ کریں",
       whatsappGreeting: "السلام علیکم، مجھے مواریث کے بارے میں مدد چاہیے۔",
       retryAt: "بہت زیادہ درخواستیں۔ {time} کے بعد دوبارہ کوشش کریں۔",
+      requestApiKey: "API کلید کی درخواست کریں",
+      apiPageLink: "API، اس کی حد اور شرائط کے بارے میں",
       errorNetwork: "سرور تک رسائی نہیں ہو سکی۔ آپ کا پیغام نہیں بھیجا گیا۔",
       errorRejected: "آپ کی درخواست پر کارروائی نہیں ہو سکی۔ اپنی تفصیلات جانچیں اور دوبارہ کوشش کریں۔",
       errorUnknown: "ایک غیر متوقع خرابی پیش آئی۔ براہ کرم دوبارہ کوشش کریں۔",
@@ -2413,6 +2432,7 @@ export const messages: Record<Locale, Messages> = {
       whatsappOpen: "व्हाट्सऐप खोलें",
       whatsappUnavailable: "व्हाट्सऐप यहाँ खोला नहीं जा सका। ऊपर का लिंक कॉपी करें और किसी और तरीके से भेजें।",
     },
+    prefill: {"heading": "केस खोलें", "intro": "इस लिंक में एक ऐसा परिवार है जिसकी गणना इस साइट के बाहर की गई है। वंश-वृक्ष और हिस्से जाँचने तथा मसौदा PDF डाउनलोड करने के लिए इसे यहाँ खोलें। इसमें कोई नाम नहीं है, और लिंक केवल एक बार काम करता है।", "open": "यह केस खोलें", "loading": "लिंक जाँचा जा रहा है…", "opening": "केस खोला जा रहा है…", "replaceBody": "आपका एक केस मेरे केस में सहेजा नहीं गया है। इस केस को खोलने से वह बदल जाएगा।", "replaceYes": "हाँ, बदलें और खोलें", "expiredBody": "केस का लिंक 7 दिन तक और केवल एक बार काम करता है। इस लिंक से अब कोई केस नहीं खुलता।", "error": "केस नहीं खोला जा सका। कृपया फिर से कोशिश करें।"},
     shared: {
       heading: "साझा किया गया केस",
       loading: "साझा किया गया केस लोड हो रहा है…",
@@ -2869,6 +2889,7 @@ export const messages: Record<Locale, Messages> = {
     },
     footer: {
       label: "साइट की जानकारी",
+      api: "API",
       about: "परिचय",
       terms: "नियम और शर्तें",
       privacy: "गोपनीयता नीति",
@@ -2892,6 +2913,8 @@ export const messages: Record<Locale, Messages> = {
       whatsappLabel: "व्हाट्सऐप पर हमसे संपर्क करें",
       whatsappGreeting: "नमस्ते, मुझे मवारीस के बारे में मदद चाहिए।",
       retryAt: "बहुत अधिक अनुरोध। {time} के बाद फिर से कोशिश करें।",
+      requestApiKey: "API कुंजी का अनुरोध करें",
+      apiPageLink: "API, उसकी सीमा और शर्तों के बारे में",
       errorNetwork: "सर्वर तक पहुँच नहीं हो सकी। आपका संदेश नहीं भेजा गया।",
       errorRejected: "आपके अनुरोध पर कार्रवाई नहीं हो सकी। अपना ब्योरा जाँचें और फिर से कोशिश करें।",
       errorUnknown: "एक अप्रत्याशित त्रुटि हुई। कृपया फिर से कोशिश करें।",
@@ -2917,6 +2940,7 @@ export const messages: Record<Locale, Messages> = {
     unavailable: "Layanan sedang tidak tersedia. Silakan coba lagi nanti.",
     cases: {"heading": "Kasus tersimpan saya", "empty": "Belum ada kasus tersimpan.", "error": "Kasus tidak dapat dimuat atau dibuka. Silakan coba lagi.", "signIn": "Masuk untuk melihat kasus tersimpan Anda.", "open": "Buka", "updated": "Diperbarui", "heirs": "Ahli waris", "draft": "Draf", "discardTitle": "Buang perubahan yang belum disimpan?", "discardBody": "Perubahan pada kasus Anda saat ini yang belum disimpan ke Kasus saya akan hilang.", "discardYes": "Ya, buang dan buka", "discardNo": "Tidak, pertahankan kasus saya saat ini", "sortLabel": "Urutkan menurut", "sortRecent": "Terakhir diubah", "sortName": "Nama", "rename": "Ganti nama {name}", "renameSave": "Simpan", "renameCancel": "Batal", "renameSaving": "Menyimpan…", "renameFailed": "Nama kasus tidak dapat diganti. Silakan coba lagi.", "renameConflict": "Kasus ini diubah di tempat lain. Nama yang tersimpan ditampilkan dan teks Anda tetap dipertahankan; tekan Simpan untuk mencoba lagi.", "retry": "Coba lagi", "loading": "Memuat kasus tersimpan Anda…", "untitled": "Kasus tanpa judul", "newCase": "Mulai kasus baru", "newCaseFailed": "Kasus baru tidak dapat dimulai. Silakan coba lagi.", "discardConfirmNew": "Ya, buang dan mulai kasus baru", "delete": "Hapus {name}", "deleteTitle": "Hapus “{name}”?", "deleteBody": "Tindakan ini tidak dapat dibatalkan. Siapa pun yang diberi akses ke kasus ini kehilangan aksesnya, dan tautan berbagi serta undangannya langsung berhenti berfungsi.", "deleteConfirm": "Ya, hapus kasus", "deleteCancel": "Tidak, pertahankan kasus", "deleting": "Menghapus…", "deleted": "Kasus telah dihapus.", "deleteFailed": "Kasus tidak dapat dihapus. Silakan coba lagi."},
     share: {"heading": "Tautan berbagi", "preparing": "Membuat tautan…", "created": "Tautan privat telah dibuat. Salin sekarang; tautan ini hanya ditampilkan sekali.", "urlLabel": "Tautan berbagi", "copy": "Salin tautan", "copied": "Tersalin.", "copyFailed": "Tidak dapat menyalin. Pilih tautan lalu salin secara manual.", "createError": "Tautan tidak dapat dibuat. Silakan coba lagi.", "listHeading": "Tautan saat ini", "none": "Tidak ada tautan aktif.", "privateBadge": "Privat", "publicBadge": "Publik", "expires": "Berlaku hingga", "expired": "Kedaluwarsa", "makePublic": "Jadikan publik", "makePrivate": "Jadikan privat", "revoke": "Cabut", "actionError": "Gagal. Silakan coba lagi.", "warningTitle": "Peringatan: tautan publik", "warningBody": "Siapa pun yang memiliki tautan ini dapat melihat informasi keluarga yang bersifat privat tanpa masuk. Jadikan publik hanya jika Anda menerimanya.", "warningConfirm": "Saya mengerti, jadikan publik", "cancel": "Batal", "whatsappReady": "Tautan privat Anda siap dikirim melalui WhatsApp.", "whatsappOpen": "Buka WhatsApp", "whatsappUnavailable": "WhatsApp tidak dapat dibuka di sini. Salin tautan di atas dan kirim dengan cara lain."},
+    prefill: {"heading": "Buka kasus", "intro": "Tautan ini berisi keluarga yang dihitung di luar situs ini. Buka di sini untuk memeriksa pohon keluarga dan bagian serta mengunduh PDF draf. Tidak ada nama di dalamnya, dan tautan hanya berfungsi sekali.", "open": "Buka kasus ini", "loading": "Memeriksa tautan…", "opening": "Membuka kasus…", "replaceBody": "Anda memiliki kasus yang belum disimpan ke Kasus saya. Membuka kasus ini akan menggantikannya.", "replaceYes": "Ya, ganti dan buka", "expiredBody": "Tautan kasus berlaku 7 hari dan hanya sekali. Tautan ini tidak lagi membuka kasus.", "error": "Kasus tidak dapat dibuka. Silakan coba lagi."},
     shared: {"heading": "Kasus yang dibagikan", "loading": "Memuat kasus yang dibagikan…", "signInTitle": "Masuk untuk melihat kasus yang dibagikan ini.", "signIn": "Masuk", "createAccount": "Buat akun", "unavailable": "Tautan ini tidak tersedia.", "error": "Kasus yang dibagikan tidak dapat dimuat.", "retry": "Coba lagi", "banner": "Draf, belum disertifikasi. Hasil awal hanya sebagai informasi; bukan fatwa atau putusan hukum.", "readOnly": "Tampilan hanya baca dari kasus tersimpan terbaru milik pemilik. Anda tidak dapat mengubah atau mengganti namanya di sini.", "throttled": "Terlalu banyak permintaan. Coba lagi nanti.", "privateBadge": "Privat", "publicBadge": "Publik"},
     nav: {
       cases: "Kasus tersimpan saya",
@@ -3322,6 +3346,7 @@ export const messages: Record<Locale, Messages> = {
     pageError: { title: "Halaman ini tidak dimuat dengan benar", body: "Muat ulang halaman untuk melanjutkan. Jawaban Anda yang tersimpan tetap dipertahankan.", reload: "Muat ulang halaman", interview: "Kembali ke wawancara" },
     footer: {
       "label": "Informasi situs",
+      api: "API",
       "about": "Tentang",
       "terms": "Syarat dan Ketentuan",
       "privacy": "Kebijakan Privasi",
@@ -3345,6 +3370,8 @@ export const messages: Record<Locale, Messages> = {
       whatsappLabel: "Hubungi kami di WhatsApp",
       whatsappGreeting: "Halo, saya butuh bantuan dengan Mawareeth.",
       retryAt: "Terlalu banyak permintaan. Coba lagi setelah {time}.",
+      requestApiKey: "Minta kunci API",
+      apiPageLink: "Tentang API, batas, dan ketentuannya",
       errorNetwork: "Tidak dapat menjangkau server. Pesan Anda tidak terkirim.",
       errorRejected: "Permintaan Anda tidak dapat diproses. Periksa data Anda lalu coba lagi.",
       errorUnknown: "Terjadi kesalahan tak terduga. Silakan coba lagi.",
@@ -3370,6 +3397,7 @@ export const messages: Record<Locale, Messages> = {
     unavailable: "Perkhidmatan tidak tersedia buat masa ini. Sila cuba lagi kemudian.",
     cases: {"heading": "Kes saya yang disimpan", "empty": "Belum ada kes yang disimpan.", "error": "Kes tidak dapat dimuatkan atau dibuka. Sila cuba lagi.", "signIn": "Log masuk untuk melihat kes anda yang disimpan.", "open": "Buka", "updated": "Dikemas kini", "heirs": "Waris", "draft": "Draf", "discardTitle": "Buang perubahan yang belum disimpan?", "discardBody": "Perubahan pada kes semasa anda yang belum disimpan ke Kes saya yang disimpan akan hilang.", "discardYes": "Ya, buang dan buka", "discardNo": "Tidak, kekalkan kes semasa saya", "sortLabel": "Isih mengikut", "sortRecent": "Terakhir diubah", "sortName": "Nama", "rename": "Namakan semula {name}", "renameSave": "Simpan", "renameCancel": "Batal", "renameSaving": "Menyimpan…", "renameFailed": "Kes tidak dapat dinamakan semula. Sila cuba lagi.", "renameConflict": "Kes ini telah diubah di tempat lain. Nama yang tersimpan dipaparkan dan teks anda dikekalkan; tekan Simpan untuk mencuba lagi.", "retry": "Cuba lagi", "loading": "Memuatkan kes anda yang disimpan…", "untitled": "Kes tanpa nama", "newCase": "Mulakan kes baharu", "newCaseFailed": "Kes baharu tidak dapat dimulakan. Sila cuba lagi.", "discardConfirmNew": "Ya, buang dan mulakan kes baharu", "delete": "Padam {name}", "deleteTitle": "Padam “{name}”?", "deleteBody": "Tindakan ini tidak boleh dibatalkan. Sesiapa yang dikongsi kes ini kehilangan akses, dan pautan kongsi serta jemputannya terhenti serta-merta.", "deleteConfirm": "Ya, padam kes", "deleteCancel": "Tidak, kekalkan kes", "deleting": "Memadam…", "deleted": "Kes telah dipadam.", "deleteFailed": "Kes tidak dapat dipadam. Sila cuba lagi."},
     share: {"heading": "Pautan kongsi", "preparing": "Mencipta pautan…", "created": "Pautan persendirian telah dicipta. Salin sekarang; pautan ini hanya dipaparkan sekali.", "urlLabel": "Pautan kongsi", "copy": "Salin pautan", "copied": "Disalin.", "copyFailed": "Tidak dapat menyalin. Pilih pautan dan salin secara manual.", "createError": "Pautan tidak dapat dicipta. Sila cuba lagi.", "listHeading": "Pautan semasa", "none": "Tiada pautan aktif.", "privateBadge": "Persendirian", "publicBadge": "Awam", "expires": "Tamat tempoh pada", "expired": "Tamat tempoh", "makePublic": "Jadikan awam", "makePrivate": "Jadikan persendirian", "revoke": "Tarik balik", "actionError": "Tindakan itu tidak berjaya. Sila cuba lagi.", "warningTitle": "Amaran: pautan awam", "warningBody": "Sesiapa yang mempunyai pautan ini boleh melihat maklumat keluarga yang sulit tanpa log masuk. Jadikan awam hanya jika anda menerima perkara itu.", "warningConfirm": "Saya faham, jadikan awam", "cancel": "Batal", "whatsappReady": "Pautan persendirian anda sedia dihantar melalui WhatsApp.", "whatsappOpen": "Buka WhatsApp", "whatsappUnavailable": "WhatsApp tidak dapat dibuka di sini. Salin pautan di atas dan hantar dengan cara lain."},
+    prefill: {"heading": "Buka kes", "intro": "Pautan ini mengandungi keluarga yang dikira di luar laman ini. Buka di sini untuk menyemak salasilah dan bahagian serta memuat turun PDF draf. Tiada nama di dalamnya, dan pautan hanya berfungsi sekali.", "open": "Buka kes ini", "loading": "Menyemak pautan…", "opening": "Membuka kes…", "replaceBody": "Anda mempunyai kes yang belum disimpan ke Kes saya. Membuka kes ini akan menggantikannya.", "replaceYes": "Ya, ganti dan buka", "expiredBody": "Pautan kes berfungsi selama 7 hari dan sekali sahaja. Pautan ini tidak lagi membuka sebarang kes.", "error": "Kes tidak dapat dibuka. Sila cuba lagi."},
     shared: {"heading": "Kes yang dikongsi", "loading": "Memuatkan kes yang dikongsi…", "signInTitle": "Log masuk untuk melihat kes yang dikongsi ini.", "signIn": "Log masuk", "createAccount": "Buat akaun", "unavailable": "Pautan ini tidak tersedia.", "error": "Kes yang dikongsi tidak dapat dimuatkan.", "retry": "Cuba lagi", "banner": "Draf, belum disahkan. Keputusan awal untuk maklumat sahaja; bukan fatwa atau keputusan undang-undang.", "readOnly": "Paparan baca sahaja bagi kes terakhir yang disimpan oleh pemilik. Anda tidak boleh mengedit atau menamakannya semula di sini.", "throttled": "Terlalu banyak permintaan. Cuba lagi kemudian.", "privateBadge": "Persendirian", "publicBadge": "Awam"},
     nav: {
       cases: "Kes saya yang disimpan",
@@ -3775,6 +3803,7 @@ export const messages: Record<Locale, Messages> = {
     pageError: { title: "Halaman ini tidak dimuatkan dengan betul", body: "Muat semula halaman untuk meneruskan. Jawapan anda yang disimpan dikekalkan.", reload: "Muat semula halaman", interview: "Kembali ke temu duga" },
     footer: {
       "label": "Maklumat laman",
+      api: "API",
       "about": "Perihal",
       "terms": "Terma dan Syarat",
       "privacy": "Dasar Privasi",
@@ -3798,6 +3827,8 @@ export const messages: Record<Locale, Messages> = {
       whatsappLabel: "Hubungi kami di WhatsApp",
       whatsappGreeting: "Helo, saya memerlukan bantuan dengan Mawareeth.",
       retryAt: "Terlalu banyak permintaan. Cuba lagi selepas {time}.",
+      requestApiKey: "Minta kunci API",
+      apiPageLink: "Tentang API, had dan termanya",
       errorNetwork: "Tidak dapat menghubungi pelayan. Mesej anda tidak dihantar.",
       errorRejected: "Permintaan anda tidak dapat diproses. Semak butiran anda dan cuba lagi.",
       errorUnknown: "Ralat yang tidak dijangka berlaku. Sila cuba lagi.",
@@ -3823,6 +3854,7 @@ export const messages: Record<Locale, Messages> = {
     unavailable: "Hizmet şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin.",
     cases: {"heading": "Kayıtlı dosyalarım", "empty": "Henüz kayıtlı dosya yok.", "error": "Dosya yüklenemedi veya açılamadı. Lütfen tekrar deneyin.", "signIn": "Kayıtlı dosyalarınızı görmek için giriş yapın.", "open": "Aç", "updated": "Güncellendi", "heirs": "Mirasçılar", "draft": "Taslak", "discardTitle": "Kaydedilmemiş değişiklikler silinsin mi?", "discardBody": "Mevcut dosyanızda Dosyalarım'a kaydedilmemiş değişiklikler kaybolacak.", "discardYes": "Evet, sil ve aç", "discardNo": "Hayır, mevcut dosyamı koru", "sortLabel": "Sırala", "sortRecent": "Son değişiklik", "sortName": "Ad", "rename": "{name} dosyasını yeniden adlandır", "renameSave": "Kaydet", "renameCancel": "İptal", "renameSaving": "Kaydediliyor…", "renameFailed": "Dosya yeniden adlandırılamadı. Lütfen tekrar deneyin.", "renameConflict": "Bu dosya başka bir yerde değiştirildi. Kayıtlı ad gösteriliyor ve yazdığınız metin korunuyor; tekrar denemek için Kaydet'e basın.", "retry": "Tekrar dene", "loading": "Kayıtlı dosyalarınız yükleniyor…", "untitled": "Adsız dosya", "newCase": "Yeni dosya başlat", "newCaseFailed": "Yeni dosya başlatılamadı. Lütfen tekrar deneyin.", "discardConfirmNew": "Evet, sil ve yeni dosya başlat", "delete": "{name} dosyasını sil", "deleteTitle": "“{name}” silinsin mi?", "deleteBody": "Bu işlem geri alınamaz. Bu dosyanın paylaşıldığı herkes erişimini kaybeder; paylaşım bağlantıları ve davetler hemen çalışmaz hale gelir.", "deleteConfirm": "Evet, dosyayı sil", "deleteCancel": "Hayır, dosyayı koru", "deleting": "Siliniyor…", "deleted": "Dosya silindi.", "deleteFailed": "Dosya silinemedi. Lütfen tekrar deneyin."},
     share: {"heading": "Paylaşım bağlantıları", "preparing": "Bağlantı oluşturuluyor…", "created": "Özel bağlantı oluşturuldu. Şimdi kopyalayın; yalnızca bir kez gösterilir.", "urlLabel": "Paylaşım bağlantısı", "copy": "Bağlantıyı kopyala", "copied": "Kopyalandı.", "copyFailed": "Kopyalanamadı. Bağlantıyı seçip elle kopyalayın.", "createError": "Bağlantı oluşturulamadı. Lütfen tekrar deneyin.", "listHeading": "Mevcut bağlantılar", "none": "Etkin bağlantı yok.", "privateBadge": "Özel", "publicBadge": "Herkese açık", "expires": "Sona erer", "expired": "Süresi doldu", "makePublic": "Herkese açık yap", "makePrivate": "Özel yap", "revoke": "Geri çek", "actionError": "Bu işlem yapılamadı. Lütfen tekrar deneyin.", "warningTitle": "Uyarı: herkese açık bağlantı", "warningBody": "Bu bağlantıya sahip herkes giriş yapmadan özel aile bilgilerini görebilir. Bunu yalnızca kabul ediyorsanız herkese açık yapın.", "warningConfirm": "Anladım, herkese açık yap", "cancel": "İptal", "whatsappReady": "Özel bağlantınız WhatsApp'ta göndermeye hazır.", "whatsappOpen": "WhatsApp'ı aç", "whatsappUnavailable": "WhatsApp burada açılamadı. Yukarıdaki bağlantıyı kopyalayıp başka bir yolla gönderin."},
+    prefill: {"heading": "Dosya aç", "intro": "Bu bağlantı, bu sitenin dışında hesaplanmış bir aileyi içerir. Soy ağacını ve payları kontrol etmek ve taslak PDF’yi indirmek için burada açın. İçinde hiçbir ad yoktur ve bağlantı yalnızca bir kez çalışır.", "open": "Bu dosyayı aç", "loading": "Bağlantı kontrol ediliyor…", "opening": "Dosya açılıyor…", "replaceBody": "Dosyalarım’a kaydedilmemiş bir dosyanız var. Bunu açmak onun yerine geçer.", "replaceYes": "Evet, değiştir ve aç", "expiredBody": "Dosya bağlantısı 7 gün boyunca ve yalnızca bir kez çalışır. Bu bağlantı artık bir dosya açmıyor.", "error": "Dosya açılamadı. Lütfen tekrar deneyin."},
     shared: {"heading": "Paylaşılan dosya", "loading": "Paylaşılan dosya yükleniyor…", "signInTitle": "Bu paylaşılan dosyayı görmek için giriş yapın.", "signIn": "Giriş yap", "createAccount": "Hesap oluştur", "unavailable": "Bu bağlantı kullanılamıyor.", "error": "Paylaşılan dosya yüklenemedi.", "retry": "Tekrar dene", "banner": "Taslak, onaylı değildir. Ön sonuçlar yalnızca bilgi içindir; fetva veya hukuki hüküm değildir.", "readOnly": "Dosya sahibinin en son kaydettiği dosyanın salt okunur görünümü. Burada düzenleyemez veya yeniden adlandıramazsınız.", "throttled": "Çok fazla istek. Daha sonra tekrar deneyin.", "privateBadge": "Özel", "publicBadge": "Herkese açık"},
     nav: {
       cases: "Kayıtlı dosyalarım",
@@ -4228,6 +4260,7 @@ export const messages: Record<Locale, Messages> = {
     pageError: { title: "Bu sayfa doğru yüklenmedi", body: "Devam etmek için sayfayı yeniden yükleyin. Kayıtlı yanıtlarınız korunur.", reload: "Sayfayı yeniden yükle", interview: "Görüşmeye dön" },
     footer: {
       "label": "Site bilgileri",
+      api: "API",
       "about": "Hakkımızda",
       "terms": "Şartlar ve Koşullar",
       "privacy": "Gizlilik Politikası",
@@ -4251,6 +4284,8 @@ export const messages: Record<Locale, Messages> = {
       whatsappLabel: "Bize WhatsApp'tan ulaşın",
       whatsappGreeting: "Merhaba, Mawareeth konusunda yardıma ihtiyacım var.",
       retryAt: "Çok fazla istek. {time} sonrasında tekrar deneyin.",
+      requestApiKey: "API anahtarı isteyin",
+      apiPageLink: "API, sınırı ve koşulları hakkında",
       errorNetwork: "Sunucuya ulaşılamadı. Mesajınız gönderilmedi.",
       errorRejected: "Talebiniz işlenemedi. Bilgilerinizi kontrol edip tekrar deneyin.",
       errorUnknown: "Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.",

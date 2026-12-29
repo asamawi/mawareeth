@@ -652,6 +652,24 @@ else
   printf 'note: this filesystem cannot hold symlinks; the symlinked runtime-file check skipped\n' >&2
 fi
 
+# The files a restore replays are archived whole once clear-sessions wrote them, an empty one too; the runs above
+# have none. Anything but a regular file there fails the run.
+printf '%s\t2026-12-04T10:20:30Z\n%s\t2026-12-04T10:20:30Z\t2026-12-05T00:00:01Z\n' "$(printf 'a%.0s' {1..64})" "$(printf 'b%.0s' {1..64})" > "$state/api-key-revocations.tsv"
+: > "$state/support-deletions.tsv"; cp "$state/api-key-revocations.tsv" "$tmp/revocations.good"
+run backup; expect_rc 0 'backup with the replay files'
+replay_run="$(field "$state/backup/last-backup" run)"
+[[ "$(listing_of "$replay_run")" == "$(printf '%s\n' "$expected_host_state" "$rel_state/api-key-revocations.tsv" "$rel_state/support-deletions.tsv" | LC_ALL=C sort)" ]] \
+  || fail "the host-state archive lacks the replay files: $(listing_of "$replay_run" | tr '\n' ' ')"
+# Runbook step 4 on a rebuilt host: the documented members come back whole.
+grep -Fq '/host-state.tar | tar -x --numeric-owner -C / "${STATE#/}/api-key-revocations.tsv" "${STATE#/}/support-deletions.tsv"' "$root/deploy/README.md" \
+  || fail 'the runbook does not extract the replay files as tested here'
+mkdir "$tmp/rebuilt"
+tar -xf "$(snap_dir_of "run:$replay_run" /host-state.tar)/data" -C "$tmp/rebuilt" "$rel_state/api-key-revocations.tsv" "$rel_state/support-deletions.tsv"
+cmp -s "$tmp/rebuilt/$rel_state/api-key-revocations.tsv" "$tmp/revocations.good" || fail 'the archived revocations are not those of the host'
+rm -f "$state/api-key-revocations.tsv" "$state/support-deletions.tsv"
+mkdir "$state/api-key-revocations.tsv"; run backup; rmdir "$state/api-key-revocations.tsv"
+expect_rc 5 'a replay file that is a directory'; status_is failed:host-state; need "$tmp/out" 'is not a regular file'
+
 # With no slots directory the archive holds runtime.env and routes only; an
 # empty one adds just its own entry.
 mv "$state/slots" "$tmp/slots.moved"; run backup

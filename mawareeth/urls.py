@@ -13,6 +13,7 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+from django.conf import settings
 from django.conf.urls.i18n import i18n_patterns
 from django.contrib import admin
 from django.contrib.auth.decorators import login_not_required
@@ -45,6 +46,9 @@ urlpatterns = [
     re_path(r'^app/(?P<rest>.*)$', web_views.legacy_app_redirect, name='web-legacy-app'),
 
 ]
+
+if settings.PUBLIC_API_ENABLED:
+    urlpatterns.append(path('api/public/v1/', include('public_api.urls')))
 
 calc_patterns = ([
     path('calc/', calc_views.moved, name='index'),

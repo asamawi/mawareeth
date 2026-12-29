@@ -19,6 +19,9 @@ A version is listed and runnable only when its checklist has `registered = true`
 A registered version that fails a check shows up in `registry.problems` and fails the repo test. Owner checks never
 remove Beta; a qualified reviewer's `reviewed_by` and `reviewed_on` (set together) do.
 
+The public API document lists the live versions: after registering one, run `uv run python manage.py public_api_openapi`
+and commit `public_api/openapi.json`. A version dated or checked in the future needs this on the day it becomes live.
+
 ## Date of death
 
 `applies_from` is an optional `[settings]` key: the day the law took effect, as a real `YYYY-MM-DD` date. It has no

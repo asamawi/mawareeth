@@ -21,6 +21,13 @@ class ClientThrottle(SimpleRateThrottle):
         return self.cache_format % {'scope': self.scope, 'ident': self.get_ident(request)}
 
 
+class ClientIdent(ClientThrottle):
+    """Only for `get_ident`: the trusted client address, with IPv6 grouped by /64. It throttles nothing."""
+
+    scope = 'client_ident'
+    rate = '1/s'
+
+
 class CaseWriteThrottle(ClientThrottle):
     """Limit case writes per client IP. Reads are never counted."""
 

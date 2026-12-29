@@ -92,7 +92,7 @@ test("terms and privacy keep every source block and the about page has its secti
 test("the footer links to about, terms and privacy in each language", () => {
   for (const locale of locales) {
     const markup = renderToStaticMarkup(<SiteFooter locale={locale} footer={messages[locale].footer} />);
-    for (const page of ["about", "terms", "privacy"]) assert.ok(markup.includes(`href="/${locale}/${page}/"`), `${locale}/${page}`);
+    for (const page of ["about", "api", "terms", "privacy"]) assert.ok(markup.includes(`href="/${locale}/${page}/"`), `${locale}/${page}`);
     assert.ok(markup.includes(messages[locale].footer.note));
   }
 });
@@ -180,20 +180,20 @@ test("the legal pages drop the old advertising boilerplate; privacy only names G
   }
 });
 
-test("privacy names Cloudflare Web Analytics, 24 hours and a separate planned-features section", () => {
+test("privacy names Cloudflare Web Analytics, 24 hours and the rights section, and calls no feature planned", () => {
   for (const locale of locales) {
     const { blocks } = publicText[locale].privacy;
     const text = legalText(blocks);
     assert.ok(text.includes("Cloudflare Web Analytics"), locale);
     assert.ok(/24 (hours|heures|ساعة|گھنٹے|घंटे|jam|saat)/.test(text), locale);
     const headings = blocks.filter((b) => b.kind === "h2").map((b) => (b as { parts: string[] }).parts[0]);
+    // Tickets, the API and prefilled links all exist now.
     const planned = { ar: "ميزات مخطَّطة", en: "Planned features", fr: "Fonctions prévues", ur: "منصوبہ بند سہولیات", hi: "प्रस्तावित सुविधाएँ", id: "Fitur yang direncanakan", ms: "Ciri yang dirancang", tr: "Planlanan özellikler" }[locale];
-    assert.ok(headings.includes(planned), locale);
+    assert.ok(!headings.includes(planned), locale);
     assert.ok({ ar: /12 شهرًا/, en: /12 months/, fr: /12 mois/, ur: /12 ماہ/, hi: /12 महीने/, id: /12 bulan/, ms: /12 bulan/, tr: /12 ay/ }[locale].test(text), `${locale}: 12 months`);
     assert.ok({ ar: /30 يومًا/, en: /30 days/, fr: /30 jours/, ur: /30 دن/, hi: /30 दिन/, id: /30 hari/, ms: /30 hari/, tr: /30 gün/ }[locale].test(text), `${locale}: 30 days`);
     const rights = { ar: "حقوق الأسر التي تُدخل بياناتها", en: "Rights of the families whose information is entered", fr: "Droits des familles dont les informations sont saisies", ur: "ان خاندانوں کے حقوق جن کی معلومات درج کی جاتی ہیں", hi: "उन परिवारों के अधिकार जिनकी जानकारी भरी जाती है", id: "Hak keluarga yang informasinya dimasukkan", ms: "Hak keluarga yang maklumatnya dimasukkan", tr: "Bilgileri girilen ailelerin hakları" }[locale];
     assert.ok(headings.includes(rights), `${locale}: rights section`);
-    assert.ok(headings.indexOf(rights) < headings.indexOf(planned), `${locale}: rights before planned`);
     assert.ok({ ar: /المتوفى/, en: /the Deceased/, fr: /personne décédée/, ur: /مرحوم/, hi: /मृतक/, id: /pewaris/, ms: /si mati/, tr: /miras bırakan/ }[locale].test(text), `${locale}: Deceased`);
     assert.ok(!/AD-22/.test(text), locale);
   }

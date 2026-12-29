@@ -120,8 +120,9 @@ class SubmissionTests(SupportCase):
         self.assertEqual(names, {
             'number', 'topic', 'email', 'locale', 'case_link', 'state', 'closed_at', 'first_reply_at',
             'reply_token', 'idempotency_key', 'created_at', 'messages', 'deletion_request',
-            'deletion_requested_at', 'deletion_token_hash', 'deletion_link_expires_at'})
+            'deletion_requested_at', 'deletion_token_hash', 'deletion_link_expires_at', 'api_key'})
         ticket = Ticket.objects.get()
+        self.assertIsNone(ticket.api_key)  # only the owner sets it, by issuing a key
         self.assertEqual((ticket.email, ticket.case_link, ticket.locale), (EMAIL, CASE_LINK, 'en'))
 
     def test_the_acknowledgement_is_rendered_in_the_submission_locale(self):
@@ -1540,6 +1541,8 @@ class PurgeTests(DeletionBase):
         RateWindow.objects.create(scope='contact', subject='a' * 64, window_start=now - timedelta(hours=3), count=1)
         RateWindow.objects.create(scope='contact', subject='b' * 64, window_start=now - timedelta(minutes=30), count=1)
         RateWindow.objects.create(scope='other', subject='c' * 64, window_start=now - timedelta(hours=3), count=1)
+        RateWindow.objects.create(scope='public_api', subject='d' * 64, window_start=now - timedelta(hours=3), count=1)
+        RateWindow.objects.create(scope='public_api', subject='e' * 64, window_start=now - timedelta(minutes=30), count=1)
         TicketDeletion.objects.create(token_hash='1' * 64, number=1, reason='request',
                                       deleted_at=now - timedelta(days=401))
         TicketDeletion.objects.create(token_hash='2' * 64, number=2, reason='request',
@@ -1548,13 +1551,14 @@ class PurgeTests(DeletionBase):
             deletion_request='link_sent', deletion_requested_at=now, deletion_token_hash='f' * 64,
             deletion_link_expires_at=now - timedelta(seconds=1))
         line = self.run_purge()
-        self.assertEqual(line, 'support_purge tickets=0 payloads=1 windows=1 ledger=1 links=1 signals=0')
+        self.assertEqual(line, 'support_purge tickets=0 payloads=1 windows=2 ledger=1 links=1 signals=0')
         old.refresh_from_db()
         self.assertEqual((old.body, old.status, bool(old.message_id)), ('', 'sent', True))
         for kept in (recent, failed, pending):
             kept.refresh_from_db()
             self.assertEqual(kept.body, 'Secret payload')
-        self.assertEqual(RateWindow.objects.count(), 2)
+        self.assertEqual(sorted(RateWindow.objects.values_list('subject', flat=True)),
+                         [c * 64 for c in 'bce'])
         self.assertEqual(TicketDeletion.objects.get().number, 2)
         ticket.refresh_from_db()
         self.assertEqual((ticket.deletion_request, ticket.deletion_token_hash), ('unverified', None))

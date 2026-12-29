@@ -470,3 +470,7 @@ msgstr ""
 
 #~ msgid "View this page in:"
 #~ msgstr "تصفح هذه الصفحة باللغات التالية:"
+
+#: public_api/views.py
+msgid "API key revoked."
+msgstr "تم إلغاء مفتاح API."

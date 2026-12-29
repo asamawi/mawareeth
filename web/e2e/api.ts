@@ -62,9 +62,12 @@ export type Stubs = {
   getShares?: Answer;
   postReceivedView?: Answer;
   postInviteAccept?: Answer;
+  postPrefill?: Answer;
+  postPrefillRedeem?: Answer;
   getDraftReport?: Answer;
   getContactMeta?: Answer;
   postTicket?: Answer;
+  getPublicApi?: Answer;
 };
 
 export const sessionAnonymous = json(200, { authenticated: false });
@@ -108,6 +111,8 @@ export class Api {
   deleteSaves: { url: string; csrf: string | undefined }[] = [];
   shareViewPosts: string[] = [];
   inviteAcceptPosts: string[] = [];
+  prefillPosts: string[] = [];
+  prefillRedeemPosts: string[] = [];
   ticketPosts: { body: string; csrf: string | undefined }[] = [];
 
   set(stubs: Stubs): void {
@@ -118,6 +123,8 @@ export class Api {
     await page.route("**/api/**", async (route) => {
       const request = route.request();
       const { pathname } = new URL(request.url());
+      // The pattern also matches the API page itself, `/{locale}/api/`: that is the export's to serve.
+      if (!pathname.startsWith("/api/")) return route.fallback();
       const method = request.method();
       if (pathname === "/api/v1/session/" && method === "GET") {
         this.sessionGets += 1;
@@ -226,6 +233,14 @@ export class Api {
         this.inviteAcceptPosts.push(request.postData() ?? "");
         return this.answer(route, this.stubs.postInviteAccept, "post invite accept");
       }
+      if (pathname === "/api/v1/case/prefill/" && method === "POST") {
+        this.prefillPosts.push(request.postData() ?? "");
+        return this.answer(route, this.stubs.postPrefill, "post prefill");
+      }
+      if (pathname === "/api/v1/case/prefill/redeem/" && method === "POST") {
+        this.prefillRedeemPosts.push(request.postData() ?? "");
+        return this.answer(route, this.stubs.postPrefillRedeem, "post prefill redeem");
+      }
       if (pathname === "/api/v1/reports/draft/" && method === "GET") {
         return this.answer(route, this.stubs.getDraftReport, "get draft report");
       }
@@ -235,6 +250,9 @@ export class Api {
       if (pathname === "/api/v1/support/tickets/" && method === "POST") {
         this.ticketPosts.push({ body: request.postData() ?? "", csrf: request.headers()["x-csrftoken"] });
         return this.answer(route, this.stubs.postTicket, "post ticket");
+      }
+      if (pathname === "/api/v1/public-api/" && method === "GET") {
+        return this.answer(route, this.stubs.getPublicApi, "get public api");
       }
       this.unstubbed.push(`${method} ${pathname}`);
       await route.abort("failed");

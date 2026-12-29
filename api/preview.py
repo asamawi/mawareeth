@@ -452,6 +452,16 @@ def shown_bequest_choices(case, out=None):
     return choices if choices and _pins(choices) != stored else []
 
 
+def offered_bequest_choices(case, resolved, out):
+    """The prompt's choices for a School or compare answer under `resolved`, `out` being its evaluation: none when
+    every School asked refuses."""
+    asked = [evaluation for school, evaluation in out.evaluations
+             if case['madhab'] is None or school == resolved.school]
+    if all(evaluation.result.status == 'refused' for evaluation in asked):
+        return []
+    return shown_bequest_choices(case, out)
+
+
 def served_bequest_choices(case):
     """What the served preview lists now: the shown choices, none when the Schools all refuse."""
     if not _ready(case) or case.get('country'):
@@ -460,10 +470,7 @@ def served_bequest_choices(case):
     resolved = basis_from_madhab(case['madhab'])
     out = (refused_outcome(family, resolved, INVALID_FAMILY) if _impossible(case)
            else evaluate_outcome(family, resolved))
-    if all(e.result.status == 'refused' for school, e in out.evaluations
-           if case['madhab'] is None or school == resolved.school):
-        return []
-    return shown_bequest_choices(case, out)
+    return offered_bequest_choices(case, resolved, out)
 
 
 def full_preview(case, item=None, offer_prompt=True):
@@ -483,9 +490,8 @@ def full_preview(case, item=None, offer_prompt=True):
     resolved = basis_from_madhab(case['madhab'])
     out = (refused_outcome(family, resolved, INVALID_FAMILY) if _impossible(case)
            else evaluate_outcome(family, resolved))
-    asked = [evaluation for school, evaluation in out.evaluations if case['madhab'] is None or school == resolved.school]
     # A prompt goes only with a result that has shares: its notice and `bequest_prompt` appear together or not at all.
-    choices = [] if not offer_prompt or all(e.result.status == 'refused' for e in asked) else shown_bequest_choices(case, out)
+    choices = offered_bequest_choices(case, resolved, out) if offer_prompt else []
     shown = dump_fresh_presented_result(present(out, resolved, get_language() or 'en', currency,
                                                 bequest_prompt=bool(choices)))
     prompt = {'bequest_prompt': {'choices': choices}} if choices else {}

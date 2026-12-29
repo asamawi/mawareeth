@@ -17,6 +17,7 @@ const CODES = ["question_about_result", "api_access", "something_else"] as const
 // The build has no default number; CI and the README build the export with WHATSAPP_NUMBER=+15555550100.
 const NUMBER = "15555550100";
 const EMAIL = "visitor@example.org";
+const CASE_LINK = "https://mawareeth.com/en/results/";
 const TYPED = "My sister inherits less than I expected.";
 
 const contactMeta = (locale: (typeof LOCALES)[number]) =>
@@ -101,18 +102,29 @@ for (const locale of LOCALES) {
       await expect(page.getByRole("link", { name: text.whatsappLabel })).toHaveAttribute("href", whatsapp);
     });
 
-    test("a 429 shows the try-again time, keeps the text and offers WhatsApp", async ({ page, api }) => {
+    test("a 429 announces the try-again time, keeps the text and offers a key request and WhatsApp", async ({ page, api }) => {
       const retryAt = "2030-01-01T12:34:56Z";
       api.set({ postTicket: json(429, { error: "rate_limited", retry_after: 1800, retry_at: retryAt }) });
       await open(page, locale);
       await page.getByLabel(text.messageLab).fill(TYPED);
       await page.getByLabel(text.emailLabel).fill(EMAIL);
+      await page.getByLabel(text.caseLinkLabel).fill(CASE_LINK);
       await page.getByRole("button", { name: text.submit }).click();
       const time = await page.evaluate(([iso, loc]) => new Date(iso).toLocaleTimeString(loc), [retryAt, locale]);
-      await expect(page.getByRole("alert").filter({ hasText: fmt(text.retryAt, { time }) })).toBeVisible();
+      await expect(page.getByRole("status")).toHaveText(fmt(text.retryAt, { time }));
       await expect(page.getByLabel(text.messageLab)).toHaveValue(TYPED);
       await expect(page.getByLabel(text.emailLabel)).toHaveValue(EMAIL);
       await expect(page.getByRole("link", { name: text.whatsappLabel })).toHaveAttribute("href", whatsapp);
+      await expect(page.getByRole("link", { name: text.apiPageLink })).toHaveAttribute("href", `/${locale}/api/`);
+      expect(await serious(page)).toEqual([]);
+      await page.getByRole("button", { name: text.requestApiKey }).click();
+      await expect(page.getByLabel(text.topicLabel)).toHaveValue("api_access");
+      await expect(page.getByLabel(text.topicLabel)).toBeFocused();
+      await expect(page.getByLabel(text.messageLab)).toHaveValue(TYPED);
+      await expect(page.getByLabel(text.emailLabel)).toHaveValue(EMAIL);
+      await page.getByRole("button", { name: text.submit }).click();
+      await expect.poll(() => api.ticketPosts.length).toBe(2);
+      expect(JSON.parse(api.ticketPosts[1].body)).toMatchObject({ topic: "api_access", message: TYPED, email: EMAIL, case_link: CASE_LINK });
     });
 
     for (const [name, stub, shown] of [["a 503", json(503, { error: "unavailable" }), text.errorUnknown], ["a network failure", abort, text.errorNetwork]] as const) {

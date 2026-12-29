@@ -415,7 +415,7 @@ require_volumes() {
 # The timers `monitor.sh install` writes. A release that adds one needs install
 # re-run on the host; refusing here turns a missed install into a loud failure
 # instead of mail that silently never sends (Epic 13 support outbox, 2026-12-05).
-host_timers=(mawareeth-monitor-collect.timer mawareeth-github-token-check.timer mawareeth-clear-sessions.timer mawareeth-support-outbox.timer)
+host_timers=(mawareeth-monitor-collect.timer mawareeth-github-token-check.timer mawareeth-clear-sessions.timer mawareeth-support-outbox.timer mawareeth-public-api-metrics.timer)
 
 require_host_timers() {
   # runtime.sh sets IFS to newline and tab; join the names with spaces.

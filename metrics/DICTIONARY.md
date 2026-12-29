@@ -15,9 +15,9 @@ What each daily count means, how to read the success metrics from them, and what
 | `locale_used` | The first available preview of a started Case in a Locale; once per Case per Locale. | day, locale, country | once per Case per Locale | wired | Epic 12 (Story 12.4) |
 | `ticket_opened` | A support Ticket is opened. | day, locale, country | none (every success counts) | planned | Epic 13 |
 | `ticket_first_reply` | The first staff reply is sent on a Ticket. | day, locale, country | none (every success counts) | planned | Epic 13 |
-| `api_call` | A public API call is admitted (counted apart from billable usage). | day, locale, country | none (every success counts) | planned | Epic 20 |
-| `mcp_call` | An MCP tool call is admitted (counted apart from billable usage). | day, locale, country | none (every success counts) | planned | Epic 20 |
-| `prefill_opened` | A prefilled link is opened; distinct from its redemption. | day, locale, country | none (every success counts) | planned | Epic 20 |
+| `api_call` | A public API call is admitted (counted apart from billable usage). | day, locale, country | none (every success counts) | wired | Epic 20 (Story 20.3) |
+| `mcp_call` | An MCP tool call is admitted (counted apart from billable usage). | day, locale, country | none (every success counts) | wired | Epic 20 (Story 20.5) |
+| `prefill_opened` | A prefilled link's confirm page is first shown or, failing that, the link is redeemed; once per link. | day, locale, country | none here (once per link, marked on the token row) | wired | Epic 20 (Story 20.4) |
 
 Rules:
 
@@ -53,7 +53,7 @@ SM-1 is measured only by Story 12.6's moderated FR-45 protocol, never inferred f
 - **SM-3.** Needs a per-Case country-law count from the country epic's producer. `basis_chosen` counts commands, not Cases.
 - **SM-4.** Uses `locale_used` per Locale per ISO week.
 - **SM-5.** Cannot be computed from `ticket_opened` and `ticket_first_reply` totals. Per-Ticket first-reply latency, the business-day calendar and its time zone are explicit handoffs to Epic 13. The two-business-day target cannot be checked from the totals.
-- **SM-6.** Uses `api_call` plus `mcp_call` per week, and Cases opened from prefilled links. Until a redemption event exists, the prefilled-link Cases part is unavailable: `prefill_opened` counts confirm-page opens, not Cases.
+- **SM-6.** Uses `api_call` plus `mcp_call` per week, and Cases opened from prefilled links. Redemption has no event of its own, so the prefilled-link Cases part is unavailable: `prefill_opened` counts links opened, not Cases.
 
 ## 6. SM-C2 gap
 
@@ -84,6 +84,12 @@ Wave 1 stays releasable without any of these producers.
 
 `api_call` and `mcp_call` count admitted invocations. Dimensions: day, locale, country. No dedup. Owner epic 20. This is separate from AD-23 billable usage, which lives in `public_api` billing rows and excludes validation errors.
 
+`api_call` is wired (Story 20.3): each request to `calculate/`, `relationships/`, `bases/` or `openapi.json` that admission lets through counts once, refusals included; validation errors, 429s and 503s from the counter store do not. Locale: the calculation's; for a list the one asked for (none is `en`, `all` is `unknown`); for the document `en`.
+
+`mcp_call` is wired (Story 20.5): each MCP tool call that admission lets through counts once, refusals included, and never as `api_call`; each call of a batch counts. `server/discover`, `initialize`, `ping`, `tools/list`, notifications, invalid calls, 429s and 503s from the counter store do not count. All served MCP revisions count alike, and neither the revision nor the client is recorded. Locale: as for `api_call`.
+
+The load run (`public_api_load`, Story 20.8) is not use of the product: it counts under the country `BV`, which has no inhabitants, and removes its own `api_call` and `mcp_call` counts when it ends.
+
 ### Prefill (Epic 20)
 
-`prefill_opened` (the confirm page is shown) is distinct from explicit POST redemption (AD-22). Dimensions: day, locale, country. No dedup. Owner epic 20. Open owner questions: whether redemption gets its own event, and whether repeat opens or requests of the same link count each time.
+`prefill_opened` is wired (Story 20.4). It is counted once per link: when its confirm page is first shown or, failing that, when it is redeemed (AD-22). Repeat opens of one link are marked on the token row (`opened_at`), never by an id in the counts. Redemption has no event of its own, and opening a link counts no `case_started`, like opening a Saved case. Locale: the one of the calculation. Country: that of the request that was counted. Dimensions: day, locale, country. Owner epic 20.

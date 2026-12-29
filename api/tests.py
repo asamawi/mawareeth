@@ -148,6 +148,29 @@ class ApiRoutingTests(TestCase):
                 self.assertTrue(issubclass(pattern.callback.cls, ApiView))
 
 
+class PublicApiSettingsTests(TestCase):
+    URL = '/api/v1/public-api/'
+
+    def test_it_answers_the_configured_limit_and_does_nothing_else(self):
+        signed_in = APIClient(enforce_csrf_checks=True)
+        signed_in.force_login(get_user_model().objects.create_user('limit-reader'))
+        for limit in (60, 25):
+            for client in (APIClient(), signed_in):
+                with self.subTest(limit=limit, session=client is signed_in), \
+                        override_settings(PUBLIC_API_FREE_PER_IP_PER_HOUR=limit), self.assertNumQueries(0):
+                    response = client.get(self.URL, secure=True)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json(), {'free_per_ip_per_hour': limit})
+                self.assertIn('no-store', response['Cache-Control'])
+                self.assertFalse(response.cookies)
+
+    def test_every_other_method_is_refused(self):
+        for method in ('post', 'put', 'patch', 'delete', 'options', 'head'):
+            with self.subTest(method=method):
+                response = getattr(APIClient(enforce_csrf_checks=True), method)(self.URL, secure=True)
+                self.assertEqual(response.status_code, 405)
+
+
 CASE_URL = '/api/v1/case/'
 FORWARDED = 'HTTP_X_FORWARDED_FOR'
 

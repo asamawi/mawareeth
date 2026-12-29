@@ -1053,26 +1053,56 @@ class WorkflowContractTests(SimpleTestCase):
                 self.assertRegex(jobs[name], r"(?m)^    permissions:\n      contents: read$")
                 self.assertNotRegex(jobs[name], r"(?m)^ +if:")
 
-    def test_validation_workflow_gates_on_the_web_job(self):
+    def _validation_job(self, name):
         workflow = (PROJECT_ROOT / ".github" / "workflows" / "django.yml").read_text(encoding="utf-8")
         jobs_section = workflow[workflow.index("\njobs:\n") :]
-        match = re.search(r"(?m)^  web:\n((?:(?: {4}[^\n]*| *)\n)*)", jobs_section)
+        match = re.search(rf"(?m)^  {re.escape(name)}:\n((?:(?: {{4}}[^\n]*| *)\n)*)", jobs_section)
         self.assertIsNotNone(match)
-        job = match.group(1)
+        return match.group(1)
+
+    def _assert_runs_every_web_gate(self, job, commands):
         self.assertIn("node-version-file: web/.nvmrc", job)
-        for command in (
-            "npm ci",
-            "npm run lint",
-            "npm run typecheck",
-            "npm test",
-            "npm run build",
-            "node scripts/check-export.mjs",
-            "npx playwright install --with-deps chromium",
-            "npm run test:e2e",
-        ):
+        for command in commands:
             with self.subTest(command=command):
                 self.assertRegex(job, rf"(?m)^ +run: {re.escape(command)}$")
         self.assertNotRegex(job, r"(?m)^ +continue-on-error:")
+        # No job-level condition either: a skipped job leaves the run successful.
+        self.assertNotRegex(job, r"(?m)^    if:")
+
+    def test_validation_workflow_gates_on_the_web_job(self):
+        job = self._validation_job("web")
+        self._assert_runs_every_web_gate(
+            job,
+            (
+                "npm ci",
+                "npm run i18n",
+                "npm run lint",
+                "npm run typecheck",
+                "npm test",
+                "npm run build",
+                "node scripts/check-export.mjs",
+            ),
+        )
+        # Every gate always runs.
+        self.assertNotRegex(job, r"(?m)^ +(?:- )?if:")
+
+    def test_validation_workflow_gates_on_every_browser_test_shard(self):
+        job = self._validation_job("web-e2e")
+        shards = re.search(r"(?m)^        shard: \[([\d, ]+)\]$", job)
+        self.assertIsNotNone(shards)
+        numbers = [int(number) for number in shards.group(1).split(",")]
+        # A missing shard would silently drop its share of the browser tests.
+        self.assertEqual(numbers, list(range(1, len(numbers) + 1)))
+        self.assertNotRegex(job, r"(?m)^ +exclude:")
+        self._assert_runs_every_web_gate(
+            job,
+            (
+                "npm ci",
+                "npm run build",
+                "npx playwright install --with-deps chromium",
+                f"npm run test:e2e -- --shard=${{{{ matrix.shard }}}}/{len(numbers)}",
+            ),
+        )
         # Every gate always runs. The only conditional step is the failure-report upload,
         # which runs after the gates and cannot turn a failed job green.
         steps = re.split(r"(?m)^      - ", job)[1:]
@@ -1334,3 +1364,13 @@ class InboundSecretSettingTests(SimpleTestCase):
         for bad in (f'{one},{two},{one}', f'{one},,{two}', f'{one},', f',{one}', f'{one}/x', 'short', 'a' * 129):
             with self.assertRaises(ImproperlyConfigured, msg=bad):
                 _inbound_secrets(bad)
+
+
+class LocalTestSelectionTests(SimpleTestCase):
+    def test_public_api_inputs_select_its_tests(self):
+        from scripts.test_changed import select
+
+        chosen, _unmatched = select(["i18n/terms/fr.json"])
+        self.assertLessEqual({"public_api.tests.test_lists", "public_api.tests.test_openapi"}, set(chosen))
+        for name in ("presets/sa/2025-02-21.toml", "presets/sa/2025-02-21.checklist.toml"):
+            self.assertIn("public_api.tests.test_openapi", select([name])[0])

@@ -334,3 +334,7 @@ msgstr "ہمیں ٹکٹ %(number)s کے بارے میں آپ کی ای میل م
 
 msgid "We received a request to delete Ticket %(number)s and all its messages. To confirm, open this link and press the button: %(link)s\n\nThe link works for 7 days. If you did not ask for this, ignore this email and nothing will be deleted."
 msgstr "ہمیں ٹکٹ %(number)s اور اس کے تمام پیغامات حذف کرنے کی درخواست موصول ہوئی۔ تصدیق کے لیے یہ لنک کھولیں اور بٹن دبائیں: %(link)s\n\nیہ لنک 7 دن تک کام کرتا ہے۔ اگر آپ نے یہ درخواست نہیں کی تو اس ای میل کو نظرانداز کریں اور کچھ بھی حذف نہیں ہوگا۔"
+
+#: public_api/views.py
+msgid "API key revoked."
+msgstr "API کلید منسوخ کر دی گئی ہے۔"

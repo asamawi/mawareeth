@@ -17,8 +17,9 @@
 # /etc/mawareeth and are mounted read-only, never passed on a command line or
 # written to logs. This script never takes the deploy lock and never writes
 # slots, routes, the deploy journal, or runtime snapshots; it only reads the
-# runtime file, slots, routes, and the snapshots the slot records name, to
-# stream them as an encrypted host-state archive (the journal is not read).
+# runtime file, slots, routes, the snapshots the slot records name, and the
+# replay files of monitor.sh clear-sessions, to stream them as an encrypted
+# host-state archive (the journal is not read).
 # Each run stores four snapshots under one run: tag: the dump (also tagged
 # pg-major:<N>), the manifest of per-table row counts and content checksums,
 # the cluster globals (pg_dumpall --globals-only, never restored
@@ -48,6 +49,10 @@ cache_volume=mawareeth-restic-cache
 dump_name=mawareeth.dump
 manifest_name=manifest.tsv
 host_state_name=host-state.tar
+# What a restore replays, written by monitor.sh clear-sessions: hashes, Ticket
+# numbers, reasons and times only. Without them off the host, a key revoked
+# after the restored dump would work again once the host is lost.
+replay_files=("$state_dir/api-key-revocations.tsv" "$state_dir/support-deletions.tsv")
 globals_name=globals.sql
 globals_header='-- PostgreSQL database cluster dump'
 restic_host=mawareeth
@@ -583,7 +588,8 @@ dump_and_count() {
 # collect_host_state_paths sets host_state_paths[] to the archive's members,
 # relative to /, archived without recursion: the runtime file, the routes
 # directory and its route file, the slots directory (when present) with each
-# blue or green record and .prev, and each runtime snapshot a record names.
+# blue or green record and .prev, each runtime snapshot a record names, and
+# each replay file (absent until the first clear-sessions run).
 # Stray files (e.g. .tmp.*) are left out. Everything is only read.
 collect_host_state_paths() {
   local slot suffix status snapshot path record
@@ -614,6 +620,11 @@ collect_host_state_paths() {
       done
     done
   fi
+  for path in "${replay_files[@]}"; do
+    [[ -e "$path" || -L "$path" ]] || continue
+    [[ -f "$path" && ! -L "$path" ]] || backup_fail host-state "the replay file $path is not a regular file"
+    paths+=("$path")
+  done
   for path in "${paths[@]}"; do
     [[ "$path" == /?* && "$path" != *$'\n'* ]] || backup_fail host-state 'a host-state path is not absolute'
   done

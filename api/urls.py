@@ -3,7 +3,8 @@ from django.urls import path, re_path
 
 from api.views import (BulkHeirsView, CaseView, DeathsView, DeathView, DeceasedView, HeirsView, HeirView, NotFoundView,
                        OpenSavedCaseView, PresetsView, PreviewView, RestoreView, SavedCaseAutosaveView, SavedCaseCreateView, SavedCaseRenameView, SavedCaseView, SavedCaseNameSuggestionView, SavedCaseSharesView, SavedCasesView, SessionView,
-                       SharedViewView, ShareView)
+                       SharedViewView, ShareView,
+                       PrefillCheckView, PrefillRedeemView, PublicApiSettingsView)
 
 from reports.views import DraftReportView, SharedReportView
 
@@ -26,6 +27,8 @@ urlpatterns = [
     path('session/', SessionView.as_view(), name='session'),
     path('case/', CaseView.as_view(), name='case'),
     path('case/preview/', PreviewView.as_view(), name='case-preview'),
+    path('case/prefill/', PrefillCheckView.as_view(), name='case-prefill'),
+    path('case/prefill/redeem/', PrefillRedeemView.as_view(), name='case-prefill-redeem'),
     path('presets/', PresetsView.as_view(), name='presets'),
     path('case/deceased/', DeceasedView.as_view(), name='case-deceased'),
     path('case/deaths/', DeathsView.as_view(), name='case-deaths'),
@@ -56,6 +59,7 @@ urlpatterns = [
     path('support/tickets/', TicketCreateView.as_view(), name='support-tickets'),
     path('support/deletion/confirm/', DeletionConfirmView.as_view(), name='support-deletion-confirm'),
     path('support/inbound/<str:secret>/', InboundEmailView.as_view(), name='support-inbound'),
+    path('public-api/', PublicApiSettingsView.as_view(), name='public-api-settings'),
     # Must stay last: it matches everything the routes above did not.
     re_path(r'^.*$', NotFoundView.as_view(), name='not-found'),
 ]
