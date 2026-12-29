@@ -168,10 +168,10 @@ For a connection failure, read the web container's log on the server for lines s
 |---------|---------|
 | no line at all | The request did not reach the app: check the URL, then Cloudflare's Security Events. A GET or DELETE also writes no such line: it gets a 405 and appears only in the access log. |
 | `bad_origin` | The client sends an `Origin` that is not in `ALLOWED_ORIGINS`. |
-| `invalid_params`, `header_mismatch`, `unsupported_version` | The client most likely speaks an older MCP revision than 2026-07-28, the only one served. An `initialize` request without `_meta` is logged as `invalid_params`. Anthropic's [documentation](https://claude.com/docs/connectors/building/elicitation.md) (read 2026-12-27) says that some Claude connections open with `initialize` and that a server of 2026-07-28 alone cannot answer them. This gate then shows the transport is not enough; decide before shipping. |
+| `invalid_params`, `header_mismatch`, `unsupported_version` | The client's request does not fit the revision it speaks. Served are 2026-07-28 (with its `_meta` keys) and, for clients that open with `initialize`, 2025-11-25, 2025-06-18 and 2025-03-26. `unsupported_version` is another revision, for example 2024-11-05 or a newer one; then this gate shows the transport is not enough: decide before shipping. |
 | `unknown_method`, `unknown_tool` | The client calls something the server does not offer. |
 | `invalid_request`, `malformed_json`, `duplicate_key`, `too_large` | The client sends a message the server refuses. |
 | `rate_limited` | The hourly limit is used up; retry after the time given. |
 | `admission_unavailable`, `unavailable` | A server fault; see the `public_api failure` or `admission store failed` line beside it. |
-| `discovered`, `tools_listed`, `notification`, `listed`, `calculated`, `schools_differ`, `refused` | Normal: the request was answered. |
+| `discovered`, `initialized`, `pong`, `tools_listed`, `notification`, `listed`, `calculated`, `schools_differ`, `refused` | Normal: the request was answered. |
 | any other code on a tool line with status 200 | An input error in the arguments (for example `ambiguous_relationship`), which the assistant should resolve by asking. |

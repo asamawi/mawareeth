@@ -1,4 +1,5 @@
-"""The official MCP Python SDK client, with its defaults, against a live server: it gets what the public API gives."""
+"""The official MCP Python SDK client, with its defaults and in legacy mode (it opens with `initialize`), against a
+live server: it gets what the public API gives."""
 import asyncio
 import json
 from unittest.mock import patch
@@ -28,6 +29,9 @@ def without_link(result):
 @override_settings(ROOT_URLCONF='public_api.tests.urls', SECURE_SSL_REDIRECT=False,
                    PUBLIC_API_FREE_PER_IP_PER_HOUR=60, SNAPSHOT_WRITE_VERSION=2, SNAPSHOT_WRITE_EXTENDED=True)
 class OfficialClientTests(LiveServerTestCase):
+    options = {}  # the client's own defaults, which speak 2026-07-28
+    version = mcp.PROTOCOL_VERSION
+
     def setUp(self):
         patcher = patch.object(admission, 'WINDOW_SECONDS', WINDOW)
         patcher.start()
@@ -38,7 +42,7 @@ class OfficialClientTests(LiveServerTestCase):
     def connected(self, use):
         """What `use(client)` returns, for a client that was given the URL and nothing else."""
         async def run():
-            async with Client(self.url) as client:
+            async with Client(self.url, **self.options) as client:
                 return await use(client)
         return asyncio.run(run())
 
@@ -55,7 +59,7 @@ class OfficialClientTests(LiveServerTestCase):
             return client.protocol_version, client.server_info.name, client.instructions, await client.list_tools()
 
         version, name, instructions, listed = self.connected(use)
-        self.assertEqual((version, name, instructions), (mcp.PROTOCOL_VERSION, 'mawareeth', mcp.INSTRUCTIONS))
+        self.assertEqual((version, name, instructions), (self.version, 'mawareeth', mcp.INSTRUCTIONS))
         self.assertEqual([tool.name for tool in listed.tools],
                          ['list_relationships', 'list_bases', 'calculate_inheritance'])
 
@@ -118,7 +122,7 @@ class OfficialClientTests(LiveServerTestCase):
 
         async def run():
             async with httpx2.AsyncClient(headers={'Authorization': f'Bearer {secret}'}) as http:
-                async with Client(streamable_http_client(self.url, http_client=http)) as client:
+                async with Client(streamable_http_client(self.url, http_client=http), **self.options) as client:
                     try:
                         await client.call_tool('calculate_inheritance', body(heirs('son'), locale='fr'))
                     except MCPError as error:
@@ -127,22 +131,30 @@ class OfficialClientTests(LiveServerTestCase):
         error = asyncio.run(run())
         self.assertEqual((error.code, error.message), (mcp.UNAUTHORIZED, 'Clé API révoquée.'))
 
-    def test_a_client_of_an_older_revision_shows_the_version_that_is_served(self):
-        async def run():
-            async with Client(self.url, mode='legacy'):
-                self.fail('it connected')
-
-        found = None
-        try:
-            asyncio.run(run())
-        except* MCPError as errors:
-            found = errors.exceptions[0]
-        while isinstance(found, BaseExceptionGroup):
-            found = found.exceptions[0]
-        self.assertEqual(found.error.code, mcp.INVALID_PARAMS)
-        self.assertIn(mcp.PROTOCOL_VERSION, found.error.message)
-
     def test_get_and_delete_are_not_allowed(self):
         for method in ('GET', 'DELETE'):
             response = httpx2.request(method, self.url, headers={'Accept': 'text/event-stream'})
             self.assertEqual((response.status_code, response.headers['Allow']), (405, 'POST'))
+
+
+class LegacyClientTests(OfficialClientTests):
+    options = {'mode': 'legacy'}
+    version = mcp.OLDER_VERSIONS[0]
+
+    def test_each_older_revision_is_usable(self):
+        async def use(client):
+            listed = await client.list_tools()
+            await client.send_ping()
+            bases = await client.call_tool('list_bases')
+            try:
+                await client.call_tool('secret_tool')
+            except MCPError as error:
+                return client.protocol_version, listed, bases, error.error.code
+
+        for version in mcp.OLDER_VERSIONS:
+            with self.subTest(version=version), patch('mcp.client.session.LATEST_HANDSHAKE_VERSION', version):
+                negotiated, listed, bases, code = self.connected(use)
+                self.assertEqual((negotiated, code), (version, mcp.INVALID_PARAMS))
+                self.assertEqual(len(listed.tools), 3)
+                self.assertFalse(bases.is_error)
+                self.assertEqual(bases.structured_content, httpx2.get(f'{self.api_url}bases/').json())

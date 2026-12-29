@@ -11,7 +11,7 @@ OUTCOMES = ('ok', 'refused', 'invalid', 'limited', 'revoked', 'unavailable')
 BUCKETS = (('le_100', 100), ('le_250', 250), ('le_500', 500), ('le_1000', 1000), ('gt_1000', None))
 # The outcome codes of an answered request (`public_api.views`, `public_api.mcp`).
 _ANSWERED = frozenset(('calculated', 'schools_differ', 'listed', 'described', 'discovered', 'tools_listed',
-                       'notification'))
+                       'initialized', 'pong', 'notification'))
 _REQUESTS = 'mawareeth_public_api_requests_last_15m'
 _LATENCY = 'mawareeth_public_api_latency_last_15m'
 REQUESTS_HELP = 'Public API and MCP requests in the last 15 minutes.'

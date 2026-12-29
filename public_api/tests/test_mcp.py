@@ -23,6 +23,7 @@ from public_api.tests.test_parity import answered, descendants_case, public_requ
 
 MCP_URL = '/api/public/v1/mcp/'
 VERSION = '2026-07-28'
+OLDER = ['2025-11-25', '2025-06-18', '2025-03-26']
 META = {'io.modelcontextprotocol/protocolVersion': VERSION, 'io.modelcontextprotocol/clientCapabilities': {}}
 TOOLS = ['list_relationships', 'list_bases', 'calculate_inheritance']
 ABSENT = object()
@@ -57,6 +58,23 @@ def send(client, data, headers=None, **extra):
     return client.post(MCP_URL, raw, content_type='application/json', secure=True,
                        headers={key: value for key, value in found.items() if value is not None},
                        HTTP_ACCEPT='application/json, text/event-stream', **extra)
+
+
+def old(method='tools/call', name='calculate_inheritance', arguments=None, request_id=1, **params):
+    """A message of an older revision: no `io.modelcontextprotocol/` key in `_meta`."""
+    found = message(method, name, arguments, request_id, **params)
+    del found['params']['_meta']
+    return found
+
+
+def initialize(version=OLDER[0], request_id=1):
+    return old('initialize', request_id=request_id, protocolVersion=version, capabilities={},
+               clientInfo={'name': 'client', 'version': '1'})
+
+
+def old_headers(version=OLDER[0]):
+    """What an older client sends: the version it was given, if any, and neither method nor name."""
+    return {'MCP-Protocol-Version': version, 'Mcp-Method': None, 'Mcp-Name': None}
 
 
 class MCPTestCase(PublicApiTestCase):
@@ -275,7 +293,7 @@ class EnvelopeTests(MCPTestCase):
     def test_another_version(self):
         meta = {**META, 'io.modelcontextprotocol/protocolVersion': '2025-11-25'}
         shown = self.rejected(message(meta=meta), 400, -32022, {'MCP-Protocol-Version': '2025-11-25'}, request_id=1)
-        self.assertEqual(shown['error']['data'], {'supported': [VERSION], 'requested': '2025-11-25'})
+        self.assertEqual(shown['error']['data'], {'supported': [VERSION, *OLDER], 'requested': '2025-11-25'})
 
     def test_meta_without_the_version_or_the_capabilities(self):
         for meta in ({}, {'io.modelcontextprotocol/protocolVersion': VERSION},
@@ -283,11 +301,6 @@ class EnvelopeTests(MCPTestCase):
                      {**META, 'io.modelcontextprotocol/clientCapabilities': None}, []):
             with self.subTest(meta=meta):
                 self.rejected(message(meta=meta), 400, -32602, request_id=1)
-
-    def test_an_older_client_is_told_the_version(self):
-        data = {'jsonrpc': '2.0', 'id': 0, 'method': 'initialize', 'params': {'protocolVersion': '2025-11-25'}}
-        shown = self.rejected(data, 400, -32602, {'MCP-Protocol-Version': None, 'Mcp-Method': None}, request_id=0)
-        self.assertIn(VERSION, shown['error']['message'])
 
     def test_unknown_method_unknown_tool_and_arguments_that_are_no_object(self):
         for method in ('initialize', 'ping', 'prompts/list', 'resources/list', 'subscriptions/listen',
@@ -360,6 +373,138 @@ class EnvelopeTests(MCPTestCase):
                 admit.assert_not_called()
 
 
+class OlderClientTests(MCPTestCase):
+    def old(self, data, version=OLDER[0], **kwargs):
+        return self.send(data, old_headers(version), **kwargs)
+
+    def answer(self, data, version=OLDER[0]):
+        response = self.old(data, version)
+        self.assertEqual(response.status_code, 200, response.content)
+        shown = response.json()
+        self.assertEqual(set(shown), {'jsonrpc', 'id', 'result'}, response.content)
+        self.assertEqual((shown['jsonrpc'], type(shown['id']), shown['id']), ('2.0', type(data['id']), data['id']))
+        return shown['result']
+
+    def test_initialize_answers_a_served_revision(self):
+        for requested in OLDER:
+            for header in (None, requested, VERSION, 'unknown'):
+                with self.subTest(requested=requested, header=header):
+                    result = self.answer(initialize(requested), header)
+                    self.assertEqual(result, {'protocolVersion': requested, 'capabilities': {'tools': {}},
+                                              'serverInfo': mcp.SERVER_INFO, 'instructions': mcp.INSTRUCTIONS})
+
+    def test_initialize_with_another_revision_offers_the_latest_older_one(self):
+        for requested in ('2024-11-05', VERSION, 'text', ''):
+            with self.subTest(requested=requested):
+                self.assertEqual(self.answer(initialize(requested), None)['protocolVersion'], '2025-11-25')
+
+    def test_initialize_without_a_version_string(self):
+        for params in (None, [], 'text', {}, {'protocolVersion': 1}, {'protocolVersion': None}):
+            with self.subTest(params=params):
+                data = {'jsonrpc': '2.0', 'id': 0, 'method': 'initialize', 'params': params}
+                self.rejected(data, 200, -32602, old_headers(None), request_id=0)
+        self.rejected({'jsonrpc': '2.0', 'id': 0, 'method': 'initialize'}, 200, -32602, old_headers(None))
+
+    def test_initialize_cannot_be_part_of_a_batch(self):
+        for batch in ([initialize()], [old('tools/list', request_id=2), initialize()]):
+            with self.subTest(batch=batch), patch('public_api.mcp._answer') as answer:
+                self.rejected(batch, 400, -32600, old_headers(None))
+                answer.assert_not_called()
+
+    def test_initialize_with_the_meta_of_2026_07_28_is_an_unknown_method(self):
+        self.rejected(message('initialize', protocolVersion=OLDER[0]), 404, -32601, request_id=1)
+
+    def test_notifications(self):
+        note = {'jsonrpc': '2.0', 'method': 'notifications/initialized'}
+        for version in (None, *OLDER, VERSION):
+            with self.subTest(version=version):
+                response = self.old(note, version)
+                self.assertEqual((response.status_code, response.content), (202, b''))
+        for data in (note, [note], [note, old('tools/list')]):
+            with self.subTest(data=data), patch('public_api.mcp._answer') as answer:
+                shown = self.rejected(data, 400, -32602, old_headers('2024-11-05'))
+                self.assertNotIn('id', shown)
+                answer.assert_not_called()
+
+    def test_ping_and_the_tool_list(self):
+        tools = self.result(message('tools/list'))['tools']
+        for version in (None, *OLDER):
+            with self.subTest(version=version):
+                self.assertEqual(self.answer(old('ping'), version), {})
+                self.assertEqual(self.answer({'jsonrpc': '2.0', 'id': 1, 'method': 'ping'}, version), {})
+                self.assertEqual(self.answer(old('tools/list'), version), {'tools': tools})
+                bare = {'jsonrpc': '2.0', 'id': 1, 'method': 'tools/list'}
+                self.assertEqual(self.answer(bare, version), {'tools': tools})
+        for request_id in (0, 'a'):
+            self.assertEqual(self.answer(old('ping', request_id=request_id)), {})
+
+    def test_one_meta_key_alone_is_2026_07_28_whatever_the_header(self):
+        with patch('public_api.admission.admit') as admit:
+            for key, value in META.items():
+                for version in (None, OLDER[0]):
+                    with self.subTest(key=key, version=version):
+                        self.rejected(message(meta={key: value}), 400, -32602, old_headers(version), request_id=1)
+        admit.assert_not_called()
+
+    def test_other_meta_and_stray_headers_change_nothing(self):
+        data = old('tools/list')
+        data['params']['_meta'] = {'progressToken': 1}
+        response = self.send(data, {'MCP-Protocol-Version': OLDER[0], 'Mcp-Method': 'ping', 'Mcp-Session-Id': 'abc'})
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertIn('tools', response.json()['result'])
+        self.assertNotIn('Mcp-Session-Id', response.headers)
+        self.assertFalse(response.cookies)
+
+    def test_a_tool_answers_as_for_2026_07_28(self):
+        for name, arguments in (
+                ('calculate_inheritance', {**body(heirs('wife', 'son')), 'include_case_link': False}),
+                ('calculate_inheritance', {**body(heirs('son'), basis=JAFARI), 'include_case_link': False}),
+                ('calculate_inheritance', body(heirs('uncle'))), ('list_relationships', {'locale': 'ar'}),
+                ('list_bases', {})):
+            modern = self.result(message(name=name, arguments=arguments))
+            del modern['resultType'], modern['_meta']
+            for version in (None, *OLDER):
+                with self.subTest(name=name, arguments=arguments, version=version):
+                    self.assertEqual(self.answer(old(name=name, arguments=arguments), version), modern)
+
+    def test_unknown_method_unknown_tool_and_arguments_that_are_no_object(self):
+        cases = [(old(method), -32601, 404) for method in
+                 ('server/discover', 'prompts/list', 'resources/list', 'logging/setLevel', 'notifications/cancelled')]
+        cases += [(old(name='secret_tool'), -32602, 400), (old(name=7), -32602, 400)]
+        cases += [(old(arguments=arguments), -32602, 400) for arguments in ([], 'text', 3, False)]
+        cases += [({'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call', 'params': ['list_bases']}, -32602, 400),
+                  ({'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call'}, -32602, 400)]
+        with patch('public_api.admission.admit') as admit:
+            for data, code, in_a_batch in cases:
+                for version in (None, OLDER[1]):
+                    with self.subTest(data=data, version=version):
+                        self.rejected(data, 200, code, old_headers(version), request_id=1)
+                        self.rejected([data], in_a_batch, code, old_headers(version), request_id=1)
+                        first = old(name='list_bases', arguments={}, request_id=2)
+                        self.rejected([first, data], in_a_batch, code, old_headers(version), request_id=1)
+        admit.assert_not_called()
+
+    def test_another_version_header_without_meta(self):
+        for version in ('2024-11-05', '2026-01-01', 'text', ''):
+            for data in (old(), old('tools/list'), old('ping')):
+                with self.subTest(version=version, method=data['method']), \
+                        self.assertLogs('mawareeth.public_api', 'INFO') as logs:
+                    shown = self.rejected(data, 400, -32602, old_headers(version), request_id=1)
+                    self.assertEqual(shown['error']['data'], {'supported': OLDER, 'requested': version})
+                    self.assertIn('outcome=unsupported_version status=400', logs.output[-1])
+
+    def test_the_header_of_2026_07_28_without_meta(self):
+        for data in (old(), old('ping'), old('tools/list')):
+            with self.subTest(method=data['method']):
+                shown = self.rejected(data, 400, -32602, request_id=1)
+                self.assertIn('_meta', shown['error']['message'])
+                self.assertNotIn('data', shown['error'])
+
+    def test_a_bad_origin(self):
+        for data in (initialize(), old()):
+            self.rejected(data, 403, -32600, {**old_headers(), 'Origin': 'https://evil.example'})
+
+
 @override_settings(PUBLIC_API_FREE_PER_IP_PER_HOUR=60)
 class MCPAdmissionTests(AdmissionTestCase):
     def send(self, data, client=None, headers=None):
@@ -372,12 +517,15 @@ class MCPAdmissionTests(AdmissionTestCase):
         return dict(found)
 
     def test_each_valid_call_is_one_unit_and_an_mcp_call(self):
-        calls = [message(arguments=body(heirs('son'), locale='fr')), message(arguments=body(heirs('son'), JAFARI)),
-                 message(name='list_relationships', arguments={}), message(name='list_bases',
-                                                                          arguments={'locale': 'all'})]
-        self.assertEqual([self.send(data).status_code for data in calls], [200] * 4)
-        self.assertEqual(self.window(), [('public_api', 4)])
-        self.assertEqual((self.counted(), self.counted('api_call')), ({'en': 2, 'fr': 1, 'unknown': 1}, {}))
+        for times, (build, headers) in enumerate(((message, None), (old, old_headers())), start=1):
+            with self.subTest(build=build.__name__):
+                calls = [build(arguments=body(heirs('son'), locale='fr')), build(arguments=body(heirs('son'), JAFARI)),
+                         build(name='list_relationships', arguments={}),
+                         build(name='list_bases', arguments={'locale': 'all'})]
+                self.assertEqual([self.send(data, headers=headers).status_code for data in calls], [200] * 4)
+                self.assertEqual(self.window(), [('public_api', 4 * times)])
+                self.assertEqual((self.counted(), self.counted('api_call')),
+                                 ({'en': 2 * times, 'fr': times, 'unknown': times}, {}))
 
     def test_protocol_notifications_and_invalid_calls_are_free(self):
         for data in (message('server/discover'), message('tools/list'),
@@ -385,6 +533,72 @@ class MCPAdmissionTests(AdmissionTestCase):
                      message(arguments=body(heirs('cousin'))), message(name='nothing'), '{'):
             self.send(data)
         self.assertEqual((self.window(), self.counted()), ([], {}))
+
+    def test_an_older_client_connects_lists_and_calls_for_one_unit_and_no_session(self):
+        client = self.client_class(enforce_csrf_checks=True)
+        client.cookies['sessionid'] = 'a' * 32
+        note = {'jsonrpc': '2.0', 'method': 'notifications/initialized'}
+        with CaptureQueriesContext(connection) as queries, self.assertLogs('mawareeth', 'INFO') as logs:
+            responses = [self.send(initialize(), client, old_headers(None))]
+            responses += [self.send(data, client, old_headers()) for data in
+                          (note, old('ping'), old('tools/list'), old(arguments=body(heirs('cousin'))))]
+            self.assertEqual((self.window(), self.counted()), ([], {}))
+            responses.append(self.send(old(), client, old_headers()))
+        self.assertEqual([response.status_code for response in responses], [200, 202, 200, 200, 200, 200])
+        self.assertEqual(responses[-1].json()['result']['structuredContent']['status'], 'calculated')
+        self.assertFalse(any(response.cookies or 'Mcp-Session-Id' in response.headers for response in responses))
+        self.assertNotIn('django_session', ' '.join(q['sql'] for q in queries.captured_queries))
+        self.assertEqual((self.window(), self.counted()), ([('public_api', 1)], {'en': 1}))
+        written = '\n'.join(logs.output)
+        for line in ('tool=- outcome=initialized status=200', 'tool=- outcome=notification status=202',
+                     'tool=- outcome=pong status=200', 'tool=- outcome=tools_listed status=200',
+                     'tool=calculate_inheritance outcome=calculated status=200'):
+            self.assertIn(line, written)
+        for absent in (*OLDER, IP):
+            self.assertNotIn(absent, written)
+
+    def test_nothing_an_older_client_says_of_itself_is_logged(self):
+        hello = old('initialize', request_id='Sentinelid', protocolVersion=OLDER[0],
+                    capabilities={'experimental': {'Sentinelcapability': {}}},
+                    clientInfo={'name': 'Sentinelclient', 'version': 'Sentinelversion'})
+        with self.assertLogs('mawareeth', 'INFO') as logs:
+            accepted = self.send(hello, headers=old_headers(None))
+            refused = self.send([hello], headers=old_headers(None))
+        self.assertEqual((accepted.status_code, refused.status_code), (200, 400))
+        self.assertNotIn('sentinel', '\n'.join(logs.output).lower())
+
+    def test_an_older_batch_over_five_admits_nothing(self):
+        batch = [old(request_id=i) for i in range(5)] + [{'jsonrpc': '2.0', 'method': 'notifications/progress'}]
+        response = self.send(batch, headers=old_headers())
+        self.assertEqual((response.status_code, response.json()['error']['code']), (400, -32600))
+        self.assertEqual((self.window(), self.counted()), ([], {}))
+
+    @override_settings(PUBLIC_API_FREE_PER_IP_PER_HOUR=1)
+    def test_an_older_client_over_the_limit_or_with_the_store_down(self):
+        self.send(old(), headers=old_headers())
+        response = self.send(old(request_id='r'), headers=old_headers())
+        shown = response.json()
+        data = shown['error']['data']
+        self.assertEqual((response.status_code, shown['id'], shown['error']['code']), (429, 'r', 429))
+        self.assertEqual((shown['error']['message'], response['Retry-After']),
+                         (data['detail'], str(data['retry_after'])))
+        with patch('metrics.admission.admit', side_effect=counter.AdmissionUnavailable):
+            response = self.send(old(), headers=old_headers(None))
+        self.assertEqual((response.status_code, response.json()['error']['code']), (503, -32603))
+
+    @override_settings(PUBLIC_API_FREE_PER_IP_PER_HOUR=2)
+    def test_an_older_batch_pays_for_each_call_in_order(self):
+        batch = [old(request_id=1), {'jsonrpc': '2.0', 'method': 'notifications/progress'},
+                 old(request_id=2), old('ping', request_id=3), old(request_id=4)]
+        response = self.send(batch, headers=old_headers(None))
+        shown = response.json()
+        self.assertEqual((response.status_code, [item['id'] for item in shown]), (200, [1, 2, 3, 4]))
+        self.assertEqual(['result' in item for item in shown], [True, True, True, False])
+        self.assertEqual(shown[2]['result'], {})
+        self.assertFalse({'resultType', '_meta'} & set(shown[0]['result']))
+        self.assertEqual(shown[3]['error']['code'], mcp.RATE_LIMITED)
+        self.assertIn('Retry-After', response.headers)
+        self.assertEqual((self.window(), self.counted()), ([('public_api', 3)], {'en': 2}))
 
     def test_a_session_cookie_is_never_read_and_none_is_set(self):
         client = self.client_class(enforce_csrf_checks=True)
@@ -396,14 +610,18 @@ class MCPAdmissionTests(AdmissionTestCase):
         self.assertFalse(response.cookies)
         self.assertNotIn('django_session', ' '.join(q['sql'] for q in queries.captured_queries))
 
-    @override_settings(PUBLIC_API_FREE_PER_IP_PER_HOUR=2)
-    def test_the_api_and_mcp_share_one_bucket(self):
+    @override_settings(PUBLIC_API_FREE_PER_IP_PER_HOUR=4)
+    def test_the_api_and_mcp_of_every_revision_share_one_bucket(self):
+        def answers():
+            return [self.send(message()).status_code, self.send(old(), headers=old_headers()).status_code,
+                    self.send(old(), headers=old_headers(None)).status_code]
+
         self.assertEqual(self.post(body(heirs('son'))).status_code, 200)
-        self.assertEqual(self.send(message()).status_code, 200)
+        self.assertEqual(answers(), [200] * 3)
         self.assertEqual(self.get(DOCUMENT_URL).status_code, 429)
-        self.assertEqual(self.send(message()).status_code, 429)
-        self.assertEqual(self.window(), [('public_api', 4)])
-        self.assertEqual((self.counted(), self.counted('api_call')), ({'en': 1}, {'en': 1}))
+        self.assertEqual(answers(), [429] * 3)
+        self.assertEqual(self.window(), [('public_api', 8)])
+        self.assertEqual((self.counted(), self.counted('api_call')), ({'en': 3}, {'en': 1}))
 
     @override_settings(PUBLIC_API_FREE_PER_IP_PER_HOUR=1)
     def test_over_the_limit(self):

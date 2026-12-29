@@ -36,7 +36,7 @@ npm run test:e2e
 
 ## The API page
 
-`/<locale>/api/` explains the public API and MCP server. It is static, except for the free limit, which it reads when viewed from `GET /api/v1/public-api/` (Django's `PUBLIC_API_FREE_PER_IP_PER_HOUR`; the request does not count against the limit). It never calls `/api/public/v1/`. Its example requests are data in `src/app/[locale]/api/examples.json`, which `public_api/tests/test_page_examples.py` posts to the server.
+`/<locale>/api/` explains the public API and MCP server. It is static, except for the free limit, which it reads when viewed from `GET /api/v1/public-api/` (Django's `PUBLIC_API_FREE_PER_IP_PER_HOUR`; the request does not count against the limit). It never calls `/api/public/v1/`. Its example requests are data in `src/app/[locale]/api/examples.json`, which `public_api/tests/test_page_examples.py` posts to the server. The MCP protocol revisions the page names are `mcp.revisions` there, which the same test holds equal to the server's.
 
 ## Browser tests
 

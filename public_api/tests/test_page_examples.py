@@ -4,6 +4,7 @@ from pathlib import Path
 
 from django.conf import settings
 
+from public_api import mcp
 from public_api.tests.base import PublicApiTestCase
 
 EXAMPLES = Path(settings.BASE_DIR) / 'web' / 'src' / 'app' / '[locale]' / 'api' / 'examples.json'
@@ -34,3 +35,6 @@ class PageExampleTests(PublicApiTestCase):
         self.assertEqual(response.status_code, 200, response.content)
         self.assertEqual({tool['name'] for tool in response.json()['result']['tools']},
                          {'calculate_inheritance', 'list_relationships', 'list_bases'})
+
+    def test_the_revisions_named_are_the_served_ones(self):
+        self.assertEqual(self.examples['mcp']['revisions'], [mcp.PROTOCOL_VERSION, *mcp.OLDER_VERSIONS])

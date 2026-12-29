@@ -1338,3 +1338,9 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
   summary: Update the privacy text, which still lists an API as planned.
   evidence: The `privacy` blocks of `web/src/i18n/public-pages.ts` ("Planned features"); the story excluded changes to existing translated strings.
   resolution: Done on 2026-12-28: the privacy text describes the API as it works now, in all 8 Locales. Native and owner review of the new text is still open.
+
+## Story 20.5 follow-up: older MCP clients
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-20-5-serve-older-mcp-clients.md`
+  summary: Native review wanted for the changed API page sentence that names the MCP protocol revisions (`api.mcpProtocol` in `public-pages.ts`) in the 7 Locales other than English (ar, fr, ur, hi, id, ms, tr).
+  evidence: `web/src/i18n/public-pages.ts`, drafted without native review; the English is "Transport: Streamable HTTP. Protocol revisions: {revisions}."
