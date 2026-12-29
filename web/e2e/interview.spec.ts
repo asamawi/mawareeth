@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
 import { messages, locales, directionOf } from "../src/i18n/messages";
-import { terms } from "../src/i18n/catalog.generated";
+import { terms } from "../src/i18n/terms.generated";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";

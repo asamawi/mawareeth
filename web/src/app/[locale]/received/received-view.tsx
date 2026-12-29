@@ -9,6 +9,7 @@ import { loginHref, receivedPath, signupHref } from "@/i18n/paths";
 
 import { buttonClass } from "../interview/form-bits";
 import { countryName, fill } from "../interview/country-law";
+import { useNoticeTexts } from "@/interview/notice-context";
 import { noticeText } from "@/interview/notices";
 import { recipientCivilLawNotice, recipientCountryNotice, recipientRefusalLines } from "@/interview/results";
 import { Available } from "../results/results-view";
@@ -22,6 +23,7 @@ function takeId(): number | null {
 
 /** A shared case, read-only. It never touches the visitor's own case. */
 export function ReceivedView({ messages, locale }: { messages: Messages; locale: string }) {
+  const notices = useNoticeTexts();
   const [attempt, setAttempt] = useState(0);
   const [loaded, setLoaded] = useState<{ attempt: number; state: State; id: number | null } | null>(null);
   const text = messages.shared;
@@ -88,7 +90,7 @@ export function ReceivedView({ messages, locale }: { messages: Messages; locale:
   );
   if (view.preview.status !== "available") {
     const lines = recipientRefusalLines(view.preview, messages.interview);
-    const disclaimer = view.preview.status === "unavailable" ? noticeText(view.preview.presented ?? undefined, "disclaimer", locale) : null;
+    const disclaimer = view.preview.status === "unavailable" ? noticeText(view.preview.presented ?? undefined, "disclaimer", notices) : null;
     return <>{banner}<div role="alert" className={`${shell}`}>{(lines ?? [text.error]).map((line) => <p key={line}>{line}</p>)}{disclaimer && <p data-notice="disclaimer" className="rounded-[6px] border border-current/60 p-3 font-semibold">{disclaimer}</p>}{recipientCountryNotice(view.preview) && <p data-notice="country_notice" className="rounded-[6px] border border-current/60 p-3">{recipientCountryNotice(view.preview)}</p>}{recipientCivilLawNotice(view.preview) && <p data-notice="civil_law" className="rounded-[6px] border border-current/60 p-3">{recipientCivilLawNotice(view.preview)}</p>}{lines && <p><Link href={`/${locale}/contact/`} prefetch={false} className="underline underline-offset-4">{messages.interview.contactHelp}</Link></p>}</div></>;
   }
   return (

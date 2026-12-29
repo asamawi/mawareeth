@@ -31,7 +31,7 @@ async function mount(locale: Locale = "en", read: Read = { status: 200, body: { 
   };
   const node = document.createElement("div"); document.body.append(node);
   const root = createRoot(node);
-  await act(async () => { root.render(<AccountForm locale={locale} />); });
+  await act(async () => { root.render(<AccountForm locale={locale} auth={messages[locale].auth} text={messages[locale].account} />); });
   return { node, posts, redirects, reads,
     respond(value: { status: number; body: object } | "offline") { reply = value; },
     async submit(name?: string) {

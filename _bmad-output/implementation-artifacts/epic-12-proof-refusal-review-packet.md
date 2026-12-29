@@ -224,7 +224,7 @@ All 31 lineage paths of `api/kinship.py` `PATHS` (f father, m mother, s son, d d
 
 ## Hints, ambiguity questions and spouse wording
 
-These live in `web/src/i18n/messages.ts`. Read each in en/ar/fr in the review page, or in its row of `epic-12-copy-review-checklist.md` under the backlog reference shown.
+These live in `web/src/i18n/locales/<code>.messages.ts`. Read each in en/ar/fr in the review page, or in its row of `epic-12-copy-review-checklist.md` under the backlog reference shown.
 
 | Key | Consumer | Row in epic-12-copy-review-checklist.md under backlog reference |
 | --- | --- | --- |

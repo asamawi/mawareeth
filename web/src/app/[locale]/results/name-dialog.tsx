@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { NAME_LIMIT, graphemeCount, suggestedName } from "@/api/saved-cases";
 import type { Messages } from "@/i18n/messages";
-import { directionOf } from "@/i18n/messages";
+import { directionOf } from "@/i18n/locale";
 import { buttonClass } from "../interview/form-bits";
 import { CaseNameField } from "./case-name-field";
 

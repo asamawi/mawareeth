@@ -936,7 +936,7 @@ action_items:
       pages load only the active Locale (shared chunk 171 KB raw / 37 KB gzip carries
       all 8 Locales on 144 pages); record sizes before and after (A-2)"
     owner: "dev"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-18-retro-2026-12-22.md"
   - id: "epic-18-retro-item-103-spec-reconciliation-amend-epics-md-epic"
     epic: 18

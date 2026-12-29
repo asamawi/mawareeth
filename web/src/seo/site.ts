@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { fallbackLocale, localeConfig } from "../i18n/catalog.generated.ts";
-import { locales, type Locale } from "../i18n/messages.ts";
+import { locales, type Locale } from "../i18n/locale.ts";
 
 /** The canonical origin of the site. */
 export const SITE_URL = "https://www.mawareeth.com";

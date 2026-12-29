@@ -44,6 +44,12 @@ function call(method: string, path: string, options: { token?: string | null; or
 
 const read = (...parts: string[]) => readFileSync(join(root, ...parts), "utf8");
 const lines = (text: string) => text.split(/\r?\n/);
+/** Every handwritten Locale file but `edited`, as bytes. */
+const otherLocaleFiles = (edited: string) =>
+  readdirSync(join(root, "web", "src", "i18n", "locales"))
+    .filter((name) => !name.endsWith(".generated.ts") && name !== edited)
+    .sort()
+    .map((name) => [name, readFileSync(join(root, "web", "src", "i18n", "locales", name)).toString("base64")]);
 const changedLines = (before: string, after: string) => lines(after).filter((line, i) => line !== lines(before)[i]).length;
 
 before(async () => {
@@ -115,19 +121,22 @@ test("an edit and an outcome round-trip through the real files, and npm run i18n
   assert.match(stateOf().sha, /^[0-9a-f]{64}$/);
   assert.equal(checklist.entries.length, entries.length);
 
-  const messagesBefore = read("web", "src", "i18n", "messages.ts");
+  const messagesBefore = read("web", "src", "i18n", "locales", "fr.messages.ts");
   const current = entries.find((e) => e.key === key)!.locales!.fr.leaves[0].text;
+  const beforeMessagesEdit = otherLocaleFiles("fr.messages.ts");
+  assert.ok(beforeMessagesEdit.length > 1);
   const edited = await call("POST", "/api/edit", { body: { kind: "messages", path: "interview.previewFailed", locale: "fr", text: `${current} (relu)` } });
   assert.equal(edited.status, 200, JSON.stringify(edited.body));
   assert.deepEqual(edited.body.reset, [key]);
   assert.equal(edited.body.check.ok, true, edited.body.check.output);
-  const messagesAfter = read("web", "src", "i18n", "messages.ts");
+  const messagesAfter = read("web", "src", "i18n", "locales", "fr.messages.ts");
   assert.equal(changedLines(messagesBefore, messagesAfter), 1);
+  assert.deepEqual(otherLocaleFiles("fr.messages.ts"), beforeMessagesEdit);
   assert.ok(messagesAfter.includes(`${current} (relu)`));
   assert.deepEqual(stateOf(), { owner: "pending", native: "pending" });
 
   // Empty text and a lost placeholder write nothing.
-  const filesBefore = read("web", "src", "i18n", "messages.ts");
+  const filesBefore = read("web", "src", "i18n", "locales", "fr.messages.ts");
   const empty = await call("POST", "/api/edit", { body: { kind: "messages", path: "interview.previewFailed", locale: "fr", text: "  " } });
   assert.equal(empty.status, 400);
   assert.match(empty.body.error, /empty/);
@@ -138,7 +147,7 @@ test("an edit and an outcome round-trip through the real files, and npm run i18n
   const lost = await call("POST", "/api/edit", { body: { kind: "messages", path: withPlaceholder!.key.slice("messages:".length), locale: "fr", text: "Sans paramètre" } });
   assert.equal(lost.status, 400);
   assert.match(lost.body.error, /placeholders/);
-  assert.equal(read("web", "src", "i18n", "messages.ts"), filesBefore);
+  assert.equal(read("web", "src", "i18n", "locales", "fr.messages.ts"), filesBefore);
 
   // A leaf that is not a plain string literal is read-only and refused.
   const derived = entries.flatMap((e) => (e.key.startsWith("messages:") ? (e.locales?.fr?.leaves ?? []) : [])).find((l) => !l.editable);
@@ -171,10 +180,12 @@ test("an edit and an outcome round-trip through the real files, and npm run i18n
     .flatMap((e) => e.locales?.fr?.leaves ?? [])
     .find((l) => l.editable && l.text.length < 200 && !l.text.includes("{"))!;
   assert.ok(publicLeaf, "an editable public leaf");
-  const publicBefore = read("web", "src", "i18n", "public-pages.ts");
+  const publicBefore = read("web", "src", "i18n", "locales", "fr.public.ts");
+  const beforePublicEdit = otherLocaleFiles("fr.public.ts");
   const publicEdit = await call("POST", "/api/edit", { body: { kind: "public", path: publicLeaf.path, locale: "fr", text: `${publicLeaf.text} (relu)` } });
   assert.equal(publicEdit.status, 200, JSON.stringify(publicEdit.body));
-  assert.equal(changedLines(publicBefore, read("web", "src", "i18n", "public-pages.ts")), 1);
+  assert.equal(changedLines(publicBefore, read("web", "src", "i18n", "locales", "fr.public.ts")), 1);
+  assert.deepEqual(otherLocaleFiles("fr.public.ts"), beforePublicEdit);
 
   // Editing a catalog term also resets a messages entry that shows that term.
   const viaCatalog = entries.find((e) => e.key.startsWith("messages:") && e.locales?.fr?.leaves.some((l) => !l.editable))!;

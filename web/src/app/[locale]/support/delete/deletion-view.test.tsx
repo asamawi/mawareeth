@@ -35,7 +35,7 @@ async function run(url: string, respond: (init?: RequestInit) => Response, steps
   const root = createRoot(node);
   try {
     const text = (await import("@/i18n/messages")).messages.en;
-    await act(async () => root.render(<DeletionView messages={text} locale="en" />));
+    await act(async () => root.render(<DeletionView text={text.supportDeletion} locale="en" />));
     await settle();
     assert.ok(replaced.every((u) => !u.includes("#")), "the hash is stripped");
     await steps(node, posts);

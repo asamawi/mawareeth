@@ -4,7 +4,8 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { terms, type TermKey } from "./catalog.generated.ts";
+import { type TermKey } from "./catalog.generated.ts";
+import { terms } from "./terms.generated.ts";
 import { messages } from "./messages.ts";
 import { publicText } from "./public-pages.ts";
 

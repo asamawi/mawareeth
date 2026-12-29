@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
-import { terms } from "../src/i18n/catalog.generated";
+import { terms } from "../src/i18n/terms.generated";
 import { messages } from "../src/i18n/messages";
 import { lineageFixture, openCanvasFixture, openFiftyHeirs, openHeirsScreen, openPreview, sheetOf } from "./family";
 import { readFileSync } from "node:fs";

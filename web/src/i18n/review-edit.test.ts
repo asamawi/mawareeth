@@ -38,30 +38,30 @@ function ok<T extends { ok: boolean }>(value: T): Extract<T, { ok: true }> {
 }
 
 test("replaceTsLiteral changes only the addressed literal, whatever the key and quote style", () => {
-  const a = ok(replaceTsLiteral(TS, "messages", "ar", "interview.previewFailed", 'نص "جديد"'));
+  const a = ok(replaceTsLiteral(TS, "messages", "ar.interview.previewFailed", 'نص "جديد"'));
   assert.equal(a.source, TS.replace('"فشل"', '"نص \\"جديد\\""'));
-  const b = ok(replaceTsLiteral(TS, "messages", "ar", "interview.bare", "don't"));
+  const b = ok(replaceTsLiteral(TS, "messages", "ar.interview.bare", "don't"));
   assert.equal(b.source, TS.replace("'it\\'s'", "'don\\'t'"));
   // The same text under another key and another locale is untouched.
-  const c = ok(replaceTsLiteral(TS, "messages", "fr", "interview.bare", "x"));
+  const c = ok(replaceTsLiteral(TS, "messages", "fr.interview.bare", "x"));
   assert.equal(c.source, TS.replace('bare: "same", quoted: "same"', 'bare: "x", quoted: "same"'));
   assert.ok(c.source.includes("\r\n"));
 });
 
 test("replaceTsLiteral follows array paths and template literals", () => {
-  const a = ok(replaceTsLiteral(TS, "messages", "ar", "items[1].body", "B1"));
+  const a = ok(replaceTsLiteral(TS, "messages", "ar.items[1].body", "B1"));
   assert.equal(a.source, TS.replace('"b1"', '"B1"'));
-  const b = ok(replaceTsLiteral(TS, "messages", "ar", "items[0].title", "a`b${c}\nd"));
+  const b = ok(replaceTsLiteral(TS, "messages", "ar.items[0].title", "a`b${c}\nd"));
   assert.ok(b.source.includes("title: `a\\`b\\${c}\\nd`"));
 });
 
 test("a leaf that is not a string literal, or a missing path, is refused with a reason", () => {
-  const call = replaceTsLiteral(TS, "messages", "ar", "relationships.son", "x");
+  const call = replaceTsLiteral(TS, "messages", "ar.relationships.son", "x");
   assert.equal(call.ok, false);
   assert.match((call as { reason: string }).reason, /not a plain string literal \(CallExpression\)/);
-  assert.equal(replaceTsLiteral(TS, "messages", "ar", "interview.nope", "x").ok, false);
-  assert.equal(replaceTsLiteral(TS, "nothing", "ar", "interview.bare", "x").ok, false);
-  assert.equal(locateTsLiteral(parseTs(TS), "messages", "ar", "items[5].body").ok, false);
+  assert.equal(replaceTsLiteral(TS, "messages", "ar.interview.nope", "x").ok, false);
+  assert.equal(replaceTsLiteral(TS, "nothing", "ar.interview.bare", "x").ok, false);
+  assert.equal(locateTsLiteral(parseTs(TS), "messages", "ar.items[5].body").ok, false);
 });
 
 const PO = [

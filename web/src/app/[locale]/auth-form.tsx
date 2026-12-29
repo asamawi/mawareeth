@@ -5,10 +5,10 @@ import { submitAuth, authDestination, passwordChangeStatus, type AuthAction } fr
 import { loginHref } from "@/i18n/paths";
 import { readCsrfToken } from "@/api/case";
 import { fetchSession } from "@/api/session";
-import { directionOf, messages, type Locale } from "@/i18n/messages";
+import { directionOf, type Locale } from "@/i18n/locale";
+import type { Messages } from "@/i18n/messages";
 
-export function AuthForm({ locale, action }: { locale: Locale; action: Exclude<AuthAction, "logout"> }) {
-  const t = messages[locale].auth;
+export function AuthForm({ locale, action, text: t }: { locale: Locale; action: Exclude<AuthAction, "logout">; text: Messages["auth"] }) {
   const formRef = useRef<HTMLFormElement>(null);
   const [hasPassword, setHasPassword] = useState<boolean | null>(null);
   const [tokenValid, setTokenValid] = useState(false);

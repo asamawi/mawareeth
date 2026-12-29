@@ -2,7 +2,7 @@
 that cannot cite a rule it used.
 
 The term catalogs have no entry for them; the web app words them itself. These are its sentences
-(`countryLawGone` and `countryLawUncited` in web/src/i18n/messages.ts), and a test keeps them equal.
+(`countryLawGone` and `countryLawUncited` in web/src/i18n/locales/<code>.messages.ts), and a test keeps them equal.
 """
 TEXTS = {
     'preset_unavailable': {

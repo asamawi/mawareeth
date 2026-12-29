@@ -149,7 +149,7 @@ test("email invitation form sends and revokes an invite", async () => {
   };
   const node = container;
   try {
-    await act(async () => root.render(<InvitePanel savedId={5} locale="en" />));
+    await act(async () => root.render(<InvitePanel savedId={5} locale="en" text={messages.en.invites} />));
     await settle();
     const input = node.querySelector<HTMLInputElement>("input[type=email]")!;
     assert.ok(node.querySelector(`label[for="${input.id}"]`));
@@ -184,7 +184,7 @@ test("a stale initial invite list cannot overwrite the list refreshed after send
     }
     return Response.json({ invites: [row] });
   };
-  await act(async () => root.render(<InvitePanel savedId={5} locale="en" />));
+  await act(async () => root.render(<InvitePanel savedId={5} locale="en" text={messages.en.invites} />));
   await settle();
   const input = container.querySelector<HTMLInputElement>("input[type=email]")!;
   await act(async () => {
@@ -218,7 +218,7 @@ test("the share and invitation lists ask for their date texts in the page Locale
     asked[key] = (init?.headers as Record<string, string>)["Accept-Language"];
     return Response.json({ [key]: [] });
   };
-  await act(async () => root.render(<><SharePanel savedId={1} created={created} locale="fr" text={text} /><InvitePanel savedId={1} locale="fr" /></>));
+  await act(async () => root.render(<><SharePanel savedId={1} created={created} locale="fr" text={text} /><InvitePanel savedId={1} locale="fr" text={messages.fr.invites} /></>));
   await settle();
   assert.deepEqual(asked, { shares: "fr", invites: "fr" });
 });

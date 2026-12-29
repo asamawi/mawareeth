@@ -3,7 +3,8 @@
 import { useEffect, useRef } from "react";
 
 import { defaultLocale } from "@/i18n/catalog.generated";
-import { directionOf, isLocale, messages, type Locale } from "@/i18n/messages";
+import { directionOf, isLocale, type Locale } from "@/i18n/locale";
+import { pageErrors } from "@/i18n/page-errors.generated";
 
 import { reloadForChunkError } from "./chunk-recovery";
 
@@ -29,7 +30,7 @@ const buttonStyle = {
 
 export default function GlobalError({ error }: { error: unknown; retry?: () => void }) {
   const locale = localeFromPath();
-  const text = messages[locale].pageError;
+  const text = pageErrors[locale];
   const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {

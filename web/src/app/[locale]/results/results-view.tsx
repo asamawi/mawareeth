@@ -23,6 +23,7 @@ import { estateModel } from "@/interview/tree";
 import { FamilyTree } from "../interview/family-tree";
 import { crumbTextOf } from "../interview/death-breadcrumb";
 import { LocaleBeta } from "../locale-beta";
+import { useNoticeTexts } from "@/interview/notice-context";
 import { noticeText, servedCivilLawNotice, servedLocaleBetaNotice, suppliedFactsText } from "@/interview/notices";
 import { buttonClass } from "../interview/form-bits";
 import { primaryButton } from "../ui";
@@ -52,6 +53,7 @@ type Refocus = { question: string; person: string | null; kind?: string; link?: 
  * proof are the server's, shown only while the preview matches the loaded case.
  */
 export function ResultsView({ messages, locale }: { messages: Messages; locale: string }) {
+  const notices = useNoticeTexts();
   const [attempt, setAttempt] = useState(0);
   const [loaded, setLoaded] = useState<{ attempt: number; value: Loaded } | null>(null);
   const text = messages.results;
@@ -149,7 +151,7 @@ export function ResultsView({ messages, locale }: { messages: Messages; locale: 
   const { kase, outcome } = current;
   const state = resultsState(kase, outcome);
   const refused = outcome?.kind === "preview" && outcome.preview.status === "unavailable" ? outcome.preview : null;
-  const refusedDisclaimer = refused && noticeText(refused.presented ?? undefined, "disclaimer", locale);
+  const refusedDisclaimer = refused && noticeText(refused.presented ?? undefined, "disclaimer", notices);
   // The link is offered in every state that has a case to change, except one with no live case behind it.
   const countryLaw =
     kase !== null && state.kind !== "empty" && state.kind !== "loading" && !(state.kind === "error" && state.error === "gone") ? (
@@ -340,6 +342,7 @@ function ResultsBequestPrompt({
   onChanged: (focus?: Refocus) => void;
   conflict?: boolean;
 }) {
+  const notices = useNoticeTexts();
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState<BasisFailure>(null);
   const request = useRef<AbortController | null>(null);
@@ -389,7 +392,7 @@ function ResultsBequestPrompt({
   return (
     <BequestPrompt
       messages={messages.interview}
-      text={noticeText(presented, "obligatory_bequest_prompt", locale)}
+      text={noticeText(presented, "obligatory_bequest_prompt", notices)}
       choices={prompt.choices}
       saving={saving}
       failed={failed}
@@ -499,6 +502,7 @@ export function Available({
   /** The last "Not now" lost to a newer revision: the prompt keeps its alert. */
   dismissConflict?: boolean;
 }) {
+  const notices = useNoticeTexts();
   const text = messages.results;
   const interview = messages.interview;
   const [pdf, setPdf] = useState<{ text: string | null; seq: number } | undefined>(undefined);
@@ -516,12 +520,12 @@ export function Available({
   );
   const layers = layersOf(kase);
   const presented = preview.presented;
-  const disclaimer = noticeText(presented, "disclaimer", locale);
-  const countryNotice = presented?.notices.some((notice) => notice.code === "country_notice") ? noticeText(presented, "country_notice", locale) : null;
-  const civilLaw = presented?.notices.some((notice) => notice.code === "civil_law") ? noticeText(presented, "civil_law", locale) : null;
-  const countryBeta = presented?.notices.some((notice) => notice.code === "country_beta") ? noticeText(presented, "country_beta", locale) : null;
-  const localeBeta = presented?.notices.some((notice) => notice.code === "locale_beta") ? noticeText(presented, "locale_beta", locale) : null;
-  const supplied = suppliedFactsText(locale, kase.deceased?.estate != null);
+  const disclaimer = noticeText(presented, "disclaimer", notices);
+  const countryNotice = presented?.notices.some((notice) => notice.code === "country_notice") ? noticeText(presented, "country_notice", notices) : null;
+  const civilLaw = presented?.notices.some((notice) => notice.code === "civil_law") ? noticeText(presented, "civil_law", notices) : null;
+  const countryBeta = presented?.notices.some((notice) => notice.code === "country_beta") ? noticeText(presented, "country_beta", notices) : null;
+  const localeBeta = presented?.notices.some((notice) => notice.code === "locale_beta") ? noticeText(presented, "locale_beta", notices) : null;
+  const supplied = suppliedFactsText(notices, kase.deceased?.estate != null);
   const schoolLine = presented?.school_line ?? null;
   // A single estate shows the calculation steps; the evidence lists one entry per death otherwise.
   const single = presented !== undefined && presented.evidence.length === 1 ? presented.evidence[0] : null;
@@ -555,7 +559,7 @@ export function Available({
       )}
       {localeBeta && <LocaleBeta locale={locale} text={localeBeta} className="rounded-[6px] border border-current/60 p-3" />}
       {gate && supplied && <p data-notice="supplied-facts" className="rounded-[6px] border border-current/60 p-3">{supplied}</p>}
-      {gate ? <AuthGate key={`${kase.id}:${kase.madhab ?? ""}`} caseId={kase.id} linked={!!kase.saved} locale={locale} text={text} share={messages.share} onSchoolRequired={onSchoolRequired} onReplaced={onReplaced} pdf={pdf} lead={downloadButton} /> : downloadButton}
+      {gate ? <AuthGate key={`${kase.id}:${kase.madhab ?? ""}`} caseId={kase.id} linked={!!kase.saved} locale={locale} text={text} share={messages.share} invites={messages.invites} banner={messages.shared.banner} onSchoolRequired={onSchoolRequired} onReplaced={onReplaced} pdf={pdf} lead={downloadButton} /> : downloadButton}
 
       <section aria-labelledby="results-shares" className="flex flex-col gap-3">
         <h2 id="results-shares" className="text-xl font-semibold">

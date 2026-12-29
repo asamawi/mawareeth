@@ -1,7 +1,13 @@
 // Fails the build unless the static export has the shape Django serves from the site root.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { flatten } from "../src/i18n/validate.ts";
+import { messages } from "../src/i18n/messages.ts";
+import { publicText } from "../src/i18n/public-pages.ts";
+import { terms } from "../src/i18n/terms.generated.ts";
+import { checkPages, createScanner, scriptsOf } from "./locale-scan.mjs";
 
 import { appVersion, versionMarkup } from "./app-version.mjs";
 
@@ -82,10 +88,6 @@ function robotsMeta(markup) {
   return markup.split("<meta ").find((tag) => tag.startsWith("name=\"robots\"") || tag.slice(0, tag.indexOf(">")).includes("name=\"robots\"")) ?? "";
 }
 
-function scriptsOf(markup) {
-  return markup.split("\"").filter((token) => token.startsWith("/_next/static/") && token.endsWith(".js"));
-}
-
 for (const locale of Object.keys(expected)) {
   for (const route of publicPages) {
     const markup = html(locale, route);
@@ -106,6 +108,26 @@ for (const locale of Object.keys(expected)) {
     }
   }
 }
+
+// No page or script of a Locale carries another Locale's text. The exceptions, the error page's text and
+// the switcher's own names, are left out of the markers.
+const locales = Object.keys(expected);
+const textsOf = (tree) => [...new Set(flatten(tree).values())];
+const scanner = createScanner(
+  Object.fromEntries(locales.map((locale) => [locale, { messages: textsOf(messages[locale]), terms: textsOf(terms[locale]), public: textsOf(publicText[locale]) }])),
+  [...locales.flatMap((locale) => Object.values(messages[locale].pageError)), ...registry.locales.map((entry) => entry.own_name)],
+);
+const exported = locales.flatMap((locale) =>
+  readdirSync(join(out, locale), { recursive: true })
+    .filter((file) => file.endsWith(".html"))
+    .map((file) => ({ name: `out/${locale}/${file.replaceAll("\\", "/")}`, locale, html: readFileSync(join(out, locale, file), "utf8") })),
+);
+problems.push(
+  ...checkPages(exported, scanner, (script) => {
+    const file = join(out, ...script.slice(1).split("/"));
+    return existsSync(file) ? readFileSync(file, "utf8") : null;
+  }),
+);
 
 for (const problem of problems) {
   console.error(`check-export: ${problem}`);

@@ -11,7 +11,7 @@ import { expect, test } from "@playwright/test";
 const web = process.cwd();
 const repo = join(web, "..");
 const KEY = "messages:interview.previewFailed";
-const SOURCE = ["web", "src", "i18n", "messages.ts"];
+const SOURCE = ["web", "src", "i18n", "locales", "fr.messages.ts"];
 const CHECKLIST = ["i18n", "copy-review.json"];
 
 let root = "";

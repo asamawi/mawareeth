@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { caseBasis, fetchPreview, type Basis, type Case, type CountryFact, type CountryOffsets, type CountryUpdate, type Preview, type PreviewResult, type SunniId } from "@/api/case";
 import type { Messages } from "@/i18n/messages";
 import type { AnnounceKind } from "@/interview/announce";
+import { useNoticeTexts } from "@/interview/notice-context";
 import { noticeText, servedCivilLawNotice, servedCountryNotice, servedLocaleBetaNotice } from "@/interview/notices";
 import { bequestLabels } from "@/interview/bequest";
 import { rowLabels } from "@/interview/layers";
@@ -371,6 +372,7 @@ export function SharePreviewBody({
   /** The server's refusal of the last offset, shown beside its field. */
   offsetFault?: OffsetFault | null;
 }) {
+  const notices = useNoticeTexts();
   let body: React.ReactNode = null;
   if (content.kind === "prompt") {
     body = <p>{content.layered ? messages.previewLayerPrompt : messages.previewPrompt}</p>;
@@ -436,15 +438,15 @@ export function SharePreviewBody({
   const slowText = slowLevel === 2 ? messages.previewStillWorking : messages.previewWaiting;
   // The disclaimer is always present; a supplied Beta notice comes with its explanation.
   const presented = content.kind === "available" || content.kind === "choose" ? content.preview.presented : undefined;
-  const disclaimer = noticeText(presented, "disclaimer", locale);
-  const beta = content.kind === "refused" ? content.localeBeta ?? null : presented?.notices.some((notice) => notice.code === "locale_beta") ? noticeText(presented, "locale_beta", locale) : null;
+  const disclaimer = noticeText(presented, "disclaimer", notices);
+  const beta = content.kind === "refused" ? content.localeBeta ?? null : presented?.notices.some((notice) => notice.code === "locale_beta") ? noticeText(presented, "locale_beta", notices) : null;
   // The Country law's notice is the served one only, so a failed or stale request cannot change it.
   // Kept content answers the previous Basis: its notice shows only while the current Basis is the same one.
   const sameBasis = !kept || sameBasisOf(presented?.basis as Basis | undefined, basis);
-  const countryNotice = content.kind === "refused" ? content.countryNotice ?? null : sameBasis && presented?.notices.some((notice) => notice.code === "country_notice") ? noticeText(presented, "country_notice", locale) : null;
-  const civilLaw = content.kind === "refused" ? content.civilLaw ?? null : sameBasis && presented?.notices.some((notice) => notice.code === "civil_law") ? noticeText(presented, "civil_law", locale) : null;
+  const countryNotice = content.kind === "refused" ? content.countryNotice ?? null : sameBasis && presented?.notices.some((notice) => notice.code === "country_notice") ? noticeText(presented, "country_notice", notices) : null;
+  const civilLaw = content.kind === "refused" ? content.civilLaw ?? null : sameBasis && presented?.notices.some((notice) => notice.code === "civil_law") ? noticeText(presented, "civil_law", notices) : null;
   // A Country result's Beta notice and badge are shown together, and neither can be dismissed.
-  const countryBeta = presented?.notices.some((notice) => notice.code === "country_beta") ? noticeText(presented, "country_beta", locale) : null;
+  const countryBeta = presented?.notices.some((notice) => notice.code === "country_beta") ? noticeText(presented, "country_beta", notices) : null;
   // The offer shows beside an available result and beside any refusal of a pinned version, never otherwise.
   const offerSource = content.kind === "available" ? content.preview.country_update : content.kind === "refused" ? content.update : undefined;
   const offer = offerSource?.newer ? offerSource : null;
@@ -474,7 +476,7 @@ export function SharePreviewBody({
       {bequestPrompt && onChooseBasis && onDismissBequestPrompt && (
         <BequestPrompt
           messages={messages}
-          text={noticeText(presented, "obligatory_bequest_prompt", locale)}
+          text={noticeText(presented, "obligatory_bequest_prompt", notices)}
           choices={bequestPrompt.choices}
           saving={saving}
           failed={failed}

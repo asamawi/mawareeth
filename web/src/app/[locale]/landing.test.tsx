@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { installDom, teardownDom } from "@/test/dom";
 import { locales, messages } from "@/i18n/messages";
 import { publicText } from "@/i18n/public-pages";
+import { withNotices } from "@/test/notices";
 
 import AboutPage, { generateMetadata as aboutMetadata } from "./about/page.tsx";
 import { LandingRedirect } from "./landing-redirect.tsx";
@@ -218,16 +219,17 @@ test("no public page mentions the Ja'fari school", () => {
 });
 
 test("the footer shows the Locale Beta pill and note only for an unreviewed Locale, with no hide control", async () => {
-  const { localeConfig, terms } = await import("@/i18n/catalog.generated");
+  const { localeConfig } = await import("@/i18n/catalog.generated");
+  const { terms } = await import("@/i18n/terms.generated");
   for (const locale of locales) {
-    const hasBeta = renderToStaticMarkup(<SiteFooter locale={locale} footer={messages[locale].footer} />).includes('data-notice="locale_beta"');
+    const hasBeta = renderToStaticMarkup(withNotices(<SiteFooter locale={locale} footer={messages[locale].footer} />, locale)).includes('data-notice="locale_beta"');
     assert.equal(hasBeta, localeConfig[locale].review === "pending", locale);
   }
   const config = localeConfig.en as { review: string };
   const real = config.review;
   config.review = "pending";
   try {
-    const markup = renderToStaticMarkup(<SiteFooter locale="en" footer={messages.en.footer} />);
+    const markup = renderToStaticMarkup(withNotices(<SiteFooter locale="en" footer={messages.en.footer} />));
     assert.ok(markup.includes('data-notice="locale_beta"'));
     assert.ok(markup.includes(terms.en["basis.beta"]) && markup.includes(terms.en["notice.locale_beta"]));
     assert.ok(!markup.includes("<button"));

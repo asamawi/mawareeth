@@ -27,7 +27,7 @@ afterEach(async () => {
 });
 
 async function render(locale: "ar" | "en" | "fr") {
-  await act(() => { root.render(<WhatsappPanel url={url} locale={locale} text={messages[locale].share} />); });
+  await act(() => { root.render(<WhatsappPanel url={url} locale={locale} text={messages[locale].share} banner={messages[locale].shared.banner} />); });
 }
 
 for (const locale of ["en", "ar", "fr"] as const) {

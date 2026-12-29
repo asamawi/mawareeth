@@ -309,13 +309,13 @@ class LocaleTests(PublicApiTestCase):
         self.assertEqual(self.answer(body(heirs('son')))['locale'], 'en')
 
     def test_the_preset_refusals_use_the_web_apps_words(self):
-        source = (Path(settings.BASE_DIR) / 'web/src/i18n/messages.ts').read_text(encoding='utf-8')
+        folder = Path(settings.BASE_DIR) / 'web/src/i18n/locales'
+        sources = {locale: (folder / f'{locale}.messages.ts').read_text(encoding='utf-8')
+                   for locale in i18n.published_codes()}
         for reason, key in (('preset_unavailable', 'countryLawGone'), ('citation_missing', 'countryLawUncited')):
             self.assertEqual(set(TEXTS[reason]), set(i18n.published_codes()))
-            # The messages object holds one block per Locale.
-            parts = re.split(r'^  ([a-z]{2}): \{$', source.split('export const messages')[1], flags=re.M)
-            web = {locale: re.search(rf'^\s+{key}: "(.*)",$', block, re.M).group(1)
-                   for locale, block in zip(parts[1::2], parts[2::2])}
+            web = {locale: re.search(rf'^\s+{key}: "(.*)",$', source, re.M).group(1)
+                   for locale, source in sources.items()}
             self.assertEqual(web, TEXTS[reason])
 
 

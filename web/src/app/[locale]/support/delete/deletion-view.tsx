@@ -21,8 +21,7 @@ function forgetToken() {
   try { sessionStorage.removeItem(KEY); } catch { /* Nothing to remove. */ }
 }
 
-export function DeletionView({ messages, locale }: { messages: Messages; locale: string }) {
-  const text = messages.supportDeletion;
+export function DeletionView({ text, locale }: { text: Messages["supportDeletion"]; locale: string }) {
   const held = useRef<string | null>(null);
   const [token, setToken] = useState<string | null | undefined>(undefined);
   const [attempt, setAttempt] = useState(0);

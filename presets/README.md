@@ -50,7 +50,7 @@ every estate, after `sect`.
 
 The shared question and refusal name the UAE. A Country can have its own wording under the same codes: `lb` has its own
 `other_law` question (miri land, property abroad, foreign nationals) and `killing` question (`countryLegends` in
-`web/src/i18n/messages.ts`), and its own refusal (`_COUNTRY_REFUSALS` in `presentation/present.py`). A new Country that
+each `web/src/i18n/locales/<code>.messages.ts`), and its own refusal (`_COUNTRY_REFUSALS` in `presentation/present.py`). A new Country that
 uses `other_law` needs its own too.
 
 ## Grandfather with siblings

@@ -4,7 +4,8 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 
 import { installDom, teardownDom } from "@/test/dom";
-import { messages, type Locale } from "@/i18n/messages";
+import { locales, messages } from "@/i18n/messages";
+import { localeConfig } from "@/i18n/catalog.generated";
 
 import GlobalError from "./global-error.tsx";
 
@@ -28,7 +29,8 @@ async function render(path: string, error: unknown) {
   }
 }
 
-for (const [locale, dir] of [["fr", "ltr"], ["ar", "rtl"]] as [Locale, string][]) {
+for (const locale of locales) {
+  const dir = localeConfig[locale].direction;
   test(`global-error renders the ${locale} fallback without reloading for a plain error`, async () => {
     const view = await render(`/${locale}/results/`, new Error("boom"));
     try {

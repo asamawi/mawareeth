@@ -121,7 +121,7 @@ def interview_wording():
         if entry['key'].startswith('messages:') and any(w in entry['consumer'].lower() for w in INTERVIEW_WORDING):
             rows.append([f'`{entry["key"]}`', entry['consumer'], '; '.join(entry['backlog']) or 'none'])
     return ['## Hints, ambiguity questions and spouse wording', '',
-            'These live in `web/src/i18n/messages.ts`. Read each in en/ar/fr in the review page, or in its row '
+            'These live in `web/src/i18n/locales/<code>.messages.ts`. Read each in en/ar/fr in the review page, or in its row '
             f'of `{CHECKLIST}` under the backlog reference shown.', '',
             *table(['Key', 'Consumer', f'Row in {CHECKLIST} under backlog reference'], rows)]
 

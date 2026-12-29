@@ -30,12 +30,14 @@ import {
   setCatalogReview,
   setCatalogText,
 } from "../src/i18n/review-edit.ts";
-import { COPY_REVIEW_FILE, PUBLIC_PAGES_FILE, MESSAGES_FILE, catalogFile, copySha, parsePo, poFile, resolveCopy, splitCopyKey, validateCopyReview } from "../src/i18n/validate.ts";
+import { COPY_REVIEW_FILE, catalogFile, copySha, messagesFile, parsePo, poFile, publicPagesFile, resolveCopy, splitCopyKey, validateCopyReview } from "../src/i18n/validate.ts";
 
 const web = join(dirname(fileURLToPath(import.meta.url)), "..");
 const repoRoot = join(web, "..");
 const EDITABLE_LOCALES = ["ar", "fr"];
 const KINDS = ["messages", "public", "po", "catalog"];
+// The hand-written source of each editable tree, one file per Locale, and the object it exports.
+const TREES = { messages: { file: messagesFile, root: "messages" }, public: { file: publicPagesFile, root: "publicText" } };
 const MAX_BODY = 1_000_000;
 const RUN_TIMEOUT_MS = 180_000;
 
@@ -150,10 +152,10 @@ ${(result.err || result.out).slice(0, 2000)}`);
     const { registry, sources: live } = await sources();
     const review = readReview();
     const codes = registry.locales.filter((l) => l.published).map((l) => l.code);
-    const tree = {
-      messages: { source: parseTs(readRaw("web", "src", "i18n", "messages.ts")), root: "messages" },
-      public: { source: parseTs(readRaw("web", "src", "i18n", "public-pages.ts")), root: "publicText" },
-    };
+    const tree = Object.fromEntries(Object.entries(TREES).map(([kind, { file }]) => [
+      kind,
+      Object.fromEntries(EDITABLE_LOCALES.map((code) => [code, parseTs(readRaw(...file(code).split("/")))])),
+    ]));
     const plural = Object.fromEntries(EDITABLE_LOCALES.map((code) => [code, pluralIds(code)]));
     const byText = (code, text) =>
       Object.entries(live.catalogs[code] ?? {})
@@ -167,7 +169,7 @@ ${(result.err || result.out).slice(0, 2000)}`);
         return plural[locale].has(leafPath) ? { path: leafPath, text, editable: false, why: "a plural entry: edit it in the .po file" } : { path: leafPath, text, editable: true };
       }
       if (kind === "catalog") return { path: leafPath, text, editable: true };
-      const found = locateTsLiteral(tree[kind].source, tree[kind].root, locale, leafPath);
+      const found = locateTsLiteral(tree[kind][locale], TREES[kind].root, leafPath);
       if (found.ok) return { path: leafPath, text, editable: true };
       const hints = byText(locale, text);
       return { path: leafPath, text, editable: false, why: hints.length > 0 ? `edit in catalog: ${hints.join(", ")}` : `read-only: ${found.reason}` };
@@ -213,8 +215,8 @@ ${(result.err || result.out).slice(0, 2000)}`);
     const { review, reset } = resetOnEdit(readReview(), kind, leafPath, locale);
     let compile = null;
     if (kind === "messages" || kind === "public") {
-      const file = (kind === "messages" ? MESSAGES_FILE : PUBLIC_PAGES_FILE).split("/");
-      const result = replaceTsLiteral(readRaw(...file), kind === "messages" ? "messages" : "publicText", locale, leafPath, text);
+      const file = TREES[kind].file(locale).split("/");
+      const result = replaceTsLiteral(readRaw(...file), TREES[kind].root, leafPath, text);
       if (!result.ok) throw new HttpError(400, result.reason);
       writeAtomic(path(...file), result.source);
     } else if (kind === "po") {
@@ -229,7 +231,7 @@ ${(result.err || result.out).slice(0, 2000)}`);
       writeAtomic(path(...file), setCatalogReview(result.json, review, locale));
     }
     // A text edit can also stale entries of another kind (a messages string built from an edited catalog term).
-    // messages.ts imports the generated catalog module, so regenerate it before reading the sources again.
+    // The messages files import the generated term modules, so regenerate those before reading the sources again.
     if (kind === "catalog") await checks();
     const fresh = (await sources()).sources;
     const stale = resetStale(review, (key, code) => {

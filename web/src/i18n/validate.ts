@@ -9,19 +9,22 @@
 import { createHash } from "node:crypto";
 
 export const REGISTRY_FILE = "i18n/locales.json";
-export const MESSAGES_FILE = "web/src/i18n/messages.ts";
-export const PUBLIC_PAGES_FILE = "web/src/i18n/public-pages.ts";
+export const LOCALES_DIR = "web/src/i18n/locales";
 export const GENERATED_FILE = "web/src/i18n/catalog.generated.ts";
+export const PAGE_ERRORS_FILE = "web/src/i18n/page-errors.generated.ts";
 export const COPY_REVIEW_FILE = "i18n/copy-review.json";
 export const COPY_REVIEW_VIEW_FILE = "_bmad-output/implementation-artifacts/epic-12-copy-review-checklist.md";
 
+export const messagesFile = (code: string): string => `${LOCALES_DIR}/${code}.messages.ts`;
+export const publicPagesFile = (code: string): string => `${LOCALES_DIR}/${code}.public.ts`;
+export const termsFile = (code: string): string => `${LOCALES_DIR}/${code}.terms.generated.ts`;
 export const catalogFile = (code: string): string => `i18n/terms/${code}.json`;
 export const poFile = (code: string): string => `locale/${code}/LC_MESSAGES/django.po`;
 
 /** The drift error when the committed generated module (null when absent) differs from a fresh generation. */
-export function driftErrors(current: string | null, generated: string): string[] {
+export function driftErrors(current: string | null, generated: string, file = GENERATED_FILE): string[] {
   const normalized = current === null ? null : current.replace(/\r\n/g, "\n");
-  return normalized === generated ? [] : [`${GENERATED_FILE}: -: generated output drift: run npm run i18n:write`];
+  return normalized === generated ? [] : [`${file}: -: generated output drift: run npm run i18n:write`];
 }
 
 const ARABIC_SCRIPT = /[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]/;
@@ -218,7 +221,7 @@ export function validateCatalogs(catalogs: Record<string, unknown>, registry: Re
 }
 
 // ---------------------------------------------------------------------------------------------
-// Message trees (messages.ts, public-pages.ts)
+// Message trees (locales/<code>.messages.ts, locales/<code>.public.ts)
 
 /** The string leaves of a tree, by path such as `a.b[2].c`. */
 export function flatten(value: unknown, path = ""): Map<string, string> {
@@ -232,14 +235,15 @@ export function flatten(value: unknown, path = ""): Map<string, string> {
   return out;
 }
 
-/** Key parity, non-empty text and placeholder parity of one tree per Locale. */
-export function validateTrees(file: string, trees: Record<string, unknown>, registry: Registry): string[] {
+/** Key parity, non-empty text and placeholder parity of one tree per Locale; `file` names a Locale's source. */
+export function validateTrees(file: string | ((code: string) => string), trees: Record<string, unknown>, registry: Registry): string[] {
+  const fileOf = typeof file === "function" ? file : () => file;
   const errors: string[] = [];
   const codes = registry.locales.filter((l) => l.published).map((l) => l.code);
   const flat: Record<string, Map<string, string>> = {};
   for (const code of codes) {
     if (!(code in trees)) {
-      errors.push(`${file}: ${code}: no text for this locale`);
+      errors.push(`${fileOf(code)}: ${code}: no text for this locale`);
       continue;
     }
     flat[code] = flatten(trees[code]);
@@ -251,16 +255,16 @@ export function validateTrees(file: string, trees: Record<string, unknown>, regi
     for (const key of sorted(all)) {
       const text = map.get(key);
       if (text === undefined) {
-        errors.push(`${file}: ${code}: missing key ${key}`);
+        errors.push(`${fileOf(code)}: ${code}: missing key ${key}`);
         continue;
       }
-      if (text.trim() === "") errors.push(`${file}: ${code}: empty text for key ${key}`);
+      if (text.trim() === "") errors.push(`${fileOf(code)}: ${code}: empty text for key ${key}`);
       const base = reference?.get(key);
       if (base !== undefined && code !== registry.fallback_locale) {
         const mine = placeholdersOf(text);
         const theirs = placeholdersOf(base);
         if (!sameSet(mine, theirs)) {
-          errors.push(`${file}: ${code}: key ${key}: placeholders ${fmt(mine)} differ from ${registry.fallback_locale} ${fmt(theirs)}`);
+          errors.push(`${fileOf(code)}: ${code}: key ${key}: placeholders ${fmt(mine)} differ from ${registry.fallback_locale} ${fmt(theirs)}`);
         }
       }
     }
@@ -469,19 +473,69 @@ export function generateModule(registry: Registry, catalogs: Record<string, Cata
   lines.push("};", "", "export type TermKey =");
   for (const key of keys) lines.push(`  | ${q(key)}`);
   lines[lines.length - 1] += ";";
-  lines.push("", "export const terms: Record<Locale, Record<TermKey, string>> = {");
-  for (const code of codes) {
-    lines.push(`  ${q(code)}: {`);
-    for (const key of keys) lines.push(`    ${q(key)}: ${q(catalogs[code].terms[key].text)},`);
-    lines.push("  },");
-  }
-  lines.push("};", "", "export const termPlaceholders: Record<TermKey, Record<string, string>> = {");
+  lines.push("", "export const termPlaceholders: Record<TermKey, Record<string, string>> = {");
   for (const key of keys) {
     const entries = Object.entries(reference.terms[key].placeholders).sort(([a], [b]) => (a < b ? -1 : 1));
     lines.push(`  ${q(key)}: {${entries.map(([name, type]) => ` ${q(name)}: ${q(type)}`).join(",")}${entries.length ? " " : ""}},`);
   }
   lines.push("};", "");
   return lines.join("\n");
+}
+
+const GENERATED_HEAD = (from: string): string[] => [`// Generated by web/scripts/i18n.mjs from ${from}. Do not edit.`, "// Run `npm run i18n:write` to regenerate it.", ""];
+
+/** An index that maps each published Locale to the export `name` of its `locales/<code>.<suffix>` file. */
+function indexModule(codes: string[], name: string, suffix: string, type: string, typeImport: string): string {
+  const id = (code: string) => `${name}_${code.replace(/-/g, "_")}`;
+  return [
+    ...GENERATED_HEAD("i18n/locales.json"),
+    'import type { Locale } from "./catalog.generated.ts";',
+    typeImport,
+    ...codes.map((code) => `import { ${name} as ${id(code)} } from "./locales/${code}.${suffix}";`),
+    "",
+    `export const ${name}: Record<Locale, ${type}> = {`,
+    ...codes.map((code) => `  ${q(code)}: ${id(code)},`),
+    "};",
+    "",
+  ].join("\n");
+}
+
+/** The generated per-Locale term modules and the indexes of every Locale's text, by repo path. */
+export function generateLocaleFiles(registry: Registry, catalogs: Record<string, Catalog>): Record<string, string> {
+  const codes = registry.locales.filter((entry) => entry.published).map((entry) => entry.code);
+  const keys = sorted(Object.keys(catalogs[registry.fallback_locale].terms));
+  const files: Record<string, string> = {};
+  for (const code of codes) {
+    files[termsFile(code)] = [
+      ...GENERATED_HEAD(`i18n/terms/${code}.json`),
+      'import type { TermKey } from "../catalog.generated.ts";',
+      "",
+      "export const terms: Record<TermKey, string> = {",
+      ...keys.map((key) => `  ${q(key)}: ${q(catalogs[code].terms[key].text)},`),
+      "};",
+      "",
+    ].join("\n");
+  }
+  files["web/src/i18n/terms.generated.ts"] = indexModule(codes, "terms", "terms.generated.ts", "Record<TermKey, string>", 'import type { TermKey } from "./catalog.generated.ts";');
+  files["web/src/i18n/messages.generated.ts"] = indexModule(codes, "messages", "messages.ts", "Messages", 'import type { Messages } from "./messages.ts";');
+  files["web/src/i18n/public-pages.generated.ts"] = indexModule(codes, "publicText", "public.ts", "PublicPageText", 'import type { PublicPageText } from "./public-pages.ts";');
+  return files;
+}
+
+/** The one text an error page needs in every Locale: it replaces the layout, so it gets no props. */
+export function generatePageErrors(registry: Registry, messages: Record<string, { pageError: Record<string, string> }>): string {
+  return [
+    ...GENERATED_HEAD("the `pageError` text of locales/<code>.messages.ts"),
+    'import type { Locale } from "./catalog.generated.ts";',
+    'import type { Messages } from "./messages.ts";',
+    "",
+    'export const pageErrors: Record<Locale, Messages["pageError"]> = {',
+    ...registry.locales
+      .filter((entry) => entry.published)
+      .map((entry) => `  ${q(entry.code)}: {${Object.entries(messages[entry.code].pageError).map(([key, text]) => ` ${key}: ${q(text)}`).join(",")} },`),
+    "};",
+    "",
+  ].join("\n");
 }
 
 // ---------------------------------------------------------------------------------------------

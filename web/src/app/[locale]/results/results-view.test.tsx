@@ -1,11 +1,13 @@
 import { test, before, after, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { createRoot } from "react-dom/client";
+import type { createRoot } from "react-dom/client";
 import { act } from "react";
 import { installDom, teardownDom } from "@/test/dom";
 import type { Window } from "happy-dom";
 import { messages } from "@/i18n/messages";
-import { localeConfig, terms } from "@/i18n/catalog.generated";
+import { createNoticeRoot } from "@/test/notices";
+import { localeConfig } from "@/i18n/catalog.generated";
+import { terms } from "@/i18n/terms.generated";
 import { mixedRefusalFixture, previewFixture } from "@/test/preview-fixtures";
 
 const en = messages["en"];
@@ -53,7 +55,7 @@ beforeEach(() => {
   };
   container = document.createElement("div");
   document.body.appendChild(container);
-  root = createRoot(container);
+  root = createNoticeRoot(container);
 });
 
 afterEach(async () => {
@@ -480,7 +482,7 @@ test("the link is offered on Full results in the choose, available, refused and 
     const link = container.querySelector<HTMLElement>("[data-country-law-link]")!;
     assert.ok(link.className.includes("min-h-11"), name);
     await act(async () => { root.unmount(); });
-    root = createRoot(container);
+    root = createNoticeRoot(container);
   }
 });
 
