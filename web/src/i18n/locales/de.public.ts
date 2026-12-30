@@ -303,7 +303,7 @@ export const publicText: PublicPageText = {
     {
       "kind": "p",
       "parts": [
-        "Ein gespeicherter Fall enthält die von Ihnen eingegebenen Angaben zur Familie, einschließlich Informationen über die verstorbene Person und die Erben. Bitte geben Sie nur ein, was Sie weitergeben dürfen. Derzeit können Sie unter „Meine Fälle“ einen gespeicherten Fall öffnen, umbenennen und teilen, aber nicht löschen."
+        "Ein gespeicherter Fall enthält die von Ihnen eingegebenen Angaben zur Familie, einschließlich Informationen über die verstorbene Person und die Erben. Bitte geben Sie nur ein, was Sie weitergeben dürfen. Unter „Meine Fälle“ können Sie einen gespeicherten Fall öffnen, umbenennen, teilen und löschen. Das Löschen kann nicht rückgängig gemacht werden, und seine Freigabelinks und Einladungen funktionieren sofort nicht mehr."
       ]
     },
     {
@@ -335,7 +335,7 @@ export const publicText: PublicPageText = {
     {
       "kind": "p",
       "parts": [
-        "Mawareeth verwendet nur die funktionalen Cookies, die Ihre Sitzung aufrechterhalten und Formulare schützen (ein Sitzungscookie und ein CSRF-Cookie). Es setzt keine Werbecookies."
+        "Mawareeth verwendet nur die funktionalen Cookies, die Ihre Sitzung aufrechterhalten, Formulare schützen und sich die von Ihnen gewählte Sprache merken (ein Sitzungscookie, ein CSRF-Cookie und ein Sprachcookie, das ein Jahr lang gespeichert wird). Es setzt keine Werbecookies."
       ]
     },
     {

@@ -1405,6 +1405,7 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-19-4-publish-mawareeth-in-simplified-chinese.md`
   summary: Owner decision. The privacy page of every Locale says My cases does not offer deleting a Saved case, but it does. It also names only the session and CSRF cookies, not the one-year `django_language` cookie. Correct both statements in all Locales.
   evidence: `web/src/i18n/locales/en.public.ts` lines 306 and 338 and the same paragraphs in the other Locales; `web/src/app/[locale]/cases/cases-view.tsx` (delete button), `api/views.py` (deletes the case), `web/src/i18n/remember.ts` (cookie).
+  resolution: Resolved 2026-12-30 at the owner's request. Both statements are corrected in all 12 Locales. The new wording is AI-drafted and part of the pending native review.
 - source_spec: `_bmad-output/implementation-artifacts/spec-19-4-publish-mawareeth-in-simplified-chinese.md`
   summary: Sign-up, login, account and password-reset answers use an old `django_language` cookie before the page's `Accept-Language`. A reader with an English cookie who opens `/zh/signup/` directly gets English errors, and the reset email links to `/en/`. True in every Locale.
   evidence: `api/auth_views.py` (`AuthView`, `AccountView`) does not use `AskedLanguageMixin` from `api/views.py`.

@@ -303,7 +303,7 @@ export const publicText: PublicPageText = {
     {
       "kind": "p",
       "parts": [
-        "Una pratica salvata contiene i dati familiari che Lei inserisce, comprese le informazioni sulla persona defunta e sugli eredi. Inserisca solo ciò che ha il diritto di condividere. Al momento Le mie pratiche consente di aprire, rinominare e condividere una pratica salvata, ma non offre la possibilità di eliminarne una."
+        "Una pratica salvata contiene i dati familiari che Lei inserisce, comprese le informazioni sulla persona defunta e sugli eredi. Inserisca solo ciò che ha il diritto di condividere. Le mie pratiche consente di aprire, rinominare, condividere ed eliminare una pratica salvata. L'eliminazione non può essere annullata, e i suoi link di condivisione e inviti smettono subito di funzionare."
       ]
     },
     {
@@ -335,7 +335,7 @@ export const publicText: PublicPageText = {
     {
       "kind": "p",
       "parts": [
-        "Mawareeth usa solo i cookie funzionali che mantengono la Sua sessione e proteggono i moduli (un cookie di sessione e un cookie CSRF). Non imposta cookie pubblicitari."
+        "Mawareeth usa solo i cookie funzionali che mantengono la Sua sessione, proteggono i moduli e ricordano la lingua che Lei sceglie (un cookie di sessione, un cookie CSRF e un cookie della lingua conservato per un anno). Non imposta cookie pubblicitari."
       ]
     },
     {

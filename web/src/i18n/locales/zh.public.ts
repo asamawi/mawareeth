@@ -303,7 +303,7 @@ export const publicText: PublicPageText = {
     {
       "kind": "p",
       "parts": [
-        "已保存的案例包含您输入的家庭详情，包括有关被继承人和继承人的信息。请只输入您有权分享的内容。目前“我的案例”允许您打开、重命名和分享已保存的案例，但不提供删除功能。"
+        "已保存的案例包含您输入的家庭详情，包括有关被继承人和继承人的信息。请只输入您有权分享的内容。“我的案例”允许您打开、重命名、分享和删除已保存的案例。删除后无法撤销，其分享链接和邀请会立即失效。"
       ]
     },
     {
@@ -335,7 +335,7 @@ export const publicText: PublicPageText = {
     {
       "kind": "p",
       "parts": [
-        "Mawareeth只使用维持会话和保护表单所需的功能性Cookie（会话Cookie和CSRF Cookie）。它不设置任何广告Cookie。"
+        "Mawareeth只使用维持会话、保护表单和记住您所选语言所需的功能性Cookie（会话Cookie、CSRF Cookie和保存一年的语言Cookie）。它不设置任何广告Cookie。"
       ]
     },
     {

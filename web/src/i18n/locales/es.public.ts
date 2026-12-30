@@ -303,7 +303,7 @@ export const publicText: PublicPageText = {
     {
       "kind": "p",
       "parts": [
-        "Un caso guardado contiene los datos familiares que usted introduce, incluida información sobre la persona fallecida y los herederos. Introduzca solo lo que tenga derecho a compartir. En este momento, Mis casos le permite abrir, renombrar y compartir un caso guardado, pero no ofrece eliminarlo."
+        "Un caso guardado contiene los datos familiares que usted introduce, incluida información sobre la persona fallecida y los herederos. Introduzca solo lo que tenga derecho a compartir. Mis casos le permite abrir, renombrar, compartir y eliminar un caso guardado. La eliminación no se puede deshacer, y sus enlaces compartidos e invitaciones dejan de funcionar de inmediato."
       ]
     },
     {
@@ -335,7 +335,7 @@ export const publicText: PublicPageText = {
     {
       "kind": "p",
       "parts": [
-        "Mawareeth usa solo las cookies funcionales que mantienen su sesión y protegen los formularios (una cookie de sesión y una cookie CSRF). No instala cookies publicitarias."
+        "Mawareeth usa solo las cookies funcionales que mantienen su sesión, protegen los formularios y recuerdan el idioma que usted elige (una cookie de sesión, una cookie CSRF y una cookie de idioma que se conserva un año). No instala cookies publicitarias."
       ]
     },
     {

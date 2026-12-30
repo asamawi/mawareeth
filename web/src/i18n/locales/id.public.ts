@@ -303,7 +303,7 @@ export const publicText: PublicPageText = {
     {
       "kind": "p",
       "parts": [
-        "Kasus Tersimpan berisi data keluarga yang Anda masukkan, termasuk informasi tentang pewaris dan ahli waris. Mohon masukkan hanya yang berhak Anda bagikan. Saat ini Kasus saya memungkinkan Anda membuka, mengganti nama dan membagikan Kasus Tersimpan, tetapi belum menyediakan penghapusan."
+        "Kasus Tersimpan berisi data keluarga yang Anda masukkan, termasuk informasi tentang pewaris dan ahli waris. Mohon masukkan hanya yang berhak Anda bagikan. Kasus saya memungkinkan Anda membuka, mengganti nama, membagikan dan menghapus Kasus Tersimpan. Penghapusan tidak dapat dibatalkan, dan tautan berbagi serta undangannya langsung berhenti berfungsi."
       ]
     },
     {
@@ -335,7 +335,7 @@ export const publicText: PublicPageText = {
     {
       "kind": "p",
       "parts": [
-        "Mawareeth hanya memakai kuki fungsional yang menjaga sesi Anda dan melindungi formulir (kuki sesi dan kuki CSRF). Mawareeth tidak memasang kuki iklan."
+        "Mawareeth hanya memakai kuki fungsional yang menjaga sesi Anda, melindungi formulir dan mengingat bahasa yang Anda pilih (kuki sesi, kuki CSRF dan kuki bahasa yang disimpan selama satu tahun). Mawareeth tidak memasang kuki iklan."
       ]
     },
     {

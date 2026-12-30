@@ -303,7 +303,7 @@ export const publicText: PublicPageText = {
       {
         kind: "p",
         parts: [
-          "Kes saya yang disimpan mengandungi butiran keluarga yang anda masukkan, termasuk maklumat tentang si mati dan para waris. Sila masukkan hanya apa yang anda berhak untuk berkongsi. Buat masa ini, Kes saya yang disimpan membolehkan anda membuka, menamakan semula dan berkongsi Kes saya yang disimpan, tetapi tidak menawarkan pemadamannya.",
+          "Kes saya yang disimpan mengandungi butiran keluarga yang anda masukkan, termasuk maklumat tentang si mati dan para waris. Sila masukkan hanya apa yang anda berhak untuk berkongsi. Kes saya yang disimpan membolehkan anda membuka, menamakan semula, berkongsi dan memadam kes tersimpan. Pemadaman tidak boleh dibatalkan, dan pautan kongsi serta jemputannya terhenti serta-merta.",
         ],
       },
       {
@@ -335,7 +335,7 @@ export const publicText: PublicPageText = {
       {
         kind: "p",
         parts: [
-          "Mawareeth hanya menggunakan kuki berfungsi yang mengekalkan sesi anda dan melindungi borang (kuki sesi dan kuki CSRF). Ia tidak menetapkan sebarang kuki pengiklanan.",
+          "Mawareeth hanya menggunakan kuki berfungsi yang mengekalkan sesi anda, melindungi borang dan mengingati bahasa yang anda pilih (kuki sesi, kuki CSRF dan kuki bahasa yang disimpan selama satu tahun). Ia tidak menetapkan sebarang kuki pengiklanan.",
         ],
       },
       {

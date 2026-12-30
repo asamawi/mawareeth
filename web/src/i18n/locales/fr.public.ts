@@ -303,7 +303,7 @@ export const publicText: PublicPageText = {
     {
       "kind": "p",
       "parts": [
-        "Un cas enregistré contient les informations de famille que vous saisissez, y compris celles sur la personne décédée et sur les héritiers. Ne saisissez que ce que vous avez le droit de partager. Pour l’instant, Mes cas permet d’ouvrir, de renommer et de partager un cas enregistré, mais pas de le supprimer."
+        "Un cas enregistré contient les informations de famille que vous saisissez, y compris celles sur la personne décédée et sur les héritiers. Ne saisissez que ce que vous avez le droit de partager. Mes cas permet d’ouvrir, de renommer, de partager et de supprimer un cas enregistré. La suppression est irréversible, et ses liens de partage et invitations cessent de fonctionner immédiatement."
       ]
     },
     {
@@ -335,7 +335,7 @@ export const publicText: PublicPageText = {
     {
       "kind": "p",
       "parts": [
-        "Mawareeth n’utilise que les cookies fonctionnels qui maintiennent votre session et protègent les formulaires (un cookie de session et un cookie CSRF). Il ne dépose aucun cookie publicitaire."
+        "Mawareeth n’utilise que les cookies fonctionnels qui maintiennent votre session, protègent les formulaires et retiennent la langue que vous choisissez (un cookie de session, un cookie CSRF et un cookie de langue conservé un an). Il ne dépose aucun cookie publicitaire."
       ]
     },
     {

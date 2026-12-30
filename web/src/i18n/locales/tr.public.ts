@@ -303,7 +303,7 @@ export const publicText: PublicPageText = {
     {
       "kind": "p",
       "parts": [
-        "Kayıtlı bir dosya, girdiğiniz aile bilgilerini, miras bırakan ve mirasçılara ilişkin bilgiler dahil içerir. Lütfen yalnızca paylaşmaya hakkınız olanı girin. Şu anda Dosyalarım, kayıtlı bir dosyayı açmanıza, yeniden adlandırmanıza ve paylaşmanıza izin verir ancak silme seçeneği sunmaz."
+        "Kayıtlı bir dosya, girdiğiniz aile bilgilerini, miras bırakan ve mirasçılara ilişkin bilgiler dahil içerir. Lütfen yalnızca paylaşmaya hakkınız olanı girin. Dosyalarım, kayıtlı bir dosyayı açmanıza, yeniden adlandırmanıza, paylaşmanıza ve silmenize izin verir. Silme işlemi geri alınamaz; dosyanın paylaşım bağlantıları ve davetleri hemen çalışmaz hale gelir."
       ]
     },
     {
@@ -335,7 +335,7 @@ export const publicText: PublicPageText = {
     {
       "kind": "p",
       "parts": [
-        "Mawareeth yalnızca oturumunuzu tutan ve formları koruyan işlevsel çerezleri kullanır (bir oturum çerezi ve bir CSRF çerezi). Reklam çerezi ayarlamaz."
+        "Mawareeth yalnızca oturumunuzu tutan, formları koruyan ve seçtiğiniz dili hatırlayan işlevsel çerezleri kullanır (bir oturum çerezi, bir CSRF çerezi ve bir yıl saklanan bir dil çerezi). Reklam çerezi ayarlamaz."
       ]
     },
     {

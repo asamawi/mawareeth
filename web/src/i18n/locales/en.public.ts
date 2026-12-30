@@ -303,7 +303,7 @@ export const publicText: PublicPageText = {
     {
       "kind": "p",
       "parts": [
-        "A Saved Case contains the family details that you enter, including information about the Deceased and the Heirs. Please enter only what you are entitled to share. At the moment My cases lets you open, rename and share a Saved Case, but it does not offer deleting one."
+        "A Saved Case contains the family details that you enter, including information about the Deceased and the Heirs. Please enter only what you are entitled to share. My cases lets you open, rename, share and delete a Saved Case. Deleting cannot be undone, and its share links and invitations stop working at once."
       ]
     },
     {
@@ -335,7 +335,7 @@ export const publicText: PublicPageText = {
     {
       "kind": "p",
       "parts": [
-        "Mawareeth uses only the functional cookies that keep your session and protect forms (a session cookie and a CSRF cookie). It sets no advertising cookies."
+        "Mawareeth uses only the functional cookies that keep your session, protect forms and remember the language you choose (a session cookie, a CSRF cookie and a language cookie kept for one year). It sets no advertising cookies."
       ]
     },
     {
