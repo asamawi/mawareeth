@@ -212,10 +212,10 @@ class ToolTests(MCPTestCase):
         cases = [
             ('calculate_inheritance', body(heirs('uncle')), 'ambiguous_relationship'),
             ('calculate_inheritance', {**body(heirs('son')), 'extra': 1}, 'unknown_key'),
-            ('calculate_inheritance', body(heirs('son'), locale='de'), 'unsupported_locale'),
+            ('calculate_inheritance', body(heirs('son'), locale='nl'), 'unsupported_locale'),
             ('calculate_inheritance', body(heirs('son'), amount='1.001', currency='SAR'), 'invalid_amount'),
             ('calculate_inheritance', {}, 'invalid_request'),
-            ('list_bases', {'locale': 'de'}, 'unsupported_locale'),
+            ('list_bases', {'locale': 'nl'}, 'unsupported_locale'),
             ('list_bases', {'locale': ['en']}, 'unsupported_locale'),
             ('list_relationships', {'lang\ud800': 'en'}, 'unknown_key'),
         ]

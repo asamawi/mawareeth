@@ -4,6 +4,8 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { installDom, teardownDom } from "@/test/dom";
 import { messages } from "@/i18n/messages";
+import { terms } from "@/i18n/terms.generated";
+import { withNotices } from "@/test/notices";
 import { legacyPreviewFixtures, previewFixture } from "@/test/preview-fixtures";
 import { ReceivedView } from "./received-view";
 test("received fragment accepts only digits and foreign or revoked invites show unavailable", async () => {
@@ -103,11 +105,12 @@ test("a received pinned case shows the newer-version note for information only",
   const node = document.createElement("div"); document.body.append(node);
   const root = createRoot(node);
   try {
-    await act(async () => root.render(<ReceivedView messages={messages.en} locale="en" />));
+    await act(async () => root.render(withNotices(<ReceivedView messages={messages.en} locale="en" />)));
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
     const shown = node.textContent ?? "";
     assert.ok(shown.includes("A newer version of this country law exists") && shown.includes("June 1, 2026"), shown);
     assert.ok(shown.includes(messages.en.interview.countryLawGone));
+    assert.equal(shown.split(terms.en["notice.disclaimer"]).length - 1, 1, "exactly one catalog disclaimer");
     assert.equal(node.querySelector("button"), null);
   } finally { await act(async () => root.unmount()); await teardownDom(dom); }
 });

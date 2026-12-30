@@ -1,3 +1,4 @@
+import { languageTag } from "../src/i18n/locale";
 import { messages, locales, directionOf } from "../src/i18n/messages";
 import { expect, noCase, sessionAnonymous, sessionAuthenticated, startedCase, test, watchErrors } from "./api";
 
@@ -76,7 +77,7 @@ test.describe("direction", () => {
       api.set({ session: sessionAnonymous });
       await page.goto(`/${locale}/`);
       const html = page.locator("html");
-      await expect(html).toHaveAttribute("lang", locale);
+      await expect(html).toHaveAttribute("lang", languageTag(locale));
       await expect(html).toHaveAttribute("dir", directionOf(locale));
       expect(await page.locator("main").evaluate((el) => getComputedStyle(el).direction)).toBe(directionOf(locale));
     });
@@ -113,4 +114,20 @@ test.describe("session probe", () => {
     await page.waitForTimeout(3000);
     expect(api.sessionGets).toBe(after);
   });
+});
+
+test.describe("long words", () => {
+  for (const locale of locales) {
+    test(`no heading of /${locale}/ pushes a 320px page sideways when the reader's font is wide`, async ({ page, api }) => {
+      await page.setViewportSize({ width: 320, height: 800 });
+      api.set({ session: sessionAnonymous, getCase: noCase });
+      for (const path of ["", "about/", "terms/", "privacy/", "results/"]) {
+        await page.goto(`/${locale}/${path}`);
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        // Fonts differ between systems, so the width is forced: the letter spacing of WCAG 1.4.12.
+        await page.addStyleTag({ content: "h1, h2, h3, h4 { letter-spacing: 0.12em !important; }" });
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBeLessThanOrEqual(0);
+      }
+    });
+  }
 });

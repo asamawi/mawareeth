@@ -2,10 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { submitAuth } from "@/api/auth";
-import { messages } from "@/i18n/messages";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { type Locale, type Messages } from "@/i18n/messages";
+import type { Locale, Messages } from "@/i18n/messages";
 import { rememberLanguage } from "@/i18n/remember";
 import { switcherEntries } from "@/i18n/switcher";
 import { authLinks, pathForLocale, casesPath } from "@/i18n/paths";
@@ -18,7 +17,11 @@ import { buttonClass } from "./interview/form-bits";
 const linkClass =
   "rounded px-1 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current";
 
-export function SiteNav({ locale, nav }: { locale: Locale; nav: Messages["nav"] }) {
+/** The sign-out strings outside `nav`: its errors and the discard question. */
+export type SignOutText = Pick<Messages["auth"], "logout" | "pending" | "error" | "throttled"> &
+  Pick<Messages["cases"], "discardTitle" | "discardBody" | "discardNo">;
+
+export function SiteNav({ locale, nav, signOut }: { locale: Locale; nav: Messages["nav"]; signOut: SignOutText }) {
   const pathname = usePathname() ?? `/${locale}/`;
   const authenticated = useAuthState() === "authenticated";
   const router = useRouter();
@@ -76,7 +79,7 @@ export function SiteNav({ locale, nav }: { locale: Locale; nav: Messages["nav"] 
     setLoggingOut(true);
     const result = await submitAuth("logout", locale, {});
     if (result && result.status === 200) window.location.assign(`/${locale}/`);
-    else { setLoggingOut(false); setLogoutError(result?.status === 429 ? messages[locale].auth.throttled : messages[locale].auth.error); }
+    else { setLoggingOut(false); setLogoutError(result?.status === 429 ? signOut.throttled : signOut.error); }
   }
 
   return (
@@ -98,14 +101,14 @@ export function SiteNav({ locale, nav }: { locale: Locale; nav: Messages["nav"] 
       <div className="ms-auto flex flex-wrap items-center gap-4">
         {authenticated && <Link href={casesPath(locale)} prefetch={false} className={linkClass}>{nav.cases}</Link>}
         {authenticated && <a href={`/${locale}/account/`} className={linkClass}>{nav.account}</a>}
-        {authenticated && <button className={linkClass} disabled={loggingOut} onClick={(event) => void requestLogout(event.currentTarget)}>{loggingOut ? messages[locale].auth.pending : messages[locale].auth.logout}</button>}
+        {authenticated && <button className={linkClass} disabled={loggingOut} onClick={(event) => void requestLogout(event.currentTarget)}>{loggingOut ? signOut.pending : signOut.logout}</button>}
         {logoutError && <p role="alert">{logoutError}</p>}
         {discarding && (
           <dialog ref={dialog} aria-labelledby="signout-discard-title" aria-describedby="signout-discard-body" className="m-auto max-w-md rounded border bg-white p-6 text-black backdrop:bg-black/50" onCancel={(event) => { event.preventDefault(); closeDiscard(); }}>
-            <h2 id="signout-discard-title" className="text-xl font-semibold">{messages[locale].cases.discardTitle}</h2>
-            <p id="signout-discard-body" className="my-4">{messages[locale].cases.discardBody}</p>
+            <h2 id="signout-discard-title" className="text-xl font-semibold">{signOut.discardTitle}</h2>
+            <p id="signout-discard-body" className="my-4">{signOut.discardBody}</p>
             <div className="flex flex-wrap gap-3">
-              <button type="button" ref={safe} className={buttonClass} onClick={closeDiscard}>{messages[locale].cases.discardNo}</button>
+              <button type="button" ref={safe} className={buttonClass} onClick={closeDiscard}>{signOut.discardNo}</button>
               <button type="button" className={buttonClass} onClick={() => { if (dialog.current?.open) dialog.current.close(); setDiscarding(false); void logout(); }}>{nav.discardAndSignOut}</button>
             </div>
           </dialog>

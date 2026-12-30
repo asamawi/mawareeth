@@ -130,6 +130,12 @@ class RetiredLegacyRouteTests(TestCase):
         for pattern in calc_patterns[0]:
             self.assertIs(pattern.callback, views.moved, pattern.name)
 
+    def test_the_chinese_page_carries_the_language_tag_and_links_by_code(self):
+        response = self.client.get('/zh/calc/', secure=True)
+        self.assertEqual(response.status_code, 410)
+        self.assertContains(response, '<html lang="zh-Hans" dir="ltr">', status_code=410)
+        self.assertContains(response, 'href="/zh/cases/"', status_code=410)
+
     def test_every_route_answers_410_for_everyone_without_touching_calculations(self):
         before = self.snapshot()
         for name, kwargs in calc_route_names().items():
@@ -342,10 +348,16 @@ class TemplateTagTests(TestCase):
                 for e in po
                 if e.msgstr and 'fuzzy' not in e.flags and not e.obsolete
             }
+            expected.update({
+                (e.msgid, index): text
+                for e in po
+                if 'fuzzy' not in e.flags and not e.obsolete
+                for index, text in e.msgstr_plural.items()
+            })
             with open(mo_path, 'rb') as fh:
                 catalog = gettext.GNUTranslations(fh)._catalog
             for msgid, msgstr in expected.items():
-                with self.subTest(locale=locale, msgid=msgid[:50]):
+                with self.subTest(locale=locale, msgid=str(msgid)[:50]):
                     self.assertEqual(catalog.get(msgid), msgstr,
                         f'{mo_path.name}: .mo is stale for {msgid!r}')
 
@@ -396,7 +408,7 @@ class ProofLabelTests(TestCase):
     def test_every_code_has_a_label_in_every_language(self):
         import i18n
         from calc.proof import VOCABULARY, label
-        for lang in ('ar', 'en', 'fr'):
+        for lang in i18n.published_codes():
             labels = []
             for kind, codes in VOCABULARY.items():
                 for code in codes:

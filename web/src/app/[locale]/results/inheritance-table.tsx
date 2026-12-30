@@ -90,6 +90,7 @@ function DeathTitle({ text, order }: { text: string; order: number }) {
  */
 export function InheritanceTable({
   text,
+  locale,
   relationships,
   view,
   labels,
@@ -99,6 +100,7 @@ export function InheritanceTable({
   bequest = null,
 }: {
   text: Messages["results"];
+  locale: string;
   relationships: Record<string, string>;
   view: TableView;
   /** The label of each heir, by session id. */
@@ -202,7 +204,7 @@ export function InheritanceTable({
             )}
           </th>
           <td className={cellClass}>
-            {segments[id] ? <RelationshipText relationship={segments[id]} /> : relationships[relations[id] ?? ""] ?? ""}
+            {segments[id] ? <RelationshipText relationship={segments[id]} locale={locale} /> : relationships[relations[id] ?? ""] ?? ""}
             {bequest?.beneficiaries.has(id) && row.percent !== null && <small data-bequest-beneficiary className="block text-muted">{bequest.note}</small>}
           </td>
           {!view.groups && row.prescribedSpan > 0 && (

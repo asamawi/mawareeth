@@ -9,6 +9,11 @@ import { messages, locales, type Locale } from "@/i18n/messages";
 import { localeConfig } from "@/i18n/catalog.generated";
 import type { AuthAction } from "@/api/auth";
 
+const signOutText = (locale: Locale) => {
+  const { auth, cases } = messages[locale];
+  return { logout: auth.logout, pending: auth.pending, error: auth.error, throttled: auth.throttled, discardTitle: cases.discardTitle, discardBody: cases.discardBody, discardNo: cases.discardNo };
+};
+
 const nativeFetch = globalThis.fetch;
 const nativeFormData = globalThis.FormData;
 async function mount(action: Exclude<AuthAction, "logout">, locale: Locale = "en", authenticated = false, query = "next=%2Fen%2Fresults%2F%3Fresume%3Dsave", valid = true, probe: "ok" | "slow" | "failed" = "ok", check: "ok" | "slow" | "failed" = "ok", changeStatus = 200) {
@@ -40,7 +45,7 @@ async function mount(action: Exclude<AuthAction, "logout">, locale: Locale = "en
   };
   const node = document.createElement("div"); document.body.append(node);
   const root = createRoot(node);
-  await act(async () => { root.render(<AuthForm locale={locale} action={action} />); });
+  await act(async () => { root.render(<AuthForm locale={locale} action={action} text={messages[locale].auth} />); });
   return { node, posts, redirects,
     async validateToken() { await act(async () => resolveCheck(new Response(JSON.stringify({ valid: true })))); },
     respond(value: object, code = 200) { body = value; status = code; },
@@ -140,7 +145,7 @@ test("nav logout ends the session and returns to the locale root", async () => {
   const node = document.createElement("div"); document.body.append(node);
   const root = createRoot(node);
   try {
-    await act(async () => root.render(<SiteNav locale="en" nav={messages.en.nav} />));
+    await act(async () => root.render(<SiteNav locale="en" nav={messages.en.nav} signOut={signOutText("en")} />));
     const button = node.querySelector("button")!;
     assert.equal(button.textContent, messages.en.auth.logout);
     await act(async () => button.click());
@@ -156,7 +161,7 @@ test("the language switcher shows each locale's own name and marks the current o
   const node = document.createElement("div"); document.body.append(node);
   const root = createRoot(node);
   try {
-    await act(async () => root.render(<SiteNav locale="fr" nav={messages.fr.nav} />));
+    await act(async () => root.render(<SiteNav locale="fr" nav={messages.fr.nav} signOut={signOutText("fr")} />));
     const menu = node.querySelector("details")!;
     const trigger = menu.querySelector("summary")!;
     assert.equal(menu.open, false);
@@ -171,7 +176,7 @@ test("the language switcher shows each locale's own name and marks the current o
     assert.ok(current.className.includes("font-semibold"));
     for (const [index, item] of [...node.querySelectorAll("ul li > *")].entries()) {
       const code = locales[index];
-      assert.equal(item.getAttribute("lang"), code);
+      assert.equal(item.getAttribute("lang"), localeConfig[code].languageTag);
       assert.equal(item.getAttribute("dir"), localeConfig[code].direction);
       assert.ok(item.className.includes("min-h-11"), `${code} is 44px high`);
     }
@@ -343,7 +348,7 @@ for (const authenticated of [false, true]) {
     const node = document.createElement("div"); document.body.append(node);
     const root = createRoot(node);
     try {
-      await act(async () => { root.render(<SiteNav locale="en" nav={messages.en.nav} />); });
+      await act(async () => { root.render(<SiteNav locale="en" nav={messages.en.nav} signOut={signOutText("en")} />); });
       const link = node.querySelector('a[href="/en/account/"]');
       assert.equal(node.querySelector('a[href="/en/password-change/"]'), null);
       assert.equal(!!link, authenticated);

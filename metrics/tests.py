@@ -419,7 +419,7 @@ class UsabilityPackTests(SimpleTestCase):
 
     def test_ui_labels_exist_in_the_app_catalogues(self):
         source = ''
-        for name in ('messages.ts', 'catalog.generated.ts'):
+        for name in (f'locales/{lang}.{kind}' for lang in ('en', 'ar') for kind in ('messages.ts', 'terms.generated.ts')):
             source += (Path(settings.BASE_DIR) / 'web/src/i18n' / name).read_text(encoding='utf-8')
         for lang in ('en', 'ar'):
             text = self.protocol(lang)

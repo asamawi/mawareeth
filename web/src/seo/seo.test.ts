@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
+import { languageTag } from "@/i18n/locale";
 import { locales, messages } from "@/i18n/messages";
 import { publicText } from "@/i18n/public-pages";
 
@@ -12,8 +13,8 @@ import { SITE_URL, canonicalUrl, languageAlternates, pageMetadata, publicPages, 
 
 test("the public set is the landing, about, terms and privacy pages in every published language", () => {
   const urls = publicUrls().map((entry) => entry.url);
-  assert.equal(urls.length, 32);
-  assert.equal(new Set(urls).size, 32);
+  assert.equal(urls.length, 48);
+  assert.equal(new Set(urls).size, 48);
   assert.ok(urls.includes("https://www.mawareeth.com/en/"));
   assert.ok(urls.includes("https://www.mawareeth.com/ar/about/"));
   assert.ok(urls.includes("https://www.mawareeth.com/fr/privacy/"));
@@ -22,6 +23,10 @@ test("the public set is the landing, about, terms and privacy pages in every pub
   assert.ok(urls.includes("https://www.mawareeth.com/id/about/"));
   assert.ok(urls.includes("https://www.mawareeth.com/ms/privacy/"));
   assert.ok(urls.includes("https://www.mawareeth.com/tr/about/"));
+  assert.ok(urls.includes("https://www.mawareeth.com/de/about/"));
+  assert.ok(urls.includes("https://www.mawareeth.com/es/about/"));
+  assert.ok(urls.includes("https://www.mawareeth.com/it/about/"));
+  assert.ok(urls.includes("https://www.mawareeth.com/zh/about/"));
   assert.deepEqual([...publicPages], ["", "about", "terms", "privacy"]);
 });
 
@@ -32,7 +37,7 @@ test("each public page is indexable with a canonical URL and hreflang alternates
       assert.deepEqual(metadata.robots, { index: true, follow: true });
       assert.equal(metadata.alternates?.canonical, canonicalUrl(locale, page));
       const languages = metadata.alternates?.languages as Record<string, string>;
-      for (const other of locales) assert.equal(languages[other], canonicalUrl(other, page));
+      for (const other of locales) assert.equal(languages[languageTag(other)], canonicalUrl(other, page));
       assert.equal(languages["x-default"], page === "" ? `${SITE_URL}/` : canonicalUrl("en", page));
     }
   }
@@ -49,6 +54,7 @@ test("landing JSON-LD describes the organization, the web app and the visible FA
   for (const locale of locales) {
     const graph = landingJsonLd(locale, messages[locale].title, publicText[locale])["@graph"];
     assert.deepEqual(graph.map((node) => node["@type"]), ["Organization", "WebApplication", "FAQPage"]);
+    for (const node of graph.slice(1)) assert.equal((node as { inLanguage?: string }).inLanguage, languageTag(locale));
     const faq = graph[2] as { mainEntity: { name: string; acceptedAnswer: { text: string } }[] };
     assert.deepEqual(
       faq.mainEntity.map((entry) => [entry.name, entry.acceptedAnswer.text]),
@@ -77,7 +83,7 @@ test("the sitemap lists the 12 public URLs with hreflang alternates", () => {
   assert.deepEqual(entries.map((entry) => entry.url).sort(), publicUrls().map((entry) => entry.url).sort());
   for (const entry of entries) {
     const languages = entry.alternates?.languages as Record<string, string>;
-    assert.deepEqual(Object.keys(languages).sort(), [...locales, "x-default"].sort());
+    assert.deepEqual(Object.keys(languages).sort(), [...locales.map(languageTag), "x-default"].sort());
     assert.ok(Object.values(languages).includes(entry.url));
     const page = publicUrls().find((candidate) => candidate.url === entry.url)!.page;
     assert.deepEqual(languages, languageAlternates(page));

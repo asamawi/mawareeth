@@ -1,6 +1,7 @@
 import type { Case } from "@/api/case";
 import { fetchSession, PROBE_TIMEOUT_MS } from "@/api/session";
 import { autosaveCase, type AutosaveResult, type SaveConflict } from "@/api/saved-cases";
+import { documentLocale } from "@/i18n/locale";
 
 /**
  * The autosave coordinator of an opened Saved case (story 10.5). Framework-free, so fake timers can drive it.
@@ -243,7 +244,7 @@ export class Autosave {
 
 /** The one coordinator of the page, shared by the Interview, My cases, Full results and the site navigation. */
 export const autosave = new Autosave({
-  send: (caseId, revision) => autosaveCase(new AbortController().signal, caseId, revision, { locale: typeof document === "undefined" ? undefined : document.documentElement.lang || undefined }),
+  send: (caseId, revision) => autosaveCase(new AbortController().signal, caseId, revision, { locale: documentLocale() || undefined }),
   signedOut: async () => {
     try { return !(await fetchSession(AbortSignal.timeout(PROBE_TIMEOUT_MS))).authenticated; } catch { return false; }
   },

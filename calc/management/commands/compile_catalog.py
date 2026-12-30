@@ -15,7 +15,8 @@ class Command(BaseCommand):
             out = polib.POFile()
             out.metadata = po.metadata
             for entry in po:
-                if entry.msgstr and 'fuzzy' not in entry.flags and not entry.obsolete:
+                translated = entry.msgstr or any(entry.msgstr_plural.values())
+                if translated and 'fuzzy' not in entry.flags and not entry.obsolete:
                     out.append(entry)
             out.save_as_mofile(str(mo_path))
             self.stdout.write(f'compiled {mo_path.relative_to(settings.BASE_DIR)}')

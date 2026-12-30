@@ -41,7 +41,7 @@ OLD_CHECKLIST_PATH = ROOT / 'jo' / '2019-06-02.checklist.toml'
 PIN = {'kind': 'country', 'preset_id': 'jo', 'preset_version': '2019-07-02'}
 STATUTE = 'jo_personal_status_15_2019'
 LOCALES = ('ar', 'en', 'fr')
-ALL_LOCALES = ('ar', 'en', 'fr', 'ur', 'hi', 'id', 'ms', 'tr')
+ALL_LOCALES = tuple(i18n.published_codes())
 QUESTIONS = ('died_before_law', 'pregnancy', 'killing', 'mixed_religion', 'unknown_death_order')
 TODAY = datetime.date(2026, 12, 24)
 CITED_ON = '2026-12-24'
@@ -710,7 +710,7 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
         self.assertTrue(all(step['sources'] for step in block['steps']))
 
     def test_the_presets_list_has_jo_with_beta_in_every_locale(self):
-        for locale in LOCALES:
+        for locale in i18n.published_codes():
             with self.subTest(locale=locale):
                 response = self.client.get('/api/v1/presets/', secure=True, headers={'Accept-Language': locale})
                 choices = response.json()['choices']
@@ -720,7 +720,7 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
 
     def test_the_served_preview_carries_the_country_notice(self):
         case = self.cap_case()
-        for locale in LOCALES:
+        for locale in ALL_LOCALES:
             with self.subTest(locale=locale):
                 notices = self.preview(case, locale).json()['presented']['notices']
                 self.assertEqual(notices[1], {'code': 'country_notice', 'text': i18n.term('preset.jo.notice', locale)})

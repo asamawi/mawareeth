@@ -93,6 +93,8 @@ test("sessionStorage fallback: token read from storage, viewShare called with th
 });
 
 const { previewFixture } = await import("@/test/preview-fixtures");
+const { terms } = await import("@/i18n/terms.generated");
+const { withNotices } = await import("@/test/notices");
 const fixture = previewFixture("Grandfather and brother under Hanafi");
 
 async function renderShared(respond: () => Response, locale = "en") {
@@ -103,7 +105,7 @@ async function renderShared(respond: () => Response, locale = "en") {
   document.body.appendChild(container);
   const root = createRoot(container);
   const all = (await import("@/i18n/messages")).messages[locale as "en"];
-  await act(() => { root.render(<SharedView messages={all} locale={locale} />); });
+  await act(() => { root.render(withNotices(<SharedView messages={all} locale={locale} />, locale)); });
   await settle();
   return {
     container,
@@ -202,6 +204,7 @@ test("a shared pinned case adds the unavailable pin and the newer-version note t
     assert.ok(banner.textContent!.includes("A newer version of this country law exists"));
     assert.ok(banner.textContent!.includes("June 1, 2026"));
     assert.equal(view.container.querySelector("[role=alert] p")?.textContent, view.all.interview.countryLawGone);
+    assert.equal(view.container.textContent!.split(terms.en["notice.disclaimer"]).length - 1, 1, "exactly one catalog disclaimer");
     assert.equal(view.container.querySelector("button"), null, "no button at all");
   } finally { await view.done(); }
 });

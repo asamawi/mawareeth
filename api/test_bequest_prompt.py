@@ -186,7 +186,7 @@ class PromptPreviewTests(Base):
 
     def test_a_school_shows_the_prompt_in_every_locale(self):
         self.uj1(madhab='hanafi')
-        for locale in ('ar', 'en', 'fr'):
+        for locale in i18n.published_codes():
             with self.subTest(locale=locale):
                 body = self.body(locale=locale)
                 self.assertPrompt(body)

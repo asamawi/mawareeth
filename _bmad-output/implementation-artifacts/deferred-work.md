@@ -1344,3 +1344,75 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-20-5-serve-older-mcp-clients.md`
   summary: Native review wanted for the changed API page sentence that names the MCP protocol revisions (`api.mcpProtocol` in `public-pages.ts`) in the 7 Locales other than English (ar, fr, ur, hi, id, ms, tr).
   evidence: `web/src/i18n/public-pages.ts`, drafted without native review; the English is "Transport: Streamable HTTP. Protocol revisions: {revisions}."
+
+## Story 19.1 (German Locale)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-1-publish-mawareeth-in-german.md`
+  summary: Native German review of all AI-drafted German text: the term catalog, web messages, public pages and the `.po` (server messages, emails, PDF labels). The `de` Locale is published with `review: "pending"` and every term `review: "pending"`. The owner confirmed only the fiqh terms (2026-12-29); all other wording is AI-drafted general German with formal address (Sie).
+  evidence: `i18n/terms/de.json`, `web/src/i18n/locales/de.messages.ts`, `web/src/i18n/locales/de.public.ts`, `locale/de/LC_MESSAGES/django.po`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-1-publish-mawareeth-in-german.md`
+  summary: The German draft PDF's real-render tests (text extraction, widest table) and `uv run python -m i18n.glyphs` need a CI run, because WeasyPrint's native libraries and the Noto fonts are not installed on the dev machine. The `django.mo` for `de` was written with Babel because GNU gettext is not installed.
+  evidence: `reports/tests.py` (`GermanReportTests`), `locale/de/LC_MESSAGES/django.mo`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-1-publish-mawareeth-in-german.md`
+  summary: The browser test for rounding serves the English presented result under every Locale, so a wrong rounding text in another language would pass. Add a rounding case to the per-Locale fixtures and their drift tests.
+  evidence: `web/e2e/results.spec.ts` (rounding loop), `api/contracts/preview-presented-fixtures.json`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-1-publish-mawareeth-in-german.md`
+  summary: No test compares each public page's title, description and Open Graph text with the catalog of its own Locale.
+  evidence: `web/src/app/[locale]/landing.test.tsx`, `web/src/seo/seo.test.ts`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-1-publish-mawareeth-in-german.md`
+  summary: Owner text decision: the About and Terms pages still say that Mawareeth is in Arabic, English and French. This was already outdated before Epic 19.
+  evidence: `web/src/i18n/locales/*.public.ts`.
+  resolution: Resolved 2026-12-30 at the owner's request. Both sentences now speak of the site's languages without naming them, in all 12 Locales. The new wording is AI-drafted and part of the pending native review.
+
+## Story 19.2 (Spanish Locale)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-2-publish-mawareeth-in-spanish.md`
+  summary: Native Spanish review of all AI-drafted Spanish text: the term catalog, web messages, public pages and the `.po` (server messages, emails, PDF labels). The `es` Locale is published with `review: "pending"` and every term `review: "pending"`. The owner confirmed only the fiqh terms (2026-12-29); all other wording is AI-drafted neutral Spanish with formal address (usted).
+  evidence: `i18n/terms/es.json`, `web/src/i18n/locales/es.messages.ts`, `web/src/i18n/locales/es.public.ts`, `locale/es/LC_MESSAGES/django.po`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-2-publish-mawareeth-in-spanish.md`
+  summary: The Spanish draft PDF's real-render tests (text extraction, widest table) and `uv run python -m i18n.glyphs` need a CI run, because WeasyPrint's native libraries and the Noto fonts are not installed on the dev machine. The `django.mo` for `es` was written with Babel because GNU gettext is not installed.
+  evidence: `reports/tests.py` (`SpanishReportTests`), `i18n/glyphs.py` (`TYPED_CHARACTERS`), `locale/es/LC_MESSAGES/django.mo`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-2-publish-mawareeth-in-spanish.md`
+  summary: The heading of the arithmetic relation between two deaths in the draft PDF ("Relation": equality, common factor, coprime) is translated as kinship in Arabic, Urdu, Hindi and Turkish, and with the same word as kinship in Indonesian and Malay. Corrected for German and Spanish in 19.2; the older translations need a native decision.
+  evidence: `reports/templates/reports/draft.html` (`<dl class="combination">`), msgid "Relation" in `locale/{ar,ur,hi,tr,id,ms}/LC_MESSAGES/django.po`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-2-publish-mawareeth-in-spanish.md`
+  summary: The planning text expects Spanish to leave four-digit amounts ungrouped (1234,50 €). Babel prints 1.234,50 €, and the tests follow Babel.
+  evidence: `reports/tests.py` (`SpanishReportTests.test_a_four_digit_amount_is_printed_as_babel_writes_it`).
+
+## Story 19.3 (Italian Locale)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-3-publish-mawareeth-in-italian.md`
+  summary: Native Italian review of all AI-drafted Italian text: the term catalog, web messages, public pages and the `.po` (server messages, emails, PDF labels). The `it` Locale is published with `review: "pending"` and every term `review: "pending"`. The owner confirmed only the fiqh terms (2026-12-29); all other wording is AI-drafted Italian with formal address (Lei). Check in particular the three obligatory-bequest texts that say "nipote in linea discendente" for grandchild.
+  evidence: `i18n/terms/it.json`, `web/src/i18n/locales/it.messages.ts`, `web/src/i18n/locales/it.public.ts`, `locale/it/LC_MESSAGES/django.po`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-3-publish-mawareeth-in-italian.md`
+  summary: The Italian draft PDF's real-render tests (text extraction, widest table) and `uv run python -m i18n.glyphs` need a CI run, because WeasyPrint's native libraries and the Noto fonts are not installed on the dev machine. The `django.mo` for `it` was written with Babel because GNU gettext is not installed.
+  evidence: `reports/tests.py` (`ItalianReportTests`), `i18n/glyphs.py` (`TYPED_CHARACTERS`), `locale/it/LC_MESSAGES/django.mo`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-3-publish-mawareeth-in-italian.md`
+  summary: `check-export` reports the wrong version for every page when its git lookup takes more than 5 seconds, because the timeout is treated as "no tags". The same rule in Django's settings can show the wrong version in development. Tell a timeout apart from a repository without tags.
+  evidence: `web/scripts/app-version.mjs` (`gitReleaseTags`), `mawareeth/settings.py`; seen twice on 2026-12-30 right after a build.
+
+## Story 19.4 (Simplified Chinese Locale)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-4-publish-mawareeth-in-simplified-chinese.md`
+  summary: Native Simplified Chinese review of all AI-drafted Chinese text: the term catalog, web messages, public pages and the `.po` files (server messages, emails, PDF labels). The `zh` Locale is published with `review: "pending"` and every term `review: "pending"`. The owner confirmed only the fiqh terms (2026-12-29); all other wording is AI-drafted, with formal address (您).
+  evidence: `i18n/terms/zh.json`, `web/src/i18n/locales/zh.messages.ts`, `web/src/i18n/locales/zh.public.ts`, `locale/zh/LC_MESSAGES/django.po`, `locale/zh_Hans/LC_MESSAGES/django.po`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-4-publish-mawareeth-in-simplified-chinese.md`
+  summary: The Chinese draft PDF's real-render tests (text extraction, widest table) and `uv run python -m i18n.glyphs` need a CI run, because WeasyPrint's native libraries and the Noto fonts are not installed on the dev machine.
+  evidence: `reports/tests.py` (`ChineseReportTests`), `i18n/glyphs.py` (`TYPED_CHARACTERS`), `.github/workflows/django.yml`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-4-publish-mawareeth-in-simplified-chinese.md`
+  summary: Django's `zh_Hans` catalog does not translate the current minimum-password-length message, so `locale/zh_Hans` supplies it. Remove it when Django ships the translation. A Django upgrade can also leave other new messages in English under `zh`.
+  evidence: `locale/zh_Hans/LC_MESSAGES/django.po`, `mawareeth/django_messages.py` (patches Django's private `DjangoTranslation._new_gnu_trans`; `i18n/tests.py` `test_djangos_own_messages_are_served_in_chinese` catches a break).
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-4-publish-mawareeth-in-simplified-chinese.md`
+  summary: Owner decision. The privacy page of every Locale says My cases does not offer deleting a Saved case, but it does. It also names only the session and CSRF cookies, not the one-year `django_language` cookie. Correct both statements in all Locales.
+  evidence: `web/src/i18n/locales/en.public.ts` lines 306 and 338 and the same paragraphs in the other Locales; `web/src/app/[locale]/cases/cases-view.tsx` (delete button), `api/views.py` (deletes the case), `web/src/i18n/remember.ts` (cookie).
+  resolution: Resolved 2026-12-30 at the owner's request. Both statements are corrected in all 12 Locales. The new wording is AI-drafted and part of the pending native review.
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-4-publish-mawareeth-in-simplified-chinese.md`
+  summary: Sign-up, login, account and password-reset answers use an old `django_language` cookie before the page's `Accept-Language`. A reader with an English cookie who opens `/zh/signup/` directly gets English errors, and the reset email links to `/en/`. True in every Locale.
+  evidence: `api/auth_views.py` (`AuthView`, `AccountView`) does not use `AskedLanguageMixin` from `api/views.py`.
+  resolution: Resolved 2026-12-30 at the owner's request. `AuthView` uses `AskedLanguageMixin`; `api/tests.py` `test_the_page_language_wins_over_an_old_language_cookie`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-4-publish-mawareeth-in-simplified-chinese.md`
+  summary: The legacy `POST /i18n/setlang/` stores a variant such as `zh-Hans` or `de-AT` as sent and can redirect to a prefix that does not exist. The web switcher does not use it. Reduce the value to a published code, or remove the route.
+  evidence: `mawareeth/urls.py` (`set_language`).
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-4-publish-mawareeth-in-simplified-chinese.md`
+  summary: The widest-table PDF test looks for headers and amounts anywhere in the text, so a wrapped or overflowing header could be missed. Check positions instead.
+  evidence: `reports/tests.py`; `pdftotext -bbox` gives the positions.

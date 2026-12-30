@@ -210,7 +210,8 @@ test("every locale has its own interview text", () => {
     for (let i = 0; translatable && i < locales.length; i++) {
       for (let j = i + 1; j < locales.length; j++) {
         // The spec deliberately uses the same Zoom status sentence in English and French.
-        if (path === "interview.treeZoomStatus" && locales[i] === "en" && locales[j] === "fr") {
+        // German and Spanish use the word "Zoom" too.
+        if (path === "interview.treeZoomStatus" && ["en", "fr", "de", "es"].includes(locales[i]) && ["en", "fr", "de", "es"].includes(locales[j])) {
           assert.equal(byLocale[i].get(path), "Zoom {percent}");
           assert.equal(byLocale[j].get(path), "Zoom {percent}");
           continue;
@@ -218,6 +219,81 @@ test("every locale has its own interview text", () => {
         // "Parents" is the same word in English and French.
         if (path === "interview.addGroupParents" && locales[i] === "en" && locales[j] === "fr") {
           assert.equal(byLocale[i].get(path), byLocale[j].get(path));
+          continue;
+        }
+        // "Name (optional)" and the numbered heir "{heir} {n}" are written the same in English and German.
+        if ((path === "interview.heirNameLabel" || path === "interview.heirNumbered") && locales[i] === "en" && locales[j] === "de") {
+          const literal = path === "interview.heirNameLabel" ? "Name (optional)" : "{heir} {n}";
+          assert.equal(byLocale[i].get(path), literal);
+          assert.equal(byLocale[j].get(path), literal);
+          continue;
+        }
+        // Spanish writes the numbered heir "{heir} {n}" as English and German do.
+        if (path === "interview.heirNumbered" && locales[j] === "es" && ["en", "de"].includes(locales[i])) {
+          assert.equal(byLocale[i].get(path), "{heir} {n}");
+          assert.equal(byLocale[j].get(path), "{heir} {n}");
+          continue;
+        }
+        // Chinese writes the numbered heir "{heir} {n}" as English, German, Spanish and Italian do.
+        if (path === "interview.heirNumbered" && locales[j] === "zh" && ["en", "de", "es", "it"].includes(locales[i])) {
+          assert.equal(byLocale[i].get(path), "{heir} {n}");
+          assert.equal(byLocale[j].get(path), "{heir} {n}");
+          continue;
+        }
+        // "No" is the same word in English and Spanish.
+        if ((path === "interview.relativesNo" || path === "interview.countryFacts.no") && locales[i] === "en" && locales[j] === "es") {
+          assert.equal(byLocale[i].get(path), "No");
+          assert.equal(byLocale[j].get(path), "No");
+          continue;
+        }
+        // Italian writes "Zoom {percent}" as English, French, German and Spanish do.
+        if (path === "interview.treeZoomStatus" && locales[j] === "it" && ["en", "fr", "de", "es"].includes(locales[i])) {
+          assert.equal(byLocale[i].get(path), "Zoom {percent}");
+          assert.equal(byLocale[j].get(path), "Zoom {percent}");
+          continue;
+        }
+        // Italian writes the numbered heir "{heir} {n}" as English, German and Spanish do.
+        if (path === "interview.heirNumbered" && locales[j] === "it" && ["en", "de", "es"].includes(locales[i])) {
+          assert.equal(byLocale[i].get(path), "{heir} {n}");
+          assert.equal(byLocale[j].get(path), "{heir} {n}");
+          continue;
+        }
+        // "No" is the same word in English, Spanish and Italian.
+        if ((path === "interview.relativesNo" || path === "interview.countryFacts.no") && locales[j] === "it" && ["en", "es"].includes(locales[i])) {
+          assert.equal(byLocale[i].get(path), "No");
+          assert.equal(byLocale[j].get(path), "No");
+          continue;
+        }
+        // Italian writes "Beta" as English, German, Indonesian, Malay, Turkish and Spanish do.
+        if (path === "interview.countryLawBeta" && locales[j] === "it" && ["en", "de", "id", "ms", "tr", "es"].includes(locales[i])) {
+          assert.equal(byLocale[i].get(path), "Beta");
+          assert.equal(byLocale[j].get(path), "Beta");
+          continue;
+        }
+        // Spanish and Italian use the same words for the father and the mother.
+        const parent = path === "interview.relationships.father" ? "Padre" : path === "interview.relationships.mother" ? "Madre" : null;
+        if (parent && locales[i] === "es" && locales[j] === "it") {
+          assert.equal(byLocale[i].get(path), parent);
+          assert.equal(byLocale[j].get(path), parent);
+          continue;
+        }
+        // "de" is the same word in French and Spanish.
+        if (path === "interview.previewOf" && locales[i] === "fr" && locales[j] === "es") {
+          assert.equal(byLocale[i].get(path), "{heir} de {deceased}");
+          assert.equal(byLocale[j].get(path), "{heir} de {deceased}");
+          continue;
+        }
+        // Spanish writes "Beta" as English, German, Indonesian, Malay and Turkish do.
+        if (path === "interview.countryLawBeta" && locales[j] === "es" && ["en", "de", "id", "ms", "tr"].includes(locales[i])) {
+          assert.equal(byLocale[i].get(path), "Beta");
+          assert.equal(byLocale[j].get(path), "Beta");
+          continue;
+        }
+        // German writes "Beta" as English, Indonesian, Malay and Turkish do.
+        if (path === "interview.countryLawBeta" && (locales[i] === "de" || locales[j] === "de")
+          && ["en", "id", "ms", "tr"].includes(locales[i] === "de" ? locales[j] : locales[i])) {
+          assert.equal(byLocale[i].get(path), "Beta");
+          assert.equal(byLocale[j].get(path), "Beta");
           continue;
         }
         // Indonesian and Malay share short common words ("Ya", "Tidak", "Batal", "Pasangan"). Their distinctness
@@ -1736,6 +1812,21 @@ test("a deceased save sends the currency only when one was chosen, and the page'
     const sent = calls.at(-1)!;
     assert.equal(header(sent, "Accept-Language"), "fr");
     assert.deepEqual(JSON.parse(String(sent.init?.body)), { gender: "male", estate: "12.345", currency: "JOD", case_id: "abc123", expected_revision: 4 });
+  } finally {
+    holder.document = before;
+  }
+});
+
+test("a page marked zh-Hans still asks for zh when it reads and writes the case", async () => {
+  const holder = globalThis as unknown as { document?: unknown };
+  const before = holder.document;
+  holder.document = { documentElement: { lang: "zh-Hans" }, cookie: "csrftoken=t" };
+  try {
+    const calls = stubFetch(async () => Response.json({ case: CASE }));
+    await fetchCase(signal());
+    assert.equal(header(calls[0], "Accept-Language"), "zh");
+    await saveDeceased(signal(), "abc123", 4, { gender: "male", estate: null }, withToken);
+    assert.equal(header(calls.at(-1)!, "Accept-Language"), "zh");
   } finally {
     holder.document = before;
   }

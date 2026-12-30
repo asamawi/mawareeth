@@ -1,12 +1,13 @@
 import { test, before, after, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { createRoot } from "react-dom/client";
+import type { createRoot } from "react-dom/client";
 import { act, createRef } from "react";
 import type { Window } from "happy-dom";
 
 import { parseCase, parsePreview, type Basis, type Preview } from "@/api/case";
 import { messages } from "@/i18n/messages";
 import { installDom, teardownDom } from "@/test/dom";
+import { createNoticeRoot } from "@/test/notices";
 import { previewFixture } from "@/test/preview-fixtures";
 import type { PreviewContent, SharePreviewView } from "./share-preview";
 
@@ -46,7 +47,7 @@ async function mount(element: React.ReactElement) {
   dialogs();
   const node = document.createElement("div");
   document.body.append(node);
-  const root = createRoot(node);
+  const root = createNoticeRoot(node);
   await act(async () => root.render(element));
   return { node, root, draw: (next: React.ReactElement) => act(async () => root.render(next)), done: async () => { await act(async () => root.unmount()); node.remove(); } };
 }

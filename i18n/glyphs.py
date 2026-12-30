@@ -14,6 +14,11 @@ import i18n
 
 ROOT = Path(__file__).resolve().parent.parent
 
+# Letters and marks a Locale's families type, or its readers see, that its own texts may not happen to use.
+TYPED_CHARACTERS = {'es': 'áéíóúüñÁÉÍÓÚÜÑ¿¡', 'it': 'àèéìíòóùÀÈÉÌÍÒÓÙ',
+                    # 裔 is in no catalog text; the others are the rarer Han characters the texts use.
+                    'zh': '遗赠嘱裔斐仪'}
+
 
 def check(locales, texts, resolve_font):
     """One error per Locale, key and character that no font of the Locale's stack covers.
@@ -78,7 +83,8 @@ def format_samples(code):
 
 def texts_of(code):
     terms = {key: term.text for key, term in i18n.catalog(code).terms.items()}
-    return {**terms, **_po_msgstrs(code), **format_samples(code)}
+    typed = {'typed:characters': TYPED_CHARACTERS[code]} if code in TYPED_CHARACTERS else {}
+    return {**terms, **_po_msgstrs(code), **format_samples(code), **typed}
 
 
 def installed_fonts():

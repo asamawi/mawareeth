@@ -42,7 +42,7 @@ OLD_CHECKLIST_PATH = ROOT / 'dz' / '2005-02-27.checklist.toml'
 PIN = {'kind': 'country', 'preset_id': 'dz', 'preset_version': '2005-06-22'}
 STATUTE = 'dz_family_code_84_11'
 LOCALES = ('ar', 'en', 'fr')
-ALL_LOCALES = ('ar', 'en', 'fr', 'ur', 'hi', 'id', 'ms', 'tr')
+ALL_LOCALES = tuple(i18n.published_codes())
 QUESTIONS = ('died_before_law', 'pregnancy', 'killing', 'mixed_religion', 'unknown_death_order')
 LAW_DATE = '1984-06-14'
 TODAY = datetime.date(2026, 12, 25)
@@ -873,7 +873,7 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
         self.assertTrue(all(step['sources'] for step in block['steps']))
 
     def test_the_presets_list_has_dz_with_beta_in_every_locale(self):
-        for locale in LOCALES:
+        for locale in i18n.published_codes():
             with self.subTest(locale=locale):
                 response = self.client.get('/api/v1/presets/', secure=True, headers={'Accept-Language': locale})
                 choices = response.json()['choices']

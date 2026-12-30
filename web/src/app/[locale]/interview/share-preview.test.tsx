@@ -7,8 +7,10 @@ import type { Window } from "happy-dom";
 
 import { parsePreview, type Preview } from "@/api/case";
 import { parsePresentedResult } from "@/contracts/presented";
-import { localeConfig, terms, type Locale } from "@/i18n/catalog.generated";
+import { localeConfig, type Locale } from "@/i18n/catalog.generated";
+import { terms } from "@/i18n/terms.generated";
 import { messages } from "@/i18n/messages";
+import { withNotices } from "@/test/notices";
 import { installDom, teardownDom } from "@/test/dom";
 import { previewFixture, previewFixtures as allFixtures } from "@/test/preview-fixtures";
 import { setObstruction } from "@/interview/obstruction";
@@ -36,7 +38,7 @@ async function render(v: SharePreviewView, locale = "en", extra: { onRetry?: () 
   const node = document.createElement("div");
   document.body.append(node);
   const root = createRoot(node);
-  await act(async () => root.render(<SharePreviewBody {...v} messages={messages[locale as "en"].interview} locale={locale} onRetry={extra.onRetry ?? (() => {})} onChooseSchool={extra.onChooseSchool} />));
+  await act(async () => root.render(withNotices(<SharePreviewBody {...v} messages={messages[locale as "en"].interview} locale={locale} onRetry={extra.onRetry ?? (() => {})} onChooseSchool={extra.onChooseSchool} />, locale)));
   return { node, done: async () => { await act(async () => root.unmount()); node.remove(); } };
 }
 
@@ -235,7 +237,7 @@ async function summary(v: SharePreviewView, over: { locale?: string; showBar?: b
   document.body.append(node);
   const root = createRoot(node);
   const draw = (next: SharePreviewView, showBar = over.showBar ?? true) =>
-    act(async () => root.render(<SharePreviewSummary view={next} messages={messages[locale as "en"].interview} locale={locale} showBar={showBar} focusRoot={over.focusRoot} />));
+    act(async () => root.render(withNotices(<SharePreviewSummary view={next} messages={messages[locale as "en"].interview} locale={locale} showBar={showBar} focusRoot={over.focusRoot} />, locale)));
   await draw(v);
   return { node, shown, draw, done: async () => { await act(async () => root.unmount()); node.remove(); } };
 }

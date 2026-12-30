@@ -36,6 +36,21 @@ def locale_config(code):
     raise KeyError(code)
 
 
+def language_tag(code):
+    """The tag a reader-facing language mark carries for a Locale (`lang`, `hreflang`): the registry's
+    `language_tag`, else the code. URLs, headers, cookies and catalog lookups keep the code. A code that is not
+    registered is returned as it is."""
+    return next((entry.get('language_tag', code) for entry in registry()['locales'] if entry['code'] == code), code)
+
+
+DEFAULT_TERM_PARENTHESES = ('(', ')')
+
+
+def term_parentheses(code):
+    """The pair round the Arabic original beside a term in this Locale."""
+    return tuple(locale_config(code).get('term_parentheses', DEFAULT_TERM_PARENTHESES))
+
+
 def default_locale():
     return registry()['default_locale']
 

@@ -1723,6 +1723,161 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
         # The amount is in this Locale's own number format (the fixture Case is in SAR).
         self.assertEqual(presented['rows'][0]['amount']['text'], 'SAR1.125,00')
 
+    def test_german_presented_fixtures_are_the_bridge_output(self):
+        """The German PresentedResult fixtures the e2e journey serves are the bridge's own German output, never hand-edited."""
+        from django.utils import translation
+        from api import preview
+        stored = json.loads((Path(__file__).parent / 'contracts' / 'preview-presented-fixtures.de.json')
+                            .read_text(encoding='utf-8'))
+        by_title = {fixture['title']: fixture for fixture in PREVIEW_FIXTURES}
+        agree, differ = 'Agree: wife, son and daughter in every school', 'Differ: grandfather and full brother'
+        with translation.override('de'):
+            made = {title: preview.preview(by_title[title]['case'])['presented'] for title in (agree, differ)}
+            chosen = {differ: {school: preview.preview({**by_title[differ]['case'], 'madhab': school})['presented']
+                               for school in schools.SUNNI}}
+        self.assertEqual(stored['presented'], made)
+        self.assertEqual(stored['chosen'], chosen)
+
+    def test_the_german_presented_result_agrees_in_german_with_the_notices_and_the_arabic_original(self):
+        from django.utils import translation
+        from api import preview
+        import i18n
+        case = next(f['case'] for f in PREVIEW_FIXTURES if f['title'] == 'Agree: wife, son and daughter in every school')
+        with translation.override('de'):
+            presented = preview.preview(case)['presented']
+        self.assertEqual((presented['locale'], presented['direction']), ('de', 'ltr'))
+        self.assertEqual(presented['comparison_outcome'], 'agreement')
+        self.assertEqual(presented['school_line'], {'code': 'same_in_all_schools', 'text': 'Gleiches Ergebnis in allen vier sunnitischen Rechtsschulen'})
+        self.assertNotIn('Calculated under', json.dumps(presented, ensure_ascii=False))
+        self.assertNotIn('Berechnet nach', json.dumps(presented, ensure_ascii=False))
+        notices = {notice['code']: notice['text'] for notice in presented['notices']}
+        self.assertEqual(notices['civil_law'], i18n.term('notice.civil_law', 'de'))
+        self.assertEqual(notices['locale_beta'], i18n.term('notice.locale_beta', 'de'))
+        for row in presented['rows']:
+            relationship = row['relationship']
+            self.assertEqual((relationship['translated']['lang'], relationship['translated']['dir']), ('de', 'ltr'))
+            self.assertEqual((relationship['original']['lang'], relationship['original']['dir']), ('ar', 'rtl'))
+        self.assertEqual({row['relationship']['translated']['text'] for row in presented['rows']}, {'Sohn', 'Tochter', 'Ehefrau'})
+        self.assertEqual({row['relationship']['original']['text'] for row in presented['rows']}, {'زوجة', 'ابن', 'بنت'})
+        # The amount is in this Locale's own number format (the fixture Case is in SAR).
+        self.assertEqual(presented['rows'][0]['amount']['text'], '1.125,00\xa0SAR')
+
+    def test_spanish_presented_fixtures_are_the_bridge_output(self):
+        """The Spanish PresentedResult fixtures the e2e journey serves are the bridge's own Spanish output, never hand-edited."""
+        from django.utils import translation
+        from api import preview
+        stored = json.loads((Path(__file__).parent / 'contracts' / 'preview-presented-fixtures.es.json')
+                            .read_text(encoding='utf-8'))
+        by_title = {fixture['title']: fixture for fixture in PREVIEW_FIXTURES}
+        agree, differ = 'Agree: wife, son and daughter in every school', 'Differ: grandfather and full brother'
+        with translation.override('es'):
+            made = {title: preview.preview(by_title[title]['case'])['presented'] for title in (agree, differ)}
+            chosen = {differ: {school: preview.preview({**by_title[differ]['case'], 'madhab': school})['presented']
+                               for school in schools.SUNNI}}
+        self.assertEqual(stored['presented'], made)
+        self.assertEqual(stored['chosen'], chosen)
+
+    def test_the_spanish_presented_result_agrees_in_spanish_with_the_notices_and_the_arabic_original(self):
+        from django.utils import translation
+        from api import preview
+        import i18n
+        case = next(f['case'] for f in PREVIEW_FIXTURES if f['title'] == 'Agree: wife, son and daughter in every school')
+        with translation.override('es'):
+            presented = preview.preview(case)['presented']
+        self.assertEqual((presented['locale'], presented['direction']), ('es', 'ltr'))
+        self.assertEqual(presented['comparison_outcome'], 'agreement')
+        self.assertEqual(presented['school_line'], {'code': 'same_in_all_schools', 'text': 'Mismo resultado en las cuatro escuelas suníes'})
+        self.assertNotIn('Calculated under', json.dumps(presented, ensure_ascii=False))
+        self.assertNotIn('Calculado según', json.dumps(presented, ensure_ascii=False))
+        notices = {notice['code']: notice['text'] for notice in presented['notices']}
+        self.assertEqual(notices['civil_law'], i18n.term('notice.civil_law', 'es'))
+        self.assertEqual(notices['locale_beta'], i18n.term('notice.locale_beta', 'es'))
+        for row in presented['rows']:
+            relationship = row['relationship']
+            self.assertEqual((relationship['translated']['lang'], relationship['translated']['dir']), ('es', 'ltr'))
+            self.assertEqual((relationship['original']['lang'], relationship['original']['dir']), ('ar', 'rtl'))
+        self.assertEqual({row['relationship']['translated']['text'] for row in presented['rows']}, {'Hijo', 'Hija', 'Esposa'})
+        self.assertEqual({row['relationship']['original']['text'] for row in presented['rows']}, {'زوجة', 'ابن', 'بنت'})
+        # The amount is in this Locale's own number format (the fixture Case is in SAR).
+        self.assertEqual(presented['rows'][0]['amount']['text'], '1.125,00\xa0SAR')
+
+    def test_italian_presented_fixtures_are_the_bridge_output(self):
+        """The Italian PresentedResult fixtures the e2e journey serves are the bridge's own Italian output, never hand-edited."""
+        from django.utils import translation
+        from api import preview
+        stored = json.loads((Path(__file__).parent / 'contracts' / 'preview-presented-fixtures.it.json')
+                            .read_text(encoding='utf-8'))
+        by_title = {fixture['title']: fixture for fixture in PREVIEW_FIXTURES}
+        agree, differ = 'Agree: wife, son and daughter in every school', 'Differ: grandfather and full brother'
+        with translation.override('it'):
+            made = {title: preview.preview(by_title[title]['case'])['presented'] for title in (agree, differ)}
+            chosen = {differ: {school: preview.preview({**by_title[differ]['case'], 'madhab': school})['presented']
+                               for school in schools.SUNNI}}
+        self.assertEqual(stored['presented'], made)
+        self.assertEqual(stored['chosen'], chosen)
+
+    def test_the_italian_presented_result_agrees_in_italian_with_the_notices_and_the_arabic_original(self):
+        from django.utils import translation
+        from api import preview
+        import i18n
+        case = next(f['case'] for f in PREVIEW_FIXTURES if f['title'] == 'Agree: wife, son and daughter in every school')
+        with translation.override('it'):
+            presented = preview.preview(case)['presented']
+        self.assertEqual((presented['locale'], presented['direction']), ('it', 'ltr'))
+        self.assertEqual(presented['comparison_outcome'], 'agreement')
+        self.assertEqual(presented['school_line'], {'code': 'same_in_all_schools', 'text': 'Stesso risultato in tutte e quattro le scuole sunnite'})
+        self.assertNotIn('Calculated under', json.dumps(presented, ensure_ascii=False))
+        self.assertNotIn('Calcolato secondo', json.dumps(presented, ensure_ascii=False))
+        notices = {notice['code']: notice['text'] for notice in presented['notices']}
+        self.assertEqual(notices['civil_law'], i18n.term('notice.civil_law', 'it'))
+        self.assertEqual(notices['locale_beta'], i18n.term('notice.locale_beta', 'it'))
+        for row in presented['rows']:
+            relationship = row['relationship']
+            self.assertEqual((relationship['translated']['lang'], relationship['translated']['dir']), ('it', 'ltr'))
+            self.assertEqual((relationship['original']['lang'], relationship['original']['dir']), ('ar', 'rtl'))
+        self.assertEqual({row['relationship']['translated']['text'] for row in presented['rows']}, {'Figlio', 'Figlia', 'Moglie'})
+        self.assertEqual({row['relationship']['original']['text'] for row in presented['rows']}, {'زوجة', 'ابن', 'بنت'})
+        # The amount is in this Locale's own number format (the fixture Case is in SAR).
+        self.assertEqual(presented['rows'][0]['amount']['text'], '1.125,00\xa0SAR')
+
+    def test_chinese_presented_fixtures_are_the_bridge_output(self):
+        """The Chinese PresentedResult fixtures the e2e journey serves are the bridge's own Chinese output, never hand-edited."""
+        from django.utils import translation
+        from api import preview
+        stored = json.loads((Path(__file__).parent / 'contracts' / 'preview-presented-fixtures.zh.json')
+                            .read_text(encoding='utf-8'))
+        by_title = {fixture['title']: fixture for fixture in PREVIEW_FIXTURES}
+        agree, differ = 'Agree: wife, son and daughter in every school', 'Differ: grandfather and full brother'
+        with translation.override('zh'):
+            made = {title: preview.preview(by_title[title]['case'])['presented'] for title in (agree, differ)}
+            chosen = {differ: {school: preview.preview({**by_title[differ]['case'], 'madhab': school})['presented']
+                               for school in schools.SUNNI}}
+        self.assertEqual(stored['presented'], made)
+        self.assertEqual(stored['chosen'], chosen)
+
+    def test_the_chinese_presented_result_marks_its_terms_zh_hans_with_the_notices_and_the_arabic_original(self):
+        from django.utils import translation
+        from api import preview
+        import i18n
+        case = next(f['case'] for f in PREVIEW_FIXTURES if f['title'] == 'Agree: wife, son and daughter in every school')
+        with translation.override('zh'):
+            presented = preview.preview(case)['presented']
+        # The result's own Locale is the code; a term's language mark is the registry's language tag.
+        self.assertEqual((presented['locale'], presented['direction']), ('zh', 'ltr'))
+        self.assertEqual(presented['school_line'], {'code': 'same_in_all_schools', 'text': '四个逊尼派教法学派结果相同'})
+        self.assertNotIn('Calculated under', json.dumps(presented, ensure_ascii=False))
+        notices = {notice['code']: notice['text'] for notice in presented['notices']}
+        self.assertEqual(notices['civil_law'], i18n.term('notice.civil_law', 'zh'))
+        self.assertEqual(notices['locale_beta'], i18n.term('notice.locale_beta', 'zh'))
+        for row in presented['rows']:
+            relationship = row['relationship']
+            self.assertEqual((relationship['translated']['lang'], relationship['translated']['dir']), ('zh-Hans', 'ltr'))
+            self.assertEqual((relationship['original']['lang'], relationship['original']['dir']), ('ar', 'rtl'))
+        self.assertEqual([row['relationship']['translated']['text'] for row in presented['rows']], ['妻子', '儿子', '女儿'])
+        self.assertEqual([row['relationship']['original']['text'] for row in presented['rows']], ['زوجة', 'ابن', 'بنت'])
+        # The amount is in this Locale's own number format (the fixture Case is in SAR).
+        self.assertEqual(presented['rows'][0]['amount']['text'], 'SAR1,125.00')
+
     def test_presented_states_follow_the_legacy_status(self):
         from decimal import Decimal
         from django.utils import translation
@@ -1820,7 +1975,7 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
         self.assertTrue(all(any('؀' <= ch <= 'ۿ' for ch in e['labels']['rule'])
                             for e in self.internal('ar')['proof']['heirs']))
         # an unsupported language falls back to the one the middleware chose
-        body = self.preview(live['id'], HTTP_ACCEPT_LANGUAGE='de').json()
+        body = self.preview(live['id'], HTTP_ACCEPT_LANGUAGE='nl').json()
         self.assertEqual([c['label'] for c in body['presented']['table']['columns']], ['Shares', 'Excess'])
 
     def test_the_remainder_column_is_not_called_radd(self):
@@ -5134,6 +5289,30 @@ class AuthApiTests(TestCase):
                 response = self.post('password-reset', {'email': self.user.email})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), expected)
+
+    def test_the_page_language_wins_over_an_old_language_cookie(self):
+        from django.core import mail
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = 'en'
+        for language, required in (('zh', '该字段是必填项。'), ('fr', 'Ce champ est obligatoire.')):
+            with self.subTest(language=language):
+                asked = {'HTTP_ACCEPT_LANGUAGE': language}
+                for action in ('login', 'signup'):
+                    response = self.post(action, {}, **asked)
+                    self.assertEqual(response.status_code, 400)
+                    self.assertEqual(response.json()['errors']['username'], [required], action)
+                login = self.client.get('/api/v1/auth/login/', secure=True, **asked)
+                self.assertEqual(login.json(), {'redirect': f'/{language}/cases/'})
+                mail.outbox.clear()
+                self.post('password-reset', {'email': self.user.email}, **asked)
+                self.assertIn(f'https://testserver/{language}/password-reset/confirm/?uid=', mail.outbox[0].body)
+        # A request that names no language still follows the cookie.
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = 'fr'
+        self.assertEqual(self.client.get('/api/v1/auth/login/', secure=True).json(), {'redirect': '/fr/cases/'})
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = 'en'
+        self.client.force_login(self.user)
+        response = self.client.post('/api/v1/account/', {'username': ''}, format='json', secure=True,
+                                    HTTP_ACCEPT_LANGUAGE='zh', HTTP_X_CSRFTOKEN=self.client.cookies['csrftoken'].value)
+        self.assertEqual(response.json(), {'errors': {'username': ['该字段是必填项。']}})
 
     def test_confirm_checks_token_validates_password_and_prevents_reuse(self):
         from django.contrib.auth.tokens import default_token_generator

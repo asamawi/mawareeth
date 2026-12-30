@@ -1,5 +1,5 @@
-{% load i18n %}<!doctype html>
-<html lang="{{ LANGUAGE_CODE }}"{% if LANGUAGE_BIDI %} dir="rtl"{% else %} dir="ltr"{% endif %}>
+{% load i18n language_tags %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE|language_tag }}"{% if LANGUAGE_BIDI %} dir="rtl"{% else %} dir="ltr"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">

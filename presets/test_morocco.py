@@ -775,7 +775,7 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
         self.assertTrue(all(step['sources'] for step in block['steps']))
 
     def test_the_presets_list_has_ma_with_beta_in_every_locale(self):
-        for locale in LOCALES:
+        for locale in i18n.published_codes():
             with self.subTest(locale=locale):
                 response = self.client.get('/api/v1/presets/', secure=True, headers={'Accept-Language': locale})
                 choices = response.json()['choices']
@@ -910,7 +910,7 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
     def test_the_served_preview_carries_the_country_notice(self):
         case = self.ex2_case()
         others = {'ar': 'لجهات خيرية', 'en': 'other people or charities', 'fr': "d'œuvres caritatives"}
-        for locale in ('ar', 'en', 'fr', 'ur', 'hi', 'id', 'ms', 'tr'):
+        for locale in i18n.published_codes():
             with self.subTest(locale=locale):
                 text = i18n.term('preset.ma.notice', locale)
                 self.assertIn(others.get(locale, '2004'), text)

@@ -5,7 +5,8 @@ import Link from "next/link";
 
 import { NAME_INVALID, NAME_LIMIT, NAME_TOO_LONG, SCHOOL_REQUIRED, createSavedCase, cutGraphemes, graphemeCount, openSavedCase, type SaveConflict } from "@/api/saved-cases";
 import { autosave } from "@/interview/autosave";
-import { directionOf, type Messages } from "@/i18n/messages";
+import { directionOf } from "@/i18n/locale";
+import type { Messages } from "@/i18n/messages";
 import { loginHref, signupHref } from "@/i18n/paths";
 import { NameDialog } from "../results/name-dialog";
 import { buttonClass } from "./form-bits";

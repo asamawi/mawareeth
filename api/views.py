@@ -55,8 +55,9 @@ MAX_SNAPSHOT_BYTES = 2 * 1024 * 1024
 class AskedLanguageMixin:
     """Activate the language the web app asks for (Accept-Language, ahead of a legacy language cookie).
 
-    Only the case surface uses it: the Locale default of an implicit estate currency follows the page's
-    Locale. Every other API view keeps the language the middleware chose."""
+    The case surface uses it because the Locale default of an implicit estate currency follows the page's
+    Locale, and the account surface so that errors, redirects and the reset email are in the page's language.
+    Every other API view keeps the language the middleware chose."""
 
     def initial(self, request, *args, **kwargs):
         translation.activate(_asked_language(request))

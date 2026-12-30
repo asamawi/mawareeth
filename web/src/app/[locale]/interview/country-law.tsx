@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 
 import { fetchCountryChoices, type Basis, type CountryChoice, type CountryUpdate } from "@/api/case";
 import type { Messages } from "@/i18n/messages";
-import { directionOf } from "@/i18n/messages";
+import { directionOf } from "@/i18n/locale";
 
 import { secondaryButton } from "../ui";
 import { buttonClass } from "./form-bits";

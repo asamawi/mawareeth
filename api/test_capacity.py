@@ -22,7 +22,7 @@ from presets import registry
 @override_settings(SNAPSHOT_WRITE_VERSION=2)
 class CapacityBase(TransactionTestCase):
     """What the capacity test classes share. They are split because the parallel runner gives a whole class to one
-    worker, and as one class they were the longest part of the fast tests."""
+    worker, and the whole run waits for the longest class."""
 
     SA = "sa@2022-06-17"
 
@@ -48,7 +48,7 @@ class CapacityBase(TransactionTestCase):
 @skipUnless(connection.vendor == "postgresql", "requires PostgreSQL")
 @override_settings(SNAPSHOT_WRITE_VERSION=2)
 class CapacityTests(CapacityBase):
-    """The School workloads, their contention writer and cleanup."""
+    """Every workload together: evidence, cleanup and metrics."""
 
     def test_workloads_cleanup_and_evidence(self):
         before = set(Session.objects.values_list("pk", flat=True))
@@ -85,6 +85,12 @@ class CapacityTests(CapacityBase):
         response = self.client.post("/api/v1/case/", "{}", content_type="application/json", secure=True)
         self.assertEqual(response.status_code, 201)
         self.assertEqual(list(DailyCount.objects.values_list("event", "count")), [("case_started", 1)])
+
+
+@skipUnless(connection.vendor == "postgresql", "requires PostgreSQL")
+@override_settings(SNAPSHOT_WRITE_VERSION=2)
+class CapacityContentionTests(CapacityBase):
+    """The contention writer, and the School workloads one at a time."""
 
     def test_a_failing_contention_writer_fails_the_run_and_leaves_no_sessions(self):
         before = set(Session.objects.values_list("pk", flat=True))
@@ -230,7 +236,7 @@ class CapacityTests(CapacityBase):
 @skipUnless(connection.vendor == "postgresql", "requires PostgreSQL")
 @override_settings(SNAPSHOT_WRITE_VERSION=2)
 class CapacityCountryTests(CapacityBase):
-    """The Country and Obligatory bequest workloads."""
+    """The Country workloads."""
 
     def test_the_country_workload_measures_an_unregistered_version_without_making_it_available(self):
         original = Harness.request
@@ -291,6 +297,12 @@ class CapacityCountryTests(CapacityBase):
         with patch("api.capacity.WORKLOADS", ()), patch("api.capacity.TOTAL_BUDGET_MS", 100000):
             result = Harness().run(2, True, countries=[self.SA])
         self.assertTrue(result["passed"])
+
+
+@skipUnless(connection.vendor == "postgresql", "requires PostgreSQL")
+@override_settings(SNAPSHOT_WRITE_VERSION=2)
+class CapacityBequestTests(CapacityBase):
+    """The Obligatory bequest workloads."""
 
     @override_settings(SNAPSHOT_WRITE_VERSION=1)
     def test_the_bequest_workload_says_which_setting_it_needs(self):
@@ -466,7 +478,7 @@ class CapacityCommandTests(CapacityBase):
 @skipUnless(connection.vendor == "postgresql", "requires PostgreSQL")
 @override_settings(SNAPSHOT_WRITE_VERSION=2)
 class CapacityInterviewTests(CapacityBase):
-    """The Interview mix and its autosave."""
+    """The Interview mix's autosave."""
 
     def test_autosave_lands_after_the_writers_stop_when_its_window_saved_nothing(self):
         # The first production run of this check (2026-11-28) failed with "capacity setup failed": on a slow
@@ -492,6 +504,12 @@ class CapacityInterviewTests(CapacityBase):
                 patch("api.capacity.TOTAL_BUDGET_MS", 100000), patch.object(Harness, "request", request):
             with self.assertRaises(SetupError):
                 Harness().run(1, True, True)
+
+
+@skipUnless(connection.vendor == "postgresql", "requires PostgreSQL")
+@override_settings(SNAPSHOT_WRITE_VERSION=2)
+class CapacityInterviewMixTests(CapacityBase):
+    """The Interview mix: its actions and evidence."""
 
     @override_settings(SNAPSHOT_WRITE_VERSION=2, SNAPSHOT_WRITE_EXTENDED=True)
     def test_the_writer_holds_off_while_a_cascade_confirmation_is_read(self):
@@ -577,6 +595,12 @@ class CapacityInterviewTests(CapacityBase):
         for word in ("Edited", "heir_id", "case_id", "snapshot", "name"):
             self.assertNotIn(f'"{word}"', text)
         self.assertEqual(set(Session.objects.values_list("pk", flat=True)), before)
+
+
+@skipUnless(connection.vendor == "postgresql", "requires PostgreSQL")
+@override_settings(SNAPSHOT_WRITE_VERSION=2)
+class CapacityInterviewResultTests(CapacityBase):
+    """What the Interview mix does to the command's result."""
 
     def test_json_file_with_the_interview_mix_passes(self):
         # Keep the network model and budget checks while controlling elapsed server time.

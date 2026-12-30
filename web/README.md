@@ -19,7 +19,7 @@ Without a `web-dist/` directory, which is the normal case in development, Django
 
 ## Checks
 
-These are what the `web` and `web-e2e` jobs in `.github/workflows/django.yml` run. `web-e2e` runs the browser tests, split across four runners with `--shard`:
+These are what the `web` and `web-e2e` jobs in `.github/workflows/django.yml` run. `web-e2e` runs the browser tests, split across six runners with `--shard`:
 
 ```console
 npm ci
@@ -44,4 +44,4 @@ npm run test:e2e
 
 ## Limits of a static export
 
-There is no server-side rendering, Next middleware or image optimization, and every route must be known at build time. Adding a route means updating `src/i18n/messages.ts` and `scripts/check-export.mjs`. Adding a locale also means Django's `LANGUAGES` and `languageNames` in `src/app/[locale]/site-nav.tsx`.
+There is no server-side rendering, Next middleware or image optimization, and every route must be known at build time. Adding a route means updating the `Messages` type in `src/i18n/messages.ts`, every `src/i18n/locales/<code>.messages.ts` and `scripts/check-export.mjs`. Adding a Locale means an entry in `i18n/locales.json`, its term catalog, its `src/i18n/locales/<code>.messages.ts` and `<code>.public.ts`, and `npm run i18n:write`; Django's `LANGUAGES` and the language switcher derive from the registry. Follow [i18n/ADD_A_LOCALE.md](../i18n/ADD_A_LOCALE.md).

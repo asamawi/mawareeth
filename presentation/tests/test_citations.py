@@ -2,6 +2,7 @@
 
 The presets here are test data built with `engine.parse_preset`. Their statute id and article numbers are
 placeholders for the matrix, never shipped Saudi data."""
+import re
 import unittest
 from fractions import Fraction as F
 
@@ -285,7 +286,7 @@ class SchoolRuleTextTests(unittest.TestCase):
                     usual = i18n.term(f'proof.school_rule.{code}', locale)
                     self.assertNotEqual(text, usual)
                     # the usual sentence without the Schools it opens with
-                    self.assertEqual(text.lower(), usual.split(':', 1)[1].strip().lower())
+                    self.assertEqual(text.lower(), re.split('[:：]', usual, maxsplit=1)[1].strip().lower())
 
     def test_a_rule_that_rests_on_a_gap_keeps_crediting_the_schools(self):
         for code, key in self.CODES.items():

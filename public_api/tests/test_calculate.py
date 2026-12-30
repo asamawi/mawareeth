@@ -151,7 +151,7 @@ class InputErrorTests(PublicApiTestCase):
             ('invalid_request', body(son, gender='other')),
             ('invalid_basis', body(son, basis={'kind': 'school', 'school': 'none'})),
             ('invalid_basis', body(son, basis={'kind': 'compare', 'school': 'hanafi'})),
-            ('unsupported_locale', body(son, locale='de')),
+            ('unsupported_locale', body(son, locale='nl')),
             ('invalid_amount', body(son, amount='-1')),
             ('invalid_amount', body(son, amount='')),
             ('invalid_amount', body(son, amount=5)),
@@ -309,13 +309,13 @@ class LocaleTests(PublicApiTestCase):
         self.assertEqual(self.answer(body(heirs('son')))['locale'], 'en')
 
     def test_the_preset_refusals_use_the_web_apps_words(self):
-        source = (Path(settings.BASE_DIR) / 'web/src/i18n/messages.ts').read_text(encoding='utf-8')
+        folder = Path(settings.BASE_DIR) / 'web/src/i18n/locales'
+        sources = {locale: (folder / f'{locale}.messages.ts').read_text(encoding='utf-8')
+                   for locale in i18n.published_codes()}
         for reason, key in (('preset_unavailable', 'countryLawGone'), ('citation_missing', 'countryLawUncited')):
             self.assertEqual(set(TEXTS[reason]), set(i18n.published_codes()))
-            # The messages object holds one block per Locale.
-            parts = re.split(r'^  ([a-z]{2}): \{$', source.split('export const messages')[1], flags=re.M)
-            web = {locale: re.search(rf'^\s+{key}: "(.*)",$', block, re.M).group(1)
-                   for locale, block in zip(parts[1::2], parts[2::2])}
+            web = {locale: re.search(rf'^\s+{key}: "(.*)",$', source, re.M).group(1)
+                   for locale, source in sources.items()}
             self.assertEqual(web, TEXTS[reason])
 
 
@@ -390,6 +390,15 @@ class SchoolShareTests(PublicApiTestCase):
                     heir = heirs_shown[share['person']]
                     self.assertEqual((share['name'], share['relationship']), (heir['name'], heir['relationship']))
         self.assertEqual(heirs_shown['u']['relationship']['code'], 'full_paternal_uncle')
+
+    def test_a_school_share_marks_its_language_with_the_language_tag(self):
+        rows = [{'id': 'g', 'relationship': 'grandfather', 'name': 'G'},
+                {'id': 'b', 'relationship': 'brother', 'name': NAME}]
+        shown = self.answer(body(rows, basis=COMPARE, locale='zh'))
+        self.assertEqual((shown['status'], shown['locale']), ('schools_differ', 'zh'))
+        marks = {(s['relationship']['translated']['lang'], s['relationship']['original']['lang'])
+                 for school in shown['schools'] for s in school['shares']}
+        self.assertEqual(marks, {('zh-Hans', 'ar')})
 
 
 class CountryInputTests(PublicApiTestCase):

@@ -49,8 +49,8 @@ export function pathSegments(path: string): (string | number)[] {
   return [...path.matchAll(/\[(\d+)\]|([^.[\]]+)/g)].map((m) => (m[1] !== undefined ? Number(m[1]) : m[2]));
 }
 
-/** Finds the string literal at `<rootName>.<locale>.<path>`, or says why it is not a plain literal. */
-export function locateTsLiteral(sf: ts.SourceFile, rootName: string, locale: string, path: string): Located {
+/** Finds the string literal at `<rootName>.<path>`, or says why it is not a plain literal. */
+export function locateTsLiteral(sf: ts.SourceFile, rootName: string, path: string): Located {
   let node: ts.Expression | undefined;
   for (const statement of sf.statements) {
     if (!ts.isVariableStatement(statement)) continue;
@@ -59,7 +59,7 @@ export function locateTsLiteral(sf: ts.SourceFile, rootName: string, locale: str
     }
   }
   if (!node) return fail(`no object named ${rootName} in the file`);
-  for (const segment of [locale, ...pathSegments(path)]) {
+  for (const segment of pathSegments(path)) {
     node = unwrap(node);
     if (typeof segment === "number") {
       if (!ts.isArrayLiteralExpression(node)) return fail(`[${segment}] is not inside an array literal (${ts.SyntaxKind[node.kind]})`);
@@ -91,8 +91,8 @@ export function encodeLiteral(text: string, quote: string): string {
 }
 
 /** Replaces exactly one string literal; everything else in the file stays byte for byte. */
-export function replaceTsLiteral(source: string, rootName: string, locale: string, path: string, text: string): Edited<"source"> | Failure {
-  const found = locateTsLiteral(parseTs(source), rootName, locale, path);
+export function replaceTsLiteral(source: string, rootName: string, path: string, text: string): Edited<"source"> | Failure {
+  const found = locateTsLiteral(parseTs(source), rootName, path);
   if (!found.ok) return found;
   return { ok: true, source: source.slice(0, found.start) + encodeLiteral(text, found.quote) + source.slice(found.end) };
 }

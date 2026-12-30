@@ -1,6 +1,7 @@
 """A Saudi-shaped answer for distant kin presents in every locale with no table (story 14.3)."""
 import unittest
 
+import i18n
 import presentation as p
 from engine import contracts as c, evaluate, school_rule_set
 from engine.tests.test_core import answer_all
@@ -14,7 +15,7 @@ class DistantKinPresentationTests(unittest.TestCase):
         resolved = c.resolve_basis({'kind': 'school', 'school': 'hanbali'}, {})
         evaluations = (('hanbali', evaluate(answer_all(family, SA), SA)),) + tuple(
             (school, evaluate(family, school_rule_set(school))) for school in ('hanafi', 'maliki', 'shafii'))
-        for locale in ('ar', 'en', 'fr'):
+        for locale in i18n.published_codes():
             with self.subTest(locale=locale):
                 shown = p.present(Outcome(family, evaluations), resolved, locale, None)
                 self.assertEqual(c.parse_presented_result(c.dump_presented_result(shown)), shown)
@@ -29,7 +30,7 @@ class DistantKinPresentationTests(unittest.TestCase):
         family = c.parse_family(linked_document(['wife', 'son_of_daughter'], {1: 'd1'}))
         country = {'kind': 'country', 'preset_id': 'zz', 'preset_version': '2026-01-01'}
         resolved = c.resolve_basis(country, {('zz', '2026-01-01'): 'hanbali'})
-        for locale in ('ar', 'en', 'fr'):
+        for locale in i18n.published_codes():
             with self.subTest(locale=locale):
                 shown = p.present(Outcome(family, (('hanbali', evaluate(answer_all(family, SA), SA)),)), resolved, locale, None,
                                   country={'name': 'Zedland', 'version_label': '2026-01-01', 'beta': True,

@@ -559,13 +559,13 @@ for (const locale of ["en", "ar"] as const) {
   const ready = async (page: Page) => { await page.goto(`/${locale}/interview/`); await page.locator("section[aria-labelledby='add-relatives-heading']").waitFor(); };
   const saved = (revision: number) => json(200, { id: 7, name: "Mother's estate", updated_at: "2026-11-02T00:00:00Z", updated_at_text: "text 2026-11-02T00:00:00Z", revision: 4, case_revision: revision });
   const logoutButton = (page: Page) => page.getByRole("navigation", { name: text.nav.label }).getByRole("button", { name: text.auth.logout });
-  async function stubLogout(page: Page, api: Api) {
+  async function stubLogout(page: Page, api: Api, status = 200) {
     const posts: string[] = [];
     await page.route("**/api/v1/auth/logout/", (route) => {
       if (route.request().method() !== "POST") return route.fallback();
       posts.push(route.request().postData() ?? "");
-      api.set({ session: sessionAnonymous });
-      return json(200, {})(route);
+      if (status === 200) api.set({ session: sessionAnonymous });
+      return json(status, {})(route);
     });
     return posts;
   }
@@ -611,6 +611,18 @@ for (const locale of ["en", "ar"] as const) {
       await expect(line(page).getByText(text.results.saved, { exact: true })).toBeVisible();
       expect(api.autosavePosts).toHaveLength(2);
     });
+
+    for (const [status, message] of [[429, messages[locale].auth.throttled], [500, messages[locale].auth.error]] as const) {
+      test(`a sign-out answered ${status} says why and stays signed in`, async ({ page, api }) => {
+        interview(api, { revision: 5 });
+        const logoutPosts = await stubLogout(page, api, status);
+        await ready(page);
+        await logoutButton(page).click();
+        await expect(page.getByRole("navigation", { name: text.nav.label }).getByRole("alert")).toHaveText(message);
+        await expect(logoutButton(page)).toBeEnabled();
+        expect(logoutPosts).toHaveLength(1);
+      });
+    }
 
     test("sign-out after a failed autosave asks before discarding the family", async ({ page, api }) => {
       interview(api, { revision: 5 });
@@ -842,6 +854,102 @@ test("the Turkish account page has no serious or critical axe violations", async
   await page.goto("/tr/account/");
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
   await expect(page.getByRole("heading", { name: messages.tr.account.heading })).toBeVisible();
+  await expect(page.locator("#username")).toHaveValue("sam");
+  expect(await serious(page)).toEqual([]);
+});
+
+// Story 19.1: the account and My cases pages in German, left to right.
+test("My cases in German, with its discard prompt open, has no serious or critical axe violations", async ({ page, api }) => {
+  const text = messages.de.cases;
+  stubCases(api, working({ revision: 2 }));
+  await page.goto("/de/cases/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "de");
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await expect(page.getByRole("button", { name: text.open, exact: true })).toBeVisible();
+  expect(await serious(page)).toEqual([]);
+  await page.getByRole("button", { name: text.open, exact: true }).click();
+  await expect(page.locator("dialog[open]")).toBeVisible();
+  expect(await serious(page)).toEqual([]);
+});
+
+test("the German account page has no serious or critical axe violations", async ({ page, api }) => {
+  api.set({ session: sessionAuthenticated });
+  await page.route("**/api/v1/account/", (route) => json(200, { username: "sam", email: "sam@example.com", has_password: true })(route));
+  await page.goto("/de/account/");
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await expect(page.getByRole("heading", { name: messages.de.account.heading })).toBeVisible();
+  await expect(page.locator("#username")).toHaveValue("sam");
+  expect(await serious(page)).toEqual([]);
+});
+
+// Story 19.2: the account and My cases pages in Spanish, left to right.
+test("My cases in Spanish, with its discard prompt open, has no serious or critical axe violations", async ({ page, api }) => {
+  const text = messages.es.cases;
+  stubCases(api, working({ revision: 2 }));
+  await page.goto("/es/cases/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "es");
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await expect(page.getByRole("button", { name: text.open, exact: true })).toBeVisible();
+  expect(await serious(page)).toEqual([]);
+  await page.getByRole("button", { name: text.open, exact: true }).click();
+  await expect(page.locator("dialog[open]")).toBeVisible();
+  expect(await serious(page)).toEqual([]);
+});
+
+test("the Spanish account page has no serious or critical axe violations", async ({ page, api }) => {
+  api.set({ session: sessionAuthenticated });
+  await page.route("**/api/v1/account/", (route) => json(200, { username: "sam", email: "sam@example.com", has_password: true })(route));
+  await page.goto("/es/account/");
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await expect(page.getByRole("heading", { name: messages.es.account.heading })).toBeVisible();
+  await expect(page.locator("#username")).toHaveValue("sam");
+  expect(await serious(page)).toEqual([]);
+});
+
+// Story 19.3: the account and My cases pages in Italian, left to right.
+test("My cases in Italian, with its discard prompt open, has no serious or critical axe violations", async ({ page, api }) => {
+  const text = messages.it.cases;
+  stubCases(api, working({ revision: 2 }));
+  await page.goto("/it/cases/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "it");
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await expect(page.getByRole("button", { name: text.open, exact: true })).toBeVisible();
+  expect(await serious(page)).toEqual([]);
+  await page.getByRole("button", { name: text.open, exact: true }).click();
+  await expect(page.locator("dialog[open]")).toBeVisible();
+  expect(await serious(page)).toEqual([]);
+});
+
+test("the Italian account page has no serious or critical axe violations", async ({ page, api }) => {
+  api.set({ session: sessionAuthenticated });
+  await page.route("**/api/v1/account/", (route) => json(200, { username: "sam", email: "sam@example.com", has_password: true })(route));
+  await page.goto("/it/account/");
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await expect(page.getByRole("heading", { name: messages.it.account.heading })).toBeVisible();
+  await expect(page.locator("#username")).toHaveValue("sam");
+  expect(await serious(page)).toEqual([]);
+});
+
+// Story 19.4: the account and My cases pages in Simplified Chinese.
+test("My cases in Simplified Chinese, with its discard prompt open, has no serious or critical axe violations", async ({ page, api }) => {
+  const text = messages.zh.cases;
+  stubCases(api, working({ revision: 2 }));
+  await page.goto("/zh/cases/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hans");
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await expect(page.getByRole("button", { name: text.open, exact: true })).toBeVisible();
+  expect(await serious(page)).toEqual([]);
+  await page.getByRole("button", { name: text.open, exact: true }).click();
+  await expect(page.locator("dialog[open]")).toBeVisible();
+  expect(await serious(page)).toEqual([]);
+});
+
+test("the Simplified Chinese account page has no serious or critical axe violations", async ({ page, api }) => {
+  api.set({ session: sessionAuthenticated });
+  await page.route("**/api/v1/account/", (route) => json(200, { username: "sam", email: "sam@example.com", has_password: true })(route));
+  await page.goto("/zh/account/");
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await expect(page.getByRole("heading", { name: messages.zh.account.heading })).toBeVisible();
   await expect(page.locator("#username")).toHaveValue("sam");
   expect(await serious(page)).toEqual([]);
 });

@@ -196,7 +196,7 @@ def _rows(fmt, out, result, money, relationships):
             'person': person,
             'name': None if name is None else _text(name, 'auto'),
             'relationship': {
-                'translated': {'text': text, 'lang': source,
+                'translated': {'text': text, 'lang': i18n.language_tag(source),
                                'dir': fmt.direction if source == fmt.locale else i18n.locale_config(source)['direction']},
                 'original': {'text': i18n.term(f'relationship.{relationship}', ARABIC), 'lang': ARABIC,
                              'dir': 'rtl'}},

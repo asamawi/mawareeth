@@ -101,6 +101,14 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: system-ui, sans-serif;
+  /* A word wider than its line breaks instead of pushing a phone page sideways. */
+  overflow-wrap: break-word;
+}
+
+/* German compounds outgrow a phone line in heading sizes: hyphenate the long ones, where the browser can. */
+:is(h1, h2, h3, h4):lang(de) {
+  hyphens: auto;
+  hyphenate-limit-chars: 15 5 5;
 }
 
 /*
@@ -129,6 +137,15 @@ html[lang="ur"] body {
 html[lang="hi"] body {
   font-family: "Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari", "Mangal", system-ui, sans-serif;
   line-height: var(--line-height-body-hi);
+  font-synthesis: none;
+}
+
+/*
+ * Simplified Chinese (Story 19.4): a Han-capable system stack, Noto Sans SC first. No web font is loaded, and font
+ * synthesis is off so no fake bold or italic is drawn. Line breaking stays the browser's CJK default.
+ */
+html:lang(zh) body {
+  font-family: "Noto Sans SC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   font-synthesis: none;
 }
 

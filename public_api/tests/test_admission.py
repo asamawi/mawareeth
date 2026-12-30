@@ -167,7 +167,7 @@ class OverTheLimitTests(AdmissionTestCase):
             (lambda: self.post(body(heirs('son'), amount='1.001', currency='SAR')), 400, 'invalid_amount'),
             (lambda: self.post(' ' * (views.MAX_BODY_BYTES + 1)), 413, 'too_large'),
             (lambda: self.get(URL), 405, 'method_not_allowed'),
-            (lambda: self.get(RELATIONSHIPS_URL + '?locale=de'), 400, 'unsupported_locale'),
+            (lambda: self.get(RELATIONSHIPS_URL + '?locale=nl'), 400, 'unsupported_locale'),
             (lambda: self.get(BASES_URL + '?lang=en'), 400, 'unknown_key'),
             (lambda: self.get(DOCUMENT_URL, HTTP_ACCEPT='text/html'), 406, 'not_acceptable'),
             (lambda: self.client.post(URL + '?format=xml', '{}', content_type='application/json', secure=True,

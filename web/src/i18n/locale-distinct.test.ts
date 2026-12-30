@@ -4,7 +4,8 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { terms, type TermKey } from "./catalog.generated.ts";
+import { type TermKey } from "./catalog.generated.ts";
+import { terms } from "./terms.generated.ts";
 import { messages } from "./messages.ts";
 import { publicText } from "./public-pages.ts";
 
@@ -105,9 +106,9 @@ test("every relationship term in both catalogs equals the owner-confirmed table 
 const here = dirname(fileURLToPath(import.meta.url));
 const TURKISH_RESULT = join(here, "..", "..", "..", "_bmad-output", "implementation-artifacts", "bmad-build-auto-result-18-5-use-mawareeth-in-turkish.md");
 
-function ownerTable(): Map<string, string> {
+function ownerTable(path = TURKISH_RESULT): Map<string, string> {
   const rows = new Map<string, string>();
-  for (const line of readFileSync(TURKISH_RESULT, "utf8").split(/\r?\n/)) {
+  for (const line of readFileSync(path, "utf8").split(/\r?\n/)) {
     const cells = line.split("|").map((cell) => cell.trim());
     // | Key | English | Arabic | Proposed | Alternative |
     if (cells.length >= 6 && /^(relationship|bequest)\.[a-z_.]+$/.test(cells[1])) rows.set(cells[1], cells[4]);
@@ -176,4 +177,207 @@ test("the Turkish catalog keeps dotted and dotless i", () => {
   assert.equal("Miras bırakan".toLocaleUpperCase("tr"), "MİRAS BIRAKAN");
   assert.equal("İPTAL".toLocaleLowerCase("tr"), "iptal");
   assert.ok(/İ/.test(messages.tr.interview.deceasedCancel) && /ı/.test(terms.tr["relationship.paternal_grandmother"] + messages.tr.interview.heirsEmpty));
+});
+
+// Story 19.1: German. The owner confirmed the Proposed column of the Q1 table on 2026-12-29.
+const GERMAN_RESULT = join(here, "..", "..", "..", "_bmad-output", "implementation-artifacts", "bmad-build-auto-result-19-1-publish-mawareeth-in-german.md");
+
+function germanTexts(): [string, string][] {
+  const po = readFileSync(join(here, "..", "..", "..", "locale", "de", "LC_MESSAGES", "django.po"), "utf8");
+  return [
+    ...Object.entries(terms.de).map(([key, text]): [string, string] => [`terms ${key}`, text]),
+    ...everyString(messages.de).map((text): [string, string] => ["messages.de", text]),
+    ...everyString(publicText.de).map((text): [string, string] => ["publicText.de", text]),
+    ...po.split("\n").filter((line) => line.startsWith("msgstr") || line.startsWith('"')).map((text): [string, string] => ["django.po", text]),
+  ];
+}
+
+test("every German relationship term and the Obligatory bequest equal the owner's Proposed column", () => {
+  const owner = ownerTable(GERMAN_RESULT);
+  const relationshipKeys = (Object.keys(terms.de) as TermKey[]).filter((key) => key.startsWith("relationship."));
+  assert.equal(relationshipKeys.length, 31);
+  for (const key of relationshipKeys) assert.equal(terms.de[key], owner.get(key), key);
+  assert.equal(terms.de["bequest.label"], owner.get("bequest.label"));
+  assert.equal(terms.de["bequest.label"], "Pflichtvermächtnis");
+});
+
+test("the other confirmed German terms are used verbatim", () => {
+  assert.deepEqual(
+    ["hanafi", "maliki", "shafii", "hanbali", "jafari"].map((id) => terms.de[`school.${id}` as TermKey]),
+    ["Hanafitisch", "Malikitisch", "Schafiitisch", "Hanbalitisch", "Dschafaritisch"],
+  );
+  assert.equal(terms.de["comparison.same_in_all_schools"], "Gleiches Ergebnis in allen vier sunnitischen Rechtsschulen");
+  assert.equal(terms.de["table.column.radd"], "Radd");
+  assert.equal(terms.de["table.column.awl"], "Awl");
+  assert.equal(messages.de.interview.madhabLabel, "Rechtsschule");
+});
+
+test("no German text says Stiefbruder or Stiefschwester, and Pflichtteil appears only to deny it", () => {
+  const texts = germanTexts();
+  assert.ok(texts.length > 1000);
+  assert.deepEqual(texts.filter(([, text]) => /stiefbruder|stiefschwester|[\u0600-\u06ff]/i.test(text)), []);
+  // The one permitted use denies it; anything left over, in any case, affirms it.
+  assert.deepEqual(texts.filter(([, text]) => /pflichtteil/i.test(text.replaceAll("nicht der Pflichtteil", ""))), []);
+});
+
+test("the German Maliki texts name both grandmothers", () => {
+  for (const key of ["proof.rule.grandfather_malikiyya", "refusal.malikiyya_disputed"] as const) {
+    assert.match(terms.de[key], /Großmutter väterlicherseits/, key);
+    assert.match(terms.de[key], /Großmutter mütterlicherseits/, key);
+  }
+});
+
+// Story 19.2: Spanish. The owner confirmed the Proposed column of the Q1 table on 2026-12-29.
+const SPANISH_RESULT = join(here, "..", "..", "..", "_bmad-output", "implementation-artifacts", "bmad-build-auto-result-19-2-publish-mawareeth-in-spanish.md");
+
+function spanishTexts(): [string, string][] {
+  const po = readFileSync(join(here, "..", "..", "..", "locale", "es", "LC_MESSAGES", "django.po"), "utf8");
+  return [
+    ...Object.entries(terms.es).map(([key, text]): [string, string] => [`terms ${key}`, text]),
+    ...everyString(messages.es).map((text): [string, string] => ["messages.es", text]),
+    ...everyString(publicText.es).map((text): [string, string] => ["publicText.es", text]),
+    ...po.split("\n").filter((line) => line.startsWith("msgstr") || line.startsWith('"')).map((text): [string, string] => ["django.po", text]),
+  ];
+}
+
+test("every Spanish relationship term and the Obligatory bequest equal the owner's Proposed column", () => {
+  const owner = ownerTable(SPANISH_RESULT);
+  const relationshipKeys = (Object.keys(terms.es) as TermKey[]).filter((key) => key.startsWith("relationship."));
+  assert.equal(relationshipKeys.length, 31);
+  for (const key of relationshipKeys) assert.equal(terms.es[key], owner.get(key), key);
+  assert.equal(terms.es["bequest.label"], owner.get("bequest.label"));
+  assert.equal(terms.es["bequest.label"], "Legado obligatorio");
+});
+
+test("the other confirmed Spanish terms are used verbatim", () => {
+  assert.deepEqual(
+    ["hanafi", "maliki", "shafii", "hanbali", "jafari"].map((id) => terms.es[`school.${id}` as TermKey]),
+    ["Hanafí", "Malikí", "Shafií", "Hanbalí", "Yafarí"],
+  );
+  assert.equal(terms.es["comparison.same_in_all_schools"], "Mismo resultado en las cuatro escuelas suníes");
+  assert.equal(terms.es["table.column.radd"], "Radd");
+  assert.equal(terms.es["table.column.awl"], "Awl");
+  assert.equal(messages.es.interview.madhabLabel, "Escuela");
+});
+
+test("no Spanish text says hermanastro or hermanastra, and legítima appears only to deny it", () => {
+  const texts = spanishTexts();
+  assert.ok(texts.length > 1000);
+  assert.deepEqual(texts.filter(([, text]) => /hermanastr|[\u0600-\u06ff]/i.test(text)), []);
+  // The one permitted use denies it; anything left over, in any case, affirms it.
+  assert.deepEqual(texts.filter(([, text]) => /leg[ií]tima/i.test(text.normalize("NFC").replaceAll("no es la legítima", ""))), []);
+});
+
+test("the Spanish Maliki texts name both grandmothers", () => {
+  for (const key of ["proof.rule.grandfather_malikiyya", "refusal.malikiyya_disputed"] as const) {
+    assert.match(terms.es[key], /abuela \(paterna o materna\)|abuela paterna o materna/, key);
+  }
+});
+
+// Story 19.3: Italian. The owner confirmed the Proposed column of the Q1 table on 2026-12-29.
+const ITALIAN_RESULT = join(here, "..", "..", "..", "_bmad-output", "implementation-artifacts", "bmad-build-auto-result-19-3-publish-mawareeth-in-italian.md");
+
+function italianTexts(): [string, string][] {
+  const po = readFileSync(join(here, "..", "..", "..", "locale", "it", "LC_MESSAGES", "django.po"), "utf8");
+  return [
+    ...Object.entries(terms.it).map(([key, text]): [string, string] => [`terms ${key}`, text]),
+    ...everyString(messages.it).map((text): [string, string] => ["messages.it", text]),
+    ...everyString(publicText.it).map((text): [string, string] => ["publicText.it", text]),
+    ...po.split("\n").filter((line) => line.startsWith("msgstr") || line.startsWith('"')).map((text): [string, string] => ["django.po", text]),
+  ];
+}
+
+test("every Italian relationship term and the Obligatory bequest equal the owner's Proposed column", () => {
+  const owner = ownerTable(ITALIAN_RESULT);
+  const relationshipKeys = (Object.keys(terms.it) as TermKey[]).filter((key) => key.startsWith("relationship."));
+  assert.equal(relationshipKeys.length, 31);
+  for (const key of relationshipKeys) assert.equal(terms.it[key], owner.get(key), key);
+  assert.equal(terms.it["bequest.label"], owner.get("bequest.label"));
+  assert.equal(terms.it["bequest.label"], "Legato obbligatorio");
+});
+
+test("the other confirmed Italian terms are used verbatim", () => {
+  assert.deepEqual(
+    ["hanafi", "maliki", "shafii", "hanbali", "jafari"].map((id) => terms.it[`school.${id}` as TermKey]),
+    ["Hanafita", "Malikita", "Sciafiita", "Hanbalita", "Giafarita"],
+  );
+  assert.equal(terms.it["comparison.same_in_all_schools"], "Stesso risultato in tutte e quattro le scuole sunnite");
+  assert.equal(terms.it["table.column.radd"], "Radd");
+  assert.equal(terms.it["table.column.awl"], "Awl");
+  assert.equal(messages.it.interview.madhabLabel, "Scuola");
+});
+
+test("no Italian text says fratellastro or sorellastra, and legittima appears only to deny it", () => {
+  const texts = italianTexts();
+  assert.ok(texts.length > 1000);
+  assert.deepEqual(texts.filter(([, text]) => /fratellastr|sorellastr|[\u0600-\u06ff]/i.test(text)), []);
+  // The one permitted use denies it; anything left over, in any case, affirms it.
+  assert.deepEqual(texts.filter(([, text]) => /legittima/i.test(text.normalize("NFC").replaceAll("non è la legittima", ""))), []);
+});
+
+test("the Italian Maliki texts name both grandmothers", () => {
+  for (const key of ["proof.rule.grandfather_malikiyya", "refusal.malikiyya_disputed"] as const) {
+    assert.match(terms.it[key], /nonna \(paterna o materna\)|nonna paterna o materna/, key);
+  }
+});
+
+// Story 19.4: Simplified Chinese. The owner confirmed the Proposed column of the Q1 table on 2026-12-29.
+const CHINESE_RESULT = join(here, "..", "..", "..", "_bmad-output", "implementation-artifacts", "bmad-build-auto-result-19-4-publish-mawareeth-in-simplified-chinese.md");
+
+function chineseTexts(): [string, string][] {
+  // The project's catalog, and the one that adds to Django's own messages.
+  const po = ["zh", "zh_Hans"].map((name) => readFileSync(join(here, "..", "..", "..", "locale", name, "LC_MESSAGES", "django.po"), "utf8")).join("\n");
+  return [
+    ...Object.entries(terms.zh).map(([key, text]): [string, string] => [`terms ${key}`, text]),
+    ...everyString(messages.zh).map((text): [string, string] => ["messages.zh", text]),
+    ...everyString(publicText.zh).map((text): [string, string] => ["publicText.zh", text]),
+    ...po.split("\n").filter((line) => line.startsWith("msgstr") || line.startsWith('"')).map((text): [string, string] => ["django.po", text]),
+  ];
+}
+
+test("every Chinese relationship term and the Obligatory bequest equal the owner's Proposed column", () => {
+  const owner = ownerTable(CHINESE_RESULT);
+  const relationshipKeys = (Object.keys(terms.zh) as TermKey[]).filter((key) => key.startsWith("relationship."));
+  assert.equal(relationshipKeys.length, 31);
+  for (const key of relationshipKeys) assert.equal(terms.zh[key], owner.get(key), key);
+  assert.equal(terms.zh["bequest.label"], owner.get("bequest.label"));
+  assert.equal(terms.zh["bequest.label"], "强制遗赠");
+});
+
+test("the other confirmed Chinese terms are used verbatim", () => {
+  assert.deepEqual(
+    ["hanafi", "maliki", "shafii", "hanbali", "jafari"].map((id) => terms.zh[`school.${id}` as TermKey]),
+    ["哈乃斐", "马立克", "沙斐仪", "罕百里", "贾法里"],
+  );
+  assert.equal(terms.zh["comparison.same_in_all_schools"], "四个逊尼派教法学派结果相同");
+  assert.equal(terms.zh["table.column.radd"], "余额返还");
+  assert.equal(terms.zh["table.column.awl"], "份额递减");
+  assert.equal(messages.zh.interview.madhabLabel, "教法学派");
+});
+
+test("no Chinese text says step-sibling or Arabic, and 必留份 appears only to deny it", () => {
+  const texts = chineseTexts();
+  assert.ok(texts.length > 1000);
+  assert.deepEqual(texts.filter(([, text]) => /继兄|继姐|继弟|继妹|[\u0600-\u06ff]/.test(text)), []);
+  assert.deepEqual(texts.filter(([, text]) => text.replaceAll("不是必留份", "").replaceAll("并非必留份", "").includes("必留份")), []);
+});
+
+test("no Chinese text holds a character outside the Simplified set", () => {
+  // GB 2312 leaves out nearly every Traditional-only character. Decoding every two-byte GB 2312 code gives its
+  // characters; the few Traditional forms it does hold are taken out.
+  const decoder = new TextDecoder("gbk");
+  const simplified = new Set<string>();
+  for (let high = 0xb0; high <= 0xf7; high += 1) {
+    for (let low = 0xa1; low <= 0xfe; low += 1) simplified.add(decoder.decode(new Uint8Array([high, low])));
+  }
+  for (const traditional of "後於乾徵著麼") simplified.delete(traditional);
+  const han = /\p{Script=Han}/u;
+  const outside = chineseTexts().flatMap(([where, text]) => [...text].filter((c) => han.test(c) && !simplified.has(c)).map((c) => `${where}: ${c}`));
+  assert.deepEqual(outside, []);
+});
+
+test("the Chinese Maliki texts name both grandmothers", () => {
+  for (const key of ["proof.rule.grandfather_malikiyya", "refusal.malikiyya_disputed"] as const) {
+    assert.match(terms.zh[key], /母亲（或者祖母或外祖母）/, key);
+  }
 });

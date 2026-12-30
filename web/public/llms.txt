@@ -9,7 +9,7 @@
 - Shows a step-by-step proof for each share, with the rules cited.
 - Produces a draft PDF report of the case and its results.
 - Works without an account. With an account, cases can be saved and shared by link, email invitation or WhatsApp.
-- Available in Arabic, English, French, Urdu, Hindi, Indonesian, Malay and Turkish.
+- Available in Arabic, English, French, Urdu, Hindi, Indonesian, Malay, Turkish, German, Spanish, Italian and Simplified Chinese.
 
 ## What Mawareeth does not do
 
@@ -65,6 +65,30 @@
 - [Mawareeth hakkında](https://www.mawareeth.com/tr/about/)
 - [Şartlar ve Koşullar](https://www.mawareeth.com/tr/terms/)
 - [Gizlilik Politikası](https://www.mawareeth.com/tr/privacy/)
+
+### German (Deutsch)
+- [Startseite](https://www.mawareeth.com/de/)
+- [Über Mawareeth](https://www.mawareeth.com/de/about/)
+- [Nutzungsbedingungen](https://www.mawareeth.com/de/terms/)
+- [Datenschutzerklärung](https://www.mawareeth.com/de/privacy/)
+
+### Spanish (Español)
+- [Inicio](https://www.mawareeth.com/es/)
+- [Acerca de Mawareeth](https://www.mawareeth.com/es/about/)
+- [Términos y condiciones](https://www.mawareeth.com/es/terms/)
+- [Política de privacidad](https://www.mawareeth.com/es/privacy/)
+
+### Italian (Italiano)
+- [Pagina iniziale](https://www.mawareeth.com/it/)
+- [Informazioni su Mawareeth](https://www.mawareeth.com/it/about/)
+- [Termini e condizioni](https://www.mawareeth.com/it/terms/)
+- [Informativa sulla privacy](https://www.mawareeth.com/it/privacy/)
+
+### Simplified Chinese (简体中文)
+- [首页](https://www.mawareeth.com/zh/)
+- [关于Mawareeth](https://www.mawareeth.com/zh/about/)
+- [条款与条件](https://www.mawareeth.com/zh/terms/)
+- [隐私政策](https://www.mawareeth.com/zh/privacy/)
 
 ## Source code
 

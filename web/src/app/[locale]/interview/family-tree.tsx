@@ -147,7 +147,7 @@ export function FamilyTree({ messages, model, rootText, editingId, locale, onAnn
   return <section data-tree aria-labelledby={heading} data-wide className="flex w-full flex-col gap-2">
     <h3 id={heading} tabIndex={-1} data-focus="treeHeading" className={`text-lg font-semibold ${focusRing}`}>{rootText ?? messages.treeHeading}</h3>
     <p className="text-sm text-muted">{messages.treeHint}</p>
-    <div className="flex gap-2">
+    <div className="flex flex-wrap gap-2">
       <button type="button" className={`${secondaryButton} motion-reduce:transition-none`} onClick={() => {
         const z = fitZoom({ width: layout.width, height }, view); announceZoom(z);
         requestAnimationFrame(() => { const el = area.current; if (el) { el.scrollTop = 0; const inline = centreInline(z, view.width); el.scrollLeft = rtl ? -inline : inline; measure(); } });

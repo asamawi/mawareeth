@@ -1,7 +1,7 @@
-// Validates the Locale registry, the fiqh term catalogs, messages.ts, public-pages.ts and the .po files,
-// and keeps the generated Next.js module in step. Run with the test loader so it can import .ts files:
+// Validates the Locale registry, the fiqh term catalogs, the per-Locale text in src/i18n/locales/ and the
+// .po files, and keeps the generated Next.js modules in step. Run with the test loader so it can import .ts files:
 //   node --import ./src/test/loader.mjs scripts/i18n.mjs [--write]
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -9,13 +9,17 @@ import {
   COPY_REVIEW_FILE,
   COPY_REVIEW_VIEW_FILE,
   GENERATED_FILE,
-  MESSAGES_FILE,
-  PUBLIC_PAGES_FILE,
+  LOCALES_DIR,
+  PAGE_ERRORS_FILE,
   catalogFile,
   copyReviewDriftErrors,
   driftErrors,
   flatten,
+  generateLocaleFiles,
   generateModule,
+  generatePageErrors,
+  messagesFile,
+  publicPagesFile,
   poFile,
   poTexts,
   renderCopyReview,
@@ -59,21 +63,42 @@ for (const { code } of registry.locales) {
 errors.push(...validateCatalogs(catalogs, registry, codes));
 if (errors.length) fail(errors);
 
-// The generated module comes first: messages.ts imports it.
-const generated = generateModule(registry, catalogs);
-const generatedPath = join(root, GENERATED_FILE);
-if (write) {
-  writeFileSync(generatedPath, generated, "utf8");
-} else {
-  const drift = driftErrors(existsSync(generatedPath) ? readFileSync(generatedPath, "utf8") : null, generated);
-  if (drift.length) fail(drift);
+/** Writes a generated module, or fails on drift. */
+function keep(file, generated) {
+  const path = join(root, file);
+  if (write) {
+    writeFileSync(path, generated, "utf8");
+    return [];
+  }
+  return driftErrors(existsSync(path) ? readFileSync(path, "utf8") : null, generated, file);
 }
+
+// The hand-written text of each published Locale. The generated indexes import it, so a missing file is named here.
+const missing = registry.locales
+  .filter((entry) => entry.published)
+  .flatMap(({ code }) => [messagesFile(code), publicPagesFile(code)].map((file) => ({ code, file })))
+  .filter(({ file }) => !existsSync(join(root, file)))
+  .map(({ code, file }) => `${file}: ${code}: the file is missing`);
+if (missing.length) fail(missing);
+
+// The generated modules come next: the text files and their indexes import each other.
+mkdirSync(join(root, LOCALES_DIR), { recursive: true });
+const files = { [GENERATED_FILE]: generateModule(registry, catalogs), ...generateLocaleFiles(registry, catalogs) };
+const drift = Object.entries(files).flatMap(([file, generated]) => keep(file, generated));
+// The terms of a Locale that is no longer published must not stay behind.
+for (const name of readdirSync(join(root, LOCALES_DIR))) {
+  const file = `${LOCALES_DIR}/${name}`;
+  if (!name.endsWith(".terms.generated.ts") || file in files) continue;
+  if (write) unlinkSync(join(root, file));
+  else drift.push(`${file}: -: generated output drift: run npm run i18n:write`);
+}
+if (drift.length) fail(drift);
 
 const href = (path) => pathToFileURL(join(web, "src", "i18n", path)).href;
 const { messages } = await import(href("messages.ts"));
 const { publicText } = await import(href("public-pages.ts"));
-errors.push(...validateTrees(MESSAGES_FILE, messages, registry));
-errors.push(...validateTrees(PUBLIC_PAGES_FILE, publicText, registry));
+errors.push(...validateTrees(messagesFile, messages, registry));
+errors.push(...validateTrees(publicPagesFile, publicText, registry));
 const po = {};
 for (const { code, published } of registry.locales) {
   if (!published) continue;
@@ -85,6 +110,8 @@ for (const { code, published } of registry.locales) {
 }
 errors.push(...validatePo(po, registry));
 if (errors.length) fail(errors);
+const pageErrorDrift = keep(PAGE_ERRORS_FILE, generatePageErrors(registry, messages));
+if (pageErrorDrift.length) fail(pageErrorDrift);
 
 // The keyed checklist of general-copy review outcomes, and the owner's markdown view of it.
 let copyReview;

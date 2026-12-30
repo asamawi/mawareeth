@@ -1,11 +1,10 @@
 "use client";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createInvite, listInvites, revokeInvite, type Invite } from "@/api/invites";
-import { messages, isLocale } from "@/i18n/messages";
+import type { Messages } from "@/i18n/messages";
 import { buttonClass } from "../interview/form-bits";
 
-export function InvitePanel({ savedId, locale }: { savedId: number; locale: string }) {
-  const text = messages[isLocale(locale) ? locale : "en"].invites;
+export function InvitePanel({ savedId, locale, text }: { savedId: number; locale: string; text: Messages["invites"] }) {
   const id = useId();
   const [rows, setRows] = useState<Invite[]>([]);
   const [email, setEmail] = useState("");

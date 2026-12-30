@@ -1,0 +1,445 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2020 THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2020.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version:  \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2020-04-22 14:51+0300\n"
+"PO-Revision-Date: 2026-12-22 12:00+0000\n"
+"Last-Translator: \n"
+"Language: zh\n"
+"Language-Team: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: ./calc/models.py:54
+msgid "father already exist"
+msgstr "已有父亲"
+
+#: ./calc/models.py:66 ./calc/views.py:90
+msgid "Mother already exist"
+msgstr "已有母亲"
+
+#: ./calc/models.py:84 ./calc/views.py:144
+msgid "Husband already exist"
+msgstr "已有丈夫"
+
+#: ./calc/models.py:94
+msgid "Can't have more than 4 wives"
+msgstr "妻子不能超过4位"
+
+msgid "login"
+msgstr "登录"
+
+msgid "Deceased"
+msgstr "被继承人"
+
+msgid "Mother"
+msgstr "母亲"
+
+msgid "Father"
+msgstr "父亲"
+
+msgid "Wife"
+msgstr "妻子"
+
+msgid "Husband"
+msgstr "丈夫"
+
+msgid "Daughter"
+msgstr "女儿"
+
+msgid "Son"
+msgstr "儿子"
+
+msgid "Brother"
+msgstr "同父同母兄弟"
+
+msgid "Sister"
+msgstr "同父同母姐妹"
+
+msgid "GrandFather"
+msgstr "祖父"
+
+msgid "GrandMother"
+msgstr "祖母"
+
+msgid "SonOfSon"
+msgstr "孙子"
+
+msgid "DaughterOfSon"
+msgstr "孙女"
+
+msgid "PaternalSister"
+msgstr "同父异母姐妹"
+
+msgid "PaternalBrother"
+msgstr "同父异母兄弟"
+
+msgid "MaternalSister"
+msgstr "同母异父姐妹"
+
+msgid "MaternalBrother"
+msgstr "同母异父兄弟"
+
+msgid "SonOfBrother"
+msgstr "同父同母兄弟之子"
+
+msgid "SonOfPaternalBrother"
+msgstr "同父异母兄弟之子"
+
+msgid "Uncle"
+msgstr "父亲的同父同母兄弟"
+
+msgid "PaternalUncle"
+msgstr "父亲的同父异母兄弟"
+
+msgid "SonOfUncle"
+msgstr "父亲的同父同母兄弟之子"
+
+msgid "SonOfPaternalUncle"
+msgstr "父亲的同父异母兄弟之子"
+
+msgid "Relation"
+msgstr "数值关系"
+
+msgid "Name"
+msgstr "姓名"
+
+msgid "Male"
+msgstr "男"
+
+msgid "Female"
+msgstr "女"
+
+msgid "error"
+msgstr "错误"
+
+msgid "Heir"
+msgstr "继承人"
+
+#: ./calc/templates/404.html:7
+msgid "Mawareeth"
+msgstr "Mawareeth"
+
+msgid "Shares"
+msgstr "份额"
+
+msgid "Excess"
+msgstr "份额递减"
+
+msgid "Shortage"
+msgstr "余额返还"
+
+msgid "Shortage calc"
+msgstr "余额返还计算"
+
+msgid "Calc Union"
+msgstr "合并计算"
+
+msgid "Correction"
+msgstr "校正"
+
+msgid "Amount"
+msgstr "金额"
+
+msgid "asaba"
+msgstr "余额继承人"
+
+msgid "blocked"
+msgstr "被排除"
+
+msgid "To initiate the password reset process for your"
+msgstr "要开始为您的以下账户重置密码："
+
+msgid "Mawareeth account,"
+msgstr "（Mawareeth账户），"
+
+msgid "click the link below:"
+msgstr "请点击下面的链接："
+
+msgid ""
+"If clicking the link above doesn't work, please copy and paste the URL in"
+" a new browser window instead."
+msgstr "如果点击上面的链接无效，请复制该网址并粘贴到新的浏览器窗口中。"
+
+msgid "Sincerely,"
+msgstr "此致敬礼，"
+
+msgid "The Mawareeth team,"
+msgstr "Mawareeth团队"
+
+#: ./mawareeth/settings.py:156
+msgid "Arabic"
+msgstr "阿拉伯语"
+
+#: ./mawareeth/settings.py:157
+msgid "English"
+msgstr "英语"
+
+#: ./mawareeth/settings.py:158
+msgid "French"
+msgstr "法语"
+
+#: ./user_auth/forms.py:9
+msgid "Email address"
+msgstr "电子邮件地址"
+
+#: ./user_auth/forms.py:10
+msgid "Required."
+msgstr "必填。"
+
+#: ./calc/templates/404.html:7 ./calc/templates/404.html:15
+msgid "Page not found"
+msgstr "找不到页面"
+
+#: ./calc/templates/404.html:16
+msgid "This page doesn't exist, or you don't have access to it."
+msgstr "此页面不存在，或者您无权访问。"
+
+#: ./calc/templates/404.html:18
+msgid "Go to the home page"
+msgstr "前往首页"
+
+msgid "Something went wrong"
+msgstr "出错了"
+
+msgid "We couldn't complete your request. Please try again in a moment."
+msgstr "我们无法完成您的请求。请稍后重试。"
+
+#: api/preview.py
+msgid "Remainder"
+msgstr "余额"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Draft inheritance report"
+msgstr "继承报告草稿"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Draft / not certified"
+msgstr "草稿／未经认证"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Generation date"
+msgstr "生成日期"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "School"
+msgstr "教法学派"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Deceased and estate"
+msgstr "被继承人与遗产"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Estate"
+msgstr "遗产"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Heirs and shares"
+msgstr "继承人与份额"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Relationship"
+msgstr "关系"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Fraction"
+msgstr "分数"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Percentage"
+msgstr "百分比"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Kirat"
+msgstr "基拉特"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Blocked"
+msgstr "被排除"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Scholars' table"
+msgstr "学者继承表"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Death"
+msgstr "死亡"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Unallocated remainder"
+msgstr "未分配的余额"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Deceased's parts"
+msgstr "被继承人的份数"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Combined parts"
+msgstr "合并份数"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Proof summary"
+msgstr "推导摘要"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Equality"
+msgstr "相等"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Common factor"
+msgstr "公因数"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Coprime"
+msgstr "互质"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "No share"
+msgstr "无份额"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "GCD"
+msgstr "最大公因数"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Old jami'a multiplier"
+msgstr "原总基数的乘数"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "New problem multiplier"
+msgstr "新案的乘数"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "New jami'a"
+msgstr "新总基数"
+
+#: reports/report.py reports/templates/reports/draft.html
+msgid "Starting jami'a"
+msgstr "起始总基数"
+
+msgid "You have been invited to view a draft case"
+msgstr "您受邀查看一个案例草稿"
+
+#, python-format
+msgid ""
+"Sign in or register to accept this invitation. The invitation expires in "
+"30 days.\n"
+"\n"
+"%(link)s"
+msgstr ""
+"请登录或注册以接受此邀请。邀请将在30天后失效。\n"
+"\n"
+"%(link)s"
+
+#, python-format
+msgid "Estate of %(deceased)s, %(date)s"
+msgstr "%(deceased)s的遗产，%(date)s"
+
+msgid "the deceased"
+msgstr "被继承人"
+
+#: reports/templates/reports/draft.html
+msgid "Rounding adjustment"
+msgstr "舍入调整"
+
+#: calc/templates/calc/moved.html
+msgid "This page has moved"
+msgstr "此页面已迁移"
+
+#: calc/templates/calc/moved.html
+msgid "Your saved cases and their results are now in My cases."
+msgstr "您保存的案例及其结果现在位于“我的案例”中。"
+
+#: ./calc/templates/404.html:17 calc/templates/calc/moved.html
+msgid "My cases"
+msgstr "我的案例"
+
+#: metrics/templates/admin/metrics/dailycount/change_list.html
+msgid "No recorded events for this selection."
+msgstr "所选范围内没有记录的事件。"
+
+#: metrics/templates/admin/metrics/dailycount/change_list.html
+#, python-format
+msgid "Total events in this selection: %(total)s"
+msgstr "所选范围内的事件总数：%(total)s"
+
+#: support/topics.py
+msgid "Question about my result"
+msgstr "关于我的结果的问题"
+
+#: support/topics.py
+msgid "API access"
+msgstr "API访问"
+
+#: support/topics.py
+msgid "Something else"
+msgstr "其他事项"
+
+#: support/views.py
+#, python-format
+msgid "Mawareeth support: your request, Ticket %(number)s"
+msgstr "Mawareeth支持：您的请求，工单%(number)s"
+
+#: support/views.py
+#, python-format
+msgid ""
+"Thank you for contacting Mawareeth.\n"
+"\n"
+"Your Ticket number is %(number)s.\n"
+"\n"
+"You can reply to this email to add to your request."
+msgstr ""
+"感谢您联系Mawareeth。\n"
+"\n"
+"您的工单号是%(number)s。\n"
+"\n"
+"您可以回复此邮件，为您的请求补充内容。"
+
+#: support/admin.py
+msgid "Reply to the visitor"
+msgstr "回复访客"
+
+#: support/admin.py
+msgid "Sent by email when you save."
+msgstr "保存时通过电子邮件发送。"
+
+#: support/admin.py
+msgid "Delivery"
+msgstr "投递"
+
+#: support/admin.py
+msgid "Sent at"
+msgstr "发送时间"
+
+#: support/replies.py
+#, python-format
+msgid ""
+"We received your email about Ticket %(number)s. Attachments are not "
+"accepted, so any files you attached were not kept. Please write the "
+"details in the text of your email."
+msgstr "我们收到了您关于工单%(number)s的邮件。我们不接收附件，因此您附加的任何文件均未保留。请将详细信息写在邮件正文中。"
+
+#: support/replies.py
+#, python-format
+msgid ""
+"We received a request to delete Ticket %(number)s and all its messages. "
+"To confirm, open this link and press the button: %(link)s\n"
+"\n"
+"The link works for 7 days. If you did not ask for this, ignore this email"
+" and nothing will be deleted."
+msgstr ""
+"我们收到了删除工单%(number)s及其所有消息的请求。如需确认，请打开此链接并点击按钮：%(link)s\n"
+"\n"
+"该链接7天内有效。如果您没有提出此请求，请忽略此邮件，任何内容都不会被删除。"
+
+#: public_api/views.py
+msgid "API key revoked."
+msgstr "API密钥已撤销。"

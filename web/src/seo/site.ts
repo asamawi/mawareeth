@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { fallbackLocale, localeConfig } from "../i18n/catalog.generated.ts";
-import { locales, type Locale } from "../i18n/messages.ts";
+import { locales, type Locale } from "../i18n/locale.ts";
 
 /** The canonical origin of the site. */
 export const SITE_URL = "https://www.mawareeth.com";
@@ -21,7 +21,7 @@ export function canonicalUrl(locale: string, page: PublicPage): string {
 /** The published Locales a page set is built from: the generated registry by default, a fixture registry in tests. */
 export type SeoRegistry = {
   locales: readonly string[];
-  config: Record<string, { babelLocale: string }>;
+  config: Record<string, { babelLocale: string; languageTag?: string }>;
   fallback: string;
 };
 
@@ -30,7 +30,7 @@ const generated: SeoRegistry = { locales, config: localeConfig, fallback: fallba
 /** One entry per published language for hreflang, plus x-default: the landing page for the landing, else the fallback Locale's page. */
 export function languageAlternates(page: PublicPage, registry: SeoRegistry = generated): Record<string, string> {
   return {
-    ...Object.fromEntries(registry.locales.map((locale) => [locale, canonicalUrl(locale, page)])),
+    ...Object.fromEntries(registry.locales.map((locale) => [registry.config[locale]?.languageTag ?? locale, canonicalUrl(locale, page)])),
     "x-default": page === "" ? `${SITE_URL}/` : canonicalUrl(registry.fallback, page),
   };
 }

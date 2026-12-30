@@ -1,0 +1,1238 @@
+{
+  "locale": "de",
+  "schema_version": 1,
+  "terms": {
+    "basis.compare": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Die vier sunnitischen Rechtsschulen vergleichen"
+    },
+    "basis.country": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Landesrecht"
+    },
+    "basis.country_line": {
+      "placeholders": {
+        "country": "code",
+        "date": "code"
+      },
+      "review": "pending",
+      "text": "Landesrecht: {country}, Version vom {date}"
+    },
+    "basis.school": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Eine Rechtsschule"
+    },
+    "basis.beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Beta"
+    },
+    "basis.country_stamp": {
+      "placeholders": {
+        "preset_id": "code",
+        "preset_version": "code"
+      },
+      "review": "pending",
+      "text": "Version: {preset_id} {preset_version}"
+    },
+    "basis.country_newer": {
+      "placeholders": {
+        "date": "code"
+      },
+      "review": "pending",
+      "text": "Es gibt eine neuere Version: {date}. Dieser Entwurf verwendet die oben angezeigte Version."
+    },
+    "citation.gap_provision": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, Art. {article} verweist Fragen, die es nicht regelt, an die Standard-Rechtsschule. Es legt diesen Anteil nicht selbst fest."
+    },
+    "citation.gap_provision_no_school": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, Art. {article} wendet auf Fragen, die es nicht regelt, die mit diesem Gesetz am besten vereinbaren Regeln der Scharia an und nennt keine Rechtsschule. Die Standard-Rechtsschule ist eine Wahl dieser App. Der Artikel legt diesen Anteil nicht selbst fest."
+    },
+    "citation.gap_provision_sharia": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code",
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, Art. {article} verweist Fragen, die es nicht regelt, an die islamische Scharia und nennt keine Rechtsschule. Die Anwendung der Rechtsschule „{school}“ ist eine Wahl dieser App. Der Artikel legt diesen Anteil nicht selbst fest."
+    },
+    "citation.gap_provision_sharia_suitable": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code",
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, Art. {article} des Erlassdekrets verweist Fragen, die es nicht regelt, an die islamische Scharia, wobei die geeignetste Lösung zu wählen ist, und nennt keine Rechtsschule. Die Anwendung der Rechtsschule „{school}“ ist eine Wahl dieser App. Der Artikel legt diesen Anteil nicht selbst fest."
+    },
+    "citation.gap_school": {
+      "placeholders": {
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "Standard-Rechtsschule bei Lücken: {school}"
+    },
+    "citation.statute": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, Art. {article}"
+    },
+    "statute.sa_psl_m73": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Saudisches Personenstandsgesetz (Königliches Dekret M/73)"
+    },
+    "statute.lb_sharia_courts_1962": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Libanesisches Gesetz über die Organisation der sunnitischen und dschafaritischen Scharia-Gerichte (1962, geändert durch Gesetz 177/2011)"
+    },
+    "statute.lb_family_code_13_2025": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Familiengesetzbuch für die sunnitischen Scharia-Gerichte im Libanon (Beschluss 13/2025 des Obersten Sunnitischen Islamischen Rates)"
+    },
+    "statute.eg_inheritance_77_1943": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ägyptisches Erbgesetz 77/1943"
+    },
+    "statute.eg_wills_71_1946": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ägyptisches Testamentsgesetz 71/1946"
+    },
+    "statute.eg_law_1_2000": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ägyptisches Gesetz 1/2000 (Verfahren in Personenstandssachen)"
+    },
+    "statute.jo_personal_status_15_2019": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Jordanisches Personenstandsgesetz 15/2019"
+    },
+    "statute.ae_personal_status_41_2024": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Bundesgesetzesdekret 41/2024 der VAE zum Erlass des Personenstandsgesetzes"
+    },
+    "statute.dz_family_code_84_11": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Algerisches Familiengesetzbuch (Gesetz 84-11, geändert 2005)"
+    },
+    "statute.ma_family_code_70_03": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Marokkanisches Familiengesetzbuch (Gesetz 70-03, 2004)"
+    },
+    "proof.blocked_by.brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ausgeschlossen durch einen Vollbruder"
+    },
+    "proof.blocked_by.daughters": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ausgeschlossen durch zwei oder mehr Töchter"
+    },
+    "proof.blocked_by.descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ausgeschlossen durch einen Nachkommen"
+    },
+    "proof.blocked_by.father": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ausgeschlossen durch den Vater"
+    },
+    "proof.blocked_by.grandfather": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ausgeschlossen durch den Großvater väterlicherseits"
+    },
+    "proof.blocked_by.male_descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ausgeschlossen durch einen männlichen Nachkommen"
+    },
+    "proof.blocked_by.mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ausgeschlossen durch die Mutter"
+    },
+    "proof.blocked_by.paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ausgeschlossen durch einen Halbbruder väterlicherseits"
+    },
+    "proof.blocked_by.paternal_sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ausgeschlossen durch eine Halbschwester väterlicherseits"
+    },
+    "proof.blocked_by.paternal_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ausgeschlossen durch einen väterlichen Halbbruder des Vaters"
+    },
+    "proof.blocked_by.sisters": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ausgeschlossen durch die Vollschwestern"
+    },
+    "proof.blocked_by.son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ausgeschlossen durch einen Sohn"
+    },
+    "proof.blocked_by.son_of_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ausgeschlossen durch einen Sohn eines Vollbruders"
+    },
+    "proof.blocked_by.son_of_paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ausgeschlossen durch einen Sohn eines Halbbruders väterlicherseits"
+    },
+    "proof.blocked_by.son_of_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ausgeschlossen durch einen Sohn eines Vollbruders des Vaters"
+    },
+    "proof.blocked_by.uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ausgeschlossen durch einen Vollbruder des Vaters"
+    },
+    "proof.blocked_by.son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ausgeschlossen durch einen Sohn eines Sohnes"
+    },
+    "proof.blocked_by.heirs": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ausgeschlossen durch einen gewöhnlichen Erben"
+    },
+    "proof.blocked_by.nearer_distant_kin": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ausgeschlossen durch einen näheren entfernten Verwandten"
+    },
+    "proof.blocked_by.not_an_heir": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Nach diesem Recht kein Erbe: Entfernte Verwandte erben nicht"
+    },
+    "proof.condition.descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Es gibt einen Nachkommen"
+    },
+    "proof.condition.estate_exhausted": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Die festen Anteile verbrauchen den gesamten Nachlass"
+    },
+    "proof.condition.excluded_by_full_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Die Vollgeschwister erhalten alles, was übrig bleibt"
+    },
+    "proof.condition.female_descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Es gibt einen weiblichen Nachkommen und keinen männlichen Nachkommen"
+    },
+    "proof.condition.male_descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Es gibt einen männlichen Nachkommen"
+    },
+    "proof.condition.no_descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Es gibt keinen Nachkommen"
+    },
+    "proof.condition.no_descendant_or_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Es gibt keinen Nachkommen und weniger als zwei Geschwister"
+    },
+    "proof.condition.no_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Es gibt keine Mutter"
+    },
+    "proof.condition.several": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Mehrere Erben dieser Art teilen sich einen festen Anteil"
+    },
+    "proof.condition.siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Es gibt zwei oder mehr Geschwister"
+    },
+    "proof.condition.single": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Nur ein Erbe dieser Art"
+    },
+    "proof.condition.spouse_and_father": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ein Ehepartner und der Vater sind vorhanden, daher erhält sie ein Drittel des Restes"
+    },
+    "proof.condition.with_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Zusammen mit einem Vollbruder"
+    },
+    "proof.condition.with_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Zusammen mit einer Tochter"
+    },
+    "proof.condition.with_grandfather": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Zusammen mit dem Großvater väterlicherseits"
+    },
+    "proof.condition.with_maternal_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Halbbrüder mütterlicherseits und Halbschwestern mütterlicherseits teilen sich ein Drittel"
+    },
+    "proof.condition.with_paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Zusammen mit einem Halbbruder väterlicherseits"
+    },
+    "proof.condition.with_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Zusammen mit Vollgeschwistern oder Halbgeschwistern väterlicherseits"
+    },
+    "proof.condition.with_sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Zusammen mit einer Vollschwester"
+    },
+    "proof.condition.with_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Zusammen mit einem Sohn"
+    },
+    "proof.condition.with_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Zusammen mit einem Sohn eines Sohnes"
+    },
+    "proof.condition.with_daughter_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Zusammen mit einer Tochter des Sohnes"
+    },
+    "proof.condition.with_son_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Zusammen mit einem Sohn des Sohnes des Sohnes"
+    },
+    "proof.condition.in_place_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "An der Stelle der Tochter, von der sie abstammen"
+    },
+    "proof.condition.in_place_of_father": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "An der Stelle des Vaters"
+    },
+    "proof.condition.in_place_of_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "An der Stelle der Mutter"
+    },
+    "proof.condition.distant_class_1": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Erste Klasse: die Kinder einer Tochter"
+    },
+    "proof.condition.distant_class_2": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Zweite Klasse: der Großvater mütterlicherseits"
+    },
+    "proof.condition.distant_class_4": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Vierte Klasse: die Vollschwestern des Vaters sowie die Vollbrüder und Vollschwestern der Mutter. Die väterliche Seite erhält zwei Drittel und die mütterliche Seite ein Drittel (ist nur eine Seite vorhanden, erhält sie alles), und innerhalb einer Seite erhalten Männer das Doppelte"
+    },
+    "proof.condition.distant_class_4_equal": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Vierte Klasse: die Vollschwestern des Vaters sowie die Vollbrüder und Vollschwestern der Mutter. Die väterliche Seite erhält zwei Drittel und die mütterliche Seite ein Drittel (ist nur eine Seite vorhanden, erhält sie alles), und innerhalb einer Seite erhalten Männer und Frauen gleiche Anteile"
+    },
+    "proof.group.shared": {
+      "placeholders": {
+        "count": "int",
+        "fraction": "fraction",
+        "share": "fraction"
+      },
+      "review": "pending",
+      "text": "{count} Erben teilen sich den vorgeschriebenen Bruchteil {fraction}: je {share} vor jeder Anpassung"
+    },
+    "proof.option.muqasama": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Teilung des Nachlasses mit den Geschwistern wie ein weiterer Bruder"
+    },
+    "proof.option.sixth_of_estate": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ein Sechstel des gesamten Nachlasses"
+    },
+    "proof.option.third_of_remainder": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ein Drittel dessen, was nach den festen Anteilen übrig bleibt"
+    },
+    "proof.option.residue_after_shares": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Was nach den festen Anteilen, einschließlich der Anteile der Schwestern, übrig bleibt"
+    },
+    "proof.rule.akdariyya": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Der Großvater väterlicherseits und die Schwester legen ihre Anteile zusammen und teilen sie im Verhältnis zwei zu eins"
+    },
+    "proof.rule.blocked": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Vom Erben ausgeschlossen"
+    },
+    "proof.rule.fixed": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Fester Anteil"
+    },
+    "proof.rule.fixed_and_residuary": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Fester Anteil zuzüglich des Restes"
+    },
+    "proof.rule.grandfather_best_option": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Der Großvater väterlicherseits erhält die für ihn günstigste seiner Möglichkeiten neben den Geschwistern"
+    },
+    "proof.rule.mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Teilt das Drittel der Halbgeschwister mütterlicherseits zu gleichen Teilen"
+    },
+    "proof.rule.residuary": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Resterbe, der erhält, was übrig bleibt"
+    },
+    "proof.rule.distant_kin": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Entfernter Verwandter, der an die Stelle des Erben tritt, über den er verwandt ist"
+    },
+    "proof.rule.obligatory_bequest": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Pflichtvermächtnis für die Nachkommen eines Kindes, das vor der verstorbenen Person gestorben ist"
+    },
+    "proof.rule.grandfather_by_siblings_present": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Der Großvater väterlicherseits teilt mit den als Resterben erbenden Geschwistern wie ein weiterer Bruder oder erhält, was nach den festen Anteilen der Schwestern übrig bleibt. Wenn ihm das nichts oder weniger als ein Sechstel einbringt, erhält er ein Sechstel als festen Anteil, der zusammen mit den anderen gekürzt wird, wenn die Anteile den Nachlass übersteigen"
+    },
+    "proof.rule.grandfather_malikiyya": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Der Ehemann und die Mutter oder die Großmutter väterlicherseits oder die Großmutter mütterlicherseits erhalten ihre Anteile, und der Großvater väterlicherseits erhält den Rest. Er schließt alle Brüder und Schwestern aus"
+    },
+    "proof.rule.distant_kin_ranked": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Entfernter Verwandter der nächsten vorhandenen Klasse, der nur erbt, wenn kein gewöhnlicher Erbe erbt"
+    },
+    "proof.school_rule.father_blocks_his_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Hanafitische, malikitische und schafiitische Rechtsschule: Der Vater schließt seine eigene Mutter, die Großmutter väterlicherseits, aus"
+    },
+    "proof.school_rule.grandfather_blocks_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Hanafitische Rechtsschule: Der Großvater väterlicherseits schließt die Vollgeschwister und die Halbgeschwister väterlicherseits aus"
+    },
+    "proof.school_rule.grandfather_shares_with_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Hanbalitische, malikitische und schafiitische Rechtsschule: Der Großvater väterlicherseits teilt den Nachlass mit den Vollgeschwistern und den Halbgeschwistern väterlicherseits"
+    },
+    "proof.school_rule.grandmother_inherits_with_her_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Hanbalitische Rechtsschule: Die Großmutter väterlicherseits erbt, obwohl ihr Sohn, der Vater, lebt"
+    },
+    "proof.school_rule.mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Malikitische und schafiitische Rechtsschule: Die Vollgeschwister teilen sich das Drittel mit den Halbgeschwistern mütterlicherseits"
+    },
+    "proof.school_rule.no_mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Hanafitische und hanbalitische Rechtsschule: Die Vollgeschwister bleiben Resterben und erhalten keinen Anteil am Drittel der Halbgeschwister mütterlicherseits"
+    },
+    "proof.school_rule.radd": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Radd: Der Rest wird den Erben im Verhältnis ihrer Anteile zurückgegeben"
+    },
+    "proof.school_rule.radd_later_scholars": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Spätere malikitische und schafiitische Gelehrte: Der Rest wird den Erben außer einem Ehepartner im Verhältnis ihrer Anteile zurückgegeben"
+    },
+    "proof.school_rule_statute.grandfather_shares_with_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "In diesem Fall teilt der Großvater väterlicherseits mit der Schwester der verstorbenen Person"
+    },
+    "proof.school_rule_statute.mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Die Vollgeschwister teilen sich das Drittel mit den Halbgeschwistern mütterlicherseits"
+    },
+    "proof.school_rule_statute.grandmother_inherits_with_her_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Die Großmutter väterlicherseits erbt, obwohl ihr Sohn, der Vater, lebt"
+    },
+    "proof.school_rule_statute.father_blocks_his_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Der Vater schließt seine eigene Mutter, die Großmutter väterlicherseits, aus"
+    },
+    "proof.school_rule_statute.grandfather_blocks_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Der Großvater väterlicherseits schließt die Vollgeschwister und die Halbgeschwister väterlicherseits aus"
+    },
+    "proof.school_rule_statute.no_mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Die Vollgeschwister bleiben Resterben und erhalten keinen Anteil am Drittel der Halbgeschwister mütterlicherseits"
+    },
+    "proof.school_rule_statute.grandfather_shares_with_all_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Der Großvater väterlicherseits teilt den Nachlass mit den Vollgeschwistern und den Halbgeschwistern väterlicherseits"
+    },
+    "proof.step.awl": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Awl: Der Nenner wird erhöht, weil die festen Anteile den Nachlass übersteigen"
+    },
+    "proof.step.base": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Der gemeinsame Nenner der festen Anteile"
+    },
+    "proof.step.correction": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Korrektur: Der Nenner wird vervielfacht, damit jeder Erbe ganze Teile erhält"
+    },
+    "proof.step.radd": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Radd: Die Anteile werden neu berechnet, sodass der Rest an die Erben zurückfällt"
+    },
+    "proof.step.unallocated": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Der Teil des Nachlasses, den kein Erbe erhält"
+    },
+    "proof.step.obligatory_bequest": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Das Pflichtvermächtnis wird beiseitegelegt, bevor der übrige Nachlass geteilt wird"
+    },
+    "proof.verse.quran_4_11": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Koran 4:11 (An-Nisa)"
+    },
+    "proof.verse.quran_4_12": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Koran 4:12 (An-Nisa)"
+    },
+    "proof.verse.quran_4_176": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Koran 4:176 (An-Nisa)"
+    },
+    "refusal.invalid_family": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Diese Verwandten können nicht alle zugleich vorhanden sein (zum Beispiel zwei Väter oder ein Ehemann bei einer männlichen verstorbenen Person), daher werden keine Anteile angezeigt. Wenn Sie die nicht passende verwandte Person ändern oder entfernen, werden die Anteile angezeigt."
+    },
+    "refusal.malikiyya_disputed": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Für genau diese Familie (ein Ehemann, eine Mutter oder eine Großmutter väterlicherseits oder eine Großmutter mütterlicherseits, ein Großvater väterlicherseits, zwei oder mehr Halbgeschwister mütterlicherseits und ein Halbbruder väterlicherseits) geben die malikitischen Gelehrten unterschiedliche Antworten, daher wählt Mawareeth nicht zwischen ihnen und zeigt keine Anteile."
+    },
+    "refusal.manasikhat_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Eine Vorschau bei aufeinanderfolgenden Todesfällen wird für diesen Fall nicht unterstützt. Prüfen Sie die Angaben und lassen Sie den Erbfall von einer qualifizierten Person prüfen."
+    },
+    "refusal.school_not_supported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Die dschafaritische Rechtsschule wird noch nicht unterstützt, daher werden keine Anteile angezeigt."
+    },
+    "refusal.distant_kin_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Zu dieser Familie gehören entfernte Verwandte (Dhawu al-Arham), die erben würden, und diese Grundlage hat keine Regel für sie, daher werden keine Anteile angezeigt. Prüfen Sie die Angaben und lassen Sie den Erbfall von einer qualifizierten Person prüfen."
+    },
+    "refusal.facts_required": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Das Recht dieses Landes benötigt einige Antworten zu dieser Familie, bevor Anteile angezeigt werden können."
+    },
+    "refusal.sect_shia_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Dschafaritische Gerichte wenden Regeln an, die Mawareeth noch nicht unterstützt, daher werden keine Anteile angezeigt."
+    },
+    "refusal.sect_other_religion": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Die eigene Gemeinschaft der verstorbenen Person hat eigene Erbregeln. Die Drusen haben ein eigenes Gesetz, und das Gesetz von 1959 gilt für Nichtmuslime. Mawareeth deckt keines von beiden ab, daher werden keine Anteile angezeigt."
+    },
+    "refusal.sect_unknown": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ohne zu wissen, ob die verstorbene Person sunnitisch war, kann Mawareeth nicht erkennen, welche Regeln gelten, daher werden keine Anteile angezeigt."
+    },
+    "refusal.pregnancy_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Eine Schwangerschaft ändert die Verteilung des Nachlasses, und Mawareeth unterstützt das noch nicht, daher werden keine Anteile angezeigt."
+    },
+    "refusal.killing_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Eine Tötung durch einen Erben kann ändern, wer erbt, und Mawareeth unterstützt das noch nicht, daher werden keine Anteile angezeigt."
+    },
+    "refusal.mixed_religion_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Erben unterschiedlicher Religionen können ändern, wer erbt, und Mawareeth unterstützt das noch nicht, daher werden keine Anteile angezeigt."
+    },
+    "refusal.unknown_death_order_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Wenn nicht bekannt ist, wer zuerst gestorben ist, kann Mawareeth nicht sagen, wer erbt, daher werden keine Anteile angezeigt."
+    },
+    "refusal.bequest_family_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Das Recht dieses Landes berechnet das Pflichtvermächtnis danach, was das zuerst verstorbene Kind seiner eigenen Familie hinterlassen hätte. Mawareeth kann das für diese Familie noch nicht, daher werden keine Anteile angezeigt."
+    },
+    "refusal.bequest_above_part_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Das Testament gibt einem Enkelkind mehr als sein Pflichtvermächtnis. Nach dem Recht dieses Landes erfordert der Mehrbetrag die Zustimmung der anderen Erben. Mawareeth kann das noch nicht berücksichtigen, daher werden keine Anteile angezeigt."
+    },
+    "refusal.death_before_law_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Das Recht dieses Landes erfasst keinen so frühen Todesfall. Es gilt das am Todestag geltende Recht, und Mawareeth hat es nicht, daher werden keine Anteile angezeigt."
+    },
+    "refusal.religion_shia_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Mawareeth hat nicht bestätigt, wie die Gerichte der VAE einen schiitischen Nachlass teilen, daher werden keine Anteile angezeigt."
+    },
+    "refusal.religion_not_muslim": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "In den VAE kann der Nachlass eines Nichtmuslims unter ein anderes Recht fallen. Mawareeth deckt dort nur muslimische Nachlässe ab, daher werden keine Anteile angezeigt."
+    },
+    "refusal.religion_unknown": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ohne die Religion der verstorbenen Person zu kennen, kann Mawareeth nicht erkennen, welche Regeln gelten, daher werden keine Anteile angezeigt."
+    },
+    "refusal.other_law_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ein anderes Recht wird über diesen Nachlass entscheiden. Mawareeth deckt hier nur das Personenstandsgesetz der VAE ab, daher werden keine Anteile angezeigt."
+    },
+    "refusal.other_law_unsupported_lb": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ein anderes Recht kann über diesen Nachlass oder einen Teil davon entscheiden, daher werden keine Anteile angezeigt. Wenn nur ein Teil des Vermögens Miri-Land ist oder außerhalb des Libanon liegt, lassen Sie ihn weg und prüfen Sie den Rest erneut."
+    },
+    "refusal.grandfather_siblings_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Es sind sowohl ein Großvater väterlicherseits als auch Vollgeschwister oder Halbgeschwister väterlicherseits der verstorbenen Person vorhanden. Das Gesetz regelt nicht, wie sie teilen, daher werden keine Anteile angezeigt."
+    },
+    "refusal.heir_without_share_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ein Enkelkind ist hier Erbe, aber die festen Anteile lassen nichts für es übrig. Es ist nicht geklärt, ob ihm dann ein Pflichtvermächtnis zusteht, daher werden keine Anteile angezeigt."
+    },
+    "refusal.no_heirs_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ein Teil des Nachlasses hätte nach diesem Recht keinen Erben, und Mawareeth unterstützt dieses Ergebnis noch nicht, daher werden keine Anteile angezeigt."
+    },
+    "relationship.brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Vollbruder"
+    },
+    "relationship.daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Tochter"
+    },
+    "relationship.daughter_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Tochter des Sohnes"
+    },
+    "relationship.father": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Vater"
+    },
+    "relationship.grandfather": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Großvater väterlicherseits"
+    },
+    "relationship.husband": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ehemann"
+    },
+    "relationship.maternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Halbbruder mütterlicherseits"
+    },
+    "relationship.maternal_grandmother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Großmutter mütterlicherseits"
+    },
+    "relationship.maternal_sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Halbschwester mütterlicherseits"
+    },
+    "relationship.mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Mutter"
+    },
+    "relationship.paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Halbbruder väterlicherseits"
+    },
+    "relationship.paternal_grandmother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Großmutter väterlicherseits"
+    },
+    "relationship.paternal_sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Halbschwester väterlicherseits"
+    },
+    "relationship.paternal_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Väterlicher Halbbruder des Vaters"
+    },
+    "relationship.sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Vollschwester"
+    },
+    "relationship.son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Sohn"
+    },
+    "relationship.son_of_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Sohn des Vollbruders"
+    },
+    "relationship.son_of_paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Sohn des Halbbruders väterlicherseits"
+    },
+    "relationship.son_of_paternal_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Sohn des väterlichen Halbbruders des Vaters"
+    },
+    "relationship.son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Sohn des Sohnes"
+    },
+    "relationship.son_of_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Sohn des Vollbruders des Vaters"
+    },
+    "relationship.uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Vollbruder des Vaters"
+    },
+    "relationship.wife": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ehefrau"
+    },
+    "relationship.maternal_grandfather": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Großvater mütterlicherseits"
+    },
+    "relationship.son_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Sohn der Tochter"
+    },
+    "relationship.daughter_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Tochter der Tochter"
+    },
+    "relationship.son_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Sohn des Sohnes des Sohnes"
+    },
+    "relationship.daughter_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Tochter des Sohnes des Sohnes"
+    },
+    "relationship.paternal_aunt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Vollschwester des Vaters"
+    },
+    "relationship.maternal_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Vollbruder der Mutter"
+    },
+    "relationship.maternal_aunt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Vollschwester der Mutter"
+    },
+    "school.hanafi": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Hanafitisch"
+    },
+    "school.hanafi.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Sunnitische Rechtsschule, benannt nach Imam Abu Hanifa"
+    },
+    "school.hanbali": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Hanbalitisch"
+    },
+    "school.hanbali.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Sunnitische Rechtsschule, benannt nach Imam Ahmad ibn Hanbal"
+    },
+    "school.jafari": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Dschafaritisch"
+    },
+    "school.jafari.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Schiitische Rechtsschule, benannt nach Imam Dschafar as-Sadiq"
+    },
+    "school.maliki": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Malikitisch"
+    },
+    "school.maliki.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Sunnitische Rechtsschule, benannt nach Imam Malik ibn Anas"
+    },
+    "school.shafii": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Schafiitisch"
+    },
+    "school.shafii.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Sunnitische Rechtsschule, benannt nach Imam asch-Schafii"
+    },
+    "notice.disclaimer": {
+      "text": "Mawareeth ist eine Rechenhilfe, keine Fatwa und keine Rechtsberatung.",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "notice.country_beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Beta: Diese Ländervorlage wurde noch nicht von einem qualifizierten Gelehrten geprüft."
+    },
+    "notice.civil_law": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Das örtliche Zivilrecht kann bestimmen, was zum Nachlass gehört und wer Ansprüche daran hat. Lassen Sie sich dies von einem Rechtsanwalt vor Ort bestätigen, bevor etwas geteilt wird."
+    },
+    "notice.locale_beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Diese Übersetzung wurde noch nicht von Muttersprachlern geprüft"
+    },
+    "notice.obligatory_bequest_prompt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Die Gesetze einiger Länder geben diesen Enkelkindern ein Pflichtvermächtnis: einen zusätzlichen Anteil, der für Enkelkinder beiseitegelegt wird, deren Elternteil vor der verstorbenen Person oder gleichzeitig mit ihr gestorben ist. Dies ist eine Regel des Fiqh und nicht der Pflichtteil des deutschen Zivilrechts. Das Ergebnis nach dem Recht eines Landes ansehen?"
+    },
+    "notice.supplied_facts": {
+      "text": "Die Familie und der Betrag des Nachlasses wurden vom Benutzer eingegeben und von Mawareeth nicht überprüft.",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "notice.supplied_facts_no_amount": {
+      "text": "Die Familie wurde vom Benutzer eingegeben und von Mawareeth nicht überprüft. Es wurde kein Betrag des Nachlasses eingegeben, daher werden die Anteile ohne Geldbeträge angezeigt.",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "comparison.same_in_all_schools": {
+      "text": "Gleiches Ergebnis in allen vier sunnitischen Rechtsschulen",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "table.column.base": {
+      "text": "Anteile",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "table.column.awl": {
+      "text": "Awl",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "table.column.radd": {
+      "text": "Radd",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "table.column.remainder": {
+      "text": "Rest",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "table.column.radd_calc": {
+      "text": "Radd-Rechnung",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "table.column.radd_union": {
+      "text": "Zusammengeführte Rechnung",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "table.column.correction": {
+      "text": "Korrektur",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "bequest.label": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Pflichtvermächtnis"
+    },
+    "bequest.method.two_pass": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Zwei-Durchgänge-Verfahren: Zuerst wird das Pflichtvermächtnis beiseitegelegt, dann wird der übrige Nachlass geteilt"
+    },
+    "bequest.method.two_phase": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Zwei-Phasen-Verfahren: Der Erbfall des zuerst verstorbenen Elternteils wird berechnet, um die Höhe des Pflichtvermächtnisses zu bestimmen"
+    },
+    "bequest.step.eligibility": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Diese Nachkommen eines Kindes, das vor der verstorbenen Person oder gleichzeitig mit ihr gestorben ist, haben Anspruch auf das Pflichtvermächtnis."
+    },
+    "bequest.step.excluded_heirs": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Diese Nachkommen erben bereits, daher erhalten sie kein Pflichtvermächtnis."
+    },
+    "bequest.step.already_inherited": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Diese Nachkommen haben von dem Kind der verstorbenen Person, von dem sie abstammen, bereits mindestens so viel geerbt, wie dieses Kind erhalten hätte, wenn es noch gelebt hätte. Daher erhalten sie kein Pflichtvermächtnis."
+    },
+    "bequest.step.hypothetical_share": {
+      "placeholders": {
+        "fraction": "code"
+      },
+      "review": "pending",
+      "text": "Hätte der Elternteil noch gelebt, hätte er {fraction} des Nachlasses geerbt."
+    },
+    "bequest.step.hypothetical_share_factor": {
+      "placeholders": {
+        "fraction": "code",
+        "factor": "code"
+      },
+      "review": "pending",
+      "text": "Hätte der Elternteil noch gelebt, hätte er {fraction} des Nachlasses geerbt. Das Zwei-Phasen-Verfahren multipliziert dies mit {factor}."
+    },
+    "bequest.step.cap_within": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code",
+        "after": "code"
+      },
+      "review": "pending",
+      "text": "Die Pflichtvermächtnisse betragen zusammen {before} des Nachlasses und liegen damit innerhalb der Obergrenze von {cap}. Nach Anwendung der Obergrenze betragen sie zusammen {after}."
+    },
+    "bequest.step.cap_reduced": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code",
+        "after": "code"
+      },
+      "review": "pending",
+      "text": "Die Pflichtvermächtnisse würden zusammen {before} des Nachlasses betragen und damit die Obergrenze von {cap} überschreiten. Sie werden auf {after} gekürzt."
+    },
+    "bequest.step.offset_root": {
+      "placeholders": {
+        "offset": "code"
+      },
+      "review": "pending",
+      "text": "Eine Schenkung zu Lebzeiten an den Elternteil verringert das Pflichtvermächtnis dieses Zweiges um {offset} des Nachlasses."
+    },
+    "bequest.voluntary_label": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Freiwilliges Vermächtnis über den verpflichtenden Teil hinaus"
+    },
+    "bequest.step.offset_gift": {
+      "placeholders": {
+        "gift": "code"
+      },
+      "review": "pending",
+      "text": "Bereits zu Lebzeiten erhaltene Schenkungen werden angerechnet: {gift} des Nachlasses."
+    },
+    "bequest.step.offset_voluntary": {
+      "placeholders": {
+        "voluntary": "code"
+      },
+      "review": "pending",
+      "text": "Ein von der verstorbenen Person errichtetes freiwilliges Vermächtnis wird angerechnet: {voluntary} des Nachlasses."
+    },
+    "bequest.step.offset_top_up": {
+      "placeholders": {
+        "top_up": "code"
+      },
+      "review": "pending",
+      "text": "Das Pflichtvermächtnis wird um {top_up} des Nachlasses aufgestockt."
+    },
+    "bequest.step.reduced_obligatory_first": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code"
+      },
+      "review": "pending",
+      "text": "Mit den freiwilligen Vermächtnissen würde die Summe {before} des Nachlasses betragen, über der Obergrenze von {cap}. Der verpflichtende Teil wird zuerst ausgezahlt, und nur der freiwillige Teil wird gekürzt."
+    },
+    "bequest.step.reduced_proportional": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code"
+      },
+      "review": "pending",
+      "text": "Mit den freiwilligen Vermächtnissen würde die Summe {before} des Nachlasses betragen, über der Obergrenze von {cap}. Jedes Vermächtnis wird im gleichen Verhältnis gekürzt."
+    },
+    "bequest.step.reduced_person": {
+      "placeholders": {
+        "final": "code"
+      },
+      "review": "pending",
+      "text": "Nach dieser Kürzung erhält diese Person {final} des Nachlasses."
+    },
+    "bequest.step.offset_none": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Es sind keine Schenkungen oder freiwilligen Vermächtnisse erfasst, daher wird nichts angerechnet."
+    },
+    "bequest.step.offsets_rounded": {
+      "placeholders": {
+        "unit": "code"
+      },
+      "review": "pending",
+      "text": "Die genauen Schenkungen und Vermächtnisse ergaben zu große Zahlen für die Berechnung, daher wurden die Schenkungen jeder Person und die freiwilligen Vermächtnisse jeder Person auf das nächste {unit} des Nachlasses gerundet."
+    },
+    "bequest.step.split_male_double": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "Der Betrag dieses Zweiges von {amount} des Nachlasses wird nach Anwendung der Obergrenze und einer etwaigen Schenkung an den Elternteil so geteilt, dass jeder Mann doppelt so viel wie eine Frau erhält."
+    },
+    "bequest.step.split_male_double_own_gifts": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "Der Betrag dieses Zweiges von {amount} des Nachlasses wird nach Anwendung der Obergrenze so geteilt, dass jeder Mann doppelt so viel wie eine Frau erhält."
+    },
+    "bequest.step.split_equal": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "Der Betrag dieses Zweiges von {amount} des Nachlasses wird nach Anwendung der Obergrenze und einer etwaigen Schenkung an den Elternteil zu gleichen Teilen geteilt."
+    },
+    "bequest.step.split_equal_own_gifts": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "Der Betrag dieses Zweiges von {amount} des Nachlasses wird nach Anwendung der Obergrenze zu gleichen Teilen geteilt."
+    },
+    "bequest.remainder": {
+      "placeholders": {
+        "fraction": "code"
+      },
+      "review": "pending",
+      "text": "Die Erben teilen sich die verbleibenden {fraction} des Nachlasses. Der bei jeder Person angezeigte Bruchteil bezieht sich auf den gesamten Nachlass."
+    },
+    "bequest.beneficiary_note": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Erhält ein Pflichtvermächtnis, keinen Erbteil"
+    },
+    "bequest.beneficiaries": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Vermächtnisnehmer"
+    },
+    "bequest.steps_heading": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Wie das Pflichtvermächtnis berechnet wird"
+    },
+    "bequest.steps_toggle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Schritte des Pflichtvermächtnisses"
+    },
+    "bequest.source": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Quelle"
+    },
+    "bequest.step.eligibility_none": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Kein Nachkomme hat Anspruch auf ein Pflichtvermächtnis."
+    },
+    "preset.sa.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Personenstandsgesetz von 2022 (Königliches Dekret M/73); wo es schweigt, gelten die mit diesem Gesetz am besten vereinbaren Regeln der Scharia."
+    },
+    "preset.eg.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Erbgesetz 77 von 1943 und Testamentsgesetz 71 von 1946; wo sie schweigen, gilt die hanafitische Rechtsschule (Gesetz 1 von 2000). Dies sind die allgemeinen Regeln; manche nichtmuslimischen Familien können ihrem eigenen religiösen Recht folgen. Ein Testament, das anderen Personen oder wohltätigen Zwecken etwas hinterlässt, ist in diesen Anteilen nicht berücksichtigt."
+    },
+    "preset.jo.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Personenstandsgesetz 15 von 2019, für muslimische Familien und Todesfälle ab dem 2. Juli 2019; wo es schweigt, wendet das Gericht die vorzugswürdige hanafitische Meinung an."
+    },
+    "preset.ma.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Familiengesetzbuch von 2004 (Gesetz 70-03); wo es schweigt, gelten die malikitische Rechtsschule und der Idschtihad. Eine Reform wird vorbereitet, ist aber noch nicht Gesetz. Marokkanische Juden folgen ihren eigenen Personenstandsregeln. Ein Testament, das anderen Personen oder wohltätigen Zwecken etwas hinterlässt, ist in diesen Anteilen nicht berücksichtigt."
+    },
+    "preset.lb.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Dies folgt dem Familiengesetzbuch von 2025 der sunnitischen Gerichte des Libanon und, wo das Gesetzbuch schweigt, der hanafitischen Rechtsschule. Es gilt für eine libanesische Person, die beim Tod als sunnitisch registriert war. Miri-Land folgt einem anderen Recht mit anderen Anteilen, und Vermögen außerhalb des Libanon möglicherweise auch. Die App fragt nicht nach verschollenen Erben oder Testamenten, und sie kann nicht jeden entfernten Verwandten erfassen, etwa Nichten und Kinder von Schwestern."
+    },
+    "preset.ae.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Dies folgt dem Personenstandsgesetz der VAE von 2024, für Muslime, die am oder nach dem 15. April 2025 gestorben sind. Ein Erbe eines ausländischen Staatsangehörigen kann die Anwendung eines anderen Rechts verlangen. Wo das Gesetz schweigt, folgt diese App der malikitischen Rechtsschule. Sie fragt nicht nach verschollenen Erben oder Testamenten zugunsten anderer Personen und kann nicht jeden entfernten Verwandten erfassen."
+    },
+    "preset.dz.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Familiengesetzbuch von 1984 (Gesetz 84-11, geändert 2005), für Todesfälle ab dem 14. Juni 1984; wo es schweigt, gilt die islamische Scharia, und diese App folgt der malikitischen Rechtsschule. Die Kinder einer Tochter können durch Eintritt an deren Stelle (Tanzil) erben, wie die Kinder eines Sohnes. Testamente zugunsten anderer Personen sind in diesen Anteilen nicht berücksichtigt."
+    }
+  }
+}

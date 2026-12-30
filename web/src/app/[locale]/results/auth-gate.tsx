@@ -14,7 +14,7 @@ import { InvitePanel } from "./invite-panel";
 import { NameDialog } from "./name-dialog";
 import { WhatsappPanel } from "./whatsapp-panel";
 import { SharePanel } from "./share-panel";
-import { directionOf } from "@/i18n/messages";
+import { directionOf } from "@/i18n/locale";
 
 const actionClass = `${secondaryButton} disabled:cursor-not-allowed disabled:opacity-60`;
 
@@ -28,7 +28,7 @@ const isConflict = (value: unknown): value is SaveConflict => typeof value === "
  * `linked`: the case already has a Saved case, so Save does not ask for a name.
  * `onReplaced`: the working copy was replaced by the stored version, so the page must load it again.
  */
-export function AuthGate({ locale, text, share: shareText, caseId, linked = false, onSchoolRequired, onReplaced, pdf, lead }: { caseId: string; locale: string; text: Messages["results"]; share: Messages["share"]; linked?: boolean; onSchoolRequired?: () => void; onReplaced?: () => void; pdf?: { text: string | null; seq: number }; lead?: React.ReactNode }) {
+export function AuthGate({ locale, text, share: shareText, invites, banner, caseId, linked = false, onSchoolRequired, onReplaced, pdf, lead }: { caseId: string; locale: string; text: Messages["results"]; share: Messages["share"]; invites: Messages["invites"]; banner: string; linked?: boolean; onSchoolRequired?: () => void; onReplaced?: () => void; pdf?: { text: string | null; seq: number }; lead?: React.ReactNode }) {
   const auth = useAuthState();
   const [saveState, setSaveStateRaw] = useState<"idle" | "saving" | "saved" | "error" | "school" | "conflict">("idle");
   // Every save, share, copy and PDF event is numbered; the one status line shows the newest event's message.
@@ -285,8 +285,8 @@ export function AuthGate({ locale, text, share: shareText, caseId, linked = fals
       {conflict && copying && <NameDialog locale={locale} text={text} initial={copying.initial} error={copying.error} onCancel={() => { setCopying(null); saving.current = false; saveAsNew.current?.focus(); }} onSubmit={(name) => { setCopying(null); saving.current = false; void runCreate(conflict, name, globalThis.crypto.randomUUID()); }} />}
       {naming && <NameDialog locale={locale} text={text} initial={typedName} error={nameError} onCancel={() => { setNaming(false); setNameError(null); save.current?.focus(); }} onSubmit={(name) => { setTypedName(name); setNameError(null); setNaming(false); void runSave(name); }} />}
       {shareState?.status === "ready" && <SharePanel key={shareState.created.id} savedId={shareState.savedId} created={shareState.created} locale={locale} text={shareText} onStatus={(event) => say(event === "created" ? shareText.created : event === "copied" ? shareText.copied : event === "cleared" ? "" : shareText.copyFailed)} />}
-      {shareState?.status === "ready" && shareState.via === "whatsapp" && <WhatsappPanel key={`wa-${shareState.created.id}`} url={shareUrl(window.location.origin, locale, shareState.created.token)} locale={locale} text={shareText} />}
-      {savedId !== null && <InvitePanel key={savedId} savedId={savedId} locale={locale} />}
+      {shareState?.status === "ready" && shareState.via === "whatsapp" && <WhatsappPanel key={`wa-${shareState.created.id}`} url={shareUrl(window.location.origin, locale, shareState.created.token)} locale={locale} text={shareText} banner={banner} />}
+      {savedId !== null && <InvitePanel key={savedId} savedId={savedId} locale={locale} text={invites} />}
       <dialog ref={dialog} aria-labelledby={title} className="m-auto max-w-md rounded border bg-white p-6 text-black backdrop:bg-black/50" onClose={() => { if (action && decide(auth) === "notice") { if (action === "save") startSave(); else void runShare(action); } setAction(null); trigger.current?.focus(); }}>
         <div className="flex flex-col gap-4">
           <h2 id={title} className="text-xl font-semibold">{text.authTitle}</h2>

@@ -17,13 +17,17 @@ const servedHindi = JSON.parse(readFileSync(join(contracts, "preview-presented-f
 const servedIndonesian = JSON.parse(readFileSync(join(contracts, "preview-presented-fixtures.id.json"), "utf8")) as { presented: Record<string, unknown> };
 const servedMalay = JSON.parse(readFileSync(join(contracts, "preview-presented-fixtures.ms.json"), "utf8")) as { presented: Record<string, unknown> };
 const servedTurkish = JSON.parse(readFileSync(join(contracts, "preview-presented-fixtures.tr.json"), "utf8")) as { presented: Record<string, unknown> };
-const servedByLocale: Partial<Record<string, { presented: Record<string, unknown> }>> = { ur: servedUrdu, hi: servedHindi, id: servedIndonesian, ms: servedMalay, tr: servedTurkish };
+const servedGerman = JSON.parse(readFileSync(join(contracts, "preview-presented-fixtures.de.json"), "utf8")) as { presented: Record<string, unknown> };
+const servedSpanish = JSON.parse(readFileSync(join(contracts, "preview-presented-fixtures.es.json"), "utf8")) as { presented: Record<string, unknown> };
+const servedItalian = JSON.parse(readFileSync(join(contracts, "preview-presented-fixtures.it.json"), "utf8")) as { presented: Record<string, unknown> };
+const servedChinese = JSON.parse(readFileSync(join(contracts, "preview-presented-fixtures.zh.json"), "utf8")) as { presented: Record<string, unknown> };
+const servedByLocale: Partial<Record<string, { presented: Record<string, unknown> }>> = { ur: servedUrdu, hi: servedHindi, id: servedIndonesian, ms: servedMalay, tr: servedTurkish, de: servedGerman, es: servedSpanish, it: servedItalian, zh: servedChinese };
 const agree = (JSON.parse(readFileSync(join(contracts, "preview-fixtures.json"), "utf8")) as { fixtures: Fixture[] }).fixtures.find(
   (item) => item.title === "Agree: wife, son and daughter in every school",
 )!;
 
 /** Opens the heirs screen: a saved deceased with heirs, resumed from an existing case. */
-export async function openHeirsScreen(page: Page, api: Api, locale: "en" | "ar" | "fr" | "ur" | "hi" | "id" | "ms" | "tr"): Promise<void> {
+export async function openHeirsScreen(page: Page, api: Api, locale: "en" | "ar" | "fr" | "ur" | "hi" | "id" | "ms" | "tr" | "de" | "es" | "it" | "zh"): Promise<void> {
   api.set({
     session: sessionAnonymous,
     getCase: json(200, { case: fullCase(agree.case) }),
@@ -66,7 +70,7 @@ export async function openPreviewAnywhere(page: Page): Promise<Locator> {
 }
 
 /** Closes the sheet with its Close button; focus returns to the chevron. */
-export async function closePreview(page: Page, locale: "en" | "ar" | "fr" | "ur" | "hi" | "id" | "ms" | "tr" = "en"): Promise<void> {
+export async function closePreview(page: Page, locale: "en" | "ar" | "fr" | "ur" | "hi" | "id" | "ms" | "tr" | "de" | "es" | "it" | "zh" = "en"): Promise<void> {
   await sheetOf(page).getByRole("button", { name: messages[locale].interview.editClose, exact: true }).click();
   await sheetOf(page).waitFor({ state: "hidden" });
 }
@@ -101,7 +105,7 @@ export function lineageFixture() {
     edges: [{ kind: "parent_of", from: "before", to: "s2" }], placement: {},
   }), response };
 }
-export async function openCanvasFixture(page: Page, api: Api, locale: "en" | "ar" | "fr" | "ur" | "hi" | "id" | "ms" | "tr", kind: "lineage" | "empty" | "many" = "lineage") {
+export async function openCanvasFixture(page: Page, api: Api, locale: "en" | "ar" | "fr" | "ur" | "hi" | "id" | "ms" | "tr" | "de" | "es" | "it" | "zh", kind: "lineage" | "empty" | "many" = "lineage") {
   const fixture = lineageFixture();
   const options = { blocked: [], invalid: {}, room: {} };
   const kase = kind === "lineage" ? fixture.kase : fullCase(agree.case, {
@@ -142,7 +146,7 @@ export function fiftyHeirFixture() {
 }
 
 /** Opens the 50-Heir Case with the summary bar showing its ready preview. */
-export async function openFiftyHeirs(page: Page, api: Api, locale: "en" | "ar" | "fr" | "ur" | "hi" | "id" | "ms" | "tr", kase?: Record<string, unknown>) {
+export async function openFiftyHeirs(page: Page, api: Api, locale: "en" | "ar" | "fr" | "ur" | "hi" | "id" | "ms" | "tr" | "de" | "es" | "it" | "zh", kase?: Record<string, unknown>) {
   const fixture = fiftyHeirFixture();
   api.set({ session: sessionAnonymous, getCase: json(200, { case: kase ?? fixture.kase }), getPreview: json(200, fixture.response) });
   await page.goto(`/${locale}/interview/`);

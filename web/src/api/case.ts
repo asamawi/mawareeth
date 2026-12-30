@@ -2,6 +2,7 @@ import { parseBasis as parseBasisContract, type Basis } from "../contracts/basis
 import { CODES } from "../contracts/codes.ts";
 import { parsePresentedResult, type PresentedResult } from "../contracts/presented.ts";
 import { fraction as parseFraction, isoDate } from "../contracts/values.ts";
+import { documentLocale } from "../i18n/locale.ts";
 import { fetchSession } from "./session.ts";
 
 /** In display order. The server accepts exactly these. */
@@ -722,7 +723,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 
 /** The page's Locale as the request's, so the server resolves a Locale-dependent default (the estate currency) for what is on screen. */
 function pageLanguage(): Record<string, string> {
-  const lang = typeof document === "undefined" ? "" : document.documentElement.lang;
+  const lang = documentLocale();
   return lang ? { "Accept-Language": lang } : {};
 }
 

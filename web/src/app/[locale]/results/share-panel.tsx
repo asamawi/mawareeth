@@ -5,7 +5,7 @@ import { listShares, revokeShare, updateShare, type CreatedShare, type Share } f
 import type { Messages } from "@/i18n/messages";
 import { shareUrl } from "@/i18n/paths";
 import { buttonClass } from "../interview/form-bits";
-import { directionOf } from "@/i18n/messages";
+import { directionOf } from "@/i18n/locale";
 
 /** The new link (shown once, with Copy) and every active link of the saved case, with its visibility controls. */
 export function SharePanel({ savedId, created, locale, text, onStatus }: { savedId: number; created: CreatedShare; locale: string; text: Messages["share"]; onStatus?: (event: "created" | "copied" | "copyFailed" | "cleared") => void }) {

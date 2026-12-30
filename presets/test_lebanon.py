@@ -43,7 +43,7 @@ CODE = 'lb_family_code_13_2025'
 COURTS_LAW = 'lb_sharia_courts_1962'
 PIN = {'kind': 'country', 'preset_id': 'lb', 'preset_version': VERSION}
 LOCALES = ('ar', 'en', 'fr')
-ALL_LOCALES = (*LOCALES, 'ur', 'hi', 'id', 'ms', 'tr')
+ALL_LOCALES = tuple(i18n.published_codes())
 QUESTIONS = ('other_law', 'pregnancy', 'killing', 'mixed_religion', 'unknown_death_order')
 TODAY = datetime.date(2026, 12, 31)
 GAZETTE_BLOCKER = 'official-gazette-text'
@@ -543,7 +543,7 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
 
     def test_the_presets_list_has_lb_with_beta_in_every_locale(self):
         names = set()
-        for locale in LOCALES:
+        for locale in i18n.published_codes():
             with self.subTest(locale=locale):
                 response = self.client.get('/api/v1/presets/', secure=True, headers={'Accept-Language': locale})
                 choices = response.json()['choices']
@@ -551,7 +551,8 @@ class AppPathTests(InterviewHelpers, TransactionTestCase):
                                  [('lb', VERSION, True)])
                 self.assertTrue(choices[0]['name'])
                 self.assertTrue(choices[0]['version_label'])
-                names.add(choices[0]['name'])
+                if locale in LOCALES:
+                    names.add(choices[0]['name'])
         self.assertEqual(len(names), 3)
 
     def test_preview_shows_the_shares_the_article_and_beta_in_every_locale(self):

@@ -3,13 +3,12 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { accountStatus, saveAccount } from "@/api/auth";
 import { loginHref } from "@/i18n/paths";
-import { directionOf, messages, type Locale } from "@/i18n/messages";
+import { directionOf, type Locale } from "@/i18n/locale";
+import type { Messages } from "@/i18n/messages";
 
 type Phase = "loading" | "ready" | "saving" | "saved" | "error";
 
-export function AccountForm({ locale }: { locale: Locale }) {
-  const t = messages[locale].auth;
-  const a = messages[locale].account;
+export function AccountForm({ locale, auth: t, text: a }: { locale: Locale; auth: Messages["auth"]; text: Messages["account"] }) {
   const formRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [phase, setPhase] = useState<Phase>("loading");

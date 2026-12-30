@@ -124,7 +124,7 @@ def _relationship(code, locale):
     key = f'relationship.{engine_code(code)}'
     text, source = i18n.term_with_locale(key, locale)
     return {'code': code,
-            'translated': {'text': text, 'lang': source, 'dir': i18n.locale_config(source)['direction']},
+            'translated': {'text': text, 'lang': i18n.language_tag(source), 'dir': i18n.locale_config(source)['direction']},
             'original': {'text': i18n.term(key, 'ar'), 'lang': 'ar', 'dir': 'rtl'}}
 
 

@@ -94,7 +94,7 @@ test("anonymous click Save opens dialog", async () => {
   (globalThis as Record<string, unknown>).fetch = fetch;
 
   await act(() => {
-    root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" />);
+    root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" />);
   });
   await settle();
 
@@ -111,7 +111,7 @@ test("successful Save shows one invite form without creating a share link", asyn
   (globalThis as Record<string, unknown>).fetch = fetch;
 
   await act(() => {
-    root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" />);
+    root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" />);
   });
   await settle();
 
@@ -143,7 +143,7 @@ test("?resume=save with anonymous opens dialog", async () => {
   (globalThis as Record<string, unknown>).fetch = fetch;
 
   await act(() => {
-    root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" />);
+    root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" />);
   });
   await settle();
   await settle();
@@ -178,7 +178,7 @@ test("?resume=save with authenticated calls saveCase and strips param", async ()
   };
 
   await act(() => {
-    root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" />);
+    root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" />);
   });
   await settle();
   await settle();
@@ -204,7 +204,7 @@ test("dialog close returns focus to trigger button", async () => {
   (globalThis as Record<string, unknown>).fetch = fetch;
 
   await act(() => {
-    root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" />);
+    root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" />);
   });
   await settle();
 
@@ -241,7 +241,7 @@ test("dialog close after auth resolves as authenticated triggers runSave", async
   };
 
   await act(() => {
-    root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" />);
+    root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" />);
   });
   // auth="loading" - click Save now; authorizedAction("loading","save") = "dialog" → setAction("save")
   const saveBtn = container.querySelector<HTMLButtonElement>("button")!;
@@ -275,7 +275,7 @@ function button(label: string) {
 test("anonymous WhatsApp click opens the dialog with resume=whatsapp hrefs and makes no write", async () => {
   const fetch = makeFetch(false);
   (globalThis as Record<string, unknown>).fetch = fetch;
-  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" />); });
+  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" />); });
   await settle();
   await act(() => { button(text.whatsappAction)!.click(); });
   assert.ok(container.querySelector("dialog")!.open);
@@ -288,7 +288,7 @@ test("anonymous WhatsApp click opens the dialog with resume=whatsapp hrefs and m
 test("authenticated WhatsApp click saves, creates a private share, and shows both panels", async () => {
   const fetch = makeFetch(true, authedHandlers);
   (globalThis as Record<string, unknown>).fetch = fetch;
-  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" />); });
+  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" />); });
   await settle();
   await act(() => { button(text.whatsappAction)!.click(); });
   await settle();
@@ -318,7 +318,7 @@ test("WhatsApp clicked while the session loads, then signed in: closing the dial
     const url = typeof input === "string" ? input : String(input);
     return url.includes("/api/v1/session/") ? sessionPromise : fetch(input, init);
   };
-  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" />); });
+  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" />); });
   await act(() => { button(text.whatsappAction)!.click(); });
   const dlg = container.querySelector("dialog")!;
   assert.ok(dlg.open, "dialog should be open while auth=loading");
@@ -335,7 +335,7 @@ test("WhatsApp clicked while the session loads, then signed in: closing the dial
 
 test("the Share button shows no WhatsApp panel", async () => {
   (globalThis as Record<string, unknown>).fetch = makeFetch(true, authedHandlers);
-  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" />); });
+  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" />); });
   await settle();
   await act(() => { button(text.shareAction)!.click(); });
   await settle();
@@ -345,7 +345,7 @@ test("the Share button shows no WhatsApp panel", async () => {
 
 test("a create failure shows createError and no WhatsApp panel", async () => {
   (globalThis as Record<string, unknown>).fetch = makeFetch(true, { "/api/v1/saved-cases/42/invites/": { status: 200, body: { invites: [] } }, "/api/v1/saved-cases/42/shares/": { status: 500, body: {} }, "/api/v1/saved-cases/": { status: 200, body: { id: 42, name: "Estate", updated_at: "2026-11-01T00:00:00Z", updated_at_text: "text 2026-11-01T00:00:00Z" } } });
-  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" />); });
+  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" />); });
   await settle();
   await act(() => { button(text.whatsappAction)!.click(); });
   await settle();
@@ -362,7 +362,7 @@ test("?resume=whatsapp with authenticated prepares the share and strips the para
   root = createRoot(container);
   const fetch = makeFetch(true, authedHandlers);
   (globalThis as Record<string, unknown>).fetch = fetch;
-  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" />); });
+  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" />); });
   await settle();
   await settle();
   assert.ok(fetch.calls.some((c) => c.url === "/api/v1/saved-cases/42/shares/" && c.method === "POST"));
@@ -380,7 +380,7 @@ const savedHandlers = { "/api/v1/saved-cases/name-suggestion/": { status: 200, b
 test("a first Save asks for a name prefilled with the suggestion and sends the edited trimmed name", async () => {
   const fetch = makeFetch(true, savedHandlers);
   (globalThis as Record<string, unknown>).fetch = fetch;
-  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" />); });
+  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" />); });
   await settle();
   await act(() => { saveButton().click(); });
   await settle();
@@ -397,7 +397,7 @@ test("a first Save asks for a name prefilled with the suggestion and sends the e
 test("a name over 100 characters is blocked on the client and nothing is sent", async () => {
   const fetch = makeFetch(true, savedHandlers);
   (globalThis as Record<string, unknown>).fetch = fetch;
-  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" />); });
+  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" />); });
   await settle();
   await act(() => { saveButton().click(); });
   await settle();
@@ -415,7 +415,7 @@ test("a name over 100 characters is blocked on the client and nothing is sent", 
 test("cancelling the naming dialog claims nothing and returns focus to Save", async () => {
   const fetch = makeFetch(true, savedHandlers);
   (globalThis as Record<string, unknown>).fetch = fetch;
-  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" />); });
+  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" />); });
   await settle();
   await act(() => { saveButton().click(); });
   await settle();
@@ -430,7 +430,7 @@ test("cancelling the naming dialog claims nothing and returns focus to Save", as
 test("a linked case saves without asking for a name", async () => {
   const fetch = makeFetch(true, { "/api/v1/saved-cases/": { status: 200, body: { id: 42, name: "Kept", updated_at: "2026-11-01T00:00:00Z", updated_at_text: "text 2026-11-01T00:00:00Z" } } });
   (globalThis as Record<string, unknown>).fetch = fetch;
-  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" linked />); });
+  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" linked />); });
   await settle();
   await act(() => { saveButton().click(); });
   await settle();
@@ -442,7 +442,7 @@ test("a linked case saves without asking for a name", async () => {
 test("a failed save shows the failure with Retry, keeps the typed name and Retry resends it", async () => {
   const fetch = makeFetch(true, { "/api/v1/saved-cases/": { status: 503, body: {} } });
   (globalThis as Record<string, unknown>).fetch = fetch;
-  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" />); });
+  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" />); });
   await settle();
   await act(() => { saveButton().click(); });
   await settle();
@@ -462,7 +462,7 @@ test("a failed save shows the failure with Retry, keeps the typed name and Retry
 test("a conflict says so, offers no Retry and claims nothing", async () => {
   const fetch = makeFetch(true, { "/api/v1/saved-cases/": { status: 409, body: { code: "saved_case_conflict" } } });
   (globalThis as Record<string, unknown>).fetch = fetch;
-  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" linked />); });
+  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" linked />); });
   await settle();
   await act(() => { saveButton().click(); });
   await settle();
@@ -474,7 +474,7 @@ test("a conflict says so, offers no Retry and claims nothing", async () => {
 test("a success answer without the stored name is a failure", async () => {
   const fetch = makeFetch(true, { "/api/v1/saved-cases/": { status: 201, body: { id: 42, updated_at: "2026-11-01T00:00:00Z", updated_at_text: "text 2026-11-01T00:00:00Z" } } });
   (globalThis as Record<string, unknown>).fetch = fetch;
-  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" linked />); });
+  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" linked />); });
   await settle();
   await act(() => { saveButton().click(); });
   await settle();
@@ -484,7 +484,7 @@ test("a success answer without the stored name is a failure", async () => {
 test("Share on a first save saves with the default name and shows no naming dialog", async () => {
   const fetch = makeFetch(true, authedHandlers);
   (globalThis as Record<string, unknown>).fetch = fetch;
-  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" />); });
+  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" />); });
   await settle();
   await act(() => { buttonNamed(text.shareAction)!.click(); });
   await settle();
@@ -496,7 +496,7 @@ test("a blank name submitted in French sends the page Locale so the server names
   const fetch = makeFetch(true, savedHandlers);
   (globalThis as Record<string, unknown>).fetch = fetch;
   const fr = messages["fr"].results;
-  await act(() => { root.render(<AuthGate locale="fr" text={fr} share={messages["fr"].share} caseId="c1" />); });
+  await act(() => { root.render(<AuthGate locale="fr" text={fr} share={messages["fr"].share} invites={messages.fr.invites} banner={messages.fr.shared.banner} caseId="c1" />); });
   await settle();
   await act(() => { saveButton().click(); });
   await settle();
@@ -510,7 +510,7 @@ test("a blank name submitted in French sends the page Locale so the server names
 test("a name the server refuses reopens the dialog with that name and a message, and offers no Retry", async () => {
   const fetch = makeFetch(true, { "/api/v1/saved-cases/": { status: 400, body: { errors: { name: "invalid" } } } });
   (globalThis as Record<string, unknown>).fetch = fetch;
-  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" />); });
+  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" />); });
   await settle();
   await act(() => { saveButton().click(); });
   await settle();
@@ -535,7 +535,7 @@ test("Retry resends exactly the failed request, not the name of an earlier save"
     }
     return Promise.resolve(new Response(JSON.stringify({ invites: [] }), { status: 200 }));
   };
-  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" />); });
+  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" />); });
   await settle();
   await act(() => { saveButton().click(); });
   await settle();
@@ -571,7 +571,7 @@ function deferredSaves() {
 
 test("Share during a pending Save does not write a second time", async () => {
   const { posts: sent, release } = deferredSaves();
-  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" linked />); });
+  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" linked />); });
   await settle();
   await act(() => { saveButton().click(); });
   await settle();
@@ -584,7 +584,7 @@ test("Share during a pending Save does not write a second time", async () => {
 
 test("Save during a pending Share does not write a second time", async () => {
   const { posts: sent, release } = deferredSaves();
-  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" linked />); });
+  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" linked />); });
   await settle();
   await act(() => { buttonNamed(text.shareAction)!.click(); });
   await settle();
@@ -616,7 +616,7 @@ function scripted(answer: (call: Call, index: number) => Response | Promise<Resp
 const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 const choice = (label: string) => buttonNamed(label);
 async function renderConflicted(onReplaced?: () => void, action: "save" | "share" | "whatsapp" = "save") {
-  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" linked onReplaced={onReplaced} />); });
+  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" linked onReplaced={onReplaced} />); });
   await settle();
   await act(() => { buttonNamed(action === "save" ? text.save : action === "share" ? text.shareAction : text.whatsappAction)!.click(); });
   await settle();
@@ -835,7 +835,7 @@ test("a Share panel from an earlier share is cleared when the visitor switches t
     if (call.url.endsWith("/create/")) return reply(201, NEW_ROW);
     return undefined;
   }));
-  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" linked />); });
+  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" linked />); });
   await settle();
   await act(() => { buttonNamed(text.shareAction)!.click(); });
   await settle();
@@ -857,7 +857,7 @@ test("Share: one status line shows created, then copied only after the copy reso
   (globalThis as Record<string, unknown>).fetch = makeFetch(true, authedHandlers);
   let resolveCopy!: () => void;
   clipboard(() => new Promise<void>((resolve) => { resolveCopy = resolve; }));
-  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" />); });
+  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" />); });
   await settle();
   const line = container.querySelector("[role=status]")!;
   await act(() => { buttonNamed(text.shareAction)!.click(); });
@@ -876,7 +876,7 @@ test("Share: one status line shows created, then copied only after the copy reso
 test("Share: a rejected copy shows copyFailed on the line and selects the URL", async () => {
   (globalThis as Record<string, unknown>).fetch = makeFetch(true, authedHandlers);
   clipboard(() => Promise.reject(new Error("denied")));
-  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" />); });
+  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" />); });
   await settle();
   await act(() => { buttonNamed(text.shareAction)!.click(); });
   await settle();
@@ -891,12 +891,12 @@ test("Share: a rejected copy shows copyFailed on the line and selects the URL", 
 
 test("PDF events share the status line and the newest event wins", async () => {
   (globalThis as Record<string, unknown>).fetch = makeFetch(true, authedHandlers);
-  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" pdf={{ text: text.pdfBusy, seq: nextSeq() }} />); });
+  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" pdf={{ text: text.pdfBusy, seq: nextSeq() }} />); });
   await settle();
   assert.equal(status(), text.pdfBusy);
-  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" pdf={{ text: text.pdfFailed, seq: nextSeq() }} />); });
+  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" pdf={{ text: text.pdfFailed, seq: nextSeq() }} />); });
   assert.equal(status(), text.pdfFailed);
-  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" linked pdf={{ text: text.pdfFailed, seq: 1 }} />); });
+  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" linked pdf={{ text: text.pdfFailed, seq: 1 }} />); });
   await act(() => { saveButton().click(); });
   await settle();
   assert.equal(status(), text.saved, "a save newer than the PDF failure replaces it");
@@ -906,7 +906,7 @@ test("guest closes the sign-in dialog from Save: no write, no saved text, a lead
   const fetch = makeFetch(false);
   (globalThis as Record<string, unknown>).fetch = fetch;
   await act(() => {
-    root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" lead={<button type="button" data-lead>PDF</button>} />);
+    root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" lead={<button type="button" data-lead>PDF</button>} />);
   });
   await settle();
   const row = container.querySelector("[data-lead]")!.parentElement!;
@@ -932,7 +932,7 @@ test("?resume=share with authenticated prepares the share link for the same Case
   root = createRoot(container);
   const fetch = makeFetch(true, authedHandlers);
   (globalThis as Record<string, unknown>).fetch = fetch;
-  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} caseId="c1" />); });
+  await act(() => { root.render(<AuthGate locale="en" text={text} share={shareText} invites={messages.en.invites} banner={messages.en.shared.banner} caseId="c1" />); });
   await settle();
   await settle();
   const save = fetch.calls.find((c) => c.url === "/api/v1/saved-cases/" && c.method === "POST");

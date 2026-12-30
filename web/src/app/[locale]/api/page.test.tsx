@@ -50,7 +50,7 @@ test("the page is complete in every Locale before anything is loaded, and is not
     assert.ok(markup.includes("https://www.mawareeth.com/api/public/v1/mcp/"));
     assert.ok(markup.includes(`href="/${locale}/contact/?topic=api_access"`));
     for (const tool of ["calculate_inheritance", "list_relationships", "list_bases"]) assert.ok(markup.includes(tool));
-    for (const shown of ["Authorization: Bearer &lt;key&gt;</code></span>", "401</bdi>", text.limitValue.replace("{limit}", "…")]) {
+    for (const shown of ["Authorization: Bearer &lt;key&gt;</code></span>", "401</bdi>", escaped(text.limitValue.replace("{limit}", "…"))]) {
       assert.ok(markup.includes(shown), `${locale}: ${shown}`);
     }
     container.innerHTML = markup;

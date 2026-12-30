@@ -5,7 +5,7 @@ import type { Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { terms } from "../src/i18n/catalog.generated";
+import { terms } from "../src/i18n/terms.generated";
 import { messages } from "../src/i18n/messages";
 import { expect, fullCase, json, sessionAnonymous, test, type Api } from "./api";
 import { openPreview, sheetOf } from "./family";

@@ -4,7 +4,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 import { defaultLocale } from "@/i18n/catalog.generated";
-import { directionOf, isLocale, messages, type Locale } from "@/i18n/messages";
+import { directionOf, isLocale, languageTag, type Locale } from "@/i18n/locale";
+import { pageErrors } from "@/i18n/page-errors.generated";
 
 import { reloadForChunkError } from "../chunk-recovery";
 import { primaryButton, secondaryButton } from "./ui";
@@ -12,7 +13,7 @@ import { primaryButton, secondaryButton } from "./ui";
 export default function LocaleError({ error }: { error: unknown; retry?: () => void }) {
   const first = (usePathname() ?? "").split("/")[1] ?? "";
   const locale: Locale = isLocale(first) ? first : defaultLocale;
-  const text = messages[locale].pageError;
+  const text = pageErrors[locale];
   const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -22,7 +23,7 @@ export default function LocaleError({ error }: { error: unknown; retry?: () => v
   }, [error]);
 
   return (
-    <main dir={directionOf(locale)} lang={locale} className="mx-auto w-full max-w-2xl px-6 py-12">
+    <main dir={directionOf(locale)} lang={languageTag(locale)} className="mx-auto w-full max-w-2xl px-6 py-12">
       <h1 ref={heading} tabIndex={-1} className="text-2xl font-semibold outline-none">
         {text.title}
       </h1>

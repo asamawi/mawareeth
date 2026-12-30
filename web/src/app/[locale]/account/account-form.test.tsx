@@ -31,7 +31,7 @@ async function mount(locale: Locale = "en", read: Read = { status: 200, body: { 
   };
   const node = document.createElement("div"); document.body.append(node);
   const root = createRoot(node);
-  await act(async () => { root.render(<AccountForm locale={locale} />); });
+  await act(async () => { root.render(<AccountForm locale={locale} auth={messages[locale].auth} text={messages[locale].account} />); });
   return { node, posts, redirects, reads,
     respond(value: { status: number; body: object } | "offline") { reply = value; },
     async submit(name?: string) {
@@ -57,7 +57,7 @@ test("a guest is sent to sign in with next set to Account", async () => {
   } finally { await ui.close(); }
 });
 
-for (const locale of ["ar", "en", "fr", "ur", "hi", "id", "ms", "tr"] as const) {
+for (const locale of ["ar", "en", "fr", "ur", "hi", "id", "ms", "tr", "de", "es", "it", "zh"] as const) {
   test(`${locale} renders the username field, read-only email, Contact and password links`, async () => {
     const ui = await mount(locale);
     try {

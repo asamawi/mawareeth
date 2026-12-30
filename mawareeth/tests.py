@@ -5,6 +5,7 @@ import re
 import subprocess
 import time
 import unittest
+from argparse import ArgumentTypeError
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
@@ -20,6 +21,7 @@ from django.test import SimpleTestCase, TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
+from mawareeth import sharding
 from mawareeth.web_headers import add_web_headers
 
 
@@ -697,7 +699,7 @@ class WebExportTests(TestCase):
         self.assertEqual(headers_for("/static/admin/css/base.css"), {})
 
     def test_unknown_locale_is_404(self):
-        self.assertEqual(self.client.get("/de/", secure=True).status_code, 404)
+        self.assertEqual(self.client.get("/nl/", secure=True).status_code, 404)
 
     def test_hashed_asset_is_immutable_for_one_year(self):
         response = self.client.get(self.ASSET, secure=True)
@@ -727,7 +729,7 @@ class WebRootRedirectTests(TestCase):
         self.assertRedirectsTo(self.client.get("/", secure=True), "/ar/")
 
     def test_unsupported_language_falls_back_to_arabic(self):
-        response = self.client.get("/", secure=True, headers={"accept-language": "de"})
+        response = self.client.get("/", secure=True, headers={"accept-language": "nl"})
         self.assertRedirectsTo(response, "/ar/")
 
     def test_first_visit_uses_the_browser_language(self):
@@ -735,7 +737,17 @@ class WebRootRedirectTests(TestCase):
             "fr-FR,fr;q=0.9": "/fr/",
             "en-US,en;q=0.9": "/en/",
             "ms-MY": "/ms/",
-            "de-DE,de;q=0.9,tr;q=0.8,en;q=0.7": "/tr/",
+            "de-DE,de;q=0.9": "/de/",
+            "es-MX,es;q=0.9": "/es/",
+            "es-MX": "/es/",
+            "de-AT": "/de/",
+            "it-IT,it;q=0.9": "/it/",
+            "it-CH": "/it/",
+            "zh-CN": "/zh/",
+            "zh-CN,zh;q=0.9": "/zh/",
+            "zh-Hans": "/zh/",
+            "zh": "/zh/",
+            "nl-NL,nl;q=0.9,tr;q=0.8,en;q=0.7": "/tr/",
             "en;q=0.5,ur;q=0.9": "/ur/",
             "*": "/ar/",
             "not a header;;q=x": "/ar/",
@@ -750,12 +762,28 @@ class WebRootRedirectTests(TestCase):
         response = self.client.get("/", secure=True, headers={"accept-language": "fr"})
         self.assertRedirectsTo(response, "/en/")
 
-    def test_unsupported_language_cookie_falls_back_to_arabic(self):
+    def test_chinese_language_cookie(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "zh"
+        self.assertRedirectsTo(self.client.get("/", secure=True), "/zh/")
+
+    def test_italian_language_cookie(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "it"
+        self.assertRedirectsTo(self.client.get("/", secure=True), "/it/")
+
+    def test_spanish_language_cookie(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "es"
+        self.assertRedirectsTo(self.client.get("/", secure=True), "/es/")
+
+    def test_german_language_cookie(self):
         self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "de"
+        self.assertRedirectsTo(self.client.get("/", secure=True), "/de/")
+
+    def test_unsupported_language_cookie_falls_back_to_arabic(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "nl"
         self.assertRedirectsTo(self.client.get("/", secure=True), "/ar/")
 
     def test_unsupported_language_cookie_falls_back_to_the_browser_language(self):
-        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "de"
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "nl"
         response = self.client.get("/", secure=True, headers={"accept-language": "fr"})
         self.assertRedirectsTo(response, "/fr/")
 
@@ -856,7 +884,8 @@ class WorkflowContractTests(SimpleTestCase):
             "python manage.py migrate --noinput",
             "python manage.py collectstatic --noinput",
             "python manage.py check --deploy --fail-level WARNING",
-            "python manage.py test --parallel auto --durations 20",
+            "python manage.py test --testrunner mawareeth.sharding.ShardRunner --shard ${{ matrix.shard }}/4 "
+            "--parallel auto --durations 20",
         ]
         # A test step may run under `timeout` so a hung worker dumps its stack.
         timeout = r"(?:timeout [^\n]*?20m )?"
@@ -1111,6 +1140,27 @@ class WorkflowContractTests(SimpleTestCase):
         self.assertIn("uses: actions/upload-artifact@", conditional[0])
         self.assertIs(steps[-1], conditional[0])
 
+    def test_validation_workflow_gates_on_every_django_test_shard(self):
+        job = self._validation_job("django-tests")
+        shards = re.search(r"(?m)^        shard: \[([\d, ]+)\]$", job)
+        self.assertIsNotNone(shards)
+        numbers = [int(number) for number in shards.group(1).split(",")]
+        # A missing shard would silently drop its share of the tests.
+        self.assertEqual(numbers, list(range(1, len(numbers) + 1)))
+        self.assertIn(f"--shard ${{{{ matrix.shard }}}}/{len(numbers)} ", job)
+        self.assertNotRegex(job, r"(?m)^ +(?:- )?(?:if|exclude|continue-on-error):")
+        self.assertIn("needs: [django-tests]", self._validation_job("validate"))
+
+    def test_validation_workflow_runs_every_deploy_suite(self):
+        job = self._validation_job("deploy-shell")
+        self.assertRegex(job, r"(?m)^        suites: \[release, monitor, others\]$")
+        # "others" is everything the named runners do not take.
+        self.assertIn("selected=(deploy/tests/test_!(release|monitor).sh)", job)
+        self.assertEqual(job.count("for suite in $DEPLOY_SUITES; do"), 2)
+        self.assertNotRegex(job, r"(?m)^ +(?:- )?(?:exclude|continue-on-error):")
+        # Only ShellCheck is limited to one runner, and that runner is in the matrix.
+        self.assertEqual(re.findall(r"(?m)^        if: (.*)$", job), ["matrix.suites == 'monitor'"])
+
     def test_publish_smoke_test_covers_the_frontend_and_api(self):
         workflow = (PROJECT_ROOT / ".github" / "workflows" / "deploy.yml").read_text(encoding="utf-8")
         start = workflow.index("- name: Smoke-test release image")
@@ -1262,6 +1312,35 @@ class WorkflowContractTests(SimpleTestCase):
             for reference in action_references:
                 with self.subTest(workflow=name, reference=reference):
                     self.assertRegex(reference, r"^[^@]+@[0-9a-f]{40}$")
+
+
+class ShardingTests(SimpleTestCase):
+    def tests(self):
+        def case(name, methods):
+            return type(name, (unittest.TestCase,), {method: lambda self: None for method in methods})
+
+        return [cls(method) for cls, methods in ((case(f"Case{n}", ("test_a", "test_b")), ("test_a", "test_b")) for n in range(7))
+                for method in methods]
+
+    def test_the_shards_run_every_test_once_and_keep_classes_whole(self):
+        tests = self.tests()
+        shards = [sharding.select(tests, index, 3) for index in (1, 2, 3)]
+        self.assertCountEqual([test for shard in shards for test in shard], tests)
+        classes = [{type(test) for test in shard} for shard in shards]
+        self.assertEqual([len(names) for names in classes], [3, 2, 2])
+        self.assertEqual(sum(len(names) for names in classes), len(set.union(*classes)))
+
+    def test_a_module_that_fails_to_import_fails_every_shard(self):
+        broken = unittest.defaultTestLoader.loadTestsFromName("mawareeth.no_such_module")._tests
+        self.assertEqual(len(broken), 1)
+        for index in (1, 2, 3):
+            self.assertIn(broken[0], sharding.select(self.tests() + broken, index, 3))
+
+    def test_only_a_real_shard_is_accepted(self):
+        self.assertEqual(sharding.shard_type("2/4"), (2, 4))
+        for value in ("0/4", "5/4", "1", "1/0", "a/b", ""):
+            with self.subTest(value=value), self.assertRaises(ArgumentTypeError):
+                sharding.shard_type(value)
 
 
 class FoundationReadinessTests(SimpleTestCase):

@@ -3,6 +3,10 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { directionOf, isLocale, locales, messages } from "@/i18n/messages";
+import { languageTag } from "@/i18n/locale";
+import { terms } from "@/i18n/terms.generated";
+import { NoticeProvider } from "@/interview/notice-context";
+import { noticeTexts } from "@/interview/notices";
 
 import { SITE_URL } from "@/seo/site";
 
@@ -51,12 +55,17 @@ export default async function RootLayout({
     notFound();
   }
 
+  const { auth, cases, nav, footer } = messages[locale];
+  const signOut = { logout: auth.logout, pending: auth.pending, error: auth.error, throttled: auth.throttled, discardTitle: cases.discardTitle, discardBody: cases.discardBody, discardNo: cases.discardNo };
+
   return (
-    <html lang={locale} dir={directionOf(locale)}>
+    <html lang={languageTag(locale)} dir={directionOf(locale)}>
       <body className="flex min-h-screen flex-col">
-        <SiteNav locale={locale} nav={messages[locale].nav} />
-        <div className="flex-1">{children}</div>
-        <SiteFooter locale={locale} footer={messages[locale].footer} version={process.env.APP_VERSION} waNumber={process.env.WHATSAPP_NUMBER ?? ""} />
+        <NoticeProvider texts={noticeTexts(terms[locale])}>
+          <SiteNav locale={locale} nav={nav} signOut={signOut} />
+          <div className="flex-1">{children}</div>
+          <SiteFooter locale={locale} footer={footer} version={process.env.APP_VERSION} waNumber={process.env.WHATSAPP_NUMBER ?? ""} />
+        </NoticeProvider>
       </body>
     </html>
   );

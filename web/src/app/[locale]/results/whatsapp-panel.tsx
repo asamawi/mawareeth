@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { directionOf, isLocale, messages, type Messages } from "@/i18n/messages";
+import { directionOf } from "@/i18n/locale";
+import type { Messages } from "@/i18n/messages";
 import { whatsappHref } from "@/i18n/paths";
 import { buttonClass } from "../interview/form-bits";
 
 /** Opens WhatsApp with the draft disclaimer and the private link. Runs in its own click, so popup blockers allow it. */
-export function WhatsappPanel({ url, locale, text }: { url: string; locale: string; text: Messages["share"] }) {
+export function WhatsappPanel({ url, locale, text, banner }: { url: string; locale: string; text: Messages["share"]; banner: string }) {
   const [unavailable, setUnavailable] = useState(false);
-  const banner = messages[isLocale(locale) ? locale : "en"].shared.banner;
   function open() {
     let opened: Window | null = null;
     try {
