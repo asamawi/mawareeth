@@ -348,7 +348,12 @@ for (const locale of ["en", "ar", "fr", "ur", "hi", "id", "ms", "tr", "de", "es"
         expect(box.x).toBeGreaterThanOrEqual(0);
         expect(box.x + box.width).toBeLessThanOrEqual(320);
       }
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+      const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+      expect(await fits()).toBe(true);
+      // Fonts differ between systems, so the wide case is forced: the letter spacing of WCAG 1.4.12.
+      const wide = await page.addStyleTag({ content: "h1, h2, h3, h4, button { letter-spacing: 0.12em !important; }" });
+      expect(await fits()).toBe(true);
+      await wide.evaluate((style) => style.parentNode?.removeChild(style));
       const region = page.getByRole("region", { name: text.table.caption });
       expect(await region.evaluate((el) => el.scrollWidth >= el.clientWidth)).toBe(true);
     });
