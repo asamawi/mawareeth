@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 
 import { RELOAD_KEY } from "../src/app/chunk-recovery";
+import { languageTag } from "../src/i18n/locale";
 import { messages } from "../src/i18n/messages";
 import { expect, noCase, sessionAnonymous, startedCase, test } from "./api";
 
@@ -71,7 +72,7 @@ test("a script chunk that fails is recovered by one automatic reload and does no
   expect(await page.evaluate((key) => sessionStorage.getItem(key), RELOAD_KEY)).not.toBeNull();
 });
 
-for (const locale of ["ar", "en", "fr"] as const) {
+for (const locale of ["ar", "en", "fr", "zh"] as const) {
   test(`/${locale}/ shows the localized fallback when a chunk fails after a reload`, async ({ page, api }) => {
     api.set(stubs);
     const loadedChunks = trackChunks(page);
@@ -99,7 +100,7 @@ for (const locale of ["ar", "en", "fr"] as const) {
     await expect(fallback).toBeFocused();
     expect(await page.evaluate(() => (window as unknown as { sameDocument?: boolean }).sameDocument)).toBe(true);
     await expect(page.locator("main[dir]")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
-    await expect(page.locator("main[dir]")).toHaveAttribute("lang", locale);
+    await expect(page.locator("main[dir]")).toHaveAttribute("lang", languageTag(locale));
     await expect(page.getByText(text.body)).toBeVisible();
     await expect(page.getByRole("link", { name: text.interview })).toHaveAttribute("href", `/${locale}/interview/`);
 

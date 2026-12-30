@@ -1840,6 +1840,44 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
         # The amount is in this Locale's own number format (the fixture Case is in SAR).
         self.assertEqual(presented['rows'][0]['amount']['text'], '1.125,00\xa0SAR')
 
+    def test_chinese_presented_fixtures_are_the_bridge_output(self):
+        """The Chinese PresentedResult fixtures the e2e journey serves are the bridge's own Chinese output, never hand-edited."""
+        from django.utils import translation
+        from api import preview
+        stored = json.loads((Path(__file__).parent / 'contracts' / 'preview-presented-fixtures.zh.json')
+                            .read_text(encoding='utf-8'))
+        by_title = {fixture['title']: fixture for fixture in PREVIEW_FIXTURES}
+        agree, differ = 'Agree: wife, son and daughter in every school', 'Differ: grandfather and full brother'
+        with translation.override('zh'):
+            made = {title: preview.preview(by_title[title]['case'])['presented'] for title in (agree, differ)}
+            chosen = {differ: {school: preview.preview({**by_title[differ]['case'], 'madhab': school})['presented']
+                               for school in schools.SUNNI}}
+        self.assertEqual(stored['presented'], made)
+        self.assertEqual(stored['chosen'], chosen)
+
+    def test_the_chinese_presented_result_marks_its_terms_zh_hans_with_the_notices_and_the_arabic_original(self):
+        from django.utils import translation
+        from api import preview
+        import i18n
+        case = next(f['case'] for f in PREVIEW_FIXTURES if f['title'] == 'Agree: wife, son and daughter in every school')
+        with translation.override('zh'):
+            presented = preview.preview(case)['presented']
+        # The result's own Locale is the code; a term's language mark is the registry's language tag.
+        self.assertEqual((presented['locale'], presented['direction']), ('zh', 'ltr'))
+        self.assertEqual(presented['school_line'], {'code': 'same_in_all_schools', 'text': '四个逊尼派教法学派结果相同'})
+        self.assertNotIn('Calculated under', json.dumps(presented, ensure_ascii=False))
+        notices = {notice['code']: notice['text'] for notice in presented['notices']}
+        self.assertEqual(notices['civil_law'], i18n.term('notice.civil_law', 'zh'))
+        self.assertEqual(notices['locale_beta'], i18n.term('notice.locale_beta', 'zh'))
+        for row in presented['rows']:
+            relationship = row['relationship']
+            self.assertEqual((relationship['translated']['lang'], relationship['translated']['dir']), ('zh-Hans', 'ltr'))
+            self.assertEqual((relationship['original']['lang'], relationship['original']['dir']), ('ar', 'rtl'))
+        self.assertEqual([row['relationship']['translated']['text'] for row in presented['rows']], ['妻子', '儿子', '女儿'])
+        self.assertEqual([row['relationship']['original']['text'] for row in presented['rows']], ['زوجة', 'ابن', 'بنت'])
+        # The amount is in this Locale's own number format (the fixture Case is in SAR).
+        self.assertEqual(presented['rows'][0]['amount']['text'], 'SAR1,125.00')
+
     def test_presented_states_follow_the_legacy_status(self):
         from decimal import Decimal
         from django.utils import translation

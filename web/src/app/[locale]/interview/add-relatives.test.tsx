@@ -91,6 +91,19 @@ test("a button's text holds its visible label, the plus is aria-hidden, and a pr
   } finally { await ui.close(); }
 });
 
+test("a button whose template joins the term with no space is named exactly as the template reads", async () => {
+  const ui = await mount({ locale: "zh" });
+  try {
+    assert.equal(ui.button("son").getAttribute("aria-label"), "添加儿子");
+  } finally { await ui.close(); }
+  const blocked = await mount({ locale: "zh", blocked: ["brother"] });
+  try {
+    const name = blocked.button("brother").getAttribute("aria-label");
+    assert.ok(name?.includes("不继承"), name ?? "no name");
+    assert.equal(name, blocked.button("brother").textContent?.replace("+", "").trim());
+  } finally { await blocked.close(); }
+});
+
 test("at the limit or while frozen every button is aria-disabled and a press does nothing", async () => {
   for (const atLimit of [true, false]) {
     const ui = await mount({ atLimit });

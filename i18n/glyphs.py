@@ -15,7 +15,9 @@ import i18n
 ROOT = Path(__file__).resolve().parent.parent
 
 # Letters and marks a Locale's families type, or its readers see, that its own texts may not happen to use.
-TYPED_CHARACTERS = {'es': 'áéíóúüñÁÉÍÓÚÜÑ¿¡', 'it': 'àèéìíòóùÀÈÉÌÍÒÓÙ'}
+TYPED_CHARACTERS = {'es': 'áéíóúüñÁÉÍÓÚÜÑ¿¡', 'it': 'àèéìíòóùÀÈÉÌÍÒÓÙ',
+                    # 裔 is in no catalog text; the others are the rarer Han characters the texts use.
+                    'zh': '遗赠嘱裔斐仪'}
 
 
 def check(locales, texts, resolve_font):

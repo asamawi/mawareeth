@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { directionOf, isLocale, locales, messages } from "@/i18n/messages";
+import { languageTag } from "@/i18n/locale";
 import { terms } from "@/i18n/terms.generated";
 import { NoticeProvider } from "@/interview/notice-context";
 import { noticeTexts } from "@/interview/notices";
@@ -58,7 +59,7 @@ export default async function RootLayout({
   const signOut = { logout: auth.logout, pending: auth.pending, error: auth.error, throttled: auth.throttled, discardTitle: cases.discardTitle, discardBody: cases.discardBody, discardNo: cases.discardNo };
 
   return (
-    <html lang={locale} dir={directionOf(locale)}>
+    <html lang={languageTag(locale)} dir={directionOf(locale)}>
       <body className="flex min-h-screen flex-col">
         <NoticeProvider texts={noticeTexts(terms[locale])}>
           <SiteNav locale={locale} nav={nav} signOut={signOut} />

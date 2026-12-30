@@ -1389,3 +1389,27 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-19-3-publish-mawareeth-in-italian.md`
   summary: `check-export` reports the wrong version for every page when its git lookup takes more than 5 seconds, because the timeout is treated as "no tags". The same rule in Django's settings can show the wrong version in development. Tell a timeout apart from a repository without tags.
   evidence: `web/scripts/app-version.mjs` (`gitReleaseTags`), `mawareeth/settings.py`; seen twice on 2026-12-30 right after a build.
+
+## Story 19.4 (Simplified Chinese Locale)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-4-publish-mawareeth-in-simplified-chinese.md`
+  summary: Native Simplified Chinese review of all AI-drafted Chinese text: the term catalog, web messages, public pages and the `.po` files (server messages, emails, PDF labels). The `zh` Locale is published with `review: "pending"` and every term `review: "pending"`. The owner confirmed only the fiqh terms (2026-12-29); all other wording is AI-drafted, with formal address (您).
+  evidence: `i18n/terms/zh.json`, `web/src/i18n/locales/zh.messages.ts`, `web/src/i18n/locales/zh.public.ts`, `locale/zh/LC_MESSAGES/django.po`, `locale/zh_Hans/LC_MESSAGES/django.po`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-4-publish-mawareeth-in-simplified-chinese.md`
+  summary: The Chinese draft PDF's real-render tests (text extraction, widest table) and `uv run python -m i18n.glyphs` need a CI run, because WeasyPrint's native libraries and the Noto fonts are not installed on the dev machine.
+  evidence: `reports/tests.py` (`ChineseReportTests`), `i18n/glyphs.py` (`TYPED_CHARACTERS`), `.github/workflows/django.yml`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-4-publish-mawareeth-in-simplified-chinese.md`
+  summary: Django's `zh_Hans` catalog does not translate the current minimum-password-length message, so `locale/zh_Hans` supplies it. Remove it when Django ships the translation. A Django upgrade can also leave other new messages in English under `zh`.
+  evidence: `locale/zh_Hans/LC_MESSAGES/django.po`, `mawareeth/django_messages.py` (patches Django's private `DjangoTranslation._new_gnu_trans`; `i18n/tests.py` `test_djangos_own_messages_are_served_in_chinese` catches a break).
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-4-publish-mawareeth-in-simplified-chinese.md`
+  summary: Owner decision. The privacy page of every Locale says My cases does not offer deleting a Saved case, but it does. It also names only the session and CSRF cookies, not the one-year `django_language` cookie. Correct both statements in all Locales.
+  evidence: `web/src/i18n/locales/en.public.ts` lines 306 and 338 and the same paragraphs in the other Locales; `web/src/app/[locale]/cases/cases-view.tsx` (delete button), `api/views.py` (deletes the case), `web/src/i18n/remember.ts` (cookie).
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-4-publish-mawareeth-in-simplified-chinese.md`
+  summary: Sign-up, login, account and password-reset answers use an old `django_language` cookie before the page's `Accept-Language`. A reader with an English cookie who opens `/zh/signup/` directly gets English errors, and the reset email links to `/en/`. True in every Locale.
+  evidence: `api/auth_views.py` (`AuthView`, `AccountView`) does not use `AskedLanguageMixin` from `api/views.py`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-4-publish-mawareeth-in-simplified-chinese.md`
+  summary: The legacy `POST /i18n/setlang/` stores a variant such as `zh-Hans` or `de-AT` as sent and can redirect to a prefix that does not exist. The web switcher does not use it. Reduce the value to a published code, or remove the route.
+  evidence: `mawareeth/urls.py` (`set_language`).
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-4-publish-mawareeth-in-simplified-chinese.md`
+  summary: The widest-table PDF test looks for headers and amounts anywhere in the text, so a wrapped or overflowing header could be missed. Check positions instead.
+  evidence: `reports/tests.py`; `pdftotext -bbox` gives the positions.

@@ -78,6 +78,9 @@ export function AddRelatives({ messages, groups, remaining, atLimit, disabled, c
     more: messages.heirMoreRelatives,
   };
   const [before, after] = around(messages.addRelative);
+  // A browser puts a space round each hidden span in the button's name. Where the template joins the term with no
+  // space, as Chinese does, the name is given as written.
+  const joined = /\S$/.test(before) || /^\S/.test(after);
   const unavailable = disabled || atLimit;
   const alert = outcomeText(messages, outcome);
   // The click that follows a drag must not also add through the panel.
@@ -152,6 +155,7 @@ export function AddRelatives({ messages, groups, remaining, atLimit, disabled, c
                     type="button"
                     className={`min-h-11 touch-none select-none rounded-lg bg-accent px-3 py-2 text-base font-medium text-accent-foreground aria-disabled:opacity-60 ${focusRingOnAccent}`}
                     aria-disabled={unavailable}
+                    aria-label={joined ? messages.addRelative.replace("{relationship}", labelOf.get(entry.id) ?? entry.id) : undefined}
                     onPointerDown={(event) => press(event, entry.id)}
                     onDragStart={(event) => event.preventDefault()}
                     aria-describedby={single ? undefined : `${countId} ${countId}-value`}

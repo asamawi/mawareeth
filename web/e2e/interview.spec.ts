@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
+import { languageTag } from "../src/i18n/locale";
 import { messages, locales, directionOf } from "../src/i18n/messages";
 import { terms } from "../src/i18n/terms.generated";
 import { readFileSync } from "node:fs";
@@ -206,7 +207,7 @@ test.describe("direction", () => {
       api.set({ session: sessionAnonymous, getCase: noCase, postCase: startedCase() });
       await page.goto(`/${locale}/interview/`);
       await expect(page.getByRole("heading", { name: messages[locale].interview.started })).toBeVisible();
-      await expect(page.locator("html")).toHaveAttribute("lang", locale);
+      await expect(page.locator("html")).toHaveAttribute("lang", languageTag(locale));
       await expect(page.locator("html")).toHaveAttribute("dir", directionOf(locale));
       expect(await page.locator("main").evaluate((el) => getComputedStyle(el).direction)).toBe(directionOf(locale));
     });
@@ -2370,9 +2371,9 @@ test.describe("Story 9.11: responsive, RTL and reduced-motion tree interactions"
   for (const locale of locales) {
     test(`RTL derives from the registry in ${locale}: arrows, connector, text and order`, async ({ page, api }) => {
       await page.setViewportSize({ width: 1280, height: 900 });
-      await openCanvasFixture(page, api, locale as "en" | "ar" | "fr" | "ur" | "hi" | "id" | "ms" | "tr" | "de" | "es" | "it");
+      await openCanvasFixture(page, api, locale as "en" | "ar" | "fr" | "ur" | "hi" | "id" | "ms" | "tr" | "de" | "es" | "it" | "zh");
       const rtl = directionOf(locale) === "rtl";
-      await expect(page.locator("html")).toHaveAttribute("lang", locale);
+      await expect(page.locator("html")).toHaveAttribute("lang", languageTag(locale));
       await expect(page.locator("html")).toHaveAttribute("dir", rtl ? "rtl" : "ltr");
       const group = page.locator("[data-tree-area]");
       // Only the connector SVG is transformed.
@@ -2394,7 +2395,7 @@ test.describe("Story 9.11: responsive, RTL and reduced-motion tree interactions"
 
     test(`the count stepper reads from the inline-start side in ${locale}`, async ({ page, api }) => {
       await page.setViewportSize({ width: 1280, height: 900 });
-      await openHeirsScreen(page, api, locale as "en" | "ar" | "fr" | "ur" | "hi" | "id" | "ms" | "tr" | "de" | "es" | "it");
+      await openHeirsScreen(page, api, locale as "en" | "ar" | "fr" | "ur" | "hi" | "id" | "ms" | "tr" | "de" | "es" | "it" | "zh");
       const rtl = directionOf(locale) === "rtl";
       const stepper = page.locator("[data-focus='add:son']").locator("xpath=following-sibling::div[1]");
       const buttons = stepper.locator("button");
@@ -2821,7 +2822,7 @@ test.describe("Story 11.4: summary controls at narrow widths and high zoom", () 
   const noOverflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
   const variable = (page: Page) => page.evaluate(() => parseFloat(document.documentElement.style.getPropertyValue("--interview-obstruction")) || 0);
   const scrollPadding = (page: Page) => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).scrollPaddingBlockEnd));
-  const open = async (page: Page, api: Parameters<typeof openHeirsScreen>[1], locale: "en" | "ar" | "fr" | "ur" | "hi" | "id" | "ms" | "tr" | "de" | "es" | "it", kase = start()) => {
+  const open = async (page: Page, api: Parameters<typeof openHeirsScreen>[1], locale: "en" | "ar" | "fr" | "ur" | "hi" | "id" | "ms" | "tr" | "de" | "es" | "it" | "zh", kase = start()) => {
     api.set({ session: sessionAnonymous, getCase: json(200, { case: kase }), getPreview: json(200, agree.response) });
     await page.goto(`/${locale}/interview/`);
     await page.getByRole("button", { name: messages[locale].interview.resume }).click();
@@ -3040,7 +3041,7 @@ test.describe("Story 11.4: summary controls at narrow widths and high zoom", () 
 
 for (const locale of locales) {
   const text = messages[locale].interview;
-  const joint = { en: /Jointly owned.*named beneficiary/, ar: /بالاشتراك.*مستفيد/, fr: /détenus en commun.*bénéficiaire désigné/, ur: /مشترکہ.*نامزد/, hi: /साझा स्वामित्व.*नामित लाभार्थी/, id: /milik bersama.*penerima manfaat yang ditunjuk/, ms: /milik bersama.*penerima manfaat yang dinamakan/, tr: /Ortak mülkiyetteki.*adı belirtilmiş bir lehtarı/, de: /Gemeinschaftlich gehaltenes Vermögen.*benanntem Begünstigten/, es: /bienes en copropiedad.*beneficiario designado/, it: /beni in comproprietà.*beneficiario designato/ }[locale];
+  const joint = { en: /Jointly owned.*named beneficiary/, ar: /بالاشتراك.*مستفيد/, fr: /détenus en commun.*bénéficiaire désigné/, ur: /مشترکہ.*نامزد/, hi: /साझा स्वामित्व.*नामित लाभार्थी/, id: /milik bersama.*penerima manfaat yang ditunjuk/, ms: /milik bersama.*penerima manfaat yang dinamakan/, tr: /Ortak mülkiyetteki.*adı belirtilmiş bir lehtarı/, de: /Gemeinschaftlich gehaltenes Vermögen.*benanntem Begünstigten/, es: /bienes en copropiedad.*beneficiario designado/, it: /beni in comproprietà.*beneficiario designato/, zh: /共有资产.*指定了受益人的资产/ }[locale];
   test(`Story 11.6: the estate hint covers joint and beneficiary assets, before and after an invalid amount in ${locale}`, async ({ page, api }) => {
     await openHeirsScreen(page, api, locale);
     await page.getByRole("button", { name: text.deceasedEdit }).click();

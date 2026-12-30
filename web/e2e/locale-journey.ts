@@ -28,9 +28,13 @@ export type LocaleJourney = {
   font?: string;
   /** The brackets round the Arabic original. */
   parentheses?: readonly [string, string];
+  /** The brackets must be outside the Arabic `bdi`, so that they are not mirrored. */
+  outsideParentheses?: boolean;
+  /** The body must not draw a fake bold or italic. */
+  noSynthesis?: boolean;
 };
 
-export function localeJourney({ code, ownName, languageTag, pairs, characters, catalogCharacters, font = "system-ui", parentheses = ["(", ")"] }: LocaleJourney): void {
+export function localeJourney({ code, ownName, languageTag, pairs, characters, catalogCharacters, font = "system-ui", parentheses = ["(", ")"], outsideParentheses = false, noSynthesis = false }: LocaleJourney): void {
   const text = messages[code].interview;
   const contracts = join(process.cwd(), "..", "api", "contracts");
   type Fixture = { title: string; case: Record<string, unknown>; response: Record<string, any> }; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -94,7 +98,7 @@ export function localeJourney({ code, ownName, languageTag, pairs, characters, c
     const row = translated.locator("xpath=..");
     const [before, after] = parentheses;
     // The brackets may be inside the Arabic bdi or beside it; the row's text is asserted to have them either way.
-    const original = new RegExp(`^(${escaped(before)})?${escaped(arabic)}(${escaped(after)})?$`);
+    const original = outsideParentheses ? exactly(arabic) : new RegExp(`^(${escaped(before)})?${escaped(arabic)}(${escaped(after)})?$`);
     await expect(row.locator("bdi[lang='ar'][dir='rtl']", { hasText: original })).toBeVisible();
     await expect(row).toContainText(new RegExp(`${escaped(term)}\\s*${escaped(before)}${escaped(arabic)}${escaped(after)}`));
   }
@@ -158,6 +162,8 @@ export function localeJourney({ code, ownName, languageTag, pairs, characters, c
       await choice.click();
       await expect(page).toHaveURL(new RegExp(`/${code}/$`));
       await isLocale(page);
+      // Django reads this cookie at `/`: it holds the code, never the language tag.
+      expect((await page.context().cookies()).find((cookie) => cookie.name === "django_language")?.value).toBe(code);
       await expect(page.getByRole("navigation").locator("summary", { hasText: ownName })).toBeVisible();
       await expect(page.locator("footer [data-notice='locale_beta']")).toBeVisible();
     });
@@ -184,9 +190,10 @@ export function localeJourney({ code, ownName, languageTag, pairs, characters, c
       // The default left-to-right body font: no web font for this Locale.
       const type = await page.evaluate(() => {
         const body = getComputedStyle(document.body);
-        return { family: body.fontFamily, dir: getComputedStyle(document.documentElement).direction };
+        return { family: body.fontFamily, synthesis: body.getPropertyValue("font-synthesis"), dir: getComputedStyle(document.documentElement).direction };
       });
       expect(type.family).toContain(font);
+      if (noSynthesis) expect(type.synthesis).toBe("none");
       expect(type.dir).toBe("ltr");
       await noEmptyOrRawText(page);
     });

@@ -35,7 +35,7 @@ for (const locale of locales) {
     const view = await render(`/${locale}/results/`, new Error("boom"));
     try {
       const html = view.dom.document.documentElement;
-      assert.equal(html.getAttribute("lang"), locale);
+      assert.equal(html.getAttribute("lang"), localeConfig[locale].languageTag);
       assert.equal(html.getAttribute("dir"), dir);
       const text = messages[locale].pageError;
       assert.equal(view.dom.document.querySelector("h1")?.textContent, text.title);

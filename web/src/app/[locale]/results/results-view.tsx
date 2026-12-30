@@ -570,6 +570,7 @@ export function Available({
         {table ? (
           <InheritanceTable
             text={text}
+            locale={locale}
             relationships={interview.relationships}
             view={table}
             labels={labels}
@@ -584,6 +585,7 @@ export function Available({
               <HeirCard
                 key={entry.row.heirId}
                 messages={messages}
+                locale={locale}
                 entry={entry}
                 label={labels[entry.row.heirId] ?? entry.row.heirId}
                 bequestNote={bequest !== null && entry.row.bequest}
@@ -663,11 +665,13 @@ export function Available({
 
 function HeirCard({
   messages,
+  locale,
   entry,
   label,
   bequestNote = false,
 }: {
   messages: Messages;
+  locale: string;
   entry: ResultEntry;
   label: string;
   bequestNote?: boolean;
@@ -683,7 +687,7 @@ function HeirCard({
       <strong>
         <bdi>{label}</bdi>
         {" "}
-        <small className="font-normal"><RelationshipText relationship={row.relationship} /></small>
+        <small className="font-normal"><RelationshipText relationship={row.relationship} locale={locale} /></small>
       </strong>
       {bequestNote && hasShare && <BeneficiaryNote messages={messages.interview} />}
       {hasShare ? (

@@ -391,6 +391,15 @@ class SchoolShareTests(PublicApiTestCase):
                     self.assertEqual((share['name'], share['relationship']), (heir['name'], heir['relationship']))
         self.assertEqual(heirs_shown['u']['relationship']['code'], 'full_paternal_uncle')
 
+    def test_a_school_share_marks_its_language_with_the_language_tag(self):
+        rows = [{'id': 'g', 'relationship': 'grandfather', 'name': 'G'},
+                {'id': 'b', 'relationship': 'brother', 'name': NAME}]
+        shown = self.answer(body(rows, basis=COMPARE, locale='zh'))
+        self.assertEqual((shown['status'], shown['locale']), ('schools_differ', 'zh'))
+        marks = {(s['relationship']['translated']['lang'], s['relationship']['original']['lang'])
+                 for school in shown['schools'] for s in school['shares']}
+        self.assertEqual(marks, {('zh-Hans', 'ar')})
+
 
 class CountryInputTests(PublicApiTestCase):
     def family(self, **extra):

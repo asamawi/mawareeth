@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 import { defaultLocale } from "@/i18n/catalog.generated";
-import { directionOf, isLocale, type Locale } from "@/i18n/locale";
+import { directionOf, isLocale, languageTag, type Locale } from "@/i18n/locale";
 import { pageErrors } from "@/i18n/page-errors.generated";
 
 import { reloadForChunkError } from "./chunk-recovery";
@@ -40,7 +40,7 @@ export default function GlobalError({ error }: { error: unknown; retry?: () => v
   }, [error]);
 
   return (
-    <html lang={locale} dir={directionOf(locale)}>
+    <html lang={languageTag(locale)} dir={directionOf(locale)}>
       <body style={{ fontFamily: "system-ui, sans-serif", margin: 0, padding: "3rem 1.5rem" }}>
         <main style={{ maxWidth: "42rem", margin: "0 auto" }}>
           <h1 ref={heading} tabIndex={-1} style={{ fontSize: "1.5rem", outline: "none" }}>

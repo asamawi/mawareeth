@@ -45,6 +45,10 @@ export type LocaleEntry = {
   pdf_font_stack: string[];
   published: boolean;
   review: "reviewed" | "pending";
+  /** The tag of every reader-facing language mark; the code when left out. */
+  language_tag?: string;
+  /** The pair round the Arabic term beside a relationship name; ASCII parentheses when left out. */
+  term_parentheses?: string[];
 };
 export type Registry = {
   schema_version: 1;
@@ -116,12 +120,14 @@ export function validateRegistry(registry: unknown, catalogCodes: string[]): str
     return errors;
   }
   const seen = new Set<string>();
+  const tags = new Map<string, string>();
   const published = new Set<string>();
   for (const [index, raw] of registry.locales.entries()) {
     const entry = isObject(raw) ? raw : {};
     const code = typeof entry.code === "string" && TAG_RE.test(entry.code) ? entry.code : `locales[${index}]`;
     if (code.startsWith("locales[")) add(code, "field code must be a language tag");
-    if (seen.has(code)) add(code, "duplicate code");
+    const repeated = seen.has(code);
+    if (repeated) add(code, "duplicate code");
     seen.add(code);
     if (!DIRECTIONS.includes(entry.direction as string)) add(code, "field direction must be rtl or ltr");
     for (const field of ["babel_locale", "numbering_system", "own_name"]) {
@@ -135,6 +141,17 @@ export function validateRegistry(registry: unknown, catalogCodes: string[]): str
     const stack = entry.pdf_font_stack;
     if (!Array.isArray(stack) || stack.length === 0 || stack.some((f) => typeof f !== "string" || f.trim() === "")) {
       add(code, "field pdf_font_stack must be a non-empty array of family names");
+    }
+    const tag = entry.language_tag;
+    if (tag !== undefined && (typeof tag !== "string" || !TAG_RE.test(tag) || !isLocaleId(tag) || tag.split("-")[0] !== code.split("-")[0])) {
+      add(code, "field language_tag must be a language tag of the code's language");
+    }
+    const effective = (typeof tag === "string" ? tag : code).toLowerCase();
+    if (tags.has(effective) && !repeated) add(code, `the language tag ${effective} is already used by ${tags.get(effective)}`);
+    tags.set(effective, code);
+    const pair = entry.term_parentheses;
+    if (pair !== undefined && (!Array.isArray(pair) || pair.length !== 2 || pair.some((p) => typeof p !== "string" || p.trim() === ""))) {
+      add(code, "field term_parentheses must be an array of two non-empty strings");
     }
     if (typeof entry.published !== "boolean") add(code, "field published must be a boolean");
     else if (entry.published) published.add(code);
@@ -453,6 +470,8 @@ export function generateModule(registry: Registry, catalogs: Record<string, Cata
     "  defaultCurrency: string;",
     "  published: boolean;",
     '  review: "reviewed" | "pending";',
+    "  languageTag: string;",
+    "  termParentheses: readonly [string, string];",
     "};",
     "",
     "export const localeConfig: Record<Locale, LocaleConfig> = {",
@@ -467,6 +486,8 @@ export function generateModule(registry: Registry, catalogs: Record<string, Cata
       `    defaultCurrency: ${q(entry.default_currency)},`,
       `    published: ${entry.published},`,
       `    review: ${q(entry.review)},`,
+      `    languageTag: ${q(entry.language_tag ?? entry.code)},`,
+      `    termParentheses: [${(entry.term_parentheses ?? ["(", ")"]).map(q).join(", ")}],`,
       "  },",
     );
   }

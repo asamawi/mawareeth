@@ -1,3 +1,4 @@
+import { languageTag } from "../src/i18n/locale";
 import { messages, locales, directionOf } from "../src/i18n/messages";
 import { expect, noCase, sessionAnonymous, sessionAuthenticated, startedCase, test, watchErrors } from "./api";
 
@@ -76,7 +77,7 @@ test.describe("direction", () => {
       api.set({ session: sessionAnonymous });
       await page.goto(`/${locale}/`);
       const html = page.locator("html");
-      await expect(html).toHaveAttribute("lang", locale);
+      await expect(html).toHaveAttribute("lang", languageTag(locale));
       await expect(html).toHaveAttribute("dir", directionOf(locale));
       expect(await page.locator("main").evaluate((el) => getComputedStyle(el).direction)).toBe(directionOf(locale));
     });

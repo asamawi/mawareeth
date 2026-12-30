@@ -176,7 +176,7 @@ test("the language switcher shows each locale's own name and marks the current o
     assert.ok(current.className.includes("font-semibold"));
     for (const [index, item] of [...node.querySelectorAll("ul li > *")].entries()) {
       const code = locales[index];
-      assert.equal(item.getAttribute("lang"), code);
+      assert.equal(item.getAttribute("lang"), localeConfig[code].languageTag);
       assert.equal(item.getAttribute("dir"), localeConfig[code].direction);
       assert.ok(item.className.includes("min-h-11"), `${code} is 44px high`);
     }

@@ -15,6 +15,8 @@ const out = join(dirname(fileURLToPath(import.meta.url)), "..", "out");
 // The published Locales and their directions come from the registry, the only list of Locales.
 const registry = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "i18n", "locales.json"), "utf8"));
 const expected = Object.fromEntries(registry.locales.filter((entry) => entry.published).map((entry) => [entry.code, entry.direction]));
+// The `lang` a Locale's pages carry: its language tag, else its code.
+const languageTags = Object.fromEntries(registry.locales.map((entry) => [entry.code, entry.language_tag ?? entry.code]));
 // Every page under a locale that Django links to; each must exist in every locale.
 const pages = ["", "interview", "results", "about", "terms", "privacy", "api"];
 // Crawler files that must sit at the root of the export.
@@ -58,8 +60,8 @@ for (const [locale, dir] of Object.entries(expected)) {
       continue;
     }
     const tag = readFileSync(page, "utf8").match(/<html\b[^>]*>/)?.[0] ?? "";
-    if (attribute(tag, "lang") !== locale) {
-      problems.push(`out/${name} does not have lang="${locale}"`);
+    if (attribute(tag, "lang") !== languageTags[locale]) {
+      problems.push(`out/${name} does not have lang="${languageTags[locale]}"`);
     }
     if (attribute(tag, "dir") !== dir) {
       problems.push(`out/${name} does not have dir="${dir}"`);

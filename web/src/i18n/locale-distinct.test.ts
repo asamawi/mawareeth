@@ -320,3 +320,64 @@ test("the Italian Maliki texts name both grandmothers", () => {
     assert.match(terms.it[key], /nonna \(paterna o materna\)|nonna paterna o materna/, key);
   }
 });
+
+// Story 19.4: Simplified Chinese. The owner confirmed the Proposed column of the Q1 table on 2026-12-29.
+const CHINESE_RESULT = join(here, "..", "..", "..", "_bmad-output", "implementation-artifacts", "bmad-build-auto-result-19-4-publish-mawareeth-in-simplified-chinese.md");
+
+function chineseTexts(): [string, string][] {
+  // The project's catalog, and the one that adds to Django's own messages.
+  const po = ["zh", "zh_Hans"].map((name) => readFileSync(join(here, "..", "..", "..", "locale", name, "LC_MESSAGES", "django.po"), "utf8")).join("\n");
+  return [
+    ...Object.entries(terms.zh).map(([key, text]): [string, string] => [`terms ${key}`, text]),
+    ...everyString(messages.zh).map((text): [string, string] => ["messages.zh", text]),
+    ...everyString(publicText.zh).map((text): [string, string] => ["publicText.zh", text]),
+    ...po.split("\n").filter((line) => line.startsWith("msgstr") || line.startsWith('"')).map((text): [string, string] => ["django.po", text]),
+  ];
+}
+
+test("every Chinese relationship term and the Obligatory bequest equal the owner's Proposed column", () => {
+  const owner = ownerTable(CHINESE_RESULT);
+  const relationshipKeys = (Object.keys(terms.zh) as TermKey[]).filter((key) => key.startsWith("relationship."));
+  assert.equal(relationshipKeys.length, 31);
+  for (const key of relationshipKeys) assert.equal(terms.zh[key], owner.get(key), key);
+  assert.equal(terms.zh["bequest.label"], owner.get("bequest.label"));
+  assert.equal(terms.zh["bequest.label"], "强制遗赠");
+});
+
+test("the other confirmed Chinese terms are used verbatim", () => {
+  assert.deepEqual(
+    ["hanafi", "maliki", "shafii", "hanbali", "jafari"].map((id) => terms.zh[`school.${id}` as TermKey]),
+    ["哈乃斐", "马立克", "沙斐仪", "罕百里", "贾法里"],
+  );
+  assert.equal(terms.zh["comparison.same_in_all_schools"], "四个逊尼派教法学派结果相同");
+  assert.equal(terms.zh["table.column.radd"], "余额返还");
+  assert.equal(terms.zh["table.column.awl"], "份额递减");
+  assert.equal(messages.zh.interview.madhabLabel, "教法学派");
+});
+
+test("no Chinese text says step-sibling or Arabic, and 必留份 appears only to deny it", () => {
+  const texts = chineseTexts();
+  assert.ok(texts.length > 1000);
+  assert.deepEqual(texts.filter(([, text]) => /继兄|继姐|继弟|继妹|[\u0600-\u06ff]/.test(text)), []);
+  assert.deepEqual(texts.filter(([, text]) => text.replaceAll("不是必留份", "").replaceAll("并非必留份", "").includes("必留份")), []);
+});
+
+test("no Chinese text holds a character outside the Simplified set", () => {
+  // GB 2312 leaves out nearly every Traditional-only character. Decoding every two-byte GB 2312 code gives its
+  // characters; the few Traditional forms it does hold are taken out.
+  const decoder = new TextDecoder("gbk");
+  const simplified = new Set<string>();
+  for (let high = 0xb0; high <= 0xf7; high += 1) {
+    for (let low = 0xa1; low <= 0xfe; low += 1) simplified.add(decoder.decode(new Uint8Array([high, low])));
+  }
+  for (const traditional of "後於乾徵著麼") simplified.delete(traditional);
+  const han = /\p{Script=Han}/u;
+  const outside = chineseTexts().flatMap(([where, text]) => [...text].filter((c) => han.test(c) && !simplified.has(c)).map((c) => `${where}: ${c}`));
+  assert.deepEqual(outside, []);
+});
+
+test("the Chinese Maliki texts name both grandmothers", () => {
+  for (const key of ["proof.rule.grandfather_malikiyya", "refusal.malikiyya_disputed"] as const) {
+    assert.match(terms.zh[key], /母亲（或者祖母或外祖母）/, key);
+  }
+});

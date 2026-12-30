@@ -159,6 +159,14 @@ class ActiveTests(CurrencyHelpers, TestCase):
         self.assertEqual(self.estate(case, '1000', currency='CNY').status_code, 200)
         self.assertEqual(self.client.get(CASE_URL, secure=True).json()['case']['currency'], {'code': 'CNY', 'explicit': True})
 
+    def test_a_chinese_case_defaults_to_cny_and_keeps_a_chosen_currency(self):
+        self.language('zh')
+        case = self.start()
+        self.assertEqual(case['currency'], {'code': 'CNY', 'explicit': False})
+        self.assertIsNone(case['snapshot']['currency'])
+        self.assertEqual(self.estate(case, '1000', currency='EUR').status_code, 200)
+        self.assertEqual(self.client.get(CASE_URL, secure=True).json()['case']['currency'], {'code': 'EUR', 'explicit': True})
+
     def family_heirs(self, case):
         self.assertEqual(self.heir(case, 'wife').status_code, 201)
         self.assertEqual(self.heir(case, 'son').status_code, 201)

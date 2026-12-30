@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { Case } from "@/api/case";
 import type { AutosaveResult } from "@/api/saved-cases";
-import { Autosave, DEBOUNCE_MS } from "./autosave.ts";
+import { autosave, Autosave, DEBOUNCE_MS } from "./autosave.ts";
 
 type Call = { caseId: string; revision: number; settle: (result: AutosaveResult) => void };
 
@@ -285,4 +285,25 @@ test("pin-changed waits for an explicit Save: edits are recorded, nothing is sen
   // The explicit Save moved the Saved case to revision 9: reading the Case again clears the state.
   coordinator.attach({ ...linked(9), saved: { id: 1, revision: 9 } } as ReturnType<typeof linked>);
   assert.equal(coordinator.getSnapshot().state, "idle");
+});
+
+test("the page's own coordinator sends the Locale code, not the page's language tag", async () => {
+  const holder = globalThis as unknown as { document?: unknown };
+  const before = holder.document;
+  const nativeFetch = globalThis.fetch;
+  holder.document = { documentElement: { lang: "zh-Hans" }, cookie: "csrftoken=t" };
+  const languages: (string | undefined)[] = [];
+  globalThis.fetch = (async (_url: unknown, init?: RequestInit) => {
+    languages.push((init?.headers as Record<string, string>)["Accept-Language"]);
+    return new Response("{}", { status: 500 });
+  }) as typeof fetch;
+  try {
+    autosave.attach(linked(7, 6));
+    await autosave.flush();
+    assert.deepEqual(languages, ["zh"]);
+  } finally {
+    autosave.detach();
+    globalThis.fetch = nativeFetch;
+    holder.document = before;
+  }
 });

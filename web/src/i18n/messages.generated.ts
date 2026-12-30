@@ -14,6 +14,7 @@ import { messages as messages_tr } from "./locales/tr.messages.ts";
 import { messages as messages_de } from "./locales/de.messages.ts";
 import { messages as messages_es } from "./locales/es.messages.ts";
 import { messages as messages_it } from "./locales/it.messages.ts";
+import { messages as messages_zh } from "./locales/zh.messages.ts";
 
 export const messages: Record<Locale, Messages> = {
   "ar": messages_ar,
@@ -27,4 +28,5 @@ export const messages: Record<Locale, Messages> = {
   "de": messages_de,
   "es": messages_es,
   "it": messages_it,
+  "zh": messages_zh,
 };

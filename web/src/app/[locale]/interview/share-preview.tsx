@@ -544,7 +544,7 @@ function AvailableShares({
             >
               <span className={`flex min-w-0 flex-col ${blocked ? "text-muted" : ""}`}>
                 <bdi>{labels[row.heirId] ?? row.heirId}</bdi>
-                <small className="text-muted"><RelationshipText relationship={row.relationship} /></small>
+                <small className="text-muted"><RelationshipText relationship={row.relationship} locale={locale} /></small>
                 {row.bequest && !blocked && <BeneficiaryNote messages={messages} />}
               </span>
               {blocked ? (

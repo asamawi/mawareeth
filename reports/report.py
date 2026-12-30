@@ -157,7 +157,11 @@ def build_context(case, body):
     locale_beta = {'label': i18n.term('basis.beta', locale), 'text': locale_beta} if locale_beta else None
     supplied_facts = i18n.term('notice.supplied_facts' if estate is not None else 'notice.supplied_facts_no_amount', locale)
     font_family = mark_safe(', '.join([f'"{family}"' for family in config['pdf_font_stack']] + ['sans-serif']))
-    return {'locale': locale, 'direction': config['direction'], 'font_family': font_family,
+    # A Locale with its own pair writes it outside the Arabic isolate, so full-width brackets are never mirrored.
+    pair = i18n.term_parentheses(locale)
+    return {'locale': locale, 'language': i18n.language_tag(locale),
+            'parentheses': None if pair == i18n.DEFAULT_TERM_PARENTHESES else pair,
+            'direction': config['direction'], 'font_family': font_family,
             'generated': format_datetime(timezone.now(), locale),
             'school': school, 'agreement': agreement, 'country': country,
             'deceased': _('Male') if case['deceased']['gender'] == 'male' else _('Female'),

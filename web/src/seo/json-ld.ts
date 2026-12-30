@@ -1,3 +1,4 @@
+import { languageTag } from "../i18n/locale.ts";
 import type { Locale } from "../i18n/messages.ts";
 import type { PublicPageText } from "../i18n/public-pages.ts";
 import { SITE_URL, canonicalUrl } from "./site.ts";
@@ -26,7 +27,7 @@ export function landingJsonLd(locale: Locale, title: string, text: PublicPageTex
         name: title,
         url,
         description: text.landing.metaDescription,
-        inLanguage: locale,
+        inLanguage: languageTag(locale),
         applicationCategory: "UtilitiesApplication",
         operatingSystem: "Any",
         browserRequirements: "Requires JavaScript",
@@ -37,7 +38,7 @@ export function landingJsonLd(locale: Locale, title: string, text: PublicPageTex
       {
         "@type": "FAQPage",
         "@id": `${url}#faq`,
-        inLanguage: locale,
+        inLanguage: languageTag(locale),
         mainEntity: text.faq.items.map((item) => ({
           "@type": "Question",
           name: item.q,

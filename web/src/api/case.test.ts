@@ -234,6 +234,12 @@ test("every locale has its own interview text", () => {
           assert.equal(byLocale[j].get(path), "{heir} {n}");
           continue;
         }
+        // Chinese writes the numbered heir "{heir} {n}" as English, German, Spanish and Italian do.
+        if (path === "interview.heirNumbered" && locales[j] === "zh" && ["en", "de", "es", "it"].includes(locales[i])) {
+          assert.equal(byLocale[i].get(path), "{heir} {n}");
+          assert.equal(byLocale[j].get(path), "{heir} {n}");
+          continue;
+        }
         // "No" is the same word in English and Spanish.
         if ((path === "interview.relativesNo" || path === "interview.countryFacts.no") && locales[i] === "en" && locales[j] === "es") {
           assert.equal(byLocale[i].get(path), "No");
@@ -1806,6 +1812,21 @@ test("a deceased save sends the currency only when one was chosen, and the page'
     const sent = calls.at(-1)!;
     assert.equal(header(sent, "Accept-Language"), "fr");
     assert.deepEqual(JSON.parse(String(sent.init?.body)), { gender: "male", estate: "12.345", currency: "JOD", case_id: "abc123", expected_revision: 4 });
+  } finally {
+    holder.document = before;
+  }
+});
+
+test("a page marked zh-Hans still asks for zh when it reads and writes the case", async () => {
+  const holder = globalThis as unknown as { document?: unknown };
+  const before = holder.document;
+  holder.document = { documentElement: { lang: "zh-Hans" }, cookie: "csrftoken=t" };
+  try {
+    const calls = stubFetch(async () => Response.json({ case: CASE }));
+    await fetchCase(signal());
+    assert.equal(header(calls[0], "Accept-Language"), "zh");
+    await saveDeceased(signal(), "abc123", 4, { gender: "male", estate: null }, withToken);
+    assert.equal(header(calls.at(-1)!, "Accept-Language"), "zh");
   } finally {
     holder.document = before;
   }

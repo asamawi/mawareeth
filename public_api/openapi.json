@@ -1602,6 +1602,7 @@
           "de",
           "es",
           "it",
+          "zh",
           "all"
         ],
         "type": "string"
@@ -1618,7 +1619,8 @@
           "tr",
           "de",
           "es",
-          "it"
+          "it",
+          "zh"
         ],
         "type": "string"
       },

@@ -133,6 +133,15 @@ html[lang="hi"] body {
 }
 
 /*
+ * Simplified Chinese (Story 19.4): a Han-capable system stack, Noto Sans SC first. No web font is loaded, and font
+ * synthesis is off so no fake bold or italic is drawn. Line breaking stays the browser's CJK default.
+ */
+html:lang(zh) body {
+  font-family: "Noto Sans SC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-synthesis: none;
+}
+
+/*
  * The Tailwind theme is "inline", so the type tokens are copied into the utilities and a variable
  * override would do nothing. These selectors win over the utilities and keep Urdu card text at
  * 0.9rem or more; cards grow with it, they do not clip.

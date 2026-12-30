@@ -2034,3 +2034,118 @@ class ItalianReportTests(SimpleTestCase):
             self.assertIn(row['relationship']['translated']['text'], flat)
         self.assertIn(self.NAME, flat)
         self.assertIn('1.234.567,50 €', flat)
+
+
+class ChineseReportTests(SimpleTestCase):
+    """Story 19.4: Simplified Chinese drafts, from the Agree family and from a Country answer with the widest table."""
+
+    NAME = '遗赠嘱裔斐仪'
+    LONGEST = '父亲的同父异母兄弟之子'
+    agree = staticmethod(GermanReportTests.agree)
+    require_pdf = GermanReportTests.require_pdf
+
+    def widest(self):
+        from api import preview
+        case, _german = GermanReportTests.widest(self)
+        with translation.override('zh'):
+            body = preview.preview(case, offer_prompt=False)
+        self.assertEqual(body['status'], 'available', body.get('reason'))
+        return case, body
+
+    def drawn(self, case, body):
+        with translation.override('zh'):
+            return render_html(case, body), build_context(case, body)
+
+    def pdf_flat(self, case, body):
+        with translation.override('zh'):
+            pdf = render_pdf(case, body)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'zh.pdf'
+            path.write_bytes(pdf)
+            # Chinese has no word spaces: a line break inside a sentence must not read as one.
+            return ''.join(pdf_text(path).split())
+
+    def chinese(self, name=None):
+        from api import preview
+        case = self.agree(name)
+        with translation.override('zh'):
+            return case, preview.preview(case, offer_prompt=False)
+
+    def test_the_chinese_draft_is_zh_hans_with_beta_before_the_table_and_the_arabic_in_full_width_brackets(self):
+        import re
+        from django.utils.html import escape
+        case, body = self.chinese()
+        html, context = self.drawn(case, body)
+        self.assertIn('<html lang="zh-Hans" dir="ltr">', html)
+        self.assertIn('font-family: "Noto Sans CJK SC", "Noto Sans", "Noto Naskh Arabic", sans-serif;', html)
+        note = i18n.term('notice.locale_beta', 'zh')
+        self.assertIn(f'<strong class="beta">{i18n.term("basis.beta", "zh")}</strong> {escape(note)}', html)
+        self.assertLess(html.index('data-notice="locale_beta"'), html.index('<table'))
+        cells = re.findall(r'<td><bdi lang="([\w-]+)" dir="(\w+)">([^<]*)</bdi>（<bdi lang="ar" dir="rtl">([^<]*)</bdi>）</td>', html)
+        self.assertEqual(cells, [('zh-Hans', 'ltr', '妻子', 'زوجة'), ('zh-Hans', 'ltr', '儿子', 'ابن'), ('zh-Hans', 'ltr', '女儿', 'بنت')])
+        self.assertIn(i18n.term('comparison.same_in_all_schools', 'zh'), html)
+        self.assertIn(f'data-notice="civil_law"><p>{escape(i18n.term("notice.civil_law", "zh"))}</p>', html)
+        self.assertEqual(body['presented']['rows'][0]['amount']['currency'], 'CNY')
+        self.assertEqual(context['estate'], '¥1,234,567.50')
+        self.assertIn(context['estate'], html)
+        self.assertRegex(context['generated'], r'^\d{4}年\d{1,2}月\d{1,2}日 .*UTC$')
+
+    def test_the_chinese_draft_keeps_the_rarer_han_characters(self):
+        case, body = self.chinese(self.NAME)
+        html, _context = self.drawn(case, body)
+        self.assertIn(self.NAME, html)
+
+    def test_a_chinese_country_law_draft_has_the_country_notice_and_no_civil_law_notice(self):
+        from django.utils.html import escape
+        case, body = self.widest()
+        html, _context = self.drawn(case, body)
+        self.assertNotIn('data-notice="civil_law"', html)
+        self.assertIn('国家法律：埃及，2017年12月31日版', html)
+        notices = {notice['code']: notice['text'] for notice in body['presented']['notices']}
+        self.assertNotIn('civil_law', notices)
+        self.assertEqual(notices['country_notice'], i18n.term('preset.eg.notice', 'zh'))
+        self.assertIn(escape(notices['country_notice']), html)
+
+    def test_the_widest_chinese_table_keeps_numeric_cells_and_headers_unbreakable(self):
+        case, body = self.widest()
+        html, _context = self.drawn(case, body)
+        self.assertIn(self.LONGEST, html)
+        self.assertIn(i18n.term('bequest.beneficiary_note', 'zh'), html)
+        self.assertIn('th { overflow-wrap: normal; } td.num { white-space: nowrap; overflow-wrap: normal; }', html)
+        # Chinese may break between any two characters, so its headers are told not to.
+        self.assertIn('html:lang(zh) th { white-space: nowrap; }', html)
+        for row in body['presented']['rows']:
+            self.assertIn(f'<td class="num"><bdi dir="{row["amount"]["dir"]}">{row["amount"]["text"]}</bdi></td>', html)
+
+    def test_real_widest_chinese_pdf_text_keeps_amounts_fractions_and_headers_whole(self):
+        from django.utils.translation import gettext
+        self.require_pdf()
+        case, body = self.widest()
+        with translation.override('zh'):
+            pdf = render_pdf(case, body)
+            headers = [gettext(word) for word in ('Name', 'Relationship', 'Fraction', 'Percentage', 'Kirat', 'Amount')]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'zh.pdf'
+            path.write_bytes(pdf)
+            # Line breaks are kept: a wrapped header or amount would not be found.
+            text = pdf_text(path)
+        for row in body['presented']['rows']:
+            for value in (row['amount']['text'], row['share']['text']):
+                self.assertIn(value, text)
+        for header in headers:
+            self.assertIn(header, text)
+
+    def test_real_chinese_pdf_text_has_the_beta_note_before_the_shares_and_the_han_characters(self):
+        from django.utils.translation import gettext
+        self.require_pdf()
+        case, body = self.chinese(self.NAME)
+        with translation.override('zh'):
+            heading = ''.join(gettext('Heirs and shares').split())
+        flat = self.pdf_flat(case, body)
+        note = ''.join(i18n.term('notice.locale_beta', 'zh').split())
+        self.assertIn(note, flat)
+        self.assertLess(flat.index(note), flat.index(heading))
+        for row in body['presented']['rows']:
+            self.assertIn(row['relationship']['translated']['text'], flat)
+        self.assertIn(self.NAME, flat)
+        self.assertIn('¥1,234,567.50', flat)

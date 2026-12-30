@@ -156,6 +156,23 @@
       "published": true,
       "review": "pending",
       "default_currency": "EUR"
+    },
+    {
+      "babel_locale": "zh",
+      "code": "zh",
+      "direction": "ltr",
+      "numbering_system": "latn",
+      "own_name": "简体中文",
+      "pdf_font_stack": [
+        "Noto Sans CJK SC",
+        "Noto Sans",
+        "Noto Naskh Arabic"
+      ],
+      "published": true,
+      "review": "pending",
+      "default_currency": "CNY",
+      "language_tag": "zh-Hans",
+      "term_parentheses": ["（", "）"]
     }
   ],
   "schema_version": 1
