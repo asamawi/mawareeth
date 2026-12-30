@@ -273,3 +273,50 @@ test("the Spanish Maliki texts name both grandmothers", () => {
     assert.match(terms.es[key], /abuela \(paterna o materna\)|abuela paterna o materna/, key);
   }
 });
+
+// Story 19.3: Italian. The owner confirmed the Proposed column of the Q1 table on 2026-12-29.
+const ITALIAN_RESULT = join(here, "..", "..", "..", "_bmad-output", "implementation-artifacts", "bmad-build-auto-result-19-3-publish-mawareeth-in-italian.md");
+
+function italianTexts(): [string, string][] {
+  const po = readFileSync(join(here, "..", "..", "..", "locale", "it", "LC_MESSAGES", "django.po"), "utf8");
+  return [
+    ...Object.entries(terms.it).map(([key, text]): [string, string] => [`terms ${key}`, text]),
+    ...everyString(messages.it).map((text): [string, string] => ["messages.it", text]),
+    ...everyString(publicText.it).map((text): [string, string] => ["publicText.it", text]),
+    ...po.split("\n").filter((line) => line.startsWith("msgstr") || line.startsWith('"')).map((text): [string, string] => ["django.po", text]),
+  ];
+}
+
+test("every Italian relationship term and the Obligatory bequest equal the owner's Proposed column", () => {
+  const owner = ownerTable(ITALIAN_RESULT);
+  const relationshipKeys = (Object.keys(terms.it) as TermKey[]).filter((key) => key.startsWith("relationship."));
+  assert.equal(relationshipKeys.length, 31);
+  for (const key of relationshipKeys) assert.equal(terms.it[key], owner.get(key), key);
+  assert.equal(terms.it["bequest.label"], owner.get("bequest.label"));
+  assert.equal(terms.it["bequest.label"], "Legato obbligatorio");
+});
+
+test("the other confirmed Italian terms are used verbatim", () => {
+  assert.deepEqual(
+    ["hanafi", "maliki", "shafii", "hanbali", "jafari"].map((id) => terms.it[`school.${id}` as TermKey]),
+    ["Hanafita", "Malikita", "Sciafiita", "Hanbalita", "Giafarita"],
+  );
+  assert.equal(terms.it["comparison.same_in_all_schools"], "Stesso risultato in tutte e quattro le scuole sunnite");
+  assert.equal(terms.it["table.column.radd"], "Radd");
+  assert.equal(terms.it["table.column.awl"], "Awl");
+  assert.equal(messages.it.interview.madhabLabel, "Scuola");
+});
+
+test("no Italian text says fratellastro or sorellastra, and legittima appears only to deny it", () => {
+  const texts = italianTexts();
+  assert.ok(texts.length > 1000);
+  assert.deepEqual(texts.filter(([, text]) => /fratellastr|sorellastr|[\u0600-\u06ff]/i.test(text)), []);
+  // The one permitted use denies it; anything left over, in any case, affirms it.
+  assert.deepEqual(texts.filter(([, text]) => /legittima/i.test(text.normalize("NFC").replaceAll("non è la legittima", ""))), []);
+});
+
+test("the Italian Maliki texts name both grandmothers", () => {
+  for (const key of ["proof.rule.grandfather_malikiyya", "refusal.malikiyya_disputed"] as const) {
+    assert.match(terms.it[key], /nonna \(paterna o materna\)|nonna paterna o materna/, key);
+  }
+});

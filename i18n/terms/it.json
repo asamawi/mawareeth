@@ -1,0 +1,1238 @@
+{
+  "locale": "it",
+  "schema_version": 1,
+  "terms": {
+    "basis.compare": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Confrontare le quattro scuole sunnite"
+    },
+    "basis.country": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Legge nazionale"
+    },
+    "basis.country_line": {
+      "placeholders": {
+        "country": "code",
+        "date": "code"
+      },
+      "review": "pending",
+      "text": "Legge nazionale: {country}, versione del {date}"
+    },
+    "basis.school": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Una sola scuola"
+    },
+    "basis.beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Beta"
+    },
+    "basis.country_stamp": {
+      "placeholders": {
+        "preset_id": "code",
+        "preset_version": "code"
+      },
+      "review": "pending",
+      "text": "Versione: {preset_id} {preset_version}"
+    },
+    "basis.country_newer": {
+      "placeholders": {
+        "date": "code"
+      },
+      "review": "pending",
+      "text": "Esiste una versione più recente: {date}. Questa bozza usa la versione indicata sopra."
+    },
+    "citation.gap_provision": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, art. {article} rinvia le questioni che non disciplina alla Scuola predefinita. Di per sé non stabilisce questa quota."
+    },
+    "citation.gap_provision_no_school": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, art. {article} applica alle questioni che non disciplina le regole della Sharia più coerenti con tale legge, e non indica alcuna Scuola. La Scuola predefinita è una scelta di questa applicazione. L'articolo di per sé non stabilisce questa quota."
+    },
+    "citation.gap_provision_sharia": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code",
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, art. {article} rinvia le questioni che non disciplina alla Sharia islamica, e non indica alcuna Scuola. L'uso della Scuola {school} è una scelta di questa applicazione. L'articolo di per sé non stabilisce questa quota."
+    },
+    "citation.gap_provision_sharia_suitable": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code",
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, art. {article} del decreto di emanazione rinvia le questioni che non disciplina alla Sharia islamica, scegliendo la soluzione più adatta, e non indica alcuna Scuola. L'uso della Scuola {school} è una scelta di questa applicazione. L'articolo di per sé non stabilisce questa quota."
+    },
+    "citation.gap_school": {
+      "placeholders": {
+        "school": "code"
+      },
+      "review": "pending",
+      "text": "Scuola predefinita per le lacune: {school}"
+    },
+    "citation.statute": {
+      "placeholders": {
+        "statute": "code",
+        "article": "code"
+      },
+      "review": "pending",
+      "text": "{statute}, art. {article}"
+    },
+    "statute.sa_psl_m73": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Legge saudita sullo statuto personale (Regio decreto M/73)"
+    },
+    "statute.lb_sharia_courts_1962": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Legge libanese sull'organizzazione dei tribunali sciaraitici sunniti e giafariti (1962, modificata dalla Legge 177/2011)"
+    },
+    "statute.lb_family_code_13_2025": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Codice della famiglia per i tribunali sciaraitici sunniti in Libano (Decisione 13/2025 del Consiglio islamico supremo sunnita)"
+    },
+    "statute.eg_inheritance_77_1943": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Legge egiziana sulle successioni 77/1943"
+    },
+    "statute.eg_wills_71_1946": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Legge egiziana sui testamenti 71/1946"
+    },
+    "statute.eg_law_1_2000": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Legge egiziana 1/2000 (procedura in materia di statuto personale)"
+    },
+    "statute.jo_personal_status_15_2019": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Legge giordana sullo statuto personale 15/2019"
+    },
+    "statute.ae_personal_status_41_2024": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Decreto-legge federale degli Emirati Arabi Uniti 41/2024 che emana la Legge sullo statuto personale"
+    },
+    "statute.dz_family_code_84_11": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Codice della famiglia algerino (Legge 84-11, modificata nel 2005)"
+    },
+    "statute.ma_family_code_70_03": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Codice della famiglia marocchino (Legge 70-03, 2004)"
+    },
+    "proof.blocked_by.brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Escluso per la presenza di un fratello germano"
+    },
+    "proof.blocked_by.daughters": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Escluso per la presenza di due o più figlie"
+    },
+    "proof.blocked_by.descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Escluso per la presenza di un discendente"
+    },
+    "proof.blocked_by.father": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Escluso per la presenza del padre"
+    },
+    "proof.blocked_by.grandfather": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Escluso per la presenza del nonno paterno"
+    },
+    "proof.blocked_by.male_descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Escluso per la presenza di un discendente maschio"
+    },
+    "proof.blocked_by.mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Escluso per la presenza della madre"
+    },
+    "proof.blocked_by.paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Escluso per la presenza di un fratello consanguineo"
+    },
+    "proof.blocked_by.paternal_sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Escluso per la presenza di una sorella consanguinea"
+    },
+    "proof.blocked_by.paternal_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Escluso per la presenza di uno zio paterno consanguineo"
+    },
+    "proof.blocked_by.sisters": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Escluso per la presenza delle sorelle germane"
+    },
+    "proof.blocked_by.son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Escluso per la presenza di un figlio"
+    },
+    "proof.blocked_by.son_of_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Escluso per la presenza di un figlio del fratello germano"
+    },
+    "proof.blocked_by.son_of_paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Escluso per la presenza di un figlio del fratello consanguineo"
+    },
+    "proof.blocked_by.son_of_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Escluso per la presenza di un figlio dello zio paterno germano"
+    },
+    "proof.blocked_by.uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Escluso per la presenza di uno zio paterno germano"
+    },
+    "proof.blocked_by.son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Escluso per la presenza di un figlio del figlio"
+    },
+    "proof.blocked_by.heirs": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Escluso per la presenza di un erede ordinario"
+    },
+    "proof.blocked_by.nearer_distant_kin": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Escluso per la presenza di un parente lontano di grado più vicino"
+    },
+    "proof.blocked_by.not_an_heir": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Non è erede secondo questa legge: i parenti lontani non ereditano"
+    },
+    "proof.condition.descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "C'è un discendente"
+    },
+    "proof.condition.estate_exhausted": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Le quote fisse esauriscono l'intera eredità"
+    },
+    "proof.condition.excluded_by_full_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "I fratelli germani e le sorelle germane prendono tutto ciò che resta"
+    },
+    "proof.condition.female_descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "C'è una discendente femmina e nessun discendente maschio"
+    },
+    "proof.condition.male_descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "C'è un discendente maschio"
+    },
+    "proof.condition.no_descendant": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Non ci sono discendenti"
+    },
+    "proof.condition.no_descendant_or_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Non ci sono discendenti e ci sono meno di due fratelli o sorelle"
+    },
+    "proof.condition.no_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Non c'è la madre"
+    },
+    "proof.condition.several": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Più eredi di questo tipo si dividono una sola quota fissa"
+    },
+    "proof.condition.siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ci sono due o più fratelli o sorelle"
+    },
+    "proof.condition.single": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "C'è un solo erede di questo tipo"
+    },
+    "proof.condition.spouse_and_father": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Sono presenti un coniuge e il padre, quindi lei prende un terzo del resto"
+    },
+    "proof.condition.with_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Insieme a un fratello germano"
+    },
+    "proof.condition.with_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Insieme a una figlia"
+    },
+    "proof.condition.with_grandfather": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Insieme al nonno paterno"
+    },
+    "proof.condition.with_maternal_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Fratelli uterini e sorelle uterine si dividono un terzo"
+    },
+    "proof.condition.with_paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Insieme a un fratello consanguineo"
+    },
+    "proof.condition.with_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Insieme a fratelli o sorelle germani o consanguinei"
+    },
+    "proof.condition.with_sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Insieme a una sorella germana"
+    },
+    "proof.condition.with_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Insieme a un figlio"
+    },
+    "proof.condition.with_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Insieme a un figlio del figlio"
+    },
+    "proof.condition.with_daughter_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Insieme a una figlia del figlio"
+    },
+    "proof.condition.with_son_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Insieme a un figlio del figlio del figlio"
+    },
+    "proof.condition.in_place_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Al posto della figlia da cui discende"
+    },
+    "proof.condition.in_place_of_father": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Al posto del padre"
+    },
+    "proof.condition.in_place_of_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Al posto della madre"
+    },
+    "proof.condition.distant_class_1": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Prima classe: i figli e le figlie di una figlia"
+    },
+    "proof.condition.distant_class_2": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Seconda classe: il nonno materno"
+    },
+    "proof.condition.distant_class_4": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Quarta classe: le zie paterne, gli zii materni e le zie materne. Il lato paterno prende due terzi e il lato materno un terzo (se c'è un solo lato, prende tutto), e all'interno di un lato i maschi prendono il doppio"
+    },
+    "proof.condition.distant_class_4_equal": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Quarta classe: le zie paterne, gli zii materni e le zie materne. Il lato paterno prende due terzi e il lato materno un terzo (se c'è un solo lato, prende tutto), e all'interno di un lato maschi e femmine prendono quote uguali"
+    },
+    "proof.group.shared": {
+      "placeholders": {
+        "count": "int",
+        "fraction": "fraction",
+        "share": "fraction"
+      },
+      "review": "pending",
+      "text": "{count} eredi si dividono la quota prescritta di {fraction}: {share} ciascuno prima di eventuali adeguamenti"
+    },
+    "proof.option.muqasama": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Dividere l'eredità con i fratelli e le sorelle come un fratello in più"
+    },
+    "proof.option.sixth_of_estate": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Un sesto dell'intera eredità"
+    },
+    "proof.option.third_of_remainder": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Un terzo di ciò che resta dopo le quote fisse"
+    },
+    "proof.option.residue_after_shares": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Ciò che resta dopo le quote fisse, comprese le quote delle sorelle"
+    },
+    "proof.rule.akdariyya": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Il nonno paterno e la sorella riuniscono le loro quote e le dividono in proporzione di due a uno"
+    },
+    "proof.rule.blocked": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Escluso dall'eredità"
+    },
+    "proof.rule.fixed": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Quota fissa"
+    },
+    "proof.rule.fixed_and_residuary": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Quota fissa più il resto"
+    },
+    "proof.rule.grandfather_best_option": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Il nonno paterno prende la più favorevole delle opzioni che ha con i fratelli e le sorelle"
+    },
+    "proof.rule.mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Condivide in parti uguali il terzo dei fratelli uterini e delle sorelle uterine"
+    },
+    "proof.rule.residuary": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Erede residuario, che prende ciò che resta"
+    },
+    "proof.rule.distant_kin": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Parente lontano, che prende il posto dell'erede attraverso il quale è imparentato"
+    },
+    "proof.rule.obligatory_bequest": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Legato obbligatorio per i discendenti di un figlio morto o di una figlia morta prima della persona defunta"
+    },
+    "proof.rule.grandfather_by_siblings_present": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Il nonno paterno partecipa alla divisione con i fratelli e le sorelle residuari come un fratello in più, oppure prende ciò che resta dopo le quote fisse delle sorelle. Se così non ottiene nulla oppure ottiene meno di un sesto, riceve un sesto come quota fissa, che viene ridotta insieme alle altre quando le quote superano l'eredità"
+    },
+    "proof.rule.grandfather_malikiyya": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Il marito e la madre o la nonna (paterna o materna) prendono le loro quote e il nonno paterno prende il residuo. Egli esclude tutti i fratelli e le sorelle"
+    },
+    "proof.rule.distant_kin_ranked": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Parente lontano della classe più vicina presente, che eredita solo quando non eredita nessun erede ordinario"
+    },
+    "proof.school_rule.father_blocks_his_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Scuole hanafita, malikita e sciafiita: il padre esclude la propria madre, la nonna paterna"
+    },
+    "proof.school_rule.grandfather_blocks_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Scuola hanafita: il nonno paterno esclude i fratelli e le sorelle germani e consanguinei"
+    },
+    "proof.school_rule.grandfather_shares_with_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Scuole hanbalita, malikita e sciafiita: il nonno paterno divide l'eredità con i fratelli e le sorelle germani e consanguinei"
+    },
+    "proof.school_rule.grandmother_inherits_with_her_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Scuola hanbalita: la nonna paterna eredita anche se suo figlio, il padre, è in vita"
+    },
+    "proof.school_rule.mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Scuole malikita e sciafiita: i fratelli germani e le sorelle germane si uniscono ai fratelli uterini e alle sorelle uterine nel loro terzo"
+    },
+    "proof.school_rule.no_mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Scuole hanafita e hanbalita: i fratelli germani e le sorelle germane restano eredi residuari e non si uniscono al terzo dei fratelli uterini e delle sorelle uterine"
+    },
+    "proof.school_rule.radd": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Il resto viene restituito agli eredi in proporzione alle loro quote"
+    },
+    "proof.school_rule.radd_later_scholars": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Giuristi malikiti e sciafiiti posteriori: il resto viene restituito agli eredi diversi dal coniuge, in proporzione alle loro quote"
+    },
+    "proof.school_rule_statute.grandfather_shares_with_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "In questo caso, il nonno paterno divide con la sorella della persona defunta"
+    },
+    "proof.school_rule_statute.mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "I fratelli germani e le sorelle germane si uniscono ai fratelli uterini e alle sorelle uterine nel loro terzo"
+    },
+    "proof.school_rule_statute.grandmother_inherits_with_her_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "La nonna paterna eredita anche se suo figlio, il padre, è in vita"
+    },
+    "proof.school_rule_statute.father_blocks_his_mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Il padre esclude la propria madre, la nonna paterna"
+    },
+    "proof.school_rule_statute.grandfather_blocks_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Il nonno paterno esclude i fratelli e le sorelle germani e consanguinei"
+    },
+    "proof.school_rule_statute.no_mushtaraka": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "I fratelli germani e le sorelle germane restano eredi residuari e non si uniscono al terzo dei fratelli uterini e delle sorelle uterine"
+    },
+    "proof.school_rule_statute.grandfather_shares_with_all_siblings": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Il nonno paterno divide l'eredità con i fratelli e le sorelle germani e consanguinei"
+    },
+    "proof.step.awl": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Awl: la base viene aumentata perché le quote fisse superano l'eredità"
+    },
+    "proof.step.base": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "La base comune delle quote fisse"
+    },
+    "proof.step.correction": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Correzione: la base viene moltiplicata affinché ogni erede riceva parti intere"
+    },
+    "proof.step.radd": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Radd: le quote vengono ricalcolate in modo che il resto ritorni agli eredi"
+    },
+    "proof.step.unallocated": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "La parte dell'eredità che nessun erede prende"
+    },
+    "proof.step.obligatory_bequest": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Il Legato obbligatorio viene accantonato prima di dividere il resto dell'eredità"
+    },
+    "proof.verse.quran_4_11": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Corano 4:11 (An-Nisa)"
+    },
+    "proof.verse.quran_4_12": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Corano 4:12 (An-Nisa)"
+    },
+    "proof.verse.quran_4_176": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Corano 4:176 (An-Nisa)"
+    },
+    "refusal.invalid_family": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Questi parenti non possono essere presenti tutti insieme (per esempio due padri, o un marito per una persona defunta di sesso maschile), quindi non viene mostrata alcuna quota. Modificando o rimuovendo il parente che non è compatibile verranno mostrate le quote."
+    },
+    "refusal.malikiyya_disputed": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Proprio per questa famiglia (un marito, una madre o una nonna (paterna o materna), un nonno paterno, almeno due tra fratelli uterini e sorelle uterine e un fratello consanguineo), i giuristi malikiti danno risposte diverse, quindi Mawareeth non sceglie tra esse e non mostra alcuna quota."
+    },
+    "refusal.manasikhat_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "L'anteprima per decessi successivi non è supportata per questo caso. Controlli i dati e richieda un esame successorio qualificato."
+    },
+    "refusal.school_not_supported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "La scuola giafarita non è ancora supportata, quindi non viene mostrata alcuna quota."
+    },
+    "refusal.distant_kin_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Questa famiglia include parenti lontani (dhawu al-arham) che erediterebbero, e questa base non ha una regola per loro, quindi non viene mostrata alcuna quota. Controlli i dati e richieda un esame successorio qualificato."
+    },
+    "refusal.facts_required": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "La legge di questo Paese richiede alcune risposte su questa famiglia prima di poter mostrare le quote."
+    },
+    "refusal.sect_shia_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "I tribunali giafariti applicano regole che Mawareeth non supporta ancora, quindi non viene mostrata alcuna quota."
+    },
+    "refusal.sect_other_religion": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "La comunità della persona defunta ha proprie regole successorie. I drusi hanno una propria legge, e la legge del 1959 riguarda i non musulmani. Mawareeth non copre né l'una né l'altra, quindi non viene mostrata alcuna quota."
+    },
+    "refusal.sect_unknown": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Senza sapere se la persona defunta fosse sunnita, Mawareeth non può stabilire quali regole si applicano, quindi non viene mostrata alcuna quota."
+    },
+    "refusal.pregnancy_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Una gravidanza cambia il modo in cui l'eredità viene divisa, e Mawareeth non lo supporta ancora, quindi non viene mostrata alcuna quota."
+    },
+    "refusal.killing_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Un'uccisione commessa da un erede può cambiare chi eredita, e Mawareeth non lo supporta ancora, quindi non viene mostrata alcuna quota."
+    },
+    "refusal.mixed_religion_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "La presenza di eredi di religioni diverse può cambiare chi eredita, e Mawareeth non lo supporta ancora, quindi non viene mostrata alcuna quota."
+    },
+    "refusal.unknown_death_order_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Quando non si sa chi sia morto per primo, Mawareeth non può dire chi eredita, quindi non viene mostrata alcuna quota."
+    },
+    "refusal.bequest_family_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "La legge di questo Paese calcola il Legato obbligatorio in base a ciò che il figlio morto per primo o la figlia morta per prima avrebbe lasciato alla propria famiglia. Mawareeth non può ancora farlo per questa famiglia, quindi non viene mostrata alcuna quota."
+    },
+    "refusal.bequest_above_part_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Il testamento dà a un nipote in linea discendente più del suo Legato obbligatorio. Secondo la legge di questo Paese, l'eccedenza richiede il consenso degli altri eredi. Mawareeth non può ancora tenerne conto, quindi non viene mostrata alcuna quota."
+    },
+    "refusal.death_before_law_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "La legge di questo Paese non copre un decesso così remoto. Si applica la legge in vigore il giorno del decesso, e Mawareeth non la possiede, quindi non viene mostrata alcuna quota."
+    },
+    "refusal.religion_shia_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Mawareeth non ha verificato come i tribunali degli Emirati Arabi Uniti dividono un'eredità sciita, quindi non viene mostrata alcuna quota."
+    },
+    "refusal.religion_not_muslim": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Negli Emirati Arabi Uniti, l'eredità di un non musulmano può ricadere sotto un'altra legge. Lì Mawareeth copre solo le eredità di musulmani, quindi non viene mostrata alcuna quota."
+    },
+    "refusal.religion_unknown": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Senza conoscere la religione della persona defunta, Mawareeth non può stabilire quali regole si applicano, quindi non viene mostrata alcuna quota."
+    },
+    "refusal.other_law_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Questa eredità sarà regolata da un'altra legge. Qui Mawareeth copre solo la Legge sullo statuto personale degli Emirati Arabi Uniti, quindi non viene mostrata alcuna quota."
+    },
+    "refusal.other_law_unsupported_lb": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Un'altra legge può regolare questa eredità o una parte di essa, quindi non viene mostrata alcuna quota. Se solo una parte dei beni è terra miri o si trova fuori dal Libano, la escluda e controlli di nuovo il resto."
+    },
+    "refusal.grandfather_siblings_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Sono presenti sia un nonno paterno sia fratelli o sorelle germani o consanguinei della persona defunta. La legge non stabilisce come si dividono l'eredità, quindi non viene mostrata alcuna quota."
+    },
+    "refusal.heir_without_share_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Qui un nipote in linea discendente è erede, ma le quote fisse non gli lasciano nulla. Non è stabilito se gli spetti allora un Legato obbligatorio, quindi non viene mostrata alcuna quota."
+    },
+    "refusal.no_heirs_unsupported": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Secondo questa legge una parte dell'eredità resterebbe senza eredi, e Mawareeth non supporta ancora questo esito, quindi non viene mostrata alcuna quota."
+    },
+    "relationship.brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Fratello germano"
+    },
+    "relationship.daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Figlia"
+    },
+    "relationship.daughter_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Figlia del figlio"
+    },
+    "relationship.father": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Padre"
+    },
+    "relationship.grandfather": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Nonno paterno"
+    },
+    "relationship.husband": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Marito"
+    },
+    "relationship.maternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Fratello uterino"
+    },
+    "relationship.maternal_grandmother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Nonna materna"
+    },
+    "relationship.maternal_sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Sorella uterina"
+    },
+    "relationship.mother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Madre"
+    },
+    "relationship.paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Fratello consanguineo"
+    },
+    "relationship.paternal_grandmother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Nonna paterna"
+    },
+    "relationship.paternal_sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Sorella consanguinea"
+    },
+    "relationship.paternal_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Zio paterno consanguineo"
+    },
+    "relationship.sister": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Sorella germana"
+    },
+    "relationship.son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Figlio"
+    },
+    "relationship.son_of_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Figlio del fratello germano"
+    },
+    "relationship.son_of_paternal_brother": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Figlio del fratello consanguineo"
+    },
+    "relationship.son_of_paternal_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Figlio dello zio paterno consanguineo"
+    },
+    "relationship.son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Figlio del figlio"
+    },
+    "relationship.son_of_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Figlio dello zio paterno germano"
+    },
+    "relationship.uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Zio paterno germano"
+    },
+    "relationship.wife": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Moglie"
+    },
+    "relationship.maternal_grandfather": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Nonno materno"
+    },
+    "relationship.son_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Figlio della figlia"
+    },
+    "relationship.daughter_of_daughter": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Figlia della figlia"
+    },
+    "relationship.son_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Figlio del figlio del figlio"
+    },
+    "relationship.daughter_of_son_of_son": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Figlia del figlio del figlio"
+    },
+    "relationship.paternal_aunt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Zia paterna"
+    },
+    "relationship.maternal_uncle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Zio materno"
+    },
+    "relationship.maternal_aunt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Zia materna"
+    },
+    "school.hanafi": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Hanafita"
+    },
+    "school.hanafi.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Scuola sunnita che prende il nome dall'imam Abu Hanifa"
+    },
+    "school.hanbali": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Hanbalita"
+    },
+    "school.hanbali.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Scuola sunnita che prende il nome dall'imam Ahmad ibn Hanbal"
+    },
+    "school.jafari": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Giafarita"
+    },
+    "school.jafari.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Scuola sciita che prende il nome dall'imam Jafar al-Sadiq"
+    },
+    "school.maliki": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Malikita"
+    },
+    "school.maliki.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Scuola sunnita che prende il nome dall'imam Malik ibn Anas"
+    },
+    "school.shafii": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Sciafiita"
+    },
+    "school.shafii.description": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Scuola sunnita che prende il nome dall'imam al-Shafi'i"
+    },
+    "notice.disclaimer": {
+      "text": "Mawareeth è un aiuto al calcolo, non una fatwa né una consulenza legale.",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "notice.country_beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Beta: questa preimpostazione nazionale non è ancora stata esaminata da uno studioso qualificato."
+    },
+    "notice.civil_law": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Il diritto civile locale può stabilire che cosa fa parte dell'eredità e chi può avanzare pretese. Chieda conferma a un avvocato del posto prima di dividere qualsiasi cosa."
+    },
+    "notice.locale_beta": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Questa traduzione non è ancora stata rivista da un madrelingua"
+    },
+    "notice.obligatory_bequest_prompt": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Le leggi di alcuni Paesi attribuiscono a questi nipoti in linea discendente un Legato obbligatorio: una quota aggiuntiva riservata ai nipoti in linea discendente il cui genitore è morto prima della persona defunta o insieme a essa. Vuole vedere il risultato secondo la legge di un Paese?"
+    },
+    "notice.supplied_facts": {
+      "text": "La famiglia e l'importo dell'eredità sono stati inseriti dall'utente e non sono stati verificati da Mawareeth.",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "notice.supplied_facts_no_amount": {
+      "text": "La famiglia è stata inserita dall'utente e non è stata verificata da Mawareeth. Non è stato inserito alcun importo dell'eredità, quindi le quote sono mostrate senza somme di denaro.",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "comparison.same_in_all_schools": {
+      "text": "Stesso risultato in tutte e quattro le scuole sunnite",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "table.column.base": {
+      "text": "Quote",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "table.column.awl": {
+      "text": "Awl",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "table.column.radd": {
+      "text": "Radd",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "table.column.remainder": {
+      "text": "Resto",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "table.column.radd_calc": {
+      "text": "Calcolo del radd",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "table.column.radd_union": {
+      "text": "Calcolo unificato",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "table.column.correction": {
+      "text": "Correzione",
+      "review": "pending",
+      "placeholders": {}
+    },
+    "bequest.label": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Legato obbligatorio"
+    },
+    "bequest.method.two_pass": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Metodo in due passaggi: prima si accantona il Legato obbligatorio, poi si divide il resto dell'eredità"
+    },
+    "bequest.method.two_phase": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Metodo in due fasi: si calcola la successione del genitore morto per primo per determinare l'entità del Legato obbligatorio"
+    },
+    "bequest.step.eligibility": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Questi discendenti hanno diritto al Legato obbligatorio perché il loro genitore, figlio o figlia della persona defunta, è morto prima di lei o nello stesso momento."
+    },
+    "bequest.step.excluded_heirs": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Questi discendenti ereditano già, quindi non ricevono alcun Legato obbligatorio."
+    },
+    "bequest.step.already_inherited": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Questi discendenti hanno già ereditato, dal figlio o dalla figlia della persona defunta da cui discendono, almeno quanto quel figlio o quella figlia avrebbe ricevuto se in vita, quindi non ricevono alcun Legato obbligatorio."
+    },
+    "bequest.step.hypothetical_share": {
+      "placeholders": {
+        "fraction": "code"
+      },
+      "review": "pending",
+      "text": "Se il genitore fosse stato in vita, avrebbe ereditato {fraction} dell'eredità."
+    },
+    "bequest.step.hypothetical_share_factor": {
+      "placeholders": {
+        "fraction": "code",
+        "factor": "code"
+      },
+      "review": "pending",
+      "text": "Se il genitore fosse stato in vita, avrebbe ereditato {fraction} dell'eredità. Il metodo in due fasi moltiplica questo valore per {factor}."
+    },
+    "bequest.step.cap_within": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code",
+        "after": "code"
+      },
+      "review": "pending",
+      "text": "I Legati obbligatori ammontano in totale a {before} dell'eredità, entro il limite di {cap}. Dopo l'applicazione del limite ammontano a {after}."
+    },
+    "bequest.step.cap_reduced": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code",
+        "after": "code"
+      },
+      "review": "pending",
+      "text": "I Legati obbligatori ammonterebbero in totale a {before} dell'eredità, oltre il limite di {cap}. Vengono ridotti a {after}."
+    },
+    "bequest.step.offset_root": {
+      "placeholders": {
+        "offset": "code"
+      },
+      "review": "pending",
+      "text": "Una donazione fatta in vita al genitore riduce il Legato obbligatorio di questo ramo di {offset} dell'eredità."
+    },
+    "bequest.voluntary_label": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Legato volontario oltre la parte obbligatoria"
+    },
+    "bequest.step.offset_gift": {
+      "placeholders": {
+        "gift": "code"
+      },
+      "review": "pending",
+      "text": "Le donazioni già ricevute in vita vengono conteggiate: {gift} dell'eredità."
+    },
+    "bequest.step.offset_voluntary": {
+      "placeholders": {
+        "voluntary": "code"
+      },
+      "review": "pending",
+      "text": "Viene conteggiato un legato volontario disposto dalla persona defunta: {voluntary} dell'eredità."
+    },
+    "bequest.step.offset_top_up": {
+      "placeholders": {
+        "top_up": "code"
+      },
+      "review": "pending",
+      "text": "Il Legato obbligatorio viene integrato di {top_up} dell'eredità."
+    },
+    "bequest.step.reduced_obligatory_first": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code"
+      },
+      "review": "pending",
+      "text": "Con i legati volontari, il totale sarebbe {before} dell'eredità, oltre il limite di {cap}. La parte obbligatoria viene pagata per prima e si riduce solo la parte volontaria."
+    },
+    "bequest.step.reduced_proportional": {
+      "placeholders": {
+        "before": "code",
+        "cap": "code"
+      },
+      "review": "pending",
+      "text": "Con i legati volontari, il totale sarebbe {before} dell'eredità, oltre il limite di {cap}. Ogni legato viene ridotto nella stessa proporzione."
+    },
+    "bequest.step.reduced_person": {
+      "placeholders": {
+        "final": "code"
+      },
+      "review": "pending",
+      "text": "Dopo questa riduzione, questa persona riceve {final} dell'eredità."
+    },
+    "bequest.step.offset_none": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Non risultano donazioni né legati volontari, quindi non viene conteggiato nulla."
+    },
+    "bequest.step.offsets_rounded": {
+      "placeholders": {
+        "unit": "code"
+      },
+      "review": "pending",
+      "text": "Le donazioni e i legati esatti producevano numeri troppo grandi da calcolare, quindi le donazioni di ciascuna persona e i legati volontari di ciascuna persona sono stati arrotondati al più vicino {unit} dell'eredità."
+    },
+    "bequest.step.split_male_double": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "L'importo del ramo, pari a {amount} dell'eredità, dopo il limite e l'eventuale donazione al genitore, viene diviso in modo che ogni maschio riceva il doppio della quota di una femmina."
+    },
+    "bequest.step.split_male_double_own_gifts": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "L'importo del ramo, pari a {amount} dell'eredità, dopo il limite, viene diviso in modo che ogni maschio riceva il doppio della quota di una femmina."
+    },
+    "bequest.step.split_equal": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "L'importo del ramo, pari a {amount} dell'eredità, dopo il limite e l'eventuale donazione al genitore, viene diviso in parti uguali."
+    },
+    "bequest.step.split_equal_own_gifts": {
+      "placeholders": {
+        "amount": "code"
+      },
+      "review": "pending",
+      "text": "L'importo del ramo, pari a {amount} dell'eredità, dopo il limite, viene diviso in parti uguali."
+    },
+    "bequest.remainder": {
+      "placeholders": {
+        "fraction": "code"
+      },
+      "review": "pending",
+      "text": "Gli eredi si dividono la restante parte dell'eredità, pari a {fraction}. La frazione indicata per ciascuna persona si riferisce all'intera eredità."
+    },
+    "bequest.beneficiary_note": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Riceve un Legato obbligatorio, non un'eredità"
+    },
+    "bequest.beneficiaries": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Beneficiari"
+    },
+    "bequest.steps_heading": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Come si calcola il Legato obbligatorio"
+    },
+    "bequest.steps_toggle": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Passaggi del Legato obbligatorio"
+    },
+    "bequest.source": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Fonte"
+    },
+    "bequest.step.eligibility_none": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Nessun discendente ha diritto a un Legato obbligatorio."
+    },
+    "preset.sa.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Legge sullo statuto personale del 2022 (Regio decreto M/73); dove tace, si applicano le regole della Sharia più coerenti con questa legge."
+    },
+    "preset.eg.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Legge sulle successioni 77 del 1943 e Legge sui testamenti 71 del 1946; dove tacciono, si applica la Scuola hanafita (Legge 1 del 2000). Queste sono le regole generali; alcune famiglie non musulmane possono seguire la propria legge religiosa. Un testamento che lascia qualcosa ad altre persone o a enti di beneficenza non è incluso in queste quote."
+    },
+    "preset.jo.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Legge sullo statuto personale 15 del 2019, per le famiglie musulmane e i decessi avvenuti dal 2 luglio 2019 in poi; dove tace, il tribunale applica l'opinione hanafita preferita."
+    },
+    "preset.ma.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Codice della famiglia del 2004 (Legge 70-03); dove tace, si applicano la Scuola malikita e l'ijtihad. È in preparazione una riforma che non è ancora legge. Gli ebrei marocchini seguono proprie regole di statuto personale. Un testamento che lascia qualcosa ad altre persone o a enti di beneficenza non è incluso in queste quote."
+    },
+    "preset.lb.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Segue il codice della famiglia del 2025 dei tribunali sunniti del Libano, e la Scuola hanafita dove il codice tace. Vale per una persona libanese registrata come sunnita al momento del decesso. La terra miri segue una legge diversa con quote diverse, e lo stesso può valere per i beni fuori dal Libano. L'applicazione non chiede di eredi scomparsi o di testamenti, e non permette di inserire ogni parente lontano, come le figlie di fratelli e sorelle e i figli delle sorelle."
+    },
+    "preset.ae.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Segue la Legge sullo statuto personale degli Emirati Arabi Uniti del 2024, per i musulmani morti dal 15 aprile 2025 in poi. Un erede di un cittadino straniero può chiedere l'applicazione di un'altra legge. Dove la legge tace, questa applicazione segue la Scuola malikita. Non chiede di eredi scomparsi o di testamenti a favore di altre persone, e non permette di inserire ogni parente lontano."
+    },
+    "preset.dz.notice": {
+      "placeholders": {},
+      "review": "pending",
+      "text": "Codice della famiglia del 1984 (Legge 84-11, modificata nel 2005), per i decessi avvenuti dal 14 giugno 1984 in poi; dove tace, si applica la Sharia islamica, e questa applicazione segue la Scuola malikita. I figli e le figlie di una figlia possono ereditare per sostituzione (tanzil), come quelli di un figlio. I testamenti a favore di altre persone non sono inclusi in queste quote."
+    }
+  }
+}

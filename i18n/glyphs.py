@@ -15,7 +15,7 @@ import i18n
 ROOT = Path(__file__).resolve().parent.parent
 
 # Letters and marks a Locale's families type, or its readers see, that its own texts may not happen to use.
-TYPED_CHARACTERS = {'es': 'áéíóúüñÁÉÍÓÚÜÑ¿¡'}
+TYPED_CHARACTERS = {'es': 'áéíóúüñÁÉÍÓÚÜÑ¿¡', 'it': 'àèéìíòóùÀÈÉÌÍÒÓÙ'}
 
 
 def check(locales, texts, resolve_font):

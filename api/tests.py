@@ -1801,6 +1801,45 @@ class PreviewTests(InterviewHelpers, TransactionTestCase):
         # The amount is in this Locale's own number format (the fixture Case is in SAR).
         self.assertEqual(presented['rows'][0]['amount']['text'], '1.125,00\xa0SAR')
 
+    def test_italian_presented_fixtures_are_the_bridge_output(self):
+        """The Italian PresentedResult fixtures the e2e journey serves are the bridge's own Italian output, never hand-edited."""
+        from django.utils import translation
+        from api import preview
+        stored = json.loads((Path(__file__).parent / 'contracts' / 'preview-presented-fixtures.it.json')
+                            .read_text(encoding='utf-8'))
+        by_title = {fixture['title']: fixture for fixture in PREVIEW_FIXTURES}
+        agree, differ = 'Agree: wife, son and daughter in every school', 'Differ: grandfather and full brother'
+        with translation.override('it'):
+            made = {title: preview.preview(by_title[title]['case'])['presented'] for title in (agree, differ)}
+            chosen = {differ: {school: preview.preview({**by_title[differ]['case'], 'madhab': school})['presented']
+                               for school in schools.SUNNI}}
+        self.assertEqual(stored['presented'], made)
+        self.assertEqual(stored['chosen'], chosen)
+
+    def test_the_italian_presented_result_agrees_in_italian_with_the_notices_and_the_arabic_original(self):
+        from django.utils import translation
+        from api import preview
+        import i18n
+        case = next(f['case'] for f in PREVIEW_FIXTURES if f['title'] == 'Agree: wife, son and daughter in every school')
+        with translation.override('it'):
+            presented = preview.preview(case)['presented']
+        self.assertEqual((presented['locale'], presented['direction']), ('it', 'ltr'))
+        self.assertEqual(presented['comparison_outcome'], 'agreement')
+        self.assertEqual(presented['school_line'], {'code': 'same_in_all_schools', 'text': 'Stesso risultato in tutte e quattro le scuole sunnite'})
+        self.assertNotIn('Calculated under', json.dumps(presented, ensure_ascii=False))
+        self.assertNotIn('Calcolato secondo', json.dumps(presented, ensure_ascii=False))
+        notices = {notice['code']: notice['text'] for notice in presented['notices']}
+        self.assertEqual(notices['civil_law'], i18n.term('notice.civil_law', 'it'))
+        self.assertEqual(notices['locale_beta'], i18n.term('notice.locale_beta', 'it'))
+        for row in presented['rows']:
+            relationship = row['relationship']
+            self.assertEqual((relationship['translated']['lang'], relationship['translated']['dir']), ('it', 'ltr'))
+            self.assertEqual((relationship['original']['lang'], relationship['original']['dir']), ('ar', 'rtl'))
+        self.assertEqual({row['relationship']['translated']['text'] for row in presented['rows']}, {'Figlio', 'Figlia', 'Moglie'})
+        self.assertEqual({row['relationship']['original']['text'] for row in presented['rows']}, {'زوجة', 'ابن', 'بنت'})
+        # The amount is in this Locale's own number format (the fixture Case is in SAR).
+        self.assertEqual(presented['rows'][0]['amount']['text'], '1.125,00\xa0SAR')
+
     def test_presented_states_follow_the_legacy_status(self):
         from decimal import Decimal
         from django.utils import translation

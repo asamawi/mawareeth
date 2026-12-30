@@ -1377,3 +1377,15 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-19-2-publish-mawareeth-in-spanish.md`
   summary: The planning text expects Spanish to leave four-digit amounts ungrouped (1234,50 €). Babel prints 1.234,50 €, and the tests follow Babel.
   evidence: `reports/tests.py` (`SpanishReportTests.test_a_four_digit_amount_is_printed_as_babel_writes_it`).
+
+## Story 19.3 (Italian Locale)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-3-publish-mawareeth-in-italian.md`
+  summary: Native Italian review of all AI-drafted Italian text: the term catalog, web messages, public pages and the `.po` (server messages, emails, PDF labels). The `it` Locale is published with `review: "pending"` and every term `review: "pending"`. The owner confirmed only the fiqh terms (2026-12-29); all other wording is AI-drafted Italian with formal address (Lei). Check in particular the three obligatory-bequest texts that say "nipote in linea discendente" for grandchild.
+  evidence: `i18n/terms/it.json`, `web/src/i18n/locales/it.messages.ts`, `web/src/i18n/locales/it.public.ts`, `locale/it/LC_MESSAGES/django.po`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-3-publish-mawareeth-in-italian.md`
+  summary: The Italian draft PDF's real-render tests (text extraction, widest table) and `uv run python -m i18n.glyphs` need a CI run, because WeasyPrint's native libraries and the Noto fonts are not installed on the dev machine. The `django.mo` for `it` was written with Babel because GNU gettext is not installed.
+  evidence: `reports/tests.py` (`ItalianReportTests`), `i18n/glyphs.py` (`TYPED_CHARACTERS`), `locale/it/LC_MESSAGES/django.mo`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-19-3-publish-mawareeth-in-italian.md`
+  summary: `check-export` reports the wrong version for every page when its git lookup takes more than 5 seconds, because the timeout is treated as "no tags". The same rule in Django's settings can show the wrong version in development. Tell a timeout apart from a repository without tags.
+  evidence: `web/scripts/app-version.mjs` (`gitReleaseTags`), `mawareeth/settings.py`; seen twice on 2026-12-30 right after a build.

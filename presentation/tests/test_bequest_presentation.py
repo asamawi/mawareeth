@@ -14,7 +14,7 @@ from engine.tests.test_bequest import BASE, cap_split, doc, filled
 from engine.tests.test_core import answer_all
 from presentation.money import PresentationError
 
-LOCALES = ('ar', 'en', 'fr')
+LOCALES = tuple(i18n.published_codes())
 STATUTE = 'sa_psl_m73'
 
 

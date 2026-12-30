@@ -13,6 +13,7 @@ import { publicText as publicText_ms } from "./locales/ms.public.ts";
 import { publicText as publicText_tr } from "./locales/tr.public.ts";
 import { publicText as publicText_de } from "./locales/de.public.ts";
 import { publicText as publicText_es } from "./locales/es.public.ts";
+import { publicText as publicText_it } from "./locales/it.public.ts";
 
 export const publicText: Record<Locale, PublicPageText> = {
   "ar": publicText_ar,
@@ -25,4 +26,5 @@ export const publicText: Record<Locale, PublicPageText> = {
   "tr": publicText_tr,
   "de": publicText_de,
   "es": publicText_es,
+  "it": publicText_it,
 };

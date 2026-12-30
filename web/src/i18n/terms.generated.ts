@@ -13,6 +13,7 @@ import { terms as terms_ms } from "./locales/ms.terms.generated.ts";
 import { terms as terms_tr } from "./locales/tr.terms.generated.ts";
 import { terms as terms_de } from "./locales/de.terms.generated.ts";
 import { terms as terms_es } from "./locales/es.terms.generated.ts";
+import { terms as terms_it } from "./locales/it.terms.generated.ts";
 
 export const terms: Record<Locale, Record<TermKey, string>> = {
   "ar": terms_ar,
@@ -25,4 +26,5 @@ export const terms: Record<Locale, Record<TermKey, string>> = {
   "tr": terms_tr,
   "de": terms_de,
   "es": terms_es,
+  "it": terms_it,
 };

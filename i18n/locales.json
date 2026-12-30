@@ -142,6 +142,20 @@
       "published": true,
       "review": "pending",
       "default_currency": "EUR"
+    },
+    {
+      "babel_locale": "it",
+      "code": "it",
+      "direction": "ltr",
+      "numbering_system": "latn",
+      "own_name": "Italiano",
+      "pdf_font_stack": [
+        "Noto Sans",
+        "Noto Naskh Arabic"
+      ],
+      "published": true,
+      "review": "pending",
+      "default_currency": "EUR"
     }
   ],
   "schema_version": 1

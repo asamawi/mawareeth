@@ -12,8 +12,8 @@ import { SITE_URL, canonicalUrl, languageAlternates, pageMetadata, publicPages, 
 
 test("the public set is the landing, about, terms and privacy pages in every published language", () => {
   const urls = publicUrls().map((entry) => entry.url);
-  assert.equal(urls.length, 40);
-  assert.equal(new Set(urls).size, 40);
+  assert.equal(urls.length, 44);
+  assert.equal(new Set(urls).size, 44);
   assert.ok(urls.includes("https://www.mawareeth.com/en/"));
   assert.ok(urls.includes("https://www.mawareeth.com/ar/about/"));
   assert.ok(urls.includes("https://www.mawareeth.com/fr/privacy/"));
@@ -24,6 +24,7 @@ test("the public set is the landing, about, terms and privacy pages in every pub
   assert.ok(urls.includes("https://www.mawareeth.com/tr/about/"));
   assert.ok(urls.includes("https://www.mawareeth.com/de/about/"));
   assert.ok(urls.includes("https://www.mawareeth.com/es/about/"));
+  assert.ok(urls.includes("https://www.mawareeth.com/it/about/"));
   assert.deepEqual([...publicPages], ["", "about", "terms", "privacy"]);
 });
 

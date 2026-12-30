@@ -240,6 +240,37 @@ test("every locale has its own interview text", () => {
           assert.equal(byLocale[j].get(path), "No");
           continue;
         }
+        // Italian writes "Zoom {percent}" as English, French, German and Spanish do.
+        if (path === "interview.treeZoomStatus" && locales[j] === "it" && ["en", "fr", "de", "es"].includes(locales[i])) {
+          assert.equal(byLocale[i].get(path), "Zoom {percent}");
+          assert.equal(byLocale[j].get(path), "Zoom {percent}");
+          continue;
+        }
+        // Italian writes the numbered heir "{heir} {n}" as English, German and Spanish do.
+        if (path === "interview.heirNumbered" && locales[j] === "it" && ["en", "de", "es"].includes(locales[i])) {
+          assert.equal(byLocale[i].get(path), "{heir} {n}");
+          assert.equal(byLocale[j].get(path), "{heir} {n}");
+          continue;
+        }
+        // "No" is the same word in English, Spanish and Italian.
+        if ((path === "interview.relativesNo" || path === "interview.countryFacts.no") && locales[j] === "it" && ["en", "es"].includes(locales[i])) {
+          assert.equal(byLocale[i].get(path), "No");
+          assert.equal(byLocale[j].get(path), "No");
+          continue;
+        }
+        // Italian writes "Beta" as English, German, Indonesian, Malay, Turkish and Spanish do.
+        if (path === "interview.countryLawBeta" && locales[j] === "it" && ["en", "de", "id", "ms", "tr", "es"].includes(locales[i])) {
+          assert.equal(byLocale[i].get(path), "Beta");
+          assert.equal(byLocale[j].get(path), "Beta");
+          continue;
+        }
+        // Spanish and Italian use the same words for the father and the mother.
+        const parent = path === "interview.relationships.father" ? "Padre" : path === "interview.relationships.mother" ? "Madre" : null;
+        if (parent && locales[i] === "es" && locales[j] === "it") {
+          assert.equal(byLocale[i].get(path), parent);
+          assert.equal(byLocale[j].get(path), parent);
+          continue;
+        }
         // "de" is the same word in French and Spanish.
         if (path === "interview.previewOf" && locales[i] === "fr" && locales[j] === "es") {
           assert.equal(byLocale[i].get(path), "{heir} de {deceased}");

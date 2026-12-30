@@ -156,10 +156,10 @@ msgid "blocked"
 msgstr "bloqueado"
 
 msgid "To initiate the password reset process for your"
-msgstr "Para iniciar el restablecimiento de la contraseña de su"
+msgstr "Para restablecer la contraseña del nombre de usuario"
 
 msgid "Mawareeth account,"
-msgstr "cuenta de Mawareeth,"
+msgstr "en Mawareeth,"
 
 msgid "click the link below:"
 msgstr "haga clic en el enlace siguiente:"

@@ -156,10 +156,10 @@ msgid "blocked"
 msgstr "ausgeschlossen"
 
 msgid "To initiate the password reset process for your"
-msgstr "Um das Passwort zurückzusetzen für Ihr"
+msgstr "Um das Passwort zum Benutzernamen"
 
 msgid "Mawareeth account,"
-msgstr "Mawareeth-Konto,"
+msgstr "bei Mawareeth zurückzusetzen,"
 
 msgid "click the link below:"
 msgstr "klicken Sie auf den folgenden Link:"
@@ -341,10 +341,10 @@ msgstr ""
 
 #, python-format
 msgid "Estate of %(deceased)s, %(date)s"
-msgstr "Nachlass von %(deceased)s, %(date)s"
+msgstr "Nachlass der %(deceased)s, %(date)s"
 
 msgid "the deceased"
-msgstr "die verstorbene Person"
+msgstr "verstorbenen Person"
 
 #: reports/templates/reports/draft.html
 msgid "Rounding adjustment"

@@ -1601,6 +1601,7 @@
           "tr",
           "de",
           "es",
+          "it",
           "all"
         ],
         "type": "string"
@@ -1616,7 +1617,8 @@
           "ms",
           "tr",
           "de",
-          "es"
+          "es",
+          "it"
         ],
         "type": "string"
       },

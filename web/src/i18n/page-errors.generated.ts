@@ -15,4 +15,5 @@ export const pageErrors: Record<Locale, Messages["pageError"]> = {
   "tr": { title: "Bu sayfa doğru yüklenmedi", body: "Devam etmek için sayfayı yeniden yükleyin. Kayıtlı yanıtlarınız korunur.", reload: "Sayfayı yeniden yükle", interview: "Görüşmeye dön" },
   "de": { title: "Diese Seite wurde nicht richtig geladen", body: "Laden Sie die Seite neu, um fortzufahren. Ihre gespeicherten Antworten bleiben erhalten.", reload: "Seite neu laden", interview: "Zurück zur Befragung" },
   "es": { title: "Esta página no se cargó correctamente", body: "Vuelva a cargar la página para continuar. Sus respuestas guardadas se conservan.", reload: "Volver a cargar la página", interview: "Volver a la entrevista" },
+  "it": { title: "Questa pagina non si è caricata correttamente", body: "Ricarichi la pagina per continuare. Le risposte salvate vengono conservate.", reload: "Ricaricare la pagina", interview: "Tornare al questionario" },
 };
