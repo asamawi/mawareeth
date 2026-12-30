@@ -101,6 +101,14 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: system-ui, sans-serif;
+  /* A word wider than its line breaks instead of pushing a phone page sideways. */
+  overflow-wrap: break-word;
+}
+
+/* German compounds outgrow a phone line in heading sizes: hyphenate the long ones, where the browser can. */
+:is(h1, h2, h3, h4):lang(de) {
+  hyphens: auto;
+  hyphenate-limit-chars: 15 5 5;
 }
 
 /*
