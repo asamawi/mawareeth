@@ -63,7 +63,7 @@ export const publicText: PublicPageText = {
     ],
     "todayHeading": "Ce que fait Mawareeth aujourd’hui",
     "todayItems": [
-      "Vous guide pas à pas en arabe, en anglais ou en français, sans compte.",
+      "Vous guide pas à pas dans l’une des langues du site, sans compte.",
       "Compare les écoles hanafite, malikite, chaféite et hanbalite : un seul résultat lorsqu’elles concordent, un choix lorsqu’elles divergent.",
       "Prend en charge les décès successifs.",
       "Montre chaque étape du calcul avec ses références et le tableau de partage des savants.",
@@ -243,7 +243,7 @@ export const publicText: PublicPageText = {
     {
       "kind": "p",
       "parts": [
-        "Les textes en anglais, en arabe et en français peuvent différer. Mawareeth est une aide au calcul, et son contenu juridique et ses traductions sont encore en version bêta."
+        "Les textes dans les différentes langues du site peuvent différer. Mawareeth est une aide au calcul, et son contenu juridique et ses traductions sont encore en version bêta."
       ]
     },
     {

@@ -63,7 +63,7 @@ export const publicText: PublicPageText = {
     ],
     "todayHeading": "What Mawareeth does today",
     "todayItems": [
-      "Guides you through the case in Arabic, English or French, with no account needed.",
+      "Guides you through the case in any of the site's languages, with no account needed.",
       "Compares the Hanafi, Maliki, Shafi'i and Hanbali schools: one result when they agree, a choice when they differ.",
       "Handles successive deaths.",
       "Shows each step of the calculation with its citations and the scholars' inheritance table.",
@@ -243,7 +243,7 @@ export const publicText: PublicPageText = {
     {
       "kind": "p",
       "parts": [
-        "The English, Arabic and French texts may differ from one another. Mawareeth is a calculation aid and its law and translations are still in Beta."
+        "The texts in the site's different languages may differ from one another. Mawareeth is a calculation aid and its law and translations are still in Beta."
       ]
     },
     {

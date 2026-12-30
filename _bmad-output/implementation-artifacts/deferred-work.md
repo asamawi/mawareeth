@@ -1362,6 +1362,7 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-19-1-publish-mawareeth-in-german.md`
   summary: Owner text decision: the About and Terms pages still say that Mawareeth is in Arabic, English and French. This was already outdated before Epic 19.
   evidence: `web/src/i18n/locales/*.public.ts`.
+  resolution: Resolved 2026-12-30 at the owner's request. Both sentences now speak of the site's languages without naming them, in all 12 Locales. The new wording is AI-drafted and part of the pending native review.
 
 ## Story 19.2 (Spanish Locale)
 
@@ -1407,6 +1408,7 @@ Adversarial, edge-case and verification-gap lenses over 9fe5f141 (11.1), e4fa6ae
 - source_spec: `_bmad-output/implementation-artifacts/spec-19-4-publish-mawareeth-in-simplified-chinese.md`
   summary: Sign-up, login, account and password-reset answers use an old `django_language` cookie before the page's `Accept-Language`. A reader with an English cookie who opens `/zh/signup/` directly gets English errors, and the reset email links to `/en/`. True in every Locale.
   evidence: `api/auth_views.py` (`AuthView`, `AccountView`) does not use `AskedLanguageMixin` from `api/views.py`.
+  resolution: Resolved 2026-12-30 at the owner's request. `AuthView` uses `AskedLanguageMixin`; `api/tests.py` `test_the_page_language_wins_over_an_old_language_cookie`.
 - source_spec: `_bmad-output/implementation-artifacts/spec-19-4-publish-mawareeth-in-simplified-chinese.md`
   summary: The legacy `POST /i18n/setlang/` stores a variant such as `zh-Hans` or `de-AT` as sent and can redirect to a prefix that does not exist. The web switcher does not use it. Reduce the value to a published code, or remove the route.
   evidence: `mawareeth/urls.py` (`set_language`).

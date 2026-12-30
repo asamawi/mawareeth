@@ -5290,6 +5290,30 @@ class AuthApiTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), expected)
 
+    def test_the_page_language_wins_over_an_old_language_cookie(self):
+        from django.core import mail
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = 'en'
+        for language, required in (('zh', '该字段是必填项。'), ('fr', 'Ce champ est obligatoire.')):
+            with self.subTest(language=language):
+                asked = {'HTTP_ACCEPT_LANGUAGE': language}
+                for action in ('login', 'signup'):
+                    response = self.post(action, {}, **asked)
+                    self.assertEqual(response.status_code, 400)
+                    self.assertEqual(response.json()['errors']['username'], [required], action)
+                login = self.client.get('/api/v1/auth/login/', secure=True, **asked)
+                self.assertEqual(login.json(), {'redirect': f'/{language}/cases/'})
+                mail.outbox.clear()
+                self.post('password-reset', {'email': self.user.email}, **asked)
+                self.assertIn(f'https://testserver/{language}/password-reset/confirm/?uid=', mail.outbox[0].body)
+        # A request that names no language still follows the cookie.
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = 'fr'
+        self.assertEqual(self.client.get('/api/v1/auth/login/', secure=True).json(), {'redirect': '/fr/cases/'})
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = 'en'
+        self.client.force_login(self.user)
+        response = self.client.post('/api/v1/account/', {'username': ''}, format='json', secure=True,
+                                    HTTP_ACCEPT_LANGUAGE='zh', HTTP_X_CSRFTOKEN=self.client.cookies['csrftoken'].value)
+        self.assertEqual(response.json(), {'errors': {'username': ['该字段是必填项。']}})
+
     def test_confirm_checks_token_validates_password_and_prevents_reuse(self):
         from django.contrib.auth.tokens import default_token_generator
         from django.utils.http import urlsafe_base64_encode

@@ -63,7 +63,7 @@ export const publicText: PublicPageText = {
     ],
     "todayHeading": "Was Mawareeth heute leistet",
     "todayItems": [
-      "Führt Sie auf Arabisch, Englisch oder Französisch durch den Fall, ohne dass ein Konto nötig ist.",
+      "Führt Sie in jeder Sprache der Website durch den Fall, ohne dass ein Konto nötig ist.",
       "Vergleicht die hanafitische, malikitische, schafiitische und hanbalitische Rechtsschule: ein Ergebnis, wenn sie übereinstimmen, eine Wahl, wenn sie abweichen.",
       "Berücksichtigt aufeinanderfolgende Todesfälle.",
       "Zeigt jeden Rechenschritt mit seinen Belegen und die Erbschaftstabelle der Gelehrten.",
@@ -243,7 +243,7 @@ export const publicText: PublicPageText = {
     {
       "kind": "p",
       "parts": [
-        "Die englischen, arabischen und französischen Texte können voneinander abweichen. Mawareeth ist eine Rechenhilfe, und seine Rechtsregeln und Übersetzungen befinden sich noch in der Beta-Phase."
+        "Die Texte in den verschiedenen Sprachen der Website können voneinander abweichen. Mawareeth ist eine Rechenhilfe, und seine Rechtsregeln und Übersetzungen befinden sich noch in der Beta-Phase."
       ]
     },
     {

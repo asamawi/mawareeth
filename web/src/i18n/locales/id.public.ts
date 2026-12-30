@@ -63,7 +63,7 @@ export const publicText: PublicPageText = {
     ],
     "todayHeading": "Yang dilakukan Mawareeth saat ini",
     "todayItems": [
-      "Memandu Anda melalui kasus dalam bahasa Arab, Inggris, Prancis, Urdu, Hindi, Indonesia atau Melayu, tanpa akun.",
+      "Memandu Anda melalui kasus dalam bahasa mana pun yang tersedia di situs ini, tanpa akun.",
       "Membandingkan Mazhab Hanafi, Maliki, Syafi'i dan Hanbali: satu hasil jika sama, dan pilihan jika berbeda.",
       "Menangani kematian berturut-turut.",
       "Menampilkan setiap langkah perhitungan beserta kutipannya dan tabel waris para ulama, serta menjelaskan bahwa wasiat wajibah di sini diberikan kepada keturunan seorang anak yang meninggal sebelum atau bersamaan dengan pewaris (KHI Pasal 209 memakai nama yang sama untuk anak angkat).",
@@ -243,7 +243,7 @@ export const publicText: PublicPageText = {
     {
       "kind": "p",
       "parts": [
-        "Teks bahasa Inggris, Arab, Prancis, Urdu, Hindi, Indonesia dan Melayu dapat berbeda satu sama lain. Mawareeth adalah alat bantu hitung dan hukum serta terjemahannya masih dalam Beta."
+        "Teks dalam berbagai bahasa di situs ini dapat berbeda satu sama lain. Mawareeth adalah alat bantu hitung dan hukum serta terjemahannya masih dalam Beta."
       ]
     },
     {

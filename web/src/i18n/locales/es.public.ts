@@ -63,7 +63,7 @@ export const publicText: PublicPageText = {
     ],
     "todayHeading": "Qué hace Mawareeth hoy",
     "todayItems": [
-      "Le guía por el caso en árabe, inglés o francés, sin necesidad de cuenta.",
+      "Le guía por el caso en cualquiera de los idiomas del sitio, sin necesidad de cuenta.",
       "Compara las escuelas Hanafí, Malikí, Shafií y Hanbalí: un solo resultado cuando coinciden, una elección cuando difieren.",
       "Admite fallecimientos sucesivos.",
       "Muestra cada paso del cálculo con sus citas y la tabla de herencia de los juristas.",
@@ -243,7 +243,7 @@ export const publicText: PublicPageText = {
     {
       "kind": "p",
       "parts": [
-        "Los textos en inglés, árabe y francés pueden diferir entre sí. Mawareeth es una ayuda para el cálculo y sus leyes y traducciones todavía están en fase Beta."
+        "Los textos en los distintos idiomas del sitio pueden diferir entre sí. Mawareeth es una ayuda para el cálculo y sus leyes y traducciones todavía están en fase Beta."
       ]
     },
     {

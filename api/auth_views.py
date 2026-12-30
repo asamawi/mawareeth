@@ -21,7 +21,7 @@ from rest_framework.permissions import IsAuthenticated
 import i18n
 from api.permissions import CsrfProtectedWrites
 from api.throttling import AuthThrottle
-from api.views import ApiView
+from api.views import ApiView, AskedLanguageMixin
 from user_auth.forms import UserCreationForm
 
 logger = logging.getLogger(__name__)
@@ -40,7 +40,7 @@ def locale():
 
 
 @method_decorator(never_cache, name='dispatch')
-class AuthView(ApiView):
+class AuthView(AskedLanguageMixin, ApiView):
     permission_classes = [CsrfProtectedWrites]
     throttle_classes = [AuthThrottle]
 

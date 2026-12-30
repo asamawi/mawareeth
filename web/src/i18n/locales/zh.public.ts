@@ -63,7 +63,7 @@ export const publicText: PublicPageText = {
     ],
     "todayHeading": "Mawareeth如今能做什么",
     "todayItems": [
-      "以阿拉伯语、英语或法语引导您完成案例，无需账户。",
+      "以本网站提供的任一语言引导您完成案例，无需账户。",
       "比较哈乃斐、马立克、沙斐仪和罕百里教法学派：结论一致时给出一个结果，不同时请您选择。",
       "处理连续死亡情形。",
       "展示计算的每一步及其引据，并给出学者继承表。",
@@ -243,7 +243,7 @@ export const publicText: PublicPageText = {
     {
       "kind": "p",
       "parts": [
-        "英文、阿拉伯文和法文文本之间可能存在差异。Mawareeth是计算辅助工具，其法律内容和译文仍处于Beta阶段。"
+        "本网站各语言文本之间可能存在差异。Mawareeth是计算辅助工具，其法律内容和译文仍处于Beta阶段。"
       ]
     },
     {

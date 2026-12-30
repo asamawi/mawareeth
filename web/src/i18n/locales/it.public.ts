@@ -63,7 +63,7 @@ export const publicText: PublicPageText = {
     ],
     "todayHeading": "Che cosa fa oggi Mawareeth",
     "todayItems": [
-      "La guida nel caso in arabo, inglese o francese, senza bisogno di un account.",
+      "La guida nel caso in una qualsiasi delle lingue del sito, senza bisogno di un account.",
       "Confronta le scuole hanafita, malikita, sciafiita e hanbalita: un solo risultato quando concordano, una scelta quando sono in disaccordo.",
       "Gestisce i decessi successivi.",
       "Mostra ogni passaggio del calcolo con le relative citazioni e la tabella successoria degli studiosi.",
@@ -243,7 +243,7 @@ export const publicText: PublicPageText = {
     {
       "kind": "p",
       "parts": [
-        "I testi in inglese, arabo e francese possono differire tra loro. Mawareeth è un aiuto al calcolo, e le sue regole di legge e le traduzioni sono ancora in Beta."
+        "I testi nelle diverse lingue del sito possono differire tra loro. Mawareeth è un aiuto al calcolo, e le sue regole di legge e le traduzioni sono ancora in Beta."
       ]
     },
     {

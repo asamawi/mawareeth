@@ -63,7 +63,7 @@ export const publicText: PublicPageText = {
     ],
     "todayHeading": "Mawareeth bugün neler yapıyor",
     "todayItems": [
-      "Dosya boyunca Arapça, İngilizce, Fransızca, Urduca, Hintçe, Endonezce, Malayca veya Türkçe size rehberlik eder; hesap gerekmez.",
+      "Dosya boyunca sitedeki dillerden herhangi birinde size rehberlik eder; hesap gerekmez.",
       "Hanefi, Maliki, Şafii ve Hanbeli mezheplerini karşılaştırır: aynı sonucu verirlerse tek bir sonuç, farklılarsa bir seçim sunar.",
       "Art arda ölümleri ele alır.",
       "Hesabın her adımını atıflarıyla ve alimlerin miras tablosuyla gösterir; ayrıca vacip vasiyetin burada miras bırakandan önce veya onunla birlikte ölen bir çocuğun altsoyuna verildiğini, bunun bir fıkıh kuralı olduğunu ve Türk medeni hukukunun parçası olmadığını açıklar.",
@@ -243,7 +243,7 @@ export const publicText: PublicPageText = {
     {
       "kind": "p",
       "parts": [
-        "İngilizce, Arapça, Fransızca ve Türkçe metinler birbirinden farklı olabilir. Mawareeth bir hesaplama aracıdır; hukuku ve çevirileri hâlâ Beta aşamasındadır."
+        "Sitenin farklı dillerdeki metinleri birbirinden farklı olabilir. Mawareeth bir hesaplama aracıdır; hukuku ve çevirileri hâlâ Beta aşamasındadır."
       ]
     },
     {

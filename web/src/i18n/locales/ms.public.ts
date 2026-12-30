@@ -63,7 +63,7 @@ export const publicText: PublicPageText = {
     ],
     todayHeading: "Apa yang dilakukan Mawareeth hari ini",
     todayItems: [
-      "Membimbing Anda melalui kes dalam bahasa Arab, Inggeris, Perancis, Urdu, Hindi, Indonesia atau Melayu, tanpa akaun.",
+      "Membimbing Anda melalui kes dalam mana-mana bahasa yang tersedia di laman ini, tanpa akaun.",
       "Membandingkan mazhab Hanafi, Maliki, Syafii dan Hanbali: satu keputusan apabila sependapat, satu pilihan apabila berbeza.",
       "Mengendalikan kematian berturut-turut.",
       "Menunjukkan setiap langkah pengiraan bersama petikannya dan jadual pusaka para ulama.",
@@ -243,7 +243,7 @@ export const publicText: PublicPageText = {
       {
         kind: "p",
         parts: [
-          "Teks bahasa Inggeris, Arab, Perancis dan Melayu mungkin berbeza antara satu sama lain. Mawareeth ialah alat bantu pengiraan dan undang-undang serta terjemahannya masih dalam Beta.",
+          "Teks dalam pelbagai bahasa di laman ini mungkin berbeza antara satu sama lain. Mawareeth ialah alat bantu pengiraan dan undang-undang serta terjemahannya masih dalam Beta.",
         ],
       },
       {
