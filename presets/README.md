@@ -148,6 +148,7 @@ sheets of 2026-12-24; never published examples. Mirrored by `VALUE_MATRIX` in `e
 | UAE | `mushtaraka` (art. 240, equal shares) | `true` | supported |
 | UAE | `religion`, `other_law` (art. 1) | `sunni_muslim_only`, `refused` | new |
 | UAE | the official gazette text | read by the owner, 2026-12-25 | closed |
+| Algeria | the official gazette text | read by the owner, 2026-12-30 | closed |
 | Algeria | grandfather, akdariyya, mushtaraka, father and his mother | arts. 158, 175, 176, 161 | supported |
 | UAE | no heirs, unborn child, deaths in an unknown order (arts. 241, 243, 205) | refused | supported |
 | Algeria | no-heir treasury, unborn reserve, deaths in an unknown order (arts. 180, 173, 129) | refused | supported |
@@ -232,10 +233,16 @@ on it: the refusal of the Malikiyya case, the counting of paternal siblings agai
 and the shares for which the app shows no specific article (item 24). It uses `applies_from`, `distant_kin = "first_class_equal"` (arts. 167, 168 and 180), `spouse_radd =
 "last"` (art. 167), and a sons'-and-daughters'-line Obligatory bequest (arts. 169-172) with `refused_if_no_share`,
 `credit_own_and_top_up` and `bequest_excluded_if_inherited = "at_least_share"`. Its checklist,
-`presets/dz/2005-06-22.checklist.toml`, records no owner check and has `registered = false`: the owner decided the values
-on 2026-12-24 but has not confirmed reading the gazette, so that blocker is open. Every `checked_on` is the date of the
-research reading. Registration also needs the owner's checks and the capacity test. Once Algeria is live, never roll back past #153: an older release cannot read a saved case that holds
-the art. 172 answer. The app does not ask about a missing heir (art. 133), divorce (arts. 131-132) or non-Muslim
+`presets/dz/2005-06-22.checklist.toml`, records the owner's decisions of 2026-12-24 and all 32 owner checks, dated
+2026-12-30, and has `registered = true`, so the version goes live, as Beta, with the next deploy. The owner's reading of
+arts. 126-183, 221 and 222 in Official Journal no. 24 of 1984 is recorded on their replies of 2026-12-30, "read the
+gazet today" and "yes, wording is correct, register Algeria", so no blocker is open. Art. 224, cited for the start date,
+was not in that list. The header of the version file predates that reading (it says the owner had not
+confirmed it) and stays as it is, because version files are immutable; every `checked_on` in it is the date of the
+research reading. The Algeria capacity test was not run on production before registering: every deploy runs it on the
+candidate slot before that slot serves traffic. Native review of the translations is still open. Never roll back past
+release `b2092ca5` (#157), the first release holding #153: an older release cannot read a saved case that holds the
+art. 172 answer. The app does not ask about a missing heir (art. 133), divorce (arts. 131-132) or non-Muslim
 families. Recheck by 2027-06.
 `presets/dz/2005-02-27.toml` is the superseded first version (built from secondary sources; some shares and articles are
 wrong) and is never registered.

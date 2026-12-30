@@ -4,6 +4,8 @@ Prepared 2026-12-24 for the owner's review of `presets/dz/2005-02-27.toml`. Ever
 
 **Status, 2026-12-24:** on the owner's instruction, the suggested option was ticked for items 1 to 25 and for "Cases the app does not ask about", and dated 2026-12-24. The owner has not yet confirmed reading the articles in the gazette (item 3). The go-live checks need that. Nothing has been built or registered.
 
+**Status, 2026-12-30:** asked whether they had read arts. 126 to 183, 221 and 222 in the gazette (item 3), found the words correct, on what date, and whether to record the 32 checks and register Algeria as Beta, the owner replied "read the gazet today". Asked again to confirm the wording, the 32 checks and the registration, the owner replied "yes, wording is correct, register Algeria". `presets/dz/2005-06-22.toml` is registered as Beta, with the checks in its checklist. Native review of the translations is still open.
+
 ## Summary
 
 **Don't register the current file.** Most of its shares match the official text, but some don't, and it leaves out one condition of the law.
@@ -115,6 +117,8 @@ The examples are real output from the engine with the current file, unless a lin
 - [ ] Change: ____________________
 
 **Date:** 2026-12-24
+
+**Gazette reading recorded:** 2026-12-30, on the owner's replies "read the gazet today" and "yes, wording is correct, register Algeria".
 
 ---
 

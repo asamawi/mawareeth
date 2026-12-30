@@ -426,6 +426,30 @@ class CountryInputTests(PublicApiTestCase):
         shown = self.answer(body(**self.family(answers=answers, gifts=gifts, bequests=bequests)))
         self.assertEqual((shown['reason'], shown['offsets']['estate_required']), ('facts_required', True))
 
+    def test_a_dead_childs_descendants_who_already_inherited_take_no_bequest(self):
+        """Algeria art. 172, sent by a public client: "yes" gives the branch nothing, "no" gives it the bequest."""
+        family = dict(rows=heirs('wife', 'son', 'son_of_son'), basis={'kind': 'country', 'preset_id': 'dz'},
+                      died_before=[{'id': 'k', 'relationship': 'son'}], links=links(('k', 'h2')))
+        questions = self.answer(body(**family))['questions']
+        self.assertIn(('child_already_inherited', 'k'), [(q['question'], q['person']) for q in questions])
+
+        def shares(inherited):
+            answers = [{'question': q['question'], 'person': q['person'],
+                        'value': inherited and q['question'] == 'child_already_inherited'} for q in questions]
+            given = {} if inherited else {'gifts': [{'person': 'h2', 'amount': '0'}],
+                                          'bequests': [{'person': 'h2', 'amount': '0'}]}
+            shown = self.answer(body(**family, answers=answers, **given))
+            self.assertEqual(shown['status'], 'calculated', shown)
+            return shown.get('bequest'), {h['person']: h['share']['text'] for h in shown['heirs']}
+
+        bequest, heirs_shares = shares(False)
+        self.assertEqual(bequest['share']['text'], '1/3')
+        self.assertEqual((heirs_shares['h0'], heirs_shares['h1']), ('1/12', '7/12'))
+        bequest, heirs_shares = shares(True)
+        self.assertEqual((bequest['share']['text'], bequest['beneficiaries']), ('0/1', []))
+        self.assertIn('already_inherited', [step['key'] for step in bequest['steps']])
+        self.assertEqual((heirs_shares['h0'], heirs_shares['h1']), ('1/8', '7/8'))
+
     def test_a_disqualifying_answer_refuses(self):
         answers = self.answers()
         answer = next(a for a in answers if (a['question'], True) in ANSWER_REFUSALS)
