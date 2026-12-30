@@ -387,7 +387,7 @@ class CapacityBequestTests(CapacityBase):
         # Live, so every deploy measures them: a workload one of them refused would stop the deploy.
         with patch("api.capacity.WORKLOADS", ()), patch("api.capacity.TOTAL_BUDGET_MS", 100000):
             result = Harness().run(1, False)
-        for preset_id, version in (("ae", "2024-10-14"), ("eg", "2017-12-31"), ("jo", "2019-07-02"),
+        for preset_id, version in (("ae", "2024-10-14"), ("dz", "2005-06-22"), ("eg", "2017-12-31"), ("jo", "2019-07-02"),
                                    ("ma", "2021-07-29")):
             with self.subTest(preset_id=preset_id):
                 self.assertIn(dict(preset_id=preset_id, preset_version=version, live=True), result["countries"])

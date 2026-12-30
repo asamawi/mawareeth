@@ -1,18 +1,245 @@
-# Go-live checklist for dz 2005-06-22. Not registered: the version stays off in production.
-# No owner check is recorded here, so there are no [[checks]]. The owner decided the values on 2026-12-24
-# (_bmad-output/implementation-artifacts/dz-go-live-review-sheet.md) but has not confirmed reading the articles in the
-# gazette (item 3). The closed blockers below record those decisions and their sources.
-# Before registration:
-#   1. The owner reads arts. 126-183, 221 and 222 in Official Journal no. 24 of 1984, and `official-journal-text` closes.
-#   2. An owner check is recorded here for every cited key and required topic.
-#   3. The capacity check passes on both server slots with dz@2005-06-22.
-#   4. Native review of the Arabic notice and the other translations (all AI drafts, pending).
-# Rollback: once Algeria is live, a release older than #153 cannot read a saved case that holds the art. 172 answer
-# (`child_already_inherited`). Never roll back past it.
+# Go-live checklist for dz 2005-06-22. Registered on 2026-12-30. The Algeria capacity test has not been run on
+# production beforehand: every deploy runs it on the candidate slot before that slot serves traffic.
+# On 2026-12-30, asked whether they had read arts. 126-183, 221 and 222 in the gazette (Official Journal no. 24 of 1984,
+# pp. 917-922 and 924), found the words correct, on what date, and whether to record the 32 checks below (26 cited keys,
+# 6 required topics) and register Algeria as Beta, the owner replied "read the gazet today", and then, asked again to
+# confirm, "yes, wording is correct, register Algeria". The reading, the checks and the registration are all dated that
+# day. Art. 224, cited for `applies_from`, was not in the list of articles to read: its check rests on the owner's approval
+# of all 32 and on the owner's decision on item 2. The owner decided the values on 2026-12-24
+# (_bmad-output/implementation-artifacts/dz-go-live-review-sheet.md). The closed blockers below record those decisions and
+# their sources. The header of 2005-06-22.toml predates the reading and the file cannot change.
+# Still open, without blocking: native review of the Arabic notice and the other translations (all AI drafts, pending).
+# Rollback: never go back past release b2092ca5 (#157), the first release holding #153. An older release cannot read a
+# saved case that holds the art. 172 answer (`child_already_inherited`).
 # Beta stays after registration: only a qualified reviewer's sign-off removes it.
-registered = false
+registered = true
 recheck_by = "2027-06"
 recheck_trigger = "any amendment to the Algerian Family Code (Law 84-11), an Official Journal correction of its article numbering, or a Supreme Court decision on tanzil, distant kin or the Malikiyya case"
+
+[[checks]]
+key = "grandfather_with_siblings"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-30
+outcome = "approved"
+
+[[checks]]
+key = "akdariyya"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-30
+outcome = "approved"
+
+[[checks]]
+key = "mushtaraka"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-30
+outcome = "approved"
+
+[[checks]]
+key = "father_blocks_his_mother"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-30
+outcome = "approved"
+
+[[checks]]
+key = "malikiyya_disputed"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-30
+outcome = "gap_fallback"
+note = "The Code does not list the Malikiyya case. Refusing it is the Maliki fallback."
+
+[[checks]]
+key = "spouse_radd"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-30
+outcome = "approved"
+
+[[checks]]
+key = "radd_position"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-30
+outcome = "approved"
+
+[[checks]]
+key = "distant_kin"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-30
+outcome = "approved"
+
+[[checks]]
+key = "bequest_method"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-30
+outcome = "approved"
+
+[[checks]]
+key = "bequest_lines"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-30
+outcome = "approved"
+
+[[checks]]
+key = "bequest_son_line_depth"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-30
+outcome = "approved"
+
+[[checks]]
+key = "bequest_daughter_line_depth"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-30
+outcome = "approved"
+
+[[checks]]
+key = "bequest_ancestor_blocking"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-30
+outcome = "approved"
+
+[[checks]]
+key = "bequest_excluded_if_heir"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-30
+outcome = "approved"
+
+[[checks]]
+key = "bequest_cap"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-30
+outcome = "approved"
+
+[[checks]]
+key = "bequest_split"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-30
+outcome = "approved"
+
+[[checks]]
+key = "bequest_offsets"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-30
+outcome = "approved"
+
+[[checks]]
+key = "bequest_competing"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-30
+outcome = "approved"
+
+[[checks]]
+key = "bequest_excluded_if_inherited"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-30
+outcome = "approved"
+
+[[checks]]
+key = "applies_from"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-30
+outcome = "approved"
+
+[[checks]]
+key = "pregnancy"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-30
+outcome = "approved"
+
+[[checks]]
+key = "killing"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-30
+outcome = "approved"
+
+[[checks]]
+key = "mixed_religion"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-30
+outcome = "approved"
+
+[[checks]]
+key = "unknown_death_order"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-30
+outcome = "approved"
+
+[[checks]]
+key = "no_heirs"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-30
+outcome = "approved"
+
+[[checks]]
+key = "gap_provision"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-30
+outcome = "approved"
+
+[[checks]]
+key = "unborn_child"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-30
+outcome = "approved"
+
+[[checks]]
+key = "simultaneous_deaths"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-30
+outcome = "approved"
+
+[[checks]]
+key = "killer_bar"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-30
+outcome = "approved"
+
+[[checks]]
+key = "apostate_bar"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-30
+outcome = "approved"
+
+[[checks]]
+key = "difference_of_religion"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-30
+outcome = "approved"
+
+[[checks]]
+key = "no_heir_outcome"
+evidence = "official"
+checked_by = "owner"
+checked_on = 2026-12-30
+outcome = "approved"
 
 [[blockers]]
 id = "effective-date-2005-06-22"
@@ -24,8 +251,11 @@ note = "Items 1 and 2. The version is dated 2005-06-22. The app asks whether the
 
 [[blockers]]
 id = "official-journal-text"
-status = "open"
-note = "Item 3. The owner accepted the 1984 gazette as the official text but has not confirmed reading the articles in it. The Arabic was compared by AI research, on the page images, for arts. 126-183, 221 and 222."
+status = "closed"
+source = "Official Journal no. 24 of 1984, pp. 917-922 and 924, https://www.joradp.dz/FTP/jo-arabe/1984/A1984024.pdf, read by the owner on 2026-12-30; _bmad-output/implementation-artifacts/dz-go-live-review-sheet.md"
+resolved_on = 2026-12-30
+citation = "gap_provision"
+note = "Item 3. Asked whether they had read arts. 126-183, 221 and 222 there, found the words correct, on what date, and whether to record the checks and register Algeria as Beta, the owner replied \"read the gazet today\", and then, asked again to confirm, \"yes, wording is correct, register Algeria\". The owner checks of each rule and topic are recorded above."
 
 [[blockers]]
 id = "maliki-default-art-222"

@@ -348,21 +348,20 @@ class RealResponseTests(PublicApiTestCase):
         self.assertIn('voluntary', self.check(request)['bequest'])
 
     def test_questions_with_a_date_and_a_share(self):
-        # No live version asks what was already inherited, so Algeria's is loaded as an unchecked fixture.
-        root = Path(tempfile.mkdtemp())
-        self.addCleanup(shutil.rmtree, root)
-        (root / 'testing' / 'dz').mkdir(parents=True)
-        shutil.copy(Path(settings.BASE_DIR) / 'presets' / 'dz' / '2005-06-22.toml', root / 'testing' / 'dz')
         request = body(heirs('wife', 'son', 'son_of_son'),
                        basis={'kind': 'country', 'preset_id': 'dz', 'preset_version': '2005-06-22'},
                        died_before=[{'id': 'k', 'relationship': 'son'}],
                        links=[{'kind': 'parent_of', 'from': 'k', 'to': 'h2'}])
-        with patch('presets.registry.default_registry',
-                   return_value=registry.Registry(root, allow_unchecked=True)):
-            shown = self.answer(request)
+        shown = self.answer(request)
         self.assert_valid(shown, 'CalculationResult')
-        for key in ('date', 'share'):
-            self.assertTrue(any(key in question for question in shown['questions']), key)
+        questions = {q['question']: q for q in shown['questions']}
+        self.assertEqual([code for code, q in questions.items() if 'date' in q], ['died_before_law'])
+        self.assertEqual(questions['died_before_law']['date'], '1984-06-14')
+        self.assertEqual([code for code, q in questions.items() if 'share' in q], ['child_already_inherited'])
+        inherited = questions['child_already_inherited']
+        # beside the wife's 1/8, a living second son would take half of the rest
+        self.assertEqual((inherited['person'], inherited['options'], inherited['share']),
+                         ('k', [True, False], {'numerator': 7, 'denominator': 16}))
 
     def test_bases_with_no_live_preset(self):
         with patch('presets.registry.basis_presets', return_value={}):

@@ -1,8 +1,8 @@
 """The Algeria preset 2005-06-22, tested against the real version file.
 
 The expected values are the owner's decisions of 2026-12-24 on the research review sheet
-(`_bmad-output/implementation-artifacts/dz-go-live-review-sheet.md`); the owner has not confirmed reading the gazette,
-and the checklist records no owner check. The tests load `presets/dz/2005-06-22.toml` through `tomllib` and
+(`_bmad-output/implementation-artifacts/dz-go-live-review-sheet.md`); the owner read the gazette and the checklist
+records the owner checks on 2026-12-30. The tests load `presets/dz/2005-06-22.toml` through `tomllib` and
 `engine.parse_preset` (or the registry), never a hand-built copy."""
 import datetime
 import logging
@@ -45,7 +45,7 @@ LOCALES = ('ar', 'en', 'fr')
 ALL_LOCALES = tuple(i18n.published_codes())
 QUESTIONS = ('died_before_law', 'pregnancy', 'killing', 'mixed_religion', 'unknown_death_order')
 LAW_DATE = '1984-06-14'
-TODAY = datetime.date(2026, 12, 25)
+TODAY = datetime.date(2026, 12, 30)
 CITED_ON = '2026-12-24'
 INHERITED = 'child_already_inherited'
 INHERITED_KEY = 'bequest_excluded_if_inherited'
@@ -63,7 +63,7 @@ BLOCKERS = (
     'son-line-depth-commentary', 'art-171-excluded-if-heir-and-offsets', 'art-172-inherited-from-parent-condition',
     'competing-bequests-order', 'art-167-radd-and-distant-kin', 'grandfather-mushtaraka-akdariyya', 'required-topics',
     'derived-fixtures', 'daughter-line-depth-vocabulary', 'notice-and-statute-name-owner-review')
-OPEN_BLOCKER = 'official-journal-text'
+GAZETTE_BLOCKER = 'official-journal-text'
 
 
 def answer_body(question, value=False, person=None):
@@ -268,21 +268,32 @@ class FileTests(SimpleTestCase):
                 self.assertIn('1984', entry.text)
                 self.assertIn('14', entry.text)
 
-    def test_the_checklist_is_unregistered_with_no_checks_and_one_open_blocker(self):
+    def test_the_checklist_is_registered_with_every_owner_check_and_no_open_blocker(self):
         with open(CHECKLIST_PATH, 'rb') as handle:
             checklist = tomllib.load(handle)
-        self.assertIs(checklist['registered'], False)
-        self.assertNotIn('checks', checklist)
+        self.assertIs(checklist['registered'], True)
+        expected = {key: 'gap_fallback' if 'gap_school' in citation else 'approved'
+                    for key, citation in load_data()['citations'].items()}
+        expected |= dict.fromkeys(REQUIRED_TOPICS, 'approved')
+        checks = checklist['checks']
+        self.assertEqual(len(checks), 32)
+        self.assertEqual([c['key'] for c in checks], list(expected))
+        self.assertEqual({c['key']: c['outcome'] for c in checks}, expected)
+        for check in checks:
+            self.assertEqual((check['evidence'], check['checked_by'], check['checked_on']),
+                             ('official', 'owner', datetime.date(2026, 12, 30)), check['key'])
         blockers = checklist['blockers']
         self.assertEqual([b['id'] for b in blockers], list(BLOCKERS))
-        self.assertEqual([b['id'] for b in blockers if b['status'] != 'closed'], [OPEN_BLOCKER])
+        self.assertEqual([b['id'] for b in blockers if b['status'] != 'closed'], [])
         for blocker in blockers:
+            gazette = blocker['id'] == GAZETTE_BLOCKER
             self.assertTrue(blocker['note'], blocker['id'])
-            if blocker['id'] == OPEN_BLOCKER:
-                continue
-            self.assertEqual(blocker['resolved_on'], datetime.date(2026, 12, 24), blocker['id'])
+            self.assertEqual(blocker['resolved_on'], datetime.date(2026, 12, 30 if gazette else 24), blocker['id'])
             self.assertTrue(blocker['source'], blocker['id'])
             self.assertIn('statute_id', load_data()['citations'][blocker['citation']], blocker['id'])
+            if gazette:
+                self.assertIn('read by the owner on 2026-12-30', blocker['source'])
+                self.assertIn('read the gazet today', blocker['note'])
         self.assertEqual(checklist['recheck_by'], '2027-06')
         self.assertTrue(checklist['recheck_trigger'])
 
@@ -292,7 +303,7 @@ class FileTests(SimpleTestCase):
                          'decision 932349', 'art. 222', 'naming no School', 'stays unregistered', '2026-12-24'):
             self.assertIn(fragment, text)
         checklist = CHECKLIST_PATH.read_text(encoding='utf-8')
-        for fragment in ('no [[checks]]', 'Before registration', 'Rollback', '#153', INHERITED):
+        for fragment in ('read the gazet today', 'Still open', 'Rollback', 'b2092ca5', '#153', INHERITED):
             self.assertIn(fragment, checklist)
 
 
@@ -696,39 +707,40 @@ class GateTests(SimpleTestCase):
         (folder / '2005-06-22.checklist.toml').write_text(checklist, encoding='utf-8')
         return Registry(self.root)
 
-    def test_the_repo_omits_dz_and_has_no_problems(self):
+    def test_the_repo_lists_only_the_corrected_version_as_beta_and_has_no_problems(self):
         production = Registry(ROOT)
         today = datetime.date.today()
         self.assertEqual(production.problems_on(today), ())
-        self.assertNotIn('dz', [choice.id for choice in production.choices(today)])
-        for version in ('2005-02-27', '2005-06-22'):
-            with self.assertRaises(ContractError) as caught:
-                production.resolve('dz', version, today)
-            self.assertEqual(caught.exception.code, 'preset_unavailable')
+        self.assertEqual([(choice.version, choice.beta) for choice in production.choices(today) if choice.id == 'dz'],
+                         [('2005-06-22', True)])
+        with self.assertRaises(ContractError) as caught:
+            production.resolve('dz', '2005-02-27', today)
+        self.assertEqual(caught.exception.code, 'preset_unavailable')
         with open(OLD_CHECKLIST_PATH, 'rb') as handle:
             self.assertIs(tomllib.load(handle)['registered'], False)
 
-    def test_registering_alone_is_refused_and_names_only_the_gazette_blocker(self):
-        text = CHECKLIST_PATH.read_text(encoding='utf-8').replace('registered = false', 'registered = true')
-        built = self.registry_with(text)
+    def test_the_real_checklist_without_its_checks_is_refused_and_names_each_one(self):
+        text = CHECKLIST_PATH.read_text(encoding='utf-8')
+        built = self.registry_with('registered = true\n' + text[text.index('[[blockers]]'):])
         self.assertEqual(built.choices(TODAY), [])
         reasons = [reason for _, reason in built.problems_on(TODAY)]
-        for key in load_data()['citations']:
-            self.assertTrue(any(r.startswith(f'registered but not eligible: {key}:') for r in reasons), key)
-        for topic in REQUIRED_TOPICS:
-            self.assertTrue(any(f': {topic}: no passed owner check' in r for r in reasons), topic)
-        self.assertEqual([r for r in reasons if 'blocker ' in r], [
-            f'registered but not eligible: blocker {OPEN_BLOCKER}: not closed with source, date and statute citation'])
-        self.assertEqual(len(reasons), len(load_data()['citations']) + len(REQUIRED_TOPICS) + 1)
+        expected = [f'{key}: no passed owner check' + (' for the gap fallback' if 'gap_school' in citation else '')
+                    for key, citation in load_data()['citations'].items()]
+        expected += [f'{topic}: no passed owner check' for topic in REQUIRED_TOPICS]
+        self.assertEqual(len(expected), 32)
+        self.assertCountEqual(reasons, [f'registered but not eligible: {why}' for why in expected])
 
-    def test_with_checks_and_the_gazette_blocker_closed_it_is_eligible_as_beta(self):
+    def test_reopening_the_gazette_blocker_is_refused_and_names_it(self):
         text = CHECKLIST_PATH.read_text(encoding='utf-8')
-        opened = f'id = "{OPEN_BLOCKER}"\nstatus = "open"'
-        self.assertEqual(text.count(opened), 1)
-        text = text.replace(opened, f'id = "{OPEN_BLOCKER}"\nstatus = "closed"\nsource = "synthetic"\n'
-                                    'resolved_on = 2026-12-24\ncitation = "gap_provision"')
-        blockers = text[text.index('[[blockers]]'):]
-        built = self.registry_with(f'{passing_checklist()}\n{blockers}')
+        closed = f'id = "{GAZETTE_BLOCKER}"\nstatus = "closed"'
+        self.assertEqual(text.count(closed), 1)
+        built = self.registry_with(text.replace(closed, f'id = "{GAZETTE_BLOCKER}"\nstatus = "open"'))
+        self.assertEqual(built.choices(TODAY), [])
+        self.assertEqual([reason for _, reason in built.problems_on(TODAY)], [
+            f'registered but not eligible: blocker {GAZETTE_BLOCKER}: not closed with source, date and statute citation'])
+
+    def test_the_real_checklist_makes_the_version_eligible_as_beta(self):
+        built = self.registry_with(CHECKLIST_PATH.read_text(encoding='utf-8'))
         self.assertEqual(built.problems_on(TODAY), ())
         self.assertEqual([(choice.id, choice.version, choice.beta) for choice in built.choices(TODAY)],
                          [('dz', '2005-06-22', True)])

@@ -962,6 +962,13 @@
             ]
           },
           {
+            "preset_id": "dz",
+            "preset_version": "2005-06-22",
+            "versions": [
+              "2005-06-22"
+            ]
+          },
+          {
             "preset_id": "eg",
             "preset_version": "2017-12-31",
             "versions": [
@@ -1688,6 +1695,7 @@
       "PresetId": {
         "enum": [
           "ae",
+          "dz",
           "eg",
           "jo",
           "lb",
